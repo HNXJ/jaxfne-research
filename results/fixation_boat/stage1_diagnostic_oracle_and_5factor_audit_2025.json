@@ -1,0 +1,719 @@
+{
+ "schema_version": "fixation_diagnostic_oracle_and_5factor_audit_2025_v1",
+ "seed": 2025,
+ "held_out_seed_2026_untouched": true,
+ "k_v": 0.0,
+ "jit_equivalence": {
+  "n_intervals": 5,
+  "max_spike_diff": 0,
+  "total_spikes_ref": 425,
+  "total_spikes_jit": 425,
+  "bit_identical": true
+ },
+ "fast_plant_parity_max_abs_err": 2.254564499537537e-07,
+ "runtime_s": 563.9828870440251,
+ "part1_convergent_diagnostic_oracle": {
+  "crn_antithetic_fd_convergence": {
+   "W_ep15": {
+    "M_antithetic_pairs": 3,
+    "sigma_eval": 0.2,
+    "eps_sweep": [
+     {
+      "eps": 0.04,
+      "g_p_mean": 4.0056277147716495,
+      "g_p_sem": 6.84231524648437,
+      "g_p_snr": 0.5854199303122973,
+      "g_d_mean": -5.641148287530751,
+      "g_d_sem": 7.958561425248695,
+      "g_d_snr": 0.7088150717332022
+     },
+     {
+      "eps": 0.08,
+      "g_p_mean": 0.20037216662577664,
+      "g_p_sem": 1.6147030350775926,
+      "g_p_snr": 0.12409227100768284,
+      "g_d_mean": 2.850974872196721,
+      "g_d_sem": 3.4326377507162045,
+      "g_d_snr": 0.8305492974322379
+     },
+     {
+      "eps": 0.16,
+      "g_p_mean": 1.9983508743375953,
+      "g_p_sem": 3.1682206264095147,
+      "g_p_snr": 0.6307486472627031,
+      "g_d_mean": -3.0393287690474886,
+      "g_d_sem": 1.32556313490839,
+      "g_d_snr": 2.2928585512130564
+     }
+    ],
+    "g_p_sign_consistent": true,
+    "g_d_sign_consistent": false
+   },
+   "W_ep100": {
+    "M_antithetic_pairs": 3,
+    "sigma_eval": 0.2,
+    "eps_sweep": [
+     {
+      "eps": 0.04,
+      "g_p_mean": -0.793343788191958,
+      "g_p_sem": 0.9767581879361267,
+      "g_p_snr": 0.8122212825963403,
+      "g_d_mean": -2.3373972087621966,
+      "g_d_sem": 4.575502449093808,
+      "g_d_snr": 0.5108503896058727
+     },
+     {
+      "eps": 0.08,
+      "g_p_mean": -2.991105674675391,
+      "g_p_sem": 3.578450323324304,
+      "g_p_snr": 0.8358662002877038,
+      "g_d_mean": -0.519067018580636,
+      "g_d_sem": 2.8820742809661524,
+      "g_d_snr": 0.18010188773019067
+     },
+     {
+      "eps": 0.16,
+      "g_p_mean": -4.412040104026582,
+      "g_p_sem": 1.9417939287886103,
+      "g_p_snr": 2.272146409881422,
+      "g_d_mean": -0.0032714523744055888,
+      "g_d_sem": 1.4027095178337015,
+      "g_d_snr": 0.002332237952914095
+     }
+    ],
+    "g_p_sign_consistent": true,
+    "g_d_sign_consistent": true
+   },
+   "W_stab": {
+    "M_antithetic_pairs": 3,
+    "sigma_eval": 0.2,
+    "eps_sweep": [
+     {
+      "eps": 0.04,
+      "g_p_mean": 3.7896528778124625,
+      "g_p_sem": 4.88600466019622,
+      "g_p_snr": 0.7756138484035485,
+      "g_d_mean": 2.840437076151906,
+      "g_d_sem": 4.980431475685347,
+      "g_d_snr": 0.5703194773422797
+     },
+     {
+      "eps": 0.08,
+      "g_p_mean": 6.409372721789407,
+      "g_p_sem": 4.364976531894474,
+      "g_p_snr": 1.4683636154643038,
+      "g_d_mean": -1.8829192406013846,
+      "g_d_sem": 1.473124115588718,
+      "g_d_snr": 1.2781809900986492
+     },
+     {
+      "eps": 0.16,
+      "g_p_mean": 3.19767405395257,
+      "g_p_sem": 0.50149125956774,
+      "g_p_snr": 6.376330579936334,
+      "g_d_mean": 0.015822537089449362,
+      "g_d_sem": 0.19261501537276507,
+      "g_d_snr": 0.08214591712296279
+     }
+    ],
+    "g_p_sign_consistent": true,
+    "g_d_sign_consistent": false
+   }
+  },
+  "stein_es_cross_check": {
+   "W_ep15": {
+    "K_antithetic_dirs": 8,
+    "sigma_w": 0.1,
+    "g_p_es_mean": 1.227168202043495,
+    "g_p_es_sem": 1.6656340038313502,
+    "g_d_es_mean": 0.03738211917480083,
+    "g_d_es_sem": 1.3369103117070926
+   },
+   "W_ep100": {
+    "K_antithetic_dirs": 8,
+    "sigma_w": 0.1,
+    "g_p_es_mean": -4.759916338779238,
+    "g_p_es_sem": 2.3499521095222553,
+    "g_d_es_mean": 1.349961495747964,
+    "g_d_es_sem": 1.8753166112949733
+   }
+  },
+  "bio_alignment_vs_convergent_W_ep15": {
+   "homog_fast_elig": {
+    "reference_point": "W_ep15_CRN_eps0.08",
+    "oracle_cosine_mean": -0.0484428146545696,
+    "oracle_kd_sign_match_frac": 0.4
+   },
+   "recruit_sens_norm_eta": {
+    "reference_point": "W_ep15_CRN_eps0.08",
+    "oracle_cosine_mean": -0.14495105180196977,
+    "oracle_kd_sign_match_frac": 0.3333333333333333
+   }
+  }
+ },
+ "part2_cost_vs_fixation_landscape": {
+  "homogeneous": {
+   "wp_grid": [
+    0.0,
+    0.35,
+    0.7,
+    1.05,
+    1.4
+   ],
+   "wd_grid": [
+    0.0,
+    0.3,
+    0.65,
+    1.0,
+    1.35
+   ],
+   "spearman_J_vs_sust": -0.14307692307692307,
+   "spearman_lyap_rew_vs_sust": 0.8830769230769231,
+   "zero_gain_valley": {
+    "w_p": 0.0,
+    "w_d": 0.0,
+    "normative_J_mean": 90.0,
+    "mean_lyap_progress_reward": 0.0,
+    "acquisition_rate": 0.0,
+    "sustained_fixation_rate": 0.0,
+    "mean_occupancy": 0.0
+   },
+   "undamped_ridge_mean_J": 111.79682859705467,
+   "undamped_ridge_mean_sust": 0.0,
+   "stabilizing_basin_mean_J": 94.6291548227661,
+   "stabilizing_basin_mean_sust": 0.2361111111111111,
+   "best_sustained_cell": {
+    "w_p": 1.05,
+    "w_d": 0.65,
+    "normative_J_mean": 76.7809985211995,
+    "mean_lyap_progress_reward": 0.6913978550204095,
+    "acquisition_rate": 1.0,
+    "sustained_fixation_rate": 1.0,
+    "mean_occupancy": 0.38402777777777775
+   },
+   "grid_cells": [
+    {
+     "w_p": 0.0,
+     "w_d": 0.0,
+     "normative_J_mean": 90.0,
+     "mean_lyap_progress_reward": 0.0,
+     "acquisition_rate": 0.0,
+     "sustained_fixation_rate": 0.0,
+     "mean_occupancy": 0.0
+    },
+    {
+     "w_p": 0.0,
+     "w_d": 0.3,
+     "normative_J_mean": 90.0,
+     "mean_lyap_progress_reward": 0.0,
+     "acquisition_rate": 0.0,
+     "sustained_fixation_rate": 0.0,
+     "mean_occupancy": 0.0
+    },
+    {
+     "w_p": 0.0,
+     "w_d": 0.65,
+     "normative_J_mean": 90.0,
+     "mean_lyap_progress_reward": 0.0,
+     "acquisition_rate": 0.0,
+     "sustained_fixation_rate": 0.0,
+     "mean_occupancy": 0.0
+    },
+    {
+     "w_p": 0.0,
+     "w_d": 1.0,
+     "normative_J_mean": 90.0,
+     "mean_lyap_progress_reward": 0.0,
+     "acquisition_rate": 0.0,
+     "sustained_fixation_rate": 0.0,
+     "mean_occupancy": 0.0
+    },
+    {
+     "w_p": 0.0,
+     "w_d": 1.35,
+     "normative_J_mean": 90.0,
+     "mean_lyap_progress_reward": 0.0,
+     "acquisition_rate": 0.0,
+     "sustained_fixation_rate": 0.0,
+     "mean_occupancy": 0.0
+    },
+    {
+     "w_p": 0.35,
+     "w_d": 0.0,
+     "normative_J_mean": 77.78905878387428,
+     "mean_lyap_progress_reward": 0.631702755119613,
+     "acquisition_rate": 1.0,
+     "sustained_fixation_rate": 0.0,
+     "mean_occupancy": 0.1840277777777778
+    },
+    {
+     "w_p": 0.35,
+     "w_d": 0.3,
+     "normative_J_mean": 108.57617755159467,
+     "mean_lyap_progress_reward": 0.5095131119423238,
+     "acquisition_rate": 0.0,
+     "sustained_fixation_rate": 0.0,
+     "mean_occupancy": 0.0
+    },
+    {
+     "w_p": 0.35,
+     "w_d": 0.65,
+     "normative_J_mean": 119.5027344082684,
+     "mean_lyap_progress_reward": 0.36542871838495405,
+     "acquisition_rate": 0.0,
+     "sustained_fixation_rate": 0.0,
+     "mean_occupancy": 0.0
+    },
+    {
+     "w_p": 0.35,
+     "w_d": 1.0,
+     "normative_J_mean": 121.51266429636874,
+     "mean_lyap_progress_reward": 0.28160865565616366,
+     "acquisition_rate": 0.0,
+     "sustained_fixation_rate": 0.0,
+     "mean_occupancy": 0.0
+    },
+    {
+     "w_p": 0.35,
+     "w_d": 1.35,
+     "normative_J_mean": 123.49194205580957,
+     "mean_lyap_progress_reward": 0.21935212047416106,
+     "acquisition_rate": 0.0,
+     "sustained_fixation_rate": 0.0,
+     "mean_occupancy": 0.0
+    },
+    {
+     "w_p": 0.7,
+     "w_d": 0.0,
+     "normative_J_mean": 94.90171068443428,
+     "mean_lyap_progress_reward": 0.613819495376203,
+     "acquisition_rate": 1.0,
+     "sustained_fixation_rate": 0.0,
+     "mean_occupancy": 0.12569444444444444
+    },
+    {
+     "w_p": 0.7,
+     "w_d": 0.3,
+     "normative_J_mean": 88.09642353028502,
+     "mean_lyap_progress_reward": 0.6840503600479519,
+     "acquisition_rate": 1.0,
+     "sustained_fixation_rate": 0.0,
+     "mean_occupancy": 0.2152777777777778
+    },
+    {
+     "w_p": 0.7,
+     "w_d": 0.65,
+     "normative_J_mean": 106.01629138449773,
+     "mean_lyap_progress_reward": 0.6332497694953243,
+     "acquisition_rate": 0.125,
+     "sustained_fixation_rate": 0.0,
+     "mean_occupancy": 0.0020833333333333333
+    },
+    {
+     "w_p": 0.7,
+     "w_d": 1.0,
+     "normative_J_mean": 112.51715260512063,
+     "mean_lyap_progress_reward": 0.5424154512385266,
+     "acquisition_rate": 0.0,
+     "sustained_fixation_rate": 0.0,
+     "mean_occupancy": 0.0
+    },
+    {
+     "w_p": 0.7,
+     "w_d": 1.35,
+     "normative_J_mean": 120.97299243704649,
+     "mean_lyap_progress_reward": 0.45169338852766844,
+     "acquisition_rate": 0.0,
+     "sustained_fixation_rate": 0.0,
+     "mean_occupancy": 0.0
+    },
+    {
+     "w_p": 1.05,
+     "w_d": 0.0,
+     "normative_J_mean": 116.42699198977093,
+     "mean_lyap_progress_reward": 0.6430935763636904,
+     "acquisition_rate": 1.0,
+     "sustained_fixation_rate": 0.0,
+     "mean_occupancy": 0.14930555555555558
+    },
+    {
+     "w_p": 1.05,
+     "w_d": 0.3,
+     "normative_J_mean": 91.2092137874669,
+     "mean_lyap_progress_reward": 0.6742510330360366,
+     "acquisition_rate": 1.0,
+     "sustained_fixation_rate": 0.125,
+     "mean_occupancy": 0.35347222222222224
+    },
+    {
+     "w_p": 1.05,
+     "w_d": 0.65,
+     "normative_J_mean": 76.7809985211995,
+     "mean_lyap_progress_reward": 0.6913978550204095,
+     "acquisition_rate": 1.0,
+     "sustained_fixation_rate": 1.0,
+     "mean_occupancy": 0.38402777777777775
+    },
+    {
+     "w_p": 1.05,
+     "w_d": 1.0,
+     "normative_J_mean": 79.8657763417001,
+     "mean_lyap_progress_reward": 0.6878757617620198,
+     "acquisition_rate": 1.0,
+     "sustained_fixation_rate": 0.0,
+     "mean_occupancy": 0.1909722222222222
+    },
+    {
+     "w_p": 1.05,
+     "w_d": 1.35,
+     "normative_J_mean": 90.63045156278802,
+     "mean_lyap_progress_reward": 0.6367267103572499,
+     "acquisition_rate": 0.0,
+     "sustained_fixation_rate": 0.0,
+     "mean_occupancy": 0.0
+    },
+    {
+     "w_p": 1.4,
+     "w_d": 0.0,
+     "normative_J_mean": 124.06178311695878,
+     "mean_lyap_progress_reward": 0.6397609949173922,
+     "acquisition_rate": 0.5,
+     "sustained_fixation_rate": 0.0,
+     "mean_occupancy": 0.06875
+    },
+    {
+     "w_p": 1.4,
+     "w_d": 0.3,
+     "normative_J_mean": 89.21095757765767,
+     "mean_lyap_progress_reward": 0.6660916026906367,
+     "acquisition_rate": 1.0,
+     "sustained_fixation_rate": 0.875,
+     "mean_occupancy": 0.39583333333333337
+    },
+    {
+     "w_p": 1.4,
+     "w_d": 0.65,
+     "normative_J_mean": 83.1358717133189,
+     "mean_lyap_progress_reward": 0.69232526323363,
+     "acquisition_rate": 1.0,
+     "sustained_fixation_rate": 1.0,
+     "mean_occupancy": 0.36041666666666666
+    },
+    {
+     "w_p": 1.4,
+     "w_d": 1.0,
+     "normative_J_mean": 85.91103188414067,
+     "mean_lyap_progress_reward": 0.6837081245337322,
+     "acquisition_rate": 1.0,
+     "sustained_fixation_rate": 0.125,
+     "mean_occupancy": 0.16319444444444445
+    },
+    {
+     "w_p": 1.4,
+     "w_d": 1.35,
+     "normative_J_mean": 95.83182695508279,
+     "mean_lyap_progress_reward": 0.6353178919658226,
+     "acquisition_rate": 0.125,
+     "sustained_fixation_rate": 0.0,
+     "mean_occupancy": 0.005555555555555556
+    }
+   ]
+  },
+  "recruit_offsets": {
+   "wp_grid": [
+    0.0,
+    0.35,
+    0.7,
+    1.05,
+    1.4
+   ],
+   "wd_grid": [
+    0.0,
+    0.3,
+    0.65,
+    1.0,
+    1.35
+   ],
+   "spearman_J_vs_sust": -0.7207692307692307,
+   "spearman_lyap_rew_vs_sust": 0.7638461538461538,
+   "zero_gain_valley": {
+    "w_p": 0.0,
+    "w_d": 0.0,
+    "normative_J_mean": 90.0,
+    "mean_lyap_progress_reward": 0.0,
+    "acquisition_rate": 0.0,
+    "sustained_fixation_rate": 0.0,
+    "mean_occupancy": 0.0
+   },
+   "undamped_ridge_mean_J": 63.307667213513504,
+   "undamped_ridge_mean_sust": 0.041666666666666664,
+   "stabilizing_basin_mean_J": 61.24452690565795,
+   "stabilizing_basin_mean_sust": 0.0,
+   "best_sustained_cell": {
+    "w_p": 1.4,
+    "w_d": 0.3,
+    "normative_J_mean": 60.08028906765517,
+    "mean_lyap_progress_reward": 0.6737938038634749,
+    "acquisition_rate": 1.0,
+    "sustained_fixation_rate": 1.0,
+    "mean_occupancy": 0.3229166666666667
+   },
+   "grid_cells": [
+    {
+     "w_p": 0.0,
+     "w_d": 0.0,
+     "normative_J_mean": 90.0,
+     "mean_lyap_progress_reward": 0.0,
+     "acquisition_rate": 0.0,
+     "sustained_fixation_rate": 0.0,
+     "mean_occupancy": 0.0
+    },
+    {
+     "w_p": 0.0,
+     "w_d": 0.3,
+     "normative_J_mean": 90.0,
+     "mean_lyap_progress_reward": 0.0,
+     "acquisition_rate": 0.0,
+     "sustained_fixation_rate": 0.0,
+     "mean_occupancy": 0.0
+    },
+    {
+     "w_p": 0.0,
+     "w_d": 0.65,
+     "normative_J_mean": 90.0,
+     "mean_lyap_progress_reward": 0.0,
+     "acquisition_rate": 0.0,
+     "sustained_fixation_rate": 0.0,
+     "mean_occupancy": 0.0
+    },
+    {
+     "w_p": 0.0,
+     "w_d": 1.0,
+     "normative_J_mean": 90.0,
+     "mean_lyap_progress_reward": 0.0,
+     "acquisition_rate": 0.0,
+     "sustained_fixation_rate": 0.0,
+     "mean_occupancy": 0.0
+    },
+    {
+     "w_p": 0.0,
+     "w_d": 1.35,
+     "normative_J_mean": 90.0,
+     "mean_lyap_progress_reward": 0.0,
+     "acquisition_rate": 0.0,
+     "sustained_fixation_rate": 0.0,
+     "mean_occupancy": 0.0
+    },
+    {
+     "w_p": 0.35,
+     "w_d": 0.0,
+     "normative_J_mean": 56.324315604289175,
+     "mean_lyap_progress_reward": 0.6707216563413638,
+     "acquisition_rate": 1.0,
+     "sustained_fixation_rate": 0.0,
+     "mean_occupancy": 0.11527777777777777
+    },
+    {
+     "w_p": 0.35,
+     "w_d": 0.3,
+     "normative_J_mean": 67.0796209508512,
+     "mean_lyap_progress_reward": 0.5405808941266339,
+     "acquisition_rate": 0.0,
+     "sustained_fixation_rate": 0.0,
+     "mean_occupancy": 0.0
+    },
+    {
+     "w_p": 0.35,
+     "w_d": 0.65,
+     "normative_J_mean": 75.69122373859665,
+     "mean_lyap_progress_reward": 0.39063064109275636,
+     "acquisition_rate": 0.0,
+     "sustained_fixation_rate": 0.0,
+     "mean_occupancy": 0.0
+    },
+    {
+     "w_p": 0.35,
+     "w_d": 1.0,
+     "normative_J_mean": 81.58550985064825,
+     "mean_lyap_progress_reward": 0.2884512897054086,
+     "acquisition_rate": 0.0,
+     "sustained_fixation_rate": 0.0,
+     "mean_occupancy": 0.0
+    },
+    {
+     "w_p": 0.35,
+     "w_d": 1.35,
+     "normative_J_mean": 85.22646730818886,
+     "mean_lyap_progress_reward": 0.2232343712508612,
+     "acquisition_rate": 0.0,
+     "sustained_fixation_rate": 0.0,
+     "mean_occupancy": 0.0
+    },
+    {
+     "w_p": 0.7,
+     "w_d": 0.0,
+     "normative_J_mean": 55.70739024623812,
+     "mean_lyap_progress_reward": 0.6418163191814119,
+     "acquisition_rate": 1.0,
+     "sustained_fixation_rate": 0.125,
+     "mean_occupancy": 0.19374999999999998
+    },
+    {
+     "w_p": 0.7,
+     "w_d": 0.3,
+     "normative_J_mean": 55.1232183877989,
+     "mean_lyap_progress_reward": 0.6713813892989026,
+     "acquisition_rate": 0.875,
+     "sustained_fixation_rate": 0.0,
+     "mean_occupancy": 0.06736111111111112
+    },
+    {
+     "w_p": 0.7,
+     "w_d": 0.65,
+     "normative_J_mean": 60.692052423169514,
+     "mean_lyap_progress_reward": 0.5879022592984386,
+     "acquisition_rate": 0.0,
+     "sustained_fixation_rate": 0.0,
+     "mean_occupancy": 0.0
+    },
+    {
+     "w_p": 0.7,
+     "w_d": 1.0,
+     "normative_J_mean": 65.84990992422576,
+     "mean_lyap_progress_reward": 0.48961236612549036,
+     "acquisition_rate": 0.0,
+     "sustained_fixation_rate": 0.0,
+     "mean_occupancy": 0.0
+    },
+    {
+     "w_p": 0.7,
+     "w_d": 1.35,
+     "normative_J_mean": 70.9597339163841,
+     "mean_lyap_progress_reward": 0.40837555985302976,
+     "acquisition_rate": 0.0,
+     "sustained_fixation_rate": 0.0,
+     "mean_occupancy": 0.0
+    },
+    {
+     "w_p": 1.05,
+     "w_d": 0.0,
+     "normative_J_mean": 61.05069272144284,
+     "mean_lyap_progress_reward": 0.6188323677136202,
+     "acquisition_rate": 1.0,
+     "sustained_fixation_rate": 0.0,
+     "mean_occupancy": 0.1375
+    },
+    {
+     "w_p": 1.05,
+     "w_d": 0.3,
+     "normative_J_mean": 54.25104802560929,
+     "mean_lyap_progress_reward": 0.6848518218001148,
+     "acquisition_rate": 1.0,
+     "sustained_fixation_rate": 0.125,
+     "mean_occupancy": 0.20625
+    },
+    {
+     "w_p": 1.05,
+     "w_d": 0.65,
+     "normative_J_mean": 55.66525553661074,
+     "mean_lyap_progress_reward": 0.6513054541681769,
+     "acquisition_rate": 0.25,
+     "sustained_fixation_rate": 0.0,
+     "mean_occupancy": 0.013888888888888888
+    },
+    {
+     "w_p": 1.05,
+     "w_d": 1.0,
+     "normative_J_mean": 60.299766667697455,
+     "mean_lyap_progress_reward": 0.5734371557772432,
+     "acquisition_rate": 0.0,
+     "sustained_fixation_rate": 0.0,
+     "mean_occupancy": 0.0
+    },
+    {
+     "w_p": 1.05,
+     "w_d": 1.35,
+     "normative_J_mean": 64.32237516162573,
+     "mean_lyap_progress_reward": 0.5024679865335557,
+     "acquisition_rate": 0.0,
+     "sustained_fixation_rate": 0.0,
+     "mean_occupancy": 0.0
+    },
+    {
+     "w_p": 1.4,
+     "w_d": 0.0,
+     "normative_J_mean": 73.16491867285954,
+     "mean_lyap_progress_reward": 0.6068772991176068,
+     "acquisition_rate": 1.0,
+     "sustained_fixation_rate": 0.0,
+     "mean_occupancy": 0.14444444444444443
+    },
+    {
+     "w_p": 1.4,
+     "w_d": 0.3,
+     "normative_J_mean": 60.08028906765517,
+     "mean_lyap_progress_reward": 0.6737938038634749,
+     "acquisition_rate": 1.0,
+     "sustained_fixation_rate": 1.0,
+     "mean_occupancy": 0.3229166666666667
+    },
+    {
+     "w_p": 1.4,
+     "w_d": 0.65,
+     "normative_J_mean": 56.32176381954004,
+     "mean_lyap_progress_reward": 0.6872212982114528,
+     "acquisition_rate": 1.0,
+     "sustained_fixation_rate": 0.0,
+     "mean_occupancy": 0.1701388888888889
+    },
+    {
+     "w_p": 1.4,
+     "w_d": 1.0,
+     "normative_J_mean": 57.47464672853909,
+     "mean_lyap_progress_reward": 0.6619090834631021,
+     "acquisition_rate": 0.5,
+     "sustained_fixation_rate": 0.0,
+     "mean_occupancy": 0.022916666666666665
+    },
+    {
+     "w_p": 1.4,
+     "w_d": 1.35,
+     "normative_J_mean": 59.61523797312913,
+     "mean_lyap_progress_reward": 0.619558169748218,
+     "acquisition_rate": 0.0,
+     "sustained_fixation_rate": 0.0,
+     "mean_occupancy": 0.0
+    }
+   ]
+  }
+ },
+ "part3_five_factor_audit": {
+  "factor1_observability": {
+   "gramian_rank_pos_1step": 2,
+   "gramian_rank_pos_2step": 4,
+   "gramian_rank_explicit_u8": 4,
+   "empirical_velocity_decoding_R2": {
+    "R2_v_from_instant_100LIF": -0.2877673646611145,
+    "R2_v_from_2step_lag_100LIF": -0.30595447430900924,
+    "R2_v_from_5step_lag_100LIF": -0.46797511054362984,
+    "R2_v_from_2step_pos_4ch": 0.5707455396474159,
+    "R2_v_from_explicit_u8": 0.8849898889938201
+   }
+  },
+  "factor3_controllability_kv0": {
+   "explicit_u8_spiking_controller": {
+    "normative_J_mean": 74.87547792463188,
+    "mean_lyap_progress_reward": 0.30564996262659644,
+    "acquisition_rate": 1.0,
+    "sustained_fixation_rate": 1.0,
+    "mean_occupancy": 0.41224999999999995
+   },
+   "position_only_2step_td_spiking_controller": {
+    "sustained_fixation_rate": 1.0,
+    "acquisition_rate": 1.0,
+    "normative_J_mean": 85.74511786916143,
+    "mean_occupancy": 0.43875000000000003
+   }
+  }
+ }
+}
