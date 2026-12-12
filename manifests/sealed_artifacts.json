@@ -3124,6 +3124,16 @@
    "path": "results/fixation_boat/stage1_diagnostic_oracle_and_5factor_audit_2025.json",
    "blob": "df209007e826979a7c73233c370da7c2cc27091b",
    "sealed_in": "69a0bd2"
+  },
+  {
+   "path": "results/lansa_divergence/complex_L_collective_modes_and_swaps_v1.json",
+   "blob": "c06435c79c41cf3fbd0e29a4513610721dce397d",
+   "sealed_in": "1fb8315"
+  },
+  {
+   "path": "results/fixation_boat/stage1_temporal_representation_and_objectives_2025.json",
+   "blob": "5b7d0923bbbb5e3bc0123864154544aa62202c13",
+   "sealed_in": "1fb8315"
   }
  ]
 }
