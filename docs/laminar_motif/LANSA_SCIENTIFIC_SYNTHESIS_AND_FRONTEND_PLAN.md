@@ -183,7 +183,15 @@ Paired-seed (`1, 2, 3`) analytical + GPU mechanistic package (`max_eph_kirchhoff
 - **Cross-Area LOAO Residual Attribution:**
   - Morphological forward-operator divergence $\|K_{\mathrm{area}} - K_{\mathrm{V1}}\|_F / \|K_{\mathrm{V1}}\|_F$ is `0.416` (`V4_IT`) and `0.680` (`dlPFC`) in $\alpha/\beta$ (Chen 2023 9-population JS divergence: `0.0061` and `0.0107` bits). Applying Chen 2023 density reweighting to the `V1` circuit leaves `V4` essentially unchanged (`r_ab = 0.3106 -> 0.3054`), whereas area-specific reoptimization of `M0` on `K_area` recovers `(0.9513, 0.8342)` in `V4_IT` and `(0.9167, 0.9407)` in `dlPFC`, isolating the preserved LOAO `holdout_V4_IT_macaque` failure (`r_ab = 0.2324, r_gm40 = 0.3760`) to fixed-weight mismatch across area-specific dipole morphology.
 
-### 2.13 Spectrum-Blind Emergence Diagnosis (`emergence_failure_diagnosis_v1.json`)
+### 2.13 Complex Effective Interactions $\mathbf{L}(\omega)$, Biophysical Collective Modes & Controlled Cross-Area Swaps (`complex_L_collective_modes_and_swaps_v1.json`)
+- **Complex $\mathbf{L}(\omega)$ Stability Margin, Resolvent Gain & Spectrum-Blind Biophysical Sweep (`C0..C5`, `n = 2` seeds):**
+  - Across `C0_baseline` $\to$ `C3_balanced_high_rec` $\to$ `C4_high_rec_no_adapt`, the full frequency-domain Nyquist margin $\min_\omega \sigma_{\min}(\mathbf{I} - \mathbf{L}(\omega))$ narrows (`0.435 -> 0.151 -> 0.106`), peak $\alpha/\beta$ resolvent gain rises (`1.657 -> 2.156 -> 2.248`), and AdEx collective mode condensation nearly doubles (`top1_var_frac_ab = 0.279 -> 0.382 -> 0.534`), accompanied by rising linear-response-to-AdEx top-mode overlap (`0.025 -> 0.123 -> 0.400`).
+  - However, without laminar-specific spectral optimization, these condensed collective modes remain misaligned with the empirical SL template (`V1_r_ab = +0.348 -> -0.219 -> -0.342`, `ov_adex_tgt = 0.373 -> 0.008 -> 0.003`).
+- **Controlled $2\times 2\times 2$ Cross-Area Operator Swaps & Shapley Attribution (`G_max = 2.0`, `shapley_sum_err < 1e-16`):**
+  - For `V1 -> V4_IT_macaque` (`r_ab`: `0.9291 -> 0.7071`, `total_delta = -0.2220`): morphology (`shapley_M = -0.0370`), Chen 2023 abundance (`shapley_P = -0.0763`), and compensatory circuit dynamics (`shapley_C = -0.1087`); for `r_gm40` (`0.0809 -> 0.4346`, `+0.3537`): `shapley_M = +0.1125`, `shapley_P = -0.1015`, `shapley_C = +0.3427`.
+  - For `V1 -> dlPFC_macaque` (`r_ab`: `0.9291 -> 0.8069`, `total_delta = -0.1223`): `shapley_M = -0.0367`, `shapley_P = -0.1060`, `shapley_C = +0.0204` (`int_MC = +0.1238`); for `r_gm40` (`0.0809 -> 0.6752`, `+0.5943`): `shapley_M = +0.4910`, `shapley_P = -0.1291`, `shapley_C = +0.2324`. Preserved LOAO `holdout_V4_IT_macaque`: `r_ab = 0.2324`, `r_gm40 = 0.3760`.
+
+### 2.14 Spectrum-Blind Emergence Diagnosis (`emergence_failure_diagnosis_v1.json`)
 - Baseline recurrent-to-external excitatory ratio `g_rec_E / g_ext <= 0.0133` (`0.01325` in `D`, `B0`).
 - Within the tested `I1` recurrent-excitation interventions on the `B0` baseline (`I1` in `0.223–0.314`), strengthening recurrent excitation recovers deep alpha/beta organization (`r_ab = +0.550`, `10–30 Hz` power `+4.09 dB`) while degrading gamma correspondence (`r_gm40 = +0.058`).
 

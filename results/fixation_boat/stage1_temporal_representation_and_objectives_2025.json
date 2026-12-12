@@ -1,0 +1,396 @@
+{
+ "schema_version": "fixation_temporal_representation_and_objectives_2025_v1",
+ "seed": 2025,
+ "held_out_seed_2026_untouched": true,
+ "k_v": 0.0,
+ "jit_equivalence": {
+  "n_intervals": 5,
+  "max_spike_diff": 0,
+  "total_spikes_ref": 425,
+  "total_spikes_jit": 425,
+  "bit_identical": true
+ },
+ "fast_plant_parity_max_abs_err": 2.254564499537537e-07,
+ "runtime_s": 142.12290370400297,
+ "part1_temporal_representations": {
+  "decoding_from_position_only": {
+   "T0_memoryless_LIF": {
+    "R2_v_test": -0.17505220943385935,
+    "R2_p_test": -0.014735506247399055,
+    "n_features": 100
+   },
+   "T1_fast_slow_syn_filters": {
+    "R2_v_test": 0.4103601642932527,
+    "R2_p_test": 0.7344506773161742,
+    "n_features": 8
+   },
+   "T2_adaptive_LIF_relay": {
+    "R2_v_test": -0.2204003728281798,
+    "R2_p_test": 0.820636907861433,
+    "n_features": 8
+   },
+   "T3_heterog_recurrent_LIF": {
+    "R2_v_test": -2.461608370762424,
+    "R2_p_test": 0.1612877578867692,
+    "n_features": 100
+   }
+  },
+  "constructive_T1_fast_slow_control_kv0": {
+   "normative_J_mean": 84.66718474468762,
+   "shaped_O2_mean": 1.0229046927184293,
+   "lyap_dwell_O3_mean": 0.7814655355776645,
+   "acquisition_rate": 1.0,
+   "sustained_fixation_rate": 1.0,
+   "mean_occupancy": 0.325625
+  }
+ },
+ "part2_valley_free_objectives": {
+  "wp_grid": [
+   0.0,
+   0.35,
+   0.7,
+   1.05,
+   1.4
+  ],
+  "wd_grid": [
+   0.0,
+   0.3,
+   0.65,
+   1.0,
+   1.35
+  ],
+  "spearman_O1_J_vs_sust": -0.38,
+  "spearman_O2_shaped_vs_sust": 0.8969230769230769,
+  "spearman_O3_lyap_dwell_vs_sust": 0.9346153846153846,
+  "zero_gain_cell": {
+   "w_p": 0.0,
+   "w_d": 0.0,
+   "normative_J_mean": 90.0,
+   "shaped_O2_mean": 7.453306344157345e-06,
+   "lyap_dwell_O3_mean": 0.0,
+   "acquisition_rate": 0.0,
+   "sustained_fixation_rate": 0.0,
+   "mean_occupancy": 0.0
+  },
+  "ridge_mean_O2": 0.8253085251742015,
+  "basin_mean_O2": 0.970182819041047,
+  "valley_eliminated_O2": true,
+  "grid_cells": [
+   {
+    "w_p": 0.0,
+    "w_d": 0.0,
+    "normative_J_mean": 90.0,
+    "shaped_O2_mean": 7.453306344157345e-06,
+    "lyap_dwell_O3_mean": 0.0,
+    "acquisition_rate": 0.0,
+    "sustained_fixation_rate": 0.0,
+    "mean_occupancy": 0.0
+   },
+   {
+    "w_p": 0.0,
+    "w_d": 0.3,
+    "normative_J_mean": 90.0,
+    "shaped_O2_mean": 7.453306344157345e-06,
+    "lyap_dwell_O3_mean": 0.0,
+    "acquisition_rate": 0.0,
+    "sustained_fixation_rate": 0.0,
+    "mean_occupancy": 0.0
+   },
+   {
+    "w_p": 0.0,
+    "w_d": 0.65,
+    "normative_J_mean": 90.0,
+    "shaped_O2_mean": 7.453306344157345e-06,
+    "lyap_dwell_O3_mean": 0.0,
+    "acquisition_rate": 0.0,
+    "sustained_fixation_rate": 0.0,
+    "mean_occupancy": 0.0
+   },
+   {
+    "w_p": 0.0,
+    "w_d": 1.0,
+    "normative_J_mean": 90.0,
+    "shaped_O2_mean": 7.453306344157345e-06,
+    "lyap_dwell_O3_mean": 0.0,
+    "acquisition_rate": 0.0,
+    "sustained_fixation_rate": 0.0,
+    "mean_occupancy": 0.0
+   },
+   {
+    "w_p": 0.0,
+    "w_d": 1.35,
+    "normative_J_mean": 90.0,
+    "shaped_O2_mean": 7.453306344157345e-06,
+    "lyap_dwell_O3_mean": 0.0,
+    "acquisition_rate": 0.0,
+    "sustained_fixation_rate": 0.0,
+    "mean_occupancy": 0.0
+   },
+   {
+    "w_p": 0.35,
+    "w_d": 0.0,
+    "normative_J_mean": 56.324315604289175,
+    "shaped_O2_mean": 0.8459611279082201,
+    "lyap_dwell_O3_mean": 0.8436383230080304,
+    "acquisition_rate": 1.0,
+    "sustained_fixation_rate": 0.0,
+    "mean_occupancy": 0.11527777777777777
+   },
+   {
+    "w_p": 0.35,
+    "w_d": 0.3,
+    "normative_J_mean": 56.35761066890392,
+    "shaped_O2_mean": 0.8578965907519984,
+    "lyap_dwell_O3_mean": 0.8510794551741365,
+    "acquisition_rate": 1.0,
+    "sustained_fixation_rate": 0.0,
+    "mean_occupancy": 0.11875
+   },
+   {
+    "w_p": 0.35,
+    "w_d": 0.65,
+    "normative_J_mean": 56.80163120619622,
+    "shaped_O2_mean": 0.8603978530897506,
+    "lyap_dwell_O3_mean": 0.8544567811059254,
+    "acquisition_rate": 1.0,
+    "sustained_fixation_rate": 0.0,
+    "mean_occupancy": 0.12013888888888888
+   },
+   {
+    "w_p": 0.35,
+    "w_d": 1.0,
+    "normative_J_mean": 57.14558731497114,
+    "shaped_O2_mean": 0.868725329489994,
+    "lyap_dwell_O3_mean": 0.8602103837609991,
+    "acquisition_rate": 1.0,
+    "sustained_fixation_rate": 0.0,
+    "mean_occupancy": 0.12291666666666665
+   },
+   {
+    "w_p": 0.35,
+    "w_d": 1.35,
+    "normative_J_mean": 57.76617206557317,
+    "shaped_O2_mean": 0.8669108204459224,
+    "lyap_dwell_O3_mean": 0.8579540031835619,
+    "acquisition_rate": 1.0,
+    "sustained_fixation_rate": 0.0,
+    "mean_occupancy": 0.12083333333333332
+   },
+   {
+    "w_p": 0.7,
+    "w_d": 0.0,
+    "normative_J_mean": 55.70739024623812,
+    "shaped_O2_mean": 0.9257061770646859,
+    "lyap_dwell_O3_mean": 0.9324413191814116,
+    "acquisition_rate": 1.0,
+    "sustained_fixation_rate": 0.125,
+    "mean_occupancy": 0.19374999999999998
+   },
+   {
+    "w_p": 0.7,
+    "w_d": 0.3,
+    "normative_J_mean": 56.35217871659785,
+    "shaped_O2_mean": 0.9588965110532519,
+    "lyap_dwell_O3_mean": 0.9789067942451419,
+    "acquisition_rate": 1.0,
+    "sustained_fixation_rate": 0.125,
+    "mean_occupancy": 0.21875
+   },
+   {
+    "w_p": 0.7,
+    "w_d": 0.65,
+    "normative_J_mean": 57.1159988389928,
+    "shaped_O2_mean": 0.9936702099590589,
+    "lyap_dwell_O3_mean": 1.0289853856440596,
+    "acquisition_rate": 1.0,
+    "sustained_fixation_rate": 0.125,
+    "mean_occupancy": 0.24583333333333335
+   },
+   {
+    "w_p": 0.7,
+    "w_d": 1.0,
+    "normative_J_mean": 57.30513945217807,
+    "shaped_O2_mean": 1.0248950626381834,
+    "lyap_dwell_O3_mean": 1.0993097421363667,
+    "acquisition_rate": 1.0,
+    "sustained_fixation_rate": 0.875,
+    "mean_occupancy": 0.28888888888888886
+   },
+   {
+    "w_p": 0.7,
+    "w_d": 1.35,
+    "normative_J_mean": 58.313884445245684,
+    "shaped_O2_mean": 1.0491932702891718,
+    "lyap_dwell_O3_mean": 1.128989324942074,
+    "acquisition_rate": 1.0,
+    "sustained_fixation_rate": 0.875,
+    "mean_occupancy": 0.30486111111111114
+   },
+   {
+    "w_p": 1.05,
+    "w_d": 0.0,
+    "normative_J_mean": 61.05069272144284,
+    "shaped_O2_mean": 0.8285499099572404,
+    "lyap_dwell_O3_mean": 0.8250823677136199,
+    "acquisition_rate": 1.0,
+    "sustained_fixation_rate": 0.0,
+    "mean_occupancy": 0.1375
+   },
+   {
+    "w_p": 1.05,
+    "w_d": 0.3,
+    "normative_J_mean": 62.098571141488236,
+    "shaped_O2_mean": 0.8676998565795238,
+    "lyap_dwell_O3_mean": 0.875422888785235,
+    "acquisition_rate": 1.0,
+    "sustained_fixation_rate": 0.0,
+    "mean_occupancy": 0.16319444444444442
+   },
+   {
+    "w_p": 1.05,
+    "w_d": 0.65,
+    "normative_J_mean": 62.801434541839285,
+    "shaped_O2_mean": 0.9267428727830636,
+    "lyap_dwell_O3_mean": 0.9235324787942181,
+    "acquisition_rate": 1.0,
+    "sustained_fixation_rate": 0.125,
+    "mean_occupancy": 0.1847222222222222
+   },
+   {
+    "w_p": 1.05,
+    "w_d": 1.0,
+    "normative_J_mean": 63.89929838687546,
+    "shaped_O2_mean": 0.9737630692925147,
+    "lyap_dwell_O3_mean": 0.9722560594367102,
+    "acquisition_rate": 1.0,
+    "sustained_fixation_rate": 0.25,
+    "mean_occupancy": 0.21041666666666664
+   },
+   {
+    "w_p": 1.05,
+    "w_d": 1.35,
+    "normative_J_mean": 65.00297665149591,
+    "shaped_O2_mean": 1.0204557621746528,
+    "lyap_dwell_O3_mean": 1.0913968016860407,
+    "acquisition_rate": 1.0,
+    "sustained_fixation_rate": 0.375,
+    "mean_occupancy": 0.28402777777777777
+   },
+   {
+    "w_p": 1.4,
+    "w_d": 0.0,
+    "normative_J_mean": 73.16491867285954,
+    "shaped_O2_mean": 0.7216694885006781,
+    "lyap_dwell_O3_mean": 0.8235439657842734,
+    "acquisition_rate": 1.0,
+    "sustained_fixation_rate": 0.0,
+    "mean_occupancy": 0.14444444444444443
+   },
+   {
+    "w_p": 1.4,
+    "w_d": 0.3,
+    "normative_J_mean": 73.99797245709077,
+    "shaped_O2_mean": 0.7811822536165799,
+    "lyap_dwell_O3_mean": 0.8558808973387253,
+    "acquisition_rate": 1.0,
+    "sustained_fixation_rate": 0.0,
+    "mean_occupancy": 0.1534722222222222
+   },
+   {
+    "w_p": 1.4,
+    "w_d": 0.65,
+    "normative_J_mean": 74.35643692982845,
+    "shaped_O2_mean": 0.8569755711073324,
+    "lyap_dwell_O3_mean": 0.8929852658280607,
+    "acquisition_rate": 1.0,
+    "sustained_fixation_rate": 0.0,
+    "mean_occupancy": 0.16597222222222222
+   },
+   {
+    "w_p": 1.4,
+    "w_d": 1.0,
+    "normative_J_mean": 75.18840639472432,
+    "shaped_O2_mean": 0.9168170176330843,
+    "lyap_dwell_O3_mean": 0.9223887339741484,
+    "acquisition_rate": 1.0,
+    "sustained_fixation_rate": 0.0,
+    "mean_occupancy": 0.17777777777777776
+   },
+   {
+    "w_p": 1.4,
+    "w_d": 1.35,
+    "normative_J_mean": 75.97294262207228,
+    "shaped_O2_mean": 0.9691325354923607,
+    "lyap_dwell_O3_mean": 0.9783633299176528,
+    "acquisition_rate": 1.0,
+    "sustained_fixation_rate": 0.0,
+    "mean_occupancy": 0.20972222222222223
+   }
+  ]
+ },
+ "part3_discriminating_bio_readout_arms": {
+  "B0_legacy_obj_fast_slow": {
+   "arm_name": "B0_legacy_obj_fast_slow",
+   "use_shaped_obj": false,
+   "use_node_pert": false,
+   "ep40_eval": {
+    "normative_J_mean": 250.6103773712361,
+    "shaped_O2_mean": -0.08382012154227356,
+    "lyap_dwell_O3_mean": -0.16047921472401136,
+    "acquisition_rate": 0.0,
+    "sustained_fixation_rate": 0.0,
+    "mean_occupancy": 0.0
+   },
+   "ep60_eval": {
+    "normative_J_mean": 200.47670338324366,
+    "shaped_O2_mean": 0.05405307355372944,
+    "lyap_dwell_O3_mean": 0.0481257841541158,
+    "acquisition_rate": 0.05,
+    "sustained_fixation_rate": 0.05,
+    "mean_occupancy": 0.017499999999999998
+   }
+  },
+  "B1_shaped_obj_fast_slow": {
+   "arm_name": "B1_shaped_obj_fast_slow",
+   "use_shaped_obj": true,
+   "use_node_pert": false,
+   "ep40_eval": {
+    "normative_J_mean": 303.7195464959428,
+    "shaped_O2_mean": -0.12042534148260464,
+    "lyap_dwell_O3_mean": -0.4955640529462973,
+    "acquisition_rate": 0.3,
+    "sustained_fixation_rate": 0.05,
+    "mean_occupancy": 0.0305
+   },
+   "ep60_eval": {
+    "normative_J_mean": 244.59779484338895,
+    "shaped_O2_mean": -0.05682920330046404,
+    "lyap_dwell_O3_mean": -0.25432336050879323,
+    "acquisition_rate": 0.1,
+    "sustained_fixation_rate": 0.1,
+    "mean_occupancy": 0.02375
+   }
+  },
+  "B2_shaped_obj_local_node_pert": {
+   "arm_name": "B2_shaped_obj_local_node_pert",
+   "use_shaped_obj": true,
+   "use_node_pert": true,
+   "ep40_eval": {
+    "normative_J_mean": 227.78790739651362,
+    "shaped_O2_mean": 0.22234829025724304,
+    "lyap_dwell_O3_mean": 0.06824302698825166,
+    "acquisition_rate": 0.6,
+    "sustained_fixation_rate": 0.45,
+    "mean_occupancy": 0.131625
+   },
+   "ep60_eval": {
+    "normative_J_mean": 452.5316056337077,
+    "shaped_O2_mean": -0.38224896239821693,
+    "lyap_dwell_O3_mean": -0.8813559016124902,
+    "acquisition_rate": 0.1,
+    "sustained_fixation_rate": 0.0,
+    "mean_occupancy": 0.0055
+   }
+  }
+ }
+}
