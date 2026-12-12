@@ -3134,6 +3134,16 @@
    "path": "results/fixation_boat/stage1_temporal_representation_and_objectives_2025.json",
    "blob": "5b7d0923bbbb5e3bc0123864154544aa62202c13",
    "sealed_in": "1fb8315"
+  },
+  {
+   "path": "results/fixation_boat/stage1_acquisition_vs_retention_2025.json",
+   "blob": "8d0b0d35dd9c91d2424552aa44e9be04f39aaa79",
+   "sealed_in": "dd9e086"
+  },
+  {
+   "path": "results/lansa_divergence/mode_selective_and_ephaptic_sweep_v1.json",
+   "blob": "a2ff87593ecc55c77ba3fe89194f7a545d9ca7ce",
+   "sealed_in": "dd9e086"
   }
  ]
 }
