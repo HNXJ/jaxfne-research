@@ -3114,6 +3114,16 @@
    "path": "results/fixation_boat/stage1_oracle_convergence_and_bio_plasticity_2025.json",
    "blob": "2fd6f3e189ad49fed906d9d29b3c85239f17432b",
    "sealed_in": "6d204e2"
+  },
+  {
+   "path": "results/lansa_divergence/adex_transfer_and_area_residuals_v1.json",
+   "blob": "bdd4f663be1a2f87215b676c3a5242ff0a0609a3",
+   "sealed_in": "69a0bd2"
+  },
+  {
+   "path": "results/fixation_boat/stage1_diagnostic_oracle_and_5factor_audit_2025.json",
+   "blob": "df209007e826979a7c73233c370da7c2cc27091b",
+   "sealed_in": "69a0bd2"
   }
  ]
 }
