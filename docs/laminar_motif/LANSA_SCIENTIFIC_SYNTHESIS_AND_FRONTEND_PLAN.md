@@ -209,7 +209,14 @@ Paired-seed (`1, 2, 3`) analytical + GPU mechanistic package (`max_eph_kirchhoff
 - **Population-Specific Measured $\chi_{\mathrm{pop}}(\omega)$ & Closed-Loop $\mathbf{G}_{\mathrm{cl}}(\omega)$ (`MS0`, `MS1`, `MS3`, `MS4`):**
   - Simultaneous 9-probe open-loop measurements at exact operating DC currents directly capture adaptation shifts (`MS3` $\chi_{\mathrm{pop}}(20~\mathrm{Hz})$: `S_E` rises $78.17 \to 153.36~\mathrm{Hz/nA}$ while `D_E` drops $133.39 \to 81.02~\mathrm{Hz/nA}$). In `MS4`, $\alpha/\beta$ top-mode overlap improves (`0.115 -> 0.170`), yet $\mathbf{G}_{\mathrm{cl}}$ vs.\ $(\mathbf{I}-\mathbf{L}_{\mathrm{pop}})^{-1}\mathrm{diag}(\chi_{\mathrm{pop}})$ relative Frobenius error at $20~\mathrm{Hz}$ remains `0.954`--`1.049`, showing single-population linear response does not fully capture closed-loop nonlinear spike-train coupling.
 
-### 2.16 Spectrum-Blind Emergence Diagnosis (`emergence_failure_diagnosis_v1.json`)
+### 2.16 Lock-In Conductance-Shunting Audit & Chi-Guided Joint Realizations (`lockin_chi_shunting_and_joint_realizations_v1.json`)
+- **High-SNR Lock-In Demodulation & Conductance-Shunting Audit (`MS0`, `MS4`, `seed=0`, `10 s` eval):**
+  - 9-tone sinusoidal lock-in demodulation (`SNR = 11.80/6.31` for `MS0`, `9.84/5.85` for `MS4` at `20/60 Hz`) reduces the `20 Hz` full $9\times 9$ closed-loop response prediction error $\mathbf{G}_{\mathrm{cl}}$ from `0.954`--`1.049` (broadband Welch) down to `0.337` (`MS0`, diag `0.212`) and `0.411` (`MS4`, diag `0.242`), proving the earlier `~1.0` error was predominantly finite-sample Welch variance.
+  - Adding exact mean synaptic shunting conductance (`mean_g_syn_nS_E = 6.19` nS in `MS0`, `5.82` nS in `MS4`) lowers open-loop $\chi(20~\mathrm{Hz})$ (`S_E: 77.82 -> 65.91` in `MS0`; `94.90 -> 56.75 Hz/nA` in `MS4`) and yields `full_rel_frob = 0.354` (`MS0`) and `0.472` (`MS4`), isolating a `~34%`--`47%` residual nonlinear/spike-synchrony gap.
+- **$\chi_{\mathrm{pop}}$-Guided Constrained Joint Realizations (`J0..J3`, $N=1{,}200$, $n=3$ seeds, ZERO spectral optimization):**
+  - Decoupling `D_PV -> D_E` suppression and boosting deep drive (`J1_chi_balanced_op`, `J2_laminar_EI_decoupled_rec`) restores `D_E` firing rate (`1.13 -> 2.45 -> 3.47 Hz`) and raises deep $\alpha/\beta$ mode loading (`u1_D_over_S_loading_ab = 0.026 -> 0.236 -> 1.714`) and blind V1 LFP $r_{\alpha\beta}$ (`+0.026 -> +0.161 -> +0.205`, $r_\gamma = +0.053$), whereas `J3_chi_guided_sparse_pathway` drops $r_{\alpha\beta}$ to `-0.003`. Without spectral/inter-laminar phase coordination, none reaches $r_{\alpha\beta}, r_\gamma \ge 0.60$.
+
+### 2.17 Spectrum-Blind Emergence Diagnosis (`emergence_failure_diagnosis_v1.json`)
 - Baseline recurrent-to-external excitatory ratio `g_rec_E / g_ext <= 0.0133` (`0.01325` in `D`, `B0`).
 - Within the tested `I1` recurrent-excitation interventions on the `B0` baseline (`I1` in `0.223–0.314`), strengthening recurrent excitation recovers deep alpha/beta organization (`r_ab = +0.550`, `10–30 Hz` power `+4.09 dB`) while degrading gamma correspondence (`r_gm40 = +0.058`).
 
