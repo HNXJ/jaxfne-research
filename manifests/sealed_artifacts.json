@@ -3154,6 +3154,16 @@
    "path": "results/fixation_boat/stage1_stability_plasticity_and_variance_2025.json",
    "blob": "1ca11b1ab61ea0a80eeeedfe9e0314ababb2b8e2",
    "sealed_in": "41a6855"
+  },
+  {
+   "path": "results/lansa_divergence/lockin_chi_shunting_and_joint_realizations_v1.json",
+   "blob": "cff7cc47e6753306204002bc2b89aa6b253c7237",
+   "sealed_in": "e966ffb"
+  },
+  {
+   "path": "results/fixation_boat/stage1_dual_consolidation_and_freeze_2025.json",
+   "blob": "713eb202035dc9a327286a4be95bc3a564189bb0",
+   "sealed_in": "e966ffb"
   }
  ]
 }
