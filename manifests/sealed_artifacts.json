@@ -3144,6 +3144,16 @@
    "path": "results/lansa_divergence/mode_selective_and_ephaptic_sweep_v1.json",
    "blob": "a2ff87593ecc55c77ba3fe89194f7a545d9ca7ce",
    "sealed_in": "dd9e086"
+  },
+  {
+   "path": "results/lansa_divergence/ephaptic_physical_closure_and_pop_chi_v1.json",
+   "blob": "c5c1af1fa905143caa971ab1ea254899b03a67e7",
+   "sealed_in": "41a6855"
+  },
+  {
+   "path": "results/fixation_boat/stage1_stability_plasticity_and_variance_2025.json",
+   "blob": "1ca11b1ab61ea0a80eeeedfe9e0314ababb2b8e2",
+   "sealed_in": "41a6855"
   }
  ]
 }
