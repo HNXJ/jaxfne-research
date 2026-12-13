@@ -68,6 +68,7 @@ def simulate_adex_with_ephaptic_and_currents(
     generic_noise_rms_pA: np.ndarray | None = None,
     generic_noise_tau_ms: float = 15.0,
     generic_noise_seed: int = 777,
+    I_stim_1ms_pA: np.ndarray | None = None,
 ) -> dict[str, Any]:
     """Simulate AdEx network with optional EPH-1 feedback and 1 ms binned per-cell currents."""
     import jax
@@ -145,6 +146,8 @@ def simulate_adex_with_ephaptic_and_currents(
         if q_replay is not None
         else None
     )
+    use_stim_1ms = I_stim_1ms_pA is not None
+    stim_1ms_j = jnp.asarray(I_stim_1ms_pA, dtype) if use_stim_1ms else jnp.zeros((n_ms, 1), dtype)
     if e_layer_masks is not None:
         ew = np.asarray(e_layer_masks, dtype=np.float64)
         ew = ew / np.maximum(ew.sum(axis=1, keepdims=True), 1.0)
@@ -152,7 +155,8 @@ def simulate_adex_with_ephaptic_and_currents(
     else:
         e_w_j = jnp.full((3, N), 1.0 / float(N), dtype=dtype)
 
-    def _one_step(carry, q_rep_step):
+    def _one_step(carry, step_in):
+        q_rep_step, stim_step = step_in
         V, w, ref, g, g_rec, ring, ering, q_prev, eta_prev, t, rkey, nkey = carry
         rkey, ks = jax.random.split(rkey)
 
@@ -207,7 +211,7 @@ def simulate_adex_with_ephaptic_and_currents(
             eta_now = eta_prev
 
         I_syn_net_all = jnp.sum(I_tot_all, axis=1)
-        I_step = I_syn_net_all + I_const + I_eph + eta_now
+        I_step = I_syn_net_all + I_const + I_eph + eta_now + (stim_step if use_stim_1ms else jnp.float32(0.0))
         (V, w, ref), spk = ea.adex_step((V, w, ref), I_step, params, dt_ms, "default")
 
         if record_field:
@@ -252,7 +256,12 @@ def simulate_adex_with_ephaptic_and_currents(
         )
         return (V, w, ref, g, g_rec, ring, ering, q_new, eta_now, t + 1, rkey, nkey), outs
 
-    def _ms_block(carry, q_rep_ms):
+    def _ms_block(carry, ms_in):
+        q_rep_ms, stim_ms = ms_in
+        if q_rep_ms is None:
+            step_xs = (None, jnp.broadcast_to(stim_ms, (bin_steps, stim_ms.shape[0])))
+        else:
+            step_xs = (q_rep_ms, jnp.broadcast_to(stim_ms, (bin_steps, stim_ms.shape[0])))
         carry, (
             spks,
             irec,
@@ -268,7 +277,7 @@ def simulate_adex_with_ephaptic_and_currents(
             inoisesq,
             qmax,
             qused,
-        ) = jax.lax.scan(_one_step, carry, q_rep_ms, length=bin_steps)
+        ) = jax.lax.scan(_one_step, carry, step_xs, length=bin_steps)
         return carry, (
             spks,
             jnp.mean(irec, axis=0),
@@ -296,6 +305,7 @@ def simulate_adex_with_ephaptic_and_currents(
     q0 = jnp.zeros((n_eph_ch,), dtype)
 
     carry0 = (V0, w0, ref0, g0, g_rec0, ring0, ering0, q0, eta0, jnp.int32(0), key, nkey0)
+    ms_xs = (q_rep_b, stim_1ms_j)
     _, (
         spks_b,
         irec_1ms,
@@ -311,7 +321,7 @@ def simulate_adex_with_ephaptic_and_currents(
         inoisesq_1ms,
         qmax_1ms,
         qused_b,
-    ) = jax.lax.scan(_ms_block, carry0, q_rep_b, length=n_ms)
+    ) = jax.lax.scan(_ms_block, carry0, ms_xs, length=n_ms)
 
     spikes = np.asarray(spks_b).reshape(n_steps, N)
     itot_np = np.asarray(itot_1ms, dtype=np.float32)

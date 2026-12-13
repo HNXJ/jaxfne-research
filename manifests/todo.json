@@ -265,6 +265,89 @@
     ],
     "downstream_unlock": [],
     "retired_because": ""
+   },
+   {
+    "id": "G-LANSA",
+    "status": "OPEN",
+    "trigger": "owner 2026-12-12: reconstruct Herrera et al. (2026) cortical dynamics in a smaller, ephaptically coupled, macaque-oriented cortical model",
+    "goal": "Reproduce Herrera et al. (2026) principal and supplementary results (spontaneous vs drifting gratings, contrast/TF modulation, PV/SST/VIP silencing, L4 isolation, synaptic parameter swaps, LGN flat-spectrum null) in a smaller Chen 2023 + Campagnola 2022 macaque-oriented column with canonical endogenous ephaptic interactions and explicit finite-size scaling",
+    "parent_authority": "owner 2026-12-12 consolidated programme direction; docs/PROGRAMME_COVERAGE_MATRIX.md",
+    "principal_delta": "Phase 1 Herrera-aligned macaque-ephaptic reconstruction + LGN moving-grating front-end + finite-size scaling audit (N=1350 vs N=2700)",
+    "required_inputs": [
+     "docs/PROGRAMME_COVERAGE_MATRIX.md",
+     "jomission/visual/lgn_filters.py",
+     "jomission/laminar/emergence_adex.py",
+     "jomission/laminar/eph1.py"
+    ],
+    "frozen": [
+     "paper/jomission_lansa_v2_12/ and all older frozen LANSA manuscripts",
+     "existing manifests/sealed_artifacts.json entries"
+    ],
+    "procedure": "Build LGN moving-grating front-end, run Herrera-aligned reconstruction suite (Fig 1-5 & Suppl Fig 1-6 + ephaptic ablation + finite-size scaling), verify exact Welch/SL/LFP readouts, and preserve unresolved discrepancies transparently",
+    "acceptance": "Complete figure-by-figure reference coverage, physiologically defensible population rates, canonical ephaptic coupling present with ablations, and mechanistic operator/LFP explanation",
+    "stop_condition": "Non-finite simulation or unresolved parameter conflict",
+    "artifacts_expected": [
+     "docs/PROGRAMME_COVERAGE_MATRIX.md",
+     "jomission/visual/lgn_filters.py",
+     "scripts/run_lansa_herrera_reconstruction_v1.py",
+     "results/lansa_divergence/lansa_herrera_reconstruction_v1.json"
+    ],
+    "downstream_unlock": [],
+    "retired_because": ""
+   },
+   {
+    "id": "G-FIXATION-GLO",
+    "status": "OPEN",
+    "trigger": "owner 2026-12-12: develop a biologically grounded closed-loop neural system that maintains fixation while processing LGN moving gratings under the Westerberg-Xiong local-global (GLO) paradigm",
+    "goal": "Autonomous closed-loop acquisition of 960 valid rewards under P1-D1-P2-D2-P3-D3-P4-D4-RW (fx=500ms, P=531ms, D=500ms) with LGN moving gratings (A=45 deg, B=135 deg) decoupled from mechanical boat force, complete behavioral/neural/GLO accounting, and retention across all 960 rewards",
+    "parent_authority": "owner 2026-12-12 consolidated programme direction; jomission/paradigm/spec.py; docs/PROGRAMME_COVERAGE_MATRIX.md",
+    "principal_delta": "Phase 1 960-reward closed-loop GLO benchmark on seed 2025 with LGN moving-grating sensory stream and local/global sequence analysis",
+    "required_inputs": [
+     "jomission/paradigm/spec.py",
+     "jomission/paradigm/conditions.py",
+     "jomission/visual/lgn_filters.py",
+     "docs/PROGRAMME_COVERAGE_MATRIX.md"
+    ],
+    "frozen": [
+     "held-out seed 2026 (strictly locked until owner authorization)",
+     "paper/jomission_fixation_v4/ and all older frozen Fixation manuscripts",
+     "omission-outcome firewall (zero omission conditions in GLO)"
+    ],
+    "procedure": "Acquire central fixation autonomously on seed 2025 (k_v=0.0), run continuous 960-reward GLO session (AAAB/AAAA and BBBA/BBBB blocks + RRRR control), report full behavioral/neural/GLO metrics",
+    "acceptance": "Owner-assigned 100/100 assessment across sensory encoding, GLO faithfulness, 960 valid rewards, autonomous local learning, retention, robustness, and neural dynamics",
+    "stop_condition": "Any access to seed 2026 or any omission condition before owner 100/100 on G-FIXATION-GLO",
+    "artifacts_expected": [
+     "scripts/run_fixation_glo_benchmark_v1.py",
+     "results/fixation_boat/fixation_glo_benchmark_2025_v1.json"
+    ],
+    "downstream_unlock": [
+     "G-FIXATION-OGLO"
+    ],
+    "retired_because": ""
+   },
+   {
+    "id": "G-FIXATION-OGLO",
+    "status": "LOCKED",
+    "trigger": "owner 2026-12-12: record future omission extension of Fixation-GLO without beginning execution",
+    "goal": "Extend the owner-qualified (100/100) Fixation-GLO system to omission paradigms (AXAB, AAXB, AAAX, BXBA, BBXA, BBBX, RXRR, RRXR, RRRX) to test whether omission-locked predictive dynamics emerge without explicit omission training",
+    "parent_authority": "owner 2026-12-12 consolidated programme direction; omission firewall (AGENTS.md)",
+    "principal_delta": "Recorded objective only; zero execution",
+    "required_inputs": [
+     "jomission/paradigm/spec.py",
+     "jomission/paradigm/conditions.py",
+     "docs/PROGRAMME_COVERAGE_MATRIX.md"
+    ],
+    "frozen": [
+     "all empirical omission outcomes (omission firewall)",
+     "qualified G-FIXATION-GLO substrate (once scored 100/100)"
+    ],
+    "procedure": "Wait until G-FIXATION-GLO receives explicit owner 100/100; freeze substrate; introduce omissions preserving identical temporal geometry",
+    "acceptance": "Emergent stimulus- and history-dependent omission responses surviving stationary, motor, and novelty controls",
+    "stop_condition": "Any execution before explicit owner 100/100 on G-FIXATION-GLO",
+    "artifacts_expected": [],
+    "downstream_unlock": [],
+    "retired_because": "",
+    "blocked_by": "Owner-assigned 100/100 completion on G-FIXATION-GLO"
    }
      ]
 }
