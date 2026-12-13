@@ -1,6 +1,6 @@
 # Programme Reference Coverage Matrix (`G-LANSA`, `G-FIXATION-GLO`, `G-FIXATION-OGLO`)
 
-Generated: 2026-12-12. Reconciles the three-goal progressive programme with primary literature, canonical paradigm code (`jomission/paradigm/`), and existing sealed holds.
+Generated: 2026-12-12 (updated Phase 2: 2026-12-13). Reconciles the three-goal progressive programme with primary literature, canonical paradigm code (`jomission/paradigm/`), and existing sealed holds.
 
 ---
 
@@ -17,9 +17,20 @@ Primary reference: Herrera et al. (2026), *bioRxiv* `10.64898/2026.11.04.763717`
 | **Fig. 5 & Suppl. Fig. 8–9** | Synaptic parameter / time-constant swaps (`L4 <-> L6`, `Pvalb <-> Sst`) shaping $\gamma$ vs. $\alpha/\beta$ | L4 $\tau_{\mathrm{PV}} \leftrightarrow \tau_{\mathrm{SST}}$ kinetic swap | Implemented |
 | **Canonical Ephaptic & Scaling** | Beyond Herrera: endogenous `eph1` field coupling & smaller macaque network scaling | Controlled `eph1` sweep $\alpha_{\mathrm{eph}} \in \{0.0, 1.0, 20.0\}$ (`C_eph_max_abs > 0`, mV polarization) + finite-size audit (`N=1,350` vs. `N=2,700` $1/K$-scaled) | Implemented |
 
-**Species-Transfer & Modeling Qualifications:**
-- Campagnola et al. (2022) multipatch synaptic kinetics ($\tau_{\mathrm{AMPA}}=2\text{ ms}$, $\tau_{\mathrm{PV}}=5\text{ ms}$, $\tau_{\mathrm{SST}}=15\text{ ms}$, $\tau_{\mathrm{VIP}}=10\text{ ms}$) are mouse V1 measurements transferred onto macaque V1 laminar cell-type fractions (Chen et al., 2023).
-- Our smaller AdEx network ($N=1{,}350$ vs. Herrera's $67{,}000$) is evaluated with an explicit $N=1{,}350 \to 2{,}700$ finite-size scaling audit rather than assuming scale invariance.
+- **Species-Transfer & Modeling Qualifications:**
+  - Campagnola et al. (2022) multipatch synaptic kinetics ($\tau_{\mathrm{AMPA}}=2\text{ ms}$, $\tau_{\mathrm{PV}}=5\text{ ms}$, $\tau_{\mathrm{SST}}=15\text{ ms}$, $\tau_{\mathrm{VIP}}=10\text{ ms}$) are mouse V1 measurements transferred onto macaque V1 laminar cell-type fractions (Chen et al., 2023).
+  - Our smaller AdEx network ($N=1{,}350$ vs. Herrera's $67{,}000$) is evaluated with an explicit 3-point $N=1{,}350 \to 2{,}700 \to 4{,}050$ finite-size scaling audit rather than assuming scale invariance.
+
+### 1.1 `G-LANSA` Phase 2 Receipts (`results/lansa_divergence/lansa_herrera_phase2_v1.json`)
+- **Spectrum-Blind Hypotheses (`n = 3` seeds `[0, 1, 2]`, `N = 1,350`, `eph1 alpha=1.0`, `cached_jit_bit_identical=true`):**
+  - `H0_untrained_async`: $D/S_{\alpha\beta} = 0.726 \pm 0.114$, $M/D_{\gamma} = 1.937$, $\bar{r}_{\mathrm{sync},10\mathrm{ms}} = 0.00012$, $g_{\mathrm{rec}}/g_{\mathrm{ext}} = 0.008$.
+  - `H1_like_to_like_tuned`: $D/S_{\alpha\beta} = 0.711 \pm 0.066$, $M/D_{\gamma} = 2.192$, $\bar{r}_{\mathrm{sync},10\mathrm{ms}} = 0.00833$, $g_{\mathrm{rec}}/g_{\mathrm{ext}} = 0.008$.
+  - `H2_physiologic_rec_balance`: $D/S_{\alpha\beta} = 1.179 \pm 0.038$, $M/D_{\gamma} = 1.912$, $\bar{r}_{\mathrm{sync},10\mathrm{ms}} = 0.00015$, $g_{\mathrm{rec}}/g_{\mathrm{ext}} = 0.021$.
+  - `H3_canonical_macaque_ephaptic`: $D/S_{\alpha\beta} = 1.204 \pm 0.032$, $M/D_{\gamma} = 1.693$, $\bar{r}_{\mathrm{sync},10\mathrm{ms}} = 0.00504$, $g_{\mathrm{rec}}/g_{\mathrm{ext}} = 0.021$ (`S_E=1.86, M_E=3.99, D_E=4.99, M_PV=17.95 Hz`; `LGN_gm_ratio = 2.15`; Spont vs Grating `r=0.777, SSIM=0.775`; Spont vs Natural `r=0.725, SSIM=0.721`).
+- **Full Herrera Coverage & Scaling on `H3`:**
+  - All 8 grating directions (`0..315 deg`), natural-scene $1/f^2$ drift, 6-pt contrast (`0.05..0.80`), 6-pt TF (`1..30 Hz`), 3 whole-column + 7 layer-specific silencing conditions, L4 isolation/silencing + `PV<->SST` & `L4<->D` swaps (`n=3`), `eph1` ablations (`alpha=0, 1, 20` with `C_eph_max_abs > 0` for `alpha > 0`, deep `dV_eph_rms = 0.000 -> 0.0074 -> 0.1482 mV`), and 3-point scaling (`N=1,350 -> 2,700 -> 4,050`: $D/S_{\alpha\beta} = 1.226 \to 1.549 \to 1.492$, $M/D_{\gamma} = 1.493 \to 2.448 \to 3.015$).
+  - **Open physical LFP residual:** Even when `H3` recovers the spike-rate SL motif ($D/S_{\alpha\beta} > 1, M/D_\gamma > 1$), Kirchhoff V1 forward LFP correlations remain `V1_r_ab = -0.024..-0.231` (`V1_r_gm40` rises `-0.111 -> +0.274` at `N=4,050`). Unstructured DC singular-value margin `min_sv_margin = 0.849` (`is_complete_nyquist_certificate: false`).
+  - Figures: [fig_h1](file:///mnt/d/repos/_jomission_clone_2/docs/laminar_motif/figures/fig_h1_herrera_spont_grating_and_hypotheses.png), [fig_h2](file:///mnt/d/repos/_jomission_clone_2/docs/laminar_motif/figures/fig_h2_herrera_contrast_tf_silencing.png), [fig_h3](file:///mnt/d/repos/_jomission_clone_2/docs/laminar_motif/figures/fig_h3_herrera_l4_ephaptic_scaling.png).
 
 ---
 
@@ -35,6 +46,21 @@ Primary references: Westerberg, Xiong, Bastos et al. (local–global oddball / G
 | **GLO Sequence Grammar** | Block A: 80% `AAAB` (global-standard / local-odd), 20% `AAAA` (global-oddball / local-standard); Block B: 80% `BBBA`, 20% `BBBB`; Control: `RRRR` (50/50 random `A/B`) | 480 valid rewards in Block A + 480 valid rewards in Block B = **960 valid rewards**, plus 80 `RRRR` control trials; **zero omissions** |
 | **Closed-Loop Motor & Plasticity** | Central fixation (`r <= 1.0`) maintained throughout `P1..D4` without oracle or velocity sensor ($k_v = 0.0$) | `T1` fast–slow basis + `O2` objective + `B6` local synaptic consolidation (`seed 2025` only; `seed 2026` strictly locked) |
 | **Acceptance** | Owner-assigned **100/100** across all 11 dimensions | Reports full attempts, reward rate, breaks, elapsed time, weight drift, rasters/traces, and local/global contrasts |
+
+### 2.1 `G-FIXATION-GLO` Phase 2 Receipts (`results/fixation_boat/fixation_glo_phase2_2025_v1.json`)
+- **Non-Trivial Acquisition-and-Hold Discriminating Controls (`r_0 = 2.5, sigma_dist = 0.45, n = 100` matched trials, `seed 2025`):**
+  - `Passive_W0_zero` (`k_v=0.0`): `0.00` acquisition, `0.00` valid reward, `rms_r = 2.500`.
+  - `Untrained_static_W0` (`k_v=0.0`): `0.00` acquisition, `0.00` valid reward, `rms_r = 2.500`.
+  - `Position_only_P_controller` (`k_v=0.0`, cols `4:8` zeroed): `0.95` acquisition, `0.93` valid reward, `rms_r = 1.116`.
+  - `Learned_T1_B6_spiking` (`k_v=0.0`, autonomous `T1+O2+B6`): `0.96` acquisition, `0.88` valid reward, `rms_r = 1.118`.
+  - `Matched_Linear_PD_oracle_ref` (uses exact velocity oracle): `1.00` acquisition, `1.00` valid reward, `rms_r = 0.784`.
+  - *Honest mechanistic qualification:* Under `BETA = 0.5` plant damping and `r_0 = 2.5, sigma_dist = 0.45`, learned position gain (`Position_only_P_controller = 0.93`) suffices for acquisition-and-hold without `d_fs` (`Learned_T1_B6 = 0.88`).
+- **Full 960-Reward Non-Trivial GLO Session (`r_0 = 2.5, sigma_dist = 0.45, k_v = 0.0`):** `960/960` valid rewards in `1,051` attempts (`reward_rate = 0.913`, `106` acq failures, `6` hold breaks, `elapsed = 8,452.7 s`, `mean_radius = 0.239`, `drift = 3.771`, `RRRR = 99/120`, zero omissions).
+- **5-Dev-Seed (`[2021..2025]`, `seed 2026` untouched) Stochastic Spiking Visual Hierarchy (`V1_E ~ 19.3–20.2 Hz`, `Fano = 6.59`; `H_seq ~ 43.8–44.2 Hz`, `Fano = 0.225`):**
+  - Physically matched `H_seq` `global_oddball_pooled` (`AAAA-RRRR_AA`, `BBBB-RRRR_BB`): `+0.0865 +- 0.0318 Hz` (`5/5` positive, `dz = 1.215`, `paired_t_p = 0.0532`, `exact_sign_flip_p = 0.0625`).
+  - Physically matched `H_seq` `local_oddball_pooled_in_RRRR`: `+0.0674 +- 0.0117 Hz` (`5/5` positive, `dz = 2.574`, `paired_t_p = 0.0045`, `exact_sign_flip_p = 0.0625`).
+  - Physically matched `V1_E` `global_oddball_pooled`: `+0.2339 +- 0.1652 Hz` (`3/5` positive, `p_sf = 0.3125`); early `0–150 ms` window `+1.0555 +- 0.2161 Hz` (`5/5` positive, `dz = 2.185`, `paired_t_p = 0.0081`, `p_sf = 0.0625`).
+  - Figures: [fig_glo1](file:///mnt/d/repos/_jomission_clone_2/docs/subprojects/fixation-sailor/figures/fig_glo1_discriminating_controls_and_960r.png), [fig_glo2](file:///mnt/d/repos/_jomission_clone_2/docs/subprojects/fixation-sailor/figures/fig_glo2_lgn_spiking_rasters_and_glo_inference.png).
 
 ---
 

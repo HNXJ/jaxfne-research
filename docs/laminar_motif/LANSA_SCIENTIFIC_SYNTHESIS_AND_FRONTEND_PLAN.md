@@ -216,7 +216,18 @@ Paired-seed (`1, 2, 3`) analytical + GPU mechanistic package (`max_eph_kirchhoff
 - **$\chi_{\mathrm{pop}}$-Guided Constrained Joint Realizations (`J0..J3`, $N=1{,}200$, $n=3$ seeds, ZERO spectral optimization):**
   - Decoupling `D_PV -> D_E` suppression and boosting deep drive (`J1_chi_balanced_op`, `J2_laminar_EI_decoupled_rec`) restores `D_E` firing rate (`1.13 -> 2.45 -> 3.47 Hz`) and raises deep $\alpha/\beta$ mode loading (`u1_D_over_S_loading_ab = 0.026 -> 0.236 -> 1.714`) and blind V1 LFP $r_{\alpha\beta}$ (`+0.026 -> +0.161 -> +0.205`, $r_\gamma = +0.053$), whereas `J3_chi_guided_sparse_pathway` drops $r_{\alpha\beta}$ to `-0.003`. Without spectral/inter-laminar phase coordination, none reaches $r_{\alpha\beta}, r_\gamma \ge 0.60$.
 
-### 2.17 Spectrum-Blind Emergence Diagnosis (`emergence_failure_diagnosis_v1.json`)
+### 2.17 Herrera-Aligned Macaque-Ephaptic Reconstruction Phase 2 (`lansa_herrera_phase2_v1.json`)
+- **Spectrum-Blind Hypothesis Progression (`N=1,350`, `n=3` seeds `[0, 1, 2]`, `eph1` `alpha=1.0`, `cached_jit_bit_identical=true`):**
+  - `H0_untrained_async`: $D/S_{\alpha\beta} = 0.726 \pm 0.114$, $M/D_{\gamma} = 1.937$, $\bar{r}_{\mathrm{sync},10\mathrm{ms}} = 0.00012$, $g_{\mathrm{rec}}/g_{\mathrm{ext}} = 0.008$.
+  - `H1_like_to_like_tuned` (Gabor-tuned LGN + like-to-like $E\to E$): $D/S_{\alpha\beta} = 0.711 \pm 0.066$, $M/D_{\gamma} = 2.192$, $\bar{r}_{\mathrm{sync},10\mathrm{ms}} = 0.00833$ ($67\times$ synchrony increase).
+  - `H2_physiologic_rec_balance` (spectrum-blind 6-iter spontaneous rate homeostasis + elevated recurrent weights): $D/S_{\alpha\beta} = 1.179 \pm 0.038$, $M/D_{\gamma} = 1.912$, $g_{\mathrm{rec}}/g_{\mathrm{ext}} = 0.021$.
+  - `H3_canonical_macaque_ephaptic` (`H1 + H2 + eph1 alpha=1.0`): $D/S_{\alpha\beta} = 1.204 \pm 0.032$, $M/D_{\gamma} = 1.693$, $\bar{r}_{\mathrm{sync},10\mathrm{ms}} = 0.00504$, `L2/3_E=1.86 Hz, L4_E=3.99 Hz, L5/6_E=4.99 Hz, L4_PV=17.95 Hz` (all inside Herrera 2026 reference ranges), `LGN_gm_ratio = 2.15`.
+- **Full Herrera Coverage, `eph1` & Finite-Size Scaling on `H3`:**
+  - `SL_map` preservation across spontaneous, 8 grating directions (`0..315 deg`), and natural-scene $1/f^2$ drift: `r = 0.777, SSIM = 0.775` (spont vs. grating), `r = 0.725, SSIM = 0.721` (spont vs. natural).
+  - 6-point contrast (`0.05..0.80`), 6-point TF (`1..30 Hz`), 3 whole-column + 7 layer-specific silencing conditions, L4 isolation/silencing + `PV<->SST` & `L4<->D` swaps (`n=3`), `eph1` ablations (`alpha=0, 1, 20`: deep `dV_eph_rms = 0.000 -> 0.0074 -> 0.1482 mV`, `C_eph_max_abs > 0` for `alpha > 0`), and 3-point finite-size scaling (`N=1,350 -> 2,700 -> 4,050`: $D/S_{\alpha\beta} = 1.226 \to 1.549 \to 1.492$, $M/D_\gamma = 1.493 \to 2.448 \to 3.015$).
+  - *Mandatory qualifications:* (a) Physical Kirchhoff V1 forward LFP correlations remain `V1_r_ab = -0.024..-0.231` (`V1_r_gm40` rises `-0.111 -> +0.274` at `N=4,050`), confirming an open spike-rate-to-LFP projection gap; (b) `min_sv_margin = 0.849` (`is_complete_nyquist_certificate: false`).
+
+### 2.18 Spectrum-Blind Emergence Diagnosis (`emergence_failure_diagnosis_v1.json`)
 - Baseline recurrent-to-external excitatory ratio `g_rec_E / g_ext <= 0.0133` (`0.01325` in `D`, `B0`).
 - Within the tested `I1` recurrent-excitation interventions on the `B0` baseline (`I1` in `0.223–0.314`), strengthening recurrent excitation recovers deep alpha/beta organization (`r_ab = +0.550`, `10–30 Hz` power `+4.09 dB`) while degrading gamma correspondence (`r_gm40 = +0.058`).
 
