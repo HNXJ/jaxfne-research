@@ -18,7 +18,7 @@
 \maketitle
 
 \begin{abstract}
-Cortical microcircuits across primate areas exhibit a ubiquitous spectrolaminar motif in local field potential (LFP) recordings, characterized by superficial ($\mathrm{L2/3}$) and middle ($\mathrm{L4}$) gamma ($40$--$100\text{ Hz}$) dominance alongside deep ($\mathrm{L5/6}$) alpha/beta ($10$--$30\text{ Hz}$) dominance. Recent large-scale modeling in mouse V1 (\citealp{Herrera2026}) demonstrated that this laminar spectral organization emerges in population spiking spectra without explicit oscillatory training. Here, we test whether a substantially smaller ($N=1{,}350$ adaptive exponential integrate-and-fire neurons), macaque-oriented cortical column---combining Stereo-seq laminar cell-type fractions (\citealp{Chen2023}) including VIP interneurons, multipatch synaptic kinetics (\citealp{Campagnola2022}), biophysical LGN moving-grating filters (\citealp{Billeh2020}), and canonical endogenous ephaptic coupling---reconstructs the Herrera experimental battery under strictly spectrum-blind constraints, and why population-level spiking motifs can diverge from physical extracellular LFPs. Across $n=3$ seeds, incorporating orientation-tuned thalamocortical/like-to-like excitatory wiring and physiological recurrent-to-external balance via spontaneous rate homeostasis recovers both deep alpha/beta ($D/S_{\alpha\beta} = 1.204 \pm 0.032$) and middle-layer gamma ($M/D_{\gamma} = 1.693$) dominance alongside spontaneous-to-grating motif preservation ($r=0.777$, $\mathrm{SSIM}=0.775$) and monotonic finite-size scaling up to $N=4{,}050$ ($D/S_{\alpha\beta}=1.492$, $M/D_{\gamma}=3.015$). However, exact frozen-trajectory spectral decomposition ($\text{closure error } 6.17\times 10^{-16}$) reveals that even when population spiking spectra match the motif, Kirchhoff dipole cancellation ($r_{\gamma}: +0.579 \to +0.084$) and cross-layer coherence ($r_{\gamma}: +0.499 \to -0.035$) suppress physical LFP correspondence ($r_{\alpha\beta} = -0.101 \pm 0.040$), which is rescued on frozen currents by $2\times$ deep current scaling ($r_{\alpha\beta} \to +0.596$). Finally, a 10-point physiological ephaptic sweep ($\alpha_{\mathrm{eph}} \in [0, 50]$) separates chaotic microscopic spike-time divergence ($\approx 39{,}300$ spike differences from $\alpha=0.10$ onward) from macroscopic functional stability ($D/S_{\alpha\beta} \in [1.06, 1.39]$).
+Cortical microcircuits across primate areas exhibit a ubiquitous spectrolaminar motif in local field potential (LFP) recordings, characterized by superficial ($\mathrm{L2/3}$) and middle ($\mathrm{L4}$) gamma ($40$--$100\text{ Hz}$) dominance alongside deep ($\mathrm{L5/6}$) alpha/beta ($10$--$30\text{ Hz}$) dominance. Recent large-scale modeling in mouse V1 (\citealp{Herrera2026}) demonstrated that this laminar spectral organization emerges in population spiking spectra without explicit oscillatory training. Here, we test whether a substantially smaller ($N=1{,}350$ adaptive exponential integrate-and-fire neurons), macaque-oriented cortical column---combining Stereo-seq laminar cell-type fractions (\citealp{Chen2023}) including VIP interneurons, multipatch synaptic kinetics (\citealp{Campagnola2022}), biophysical LGN moving-grating filters (\citealp{Billeh2020}), and canonical endogenous ephaptic coupling---reconstructs the Herrera experimental battery under strictly spectrum-blind constraints, and why population-level spiking motifs can diverge from physical extracellular LFPs. Across $n=3$ seeds, incorporating orientation-tuned thalamocortical/like-to-like excitatory wiring and physiological recurrent-to-external balance via spontaneous rate homeostasis recovers both deep alpha/beta ($D/S_{\alpha\beta} = 1.204 \pm 0.032$) and middle-layer gamma ($M/D_{\gamma} = 1.693$) dominance alongside spontaneous-to-grating motif preservation ($r=0.777$, $\mathrm{SSIM}=0.775$) and monotonic finite-size scaling up to $N=4{,}050$ ($D/S_{\alpha\beta}=1.492$, $M/D_{\gamma}=3.015$). However, exact frozen-trajectory spectral decomposition ($\text{closure error } 6.17\times 10^{-16}$) reveals that even when population spiking spectra match the motif, Kirchhoff dipole cancellation ($r_{\gamma}: +0.579 \to +0.084$) and cross-layer coherence ($r_{\gamma}: +0.499 \to -0.035$) suppress physical LFP correspondence ($r_{\alpha\beta} = -0.101 \pm 0.040$). Exact quadratic decomposition across deep-source scaling $\kappa_D$ ($\text{closure error } 4.12\times 10^{-16}$) shows that $2\times$ deep scaling rescues $r_{\alpha\beta}$ to $+0.596 \pm 0.042$ via the $\kappa_D^2 P_D$ term ($82.6\%$). Evaluating six Kirchhoff-conserving physiological realizations ($\text{err} \le 1.67\times 10^{-16}$) reveals that distal apical tuft targeting recovers gamma ($r_\gamma = +0.808$) but combined with \citet{Chen2023} fractions inverts deep alpha/beta dipole polarity ($r_{\alpha\beta} = -0.843$), whereas live spectrum-blind deep slow recurrence ($\tau_{\mathrm{AMPA},D} = 6\text{ ms}$) lifts baseline LFP $r_{\alpha\beta}$ to $+0.374 \pm 0.067$ while preserving Herrera spiking ratios. Finally, a graded single-neuron kick ladder ($0$--$10{,}000\text{ pA}$, diverging at $100\text{ pA}$ and $10{,}000\text{ pA}$) and ephaptic sweep ($\alpha_{\mathrm{eph}} \in [0, 50]$) separate chaotic microscopic spike-time divergence from macroscopic functional stability ($D/S_{\alpha\beta} \in [1.12, 1.34]$).
 \end{abstract}
 
 \section{Introduction}
@@ -123,8 +123,61 @@ Across a 10-point physiological ephaptic sweep ($\alpha_{\mathrm{eph}} \in \{0.0
 \label{fig:l3_3}
 \end{figure}
 
+\subsection{Graded Positive-Control Audit of Ephaptic vs. Single-Neuron Perturbations}
+To verify that the absence of spike divergence for the $10^{-4}\text{ pA}$ control in Fig.~\ref{fig:l3_3} reflects sub-ULP current precision rather than an unreactive solver, we executed a 7-level single-neuron current-kick ladder at $t=500\text{ ms}$ on neuron~0 ($\alpha_{\mathrm{eph}}=0.0$, $n=3$ seeds; $0$ pre-kick spike differences across all seeds) alongside a 6-level ephaptic ladder ($\alpha_{\mathrm{eph}} \in \{0, 0.01, 0.1, 1.0, 10.0, 50.0\}$; Fig.~\ref{fig:l4_1}). A $10^{-4}\text{ pA}$ kick delivers $9.92\times 10^{-5}\text{ pA}$ and produces $\Delta V_0 = 0.0\text{ mV}$ ($<\text{float32 ULP} \approx 3.8\times 10^{-6}\text{ mV}$). Kicks of $0.01$, $1.0$, and $10.0\text{ pA}$ evoke proportional subthreshold membrane deflections ($4.58\times 10^{-5}$, $4.81\times 10^{-3}$, and $4.81\times 10^{-2}\text{ mV}$) without crossing threshold ($0$ spike diffs). At $100\text{ pA}$ ($\Delta V_0 = 0.481\text{ mV}$), $1/3$ seeds diverges at $t=790.80\text{ ms}$ ($0.67$ mean spike diffs; $2$ diffs in the diverging seed), and at $10{,}000\text{ pA}$ ($\Delta V_0 = 14.25\text{ mV}$), all $3/3$ seeds diverge immediately at $500.27\text{ ms}$ with $33{,}748$ mean spike differences (normalized Van Rossum distance $0.693$). Thus, the solver responds deterministically and quantitatively to suprathreshold kicks while macroscopic $D/S_{\alpha\beta}$ remains invariant ($1.121$ at $10{,}000\text{ pA}$ vs.\ $1.17$--$1.34$ across $\alpha_{\mathrm{eph}} \in [0, 50]$).
+
+\subsection{Exact Quadratic Dependence on Deep-Source Scaling $\kappa_D$}
+Writing the extracellular potential as $\mathbf{V}(\omega) = \mathbf{V}_{\mathrm{non}\text{-}\mathrm{D}}(\omega) + \kappa_D \mathbf{V}_D(\omega)$, the band-integrated extracellular power satisfies the exact quadratic identity
+\begin{equation}
+P(\kappa_D) = P_{\mathrm{non}\text{-}\mathrm{D}} + 2\kappa_D P_{\mathrm{cross}} + \kappa_D^2 P_D,
+\end{equation}
+which we verified across $\kappa_D \in \{0.5, 1.0, 1.5, 2.0, 3.0, 4.0, 8.0\}$ ($n=3$ seeds) to machine precision ($\text{max relative closure error } 4.12\times 10^{-16}$; Fig.~\ref{fig:l4_2}). At $\kappa_D=0.5$, non-deep sources contribute $77.0\%$ of total V1 alpha/beta power ($r_{\alpha\beta} = -0.710$); by $\kappa_D=2.0$, the $\kappa_D^2 P_D$ term contributes $82.6\%$ ($r_{\alpha\beta} = +0.596 \pm 0.042$), while the $2\kappa_D$ cross-term remains near zero globally ($-0.0006$ to $+0.0003$) due to opposing signs in superficial ($-3.81\times 10^3$ at $\kappa_D=0.5$) vs.\ deep ($+5.68\times 10^3$) contacts.
+
+\subsection{Current-Conserving Physiological Deep Realizations}
+We tested six Kirchhoff-conserving ($\sum_c I_c = 0$, max Kirchhoff error $\le 1.67\times 10^{-16}$) physiological realizations on frozen H3 currents ($n=3$ seeds) and a live spectrum-blind AdEx column (\textbf{P5}; Fig.~\ref{fig:l4_3}, Table~\ref{tab:phys_real}). Shifting deep $\mathrm{AMPA}$ synapses to distal apical tufts (\textbf{P2}) strongly recovers gamma correspondence ($r_\gamma = +0.808 \pm 0.033$) without altering $r_{\alpha\beta}$ ($-0.125$). However, combining stellate L4/thick-tufted L5 morphology, distal apical tuft targeting, and \citet{Chen2023} excitatory layer fractions (\textbf{P4}: $S_E=406, M_E=489, D_E=315$) inverts the deep alpha/beta dipole polarity ($r_{\alpha\beta} = -0.843 \pm 0.013$, robust to $\pm 15\%$ deep scaling: $-0.848$ and $-0.821$), demonstrating a critical negative constraint on apical-tuft alpha/beta polarity. Conversely, a live spectrum-blind AdEx column with $1.8\times$ deep $\mathrm{E}\!\to\!\mathrm{E}$ recurrence and slower deep AMPA kinetics ($\tau_{\mathrm{AMPA},D} = 6.0\text{ ms}$) under 6-iteration \citet{Siegle2021} rate homeostasis (\textbf{P5}) preserves Herrera spiking ratios ($D/S_{\alpha\beta} = 1.302 \pm 0.114$, $M/D_\gamma = 2.440 \pm 0.243$) and lifts baseline physical LFP $r_{\alpha\beta}$ from $-0.101$ to $+0.374 \pm 0.067$.
+
+\begin{table}[t]
+\centering
+\caption{Kirchhoff-conserving physiological deep-source realizations ($n=3$ seeds, max Kirchhoff err $\le 1.67\times 10^{-16}$).}
+\label{tab:phys_real}
+\small
+\begin{tabular}{llcc}
+\toprule
+Realization & Mechanism & V1 LFP $r_{\alpha\beta}$ & V1 LFP $r_{\gamma}$ \\
+\midrule
+P0 Baseline & Macaque V1 dipole on frozen H3 & $-0.101 \pm 0.040$ & $+0.084 \pm 0.064$ \\
+P1 Morphology & Stellate L4 + thick-tufted L5 & $-0.115 \pm 0.079$ & $+0.418 \pm 0.068$ \\
+P2 Apical tuft & Distal apical tuft $\mathrm{AMPA}_D$ & $-0.125 \pm 0.069$ & $+0.808 \pm 0.033$ \\
+P3 Chen 2023 & $S_E=406, M_E=489, D_E=315$ & $-0.355 \pm 0.044$ & $+0.229 \pm 0.078$ \\
+P4 Combined & P1 + P2 + P3 (dipole polarity flip) & $-0.843 \pm 0.013$ & $+0.415 \pm 0.058$ \\
+P5 Live slow rec & $1.8\times D_E\!\to\!D_E$, $\tau_{\mathrm{AMPA},D}=6\text{ ms}$ (P0 op.) & $+0.374 \pm 0.067$ & $+0.058 \pm 0.030$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_l4_1_ephaptic_positive_control_audit.png}
+\caption{\textbf{Graded positive-control audit of single-neuron kicks vs.\ ephaptic coupling ($n=3$ seeds).} (A) Membrane response and spike-divergence threshold ($100\text{ pA}$, $10{,}000\text{ pA}$). (B) Normalized Van Rossum distance saturation. (C) Macroscopic Herrera $D/S_{\alpha\beta}$ invariance.}
+\label{fig:l4_1}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_l4_2_quadratic_kappa_and_cancellation.png}
+\caption{\textbf{Exact quadratic dependence on deep-source scaling $\kappa_D$ ($n=3$ seeds).} (A) Full quadratic vs.\ amplitude-only and fixed cross-spectrum $r_{\alpha\beta}$ (closure error $4.12\times 10^{-16}$). (B) Quadratic power-budget fractions. (C) Opposing deep vs.\ superficial $2\kappa_D$ cross-terms.}
+\label{fig:l4_2}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_l4_3_physiological_deep_realizations.png}
+\caption{\textbf{Current-conserving physiological realizations ($n=3$ seeds).} (A--B) Frozen H3 realizations P0--P4 ($\pm 15\%$ D sensitivity) showing distal-tuft $\gamma$ recovery ($+0.808$) and dipole polarity inversion ($-0.843$). (C) Live spectrum-blind P5 deep slow recurrence ($P_0\;r_{\alpha\beta}=+0.374$).}
+\label{fig:l4_3}
+\end{figure}
+
 \section{Discussion}
-Our results reconcile two complementary findings in laminar cortical modeling. Under strictly spectrum-blind anatomical and homeostatic constraints, a reduced-scale macaque cortical column reproduces the Herrera et al. (2026) population spiking motif and perturbation profile. At the same time, exact Kirchhoff decomposition proves that recovering population spiking spectra is necessary but not sufficient for physical extracellular LFP correspondence: cross-layer coherence, dipole return cancellation, and deep-layer current amplitude jointly govern whether cellular rhythms survive extracellular projection.
+Our results reconcile two complementary findings in laminar cortical modeling. Under strictly spectrum-blind anatomical and homeostatic constraints, a reduced-scale macaque cortical column reproduces the Herrera et al. (2026) population spiking motif and perturbation profile. At the same time, exact Kirchhoff and quadratic $\kappa_D$ decompositions prove that recovering population spiking spectra is necessary but not sufficient for physical extracellular LFP correspondence: cross-layer coherence, dipole return cancellation, apical-tuft sink polarity, and deep-layer slow recurrent current amplitude jointly govern whether cellular rhythms survive extracellular projection. Moreover, graded suprathreshold current kicks ($100$--$10{,}000\text{ pA}$) confirm deterministic solver sensitivity while demonstrating that chaotic microscopic spike-time divergence leaves macroscopic laminar spectral ratios invariant.
 
 \bibliographystyle{plainnat}
 \bibliography{refs}
