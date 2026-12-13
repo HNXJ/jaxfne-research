@@ -61,6 +61,11 @@ with $\tau_f = 20\text{ ms}$, $\tau_{s1} = 100\text{ ms}$, and half-wave $H_{\ma
 
 For the visual hierarchy, we evaluated a continuous $240$-trial stream across $n = 8$ development seeds ($2018\text{--}2025$) with zero resets at the unsignaled 80/20 reversal (trial~80: $\mathrm{AAAB} \to \mathrm{AAAA}$) and random $\mathrm{RRRR}$ block (trial~160), alongside \texttt{Context\_Input\_Removed} and \texttt{TopDown\_Ablated} streams, matched-history controls ($\mathrm{AAAA}$ after $\mathrm{AAAB}$ vs.\ $\mathrm{RRRR}$; $\mathrm{AAAB}$ after $\mathrm{AAAA}$ vs.\ $\mathrm{RRRR}$), and single-trial OLS partial $R^2$ across all post-burn-in trials. Finally, we coupled the live JIT-compiled spiking visual hierarchy ($N_{\mathrm{V1}}=160, N_{\mathrm{H}_{\mathrm{seq}}}=80, N_{\mathrm{H}_{\mathrm{err}}}=20$) and \texttt{T2\_ON\_OFF\_Adaptive} motor controller in one unified continuous 960-reward GLO execution ($\mathrm{Block\_A}$ $480$ rewards, $\mathrm{Block\_B}$ $480$ rewards, $\mathrm{RRRR}$ $120$ trials) and a $2\times 2$ temporal ($\mathrm{T2}$ vs.\ $\mathrm{P}$) $\times$ contextual arousal ablation at $\beta \in \{0.50, 0.05\}$.
 
+\subsection{Online Adaptation-Law Diagnosis, Stopping-Rule Qualification, and Learned vs.\ Assigned Context}
+Across four plant regimes ($\beta=0.50$, $\beta=0.00$, $m=2.0$, and $40\text{ ms}$ delay; $k_v=0.0$, seed~$2025$), we compared five strictly plant-agnostic online adaptation laws initialized from zero-shot \texttt{T2\_ON\_OFF\_Adaptive}: (\textbf{A0}) frozen zero-shot, (\textbf{A1}) unconstrained online adaptation, (\textbf{A2}) low-noise exploration-gated adaptation ($0.35\times\sigma_\xi, 0.35\times\eta$, gated by transient energy), (\textbf{A3}) heterosynaptic damping-ratio cap preserving $\bar{w}_{\mathrm{pos}}/(\bar{w}_{\mathrm{on}}+\bar{w}_{\mathrm{off}})$, and (\textbf{A4}) performance-gated consolidation with local reward-baseline rollback. For the 960-reward GLO session, we computed exact inverse-binomial MVUEs $\hat{p}_{\mathrm{MVUE}}=(r-1)/(n-1)$, exact negative-binomial $95\%$ confidence intervals, and effective sample sizes $N_{\mathrm{eff}}=n(1-\rho_1)/(1+\rho_1)$ under lag-1 trial autocorrelation $\rho_1\in[0,0.3]$.
+
+To separate architecturally assigned contextual circuits (\textbf{M1}) from emergent unsupervised learning, we evaluated an unassigned random spiking RNN (\textbf{M2}, $80\text{ E}+20\text{ I}$ driven by $\mathrm{V1}$ spikes with slow $\tau_{\mathrm{NMDA}}=120\text{ ms}$ and purely local Vogels-style homeostatic $\mathrm{I}\!\to\!\mathrm{E}$ plasticity, zero $\mathrm{H}_{\mathrm{alt}}/\mathrm{H}_{\mathrm{rep}}/\mathrm{H}_{\mathrm{err}}/m_{\mathrm{ctx}}$ labels) against an identical static-weight RNN control (\textbf{M3}) across $n=8$ development seeds ($2018\text{--}2025$) on the 240-trial continuous unsignaled reversal stream, using odd-trial-fitted/even-evaluated cross-validated readouts and per-neuron OLS partial $R^2$.
+
 \section{Results}
 
 \subsection{Motor Controls and 5-Axis Computational-Demand Regimes}
@@ -142,8 +147,33 @@ In the continuous $240$-trial stream with zero resets (Fig.~\ref{fig:g4_2}), uns
 
 In the unified continuous closed-loop execution (Fig.~\ref{fig:g4_3}), the coupled spiking visual hierarchy and \texttt{T2} motor controller achieve $960/960$ valid rewards ($\mathrm{Block\_A}: 480/573$, $\mathrm{Block\_B}: 480/584$, $\mathrm{RRRR}: 101/120$; $\text{conservation error} = 0$) while expressing robust live oddball responses ($\mathrm{V1\_E} = +6.04/+6.09\text{ Hz}$, $\mathrm{H}_{\mathrm{seq}} = +5.57/+5.35\text{ Hz}$, $\mathrm{H}_{\mathrm{err}} = +10.55/+10.22\text{ Hz}$) and visual--mechanical decoupling ($|\Delta r| \le 0.0075$, $|\Delta a| \le 0.021$). The $2\times 2$ behavioral ablation confirms that temporal ON/OFF control drives fixation success ($\beta=0.50$: $0.50 \to 0.90$; $\beta=0.05$: $0.00 \to 0.60$), whereas contextual arousal gain leaves reward rate unchanged while slightly tightening mean fixation radius ($0.686 \to 0.681$ at $\beta=0.50$; $0.978 \to 0.969$ at $\beta=0.05$).
 
+\subsection{Online Adaptation Repair, Stopping-Rule Qualification, and Emergent vs.\ Assigned Context}
+Unconstrained online adaptation (\textbf{A1}) degrades at $\beta=0.00$ ($0.50\to 0.33$), $m=2.0$ ($0.40\to 0.23$), and $40\text{ ms}$ delay ($0.53\to 0.40$) because local exploration inflates the stiffness-to-damping ratio from $0.81$ to $1.26$ ($\beta=0.00$) and $1.25$ ($40\text{ ms}$; Fig.~\ref{fig:g5_1}A--B). Neither exploration gating alone (\textbf{A2}: $0.40$ at $40\text{ ms}$) nor ratio capping alone (\textbf{A3}: $0.20$ at $\beta=0.00$, $0.10$ at $m=2.0$) suffices across all regimes. By contrast, performance-gated consolidation (\textbf{A4}) matches or outperforms frozen transfer across every tested regime ($1.00$ vs.\ $0.83$ at $\beta=0.50$; $0.50$ vs.\ $0.50$ at $\beta=0.00$; $0.43$ vs.\ $0.40$ at $m=2.0$; $0.53$ vs.\ $0.53$ at $40\text{ ms}$). Accounting for the $r=480$ negative-binomial stopping rule on the unified 960-reward session (Fig.~\ref{fig:g5_1}C) yields $\hat{p}_{\mathrm{MVUE}} = 0.8374$ ($95\%$ CI $[0.8049, 0.8667]$) for Block~A ($480/573$) and $0.8216$ ($[0.7884, 0.8519]$) for Block~B ($480/584$), vs.\ $0.8417$ ($[0.7638, 0.9019]$) for fixed-$n=120$ $\mathrm{RRRR}$ ($101/120$); under lag-1 autocorrelation $\rho_1 = 0.2$, effective sample sizes are $N_{\mathrm{eff}} = 382.0$, $389.3$, and $80.0$, respectively.
+
+Across $n=8$ development seeds on the 240-trial continuous stream (Fig.~\ref{fig:g5_2}, Table~\ref{tab:learned_vs_assigned}), the unassigned plastic RNN (\textbf{M2}, mean rate $10.28\text{ Hz}$) spontaneously develops significant matched-history global oddball coding both in population mean ($+2.953 \pm 0.600\text{ Hz}$, $p_{\mathrm{sf}} = 0.0078$) and in cross-validated signed readouts ($+1.178 \pm 0.361\text{ Hz}$, $p_{\mathrm{sf}} = 0.0078$, $8/8$ seeds positive), outperforming the identical static RNN control (\textbf{M3}: $+0.189 \pm 0.051\text{ Hz}$) by $+0.989 \pm 0.360\text{ Hz}$ ($p_{\mathrm{sf}} = 0.0078$, $8/8$ seeds positive). Crucially, \textbf{M2} achieves this via a distributed population mode (global oddball per-neuron partial $R^2 = 0.007$, all predictors $\approx 0.010$ or below as homeostatic inhibition equalizes single-neuron tuning), whereas \textbf{M1} concentrates global oddball variance in architecturally assigned modules ($R^2 = 0.64\text{--}0.65$).
+
+\begin{table}[t]
+\centering
+\caption{Assigned hierarchy (\textbf{M1}) vs.\ unassigned plastic (\textbf{M2}) and static (\textbf{M3}) RNNs ($n=8$ dev seeds).}
+\label{tab:learned_vs_assigned}
+\footnotesize
+\begin{tabular}{lcccc}
+\toprule
+Architecture & Matched-Hist.\ Pop.\ ($\Delta$ Hz) & CV Readout ($\Delta$ Hz, $p_{\mathrm{sf}}$) & Global Oddball $R^2$ \\
+\midrule
+\textbf{M1} Assigned ($\mathrm{H}_{\mathrm{seq}}$ / $\mathrm{H}_{\mathrm{err}}$) & $+3.946$ / $+4.859$ & --- ($0.0078$) & $0.635$ / $0.654$ (module) \\
+\textbf{M2} Unassigned Plastic RNN & $+2.953 \pm 0.600$ & $+1.178 \pm 0.361$ ($0.0078$) & $0.007$ (distributed) \\
+\textbf{M3} Unassigned Static RNN & $+0.213 \pm 0.058$ & $+0.189 \pm 0.051$ ($0.0156$) & $0.006$ (static) \\
+\textbf{M2 $-$ M3} Paired Plasticity Gain & $+2.740 \pm 0.601$ & $+0.989 \pm 0.360$ ($0.0078$) & $8/8$ seeds positive \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \section{Discussion}
-We have established an end-to-end development-seed foundation unifying closed-loop spiking fixation and hierarchical local--global sequence coding without omitted stimuli or held-out seed leakage. Full-wave ON/OFF push-pull adaptation overcomes the inward dead-zone and myopic anti-damping trap to generalize zero-shot across low-damping, high-inertia, and delayed plants, while continuous unsignaled reversal, matched-history inference, and unified 960-reward closed-loop execution establish both mechanistic separation and functional integration across the sensorimotor--cognitive hierarchy.
+We have established an end-to-end development-seed foundation unifying closed-loop spiking fixation and hierarchical local--global sequence coding without omitted stimuli or held-out seed leakage. Full-wave ON/OFF push-pull adaptation overcomes the inward dead-zone and myopic anti-damping trap to generalize zero-shot across low-damping, high-inertia, and delayed plants, while performance-gated consolidation prevents online stiffness-to-damping drift. In the visual hierarchy, continuous unsignaled reversal, matched-history inference, and the comparison between architecturally assigned modules and an unassigned homeostatic-plasticity RNN demonstrate that local unsupervised inhibitory plasticity is sufficient to generate distributed global oddball coding, while architectural assignment concentrates that signal into high-$R^2$ error modules.
+
+\subsection{Limitations and Scope}
+Four boundaries constrain interpretation: (1) all simulations use development seeds $2018\text{--}2025$, with held-out seed $2026$ strictly locked for future confirmatory testing; (2) omitted-stimulus conditions remain strictly excluded under the programme firewall; (3) block-level stopping at $r=480$ rewards requires negative-binomial MVUE/CI and autocorrelation-adjusted $N_{\mathrm{eff}}$ reporting rather than naive binomial assumptions; and (4) testing whether endogenous ephaptic coupling improves closed-loop sensorimotor efficiency under matched resource budgets is deferred to a dedicated cross-programme study.
 
 \begin{figure}[p]
 \centering
@@ -199,6 +229,20 @@ We have established an end-to-end development-seed foundation unifying closed-lo
 \includegraphics[width=\textwidth]{figures/fig_g4_3_unified_closed_loop_960r_and_ablations.png}
 \caption{\textbf{Unified closed-loop 960-reward GLO execution and $2\times 2$ behavioral ablations.} (A) Exact trial conservation ($960/960$ rewards, $\text{err}=0$). (B) Live spiking oddball responses with visual--mechanical decoupling ($|\Delta r| \le 0.0075$). (C) $2\times 2$ temporal $\times$ contextual arousal ablation at $\beta=0.50$ and $\beta=0.05$.}
 \label{fig:g4_3}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_g5_1_online_adaptation_diagnosis_and_repair.png}
+\caption{\textbf{Online adaptation-law diagnosis, repair, and stopping-rule qualification.} (A) Five plant-agnostic adaptation laws across four regimes (\textbf{A4} matches or beats frozen \textbf{A0} everywhere). (B) Gain-to-damping ratio drift under \textbf{A1} ($1.26$) vs.\ \textbf{A4} ($0.66$) at $\beta=0.00$. (C) Exact negative-binomial MVUE and $95\%$ CI.}
+\label{fig:g5_1}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_g5_2_learned_vs_assigned_context_emergence.png}
+\caption{\textbf{Learned vs.\ architecturally assigned contextual representation ($n=8$ dev seeds).} (A) Matched-history global oddball deltas across \textbf{M1}, \textbf{M2} (unassigned plastic RNN), and \textbf{M3} (static RNN). (B) Paired \textbf{M2}$-$\textbf{M3} cross-validated gain ($+0.989\text{ Hz}$, $p_{\mathrm{sf}}=0.0078$, $8/8$ positive). (C) Modular vs.\ distributed partial $R^2$.}
+\label{fig:g5_2}
 \end{figure}
 
 \bibliography{refs}

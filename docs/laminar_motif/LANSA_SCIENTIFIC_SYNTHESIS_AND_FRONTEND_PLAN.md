@@ -236,7 +236,13 @@ Paired-seed (`1, 2, 3`) analytical + GPU mechanistic package (`max_eph_kirchhoff
 - **Exact Quadratic $\kappa_D$ Closure (`max_quad_closure_rel_err = 4.12e-16`):** Across $\kappa_D \in [0.5, 8.0]$, `kappa_D = 2.0` rescues `V1_r_ab` (`-0.101 -> +0.596 +- 0.042`) via $\kappa_D^2 P_D$ (`82.6%`), while the global $2\kappa_D$ cross-term cancels between superficial (`-3.81e3`) and deep (`+5.68e3`) contacts.
 - **Kirchhoff-Conserving Physiological Realizations (`max_kirchhoff_err <= 1.67e-16`):** `P2` distal apical tuft $\mathrm{AMPA}_D$ recovers `V1_r_gm40 = +0.808 +- 0.033`; `P4` combined (`P1+P2+Chen2023`) flips deep alpha/beta dipole polarity (`V1_r_ab = -0.843 +- 0.013`); live spectrum-blind `P5_live_deep_slow_rec` (`1.8x D_E->D_E`, $\tau_{\mathrm{AMPA},D} = 6.0\text{ ms}$) preserves Herrera spiking ratios (`D/S_ab = 1.302`, `M/D_gm = 2.440`) and lifts baseline `P0_V1_r_ab` to `+0.374 +- 0.067`.
 
-### 2.20 Spectrum-Blind Emergence Diagnosis (`emergence_failure_diagnosis_v1.json`)
+### 2.20 Herrera-Aligned Phase 5 8-Seed P5 Mechanistic Decomposition (`lansa_herrera_phase5_p5_decomp_v1.json`)
+- **6-Arm $n = 8$-Seed (`[0..7]`) Decomposition (`cached_jit_bit_identical = true`, `max_kirchhoff_err = 1.18e-16`):**
+  - `F00_H3_baseline`: `D/S_ab = 1.205`, `P0_V1_r_ab = -0.053 +- 0.028`; `F10_WDD_only`: `1.556`, `-0.029` (`p_sf = 0.484`); `F01_tauAMPA_colwide_only`: `1.126`, `+0.195` (main effect `+0.285 +- 0.045`, `p_sf = 0.0078`, `8/8` positive); `F11_full_P5_rehomeo`: `1.249`, `+0.293 +- 0.045` (`F11 - F00 = +0.345`, `p_sf = 0.0078`).
+  - `F11_no_rehomeo_fixed_ext` collapses spiking `D/S_ab` to `0.819 < 1.0` (`D_E = 23.8 Hz`) despite `P0_V1_r_ab = +0.382`, proving Siegle re-homeostasis is required to preserve the Herrera spiking motif.
+  - `F11_deep_only_tauAMPA_D` achieves `D/S_ab = 1.787`, `M/D_gm = 2.283`, and `P0_V1_r_ab = +0.163 +- 0.038` (`F11_deep_only - F00 = +0.215`, `p_sf = 0.0078`, `8/8` positive).
+
+### 2.21 Spectrum-Blind Emergence Diagnosis (`emergence_failure_diagnosis_v1.json`)
 - Baseline recurrent-to-external excitatory ratio `g_rec_E / g_ext <= 0.0133` (`0.01325` in `D`, `B0`).
 - Within the tested `I1` recurrent-excitation interventions on the `B0` baseline (`I1` in `0.223–0.314`), strengthening recurrent excitation recovers deep alpha/beta organization (`r_ab = +0.550`, `10–30 Hz` power `+4.09 dB`) while degrading gamma correspondence (`r_gm40 = +0.058`).
 
