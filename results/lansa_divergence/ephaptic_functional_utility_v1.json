@@ -1,0 +1,207 @@
+{
+ "schema_version": "ephaptic_functional_utility_v1",
+ "runtime_s": 703.5030318979989,
+ "seeds": [
+  0,
+  1,
+  2,
+  3,
+  4
+ ],
+ "task": "low_contrast_C0.15_0_vs_90_deg_orientation_discrimination",
+ "budget_constraint": {
+  "max_mean_E_rate_hz": 5.5
+ },
+ "acute_sweep": {
+  "alpha_0.0": {
+   "d_prime": 0.9319150816084114,
+   "decoder_accuracy": 0.6,
+   "mean_E_rate_hz": 3.9546487603305787,
+   "mean_total_spikes": 4978.9,
+   "mean_synaptic_events": 111567.7,
+   "mean_abs_I_syn_pA": 341.9486602783203,
+   "E_rms_mV_per_mm": 0.0,
+   "dV_eph_rms_mV": 0.0,
+   "efficiency_dprime_per_1k_spikes": 0.18717288590018108,
+   "efficiency_dprime_per_1M_synev": 8.352911116823341
+  },
+  "alpha_0.25": {
+   "d_prime": 1.0723749733636079,
+   "decoder_accuracy": 0.5,
+   "mean_E_rate_hz": 3.9481404958677686,
+   "mean_total_spikes": 4972.7,
+   "mean_synaptic_events": 111604.2,
+   "mean_abs_I_syn_pA": 342.0313995361328,
+   "E_rms_mV_per_mm": 0.027547587454319,
+   "dV_eph_rms_mV": 0.0008264276024419814,
+   "efficiency_dprime_per_1k_spikes": 0.2156524570884244,
+   "efficiency_dprime_per_1M_synev": 9.608733124412952
+  },
+  "alpha_0.5": {
+   "d_prime": 0.7917160745220823,
+   "decoder_accuracy": 0.5,
+   "mean_E_rate_hz": 3.944731404958678,
+   "mean_total_spikes": 4963.0,
+   "mean_synaptic_events": 111190.9,
+   "mean_abs_I_syn_pA": 341.8740173339844,
+   "E_rms_mV_per_mm": 0.027528465911746024,
+   "dV_eph_rms_mV": 0.0016517076990567147,
+   "efficiency_dprime_per_1k_spikes": 0.15952369021198515,
+   "efficiency_dprime_per_1M_synev": 7.12033156060507
+  },
+  "alpha_0.75": {
+   "d_prime": 0.8575438690604029,
+   "decoder_accuracy": 0.7,
+   "mean_E_rate_hz": 3.948037190082645,
+   "mean_total_spikes": 4970.5,
+   "mean_synaptic_events": 111471.5,
+   "mean_abs_I_syn_pA": 341.8306488037109,
+   "E_rms_mV_per_mm": 0.027545183524489404,
+   "dV_eph_rms_mV": 0.0024790664203464983,
+   "efficiency_dprime_per_1k_spikes": 0.1725266812313455,
+   "efficiency_dprime_per_1M_synev": 7.692942761696065
+  },
+  "alpha_1.0": {
+   "d_prime": 1.1005999270456153,
+   "decoder_accuracy": 0.8,
+   "mean_E_rate_hz": 3.941115702479338,
+   "mean_total_spikes": 4959.6,
+   "mean_synaptic_events": 111077.5,
+   "mean_abs_I_syn_pA": 341.87604370117185,
+   "E_rms_mV_per_mm": 0.02753436118364334,
+   "dV_eph_rms_mV": 0.0033041232731193305,
+   "efficiency_dprime_per_1k_spikes": 0.22191304279490584,
+   "efficiency_dprime_per_1M_synev": 9.908396633392138
+  }
+ },
+ "acute_alpha_phys_0p5mVmm": {
+  "d_prime": 2.610691229114807,
+  "decoder_accuracy": 0.9,
+  "mean_E_rate_hz": 3.9357438016528925,
+  "mean_total_spikes": 4960.0,
+  "mean_synaptic_events": 111508.0,
+  "mean_abs_I_syn_pA": 341.9418975830078,
+  "E_rms_mV_per_mm": 0.027536064200103284,
+  "dV_eph_rms_mV": 0.06000371985137463,
+  "efficiency_dprime_per_1k_spikes": 0.5263490381279853,
+  "efficiency_dprime_per_1M_synev": 23.412591285959817,
+  "alpha_phys": 18.159128394706418
+ },
+ "independent_opt_J_star_frontier": {
+  "alpha_0.0": {
+   "d_prime": 2.038923418594536,
+   "decoder_accuracy": 0.9,
+   "mean_E_rate_hz": 3.9292355371900825,
+   "mean_total_spikes": 4927.0,
+   "mean_synaptic_events": 109331.2,
+   "mean_abs_I_syn_pA": 339.6153167724609,
+   "E_rms_mV_per_mm": 0.0,
+   "dV_eph_rms_mV": 0.0,
+   "efficiency_dprime_per_1k_spikes": 0.413826551368893,
+   "efficiency_dprime_per_1M_synev": 18.649053688192723,
+   "opt_gains_ge_gi": [
+    0.85,
+    1.0
+   ],
+   "train_d_prime": 2.038923418594536
+  },
+  "alpha_0.25": {
+   "d_prime": 2.0179325353279314,
+   "decoder_accuracy": 0.8,
+   "mean_E_rate_hz": 3.9290289256198347,
+   "mean_total_spikes": 4978.6,
+   "mean_synaptic_events": 113237.3,
+   "mean_abs_I_syn_pA": 344.1042785644531,
+   "E_rms_mV_per_mm": 0.027681339904665946,
+   "dV_eph_rms_mV": 0.0008304400951601564,
+   "efficiency_dprime_per_1k_spikes": 0.40532128215320196,
+   "efficiency_dprime_per_1M_synev": 17.820387233958524,
+   "opt_gains_ge_gi": [
+    1.15,
+    1.0
+   ],
+   "train_d_prime": 2.0179325353279314
+  },
+  "alpha_0.5": {
+   "d_prime": 1.490789368780311,
+   "decoder_accuracy": 0.8,
+   "mean_E_rate_hz": 3.944318181818182,
+   "mean_total_spikes": 4942.2,
+   "mean_synaptic_events": 109566.9,
+   "mean_abs_I_syn_pA": 339.6843597412109,
+   "E_rms_mV_per_mm": 0.027384287491440774,
+   "dV_eph_rms_mV": 0.0016430570976808667,
+   "efficiency_dprime_per_1k_spikes": 0.30164488866907674,
+   "efficiency_dprime_per_1M_synev": 13.606201953147448,
+   "opt_gains_ge_gi": [
+    0.85,
+    1.0
+   ],
+   "train_d_prime": 1.490789368780311
+  },
+  "alpha_0.75": {
+   "d_prime": 1.527370968559332,
+   "decoder_accuracy": 0.9,
+   "mean_E_rate_hz": 3.9255165289256198,
+   "mean_total_spikes": 4883.9,
+   "mean_synaptic_events": 106282.7,
+   "mean_abs_I_syn_pA": 347.1360687255859,
+   "E_rms_mV_per_mm": 0.02747839130461216,
+   "dV_eph_rms_mV": 0.002473054965957999,
+   "efficiency_dprime_per_1k_spikes": 0.3127359218164443,
+   "efficiency_dprime_per_1M_synev": 14.370833339380088,
+   "opt_gains_ge_gi": [
+    1.0,
+    1.15
+   ],
+   "train_d_prime": 1.527370968559332
+  },
+  "alpha_1.0": {
+   "d_prime": 1.8794387636609309,
+   "decoder_accuracy": 0.8,
+   "mean_E_rate_hz": 3.910847107438017,
+   "mean_total_spikes": 4867.4,
+   "mean_synaptic_events": 106092.1,
+   "mean_abs_I_syn_pA": 347.1479064941406,
+   "E_rms_mV_per_mm": 0.027479618228971957,
+   "dV_eph_rms_mV": 0.0032975541427731512,
+   "efficiency_dprime_per_1k_spikes": 0.3861278636768975,
+   "efficiency_dprime_per_1M_synev": 17.71516223791339,
+   "opt_gains_ge_gi": [
+    1.0,
+    1.15
+   ],
+   "train_d_prime": 1.8794387636609309
+  }
+ },
+ "delta_J_star_vs_alpha0": {
+  "alpha_0.25": -0.020990883266604587,
+  "alpha_0.5": -0.5481340498142249,
+  "alpha_0.75": -0.511552450035204,
+  "alpha_1.0": -0.15948465493360509
+ },
+ "matched_unstructured_surrogate_control": {
+  "d_prime": 0.9319150816084114,
+  "decoder_accuracy": 0.6,
+  "mean_E_rate_hz": 3.9546487603305787,
+  "mean_total_spikes": 4978.9,
+  "mean_synaptic_events": 111567.7,
+  "mean_abs_I_syn_pA": 341.9486602783203,
+  "E_rms_mV_per_mm": 0.035262171551585196,
+  "dV_eph_rms_mV": 0.0,
+  "efficiency_dprime_per_1k_spikes": 0.18717288590018108,
+  "efficiency_dprime_per_1M_synev": 8.352911116823341
+ },
+ "matched_weak_synaptic_alternative": {
+  "d_prime": 1.7556695814614676,
+  "decoder_accuracy": 0.8,
+  "mean_E_rate_hz": 3.945557851239669,
+  "mean_total_spikes": 4971.2,
+  "mean_synaptic_events": 111632.3,
+  "mean_abs_I_syn_pA": 342.0268035888672,
+  "E_rms_mV_per_mm": 0.0,
+  "dV_eph_rms_mV": 0.0,
+  "efficiency_dprime_per_1k_spikes": 0.3531681649222457,
+  "efficiency_dprime_per_1M_synev": 15.727254400934743
+ }
+}

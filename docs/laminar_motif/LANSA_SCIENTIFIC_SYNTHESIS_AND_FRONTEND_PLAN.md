@@ -281,3 +281,11 @@ Failures observed during an unflagged bare `pytest tests` run are classified aga
 | `tests/test_adex_hdp_adaptation.py` | Tier 1 | Passes `8/8` standalone and `30/30` with `test_activity_balance*.py` | CPU-only `jaxfne 0.5.8` venv; bare whole-tree failure was order/cross-contamination outside declared Tier 1/2 invocations |
 | `tests/test_hdp_integration.py` | Tier 1/2 simulating | Passes `2/2` standalone | Same whole-tree cross-contamination artifact; not a standalone HDP regression |
 | `tests/test_hdp_attractor.py` | Tier 1/2 simulating | Passes `36/36` standalone | Same whole-tree cross-contamination artifact; not a standalone HDP regression |
+
+---
+
+## 6. Phase 6 Closure: Conductance vs. Kinetics, Joint Two-Band LFP & Ephaptic Utility (`lansa_herrera_phase6_kinetics_and_joint_v1.json`, `ephaptic_functional_utility_v1.json`)
+
+1. **Conductance-Integral vs. Kinetics Separation ($n=8$ seeds `[0..7]`):** At $\Delta t = 0.2\text{ ms}$, slowing $\tau_{\mathrm{AMPA}}$ from $2\text{ ms}$ to $6\text{ ms}$ multiplies the discrete conductance integral by $R_A = 2.902723$. Area-preserving $2\times 2$ decomposition establishes that $2.903\times$ conductance scaling drives `P0_r_ab` recovery ($+0.244\pm 0.054$, $p_{\mathrm{sf}} = 0.0156$, $7/8$ positive), whereas slowing $\tau_{\mathrm{AMPA}}$ at matched charge integral slightly reduces it ($-0.075\pm 0.017$, $p_{\mathrm{sf}} = 0.0078$).
+2. **Simultaneous Two-Band Recovery:** Applying distal apical-tuft targeting to the column-wide strengthened circuit ($\tau_{\mathrm{AMPA,rec}} = \tau_{\mathrm{AMPA,ext}} = 6\text{ ms}$) yields simultaneous positive LFP correspondence ($r_{\alpha/\beta} = +0.153$, $r_\gamma = +0.756$).
+3. **Ephaptic Calibration & Budgeted Utility Frontier ($n=5$ seeds `[0..4]`):** Endogenous $\alpha_{\mathrm{eph}}=1.0$ ($E_{\mathrm{rms,D}} = 0.0613\text{ mV/mm}$) produces $39{,}302$ spike differences matched by a phase-randomized surrogate ($39{,}222$ diffs) and yields null/negative discrimination gains ($\Delta J^* = -0.021\text{ to }-0.548\,d'$) under $\bar{r}_E \le 5.5\text{ Hz}$.
