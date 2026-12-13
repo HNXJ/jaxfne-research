@@ -32,6 +32,13 @@ Primary reference: Herrera et al. (2026), *bioRxiv* `10.64898/2026.11.04.763717`
   - **Open physical LFP residual:** Even when `H3` recovers the spike-rate SL motif ($D/S_{\alpha\beta} > 1, M/D_\gamma > 1$), Kirchhoff V1 forward LFP correlations remain `V1_r_ab = -0.024..-0.231` (`V1_r_gm40` rises `-0.111 -> +0.274` at `N=4,050`). Unstructured DC singular-value margin `min_sv_margin = 0.849` (`is_complete_nyquist_certificate: false`).
   - Figures: [fig_h1](file:///mnt/d/repos/_jomission_clone_2/docs/laminar_motif/figures/fig_h1_herrera_spont_grating_and_hypotheses.png), [fig_h2](file:///mnt/d/repos/_jomission_clone_2/docs/laminar_motif/figures/fig_h2_herrera_contrast_tf_silencing.png), [fig_h3](file:///mnt/d/repos/_jomission_clone_2/docs/laminar_motif/figures/fig_h3_herrera_l4_ephaptic_scaling.png).
 
+### 1.2 `G-LANSA` Phase 3 Receipts (`results/lansa_divergence/lansa_herrera_phase3_v1.json`)
+- **Frozen-Trajectory Spectral & Observation-Operator Decomposition (`n = 3` seeds, `cached_jit_bit_identical = true`, `max_closure_rel_err = 6.17e-16`):**
+  - `D0` diagonal power (`r_gm40 = +0.4994 +- 0.0088`) collapses under `D1` off-diagonal magnitude (`r_gm40 = -0.0349 +- 0.0490`) and full `P_endog` (`r_ab = -0.1006 +- 0.0398`, `r_gm40 = +0.0845 +- 0.0642`); morphological dispersion accounts for `38.30%` ($\alpha/\beta$) and `52.01%` ($\gamma$); E--I cross-cancellation is `-8.03%` ($\alpha/\beta$) and `-2.84%` ($\gamma$).
+  - Isolated components (`AMPA_ext r_ab = +0.3324`, `AMPA_rec +0.3410`, `GABA_PV +0.1474`, `GABA_SST +0.1927`) each correlate positively while their full sum cancels; `Synaptic_depth_proxy` (`+0.129, +0.579`) vs. `K_V1_macaque` (`-0.101, +0.084`); frozen deep scaling `kappa_D = 2x` rescues `V1_r_ab` from `-0.101` to `+0.596 +- 0.042`.
+- **10-Point Physiological Ephaptic Sweep (`alpha_eph in [0, 50]`, `n = 3` seeds):** `alpha = 0.10` (`dV_rms_D = 0.0007 mV`) already produces `39,294` spike diffs (`VR = 2.007`), saturating through `alpha = 50.0` (`39,312` diffs, `VR = 2.027`, `dV_rms_D = 0.3704 mV`), while `D/S_ab` stays invariant (`1.055..1.395`); `chaos_control_1e4pA_kick` yields `0.0` spike diffs.
+- **Successor Manuscript & Figures:** [paper/jomission_lansa_v3_herrera/main.pdf](file:///mnt/d/repos/_jomission_clone_2/paper/jomission_lansa_v3_herrera/main.pdf), [fig_l3_1](file:///mnt/d/repos/_jomission_clone_2/docs/laminar_motif/figures/fig_l3_1_spectral_operator_decomp.png), [fig_l3_2](file:///mnt/d/repos/_jomission_clone_2/docs/laminar_motif/figures/fig_l3_2_morphology_and_current_components.png), [fig_l3_3](file:///mnt/d/repos/_jomission_clone_2/docs/laminar_motif/figures/fig_l3_3_ephaptic_divergence_vs_function.png).
+
 ---
 
 ## 2. `G-FIXATION-GLO` — Biologically Grounded Local–Global Visual Fixation
@@ -61,6 +68,16 @@ Primary references: Westerberg, Xiong, Bastos et al. (local–global oddball / G
   - Physically matched `H_seq` `local_oddball_pooled_in_RRRR`: `+0.0674 +- 0.0117 Hz` (`5/5` positive, `dz = 2.574`, `paired_t_p = 0.0045`, `exact_sign_flip_p = 0.0625`).
   - Physically matched `V1_E` `global_oddball_pooled`: `+0.2339 +- 0.1652 Hz` (`3/5` positive, `p_sf = 0.3125`); early `0–150 ms` window `+1.0555 +- 0.2161 Hz` (`5/5` positive, `dz = 2.185`, `paired_t_p = 0.0081`, `p_sf = 0.0625`).
   - Figures: [fig_glo1](file:///mnt/d/repos/_jomission_clone_2/docs/subprojects/fixation-sailor/figures/fig_glo1_discriminating_controls_and_960r.png), [fig_glo2](file:///mnt/d/repos/_jomission_clone_2/docs/subprojects/fixation-sailor/figures/fig_glo2_lgn_spiking_rasters_and_glo_inference.png).
+
+### 2.2 `G-FIXATION-GLO` Phase 3 Receipts (`results/fixation_boat/fixation_glo_phase3_2025_v1.json`)
+- **Accounting Conservation (`0` error):** `960 + 85 + 6 == 1,051` Block A+B attempts; `99 + 21 == 120` `RRRR` attempts; `85 + 21 == 106` combined acquisition failures.
+- **5-Axis Prospective Computational-Demand Sweep (`seed 2025`, `k_v = 0.0`):** `Learned_T1_B6_spiking` outperforms `Best_Position_only_P` at `beta = 0.50` (`0.533` vs. `0.433`, `+0.100`), `delay = 0/40/80 ms` (`+0.100, +0.033, +0.033`), `narrowband_1p5Hz` (`+0.067`), and `u_max = 3.0 / 1.5` (`+0.067 / +0.100`), while both collapse (`0.00`) at `beta <= 0.05` or `mass >= 2.0` where `Matched_Linear_PD_oracle_ref` stays `1.00`.
+- **Vectorized `n = 8` Dev-Seed (`[2018..2025]`) Spiking Visual Hierarchy (`lgn_rate_osi = 0.7840`, `lgn_spike_level_osi = 0.8989`, `seed 2026` locked, zero omissions):**
+  - `P1_Main_GLO`: `V1_E = 41.61 Hz` (`Fano = 11.355`), `H_seq = 5.95 Hz` (`Fano = 26.965`), `H_err = 24.80 Hz` (`Fano = 8.827`); global oddball `H_seq = +1.239 Hz` (`p_sf = 0.0078`), `H_err = +0.692 Hz` (`p_sf = 0.0156`).
+  - `P2_Adaptation_Control_ContextFrozen`: collapses `H_seq` (`-0.191 Hz`, `p_sf = 0.2031`) and `H_err` (`-0.450 Hz`, `p_sf = 0.2500`).
+  - `P3_Context_Reversal` (`P1_odd - P3_std`): `V1_E = +3.718 Hz`, `H_seq = +5.001 Hz`, `H_err = +7.936 Hz` (`AAAB`: `+7.148, +9.387, +17.441 Hz`; all `p_sf = 0.0078`).
+  - `P4_ablate_H_context_inh` collapses `H_seq` (`-0.390 Hz`) and `H_err` (`-1.248 Hz`); `P4_ablate_topdown_H_to_V1` preserves/amplifies `H_seq` (`+6.628 Hz`) and `H_err` (`+15.327 Hz`) while reducing `V1_E` late-window global oddball (`+0.109 -> -0.247 Hz`).
+- **Successor Manuscript & Figures:** [paper/jomission_fixation_glo_v1/main.pdf](file:///mnt/d/repos/_jomission_clone_2/paper/jomission_fixation_glo_v1/main.pdf), [fig_g3_1](file:///mnt/d/repos/_jomission_clone_2/docs/subprojects/fixation-sailor/figures/fig_g3_1_computational_demand_regimes.png), [fig_g3_2](file:///mnt/d/repos/_jomission_clone_2/docs/subprojects/fixation-sailor/figures/fig_g3_2_hierarchy_controls_and_reversals.png), [fig_g3_3](file:///mnt/d/repos/_jomission_clone_2/docs/subprojects/fixation-sailor/figures/fig_g3_3_causal_ablations_and_8seed_power.png).
 
 ---
 

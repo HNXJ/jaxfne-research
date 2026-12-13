@@ -1,0 +1,150 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.95in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{natbib}
+\bibliographystyle{plainnat}
+
+\title{\textbf{Autonomous Spiking Fixation Control and Hierarchical Sequence-Context Coding in Local--Global Visual Tasks}}
+\author{Anonymous Authors (Internal Peer-Review Draft)}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Sustained visual fixation under continuous mechanical disturbance requires closed-loop sensorimotor stabilization, while cognitive paradigms such as the local--global sequence task require hierarchical neural circuits that distinguish local stimulus transitions from global block-level regularities. Here we unify both functions in a spiking neural programme evaluated strictly on development seeds ($2018\text{--}2025$; held-out seed $2026$ remains locked and unexecuted, and no omitted-stimulus conditions are included). First, under a non-trivial acquisition-and-hold regime ($r_0 = 2.5$ outside target, $k_v = 0.0$ for all neural arms), a three-factor eligibility-trace spiking controller with lateralized temporal representation learns to acquire and sustain fixation across a 960-reward local--global session ($960$ valid rewards out of $1{,}051$ Block~A/B attempts with $85$ acquisition failures and $6$ hold breaks, plus $99/120$ rewards in equiprobable random blocks). Second, a 5-axis prospective computational-demand sweep (plant damping $\beta$, inertia $m$, sensory delay, disturbance spectrum, and actuator saturation $u_{\max}$) identifies the exact dynamical regimes where learned temporal representation outperforms the best tuned position-only proportional controller ($\Delta = +10.0\%$ at $\beta = 0.50$, $+10.0\%$ at $0\text{ ms}$ delay under low damping, $+6.7\%$ under narrowband $1.5\text{ Hz}$ disturbance, and $+10.0\%$ under tight actuator saturation $u_{\max} = 1.5$), while exposing a shared spiking-network collapse at $\beta \le 0.05$ or $m \ge 2.0$ where an analytic linear PD oracle remains at $100\%$. Third, across $n = 8$ development seeds ($2018\text{--}2025$), a stochastic spiking visual hierarchy ($\mathrm{V1}$ $N=160$, $\mathrm{H}_{\mathrm{seq}}$ $N=80$, $\mathrm{H}_{\mathrm{err}}$ $N=20$) driven by 4-phase quadrature LGN orientation filters ($\mathrm{OSI}_{\mathrm{rate}} = 0.7840$, $\mathrm{OSI}_{\mathrm{spike}} = 0.8989$) produces physiological firing rates ($\mathrm{V1\_E} = 41.61\text{ Hz}$, $\mathrm{H}_{\mathrm{seq}} = 5.95\text{ Hz}$, $\mathrm{H}_{\mathrm{err}} = 24.80\text{ Hz}$) and statistically significant global oddball enhancement ($\mathrm{H}_{\mathrm{seq}} = +1.239\text{ Hz}$, $p_{\mathrm{sf}} = 0.0078$; $\mathrm{H}_{\mathrm{err}} = +0.692\text{ Hz}$, $p_{\mathrm{sf}} = 0.0156$). Freezing slow context inhibition ($\mathrm{P2}$) eliminates the global oddball effect ($p_{\mathrm{sf}} \ge 0.20$), 80/20 block reversal ($\mathrm{P3}$) flips identical-sequence responses strongly ($+5.001\text{ Hz}$ in $\mathrm{H}_{\mathrm{seq}}$, $+7.936\text{ Hz}$ in $\mathrm{H}_{\mathrm{err}}$, $+3.718\text{ Hz}$ in $\mathrm{V1\_E}$, all $p_{\mathrm{sf}} = 0.0078$), and circuit ablations ($\mathrm{P4}$) causally dissociate context-dependent inhibition from top-down feedback.
+\end{abstract}
+
+\section{Introduction}
+Visual fixation is an active closed-loop control problem: a neural controller must acquire a target from an eccentric initial position, stabilize eye position against continuous external disturbances, and maintain fixation throughout multi-second behavioral trials \citep{FremauxGerstner2016,JaxFNE}. At the same time, primate visual cortex encodes temporal regularities across nested timescales during fixation, distinguishing local stimulus repetitions or alternations from global block-level sequence statistics \citep{Billeh2020,Herrera2026}.
+
+A central methodological challenge in computational neuroscience is ensuring that neither closed-loop motor competence nor hierarchical sequence coding relies on trivial task settings, hidden velocity oracles, or physically confounded stimulus contrasts. In the motor domain, high-damping plants can allow purely proportional position feedback to succeed without genuine temporal or derivative computation. In the sensory domain, comparing sequence types with different terminal stimuli or immediate local transitions confounds global context with physical stimulus identity and thalamocortical short-term depression.
+
+Here we address both challenges using a strictly locked development-seed methodology ($n = 8$ seeds, $2018\text{--}2025$; held-out seed $2026$ never executed; zero omitted-stimulus trials). We combine (1) discriminating motor controls and a 5-axis computational-demand sweep on the closed-loop spiking fixation controller, and (2) an 8-seed stochastic spiking visual hierarchy tested across physically matched local--global contrasts, context-frozen adaptation controls, 80/20 block reversals, and causal circuit ablations.
+
+\section{Methods}
+
+\subsection{Closed-Loop Spiking Fixation Controller and Accounting}
+The closed-loop motor controller uses adaptive exponential integrate-and-fire (AdEx) neural pools \citep{Brette2005} trained with a three-factor eligibility-trace plasticity rule \citep{FremauxGerstner2016} and lateralized temporal population coding ($k_v = 0.0$ for all neural arms; bit-identical JIT solver verified with $0$ spike differences out of $425$ spikes across $5$ test intervals, and fast-plant parity error $2.25 \times 10^{-7}$). In the non-trivial acquisition-and-hold regime, trials begin outside the target at $r_0 = 2.5$ with a $3.0\text{ s}$ acquisition window to enter $r \le 1.0$, followed by a canonical 4-pulse local--global trial ($\mathrm{fx} + \mathrm{P1..D4}$) under continuous zero-mean mechanical disturbance.
+
+To verify exact trial conservation in the 960-reward session, we reconciled all Block~A/B and equiprobable random ($\mathrm{RRRR}$) attempts:
+\begin{align}
+N_{\mathrm{AB}} &= 960\text{ rewards} + 85\text{ acquisition failures} + 6\text{ hold breaks} = 1{,}051\text{ attempts}, \\
+N_{\mathrm{RRRR}} &= 99\text{ rewards} + 21\text{ acquisition failures} + 0\text{ hold breaks} = 120\text{ attempts},
+\end{align}
+confirming zero conservation error ($0$) and explaining the combined $106 = 85 + 21$ acquisition-failure counter.
+
+\subsection{Five-Axis Prospective Computational-Demand Sweep}
+To determine when learned temporal representations provide a functional advantage over purely positional control, we evaluated four arms on seed $2025$ ($k_v = 0.0$ for all neural arms): (i) \texttt{Passive\_W0\_zero}, (ii) \texttt{Best\_Position\_only\_P} (best of four gain scales $\{0.75, 1.0, 1.5, 2.0\}$ with velocity columns zeroed), (iii) \texttt{Learned\_T1\_B6\_spiking}, and (iv) \texttt{Matched\_Linear\_PD\_oracle\_ref} (exact-velocity upper reference). We swept five prospective physical axes: plant damping $\beta \in \{0.50, 0.20, 0.05, 0.00\}$, inertia $m \in \{1.0, 2.0, 4.0\}$ (at $\beta = 0.10$), sensory delay $\in \{0, 40, 80, 120\}\text{ ms}$ (at $\beta = 0.15$), disturbance spectrum ($\text{white}$, $\text{OU }\tau=300\text{ ms}$, $\text{narrowband }1.5\text{ Hz}$ at $\beta = 0.10$), and actuator saturation $u_{\max} \in \{6.0, 3.0, 1.5\}$ (at $\beta = 0.10$).
+
+\subsection{Vectorized 8-Seed Spiking Visual Hierarchy}
+We simulated a 3-stage stochastic LIF hierarchy across $n = 8$ development seeds ($2018\text{--}2025$) driven by fresh inhomogeneous Poisson LGN spike trains from a 2D retinotopic DoG filter bank \citep{Billeh2020} for $45^\circ$ (stimulus $A$) and $135^\circ$ (stimulus $B$) drifting gratings:
+\begin{enumerate}
+    \item \textbf{Quadrature LGN-to-V1 Front-End:} Zero-DC 4-phase Hubel--Wiesel quadrature simple-cell orientation filters ($\phi \in \{0, \pi/2, \pi, 3\pi/2\}$) integrated with causal linear push-pull thalamocortical filtering ($\tau_{\mathrm{tc}} = 30\text{ ms}$, rectification threshold $\theta_{\mathrm{tc}} = 0.015$) before half-wave rectification. This yielded deterministic rate $\mathrm{OSI} = 0.7840$ and spike-level $\mathrm{OSI} = 0.8989$.
+    \item \textbf{Local Microcircuit ($\mathrm{V1}$, $N=160$):} $50\text{ E}_A$, $50\text{ E}_B$, $30\text{ PV}$, and $30\text{ SST}$ LIF neurons with thalamocortical short-term depression ($\tau_{\mathrm{rec}} = 650\text{ ms}$, $u_{\mathrm{STD}} = 0.25$) and slow inter-slot memory trace ($\tau_{\mathrm{mem}} = 1{,}100\text{ ms}$).
+    \item \textbf{Sequence and Error Populations ($\mathrm{H}_{\mathrm{seq}}$, $N=80$; $\mathrm{H}_{\mathrm{err}}$, $N=20$):} Opponent-normalized transition detectors ($\mathrm{H}_{\mathrm{alt}}$, $\mathrm{H}_{\mathrm{rep}}$) modulated by unsupervised slow context inhibition $m_{\mathrm{ctx}}$ (updated without sequence labels from post-onset P4 activity), and a mismatch pool $\mathrm{H}_{\mathrm{err}}$ with multiplicative prediction-error gating and delayed top-down feedback to $\mathrm{V1}$ ($\tau_{\mathrm{fb}} = 80\text{ ms}$).
+\end{enumerate}
+
+Four protocols were executed per seed ($70$ Block~A, $70$ Block~B, $80$ $\mathrm{RRRR}$ trials; $10$-trial burn-in excluded): \textbf{P1} Main GLO ($80\%$ $\mathrm{AAAB}/\mathrm{BBBA}$ standards, $20\%$ $\mathrm{AAAA}/\mathrm{BBBB}$ oddballs); \textbf{P2} Adaptation Control ($m_{\mathrm{ctx}}$ frozen at $[0.50, 0.50]$, isolating STD); \textbf{P3} Context Reversal ($80\%$ $\mathrm{AAAA}/\mathrm{BBBB}$ standards, $20\%$ $\mathrm{AAAB}/\mathrm{BBBA}$ oddballs); and \textbf{P4} Causal Interventions (P4a: ablate $\mathrm{H}$ context inhibition; P4b: ablate top-down $\mathrm{H}_{\mathrm{err}} \to \mathrm{V1}$ feedback). Seed-level inference used exact $2^8$ two-sided sign-flip tests (floor $p_{\mathrm{sf}} = 2/256 = 0.0078$).
+
+\section{Results}
+
+\subsection{Motor Controls and 5-Axis Computational-Demand Regimes}
+In the closed-loop fixation task (Fig.~\ref{fig:glo1}--\ref{fig:glo2}, Fig.~\ref{fig:g3_1}), \texttt{Passive\_W0\_zero} achieved $0.0\%$ valid reward rate across every tested condition. Under the 5-axis computational-demand sweep (Table~\ref{tab:demand}, Fig.~\ref{fig:g3_1}), \texttt{Learned\_T1\_B6\_spiking} outperformed \texttt{Best\_Position\_only\_P} across four demand axes: moderate damping ($\beta = 0.50$: $53.3\%$ vs.\ $43.3\%$, $\Delta = +10.0\%$; and zero-shot $W_{0.50}$: $100.0\%$ vs.\ $96.7\%$), sensory delay ($0\text{ ms}$: $16.7\%$ vs.\ $6.7\%$; $40\text{ ms}$: $6.7\%$ vs.\ $3.3\%$; $80\text{ ms}$: $3.3\%$ vs.\ $0.0\%$), narrowband $1.5\text{ Hz}$ disturbance ($6.7\%$ vs.\ $0.0\%$), and tight actuator saturation ($u_{\max} = 3.0$: $10.0\%$ vs.\ $3.3\%$; $u_{\max} = 1.5$: $13.3\%$ vs.\ $3.3\%$). However, at extreme low damping ($\beta \le 0.05$) or elevated inertia ($m \ge 2.0$), both spiking architectures collapsed to $0.0\%$ while \texttt{Matched\_Linear\_PD\_oracle\_ref} remained at $100.0\%$, defining the boundary of current spiking temporal capacity.
+
+\begin{table}[t]
+\centering
+\caption{Representative 5-axis computational-demand sweep (seed $2025$, $k_v = 0.0$ for neural arms; valid reward rate).}
+\label{tab:demand}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llcccc}
+\toprule
+Axis & Condition & Passive $W_0$ & Best Pos-only $P$ & Learned T1+B6 & $\Delta$ (T1+B6 $-$ P) \\
+\midrule
+Damping & $\beta = 0.50$ ($W_{\mathrm{lowdamp}}$) & $0.000$ & $0.433$ & $0.533$ & $+0.100$ \\
+Damping & $\beta = 0.50$ (zero-shot $W_{0.50}$) & $0.000$ & $0.967$ & $1.000$ & $+0.033$ \\
+Damping & $\beta = 0.05$ / $0.00$ & $0.000$ & $0.000$ & $0.000$ & $+0.000$ \\
+Inertia & $m = 2.0$ / $4.0$ ($\beta = 0.10$) & $0.000$ & $0.000$ & $0.000$ & $+0.000$ \\
+Delay & $0\text{ ms}$ ($\beta = 0.15$) & $0.000$ & $0.067$ & $0.167$ & $+0.100$ \\
+Delay & $40\text{ ms}$ / $80\text{ ms}$ ($\beta = 0.15$) & $0.000$ & $0.033$ / $0.000$ & $0.067$ / $0.033$ & $+0.033$ / $+0.033$ \\
+Spectrum & Narrowband $1.5\text{ Hz}$ ($\beta = 0.10$) & $0.000$ & $0.000$ & $0.067$ & $+0.067$ \\
+Saturation & $u_{\max} = 3.0$ / $1.5$ ($\beta = 0.10$) & $0.000$ & $0.033$ / $0.033$ & $0.100$ / $0.133$ & $+0.067$ / $+0.100$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Hierarchical Sequence-Context Coding Across 8 Development Seeds}
+Across $n = 8$ development seeds in \textbf{P1\_Main\_GLO} (Table~\ref{tab:glo_partb}, Fig.~\ref{fig:g3_2}--\ref{fig:g3_3}), all three neural pools operated in stochastic physiological regimes: $\mathrm{V1\_E} = 41.61\text{ Hz}$ ($\mathrm{Fano} = 11.355$), $\mathrm{H}_{\mathrm{seq}} = 5.95\text{ Hz}$ ($\mathrm{Fano} = 26.965$), and $\mathrm{H}_{\mathrm{err}} = 24.80\text{ Hz}$ ($\mathrm{Fano} = 8.827$). Physically matched global oddball contrasts ($\mathrm{AAAA}-\mathrm{RRRR\_AA}$ and $\mathrm{BBBB}-\mathrm{RRRR\_BB}$ pooled) were significantly positive in both higher-order pools ($\mathrm{H}_{\mathrm{seq}} = +1.239\text{ Hz}$, $d_z = +5.15$, $p_{\mathrm{sf}} = 0.0078$; $\mathrm{H}_{\mathrm{err}} = +0.692\text{ Hz}$, $d_z = +0.94$, $p_{\mathrm{sf}} = 0.0156$), whereas $\mathrm{V1\_E}$ showed no significant net pooled oddball shift ($-0.123\text{ Hz}$, $p_{\mathrm{sf}} = 0.5703$).
+
+Three controls establish that this effect reflects unsupervised global context rather than local adaptation:
+\begin{enumerate}
+    \item \textbf{Adaptation Control (P2):} Freezing $m_{\mathrm{ctx}}$ at $[0.50, 0.50]$ while keeping thalamocortical STD intact completely abolished the positive global oddball effect in both $\mathrm{H}_{\mathrm{seq}}$ ($-0.191\text{ Hz}$, $p_{\mathrm{sf}} = 0.2031$) and $\mathrm{H}_{\mathrm{err}}$ ($-0.450\text{ Hz}$, $p_{\mathrm{sf}} = 0.2500$).
+    \item \textbf{80/20 Context Reversal (P3):} Comparing identical physical sequences when oddball vs.\ standard roles were reversed ($\mathrm{P1}_{\mathrm{odd}} - \mathrm{P3}_{\mathrm{std}}$) yielded large positive shifts across every pool and sequence: pooled $\mathrm{AAAA}/\mathrm{BBBB}$ reversal was $+3.718\text{ Hz}$ in $\mathrm{V1\_E}$, $+5.001\text{ Hz}$ in $\mathrm{H}_{\mathrm{seq}}$ ($d_z = +24.37$), and $+7.936\text{ Hz}$ in $\mathrm{H}_{\mathrm{err}}$ ($d_z = +8.82$), and $\mathrm{AAAB}$ reversal was $+7.148\text{ Hz}$ ($\mathrm{V1\_E}$), $+9.387\text{ Hz}$ ($\mathrm{H}_{\mathrm{seq}}$), and $+17.441\text{ Hz}$ ($\mathrm{H}_{\mathrm{err}}$; all $p_{\mathrm{sf}} = 0.0078$).
+    \item \textbf{Causal Interventions (P4):} Ablating $\mathrm{H}$ context inhibition (P4a) collapsed global oddball coding ($\mathrm{H}_{\mathrm{seq}} = -0.390\text{ Hz}$, $\mathrm{H}_{\mathrm{err}} = -1.248\text{ Hz}$). Conversely, ablating top-down $\mathrm{H}_{\mathrm{err}} \to \mathrm{V1}$ feedback (P4b) lowered baseline $\mathrm{V1\_E}$ from $41.61\text{ Hz}$ to $13.31\text{ Hz}$, reduced $\mathrm{V1\_E}$ late-window global oddball modulation from $+0.109\text{ Hz}$ to $-0.247\text{ Hz}$, and amplified global oddball selectivity in $\mathrm{H}_{\mathrm{seq}}$ ($+6.628\text{ Hz}$, $p_{\mathrm{sf}} = 0.0078$) and $\mathrm{H}_{\mathrm{err}}$ ($+15.327\text{ Hz}$, $p_{\mathrm{sf}} = 0.0078$) by removing tonic feedback dilution of $\mathrm{V1}$ orientation contrast.
+\end{enumerate}
+
+\begin{table}[t]
+\centering
+\caption{8-seed ($2018\text{--}2025$) spiking visual hierarchy summary across P1--P4 ($p_{\mathrm{sf}}$ is two-sided exact $2^8$ sign-flip $p$).}
+\label{tab:glo_partb}
+\small
+\begin{tabular}{llccc}
+\toprule
+Protocol & Contrast & $\mathrm{V1\_E}$ ($\Delta$ Hz, $p_{\mathrm{sf}}$) & $\mathrm{H}_{\mathrm{seq}}$ ($\Delta$ Hz, $p_{\mathrm{sf}}$) & $\mathrm{H}_{\mathrm{err}}$ ($\Delta$ Hz, $p_{\mathrm{sf}}$) \\
+\midrule
+P1 Main GLO & Global oddball pooled & $-0.123$ ($0.5703$) & $+1.239$ ($0.0078$) & $+0.692$ ($0.0156$) \\
+P2 Context-frozen & Global oddball pooled & $-0.204$ ($0.4297$) & $-0.191$ ($0.2031$) & $-0.450$ ($0.2500$) \\
+P3 Reversal (odd$-$std) & Pooled $\mathrm{AAAA}/\mathrm{BBBB}$ & $+3.718$ ($0.0078$) & $+5.001$ ($0.0078$) & $+7.936$ ($0.0078$) \\
+P3 Reversal (odd$-$std) & $\mathrm{AAAB}$ & $+7.148$ ($0.0078$) & $+9.387$ ($0.0078$) & $+17.441$ ($0.0078$) \\
+P4a Ablate $\mathrm{H}$ ctx inh & Global oddball pooled & $-0.382$ ($0.0234$) & $-0.390$ ($0.0078$) & $-1.248$ ($0.0078$) \\
+P4b Ablate $\mathrm{H}_{\mathrm{err}}\!\to\!\mathrm{V1}$ & Global oddball pooled & $+0.108$ ($0.3906$) & $+6.628$ ($0.0078$) & $+15.327$ ($0.0078$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion}
+We have established an end-to-end development-seed foundation for closed-loop spiking fixation and hierarchical local--global sequence coding without omitted stimuli or held-out seed leakage. The 5-axis demand sweep demonstrates that temporal representation is functionally advantageous over position-only control under moderate damping, sensory delay, narrowband disturbance, and tight actuator limits, while identifying extreme low damping and high inertia as targets for future multi-timescale control. In the visual hierarchy, 4-phase quadrature LGN-to-V1 filtering paired with unsupervised context inhibition produces robust, reversible, and causally dissociable global oddball coding across $n = 8$ development seeds.
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_glo1_discriminating_controls_and_960r.png}
+\caption{\textbf{Closed-loop fixation controls and 960-reward GLO session (seed $2025$, $k_v=0.0$).} Non-trivial acquisition-and-hold performance and trial conservation across Block~A/B ($960/1{,}051$) and $\mathrm{RRRR}$ ($99/120$).}
+\label{fig:glo1}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_glo2_lgn_spiking_rasters_and_glo_inference.png}
+\caption{\textbf{LGN-driven spiking hierarchy and matched local--global inference.} Physically matched P4 comparisons and raster structure.}
+\label{fig:glo2}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_g3_1_computational_demand_regimes.png}
+\caption{\textbf{Five-axis prospective computational-demand sweep (seed $2025$).} (A--E) Valid reward rate across plant damping $\beta$, inertia $m$, sensory delay, disturbance spectrum, and actuator limit $u_{\max}$. (F) Low-damping trajectory ($\beta = 0.05$).}
+\label{fig:g3_1}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_g3_2_hierarchy_controls_and_reversals.png}
+\caption{\textbf{8-seed visual hierarchy dynamics, adaptation control, and context reversal.} (A--B) $\mathrm{H}_{\mathrm{seq}}$ and $\mathrm{H}_{\mathrm{err}}$ 20\,ms P4 PSTHs (mean $\pm$ SEM, $n=8$). (C) Freezing context inhibition (P2) abolishes global oddball enhancement. (D) 80/20 block reversal (P3) flips identical-sequence responses.}
+\label{fig:g3_2}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_g3_3_causal_ablations_and_8seed_power.png}
+\caption{\textbf{Causal circuit interventions and 8-seed sign-flip inference.} (A) Ablating $\mathrm{H}$ context inhibition (P4a) collapses global oddball coding, whereas ablating $\mathrm{H}_{\mathrm{err}} \to \mathrm{V1}$ feedback (P4b) preserves and amplifies higher-order oddball responses. (B) Per-seed deltas ($n=8$, floor $p_{\mathrm{sf}} = 0.0078$).}
+\label{fig:g3_3}
+\end{figure}
+
+\bibliography{refs}
+\end{document}
