@@ -127,6 +127,16 @@ Primary references: Westerberg, Xiong, Bastos et al. (local–global oddball / G
 - **Operating-Point Controls & Causal Predictive Utility (`n = 8` dev seeds `[2018..2025]`, `seed 2026` locked, zero omissions):** `M2` (`10.43 Hz`, `mh = +2.142 Hz`) beats `M3c` (`9.94 Hz`, `+0.492 Hz`) by `+1.649 +- 0.512 Hz` (`p_sf = 0.0234`, `7/8`). Under `p4 = 22.0` pulse (`beta = 0.10, m = 1.0, 40 ms` delay, `k_v = 0.0`), `U2_Learned_Plastic_M2_Causal` reaches `40.5%` valid fixation vs `U0_Reactive_Only` (`0.2%`, `+40.3 +- 1.8%`, `p_sf = 0.0078`) and beats `U3_Shuffled_Context_Control` (`32.8%`) by `+7.7 +- 2.0%` (`p_sf = 0.0078`, `8/8` positive; excursion reduction `+0.0218 +- 0.0069`, `p_sf = 0.0156`, `7/8`).
 - **Reconstructed Manuscript & Figures:** [paper/jomission_fixation_glo_v1/main.pdf](file:///mnt/d/repos/_jomission_clone_2/paper/jomission_fixation_glo_v1/main.pdf) (`fig1`..`fig6` in `paper/jomission_fixation_glo_v1/figures/` and `docs/subprojects/fixation-sailor/figures/`).
 
+### 1.6 `G-LANSA` Phase 7 Fable P0 Receipts (`results/lansa_divergence/lansa_herrera_phase7_fable_p0_v1.json`)
+- **8-Seed Rate-Matched Poisson & 25 ms Jitter Surrogates (`20` surrogates/seed):** `H3_Grating_C0p8` `raw D/S_ab = 1.133`, `rate_norm D/S_ab = 0.773` (`p_sf = 0.211` vs `H0_CalibratedRatesOnly_Grating` `0.888`), `excess_gm_M = 1.279x`; `A10_ConductanceOnly_tau2_w2p903` drives `excess_ab_S = 2.528x`, `excess_ab_D = 2.464x`, `band_specificity_crossover = 1.490`.
+- **Thinned In-Degree Scaling (`n = 5`):** `N=1,350 (in_deg=15.12)` `excess_gm_M = 1.322x` vs thinned `N=2,700 (in_deg=8.25)` `1.077x`.
+- **Unified Van Rossum (`tau = 20 ms`, `n = 3`) & Held-Out `n = 30` Orientation Discrimination:** `kick_1e4pA = 0.680 +- 0.014` (`14,919` diffs), `endogenous_alpha1 = 0.849 +- 0.003` (`23,638` diffs), `active_surrogate_alpha1 = 0.848 +- 0.004` (`23,403` diffs). Held-out `d'` null within `+-1.5 SE` across all acute and active-surrogate arms (`-0.701` to `-1.221`); `B_bind_3p92Hz` `0/3` feasible, `B_loose_5p50Hz` `3/3` feasible (`d' in [-0.972, -0.877]`).
+
+### 2.6 `G-FIXATION-GLO` Phase 7 Fable P0 Receipts (`results/fixation_boat/fixation_glo_phase7_fable_p0_v1.json`)
+- **7-Arm Causal Utilization (`p4 = 22.0`, `n = 8` dev seeds):** `U0_Reactive = 0.08%`, `U1_IdealObserver = 68.2%`, `U2_Plastic_PostDec = 37.8%`, `U2s_Plastic_SpikingPool = 27.3%`, `U3a_WithinEpoch_Shuf = 37.2%` (`p_sf = 0.766` vs `U2`), `U3b_Static_M3c = 38.7%` (`p_sf = 0.695`), **`U3c_Constant_Carrier = 73.4%`** (`U2 - U3c = -35.5%, p_sf = 0.0078`) exposing the post-decoder sign-alignment readout confound.
+- **Real Open-Loop Describing Function (`2.0 Hz, A = 1.0`):** `C2_Causal_PD` (`gain = 7.514, phase = 23.4 deg, bias = +0.045`), `C4_Frozen_Spiking` (`4.660, 38.0 deg, -0.173`), **`C4_Symmetrized`** (`5.809, 37.4 deg, -0.000`).
+- **8x200 Ladder, Consolidation (`m = 2.0`), De-Confounded 8x8 RNN & Unified 960r:** `A0=0.499, A1=0.302, A2=0.499, A3=0.297, A4=0.501`; `M2` (`18.12 Hz`) `mh = +0.499 Hz` (`p_sf = 0.508`, `M2 - M3c` `p_sf = 0.734`, cross-epoch CV `p_sf = 0.359`); unified plastic 960r `Block A = 480/611` (`78.6%`), `Block B = 480/597` (`80.4%`), `RRRR = 89/120` (`74.2%`).
+
 ---
 
 ## 3. `G-FIXATION-OGLO` — Owner-Held Omission Extension & Firewall

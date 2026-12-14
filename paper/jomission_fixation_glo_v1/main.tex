@@ -16,7 +16,7 @@
     urlcolor=blue!60!black
 }
 
-\title{\textbf{Closed-Loop Visual Fixation and Emergent Hierarchical Sequence-Context Coding Without Omissions}}
+\title{\textbf{Closed-Loop Visual Fixation, Online Plasticity Drift, and Causal Context Limits Without Omissions}}
 \author{Anonymous Author(s) --- Internal Scientific Review Draft}
 \date{\today}
 
@@ -24,98 +24,85 @@
 \maketitle
 
 \begin{abstract}
-Primate cortical circuits sustain active visual fixation against external disturbances while simultaneously learning local and global stimulus regularities across hierarchical areas, yet how closed-loop sensorimotor control interacts with emergent sequence-context representations---and how much of that hierarchy reflects intrinsic plasticity versus pre-assigned connectivity---remains unclear. Here we couple a spiking visual hierarchy (lateral geniculate nucleus quadrature Difference-of-Gaussians filters, a 160-neuron V1 microcircuit with short-term depression, and a higher-order recurrent cortical pool) to a 12-dimensional opponent ON/OFF spiking motor controller regulating a two-dimensional fixation plant under a local--global oddball paradigm with zero stimulus omissions. Across five physical plant regimes ($\beta\in\{0.00, 0.05, 0.50\}$, $m=2.0$, $40\text{ ms}$ delay) with zero direct velocity feedback ($k_v=0.0$), a six-controller ladder isolates what is required for stabilization: position-only proportional control fails completely ($0\%$) outside nominal damping, whereas a causal filtered PD controller achieves $100\%$ across all regimes; half-wave rectified opponent ON/OFF rate and spiking controllers reach $40\text{--}53\%$ in hard regimes, explained quantitatively by an amplitude-dependent describing-function gain reduction ($0.3125\text{ to }0.4967$). During online learning, unconstrained three-factor eligibility plasticity suffers synaptic drift ($23.3\text{--}33.3\%$), which performance-gated consolidation resolves. At the motor-only 960-reward benchmark, attempted-trial accuracy is $85.0\%$ ($960/1{,}129$; Block A $85.6\%$, Block B $84.5\%$) with weak lag-1 autocorrelation ($0.019$ and $-0.022$) and moving-block bootstrap confidence intervals ($[0.822, 0.888]$ and $[0.817, 0.870]$) consistent with inverse-binomial estimates. Across $n=8$ development seeds ($2018\text{--}2025$), an unassigned plastic recurrent network develops a genuine matched-history enhancement ($+2.142\text{ Hz}$) significantly exceeding rate-matched scalar static ($+1.649\pm 0.512\text{ Hz}$, $p_{\mathrm{sf}}=0.0234$) and initial static ($+1.946\pm 0.522\text{ Hz}$, $p_{\mathrm{sf}}=0.0078$) controls via a distributed population code (cross-epoch population readout $+0.500\text{ Hz}$ vs.\ single-neuron $-0.342\text{ Hz}$). Finally, in a causal predictive disturbance-compensation test ($n=8$ seeds), feeding learned recurrent context into the spiking motor controller raises valid fixation from $0.2\%$ (reactive-only) to $40.5\%$ ($+40.3\pm 1.8\%$, $p_{\mathrm{sf}}=0.0078$) and outperforms an RMS-matched shuffled control ($32.8\%$) by $+7.7\pm 2.0\%$ ($p_{\mathrm{sf}}=0.0078$, $8/8$ seeds), establishing causal behavioral utility of emergent cortical context without omissions.
+Primate cortical circuits sustain active visual fixation against external disturbances while tracking local and global stimulus regularities, yet how closed-loop spiking motor control, online synaptic stability, and emergent sequence context interact remains poorly constrained. Here we couple a spiking visual hierarchy (lateral geniculate nucleus quadrature Difference-of-Gaussians filters, a 160-neuron V1 microcircuit with $650\text{ ms}$ short-term depression, and a 100-unit higher-order recurrent network) to a 12-dimensional opponent ON/OFF spiking motor controller regulating a two-dimensional fixation plant under a local--global oddball paradigm with zero stimulus omissions ($n=8$ development seeds, $2018\text{--}2025$; $k_v=0.0$ for all non-oracle arms). Across five plant regimes ($\beta\in\{0.00, 0.05, 0.50\}$, $m=2.0$, $40\text{ ms}$ delay), a six-controller ladder shows that causal filtered PD control achieves $100\%$ valid fixation ($\langle u^2\rangle=9.47$ at $\beta=0.00$), whereas opponent ON/OFF rate ($41.9\text{--}68.0\%$, $\langle u^2\rangle=2.05$) and spiking ($49.9\text{--}83.2\%$, $\langle u^2\rangle=2.41\text{--}2.43$) controllers suffer half-wave rectification gain loss and asymmetric weight bias that is eliminated by weight symmetrization (open-loop describing-function gain $4.660\to 5.809$, DC bias $-0.173\to 0.000$ at $2\text{ Hz}$). Over $1{,}600$ continuous trials at $m=2.0$, unconstrained three-factor eligibility plasticity drifts from $49.9\%$ to $30.2\%$, whereas low-noise and performance-gated consolidation preserve competence ($49.9\text{--}50.1\%$). In the sequence-context hierarchy, de-confounding trial order ($8\times 8$ counterbalanced design) reveals that an unassigned plastic recurrent network exhibits no significant matched-history enhancement ($+0.499\text{ Hz}$, $p_{\mathrm{sf}}=0.508$; vs.\ scalar static control $+0.221\text{ Hz}$, $p_{\mathrm{sf}}=0.734$) and fails cross-epoch generalization ($p_{\mathrm{sf}}=0.359$ vs.\ $p_{\mathrm{sf}}=0.0078$ for static controls). Furthermore, a 7-arm causal utilization dose--response ($p_4=22.0$) exposes a readout confound: a constant carrier through the same post-decoder sign-alignment readout achieves $73.4\%$ fixation, exceeding learned plastic context ($37.8\%$, $p_{\mathrm{sf}}=0.0078$), while within-epoch shuffled ($37.2\%$, $p_{\mathrm{sf}}=0.766$) and static scalar ($38.7\%$, $p_{\mathrm{sf}}=0.695$) controls match it. Finally, unified same-session plastic 960-reward evaluation achieves $78.6\%$ in Block A ($480/611$, block-20 bootstrap CI $[0.755, 0.812]$) and $80.4\%$ in Block B ($480/597$, CI $[0.772, 0.834]$) with near-zero lag-1 autocorrelation ($0.018$, $-0.021$).
 \end{abstract}
 
 \section{Introduction}
-Active vision requires maintaining gaze fixation within a narrow spatial window despite plant inertia, sensory feedback delays, and unpredictable motor disturbances, while cortical circuits concurrently track multi-timescale stimulus regularities \citep{Bastos2020,Westerberg2024,Herrera2026}. In the macaque local--global oddball (GLO) paradigm \citep{Westerberg2024}, four-pulse visual sequences (standard AAAB vs.\ deviant AAAA, or reversed across blocks) dissociate local transition statistics from global block expectations. However, most computational models either study open-loop sequence coding without closed-loop motor behavior, or engineer motor controllers without biologically plausible spiking plasticity \citep{FremauxGerstner2016,Vogels2011,Brigande2026}.
-
-To bridge this gap without confounding omission responses with baseline predictive learning, we construct an omission-free closed-loop GLO system (development seeds $2018\text{--}2025$; held-out confirmatory seed $2026$ strictly reserved). Our study addresses four mechanistic questions:
-\begin{enumerate}
-    \item \textbf{Control-theoretic necessity:} Does closed-loop spiking fixation require temporal velocity/derivative estimation, and why do opponent ON/OFF spiking controllers underperform linear causal PD controllers in low-damping or delayed regimes?
-    \item \textbf{Online plasticity stability:} Why does unconstrained reward-modulated eligibility plasticity drift during continuous closed-loop operation, and can performance-gated consolidation preserve acquired motor competence?
-    \item \textbf{Emergent vs.\ assigned sequence hierarchy:} When global-context signals are not hard-wired into dedicated error/sequence pools, does an unassigned plastic recurrent network learn genuine matched-history context beyond firing-rate operating-point elevation?
-    \item \textbf{Causal behavioral utility:} Does emergent cortical context causally improve predictive disturbance compensation when integrated into the spiking motor loop?
-\end{enumerate}
+Active vision requires stabilizing gaze within a narrow fixation window despite plant inertia, feedback delays, and motor disturbances while cortical networks track multi-timescale stimulus regularities \citep{Bekinschtein2009,Bastos2020,Westerberg2024}. In the local--global oddball (GLO) paradigm \citep{Bekinschtein2009,Westerberg2024}, four-pulse sequences (AAAB vs.\ AAAA, reversed across blocks) dissociate local transitions from global block context. However, prior models rarely combine closed-loop spiking motor control with online plasticity and rigorous causal controls \citep{FremauxGerstner2016,Vogels2011}. Here we construct an omission-free closed-loop GLO system ($n=8$ development seeds, $2018\text{--}2025$; held-out evaluation seed $2026$ reserved) to isolate control-theoretic necessity, online plasticity drift, emergent vs.\ assigned sequence coding, and causal behavioral utilization \citep{JaxFNE,Jomission}.
 
 \section{Results}
 
-\subsection{Coupled Visual--Motor Architecture and Six-Controller Discrimination}
-The coupled system links LGN quadrature Difference-of-Gaussians (DoG) spatial filters ($45^\circ$ stimulus A vs.\ $135^\circ$ stimulus B) to a 160-neuron V1 microcircuit (E, PV, SST with $650\text{ ms}$ short-term depression, constrained by macaque laminar proportions \citep{Chen2023,Billeh2020}), a higher-order recurrent pool, and 12 opponent ON/OFF spiking motor pools driving a 2D inertial fixation plant ($m\dot{v}=u(t)+d(t)-\beta v$, acquisition from $r_0=2.5$ within $3.0\text{ s}$, holding $r\le 1.0$ through fixation and four stimulus--delay cycles; Figure~\ref{fig:arch}A--B) \citep{JaxFNE,Jomission}. All non-oracle controllers operate strictly with $k_v=0.0$ (no direct plant velocity readout).
+\subsection{Coupled Architecture and Six-Controller Discrimination}
+The system couples LGN quadrature Difference-of-Gaussians (DoG) filters ($45^\circ$ vs.\ $135^\circ$) to a 160-neuron LIF V1 microcircuit (100 E, 30 PV, 30 SST; $650\text{ ms}$ short-term depression \citep{Chen2023,Billeh2020,Herrera2026}), a 100-unit higher-order recurrent network, and 4 opponent ON/OFF motor pools (12-D filtered features) driving a 2D fixation plant ($m\dot{v}=u(t)+d(t)-\beta v$; Figure~\ref{fig:arch}A--B) with $k_v=0.0$ for all non-oracle arms. Across five plant regimes ($n=8$ seeds $\times 200$ trials; Figure~\ref{fig:ladder}A; Table~\ref{tab:ladder}), position-only proportional control succeeds in $46.9\%$ of nominal trials and collapses to $0\%$ in all harder regimes, whereas causal filtered PD reaches $100\%$ everywhere at high control effort ($\langle u^2\rangle=9.47$ at $\beta=0.00$). Opponent ON/OFF rate ($41.9\text{--}68.0\%$, $\langle u^2\rangle=2.05$) and spiking controllers ($49.9\text{--}83.2\%$, $\langle u^2\rangle=2.41\text{--}2.43$; Figure~\ref{fig:ladder}B) operate at one-quarter the control effort.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{figures/fig1_paradigm_and_coupled_architecture.png}
-\caption{\textbf{Experimental paradigm alignment and coupled sensorimotor architecture.} (\textbf{A}) Omission-free GLO trial grammar (Block A: 80\% AAAB / 20\% AAAA; unsignaled reversal to Block B: 80\% AAAA / 20\% AAAB; random RRRR for physically matched history contrasts) coupled to the 2D fixation plant. (\textbf{B}) Coupled LGN--V1--higher-order visual hierarchy and 12-dimensional opponent ON/OFF spiking motor controller ($k_v=0.0$).}
+\caption{\textbf{Omission-free local--global oddball paradigm and coupled sensorimotor architecture.} (\textbf{A}) Block A (80\% AAAB / 20\% AAAA), Block B (80\% AAAA / 20\% AAAB), and random RRRR sequences coupled to the 2D fixation plant ($k_v=0.0$ for non-oracle controllers). (\textbf{B}) LGN quadrature filters, 160-neuron V1 LIF microcircuit, 100-unit higher-order RNN, and 4 opponent ON/OFF motor pools.}
 \label{fig:arch}
 \end{figure}
 
-Across five physical plant regimes on development seed $2025$ (Figure~\ref{fig:ladder}A; Table~\ref{tab:ladder}), position-only proportional control succeeds in $40\%$ of trials at nominal damping ($\beta=0.50$) and collapses to $0\%$ under low damping ($\beta=0.05$), zero damping ($\beta=0.00$), high inertia ($m=2.0$), or $40\text{ ms}$ feedback delay. By contrast, both the exact-velocity PD oracle and a causal filtered PD controller (computing derivative estimates strictly from delayed position) achieve $100\%$ valid fixation across all five regimes. Opponent ON/OFF rate ($40\text{--}67\%$) and spiking ($40\text{--}83\%$ frozen, $43\text{--}100\%$ plastic gated) controllers substantially outperform position-only control while operating at roughly fourfold lower control effort ($\langle u^2\rangle=2.10\text{--}2.49$ vs.\ $9.55$ for causal PD at $\beta=0.00$; Figure~\ref{fig:ladder}B).
-
 \begin{table}[htbp]
 \centering
-\caption{\textbf{Six-controller discriminating ladder across five plant regimes (seed 2025, $k_v=0.0$ for all non-oracle controllers).} Valid fixation rates, mean control effort $\langle u^2\rangle$, and motor spikes/trial at $\beta=0.00$.}
+\caption{\textbf{Six-controller ladder across five plant regimes ($n=8$ seeds $\times 200$ trials; $k_v=0.0$ for non-oracle arms).}}
 \label{tab:ladder}
-\small
+\footnotesize
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{lccccccc}
 \toprule
-Controller & Nominal & Low $\beta$ & Zero $\beta$ & High $m$ & $40\text{ ms}$ Delay & $\langle u^2\rangle_{\beta=0}$ & Spikes/trial \\
+Controller & Nominal ($\beta=0.50$) & Low ($\beta=0.05$) & Zero ($\beta=0.00$) & Inertia ($m=2.0$) & Delay ($40\text{ ms}$) & Effort $\langle u^2\rangle$ ($\beta=0$) & Spikes/trial \\
 \midrule
-Position-only P & $0.40$ & $0.00$ & $0.00$ & $0.00$ & $0.00$ & $4.78$ & $20{,}877$ \\
-Exact-velocity PD (oracle) & $1.00$ & $1.00$ & $1.00$ & $1.00$ & $1.00$ & $2.25$ & $0$ \\
-Causal filtered PD & $1.00$ & $1.00$ & $1.00$ & $1.00$ & $1.00$ & $9.55$ & $0$ \\
-Rate opponent ON/OFF & $0.67$ & $0.47$ & $0.43$ & $0.40$ & $0.53$ & $2.20$ & $0$ \\
-Frozen spiking ON/OFF & $0.83$ & $0.50$ & $0.50$ & $0.40$ & $0.53$ & $2.49$ & $15{,}079$ \\
-Plastic spiking ON/OFF (gated) & $1.00$ & $0.53$ & $0.50$ & $0.43$ & $0.53$ & $2.10$ & $16{,}028$ \\
+Position-only P (spiking) & $0.469$ & $0.000$ & $0.000$ & $0.000$ & $0.000$ & $4.78$ & $20{,}941$ \\
+Exact-velocity PD (oracle) & $1.000$ & $1.000$ & $1.000$ & $1.000$ & $1.000$ & $2.24$ & --- \\
+Causal filtered PD & $1.000$ & $1.000$ & $1.000$ & $1.000$ & $1.000$ & $9.47$ & --- \\
+Rate opponent ON/OFF & $0.680$ & $0.510$ & $0.464$ & $0.419$ & $0.589$ & $2.05$ & --- \\
+Frozen spiking ON/OFF & $0.830$ & $0.564$ & $0.534$ & $0.499$ & $0.611$ & $2.43$ & $14{,}934$ \\
+Plastic spiking (gated) & $0.832$ & $0.560$ & $0.536$ & $0.501$ & $0.611$ & $2.41$ & $14{,}965$ \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \end{table}
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{figures/fig2_six_controller_ladder_and_resources.png}
-\caption{\textbf{Six-controller discriminating ladder and resource cost.} (\textbf{A}) Valid fixation rate across five plant regimes ($k_v=0.0$ for all non-oracle arms). (\textbf{B}) Control effort $\langle u^2\rangle$ and spike count per trial at zero damping ($\beta=0.00$).}
+\caption{\textbf{Six-controller performance across plant regimes and resource cost ($n=8\times 200$).} (\textbf{A}) Valid fixation rate across five plant regimes ($k_v=0.0$). (\textbf{B}) Mean control effort $\langle u^2\rangle$ (including causal and oracle PD) and motor spikes/trial at $\beta=0.00$.}
 \label{fig:ladder}
 \end{figure}
 
-\subsection{Describing-Function Bottleneck and Performance-Gated Consolidation}
-Empirical perturbation stability sweeps ($\beta=0.15$, delay $\tau_d\in[0,200]\text{ ms}$) confirm that causal filtered PD settles near zero radius ($0.002\text{--}0.129$) across all delays, whereas position-only P fails ($0.686\text{--}1.004$) and spiking ON/OFF settles near $0.334\text{--}0.518$ (Figure~\ref{fig:stab}A). Why does the opponent ON/OFF controller lag causal filtered PD? Measuring the empirical sinusoidal describing function ($2\text{ Hz}$ input) reveals that half-wave rectification compresses the effective derivative-to-proportional gain ratio from $0.3125$ at amplitude $0.25$ to $0.4595$ ($0.50$), $0.4908$ ($1.00$), and $0.4967$ ($1.50$; Figure~\ref{fig:stab}B), halving linear loop damping relative to full-wave PD.
-
-During continuous online learning, unconstrained three-factor eligibility updates degrade performance in hard regimes (dropping from $50\%$ to $33.3\%$ at $\beta=0.00$, and $40\%$ to $23.3\%$ at $m=2.0$) due to reward-noise synaptic drift. Adding performance-gated consolidation (suppressing plastic updates when running reward exceeds criterion) prevents drift and preserves or improves fixation across all tested regimes ($100\%, 50\%, 43.3\%, 53.3\%$; Figure~\ref{fig:stab}C).
+\subsection{Describing-Function Gain, Weight Symmetrization, and Online Consolidation}
+Real open-loop sinusoidal describing-function measurements at $2.0\text{ Hz}$ ($A=1.0$; Figure~\ref{fig:stab}A--B) explain why spiking ON/OFF control trails causal PD: causal PD delivers gain $7.514$ (phase lag $23.4^\circ$, bias $+0.045$), whereas frozen spiking control delivers gain $4.660$ (phase $38.0^\circ$, DC bias $-0.173$). Symmetrizing the motor weight matrix and zeroing recruitment offsets eliminates the DC bias ($-0.000$) and restores open-loop gain to $5.809$ (phase $37.4^\circ$), matching the rate controller ($5.877$, $30.4^\circ$). Over $1{,}600$ continuous online trials in the high-inertia regime ($m=2.0$, $n=8$ seeds; Figure~\ref{fig:stab}C), unconstrained three-factor eligibility plasticity ($30.2\%$) and ratio-preserving updates ($29.7\%$) drift sharply below the frozen baseline ($49.9\%$), whereas low-noise ($49.9\%$) and performance-gated ($50.1\%$) consolidation prevent synaptic drift.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{figures/fig3_stability_transfer_and_consolidation.png}
-\caption{\textbf{Stability boundaries, describing-function qualification, and performance-gated consolidation.} (\textbf{A}) Final radius $2.0\text{ s}$ after perturbation across sensory delays ($\beta=0.15$). (\textbf{B}) Empirical describing-function gain ratio of the half-wave rectified opponent architecture. (\textbf{C}) Unconstrained online plasticity causes drift in hard regimes, rescued by performance-gated consolidation.}
+\caption{\textbf{Open-loop describing function, weight-bias elimination, and 5-arm online consolidation.} (\textbf{A}) Measured $2\text{ Hz}$ open-loop gain across input amplitudes $A$. (\textbf{B}) Asymmetric motor weight bias ($-0.173$ at $A=1.0$) is eliminated ($-0.000$) by weight symmetrization. (\textbf{C}) Five-arm online consolidation across $8\times 200$ trials prevents synaptic drift at $m=2.0$.}
 \label{fig:stab}
 \end{figure}
 
-\subsection{Assigned Modular Hierarchy vs.\ Emergent Distributed Context ($n=8$ Seeds)}
-To evaluate sequence-context coding cleanly, we compared an assigned modular hierarchy (explicit $H_{\mathrm{seq}}$ and $H_{\mathrm{err}}$ pools) against an unassigned plastic recurrent network across $n=8$ development seeds ($2018\text{--}2025$). In the assigned hierarchy (Figure~\ref{fig:hier}A--C), physically matched global oddballs elicit positive responses in $H_{\mathrm{seq}}$ and $H_{\mathrm{err}}$ that vanish when context is frozen or higher-order inhibition is ablated, and strongly amplify when top-down feedback to V1 is ablated ($H_{\mathrm{err}}=+15.33\text{ Hz}$, $H_{\mathrm{seq}}=+6.63\text{ Hz}$). Under unsignaled 240-trial block reversal, matched-history contrasts remain positive in V1 E ($+2.55\text{ Hz}$), $H_{\mathrm{seq}}$ ($+3.95\text{ Hz}$), and $H_{\mathrm{err}}$ ($+4.86\text{ Hz}$), collapsing when context is removed (Figure~\ref{fig:hier}B).
+\subsection{Assigned Modular Hierarchy vs.\ De-Confounded Plastic RNN Controls}
+In the assigned modular hierarchy ($n=8$ seeds; Figure~\ref{fig:hier}), dedicated sequence and error pools show positive matched-history global oddball responses that survive unsignaled 240-trial reversals and collapse when context input is removed or frozen. However, when global context is removed from hard-wired pools and evaluated in an unassigned 100-unit plastic RNN using a de-confounded $8\times 8$ counterbalanced design (Figure~\ref{fig:ctrl}; Table~\ref{tab:rnn}), the plastic RNN operates at $18.12\text{ Hz}$ with large trial-to-trial SD ($17.12\text{ Hz}$, pairwise covariance $288.05$) versus high per-neuron SD in initial ($37.36\text{ Hz}$ mean, per-neuron SD $13.76\text{ Hz}$) and scalar static ($52.04\text{ Hz}$ mean, per-neuron SD $11.16\text{ Hz}$) controls. Crucially, under counterbalanced contrast, the plastic RNN's matched-history response is null ($+0.499\text{ Hz}$, $+0.026\text{ SD}$, $p_{\mathrm{sf}}=0.508$), statistically indistinguishable from scalar static controls ($+0.221\text{ Hz}$; difference $+0.278\pm 0.737\text{ Hz}$, $p_{\mathrm{sf}}=0.734$; $-0.074\pm 0.078\text{ SD}$, $p_{\mathrm{sf}}=0.359$), and fails cross-epoch generalization ($p_{\mathrm{sf}}=0.359$ vs.\ $p_{\mathrm{sf}}=0.0078$ for static controls).
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{figures/fig4_hierarchical_context_and_ablations.png}
-\caption{\textbf{Hierarchical sequence-context coding, ablations, and unsignaled reversal ($n=8$ seeds).} (\textbf{A}) Matched global oddball contrasts across intact, context-frozen, inhibition-ablated, and top-down-ablated configurations. (\textbf{B}) Matched-history responses under unsignaled 240-trial reversal. (\textbf{C}) Single-trial OLS partial $R^2$ for local alternation and global oddball across assigned pools.}
+\caption{\textbf{Assigned modular hierarchy, unsignaled reversal, and selectivity ($n=8$ seeds).} (\textbf{A}) Matched global oddball rate differences under intact, frozen, inhibitory-ablated, and top-down-ablated conditions. (\textbf{B}) Unsignaled 240-trial reversal. (\textbf{C}) Single-trial OLS partial $R^2$ for local alternation and global oddball identity.}
 \label{fig:hier}
 \end{figure}
 
-Crucially, because plastic networks also fire at higher rates ($10.43\text{ Hz}$) than untrained static networks ($2.53\text{ Hz}$), we constructed two operating-point-matched static controls ($n=8$ seeds; Figure~\ref{fig:ctrl}A--C, Table~\ref{tab:context}): a pattern-matched static network ($9.62\text{ Hz}$) and a scalar-matched static network ($9.94\text{ Hz}$). Even at matched firing rates, the unassigned plastic RNN achieves $+2.142\text{ Hz}$ matched-history population enhancement, significantly exceeding both the scalar rate-matched static control ($+1.649\pm 0.512\text{ Hz}$, $p_{\mathrm{sf}}=0.0234$, $7/8$ seeds) and the initial static control ($+1.946\pm 0.522\text{ Hz}$, $p_{\mathrm{sf}}=0.0078$, $8/8$ seeds; Figure~\ref{fig:ctrl}B); the contrast against the pattern-matched static control shows a similar positive trend ($+1.549\pm 0.509\text{ Hz}$, $p_{\mathrm{sf}}=0.0625$, $5/8$ seeds; paired-$t$ $p=0.0187$). Cross-validated linear population readouts generalize across odd-to-even trials ($+0.371\text{ Hz}$) and across unsignaled block reversals ($+0.500\text{ Hz}$), whereas single-neuron cross-epoch generalization is negative ($-0.191\text{ Hz}$; odd-to-even $-0.342\text{ Hz}$), demonstrating a distributed population-level representation rather than fixed single-cell tuning (Figure~\ref{fig:ctrl}C). However, paired cross-validation contrasts against the scalar rate-matched static control do not reach significance ($+0.617\pm 0.734\text{ Hz}$, $p_{\mathrm{sf}}=0.406$, $5/8$ seeds for cross-epoch; $-0.026\pm 0.743\text{ Hz}$, $p_{\mathrm{sf}}=0.969$ for strict odd-to-even).
-
 \begin{table}[htbp]
 \centering
-\caption{\textbf{Emergent plastic RNN vs.\ operating-point-matched static controls ($n=8$ seeds, $2018\text{--}2025$).} Mean excitatory rate, matched-history population enhancement, and strict odd-to-even and cross-epoch population/neuron generalization.}
-\label{tab:context}
+\caption{\textbf{De-confounded $8\times 8$ counterbalanced plastic RNN versus static controls ($n=8$ seeds).}}
+\label{tab:rnn}
 \footnotesize
 \resizebox{\textwidth}{!}{%
-\begin{tabular}{lcccc}
+\begin{tabular}{lccccc}
 \toprule
-Network Arm & Excitatory Rate (Hz) & Matched-History $\Delta$ (Hz) & Odd$\to$Even Pop / Neuron & Cross-Epoch Pop / Neuron \\
+Network Arm & Mean Rate (Hz) & Per-Neuron / Trial SD (Hz) & Matched-History $\Delta$ (Hz) & $p_{\mathrm{sf}}$ vs.\ Zero & Cross-Epoch CV $p_{\mathrm{sf}}$ \\
 \midrule
-Unassigned plastic RNN & $10.43$ & $+2.142$ & $+0.371$ / $-0.342$ & $+0.500$ / $-0.191$ \\
-Initial static RNN & $2.53$ & $+0.196$ & $+0.107$ / $+0.013$ & $-0.092$ / $-0.020$ \\
-Pattern-matched static RNN & $9.62$ & $+0.592$ & $+0.506$ / $+0.305$ & $-0.177$ / $+0.060$ \\
-Scalar rate-matched static RNN & $9.94$ & $+0.492$ & $+0.397$ / $+0.203$ & $-0.116$ / $+0.042$ \\
+Unassigned plastic RNN & $18.12$ & $2.59$ / $17.12$ & $+0.499$ & $0.508$ & $0.359$ \\
+Initial static RNN & $37.36$ & $13.76$ / $2.21$ & $+0.163$ & --- & $0.0078$ \\
+Scalar static RNN & $52.04$ & $11.16$ / $2.34$ & $+0.221$ & --- & $0.0078$ \\
 \bottomrule
 \end{tabular}%
 }
@@ -124,42 +111,50 @@ Scalar rate-matched static RNN & $9.94$ & $+0.492$ & $+0.397$ / $+0.203$ & $-0.1
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{figures/fig5_assigned_vs_learned_context_controls.png}
-\caption{\textbf{Emergent context representation vs.\ operating-point-matched static controls ($n=8$ seeds).} (\textbf{A}) Matched excitatory firing rates ($9.62\text{--}10.43\text{ Hz}$). (\textbf{B}) Plasticity gain in matched-history enhancement above rate-matched static controls ($p_{\mathrm{sf}}=0.0234$ vs.\ scalar static; $p_{\mathrm{sf}}=0.0078$ vs.\ initial static). (\textbf{C}) Population readout generalizes across reversals while single-neuron codes drift.}
+\caption{\textbf{De-confounded operating-point variance, counterbalanced contrast, and generalization ($n=8\times 8$).} (\textbf{A}) Plastic RNN exhibits high trial-to-trial SD ($17.12\text{ Hz}$), whereas static controls exhibit high per-neuron SD. (\textbf{B}) Counterbalanced matched-history response is null ($p_{\mathrm{sf}}=0.734$ vs.\ static). (\textbf{C}) Static controls generalize across epochs ($p_{\mathrm{sf}}=0.0078$), whereas plastic RNN does not ($p_{\mathrm{sf}}=0.359$).}
 \label{fig:ctrl}
 \end{figure}
 
-\subsection{Causal Behavioral Utility and 960-Reward Session Qualification}
-To test whether emergent recurrent context causally aids motor control, we introduced a predictable fourth-pulse disturbance ($p_4=22.0$, $\beta=0.10$, $m=1.0$, $40\text{ ms}$ delay, $k_v=0.0$) across $n=8$ seeds (Figure~\ref{fig:causal}A). Reactive-only control fails almost completely ($0.2\%$ valid fixation, standard peak excursion $1.065$). Coupling the learned plastic RNN context into the motor loop elevates valid fixation to $40.5\%$ ($+40.3\pm 1.8\%$ over reactive-only, $p_{\mathrm{sf}}=0.0078$, $8/8$ seeds) and significantly outperforms an RMS-matched shuffled-context control ($32.8\%$) by $+7.7\pm 2.0\%$ ($p_{\mathrm{sf}}=0.0078$, $8/8$ seeds), with a standard peak excursion reduction of $0.0218\pm 0.0069$ over shuffled control ($p_{\mathrm{sf}}=0.0156$, $7/8$ seeds; $+0.0099\pm 0.0062$ vs.\ reactive-only, $p_{\mathrm{sf}}=0.141$, $6/8$ seeds). Oddball excursion cost ($-0.0096\pm 0.0158$, $p_{\mathrm{sf}}=0.5625$) and reversal bias flip ($+0.192\pm 0.182$, $p_{\mathrm{sf}}=0.383$) are not statistically distinguishable from zero. Assigned explicit context reaches $75.7\%$ (excursion reduction $0.1705\pm 0.0003$, $p_{\mathrm{sf}}=0.0078$), establishing that learned distributed context provides genuine---though sub-optimal relative to explicit modular coding---causal predictive utility.
+\subsection{7-Arm Causal Utilization Confound and Unified 960-Reward Session}
+To test whether learned RNN context causally improves predictive disturbance rejection ($p_4=22.0$, $n=8$ seeds; Figure~\ref{fig:causal}A), we ran a 7-arm pulse-4 dose--response protocol. Relative to reactive-only control ($0.08\%$), the plastic post-decoder arm reaches $37.8\%$ (and $27.3\%$ via spiking-pool projection), but matches both within-epoch shuffled ($37.2\%$, difference $+0.63\%$, $p_{\mathrm{sf}}=0.766$) and static scalar ($38.7\%$, difference $-0.86\%$, $p_{\mathrm{sf}}=0.695$) controls. Most decisively, feeding a constant carrier through the same post-decoder sign-alignment readout achieves $73.4\%$ fixation (exceeding the plastic arm by $+35.5\%$, $p_{\mathrm{sf}}=0.0078$; ideal observer $68.2\%$), proving that the apparent behavioral gain arose from the post-decoder sign-alignment readout and threshold injection rather than learned RNN block context.
 
-Finally, we audited the motor-only 960-reward benchmark at attempted-trial resolution (Figure~\ref{fig:causal}B--C). Across $1{,}129$ attempted trials, the controller achieves $85.0\%$ overall ($960/1{,}129$), with Block A at $85.6\%$ ($480/561$, lag-1 ACF $0.019$, block-20 bootstrap 95\% CI $[0.822, 0.888]$), Block B at $84.5\%$ ($480/568$, lag-1 ACF $-0.022$, block-20 CI $[0.817, 0.870]$), and random RRRR at $81.7\%$ ($98/120$). Dependence-aware moving-block bootstrap CIs closely match inverse-binomial MVUE intervals, confirming stationary trial-to-trial competence.
+Finally, in a unified same-session plastic 960-reward evaluation (Figure~\ref{fig:causal}B--C), the motor controller achieves $78.6\%$ in Block A ($480/611$, MVUE $0.785$, exact CI $[0.751, 0.818]$, block-20 bootstrap CI $[0.755, 0.812]$, lag-1 ACF $0.018$), $80.4\%$ in Block B ($480/597$, MVUE $0.804$, exact CI $[0.770, 0.835]$, block-20 CI $[0.772, 0.834]$, lag-1 ACF $-0.021$), and $74.2\%$ on random RRRR trials ($89/120$).
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{figures/fig6_causal_utilization_and_960r_session.png}
-\caption{\textbf{Causal behavioral utilization and dependence-aware 960-reward qualification.} (\textbf{A}) Valid fixation under predictable fourth-pulse disturbance ($n=8$ seeds, $k_v=0.0$): learned RNN context ($40.5\%$) outperforms both reactive-only ($0.2\%$) and RMS-matched shuffled context ($32.8\%$, $p_{\mathrm{sf}}=0.0078$). (\textbf{B}) Rolling 50-trial accuracy across attempted trials in Block A and Block B. (\textbf{C}) Inverse-binomial vs.\ block-20 bootstrap 95\% CIs.}
+\caption{\textbf{7-arm causal utilization dose--response and unified same-session 960-reward qualification.} (\textbf{A}) At $p_4=22.0$ ($n=8$ seeds), a constant carrier (U3c, $73.4\%$) outperforms plastic post-decoder context (U2, $37.8\%$, $p_{\mathrm{sf}}=0.0078$), while shuffled (U3a, $37.2\%$) and static (U3b, $38.7\%$) controls match U2. (\textbf{B}) Rolling 50-trial accuracy in the unified plastic 960-reward session. (\textbf{C}) Exact inverse-binomial MVUE vs.\ block-20 bootstrap 95\% CIs.}
 \label{fig:causal}
 \end{figure}
 
 \section{Discussion}
-We have demonstrated an omission-free closed-loop visual fixation and GLO sequence-learning system spanning sensory encoding, cortical plasticity, and spiking motor control. Our six-controller ladder and describing-function analysis show that opponent ON/OFF spiking control captures temporal derivative stabilization without direct velocity sensing ($k_v=0.0$) at one-quarter the effort of linear PD control, but loses half its damping gain to half-wave rectification. Performance-gated consolidation resolves online weight drift. Most importantly, operating-point-matched static controls and causal predictive disturbance tests establish that an unassigned plastic recurrent network learns genuine, behaviorally useful sequence context.
-
-\subsection{Limitations, Scope, and Confirmatory/Omission Holds}
-Four scope boundaries govern this study. First, all multi-seed analyses use development seeds $2018\text{--}2025$; held-out confirmatory seed $2026$ remains strictly unexecuted until final confirmatory authorization. Second, all experiments contain zero stimulus omissions; extension to omitted-stimulus paradigms remains locked until GLO closure. Third, while learned RNN context significantly outperforms shuffled controls ($40.5\%$ vs.\ $32.8\%$), it remains substantially below assigned modular context ($75.7\%$), and cross-epoch population readout contrasts against rate-matched static controls remain noisy ($p_{\mathrm{sf}}=0.406$). Fourth, half-wave rectification in the opponent ON/OFF spiking motor architecture halves effective loop damping relative to full-wave causal PD ($40\text{--}53\%$ vs.\ $100\%$ in zero-damping and delayed regimes).
+Our results establish both the capabilities and the exact causal limits of this omission-free closed-loop visual--motor architecture. Opponent ON/OFF spiking control captures derivative stabilization without velocity sensing ($k_v=0.0$) at one-quarter the effort of linear PD, and its DC bias is fully explained and corrected by weight symmetrization. Performance-gated consolidation prevents online weight drift over $1{,}600$ trials. Equally important, de-confounded $8\times 8$ counterbalanced controls and the 7-arm constant-carrier ablation expose two subtle artifacts---trial-order/operating-point confounding and post-decoder sign-alignment threshold injection---that previously masked null learning in the unassigned RNN. All multi-seed analyses use the 8-seed development set ($2018\text{--}2025$) with held-out seed $2026$ unexecuted and zero stimulus omissions.
 
 \section{Methods}
 
-\subsection{LGN Quadrature Front-End, V1 Microcircuit, and Plastic Recurrent Hierarchy}
-Visual stimuli ($45^\circ$ vs.\ $135^\circ$ drifting gratings) pass through quadrature spatial Difference-of-Gaussians (DoG) LGN filters into a 160-neuron leaky integrate-and-fire (LIF) V1 microcircuit (E, PV, SST) with $650\text{ ms}$ synaptic short-term depression \citep{Brette2005,Herrera2026}. In the assigned modular hierarchy, dedicated $H_{\mathrm{seq}}$ and $H_{\mathrm{err}}$ pools receive V1 projections; in the unassigned plastic recurrent network, recurrent E--E and inhibitory Vogels et al.\ (2011) spike-timing-dependent plasticity \citep{Vogels2011} shape population dynamics without hard-wired error/sequence roles.
+\subsection{Architecture, Plant, Plasticity, and Statistical Inference}
+Table~\ref{tab:fix_methods} summarizes all architectural, dynamical, plasticity, and statistical parameters. Multi-seed comparisons ($n=8$ seeds, $2018\text{--}2025$) use paired two-sided sign-flip permutation tests ($p_{\mathrm{sf}}$); 960-reward trajectories report inverse-binomial MVUE intervals, lag-1 autocorrelation, and length-20 moving-block bootstrap 95\% CIs.
 
-\subsection{Fixation Plant, Opponent Spiking Motor Controller, and Describing Function}
-The 2D eye/gaze plant evolves as $m\dot{v}(t) = u(t) + d(t) - \beta v(t)$ with $\dot{x}(t)=v(t)$, delayed sensory position $x(t-\tau_d)$, and $k_v=0.0$ for all non-oracle arms. Opponent ON/OFF motor pools receive rectified position and filtered-derivative error projections with three-factor reward-modulated eligibility traces \citep{FremauxGerstner2016}:
-\begin{equation}
-\dot{e}_{ij}(t) = -\frac{e_{ij}(t)}{\tau_e} + f_{\mathrm{pre},j}(t)\,\xi_i(t), \qquad \Delta w_{ij} = \eta\, R(t)\, g_{\mathrm{cons}}(t)\, e_{ij}(t),
-\end{equation}
-where $g_{\mathrm{cons}}(t)\in\{0,1\}$ implements performance-gated consolidation once rolling success exceeds criterion. Effective half-wave versus full-wave gain ratios are measured via $2\text{ Hz}$ sinusoidal describing-function projections across input amplitudes $0.25\text{--}1.50$.
-
-\subsection{Statistical Inference and Dependence-Aware Qualification}
-All $n=8$ seed comparisons (development seeds $2018\text{--}2025$) use paired two-sided sign-flip permutation tests ($p_{\mathrm{sf}}$). Session-level 960-reward trajectories are evaluated via lag-1 autocorrelation and length-20 moving-block bootstrap 95\% confidence intervals alongside exact inverse-binomial MVUE bounds.
+\begin{table}[htbp]
+\centering
+\caption{\textbf{Self-contained simulation parameters for the closed-loop fixation and GLO system.}}
+\label{tab:fix_methods}
+\small
+\begin{tabular}{lp{9.8cm}}
+\toprule
+Component & Parameter Specification \\
+\midrule
+Visual front-end & LGN quadrature spatial DoG filters ($45^\circ$ A vs.\ $135^\circ$ B); $500\text{ ms}$ fixation, $4\times 531\text{ ms}$ pulses \\
+V1 microcircuit & 160 LIF neurons (100 E, 30 PV, 30 SST), $650\text{ ms}$ synaptic short-term depression \citep{Brette2005,Herrera2026} \\
+Higher-order RNN & 100 units (80 E / 20 I), Vogels et al.\ (2011) I$\to$E rate homeostasis \citep{Vogels2011} \\
+Motor pools & 4 opponent ON/OFF spiking pools, 12-D filtered position/derivative features, $k_v=0.0$ \\
+Fixation plant & $m\dot{v}=u(t)+d(t)-\beta v(t)$, $\beta\in\{0.00,0.05,0.50\}$, $m\in\{1.0,2.0\}$, $40\text{ ms}$ delay \\
+Motor plasticity & Three-factor node perturbation \citep{FremauxGerstner2016} with performance-gated commit/rollback \\
+Describing function & Real open-loop $2.0\text{ Hz}$ sinusoidal drive ($A\in[0.25, 1.50]$), gain and DC bias extraction \\
+Causal protocol & 7-arm pulse-4 dose--response ($p_4\in[14,30]$): reactive, ideal, plastic, shuffled, static, constant \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \clearpage
 \bibliographystyle{unsrtnat}

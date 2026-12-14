@@ -24,20 +24,20 @@
 \maketitle
 
 \begin{abstract}
-The primate cortical spectrolaminar motif---deep-layer (L5/6) alpha/beta ($\alpha/\beta$) dominance paired with superficial/middle-layer (L2/3--L4) gamma ($\gamma$) dominance---has been reproduced in large-scale mouse cortical models without oscillatory training objectives, yet the biophysical determinants linking spiking dynamics to extracellular local field potentials (LFPs) and the functional role of endogenous ephaptic coupling remain unresolved. Here we construct a 1,350-neuron macaque-oriented cortical column across L2/3, L4, and L5/6 with Chen et al.\ (2023) excitatory, parvalbumin (PV), somatostatin (SST), and vasoactive intestinal peptide (VIP) proportions, Campagnola et al.\ (2022) synaptic kinetics, and a current-conserving extracellular LFP and ephaptic operator. Without spectral objectives, homeostatically balanced recurrent excitation and inhibition yield realistic firing rates (L2/3 E: $1.86\text{ Hz}$, L4 E: $3.99\text{ Hz}$, L5/6 E: $4.99\text{ Hz}$, L4 PV: $17.95\text{ Hz}$) and the spiking spectrolaminar motif ($D/S_{\alpha/\beta}=1.204\pm 0.032$, $M/D_{\gamma}=1.693\pm 0.100$), which generalizes across spontaneous, grating, and $1/f^2$ natural stimuli ($r=0.725\text{--}0.777$) and increases with column size ($N=1{,}350\to 4{,}050$). Resolving an apparent ratio singularity under L4 isolation ($M/D_{\gamma}\to\infty$ because $P_D\to 0$) reveals intrinsic L4 gamma generation ($11.38\times 10^3\text{ (spikes/s)}^2$ vs.\ $10.04\times 10^3$ intact). Crucially, spiking organization diverges from extracellular LFP: distal apical-tuft excitatory targeting recovers empirical LFP $\gamma$ correlation ($r_\gamma=+0.81$) but not $\alpha/\beta$ ($r_{\alpha/\beta}=-0.22$), and total LFP $\alpha/\beta$ degrades ($r_{\alpha/\beta}=-0.10$) through cross-component cancellation despite positive individual receptor correlations ($+0.15\text{ to }+0.34$). An area-preserving $2\times 2$ factorial ($n=8$ seeds) resolves a synaptic time-constant versus conductance-integral confound: raising column-wide AMPA conductance $2.903\times$ drives LFP $\alpha/\beta$ recovery ($+0.244\pm 0.054$, $p=0.0156$), whereas slowing $\tau_{\mathrm{AMPA}}$ from $2\text{ ms}$ to $6\text{ ms}$ at fixed charge integral slightly reduces it ($-0.075\pm 0.017$, $p=0.0078$). Combining column-wide recurrent strengthening across both external and recurrent AMPA channels with distal apical-tuft targeting yields simultaneous positive LFP correspondence across both bands ($r_{\alpha/\beta}=+0.153$, $r_\gamma=+0.756$). Finally, endogenous ephaptic fields ($0.009\text{--}0.061\text{ mV/mm}$, $\Delta V_{\mathrm{rms}}=0.0074\text{ mV}$) induce $39{,}302$ spike-count differences indistinguishable from a phase-randomized surrogate ($39{,}222$ differences) and produce null or negative gains ($-0.021\text{ to }-0.548\,d'$) across a firing-rate-budgeted discrimination frontier, establishing trajectory decorrelation without functional advantage at physiological strength.
+The primate cortical spectrolaminar motif---deep-layer (L5/6) alpha/beta ($\alpha/\beta$) power dominance paired with superficial/middle-layer (L2/3--L4) gamma ($\gamma$) dominance---emerges in large-scale mouse models without oscillatory training objectives, yet its spike-to-field translation, dependence on rate normalization, and sensitivity to endogenous ephaptic coupling remain unresolved. Here we construct a 1,350-neuron macaque-oriented adaptive exponential integrate-and-fire (AdEx) column spanning L2/3, L4, and L5/6 with Chen et al.\ (2023) excitatory, parvalbumin (PV), somatostatin (SST), and vasoactive intestinal peptide (VIP) proportions, Campagnola et al.\ (2022) synaptic kinetics, and a current-conserving extracellular local field potential (LFP) and ephaptic operator. Without spectral objectives, homeostatically balanced recurrence yields physiological firing rates (L2/3 E: $1.86\text{ Hz}$, L4 E: $3.99\text{ Hz}$, L5/6 E: $4.99\text{ Hz}$, L4 PV: $17.95\text{ Hz}$) and raw spiking ratios ($D/S_{\alpha/\beta}=1.133\pm 0.050$, $M/D_{\gamma}=1.935\pm 0.101$, $n=8$ seeds). However, rate-matched Poisson and $25\text{ ms}$ jitter surrogates ($20$ surrogates/seed) reveal that raw $D/S_{\alpha/\beta}>1$ reflects imposed baseline firing-rate differences: rate-normalized $D/S_{\alpha/\beta}$ is $0.773\pm 0.033$ ($p_{\mathrm{sf}}=0.211$ vs.\ rate-matched uncoupled controls), whereas L4 $\gamma$ exhibits a genuine $1.279\times$ intrinsic excess above the Poisson floor ($11.38\times 10^3$ vs.\ $10.04\times 10^3\text{ (spikes/s)}^2$ under S/D hyperpolarizing clamp) that weakens under in-degree thinning ($1.322\times$ at $N=1{,}350$ vs.\ $1.077\times$ at $N=2{,}700$). In extracellular LFP, distal apical-tuft excitatory targeting recovers empirical $\gamma$ profiles ($r_\gamma=+0.81$) but not $\alpha/\beta$ ($r_{\alpha/\beta}=-0.22$), and total LFP $\alpha/\beta$ degrades ($r_{\alpha/\beta}=-0.10$) through cross-component cancellation despite positive individual receptor profiles ($+0.15\text{ to }+0.34$). An area-preserving $2\times 2$ AMPA factorial ($n=8$ seeds) isolates the mechanism: increasing column-wide AMPA conductance $2.903\times$ drives genuine $\alpha/\beta$ spike-train excess ($2.46\text{--}2.53\times$ above Poisson, band-specificity crossover $1.490$) and yields a $+0.244\pm 0.054$ ($p_{\mathrm{sf}}=0.0156$) main effect on balanced-dipole LFP $r_{\alpha/\beta}$ ($-0.059\to +0.242$), whereas slowing $\tau_{\mathrm{AMPA}}$ from $2\text{ ms}$ to $6\text{ ms}$ at fixed charge integral does not (main effect $-0.075\pm 0.017$, $p_{\mathrm{sf}}=0.0078$; baseline-to-slow $-0.059\to -0.077$). Pairing column-wide AMPA strengthening with distal tuft targeting yields simultaneous positive LFP correlations ($r_{\alpha/\beta}=+0.153$, $r_\gamma=+0.756$), whereas extending apical dipole length to $1\text{ mm}$ inverts extracellular $D/S_{\alpha/\beta}$ ($0.42\text{--}0.47$, $r_{\alpha/\beta}=-0.843$). Finally, endogenous ephaptic coupling ($\le 0.061\text{ mV/mm}$, $\Delta V_{\mathrm{rms}}=0.0074\text{ mV}$) produces unified Van Rossum spike-train divergence ($0.849\pm 0.003$ at $\tau=20\text{ ms}$) indistinguishable from an active current-matched surrogate ($0.848\pm 0.004$) and null held-out orientation discrimination ($d'=-0.70\text{ to }-1.22$, all within $\pm 1.5\text{ SE}$ across $n=30$ trials/class), establishing trajectory decorrelation without functional advantage at physiological strength.
 \end{abstract}
 
 \section{Introduction}
-Across primate neocortical areas, local field potential (LFP) recordings reveal a conserved spectrolaminar motif in which gamma-band ($\gamma$, $50\text{--}150\text{ Hz}$) power peaks in superficial and middle layers (L2/3 and L4), whereas alpha/beta-band ($\alpha/\beta$, $10\text{--}30\text{ Hz}$) power peaks in deep layers (L5/6) \citep{MendozaHalliday2024,Bastos2020}. Recently, Herrera et al.\ (2026) demonstrated that this spectrolaminar organization emerges in a large-scale mouse primary visual cortex (V1) model constrained by empirical connectivity and single-neuron physiology, without any oscillatory training objective \citep{Herrera2026,Billeh2020,Siegle2021}. That result raises two central mechanistic questions: first, whether the same emergence principles transfer to a compact, macaque-oriented cortical column incorporating primate interneuron proportions and explicit VIP disinhibition; and second, why spiking laminar organization frequently diverges from physical extracellular LFP profiles \citep{Einevoll2013,Mazzoni2015,Linden2011}.
+Across primate neocortical areas, laminar local field potential (LFP) recordings frequently exhibit a spectrolaminar motif in which gamma-band ($\gamma$, $50\text{--}150\text{ Hz}$) power peaks in superficial and middle layers (L2/3 and L4), whereas alpha/beta-band ($\alpha/\beta$, $10\text{--}30\text{ Hz}$) power peaks in deep layers (L5/6) \citep{MendozaHalliday2024,Bastos2020}, though its ubiquity and sensitivity to referencing and volume conduction remain actively debated \citep{Mackey2026,Major2026}. Recently, Herrera et al.\ (2026) showed that spectrolaminar differentiation can emerge in a large-scale mouse primary visual cortex (V1) model constrained by empirical connectivity and single-neuron physiology without oscillatory training objectives \citep{Herrera2026,Billeh2020,Siegle2021}. That observation raises three mechanistic questions: first, whether laminar spectral differentiation in a compact macaque-oriented column reflects genuine network synchronization beyond baseline firing-rate differences; second, why spiking laminar organization often diverges from physical extracellular LFP profiles \citep{Einevoll2013,Mazzoni2015,Linden2011}; and third, whether endogenous ephaptic fields \citep{Anastassiou2011} contribute computationally to sensory coding.
 
-Previous reduced-column studies left three critical gaps. First, synaptic time-constant manipulations (e.g., slowing $\tau_{\mathrm{AMPA}}$ from $2\text{ ms}$ to $6\text{ ms}$ while holding peak conductance fixed) inadvertently triple the integrated excitatory synaptic charge, confounding temporal kinetics with total recurrent excitatory gain. Second, sequential combinations of morphological dipole geometry and synaptic parameters often masked whether a single biologically constrained configuration could simultaneously recover positive LFP correlations in both $\alpha/\beta$ and $\gamma$ bands. Third, while weak endogenous ephaptic coupling produces large spike-train divergence over long simulations \citep{Anastassiou2011}, trajectory sensitivity alone does not establish computational or behavioral utility.
+Previous reduced-column analyses left four confounds unresolved. First, raw laminar power ratios ($D/S_{\alpha/\beta}$, $M/D_{\gamma}$) scale quadratically with firing rate, so rate-normalized surrogate controls are required to separate intrinsic network synchronization from imposed laminar rate differences. Second, slowing synaptic decay ($\tau_{\mathrm{AMPA}}=2\to 6\text{ ms}$) at fixed peak conductance triples integrated synaptic charge, confounding kinetics with excitatory gain. Third, fixed-connection-probability scaling alters mean synaptic in-degree, confounding column size with local circuit density. Fourth, long-horizon ephaptic trajectory divergence does not establish functional utility on held-out sensory discrimination.
 
-Here we address all three questions in a 1,350-neuron macaque-oriented cortical column with Chen et al.\ (2023) laminar cell-type composition \citep{Chen2023}, Campagnola et al.\ (2022) synaptic kinetics \citep{Campagnola2022}, a current-conserving extracellular LFP operator, and a closed-loop ephaptic field model \citep{JaxFNE,Jomission}. Using controlled counterfactuals, an area-preserving $2\times 2$ AMPA factorial ($n=8$ seeds), phase-randomized ephaptic surrogates, and a firing-rate-budgeted discrimination frontier, we isolate the causal mechanisms governing spiking emergence, extracellular field cancellation, and ephaptic functional limits.
+Here we resolve all four confounds in a 1,350-neuron macaque-oriented cortical column incorporating Chen et al.\ (2023) laminar cell-type fractions \citep{Chen2023}, Campagnola et al.\ (2022) synaptic kinetics \citep{Campagnola2022}, a current-conserving extracellular LFP operator, and a closed-loop ephaptic field model \citep{JaxFNE,Jomission}. Using rate-matched Poisson and jitter surrogates ($n=8$ seeds), thinned fixed-in-degree scaling ($n=5$ seeds), an area-preserving $2\times 2$ AMPA factorial ($n=8$ seeds), and strictly held-out orientation discrimination ($n=30$ trials/class), we separate genuine intrinsic mechanisms from rate, charge, and scaling artifacts.
 
 \section{Results}
 
-\subsection{Spectrum-Blind Emergence of the Spiking Spectrolaminar Motif in a Macaque Column}
-We constructed a 1,350-neuron adaptive exponential integrate-and-fire (AdEx) cortical column spanning superficial (L2/3, $n=466$), middle (L4, $n=545$), and deep (L5/6, $n=339$) compartments, each containing excitatory (E) and PV, SST, and VIP inhibitory populations matched to macaque V1 laminar proportions \citep{Chen2023} (Figure~\ref{fig:arch}A--B; Table~\ref{tab:provenance}). All VIP-to-E synapses (245 of 397 total VIP edges) are strictly inhibitory dendritic GABAergic projections ($E_{\mathrm{rev}}=-80\text{ mV}$, $\tau=8\text{ ms}$) and never contribute to excitatory open-field AMPA currents, yielding a 9-dimensional open-field E-cell synaptic current space alongside 12 neuronal spiking populations.
+\subsection{Macaque Column Architecture and Rate-Normalized Spiking Dynamics}
+We constructed a 1,350-neuron AdEx cortical column spanning superficial (L2/3, $n=466$), middle (L4, $n=545$), and deep (L5/6, $n=339$) layers, with excitatory (E) and PV, SST, and VIP inhibitory populations matched to macaque V1 proportions \citep{Chen2023} (Figure~\ref{fig:arch}A--B; Table~\ref{tab:provenance}). All VIP$\to$E synapses (245 of 397 total VIP edges) are strictly inhibitory dendritic GABAergic projections ($E_{\mathrm{rev}}=-80\text{ mV}$, $\tau=8\text{ ms}$) and never enter open-field AMPA currents, yielding a 9-dimensional open-field E-cell synaptic current basis alongside 12 neuronal populations. Under homeostatic E/I balance without spectral objectives, mean firing rates match empirical Herrera et al.\ (2026) reference bands across spontaneous and $0.8$-contrast grating conditions (L2/3 E: $1.81\text{--}1.86\text{ Hz}$, L4 E: $3.82\text{--}3.99\text{ Hz}$, L5/6 E: $4.81\text{--}4.99\text{ Hz}$, L4 PV: $17.2\text{--}17.95\text{ Hz}$; Figure~\ref{fig:arch}C) and preserve stimulus-invariant spiking maps across spontaneous, grating, and $1/f^2$ natural stimuli ($r=0.725\text{--}0.777$).
 
 \begin{table}[htbp]
 \centering
@@ -50,7 +50,7 @@ Layer & Exc (E) & PV & SST & VIP & Total & Primary Functional Role / Provenance 
 \midrule
 Superficial (L2/3) & 406 & 17 & 29 & 14 & 466 & Horizontal/feedback integration; high VIP share \\
 Middle (L4) & 489 & 31 & 17 & 8 & 545 & Thalamocortical LGN DoG recipient; intrinsic $\gamma$ \\
-Deep (L5/6) & 315 & 8 & 12 & 4 & 339 & Strong recurrent $\alpha/\beta$; pyramidal dipole source \\
+Deep (L5/6) & 315 & 8 & 12 & 4 & 339 & High-rate recurrent layer; pyramidal dipole source \\
 \midrule
 Column Total & 1,210 & 56 & 58 & 26 & 1,350 & 89.6\% E / 10.4\% I (V1 macaque composition) \\
 \bottomrule
@@ -60,174 +60,143 @@ Column Total & 1,210 & 56 & 58 & 26 & 1,350 & 89.6\% E / 10.4\% I (V1 macaque co
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{figures/fig1_architecture_and_provenance.png}
-\caption{\textbf{Macaque-oriented cortical column architecture, cell-type composition, and physiological benchmarks.} (\textbf{A}) Three-layer column (L2/3, L4, L5/6) with E, PV, SST, and VIP populations, LGN Difference-of-Gaussians (DoG) drive, Kirchhoff current-conserving extracellular LFP operator, and endogenous ephaptic feedback loop. (\textbf{B}) Laminar cell counts ($N=1{,}350$) constrained to macaque V1 \citep{Chen2023}. (\textbf{C}) Firing rates and spiking spectral ratios in the homeostatically balanced + ephaptic column normalized to Herrera et al.\ (2026) reference midpoints/thresholds.}
+\caption{\textbf{Macaque-oriented cortical column architecture, cellular composition, and firing-rate calibration.} (\textbf{A}) Three-layer column with Chen et al.\ (2023) cell counts, LGN Difference-of-Gaussians (DoG) drive, current-conserving extracellular LFP operator $V(\omega)=K(\omega)I(\omega)$, and ephaptic feedback loop. (\textbf{B}) Laminar E, PV, SST, and VIP neuron counts ($N=1{,}350$). (\textbf{C}) Spontaneous and $0.8$-contrast grating firing rates fall within Herrera et al.\ (2026) empirical reference bands (shaded).}
 \label{fig:arch}
 \end{figure}
 
-Without any spectral or oscillatory training objective, applying homeostatic firing-rate balancing (6-iteration Siegle-style conductance scaling) to the macaque column produces spontaneous excitatory and inhibitory firing rates within physiological ranges and elicits the spiking spectrolaminar motif: deep $\alpha/\beta$ dominance ($D/S_{\alpha/\beta}=1.204\pm 0.032$) and middle $\gamma$ dominance ($M/D_{\gamma}=1.693\pm 0.100$) (Figure~\ref{fig:arch}C, Figure~\ref{fig:emergence}A, Table~\ref{tab:herrera}). By contrast, neither the untrained baseline ($D/S_{\alpha/\beta}=0.726\pm 0.114$, $M/D_{\gamma}=1.937$) nor like-to-like excitatory connectivity alone ($D/S_{\alpha/\beta}=0.711\pm 0.066$, $M/D_{\gamma}=2.192$) achieves $D/S_{\alpha/\beta}>1$.
+To test whether raw spiking spectral ratios ($D/S_{\alpha/\beta}$ and $M/D_{\gamma}$) reflect genuine network synchronization rather than baseline firing-rate differences (L5/6 E at $4.99\text{ Hz}$ vs.\ L2/3 E at $1.86\text{ Hz}$), we normalized each population's Welch power spectrum against $20$ rate-matched Poisson surrogates and $20$ $25\text{ ms}$-jittered spike-train surrogates per seed across $n=8$ seeds ($0\text{--}7$; Figure~\ref{fig:motif}A--B; Table~\ref{tab:surrogates}). In the balanced column, raw $D/S_{\alpha/\beta}$ exceeds unity ($1.169\pm 0.030$ spontaneous; $1.133\pm 0.050$ grating), but Poisson rate-normalized $D/S_{\alpha/\beta}$ falls below unity ($0.791\pm 0.022$ spontaneous; $0.773\pm 0.033$ grating; $25\text{ ms}$ jitter yields $0.810\pm 0.024$). Paired 8-seed comparisons between the balanced grating network and an uncoupled rate-calibrated control show no significant difference in raw $D/S_{\alpha/\beta}$ ($+0.107\pm 0.095$, $p_{\mathrm{sf}}=0.328$), rate-normalized $D/S_{\alpha/\beta}$ ($-0.114\pm 0.080$, $p_{\mathrm{sf}}=0.211$), or L4 $\gamma$ excess ($+0.037\pm 0.090$, $p_{\mathrm{sf}}=0.711$). By contrast, L4 $\gamma$ exhibits a consistent $1.279\text{--}1.282\times$ excess above the Poisson floor (rate-normalized $M/D_\gamma=1.274\text{--}1.294$). Moreover, doubling column size ($N=1{,}350\to 2{,}700$) while thinning connection probability to reduce mean in-degree ($15.12\to 8.25$, $n=5$ seeds) lowers raw $M/D_\gamma$ from $2.202$ to $1.857$ and L4 $\gamma$ excess from $1.322\times$ to $1.077\times$ (Figure~\ref{fig:motif}C), demonstrating that local synaptic convergence drives intrinsic L4 $\gamma$ synchronization.
 
 \begin{table}[htbp]
 \centering
-\caption{\textbf{Quantitative correspondence with Herrera et al.\ (2026) physiological benchmarks ($n=3$ seeds, $0\text{--}2$).} Mean population firing rates and spiking spectral ratios (mean $\pm$ SEM) emerge without oscillatory objectives under homeostatic recurrent balance and endogenous ephaptic coupling.}
-\label{tab:herrera}
-\small
-\begin{tabular}{lcc}
-\toprule
-Observable & Herrera et al.\ (2026) Range / Target & Macaque Column \\
-\midrule
-L2/3 E firing rate (Hz) & $1.5\text{--}4.0$ & $1.86$ (population mean) \\
-L4 E firing rate (Hz) & $3.0\text{--}6.0$ & $3.99$ (population mean) \\
-L5/6 E firing rate (Hz) & $4.0\text{--}8.0$ & $4.99$ (population mean) \\
-L4 PV firing rate (Hz) & $12.0\text{--}25.0$ & $17.95$ (population mean) \\
-Spiking $D/S_{\alpha/\beta}$ ($10\text{--}30\text{ Hz}$) & $>1.0$ & $1.204 \pm 0.032$ \\
-Spiking $M/D_{\gamma}$ ($50\text{--}80\text{ Hz}$) & $>1.0$ & $1.693 \pm 0.100$ \\
-Spontaneous vs.\ Grating motif ($r$ / SSIM) & $>0.60$ & $0.777$ / $0.775$ \\
-Spontaneous vs.\ $1/f^2$ Natural motif ($r$ / SSIM) & $>0.60$ & $0.725$ / $0.721$ \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-The emergent spiking spectrolaminar map is invariant across sensory regimes: spontaneous activity correlates strongly with both drifting grating responses ($r=0.777$, $\mathrm{SSIM}=0.775$) and natural $1/f^2$ stimulus responses ($r=0.725$, $\mathrm{SSIM}=0.721$) (Figure~\ref{fig:emergence}B). Moreover, scaling the column threefold from $N=1{,}350$ to $2{,}700$ and $4{,}050$ neurons preserves deep $\alpha/\beta$ dominance ($D/S_{\alpha/\beta}=1.226\to 1.549\to 1.492$) and monotonically amplifies middle-layer $\gamma$ dominance ($M/D_{\gamma}=1.493\to 2.448\to 3.015$), whereas baseline physical LFP $\gamma$ correlation remains weak ($r_\gamma=0.09\to -0.11\to 0.27$) (Figure~\ref{fig:emergence}C).
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\textwidth]{figures/fig2_population_motif_emergence.png}
-\caption{\textbf{Spectrum-blind emergence, stimulus invariance, and finite-size scaling.} (\textbf{A}) Spiking spectral ratios across progressive circuit mechanisms ($n=3$ seeds, mean $\pm$ SEM): only recurrent balance achieves both $D/S_{\alpha/\beta}>1$ and $M/D_{\gamma}>1$. (\textbf{B}) Laminar spectrogram similarity between spontaneous activity and drifting-grating or $1/f^2$ natural stimulation. (\textbf{C}) Finite-size scaling ($N=1{,}350\text{--}4{,}050$) strengthens spiking $M/D_{\gamma}$ while baseline physical LFP $r_\gamma$ remains low.}
-\label{fig:emergence}
-\end{figure}
-
-\subsection{Inhibitory Perturbations and Resolution of the L4 Isolation Singularity}
-Consistent with experimental visual physiology, increasing grating contrast from $0.05$ to $0.80$ recruits both deep $\alpha/\beta$ and middle $\gamma$ spiking ratios above $1.0$ for contrasts $\ge 0.20$ (Figure~\ref{fig:perturb}A). Whole-column interneuron silencing confirms causal cell-type specificity: silencing PV neurons collapses deep $\alpha/\beta$ dominance ($D/S_{\alpha/\beta}=0.70$), whereas silencing SST neurons elevates middle $\gamma$ dominance ($M/D_{\gamma}=2.49$) while reducing $D/S_{\alpha/\beta}$ to $0.99$; VIP silencing modestly compresses both ratios ($D/S=1.13$, $M/D=1.22$) (Figure~\ref{fig:perturb}B).
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\textwidth]{figures/fig3_circuit_perturbations_herrera.png}
-\caption{\textbf{Experimental perturbations, interneuron silencing, and L4 intrinsic gamma.} (\textbf{A}) Contrast modulation of spiking $D/S_{\alpha/\beta}$ and $M/D_{\gamma}$. (\textbf{B}) Whole-column PV, SST, and VIP silencing and L4-targeted manipulations. (\textbf{C}) Absolute $\gamma$ power ($50\text{--}80\text{ Hz}$) across layers in the intact column versus isolated L4: L4 generates intrinsic $\gamma$ ($11.38\times 10^3\text{ vs.\ }10.04\times 10^3\text{ (spikes/s)}^2$), while L2/3 and L5/6 power drop to zero, explaining the apparent $M/D_{\gamma}$ ratio divergence.}
-\label{fig:perturb}
-\end{figure}
-
-Inactivating L4 reduces $D/S_{\alpha/\beta}$ to $0.88$ and eliminates $M/D_{\gamma}$, while swapping PV and SST synaptic time constants within L4 preserves both ratios ($D/S=1.27$, $M/D=1.79$). Importantly, isolating L4 from all interlaminar inputs previously produced an apparent numerical singularity ($M/D_{\gamma}\to\infty$). Inspecting absolute band powers resolves this ambiguity (Figure~\ref{fig:perturb}C): L4 generates robust intrinsic $\gamma$ power on its own ($11.38\times 10^3\text{ (spikes/s)}^2$ vs.\ $10.04\times 10^3\text{ (spikes/s)}^2$ intact), while L2/3 and L5/6 $\gamma$ powers collapse to $0.00\text{ (spikes/s)}^2$ (vs.\ $3.90\times 10^3$ and $5.94\times 10^3$ intact). Thus, the ratio divergence reflects $P_D\to 0$ rather than unphysiological L4 explosion.
-
-\subsection{Why Spiking Organization Diverges from Extracellular LFP}
-Despite robust spiking spectrolaminar organization, the default balanced-dipole forward LFP operator yields poor template correspondence ($r_{\alpha/\beta}=-0.10$, $r_{\gamma}=+0.08$; Figure~\ref{fig:div}A). Frozen-trajectory counterfactuals applied to identical spiking currents isolate two distinct causes of this population-to-field divergence:
-\begin{enumerate}
-    \item \textbf{Extracellular observation geometry and cross-source coherence govern $\gamma$ LFP.} Replacing balanced somatic--apical dipoles with distal apical-tuft excitatory targeting raises $r_\gamma$ from $+0.08$ to $+0.81$, whereas zero-phase covariance collapses $r_\gamma$ to $-0.03$ and diagonal power alone yields $+0.50$ (Figure~\ref{fig:div}A).
-    \item \textbf{Cross-component current cancellation suppresses $\alpha/\beta$ LFP.} Decomposing the total LFP by receptor source reveals positive $\alpha/\beta$ template correlations in every individual component---external AMPA ($+0.33$), recurrent AMPA ($+0.34$), PV GABA ($+0.15$), and SST GABA ($+0.19$)---yet their coherent sum drops to $r_{\alpha/\beta}=-0.10$ (Figure~\ref{fig:div}B).
-\end{enumerate}
-
-Analytically, scaling deep-layer transmembrane currents by $\kappa_D$ yields an exact quadratic decomposition of extracellular power,
-\begin{equation}
-P_z(\omega;\kappa_D) = P_z^{(0)}(\omega) + \kappa_D P_z^{(1)}(\omega) + \kappa_D^2 P_z^{(2)}(\omega),
-\end{equation}
-verified numerically to machine precision ($\max|\text{residual}|=4.1\times 10^{-16}$; Figure~\ref{fig:div}C). Increasing $\kappa_D$ from $1.0$ to $8.0$ drives the deep quadratic power share from $54.4\%$ to $98.7\%$ and lifts LFP $r_{\alpha/\beta}$ from $-0.10$ to $+0.75$. However, $\kappa_D$ scaling is a diagnostic upper bound rather than a physiological mechanism; we therefore tested what synaptic circuit properties recover LFP $\alpha/\beta$ dynamically.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\textwidth]{figures/fig4_field_divergence_and_quadratic.png}
-\caption{\textbf{Population-to-field divergence: coherence, dipole cancellation, and exact quadratic scaling.} (\textbf{A}) Frozen-trajectory observation counterfactuals (independent arms, not sequential) showing $r_\gamma$ dependence on distal tuft targeting and cross-source phase coherence. (\textbf{B}) Individual synaptic receptor components all exhibit positive $r_{\alpha/\beta}$ ($+0.15\text{ to }+0.34$), but coherent summation cancels to $-0.10$. (\textbf{C}) Exact quadratic closure of deep current scaling $\kappa_D$ ($\text{err}=4.1\times 10^{-16}$).}
-\label{fig:div}
-\end{figure}
-
-\subsection{Synaptic Conductance vs.\ Kinetics Confound and Simultaneous Two-Band LFP Recovery}
-Slowing $\tau_{\mathrm{AMPA}}$ from $2\text{ ms}$ to $6\text{ ms}$ at fixed peak conductance triples the discrete synaptic conductance integral ($R_A = 2.902723$ at $\Delta t=0.2\text{ ms}$). To separate temporal kinetics from integrated excitatory drive, we executed a $2\times 2$ area-preserving AMPA factorial across $n=8$ seeds ($0\text{--}7$) with $W_{\mathrm{DD}}=1.8\times$ and 6-iteration homeostatic rebalancing (Figure~\ref{fig:ampa}A, Table~\ref{tab:ampa}).
-
-\begin{table}[htbp]
-\centering
-\caption{\textbf{Area-preserving $2\times 2$ AMPA factorial ($n=8$ seeds, $0\text{--}7$) and simultaneous LFP motif recovery.} Scaling peak conductance by $R_A=2.903$ drives $\alpha/\beta$ LFP recovery, whereas slowing $\tau_{\mathrm{AMPA}}$ at fixed charge integral ($w=0.3445\times$) slightly reduces it. Combining column-wide recurrent strengthening across both recurrent and external AMPA channels ($\tau_{\mathrm{AMPA,rec}}=\tau_{\mathrm{AMPA,ext}}=6\text{ ms}$) with distal tuft targeting recovers simultaneous positive $r_{\alpha/\beta}$ and $r_\gamma$.}
-\label{tab:ampa}
-\small
-\begin{tabular}{lccccccc}
-\toprule
-Condition & $\tau_{\mathrm{rec}} / \tau_{\mathrm{ext}}$ & Peak $w$ & $\langle g_{\mathrm{rec}}\rangle$ & Spike $D/S$ & Balanced $r_{\alpha/\beta}$ & Tuft $r_{\alpha/\beta}$ & Tuft $r_{\gamma}$ \\
-\midrule
-Baseline & $2 / 2\text{ ms}$ & $1.000\times$ & $0.122\text{ nS}$ & $1.618$ & $-0.059$ & $-0.184$ & $+0.782$ \\
-Kinetics-only & $6 / 2\text{ ms}$ & $0.345\times$ & $0.123\text{ nS}$ & $1.071$ & $-0.077$ & $-0.238$ & $+0.802$ \\
-Conductance-only & $2 / 2\text{ ms}$ & $2.903\times$ & $0.363\text{ nS}$ & $1.880$ & $+0.242$ & $+0.068$ & $+0.766$ \\
-Compound (rec.\ only) & $6 / 2\text{ ms}$ & $1.000\times$ & $0.360\text{ nS}$ & $1.275$ & $+0.110$ & $-0.039$ & $+0.756$ \\
-\midrule
-Reference balanced & $2 / 2\text{ ms}$ & $1.000\times$ & $0.106\text{ nS}$ & $1.156$ & $-0.039$ & $-0.220$ & $+0.799$ \\
-Column-wide strengthened & $6 / 6\text{ ms}$ & $1.000\times$ & $0.370\text{ nS}$ & $1.280$ & $+0.239$ & $\mathbf{+0.153}$ & $\mathbf{+0.756}$ \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-Paired 8-seed sign-flip tests establish that increasing recurrent AMPA conductance ($2.903\times$, $\langle g_{\mathrm{rec}}\rangle=0.363\text{ vs.\ }0.122\text{ nS}$) significantly increases balanced-dipole LFP $r_{\alpha/\beta}$ by $+0.244\pm 0.054$ ($p_{\mathrm{sf}}=0.0156$, $7/8$ seeds positive; Conductance-only vs.\ Baseline: $+0.302\pm 0.084$, $p_{\mathrm{sf}}=0.0156$). By contrast, slowing $\tau_{\mathrm{AMPA}}$ from $2\text{ ms}$ to $6\text{ ms}$ at matched charge integral decreases $r_{\alpha/\beta}$ by $-0.075\pm 0.017$ ($p_{\mathrm{sf}}=0.0078$, $0/8$ seeds positive). Importantly, the Compound factorial arm slows only recurrent AMPA ($\tau_{\mathrm{AMPA,rec}}=6\text{ ms}$, $\tau_{\mathrm{AMPA,ext}}=2\text{ ms}$, yielding tuft $r_{\alpha/\beta}=-0.039$), whereas the Column-wide strengthened configuration slows both recurrent and external AMPA ($\tau_{\mathrm{AMPA,rec}}=\tau_{\mathrm{AMPA,ext}}=6\text{ ms}$). Applying the distal apical-tuft LFP operator to the Column-wide strengthened circuit yields simultaneous positive correspondence in both bands ($r_{\alpha/\beta}=+0.153$, $r_\gamma=+0.756$; Figure~\ref{fig:ampa}B), demonstrating that recurrent excitatory strength and dendritic targeting jointly bridge the population-to-field gap.
-
-We also audited sign-inverted bipolar/dipole polarity combinations: because spectral power is invariant under global sign inversion ($|-V|^2 = |V|^2$, max discrepancy $0.0$), polarity flips cannot alter power-gradient correlations. Under combined somatic-plus-tuft return geometries, deep-over-superficial $\alpha/\beta$ LFP power remains $<1$ ($0.420$ in baseline, $0.470$ in strengthened), while middle-over-deep $\alpha/\beta$ power exceeds $1$ ($1.488$ and $1.198$; Figure~\ref{fig:ampa}C), explaining why that return geometry degrades $r_{\alpha/\beta}$.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\textwidth]{figures/fig5_ampa_kinetics_vs_conductance_and_joint_lfp.png}
-\caption{\textbf{AMPA conductance vs.\ kinetics separation, simultaneous motif recovery, and spatial power-gradient reversal.} (\textbf{A}) Area-preserving $2\times 2$ factorial ($n=8$ seeds): $2.903\times$ conductance drives $r_{\alpha/\beta}$ recovery, whereas slowing $\tau_{\mathrm{AMPA}}$ at fixed charge does not. (\textbf{B}) Simultaneous $(r_{\alpha/\beta}, r_\gamma)$ plane showing joint positive recovery when column-wide recurrent strengthening is paired with distal tuft targeting. (\textbf{C}) Spatial $\alpha/\beta$ power ratios under combined return geometries confirm $D/S<1$ and $M/D>1$.}
-\label{fig:ampa}
-\end{figure}
-
-\subsection{Ephaptic Field Calibration, Surrogate Trajectory Divergence, and Functional Limits}
-At nominal coupling ($\alpha_{\mathrm{eph}}=1.0$, $n=3$ seeds, $0\text{--}2$), endogenous ephaptic fields measure $E_{\mathrm{rms}}=0.0094\text{ mV/mm}$ (L2/3), $0.0114\text{ mV/mm}$ (L4), and $0.0613\text{ mV/mm}$ (L5/6), inducing a deep somatic polarization of $\Delta V_{\mathrm{rms}}=0.00736\text{ mV}$ (Figure~\ref{fig:eph}A). Although $\alpha_{\mathrm{eph}}=1.0$ produces $39{,}302.0$ cumulative spike-count differences (Van Rossum distance $2.227$), a phase-randomized ephaptic surrogate of identical RMS amplitude produces nearly identical divergence ($39{,}221.7$ spike differences, Van Rossum $2.224$) and preserves identical spiking spectral ratios ($D/S_{\alpha/\beta}=1.248$ vs.\ $1.245$; Figure~\ref{fig:eph}B, Table~\ref{tab:eph}).
-
-\begin{table}[htbp]
-\centering
-\caption{\textbf{Ephaptic physical calibration ($n=3$ seeds), matched surrogate control, and budget-constrained discrimination frontier ($n=5$ seeds, $0\text{--}4$, $\bar{r}_E \le 5.5\text{ Hz}$).} Nominal endogenous ephaptic coupling produces chaotic trajectory divergence matched by a phase-randomized surrogate and yields zero or negative functional utility relative to $\alpha_{\mathrm{eph}}=0$.}
-\label{tab:eph}
+\caption{\textbf{Raw versus rate-matched Poisson surrogate spiking metrics ($n=8$ seeds, 20 surrogates/seed).} Raw $D/S_{\alpha/\beta}>1$ in the balanced column is explained by baseline firing-rate differences, whereas L4 $\gamma$ shows genuine excess and $2.903\times$ AMPA conductance drives genuine $\alpha/\beta$ synchronization.}
+\label{tab:surrogates}
 \footnotesize
 \resizebox{\textwidth}{!}{%
-\begin{tabular}{lccccc}
+\begin{tabular}{lcccccc}
 \toprule
-Condition / Arm & $E_{\mathrm{rms}}$ (mV/mm) & $\Delta V_{\mathrm{rms}}$ (mV) & Spike Diffs / VR & Discrimination $d'$ (acc) & Eff.\ ($d' / 1\text{k}$ spk) \\
+Condition ($n=8$ seeds) & Raw $D/S_{\alpha/\beta}$ & Rate-Norm $D/S_{\alpha/\beta}$ & Raw $M/D_\gamma$ & Rate-Norm $M/D_\gamma$ & L4 $\gamma$ / Poisson & Band Crossover \\
 \midrule
-Endogenous ($\alpha_{\mathrm{eph}}=1.0$) & $0.0613$ (D) & $0.00736$ & $39{,}302.0$ / $2.227$ & --- & --- \\
-Phase-randomized surrogate & $0.0613$ (matched) & $0.00764$ & $39{,}221.7$ / $2.224$ & --- & --- \\
-\midrule
-Budgeted opt.\ $J^*(0.00, B)$ & $0.0000$ & $0.00000$ & --- & $2.039$ ($0.90$) & $0.4138$ \\
-Budgeted opt.\ $J^*(0.25, B)$ & $0.0277$ & $0.00083$ & --- & $2.018$ ($0.80$, $\Delta=-0.021$) & $0.4053$ \\
-Budgeted opt.\ $J^*(0.50, B)$ & $0.0274$ & $0.00164$ & --- & $1.491$ ($0.80$, $\Delta=-0.548$) & $0.3016$ \\
-Budgeted opt.\ $J^*(0.75, B)$ & $0.0275$ & $0.00247$ & --- & $1.527$ ($0.90$, $\Delta=-0.512$) & $0.3127$ \\
-Budgeted opt.\ $J^*(1.00, B)$ & $0.0275$ & $0.00330$ & --- & $1.879$ ($0.80$, $\Delta=-0.159$) & $0.3861$ \\
-Acute $0.5\text{ mV/mm}$ ($\alpha=18.16$) & $0.5000$ & $0.06000$ & --- & $2.611$ ($0.90$) & --- \\
-Weak synaptic alt.\ ($\alpha=0$) & $0.0000$ & $0.00000$ & --- & $1.756$ ($0.80$) & --- \\
-Unstructured surr.\ ($\alpha=0$) & $0.0000$ & $0.00000$ & --- & $0.932$ ($0.60$) & --- \\
+Untrained (grating) & $0.863$ & $0.942$ & $2.087$ & $1.157$ & $1.136\times$ & --- \\
+Calibrated rates only & $1.026$ & $0.888$ & $2.076$ & $1.187$ & $1.242\times$ & --- \\
+Balanced (spontaneous) & $1.169$ & $0.791$ & $1.882$ & $1.274$ & $1.282\times$ & $0.891$ \\
+Balanced (grating $0.8$) & $1.133$ & $0.773$ & $1.935$ & $1.294$ & $1.279\times$ & $0.960$ \\
+Kinetics only ($\tau=6\text{ ms}, 0.345\times$) & $1.250$ & $0.858$ & $1.896$ & $1.308$ & $1.273\times$ & --- \\
+Conductance only ($\tau=2\text{ ms}, 2.903\times$) & $1.598$ & $1.001$ & $2.403$ & $1.683$ & $1.230\times$ & $1.490$ \\
 \bottomrule
 \end{tabular}%
 }
 \end{table}
 
-To test whether endogenous ephaptic coupling confers a genuine computational advantage under metabolic constraints, we evaluated a held-out orientation discrimination task across $n=5$ seeds ($0\text{--}4$) under an excitatory firing-rate budget ($\bar{r}_E \le 5.5\text{ Hz}$). Across $\alpha_{\mathrm{eph}}\in[0,1]$, independently optimized networks achieve $J^*(0, B)=2.039\,d'$ (decoder accuracy $0.90$, metabolic efficiency $0.4138\,d'/\text{1k spikes}$), whereas every nonzero ephaptic coupling yields lower discrimination ($\Delta J^* = -0.021\text{ to }-0.548\,d'$; Figure~\ref{fig:eph}C, Table~\ref{tab:eph}). Only at an acute, supra-endogenous field strength of $0.5\text{ mV/mm}$ ($\alpha_{\mathrm{eph}}=18.16$, $\Delta V_{\mathrm{rms}}=0.0600\text{ mV}$) does acute discrimination reach $d'=2.611$ ($0.90$ accuracy). Thus, at physiological endogenous field strengths ($\le 0.061\text{ mV/mm}$), ephaptic coupling acts primarily as a weak chaotic perturbation rather than a functional enhancer.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_population_motif_emergence.png}
+\caption{\textbf{Rate-matched surrogate normalization and thinned in-degree scaling.} (\textbf{A}) Raw $D/S_{\alpha/\beta}$ exceeds unity in balanced networks, but Poisson rate-normalized $D/S_{\alpha/\beta}$ falls below $1.0$ ($n=8$ seeds; dots show individual seeds, bars show mean $\pm$ SEM). (\textbf{B}) L4 $\gamma$ displays genuine $1.28\times$ excess above rate-matched Poisson surrogates. (\textbf{C}) Doubling $N$ while thinning mean in-degree ($15.1\to 8.3$, $n=5$ seeds) attenuates L4 $\gamma$ excess.}
+\label{fig:motif}
+\end{figure}
+
+\subsection{Circuit Perturbations and Intrinsic L4 Gamma Generation}
+Across grating contrast ($0.05\text{--}0.80$, $n=1$ pilot) and targeted perturbations (Figure~\ref{fig:pert}A--B), PV silencing reduces both $D/S_{\alpha/\beta}$ and $M/D_\gamma$, whereas SST silencing elevates $M/D_\gamma$ via L4 disinhibition. Complete L4 silencing collapses $M/D_\gamma$, while swapping L4 synaptic kinetics preserves the motif. Crucially, an apparent ratio singularity under L4 isolation ($M/D_\gamma\to\infty$ because $P_D\to 0$) is resolved by examining absolute band power: clamping L2/3 and L5/6 with $-2\text{ nA}$ hyperpolarizing current leaves L4 $\gamma$ power at $11.38\times 10^3\text{ (spikes/s)}^2$ versus $10.04\times 10^3\text{ (spikes/s)}^2$ intact ($n=3$ seeds; Figure~\ref{fig:pert}C), confirming intrinsic L4 $\gamma$ generation.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_circuit_perturbations_herrera.png}
+\caption{\textbf{Sensory contrast sensitivity, interneuron perturbations, and intrinsic L4 gamma generation.} (\textbf{A}) Contrast sweep ($n=1$ pilot) of spiking $D/S_{\alpha/\beta}$ and $M/D_\gamma$. (\textbf{B}) Targeted PV, SST, VIP, and L4 silencing plus L4 $\tau$ swap. (\textbf{C}) Clamping L2/3 and L5/6 at $-2\text{ nA}$ ($n=3$ seeds) preserves intrinsic L4 $\gamma$ power ($11.4\times 10^3$ vs.\ $10.0\times 10^3\text{ (spikes/s)}^2$).}
+\label{fig:pert}
+\end{figure}
+
+\subsection{Extracellular Field Divergence and Cross-Component Cancellation}
+Projecting the spiking column's transmembrane currents through a Kirchhoff current-conserving extracellular LFP operator reveals why spiking ratios fail to guarantee empirical LFP correspondence (Figure~\ref{fig:field}). On frozen currents ($n=3$ seeds), distal apical-tuft excitatory targeting recovers empirical LFP $\gamma$ correspondence ($r_\gamma=+0.81$ vs.\ $+0.09$ for balanced dipoles and $-0.04$ under zero-phase covariance; Figure~\ref{fig:field}A), demonstrating that cross-source phase coherence and dendritic sink-source separation jointly govern superficial $\gamma$. Conversely, in the $\alpha/\beta$ band, individual synaptic currents exhibit positive depth-profile correlations ($\mathrm{AMPA}_{\mathrm{ext}}$: $+0.33$, $\mathrm{AMPA}_{\mathrm{rec}}$: $+0.34$, $\mathrm{GABA}_{\mathrm{PV}}$: $+0.15$, $\mathrm{GABA}_{\mathrm{SST}}$: $+0.19$), yet their algebraic sum degrades to $r_{\alpha/\beta}=-0.10$ via cross-component current cancellation (Figure~\ref{fig:field}B). Amplifying deep-layer current gain $\kappa_D$ restores $r_{\alpha/\beta}>+0.60$ via a quadratic extracellular power law (Figure~\ref{fig:field}C), motivating a search for biologically constrained circuit mechanisms that strengthen deep recurrent drive.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4_field_divergence_and_quadratic.png}
+\caption{\textbf{Extracellular LFP operator counterfactuals, cross-component cancellation, and deep-gain sensitivity ($n=3$ seeds).} (\textbf{A}) Distal apical-tuft targeting recovers empirical $\gamma$ correlation ($r_\gamma=+0.81$), whereas balanced dipoles and zero-phase covariance fail. (\textbf{B}) Individual synaptic currents correlate positively with empirical $\alpha/\beta$ profiles, but their sum cancels to $r_{\alpha/\beta}=-0.10$. (\textbf{C}) Deep current gain $\kappa_D$ monotonically restores $r_{\alpha/\beta}$.}
+\label{fig:field}
+\end{figure}
+
+\subsection{Area-Preserving AMPA Factorial, Joint Recovery, and Realistic Apical Geometry}
+To separate synaptic decay kinetics from integrated excitatory conductance, we executed an area-preserving $2\times 2$ AMPA factorial across $n=8$ seeds (Figure~\ref{fig:ampa}A; Table~\ref{tab:surrogates}). Increasing column-wide AMPA conductance $2.903\times$ at fixed $\tau_{\mathrm{AMPA}}=2\text{ ms}$ drives genuine $\alpha/\beta$ synchronization ($2.528\times$ in L2/3 and $2.464\times$ in L5/6 above Poisson, band-specificity crossover $1.490$) and raises balanced-dipole LFP $r_{\alpha/\beta}$ from $-0.059$ to $+0.242$ (simple contrast $+0.302\pm 0.084$, $p_{\mathrm{sf}}=0.0156$; $2\times 2$ factorial main effect $+0.244\pm 0.054$, $p_{\mathrm{sf}}=0.0156$). By contrast, slowing $\tau_{\mathrm{AMPA}}$ from $2\text{ ms}$ to $6\text{ ms}$ while scaling peak weights by $0.3445\times$ to preserve charge integral does not improve LFP $r_{\alpha/\beta}$ ($-0.059\to -0.077$; simple contrast $-0.017\pm 0.046$, $p_{\mathrm{sf}}=0.7031$; factorial main effect $-0.075\pm 0.017$, $p_{\mathrm{sf}}=0.0078$).
+
+Combining column-wide AMPA strengthening across both external and recurrent channels with distal apical-tuft targeting yields simultaneous positive LFP correspondence across both bands ($r_{\alpha/\beta}=+0.153$, $r_\gamma=+0.756$; Figure~\ref{fig:ampa}B). However, this joint recovery depends critically on dipole geometry: replacing the compact tuft offset with a realistic $1\text{ mm}$ apical dendrite spanning L5/6 to L2/3 (with deep somatic return and superficial tuft sink) inverts the extracellular $\alpha/\beta$ depth ratio ($D/S_{\alpha/\beta}=0.42\text{--}0.47$, $M/D=1.20\text{--}1.49$) and yields $r_{\alpha/\beta}=-0.843$ (Figure~\ref{fig:ampa}C), highlighting that deep-to-superficial LFP dominance requires local deep sink-source asymmetry or attenuated superficial return projection.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig5_ampa_kinetics_vs_conductance_and_joint_lfp.png}
+\caption{\textbf{Area-preserving $2\times 2$ AMPA factorial, joint LFP recovery, and realistic apical geometry ($n=8$ seeds).} (\textbf{A}) Conductance scaling ($2.903\times$ at $\tau=2\text{ ms}$) drives spiking $D/S_{\alpha/\beta}$ and balanced LFP $r_{\alpha/\beta}$, whereas charge-preserving $\tau=6\text{ ms}$ slowing does not. (\textbf{B}) Simultaneous positive $r_{\alpha/\beta}=+0.153$ and $r_\gamma=+0.756$ under column-wide strengthening plus distal tuft targeting. (\textbf{C}) A realistic $1\text{ mm}$ spanning apical dendrite inverts extracellular $D/S_{\alpha/\beta}$ to $0.42\text{--}0.47$.}
+\label{fig:ampa}
+\end{figure}
+
+\subsection{Ephaptic Trajectory Divergence Without Held-Out Functional Utility}
+Calibrating the closed-loop ephaptic operator across $\alpha_{\mathrm{eph}}\in[0.25, 50.0]$ ($n=3$ seeds) confirms strictly linear physical scaling of somatic polarization $\Delta V_{\mathrm{rms}}$ ($0.0074\text{ mV}$ at $\alpha_{\mathrm{eph}}=1.0$, $E_{\mathrm{rms}}=0.0613\text{ mV/mm}$ in L5/6; Figure~\ref{fig:eph}A). On a unified $\tau=20\text{ ms}$ Van Rossum spike-distance metric ($n=3$ seeds; Figure~\ref{fig:eph}B), endogenous ephaptic coupling ($\alpha_{\mathrm{eph}}=1.0$) produces $23{,}638$ spike-count differences (Van Rossum $0.849\pm 0.003$), exceeding a single $10\text{ nA}$ somatic kick ($14{,}919$ differences, $0.680\pm 0.014$) but indistinguishable from an active phase-randomized surrogate with matched spatial field covariance ($23{,}403$ differences, $0.848\pm 0.004$). Over the first $500\text{ ms}$, spike divergence grows smoothly with $\alpha_{\mathrm{eph}}\in[0.01, 50.0]$ ($730\to 4{,}065\to 6{,}720\to 8{,}065\to 9{,}238$ differences; Figure~\ref{fig:eph}B inset).
+
+To test functional utility without train-test leakage, we evaluated orientation discrimination ($0^\circ$ vs.\ $90^\circ$, $n=30$ trials/class, $0.8\text{ s}$ duration with $200\text{ ms}$ transient discarded, strictly disjoint train/test keys; Figure~\ref{fig:eph}C; Table~\ref{tab:eph}). Across all acute and active-surrogate arms---including endogenous $\alpha_{\mathrm{eph}}=1.0$ ($d'=-0.877\pm 0.270$), active surrogate ($d'=-0.701\pm 0.266$), supra-endogenous $0.5\text{ mV/mm}$ ($\alpha_{\mathrm{phys}}=18.10$, $d'=-1.221\pm 0.281$), and baseline $\alpha_{\mathrm{eph}}=0$ ($d'=-1.126\pm 0.278$)---discrimination remains null within $\pm 1.5\text{ SE}$. Under a tight excitatory rate budget ($\bar{r}_E\le 3.92\text{ Hz}$), $0/3$ configurations are feasible (realized rates $4.05\text{--}4.09\text{ Hz}$); under a relaxed budget ($\bar{r}_E\le 5.50\text{ Hz}$), $3/3$ are feasible with held-out $d'\in[-0.972, -0.877]$. Thus, at physiological endogenous strength, ephaptic coupling acts as non-specific chaotic trajectory perturbation rather than a functional enhancer.
+
+\begin{table}[htbp]
+\centering
+\caption{\textbf{Unified Van Rossum divergence ($n=3$ seeds) and strictly held-out orientation discrimination ($n=30$ trials/class, disjoint keys).} All discrimination arms remain null within $\pm 1.5\text{ SE}$.}
+\label{tab:eph}
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+Condition / Arm & $E_{\mathrm{rms}}$ (mV/mm) & $\Delta V_{\mathrm{rms}}$ (mV) & Unified VR ($\tau=20\text{ ms}$) / Diffs & Held-Out $d' \pm \mathrm{SE}$ & Accuracy \\
+\midrule
+$10\text{ nA}$ somatic kick ($\alpha=0$) & $0.0000$ & $0.00000$ & $0.680\pm 0.014$ ($14{,}919$) & --- & --- \\
+Endogenous ($\alpha_{\mathrm{eph}}=1.0$) & $0.0276\text{--}0.0613$ & $0.00331\text{--}0.00736$ & $0.849\pm 0.003$ ($23{,}638$) & $-0.877\pm 0.270$ & $0.400$ \\
+Active surrogate ($\alpha_{\mathrm{eph}}=1.0$) & $0.0356$ & $0.00427$ & $0.848\pm 0.004$ ($23{,}403$) & $-0.701\pm 0.266$ & --- \\
+Baseline ($\alpha_{\mathrm{eph}}=0.0$) & $0.0000$ & $0.00000$ & --- & $-1.126\pm 0.278$ & $0.283$ \\
+Supra-endogenous ($\alpha_{\mathrm{phys}}=18.10$) & $0.0276$ (scaled) & $0.06000$ & --- & $-1.221\pm 0.281$ & --- \\
+Active surrogate ($\alpha_{\mathrm{phys}}=18.10$) & $0.0356$ (scaled) & $0.07740$ & --- & $-0.721\pm 0.266$ & --- \\
+Weak synaptic alt.\ ($\alpha_{\mathrm{eph}}=0.0$) & $0.0000$ & $0.00000$ & --- & $-1.046\pm 0.275$ & $0.333$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{figures/fig6_ephaptic_calibration_and_utility.png}
-\caption{\textbf{Ephaptic field calibration, matched surrogate control, and budget-constrained functional utility.} (\textbf{A}) Deep somatic polarization $\Delta V_{\mathrm{rms}}$ versus $\alpha_{\mathrm{eph}}$. (\textbf{B}) Spike-train divergence and spiking $D/S_{\alpha/\beta}$ under $10^{-4}\text{ pA}$ and $10{,}000\text{ pA}$ kicks, endogenous $\alpha_{\mathrm{eph}}=1.0$, and a phase-randomized surrogate of matched RMS amplitude. (\textbf{C}) Budget-constrained discrimination frontier $J^*(\alpha_{\mathrm{eph}}, B)$ ($\bar{r}_E\le 5.5\text{ Hz}$, $n=5$ seeds) shows null/negative utility across $\alpha_{\mathrm{eph}}\in[0,1]$.}
+\caption{\textbf{Ephaptic physical calibration, unified spike divergence, and held-out discrimination ($n=30$ trials/class).} (\textbf{A}) Linear scaling of deep somatic polarization $\Delta V_{\mathrm{rms}}$ with $\alpha_{\mathrm{eph}}$ ($n=3$ seeds). (\textbf{B}) Unified $\tau=20\text{ ms}$ Van Rossum distance and $0\text{--}500\text{ ms}$ graded divergence inset. (\textbf{C}) Strictly held-out orientation discrimination $|d'|$ remains null within $\pm 1.5\text{ SE}$ across all arms.}
 \label{fig:eph}
 \end{figure}
 
 \section{Discussion}
-Our results synthesize Herrera et al.\ (2026) spectrum-blind emergence with extracellular field biophysics in a compact macaque-oriented column. First, spiking spectrolaminar organization emerges reliably from macaque laminar cell-type composition and homeostatic excitation--inhibition balance across sensory regimes and column scales. Second, the apparent L4 isolation singularity is purely a denominator effect ($P_D\to 0$), confirming intrinsic L4 $\gamma$ generation. Third, resolving the population-to-field gap requires separating two orthogonal mechanisms: cross-source coherence and distal apical-tuft targeting govern extracellular $\gamma$ expression, whereas recurrent AMPA conductance strength---not slower synaptic decay kinetics---overcomes cross-component current cancellation to recover extracellular $\alpha/\beta$ organization. Finally, endogenous ephaptic coupling at physiological amplitudes ($\sim 0.01\text{--}0.06\text{ mV/mm}$) induces non-specific chaotic spike divergence without improving metabolically budgeted sensory discrimination.
-
-\subsection{Limitations, Species-Transfer Qualifications, and Scope}
-Several biological and modeling boundaries bound these conclusions. First, our column transfers mouse V1 multipatch synaptic kinetics \citep{Campagnola2022} onto macaque V1 laminar cell-type fractions \citep{Chen2023}; primate-specific interneuron kinetics or dendritic active conductances could shift absolute spectral boundaries. Second, while the column size ($N=1{,}350$) suffices to reproduce Herrera et al.\ (2026) spiking motifs and scales cleanly up to $N=4{,}050$, it remains $\sim 50\times$ smaller than full-scale mouse V1 models \citep{Billeh2020,Herrera2026}. Third, although pairing column-wide AMPA strengthening with distal apical-tuft targeting achieves simultaneous positive LFP correspondence ($r_{\alpha/\beta}=+0.153$, $r_\gamma=+0.756$), the $\alpha/\beta$ correlation remains modest relative to empirical primate templates ($r\ge 0.60$). Fourth, our null ephaptic utility finding holds under the tested orientation discrimination task and $\bar{r}_E \le 5.5\text{ Hz}$ budget; whether supra-endogenous fields ($\ge 0.5\text{ mV/mm}$) or specialized phase-locking regimes confer utility in other tasks remains open.
+Our results refine the mechanistic account of spectrum-blind spectrolaminar emergence in reduced cortical columns. First, rate-matched Poisson and jitter surrogates reveal that raw $D/S_{\alpha/\beta}>1$ in balanced baseline columns is largely an artifact of laminar firing-rate differences, whereas L4 $\gamma$ synchronization is a genuine local-convergence phenomenon that weakens under in-degree thinning. Second, resolving the spiking-to-LFP gap requires separating two mechanisms: distal apical-tuft targeting and cross-source coherence govern extracellular $\gamma$ expression, whereas column-wide AMPA conductance---not slower synaptic decay at fixed charge---drives genuine $\alpha/\beta$ synchronization and overcomes cross-component LFP cancellation. Third, a realistic $1\text{ mm}$ apical dendrite spanning L5/6 to L2/3 inverts extracellular $D/S_{\alpha/\beta}$, underscoring the sensitivity of laminar LFP polarity to dendritic return geometry and referencing \citep{Mackey2026,Major2026}. Finally, at physiological amplitudes ($\le 0.061\text{ mV/mm}$), endogenous ephaptic coupling induces non-specific chaotic spike divergence without improving held-out sensory discrimination.
 
 \section{Methods}
 
-\subsection{Single-Neuron AdEx Dynamics, Synaptic Kinetics, and VIP Routing}
-Each neuron $i$ in population $p\in\{\mathrm{E, PV, SST, VIP}\}$ and layer $\ell\in\{\mathrm{S, M, D}\}$ follows adaptive exponential integrate-and-fire (AdEx) dynamics \citep{Brette2005}:
+\subsection{Single-Neuron AdEx Dynamics, Connectivity, and LGN Drive}
+Each neuron $i$ follows adaptive exponential integrate-and-fire (AdEx) dynamics \citep{Brette2005}:
 \begin{equation}
 C_m \frac{dV_i}{dt} = -g_L(V_i - E_L) + g_L \Delta_T \exp\!\left(\frac{V_i - V_T}{\Delta_T}\right) - w_i + I_{\mathrm{syn},i}(t) + I_{\mathrm{ext},i}(t) + I_{\mathrm{eph},i}(t),
 \end{equation}
-with adaptation $\tau_w \frac{dw_i}{dt} = a(V_i - E_L) - w_i$, spike threshold $V_{\mathrm{peak}}=0\text{ mV}$, reset $V_i\leftarrow V_{\mathrm{reset}}$, and $w_i\leftarrow w_i + b$. Synaptic conductances follow Campagnola et al.\ (2022) kinetics \citep{Campagnola2022} with $\tau_{\mathrm{AMPA}}=2.0\text{ ms}$ ($E_{\mathrm{exc}}=0\text{ mV}$), $\tau_{\mathrm{PV}}=5.0\text{ ms}$, $\tau_{\mathrm{SST}}=15.0\text{ ms}$, and $\tau_{\mathrm{VIP}}=8.0\text{--}10.0\text{ ms}$ ($E_{\mathrm{inh}}=-80\text{ mV}$):
-\begin{equation}
-g_s(t+\Delta t) = g_s(t)e^{-\Delta t/\tau_s} + \sum_j w_{ij}\delta(t-t_j),
-\end{equation}
-integrated at $\Delta t=0.2\text{ ms}$. The discrete conductance integral ratio between $\tau_6=6.0\text{ ms}$ and $\tau_2=2.0\text{ ms}$ is
-\begin{equation}
-R_A = \frac{1 - e^{-\Delta t/\tau_2}}{1 - e^{-\Delta t/\tau_6}} = \frac{1 - e^{-0.1}}{1 - e^{-0.2/6}} = 2.902723, \qquad \frac{w_6}{w_2} = R_A^{-1} = 0.344504.
-\end{equation}
-Across the 12 neuronal populations, VIP interneurons are closed-field, while all 245 VIP$\to$E synapses (out of 397 total VIP edges) project exclusively to inhibitory dendritic GABA channels ($E_{\mathrm{inh}}=-80\text{ mV}$), preserving a 9-dimensional open-field E-cell synaptic current basis.
+with $\tau_w \frac{dw_i}{dt} = a(V_i - E_L) - w_i$, spike threshold $V_{\mathrm{peak}}=0\text{ mV}$, reset $V_i\leftarrow V_{\mathrm{reset}}$, and $w_i\leftarrow w_i+b$, integrated at $\Delta t=0.2\text{ ms}$ (Table~\ref{tab:methods_params}). Synaptic conductances follow Campagnola et al.\ (2022) kinetics \citep{Campagnola2022}; preserving integrated charge when changing $\tau_{\mathrm{AMPA}}$ from $2\text{ ms}$ to $6\text{ ms}$ requires scaling peak weight by $R_A^{-1}=(1-e^{-\Delta t/\tau_6})/(1-e^{-\Delta t/\tau_2})=0.344504$ ($R_A=2.902723$).
 
-\subsection{Extracellular LFP Operator, Polarity Invariance, and Ephaptic Coupling}
-Extracellular potentials $V_{\mathrm{LFP}}(z,t)$ are computed from Kirchhoff current-conserving dipole and multi-compartment projections of E-cell transmembrane currents, $V(\omega)=K(\omega)I(\omega)$, guaranteeing $\sum_c I_c(t)=0$ per neuron (verified to $\max|\text{err}|<10^{-12}$). Power spectra $P(z,\omega)=|V(z,\omega)|^2$ are strictly invariant under global sign inversion ($|-V|^2=|V|^2$). Endogenous ephaptic feedback couples extracellular field gradients to somatic membrane currents via $I_{\mathrm{eph},i}(t) = \alpha_{\mathrm{eph}} C_{\mathrm{eph}} q_i(t)$.
+\begin{table}[htbp]
+\centering
+\caption{\textbf{Self-contained simulation parameters for the macaque-oriented cortical column.}}
+\label{tab:methods_params}
+\small
+\begin{tabular}{lp{9.8cm}}
+\toprule
+Component & Parameter Specification \\
+\midrule
+Column size & $N=1{,}350$ (L2/3: 466, L4: 545, L5/6: 339); thinned scaling $N=2{,}700$ ($k_{\mathrm{in}}=8.25$ vs.\ $15.12$) \\
+AdEx membrane & $\Delta t=0.2\text{ ms}$, $E_{\mathrm{exc}}=0\text{ mV}$, $E_{\mathrm{inh}}=-80\text{ mV}$, $V_{\mathrm{peak}}=0\text{ mV}$ \\
+Synaptic $\tau$ & $\tau_{\mathrm{AMPA}}=2.0\text{ ms}$ (factorial $6.0\text{ ms}$), $\tau_{\mathrm{PV}}=5.0\text{ ms}$, $\tau_{\mathrm{SST}}=15.0\text{ ms}$, $\tau_{\mathrm{VIP}}=8.0\text{--}10.0\text{ ms}$ \\
+VIP routing & $245/397$ VIP edges target E dendrites ($E_{\mathrm{inh}}=-80\text{ mV}$); $0$ open-field AMPA contribution \\
+Homeostasis & Target bands: L2/3 E $1.5\text{--}4.0\text{ Hz}$, L4 E $3.0\text{--}6.0\text{ Hz}$, L5/6 E $4.0\text{--}8.0\text{ Hz}$, L4 PV $12\text{--}25\text{ Hz}$ \\
+Spectral analysis & Welch PSD ($\alpha/\beta$: $10\text{--}30\text{ Hz}$, $\gamma$: $50\text{--}150\text{ Hz}$); SSIM and Pearson $r$ vs.\ empirical template \\
+LFP operator & Kirchhoff current-conserving $V(\omega)=K(\omega)I(\omega)$, $\sum_c I_c(t)=0$ ($\max|\text{err}|<10^{-12}$) \\
+Ephaptic loop & $I_{\mathrm{eph},i}=\alpha_{\mathrm{eph}} C_{\mathrm{eph}} q_i$; active surrogate uses phase-randomized spatial field \\
+Surrogates & $20$ rate-matched Poisson + $20$ $25\text{ ms}$-jitter surrogates/seed ($n=8$ seeds); Van Rossum $\tau=20\text{ ms}$ \\
+Discrimination & $0^\circ$ vs.\ $90^\circ$, $n=30$ trials/class, $0.8\text{ s}$ ($200\text{ ms}$ discard), strictly disjoint train/test keys \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-\subsection{Statistical Inference and Seed Protocol}
-Multi-seed comparisons use paired two-sided sign-flip permutation tests ($p_{\mathrm{sf}}$) and report mean $\pm$ SEM: $n=8$ seeds ($0\text{--}7$) for the AMPA $2\times 2$ factorial, $n=5$ seeds ($0\text{--}4$) for the ephaptic discrimination frontier, and $n=3$ seeds ($0\text{--}2$) for Herrera emergence and ephaptic physical calibration.
+\subsection{Statistical Inference}
+Multi-seed comparisons use paired two-sided sign-flip permutation tests ($p_{\mathrm{sf}}$) and report mean $\pm$ SEM ($n=8$ seeds $0\text{--}7$ for surrogate normalization and AMPA factorial; $n=5$ for thinned scaling; $n=3$ for L4 clamp, LFP counterfactuals, and Van Rossum divergence).
 
 \clearpage
 \bibliographystyle{unsrtnat}
