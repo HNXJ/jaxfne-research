@@ -260,7 +260,7 @@ Paired-seed (`1, 2, 3`) analytical + GPU mechanistic package (`max_eph_kirchhoff
 
 ---
 
-## 3. Eight Mandatory Scientific Qualifications
+## 3. Seven Mandatory Scientific Qualifications
 
 1. **Reconstruction vs. Preceding-Sample Prediction:** Contemporaneous (`k=0`) synaptic-current FIR fits (`0.9994`) represent instantaneous field reconstruction, not prediction from preceding samples (`k=1` `0.2054`), and establish no causal identification.
 2. **Joint Geometry & Covariance Dependence:** Deep-layer apical geometry alone does not determine `r_ab`; superficial/middle-layer geometry (`S x M x D`) and cross-layer source covariance (`diag` vs `full`) jointly govern the profile.
@@ -269,7 +269,10 @@ Paired-seed (`1, 2, 3`) analytical + GPU mechanistic package (`max_eph_kirchhoff
 5. **Bounded Recurrent Excitation Trade-off:** In the tested `I1` recurrent-excitation interventions on the `B0` baseline, stronger recurrent excitation (`0.223–0.314`) improves deep alpha/beta at the expense of gamma correspondence (`r_gm40 = +0.058`); this trade-off is bounded to those tested interventions.
 6. **Inverse Non-Identifiability:** LFP inversion is fundamentally ill-posed under Kirchhoff conservation without morphological and physiological priors; CSD vs. LFP SNR depends on source correlation length.
 7. **Frozen Manuscript Boundary:** `paper/jomission_lansa/` through `paper/jomission_lansa_v2_9/` and `paper/jomission_fixation_v1/` are frozen historical records and remain untouched.
-8. **Rate-Normalized vs. Raw Spiking Ratios:** Phase 7 Poisson/jitter surrogate normalization (`D/S_ab = 0.773 < 1`, §2.23) qualifies earlier raw `D/S_ab > 1` ratios (§2.17, §2.20) as reflecting imposed baseline firing-rate differences rather than intrinsic $\alpha/\beta$ synchronization (which emerges only under `2.903x` AMPA conductance scaling).
+
+### 3.1 Phase 7 Additive Qualification — Rate-Normalized vs. Raw Spiking Ratios
+
+- **Rate-Normalized vs. Raw Spiking Ratios:** Phase 7 Poisson/jitter surrogate normalization (`D/S_ab = 0.773 < 1`, §2.23) qualifies earlier raw `D/S_ab > 1` ratios (§2.17, §2.20) as reflecting imposed baseline firing-rate differences rather than intrinsic $\alpha/\beta$ synchronization (which emerges only under `2.903x` AMPA conductance scaling).
 
 ---
 
