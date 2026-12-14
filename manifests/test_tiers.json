@@ -132,6 +132,7 @@
      "tests/test_fixation_glo_benchmark_v1.py",
      "tests/test_fixation_glo_phase2.py",
      "tests/test_fixation_glo_phase3.py",
+     "tests/test_fixation_glo_phase3_repro_audit.py",
      "tests/test_fixation_glo_phase4.py",
      "tests/test_fixation_glo_phase5.py",
      "tests/test_fixation_glo_phase6.py",
@@ -143,7 +144,9 @@
      "tests/test_lansa_herrera_phase6.py",
      "tests/test_lansa_herrera_phase7.py",
      "tests/test_lansa_herrera_reconstruction_v1.py",
-     "tests/test_lansa_herrera_spike_compare.py"
+     "tests/test_lansa_herrera_spike_compare.py",
+     "tests/test_lansa_phase7_negative_dprime_diagnostic.py",
+     "tests/test_lansa_phase7b_matched_kinetics_ampa.py"
     ],
     "unclassified subsystems": "classify cost and writes on first use; add here"
    }

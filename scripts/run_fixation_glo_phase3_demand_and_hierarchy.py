@@ -864,7 +864,13 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Fixation-GLO Phase 3 demand sweep and 8-seed visual hierarchy")
     parser.add_argument("--part-b-only", action="store_true", help="Preserve Part 0 + Part A from OUT_JSON and re-run Part B only")
     parser.add_argument("--smoke-part-b", action="store_true", help="Run fast P1 smoke check (Block_A=25, RRRR=25) without overwriting OUT_JSON")
+    parser.add_argument("--out-json", type=Path, default=None, help="Output JSON path (never overwrites sealed OUT_JSON)")
     args = parser.parse_args()
+    target_out = args.out_json if args.out_json is not None else OUT_JSON
+    if not args.smoke_part_b and target_out.resolve() == OUT_JSON.resolve() and OUT_JSON.exists():
+        raise FileExistsError(
+            f"Refusing to overwrite sealed artifact {OUT_JSON}; pass --out-json <new_path>."
+        )
 
     for s in DEV_SEEDS_8:
         _guard_seed(s)
@@ -898,6 +904,7 @@ def main() -> None:
         print("[Part B only] Preserved Part 0 + Part A from existing JSON.", flush=True)
     else:
         pa = _import_part_a()
+        globals().update(pa)
         print("[Part 0] Reconciling Phase 2 reward-attempt accounting...", flush=True)
         acc_rec = _reconcile_phase2_accounting()
         assert acc_rec["glo_block_conservation_err"] == 0
@@ -999,9 +1006,9 @@ def main() -> None:
         "partA_5axis_demand_sweep": part_a,
         "partB_8seed_spiking_hierarchy": part_b,
     }
-    OUT_JSON.parent.mkdir(parents=True, exist_ok=True)
-    OUT_JSON.write_text(json.dumps(out, indent=1), encoding="utf-8")
-    print(f"DONE Part B in {part_b_runtime_s:.2f}s -> {OUT_JSON}", flush=True)
+    target_out.parent.mkdir(parents=True, exist_ok=True)
+    target_out.write_text(json.dumps(out, indent=1), encoding="utf-8")
+    print(f"DONE Part B in {part_b_runtime_s:.2f}s -> {target_out}", flush=True)
 
 
 if __name__ == "__main__":

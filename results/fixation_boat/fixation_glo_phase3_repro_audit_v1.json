@@ -1,0 +1,345 @@
+{
+  "schema_version": "fixation_glo_phase3_repro_audit_v1",
+  "sealed_json": "results/fixation_boat/fixation_glo_phase3_2025_v1.json",
+  "sealed_sha256_before": "fba48d5f84c71210d055b5644493b38c2bce0fb42d2e88b04564ed525979646f",
+  "sealed_sha256_after": "fba48d5f84c71210d055b5644493b38c2bce0fb42d2e88b04564ed525979646f",
+  "sealed_json_untouched": true,
+  "seal_overwrite_guard_verified": true,
+  "smoke_ep4": {
+    "passed": true,
+    "fast_plant_parity_max_abs_err": 2.254564499537537e-07,
+    "jit_equivalence": {
+      "n_intervals": 5,
+      "max_spike_diff": 0,
+      "total_spikes_ref": 425,
+      "total_spikes_jit": 425,
+      "bit_identical": true
+    },
+    "W_smoke_norm": 1.2448854935217617
+  },
+  "part0_accounting_ok": true,
+  "part0_accounting": {
+    "glo_block_rewards": 960,
+    "glo_block_acq_failures": 85,
+    "glo_block_hold_breaks": 6,
+    "glo_block_attempts": 1051,
+    "glo_block_conservation_err": 0,
+    "rrrr_rewards": 99,
+    "rrrr_acq_failures": 21,
+    "rrrr_hold_breaks": 0,
+    "rrrr_attempts": 120,
+    "rrrr_conservation_err": 0,
+    "reported_combined_acq_failures": 106,
+    "combined_acq_conservation_err": 0,
+    "explanation": "Phase 2 shared acq_failures counter incremented during RRRR (21 failures) while trials_attempted counted Block A+B (1,051) only; 85 + 21 = 106."
+  },
+  "partA_axis1_reproduction": {
+    "beta_0.5_zeroshot_W050": {
+      "Passive_W0_zero": {
+        "acquisition_rate": {
+          "reproduced": 0.0,
+          "sealed": 0.0,
+          "abs_diff": 0.0
+        },
+        "valid_reward_rate": {
+          "reproduced": 0.0,
+          "sealed": 0.0,
+          "abs_diff": 0.0
+        },
+        "mean_rms_radius_all": {
+          "reproduced": 2.4842013282047573,
+          "sealed": 2.4842013282047573,
+          "abs_diff": 0.0
+        }
+      },
+      "Best_Position_only_P": {
+        "acquisition_rate": {
+          "reproduced": 1.0,
+          "sealed": 1.0,
+          "abs_diff": 0.0
+        },
+        "valid_reward_rate": {
+          "reproduced": 0.9666666666666667,
+          "sealed": 0.9666666666666667,
+          "abs_diff": 0.0
+        },
+        "mean_rms_radius_all": {
+          "reproduced": 1.12805635186465,
+          "sealed": 1.12805635186465,
+          "abs_diff": 0.0
+        }
+      },
+      "Learned_T1_B6_spiking": {
+        "acquisition_rate": {
+          "reproduced": 1.0,
+          "sealed": 1.0,
+          "abs_diff": 0.0
+        },
+        "valid_reward_rate": {
+          "reproduced": 1.0,
+          "sealed": 1.0,
+          "abs_diff": 0.0
+        },
+        "mean_rms_radius_all": {
+          "reproduced": 1.1221537501491945,
+          "sealed": 1.1221537501491945,
+          "abs_diff": 0.0
+        }
+      },
+      "Matched_Linear_PD_oracle_ref": {
+        "acquisition_rate": {
+          "reproduced": 1.0,
+          "sealed": 1.0,
+          "abs_diff": 0.0
+        },
+        "valid_reward_rate": {
+          "reproduced": 1.0,
+          "sealed": 1.0,
+          "abs_diff": 0.0
+        },
+        "mean_rms_radius_all": {
+          "reproduced": 0.7840808621601748,
+          "sealed": 0.7840808621601748,
+          "abs_diff": 0.0
+        }
+      },
+      "temporal_advantage_delta": {
+        "reproduced": 0.033333333333333326,
+        "sealed": 0.033333333333333326,
+        "abs_diff": 0.0
+      },
+      "max_abs_diff": 0.0
+    },
+    "beta_0.05_zeroshot_W050": {
+      "Passive_W0_zero": {
+        "acquisition_rate": {
+          "reproduced": 0.0,
+          "sealed": 0.0,
+          "abs_diff": 0.0
+        },
+        "valid_reward_rate": {
+          "reproduced": 0.0,
+          "sealed": 0.0,
+          "abs_diff": 0.0
+        },
+        "mean_rms_radius_all": {
+          "reproduced": 2.492583852316849,
+          "sealed": 2.492583852316849,
+          "abs_diff": 0.0
+        }
+      },
+      "Best_Position_only_P": {
+        "acquisition_rate": {
+          "reproduced": 0.5666666666666667,
+          "sealed": 0.5666666666666667,
+          "abs_diff": 0.0
+        },
+        "valid_reward_rate": {
+          "reproduced": 0.0,
+          "sealed": 0.0,
+          "abs_diff": 0.0
+        },
+        "mean_rms_radius_all": {
+          "reproduced": 1.6741654647022837,
+          "sealed": 1.6741654647022837,
+          "abs_diff": 0.0
+        }
+      },
+      "Learned_T1_B6_spiking": {
+        "acquisition_rate": {
+          "reproduced": 0.3,
+          "sealed": 0.3,
+          "abs_diff": 0.0
+        },
+        "valid_reward_rate": {
+          "reproduced": 0.0,
+          "sealed": 0.0,
+          "abs_diff": 0.0
+        },
+        "mean_rms_radius_all": {
+          "reproduced": 1.7404785792384234,
+          "sealed": 1.7404785792384234,
+          "abs_diff": 0.0
+        }
+      },
+      "Matched_Linear_PD_oracle_ref": {
+        "acquisition_rate": {
+          "reproduced": 1.0,
+          "sealed": 1.0,
+          "abs_diff": 0.0
+        },
+        "valid_reward_rate": {
+          "reproduced": 1.0,
+          "sealed": 1.0,
+          "abs_diff": 0.0
+        },
+        "mean_rms_radius_all": {
+          "reproduced": 0.753484504173099,
+          "sealed": 0.753484504173099,
+          "abs_diff": 0.0
+        }
+      },
+      "temporal_advantage_delta": {
+        "reproduced": 0.0,
+        "sealed": 0.0,
+        "abs_diff": 0.0
+      },
+      "max_abs_diff": 0.0
+    },
+    "W_lowdamp_beta_0.5": {
+      "Passive_W0_zero": {
+        "acquisition_rate": {
+          "reproduced": 0.0,
+          "sealed": 0.0,
+          "abs_diff": 0.0
+        },
+        "valid_reward_rate": {
+          "reproduced": 0.0,
+          "sealed": 0.0,
+          "abs_diff": 0.0
+        },
+        "mean_rms_radius_all": {
+          "reproduced": 2.4842013282047573,
+          "sealed": 2.4842013282047573,
+          "abs_diff": 0.0
+        }
+      },
+      "Best_Position_only_P": {
+        "acquisition_rate": {
+          "reproduced": 0.43333333333333335,
+          "sealed": 0.43333333333333335,
+          "abs_diff": 0.0
+        },
+        "valid_reward_rate": {
+          "reproduced": 0.43333333333333335,
+          "sealed": 0.43333333333333335,
+          "abs_diff": 0.0
+        },
+        "mean_rms_radius_all": {
+          "reproduced": 1.1866383668254015,
+          "sealed": 1.1866383668254015,
+          "abs_diff": 0.0
+        }
+      },
+      "Learned_T1_B6_spiking": {
+        "acquisition_rate": {
+          "reproduced": 0.6666666666666666,
+          "sealed": 0.6666666666666666,
+          "abs_diff": 0.0
+        },
+        "valid_reward_rate": {
+          "reproduced": 0.5333333333333333,
+          "sealed": 0.5333333333333333,
+          "abs_diff": 0.0
+        },
+        "mean_rms_radius_all": {
+          "reproduced": 1.1225877618484452,
+          "sealed": 1.1225877618484452,
+          "abs_diff": 0.0
+        }
+      },
+      "Matched_Linear_PD_oracle_ref": {
+        "acquisition_rate": {
+          "reproduced": 1.0,
+          "sealed": 1.0,
+          "abs_diff": 0.0
+        },
+        "valid_reward_rate": {
+          "reproduced": 1.0,
+          "sealed": 1.0,
+          "abs_diff": 0.0
+        },
+        "mean_rms_radius_all": {
+          "reproduced": 0.7840808621601748,
+          "sealed": 0.7840808621601748,
+          "abs_diff": 0.0
+        }
+      },
+      "temporal_advantage_delta": {
+        "reproduced": 0.09999999999999998,
+        "sealed": 0.09999999999999998,
+        "abs_diff": 0.0
+      },
+      "max_abs_diff": 0.0
+    },
+    "W_lowdamp_beta_0.05": {
+      "Passive_W0_zero": {
+        "acquisition_rate": {
+          "reproduced": 0.0,
+          "sealed": 0.0,
+          "abs_diff": 0.0
+        },
+        "valid_reward_rate": {
+          "reproduced": 0.0,
+          "sealed": 0.0,
+          "abs_diff": 0.0
+        },
+        "mean_rms_radius_all": {
+          "reproduced": 2.492583852316849,
+          "sealed": 2.492583852316849,
+          "abs_diff": 0.0
+        }
+      },
+      "Best_Position_only_P": {
+        "acquisition_rate": {
+          "reproduced": 0.2,
+          "sealed": 0.2,
+          "abs_diff": 0.0
+        },
+        "valid_reward_rate": {
+          "reproduced": 0.0,
+          "sealed": 0.0,
+          "abs_diff": 0.0
+        },
+        "mean_rms_radius_all": {
+          "reproduced": 1.9626806931401144,
+          "sealed": 1.9626806931401144,
+          "abs_diff": 0.0
+        }
+      },
+      "Learned_T1_B6_spiking": {
+        "acquisition_rate": {
+          "reproduced": 0.16666666666666666,
+          "sealed": 0.16666666666666666,
+          "abs_diff": 0.0
+        },
+        "valid_reward_rate": {
+          "reproduced": 0.0,
+          "sealed": 0.0,
+          "abs_diff": 0.0
+        },
+        "mean_rms_radius_all": {
+          "reproduced": 1.9783296900582128,
+          "sealed": 1.9783296900582128,
+          "abs_diff": 0.0
+        }
+      },
+      "Matched_Linear_PD_oracle_ref": {
+        "acquisition_rate": {
+          "reproduced": 1.0,
+          "sealed": 1.0,
+          "abs_diff": 0.0
+        },
+        "valid_reward_rate": {
+          "reproduced": 1.0,
+          "sealed": 1.0,
+          "abs_diff": 0.0
+        },
+        "mean_rms_radius_all": {
+          "reproduced": 0.753484504173099,
+          "sealed": 0.753484504173099,
+          "abs_diff": 0.0
+        }
+      },
+      "temporal_advantage_delta": {
+        "reproduced": 0.0,
+        "sealed": 0.0,
+        "abs_diff": 0.0
+      },
+      "max_abs_diff": 0.0
+    }
+  },
+  "max_abs_metric_diff_vs_sealed": 0.0,
+  "reproduction_verdict": "PASS_EXACT",
+  "runtime_s": 307.50041363795754
+}
