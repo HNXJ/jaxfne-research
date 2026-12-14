@@ -3239,6 +3239,21 @@
    "path": "results/fixation_boat/fixation_glo_phase7_fable_p0_v1.json",
    "blob": "398166687aa4241a567511f55d85d2ec6ad53f6b",
    "sealed_in": "1782fae"
+  },
+  {
+   "path": "results/lansa_divergence/lansa_phase7_negative_dprime_diagnostic_v1.json",
+   "blob": "cf5e8134074261b0629a9cd02f97153ee75c3dd6",
+   "sealed_in": "77b3568"
+  },
+  {
+   "path": "results/fixation_boat/fixation_glo_phase3_repro_audit_v1.json",
+   "blob": "83b74c996f3f2d8ed5ec49522fe9852195144d5b",
+   "sealed_in": "77b3568"
+  },
+  {
+   "path": "results/lansa_divergence/lansa_phase7b_matched_kinetics_ampa_v1.json",
+   "blob": "acc7c281584497f307ec97f6b714d39217fef142",
+   "sealed_in": "77b3568"
   }
  ]
 }
