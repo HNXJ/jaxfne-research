@@ -114,9 +114,9 @@ def _normalize_runs(runs: dict | list) -> dict[tuple[float, int], dict]:
             elif isinstance(k, (int, str)) and isinstance(v, dict):
                 # Check if nested by seed {seed: {rho: rec}}
                 try:
-                    s_int = int(k)
+                    int(k)
                     is_seed_dict = all(
-                        isinstance(v_val, dict) and (isinstance(r_key, (int, float)) or (isinstance(r_key, str) and not "_" in r_key))
+                        isinstance(v_val, dict) and (isinstance(r_key, (int, float)) or (isinstance(r_key, str) and "_" not in r_key))
                         for r_key, v_val in v.items()
                     )
                 except ValueError:

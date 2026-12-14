@@ -127,6 +127,24 @@
     "single-neuron f-I engine equivalence (numpy + short JAX, 20000-step scans, writes nothing under results/)": [
      "tests/test_fi_engine_equivalence.py"
     ],
+    "programme Phase 1-7 read-only verification (reads sealed JSONs, writes nothing)": [
+     "tests/test_ephaptic_functional_utility_v1.py",
+     "tests/test_fixation_glo_benchmark_v1.py",
+     "tests/test_fixation_glo_phase2.py",
+     "tests/test_fixation_glo_phase3.py",
+     "tests/test_fixation_glo_phase4.py",
+     "tests/test_fixation_glo_phase5.py",
+     "tests/test_fixation_glo_phase6.py",
+     "tests/test_fixation_glo_phase7.py",
+     "tests/test_lansa_herrera_phase2.py",
+     "tests/test_lansa_herrera_phase3.py",
+     "tests/test_lansa_herrera_phase4.py",
+     "tests/test_lansa_herrera_phase5.py",
+     "tests/test_lansa_herrera_phase6.py",
+     "tests/test_lansa_herrera_phase7.py",
+     "tests/test_lansa_herrera_reconstruction_v1.py",
+     "tests/test_lansa_herrera_spike_compare.py"
+    ],
     "unclassified subsystems": "classify cost and writes on first use; add here"
    }
   },

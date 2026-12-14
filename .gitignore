@@ -58,3 +58,11 @@ _temp_plasticity_boat/artifacts/_temp/
 .claude/worktrees/
 .claude/cache/
 .claude/projects/
+
+# Untracked LaTeX build intermediates in paper/
+paper/**/*.aux
+paper/**/*.bbl
+paper/**/*.blg
+paper/**/*.log
+paper/**/*.out
+paper/**/*.toc

@@ -50,7 +50,7 @@
     ],
     "frozen": [
      "all results/*.json",
-     "AGSDR calibration lineage (SCI-AGSDR-CALIBRATION stays next_authorized_task)",
+     "AGSDR calibration lineage (SCI-AGSDR-CALIBRATION stays OPEN)",
      "omission firewall"
     ],
     "procedure": "docs/PLAN_LAMINAR_MOTIF.md checklist; owner sets the UNSET thresholds before any run",
@@ -293,6 +293,7 @@
      "results/lansa_divergence/lansa_herrera_reconstruction_v1.json"
     ],
     "downstream_unlock": [],
+    "progress": "Phases 1-7 sealed through 8ed4488 (results/lansa_divergence/lansa_herrera_{reconstruction_v1,phase2_v1,phase3_v1,phase4_v1,phase5_p5_decomp_v1,phase6_kinetics_and_joint_v1,phase7_fable_p0_v1}.json, ephaptic_functional_utility_v1.json); reconstructed manuscript paper/jomission_lansa_v3_herrera/main.pdf (0 [?], audited in docs/receipts/PREE_GDSS_SCAN_IMPROVE_TOURNAMENT_2026-12-14.md); awaiting owner submission/release decision",
     "retired_because": ""
    },
    {
@@ -323,6 +324,7 @@
     "downstream_unlock": [
      "G-FIXATION-OGLO"
     ],
+    "progress": "Phases 1-7 sealed through 8ed4488 (results/fixation_boat/fixation_glo_{benchmark_2025_v1,phase2_2025_v1,phase3_2025_v1,phase4_2025_v1,phase5_2025_v1,phase6_2025_v1,phase7_fable_p0_v1}.json); reconstructed manuscript paper/jomission_fixation_glo_v1/main.pdf (0 [?], audited in docs/receipts/PREE_GDSS_SCAN_IMPROVE_TOURNAMENT_2026-12-14.md); seed 2026 locked, zero omissions; awaiting owner 100/100 qualification & seed-2026 ruling",
     "retired_because": ""
    },
    {

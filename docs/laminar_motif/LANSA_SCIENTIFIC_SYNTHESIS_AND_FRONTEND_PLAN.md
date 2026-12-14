@@ -246,9 +246,21 @@ Paired-seed (`1, 2, 3`) analytical + GPU mechanistic package (`max_eph_kirchhoff
 - Baseline recurrent-to-external excitatory ratio `g_rec_E / g_ext <= 0.0133` (`0.01325` in `D`, `B0`).
 - Within the tested `I1` recurrent-excitation interventions on the `B0` baseline (`I1` in `0.223–0.314`), strengthening recurrent excitation recovers deep alpha/beta organization (`r_ab = +0.550`, `10–30 Hz` power `+4.09 dB`) while degrading gamma correspondence (`r_gm40 = +0.058`).
 
+### 2.22 Phase 6 Closure: Conductance vs. Kinetics, Joint Two-Band LFP & Ephaptic Utility (`lansa_herrera_phase6_kinetics_and_joint_v1.json`, `ephaptic_functional_utility_v1.json`)
+
+1. **Conductance-Integral vs. Kinetics Separation ($n=8$ seeds `[0..7]`):** At $\Delta t = 0.2\text{ ms}$, slowing $\tau_{\mathrm{AMPA}}$ from $2\text{ ms}$ to $6\text{ ms}$ multiplies the discrete conductance integral by $R_A = 2.902723$. Area-preserving $2\times 2$ decomposition establishes that $2.903\times$ conductance scaling drives `P0_r_ab` recovery ($+0.244\pm 0.054$ main effect, $p_{\mathrm{sf}} = 0.0156$, $7/8$ positive; `A00 = -0.059`, `A10 = +0.242`), whereas slowing $\tau_{\mathrm{AMPA}}$ at matched charge integral slightly reduces it ($-0.075\pm 0.017$ main effect, $p_{\mathrm{sf}} = 0.0078$; `A01 = -0.077`).
+2. **Simultaneous Two-Band Recovery:** Applying distal apical-tuft targeting to the column-wide strengthened circuit ($\tau_{\mathrm{AMPA,rec}} = \tau_{\mathrm{AMPA,ext}} = 6\text{ ms}$) yields simultaneous positive LFP correspondence ($r_{\alpha/\beta} = +0.153$, $r_\gamma = +0.756$).
+3. **Ephaptic Calibration & Budgeted Utility Frontier ($n=5$ seeds `[0..4]`):** Endogenous $\alpha_{\mathrm{eph}}=1.0$ ($E_{\mathrm{rms,D}} = 0.0613\text{ mV/mm}$) produces $39{,}302$ spike differences matched by a phase-randomized surrogate ($39{,}222$ diffs) and yields null/negative discrimination gains ($\Delta J^* = -0.021\text{ to }-0.548\,d'$) under $\bar{r}_E \le 5.5\text{ Hz}$.
+
+### 2.23 Phase 7 Fable P0 Resolution (`lansa_herrera_phase7_fable_p0_v1.json`)
+
+1. **Rate-Matched Poisson & 25 ms Jitter Surrogates ($n=8$ seeds, $20$ surrogates/seed):** `H3_Grating_C0p8` raw $D/S_{\alpha/\beta}=1.133$ drops to $0.773$ after Poisson normalization ($p_{\mathrm{sf}}=0.211$ vs `H0_CalibratedRatesOnly_Grating` $0.888$), showing baseline raw $D/S>1$ reflects imposed firing-rate ratios. L4 $\gamma$ shows genuine $1.279\times$ excess above Poisson, and $2.903\times$ AMPA conductance (`A10`) drives genuine $\alpha/\beta$ excess ($2.528\times$ S, $2.464\times$ D, band crossover $1.490$).
+2. **Thinned In-Degree Scaling ($n=5$ seeds):** Doubling $N=1{,}350\to 2{,}700$ while thinning in-degree ($15.12\to 8.25$) lowers L4 $\gamma$ excess from $1.322\times$ to $1.077\times$.
+3. **Unified Van Rossum ($\tau=20\text{ ms}$, $n=3$) & Held-Out $n=30$ Discrimination:** `kick_1e4pA = 0.680 ± 0.014` vs `endogenous_alpha1 = 0.849 ± 0.003` and `active_surrogate_alpha1 = 0.848 ± 0.004`. Held-out $d'$ is negative/below chance across all acute and active-surrogate arms ($-0.701$ to $-1.221$, `acc = 0.283–0.400`, baseline $\alpha=0$ `-1.126 ± 0.278`), with no arm differing from baseline beyond $\pm 1.5$ combined SE; $\bar{r}_E \le 3.92\text{ Hz}$ is $0/3$ feasible and $\le 5.50\text{ Hz}$ is $3/3$ feasible ($d' \in [-0.972, -0.877]$).
+
 ---
 
-## 3. Seven Mandatory Scientific Qualifications
+## 3. Eight Mandatory Scientific Qualifications
 
 1. **Reconstruction vs. Preceding-Sample Prediction:** Contemporaneous (`k=0`) synaptic-current FIR fits (`0.9994`) represent instantaneous field reconstruction, not prediction from preceding samples (`k=1` `0.2054`), and establish no causal identification.
 2. **Joint Geometry & Covariance Dependence:** Deep-layer apical geometry alone does not determine `r_ab`; superficial/middle-layer geometry (`S x M x D`) and cross-layer source covariance (`diag` vs `full`) jointly govern the profile.
@@ -257,6 +269,7 @@ Paired-seed (`1, 2, 3`) analytical + GPU mechanistic package (`max_eph_kirchhoff
 5. **Bounded Recurrent Excitation Trade-off:** In the tested `I1` recurrent-excitation interventions on the `B0` baseline, stronger recurrent excitation (`0.223–0.314`) improves deep alpha/beta at the expense of gamma correspondence (`r_gm40 = +0.058`); this trade-off is bounded to those tested interventions.
 6. **Inverse Non-Identifiability:** LFP inversion is fundamentally ill-posed under Kirchhoff conservation without morphological and physiological priors; CSD vs. LFP SNR depends on source correlation length.
 7. **Frozen Manuscript Boundary:** `paper/jomission_lansa/` through `paper/jomission_lansa_v2_9/` and `paper/jomission_fixation_v1/` are frozen historical records and remain untouched.
+8. **Rate-Normalized vs. Raw Spiking Ratios:** Phase 7 Poisson/jitter surrogate normalization (`D/S_ab = 0.773 < 1`, §2.23) qualifies earlier raw `D/S_ab > 1` ratios (§2.17, §2.20) as reflecting imposed baseline firing-rate differences rather than intrinsic $\alpha/\beta$ synchronization (which emerges only under `2.903x` AMPA conductance scaling).
 
 ---
 
@@ -281,19 +294,3 @@ Failures observed during an unflagged bare `pytest tests` run are classified aga
 | `tests/test_adex_hdp_adaptation.py` | Tier 1 | Passes `8/8` standalone and `30/30` with `test_activity_balance*.py` | CPU-only `jaxfne 0.5.8` venv; bare whole-tree failure was order/cross-contamination outside declared Tier 1/2 invocations |
 | `tests/test_hdp_integration.py` | Tier 1/2 simulating | Passes `2/2` standalone | Same whole-tree cross-contamination artifact; not a standalone HDP regression |
 | `tests/test_hdp_attractor.py` | Tier 1/2 simulating | Passes `36/36` standalone | Same whole-tree cross-contamination artifact; not a standalone HDP regression |
-
----
-
-## 6. Phase 6 Closure: Conductance vs. Kinetics, Joint Two-Band LFP & Ephaptic Utility (`lansa_herrera_phase6_kinetics_and_joint_v1.json`, `ephaptic_functional_utility_v1.json`)
-
-1. **Conductance-Integral vs. Kinetics Separation ($n=8$ seeds `[0..7]`):** At $\Delta t = 0.2\text{ ms}$, slowing $\tau_{\mathrm{AMPA}}$ from $2\text{ ms}$ to $6\text{ ms}$ multiplies the discrete conductance integral by $R_A = 2.902723$. Area-preserving $2\times 2$ decomposition establishes that $2.903\times$ conductance scaling drives `P0_r_ab` recovery ($+0.244\pm 0.054$, $p_{\mathrm{sf}} = 0.0156$, $7/8$ positive), whereas slowing $\tau_{\mathrm{AMPA}}$ at matched charge integral slightly reduces it ($-0.075\pm 0.017$, $p_{\mathrm{sf}} = 0.0078$).
-2. **Simultaneous Two-Band Recovery:** Applying distal apical-tuft targeting to the column-wide strengthened circuit ($\tau_{\mathrm{AMPA,rec}} = \tau_{\mathrm{AMPA,ext}} = 6\text{ ms}$) yields simultaneous positive LFP correspondence ($r_{\alpha/\beta} = +0.153$, $r_\gamma = +0.756$).
-3. **Ephaptic Calibration & Budgeted Utility Frontier ($n=5$ seeds `[0..4]`):** Endogenous $\alpha_{\mathrm{eph}}=1.0$ ($E_{\mathrm{rms,D}} = 0.0613\text{ mV/mm}$) produces $39{,}302$ spike differences matched by a phase-randomized surrogate ($39{,}222$ diffs) and yields null/negative discrimination gains ($\Delta J^* = -0.021\text{ to }-0.548\,d'$) under $\bar{r}_E \le 5.5\text{ Hz}$.
-
----
-
-## 7. Phase 7 Fable P0 Resolution (`lansa_herrera_phase7_fable_p0_v1.json`)
-
-1. **Rate-Matched Poisson & 25 ms Jitter Surrogates ($n=8$ seeds, $20$ surrogates/seed):** `H3_Grating_C0p8` raw $D/S_{\alpha/\beta}=1.133$ drops to $0.773$ after Poisson normalization ($p_{\mathrm{sf}}=0.211$ vs `H0_CalibratedRatesOnly_Grating` $0.888$), proving baseline raw $D/S>1$ reflects imposed firing-rate ratios. L4 $\gamma$ shows genuine $1.279\times$ excess above Poisson, and $2.903\times$ AMPA conductance (`A10`) drives genuine $\alpha/\beta$ excess ($2.528\times$ S, $2.464\times$ D, band crossover $1.490$).
-2. **Thinned In-Degree Scaling ($n=5$ seeds):** Doubling $N=1{,}350\to 2{,}700$ while thinning in-degree ($15.12\to 8.25$) lowers L4 $\gamma$ excess from $1.322\times$ to $1.077\times$.
-3. **Unified Van Rossum ($\tau=20\text{ ms}$, $n=3$) & Held-Out $n=30$ Discrimination:** `kick_1e4pA = 0.680 ± 0.014` vs `endogenous_alpha1 = 0.849 ± 0.003` and `active_surrogate_alpha1 = 0.848 ± 0.004`. Held-out $d'$ is null within $\pm 1.5\text{ SE}$ across all acute and active-surrogate arms ($-0.701$ to $-1.221$); $\bar{r}_E \le 3.92\text{ Hz}$ is $0/3$ feasible and $\le 5.50\text{ Hz}$ is $3/3$ feasible ($d' \in [-0.972, -0.877]$).

@@ -41,7 +41,7 @@ for _p in (str(ROOT), str(ROOT / "scripts"), str(JAXFNE_REPO)):
 from jomission.harness import gates as _harness_gates  # noqa: F401,E402
 from jomission.paradigm.conditions import STIMULUS_OMITTED  # noqa: E402
 from jomission.paradigm.spec import SLOT_DURATION_MS  # noqa: E402
-from jomission.visual import build_lgn_filter_bank, generate_grating_frames, generate_lgn_rates  # noqa: F402
+from jomission.visual import build_lgn_filter_bank, generate_grating_frames, generate_lgn_rates  # noqa: E402
 
 OUT_JSON = ROOT / "results" / "fixation_boat" / "fixation_glo_phase7_fable_p0_v1.json"
 PHASE4_JSON = ROOT / "results" / "fixation_boat" / "fixation_glo_phase4_2025_v1.json"

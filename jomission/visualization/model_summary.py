@@ -129,7 +129,7 @@ try:
 except Exception:
     def jaxfne_config_hash(x):  # type: ignore
         return "unknown"
-    JAXFNE_VERSION = "0.4.17"
+    JAXFNE_VERSION = "unknown"
 
 # Frozen identities per task + ledger
 FROZEN_PARENT_HASH = "be9b96ab679c9802"

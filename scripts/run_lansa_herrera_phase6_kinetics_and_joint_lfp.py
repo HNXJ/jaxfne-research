@@ -747,7 +747,7 @@ def main() -> None:
     h3_p2_seeds = p2_data["moduleA_hypotheses"]["H3_canonical_macaque_ephaptic"]["per_seed"]
     l4_iso_seeds = p2_data["moduleE_l4_and_swaps"]["l4_isolated_M"]["per_seed"]
     l4_abs_power = {
-        "H3_intact_ab_power_S_M_D": _mean_sem_vec([r["ab_power_by_layer"] for r in h3_p2_seeds]) if False else {
+        "H3_intact_ab_power_S_M_D": {
             "S": _mean_sem([r["ab_power_by_layer"][0] for r in h3_p2_seeds]),
             "M": _mean_sem([r["ab_power_by_layer"][1] for r in h3_p2_seeds]),
             "D": _mean_sem([r["ab_power_by_layer"][2] for r in h3_p2_seeds]),

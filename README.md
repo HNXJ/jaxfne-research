@@ -84,10 +84,10 @@ T7 absence of strong fixed between-area lead/lag
 
 Failures are evidence about the model.
 
-## First milestone (this pass)
+## First milestone (historical 2026-08 snapshot; active items in `manifests/todo.json`)
 
 - [x] stale mlxEngine removed (provenance: `a526f58`, tree `dcaf37b`)
-- [x] JaxFNE installed (0.4.17 at this milestone; current execution authority in `manifests/current_state.json`)
+- [x] JaxFNE installed (`0.4.17` at this milestone; current execution authority `0.5.8` in `manifests/current_state.json`)
 - [ ] exact paradigm validation passes
 - [ ] 4 areas × layer × E/PV/SST/VIP instantiated
 - [ ] FF+FB graph instantiated (`W_{(a,l,c)→(a',l',c')}`)
@@ -100,38 +100,48 @@ Failures are evidence about the model.
 
 ```
 jomission/
-  paradigm/   exact timing + conditions
-  network/    populations, geometry, connectivity, builder
-  dynamics/   H-state, HDP config
-  simulation/ continuous trajectory orchestration
-  recording/  probes, LFP/CSD-like
-  analysis/   T1–T7 + Δ_exposure
-  ablations/  factorial controls
-  configs/    area-specific fractions, connectivity tables
-  tests/
-  manifests/
-  results/
+  paradigm/     exact timing + conditions
+  network/      populations, geometry, connectivity, builder
+  dynamics/     H-state, HDP config
+  simulation/   continuous trajectory orchestration
+  recording/    probes, LFP/CSD-like
+  analysis/     T1–T7 + Δ_exposure
+  ablations/    factorial controls
+  configs/      area-specific fractions, connectivity tables
+  anatomy/      Chen 2023 macaque laminar tensors & presets
+  laminar/       Herrera-aligned column & ephaptic operators
+  fixation_boat/ closed-loop visual-motor fixation & GLO
+  visual/        LGN quadrature DoG front-end
+  harness/       manifest, gate, handoff, and seal validators
+  qualification/ target bands & diagnostic qualification
+  tfne/          TFNE context & circuit helpers
+  visualization/ model summary & atlas rendering
+  visualize/     legacy report helpers
+tests/          tiered test suites (manifests/test_tiers.json)
+manifests/      current_state.json, todo.json, sealed_artifacts.json
+results/        tracked JSON receipts
+scripts/        experiment, verification, and dashboard builders
+docs/           PROGRAMME_COVERAGE_MATRIX.md, HANDOFF_CURRENT.md, OPEN.md
+paper/          active manuscripts (jomission_lansa_v3_herrera, jomission_fixation_glo_v1) & frozen archives
+site-src/       GitHub Pages scientific atlas sources
 ```
 
 ## Project status and plans
 
-The authoritative execution state and authorized work are in `manifests/current_state.json` and `manifests/todo.json`; [context audit and near-term dependencies](docs/CONTEXT_AUDIT_2026-11-13.md) provide navigation, not new scientific authorization.
+The authoritative execution state and authorized work are in `manifests/current_state.json` and `manifests/todo.json`; see `AGENTS.md`, `MEMORY.md`, `docs/PROGRAMME_COVERAGE_MATRIX.md`, and [context audit and near-term dependencies](docs/CONTEXT_AUDIT_2026-11-13.md) for routing and coverage.
 
 ## Provenance
 
-- Stale tree archived: `/tmp/jomission_stale_a526f58.tar.gz` (HEAD `a526f58d69060c1762fa86c0303c3b10b8dd3754`).
-- Engine: `jaxfne` latest (recorded in `manifests/environment.json`).
-- History preserved, ordinary commits on `main`.
+- Stale tree archived at provenance commit `a526f58d69060c1762fa86c0303c3b10b8dd3754` (tree `dcaf37b`).
+- Engine: `jaxfne==0.5.8` (execution authority recorded in `manifests/current_state.json` and `pyproject.toml`).
+- History preserved; active development lands on `dev` (`main` merges and pushes require explicit owner authorization).
 
 ## Install
 
 ```bash
-pip install -e .
-# or via uv/conda with python>=3.11
+pip install -e .[dev]
 ```
 
-## Tests
+## Tests & Verification
 
-```bash
-pytest -v
-```
+Run `python scripts/project_check.py` (or `--offline` when offline) for Tier-0 workspace, manifest, and policy verification. Run lower covering tiers per `manifests/test_tiers.json` rather than bare whole-tree `pytest` (Tier 3 executes scientific simulations only under an authorizing TODO).
