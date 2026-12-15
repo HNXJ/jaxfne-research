@@ -1,0 +1,464 @@
+{
+  "schema_version": "lansa_p0_asset_recovery_and_emd_v1",
+  "runtime_s": 0.10871859994949773,
+  "mask_freqs_hz": [
+    150.0,
+    75.0,
+    45.0,
+    22.0,
+    10.0
+  ],
+  "synthetic_positive_control_harmonic": {
+    "f_low_hz": 22.0,
+    "f_high_hz": 66.0,
+    "n_harmonic_pairs": 3,
+    "max_plv": 0.9951308232487913,
+    "passed": true
+  },
+  "synthetic_negative_control_nonharmonic": {
+    "f_low_hz": 19.3,
+    "f_high_hz": 67.1,
+    "n_harmonic_pairs": 0,
+    "passed": true
+  },
+  "saved_l4_emd_results": [
+    {
+      "seed": 1,
+      "source_npz": "results/laminar_e2/t8_ref_n4000_s1_T8.npz",
+      "n_2ms_bins": 3750,
+      "mean_m_pop_rate_hz": 9071.333333333334,
+      "reconstruction_rel_err": 1.4065892770765268e-15,
+      "imf_stats": [
+        {
+          "imf_index": 1,
+          "mask_freq_hz": 150.0,
+          "median_inst_freq_hz": 119.49702010302374,
+          "energy_weighted_freq_hz": 125.2961922001558,
+          "energy_fraction": 0.2167646609701949
+        },
+        {
+          "imf_index": 2,
+          "mask_freq_hz": 75.0,
+          "median_inst_freq_hz": 54.020727490315714,
+          "energy_weighted_freq_hz": 51.12177417589508,
+          "energy_fraction": 0.28051474923751274
+        },
+        {
+          "imf_index": 3,
+          "mask_freq_hz": 45.0,
+          "median_inst_freq_hz": 32.708485108436285,
+          "energy_weighted_freq_hz": 31.306549105549813,
+          "energy_fraction": 0.29130310936778636
+        },
+        {
+          "imf_index": 4,
+          "mask_freq_hz": 22.0,
+          "median_inst_freq_hz": 16.37301189707574,
+          "energy_weighted_freq_hz": 15.923170790696215,
+          "energy_fraction": 0.13867739607343765
+        },
+        {
+          "imf_index": 5,
+          "mask_freq_hz": 10.0,
+          "median_inst_freq_hz": 10.286877217485332,
+          "energy_weighted_freq_hz": 9.939563751473484,
+          "energy_fraction": 0.07274008435106834
+        }
+      ],
+      "pair_tests": [
+        {
+          "imf_high": 1,
+          "imf_low": 2,
+          "freq_ratio": 2.4509359117515803,
+          "nearest_int_k": 2,
+          "plv_obs": 0.2302781481212558,
+          "p_rayleigh_neff": 4.807468678448045e-05,
+          "is_harmonic": false
+        },
+        {
+          "imf_high": 1,
+          "imf_low": 3,
+          "freq_ratio": 4.0022358190205045,
+          "nearest_int_k": 4,
+          "plv_obs": 0.07268484303924322,
+          "p_rayleigh_neff": 0.3713617212663599,
+          "is_harmonic": false
+        },
+        {
+          "imf_high": 1,
+          "imf_low": 4,
+          "freq_ratio": 7.868796601325497,
+          "nearest_int_k": 4,
+          "plv_obs": 0.056347495603538265,
+          "p_rayleigh_neff": 0.551386067121919,
+          "is_harmonic": false
+        },
+        {
+          "imf_high": 1,
+          "imf_low": 5,
+          "freq_ratio": 12.605803970177398,
+          "nearest_int_k": 4,
+          "plv_obs": 0.01918788038629521,
+          "p_rayleigh_neff": 0.9332960988964386,
+          "is_harmonic": false
+        },
+        {
+          "imf_high": 2,
+          "imf_low": 3,
+          "freq_ratio": 1.6329418487977825,
+          "nearest_int_k": 2,
+          "plv_obs": 0.2743081865034803,
+          "p_rayleigh_neff": 7.460792778740857e-07,
+          "is_harmonic": false
+        },
+        {
+          "imf_high": 2,
+          "imf_low": 4,
+          "freq_ratio": 3.210527278007037,
+          "nearest_int_k": 3,
+          "plv_obs": 0.21335253019214998,
+          "p_rayleigh_neff": 0.0001964958687328945,
+          "is_harmonic": false
+        },
+        {
+          "imf_high": 2,
+          "imf_low": 5,
+          "freq_ratio": 5.143261359767078,
+          "nearest_int_k": 4,
+          "plv_obs": 0.15950883797750584,
+          "p_rayleigh_neff": 0.008475501010538745,
+          "is_harmonic": false
+        },
+        {
+          "imf_high": 3,
+          "imf_low": 4,
+          "freq_ratio": 1.9661001892815209,
+          "nearest_int_k": 2,
+          "plv_obs": 0.6432039568729236,
+          "p_rayleigh_neff": 2.0483175750797954e-34,
+          "is_harmonic": true
+        },
+        {
+          "imf_high": 3,
+          "imf_low": 5,
+          "freq_ratio": 3.1496904580856273,
+          "nearest_int_k": 3,
+          "plv_obs": 0.3481124473520909,
+          "p_rayleigh_neff": 1.355505136961232e-10,
+          "is_harmonic": true
+        },
+        {
+          "imf_high": 4,
+          "imf_low": 5,
+          "freq_ratio": 1.6019989597969726,
+          "nearest_int_k": 2,
+          "plv_obs": 0.3479755551949613,
+          "p_rayleigh_neff": 1.379941166042378e-10,
+          "is_harmonic": false
+        }
+      ],
+      "n_harmonic_pairs": 2,
+      "n_total_pairs": 10
+    },
+    {
+      "seed": 2,
+      "source_npz": "results/laminar_e2/t8_ref_n4000_s2_T8.npz",
+      "n_2ms_bins": 3750,
+      "mean_m_pop_rate_hz": 8960.266666666666,
+      "reconstruction_rel_err": 1.4542009100920375e-15,
+      "imf_stats": [
+        {
+          "imf_index": 1,
+          "mask_freq_hz": 150.0,
+          "median_inst_freq_hz": 122.22153295453055,
+          "energy_weighted_freq_hz": 126.74713993453125,
+          "energy_fraction": 0.21716539012479866
+        },
+        {
+          "imf_index": 2,
+          "mask_freq_hz": 75.0,
+          "median_inst_freq_hz": 54.507780053784344,
+          "energy_weighted_freq_hz": 51.73548796536787,
+          "energy_fraction": 0.26995955985302733
+        },
+        {
+          "imf_index": 3,
+          "mask_freq_hz": 45.0,
+          "median_inst_freq_hz": 32.69627693628894,
+          "energy_weighted_freq_hz": 31.11547710629384,
+          "energy_fraction": 0.28388760449879386
+        },
+        {
+          "imf_index": 4,
+          "mask_freq_hz": 22.0,
+          "median_inst_freq_hz": 17.16562741311607,
+          "energy_weighted_freq_hz": 16.622394480553638,
+          "energy_fraction": 0.14324195139194293
+        },
+        {
+          "imf_index": 5,
+          "mask_freq_hz": 10.0,
+          "median_inst_freq_hz": 10.296170529057896,
+          "energy_weighted_freq_hz": 9.95693160925554,
+          "energy_fraction": 0.08574549413143717
+        }
+      ],
+      "pair_tests": [
+        {
+          "imf_high": 1,
+          "imf_low": 2,
+          "freq_ratio": 2.44990711249069,
+          "nearest_int_k": 2,
+          "plv_obs": 0.20417754291633106,
+          "p_rayleigh_neff": 0.0004029943792528861,
+          "is_harmonic": false
+        },
+        {
+          "imf_high": 1,
+          "imf_low": 3,
+          "freq_ratio": 4.073443563200053,
+          "nearest_int_k": 4,
+          "plv_obs": 0.09387861349291314,
+          "p_rayleigh_neff": 0.19157538578401048,
+          "is_harmonic": false
+        },
+        {
+          "imf_high": 1,
+          "imf_low": 4,
+          "freq_ratio": 7.625083142071461,
+          "nearest_int_k": 4,
+          "plv_obs": 0.06761015083970898,
+          "p_rayleigh_neff": 0.4243964049804479,
+          "is_harmonic": false
+        },
+        {
+          "imf_high": 1,
+          "imf_low": 5,
+          "freq_ratio": 12.729538065392807,
+          "nearest_int_k": 4,
+          "plv_obs": 0.022322424406474677,
+          "p_rayleigh_neff": 0.9108022327453998,
+          "is_harmonic": false
+        },
+        {
+          "imf_high": 2,
+          "imf_low": 3,
+          "freq_ratio": 1.662693063925513,
+          "nearest_int_k": 2,
+          "plv_obs": 0.19745629764601605,
+          "p_rayleigh_neff": 0.0006685258272669074,
+          "is_harmonic": false
+        },
+        {
+          "imf_high": 2,
+          "imf_low": 4,
+          "freq_ratio": 3.112396834637312,
+          "nearest_int_k": 3,
+          "plv_obs": 0.15363734339967833,
+          "p_rayleigh_neff": 0.01196426197760336,
+          "is_harmonic": false
+        },
+        {
+          "imf_high": 2,
+          "imf_low": 5,
+          "freq_ratio": 5.195926817180984,
+          "nearest_int_k": 4,
+          "plv_obs": 0.09096986110185509,
+          "p_rayleigh_neff": 0.21189610813007315,
+          "is_harmonic": false
+        },
+        {
+          "imf_high": 3,
+          "imf_low": 4,
+          "freq_ratio": 1.8719010153859306,
+          "nearest_int_k": 2,
+          "plv_obs": 0.6366924895933314,
+          "p_rayleigh_neff": 9.77320521890129e-34,
+          "is_harmonic": true
+        },
+        {
+          "imf_high": 3,
+          "imf_low": 5,
+          "freq_ratio": 3.1250066112104475,
+          "nearest_int_k": 3,
+          "plv_obs": 0.2942340667915776,
+          "p_rayleigh_neff": 8.918382602569876e-08,
+          "is_harmonic": true
+        },
+        {
+          "imf_high": 4,
+          "imf_low": 5,
+          "freq_ratio": 1.6694294118784714,
+          "nearest_int_k": 2,
+          "plv_obs": 0.3747686243626835,
+          "p_rayleigh_neff": 3.655967547955221e-12,
+          "is_harmonic": false
+        }
+      ],
+      "n_harmonic_pairs": 2,
+      "n_total_pairs": 10
+    },
+    {
+      "seed": 3,
+      "source_npz": "results/laminar_e2/t8_ref_n4000_s3_T8.npz",
+      "n_2ms_bins": 3750,
+      "mean_m_pop_rate_hz": 9127.333333333334,
+      "reconstruction_rel_err": 1.390678926346706e-15,
+      "imf_stats": [
+        {
+          "imf_index": 1,
+          "mask_freq_hz": 150.0,
+          "median_inst_freq_hz": 119.43789860960885,
+          "energy_weighted_freq_hz": 127.01975216373347,
+          "energy_fraction": 0.20927269684678937
+        },
+        {
+          "imf_index": 2,
+          "mask_freq_hz": 75.0,
+          "median_inst_freq_hz": 54.30129664205378,
+          "energy_weighted_freq_hz": 50.038207418762745,
+          "energy_fraction": 0.3053579421868591
+        },
+        {
+          "imf_index": 3,
+          "mask_freq_hz": 45.0,
+          "median_inst_freq_hz": 32.96716467769493,
+          "energy_weighted_freq_hz": 31.25703796732783,
+          "energy_fraction": 0.2604934719650328
+        },
+        {
+          "imf_index": 4,
+          "mask_freq_hz": 22.0,
+          "median_inst_freq_hz": 16.873058237356247,
+          "energy_weighted_freq_hz": 15.822322023813355,
+          "energy_fraction": 0.13998078096178276
+        },
+        {
+          "imf_index": 5,
+          "mask_freq_hz": 10.0,
+          "median_inst_freq_hz": 10.403403357094314,
+          "energy_weighted_freq_hz": 10.148744281232084,
+          "energy_fraction": 0.0848951080395359
+        }
+      ],
+      "pair_tests": [
+        {
+          "imf_high": 1,
+          "imf_low": 2,
+          "freq_ratio": 2.5384552867916104,
+          "nearest_int_k": 3,
+          "plv_obs": 0.028874432550996875,
+          "p_rayleigh_neff": 0.8552812554987245,
+          "is_harmonic": false
+        },
+        {
+          "imf_high": 1,
+          "imf_low": 3,
+          "freq_ratio": 4.063716859431912,
+          "nearest_int_k": 4,
+          "plv_obs": 0.05840650090450267,
+          "p_rayleigh_neff": 0.5274915790040594,
+          "is_harmonic": false
+        },
+        {
+          "imf_high": 1,
+          "imf_low": 4,
+          "freq_ratio": 8.027883137036564,
+          "nearest_int_k": 4,
+          "plv_obs": 0.07409492577794408,
+          "p_rayleigh_neff": 0.3572262730609985,
+          "is_harmonic": false
+        },
+        {
+          "imf_high": 1,
+          "imf_low": 5,
+          "freq_ratio": 12.515809704519715,
+          "nearest_int_k": 4,
+          "plv_obs": 0.012911142238366827,
+          "p_rayleigh_neff": 0.9692276140485606,
+          "is_harmonic": false
+        },
+        {
+          "imf_high": 2,
+          "imf_low": 3,
+          "freq_ratio": 1.600862099315565,
+          "nearest_int_k": 2,
+          "plv_obs": 0.23597342190984824,
+          "p_rayleigh_neff": 2.922026824583115e-05,
+          "is_harmonic": false
+        },
+        {
+          "imf_high": 2,
+          "imf_low": 4,
+          "freq_ratio": 3.1625072061769974,
+          "nearest_int_k": 3,
+          "plv_obs": 0.17509154902339719,
+          "p_rayleigh_neff": 0.003188524602781138,
+          "is_harmonic": false
+        },
+        {
+          "imf_high": 2,
+          "imf_low": 5,
+          "freq_ratio": 4.930482632348677,
+          "nearest_int_k": 4,
+          "plv_obs": 0.15546370911336993,
+          "p_rayleigh_neff": 0.010762569952302228,
+          "is_harmonic": false
+        },
+        {
+          "imf_high": 3,
+          "imf_low": 4,
+          "freq_ratio": 1.9755025792222207,
+          "nearest_int_k": 2,
+          "plv_obs": 0.5542996435848746,
+          "p_rayleigh_neff": 9.565803735456505e-26,
+          "is_harmonic": true
+        },
+        {
+          "imf_high": 3,
+          "imf_low": 5,
+          "freq_ratio": 3.0798921621398017,
+          "nearest_int_k": 3,
+          "plv_obs": 0.41413849201883896,
+          "p_rayleigh_neff": 1.0810543552112417e-14,
+          "is_harmonic": true
+        },
+        {
+          "imf_high": 4,
+          "imf_low": 5,
+          "freq_ratio": 1.5590423391663668,
+          "nearest_int_k": 2,
+          "plv_obs": 0.36681085587065193,
+          "p_rayleigh_neff": 1.1054724231093e-11,
+          "is_harmonic": false
+        }
+      ],
+      "n_harmonic_pairs": 2,
+      "n_total_pairs": 10
+    }
+  ],
+  "summary": {
+    "total_harmonic_pairs_across_3seeds": 6,
+    "total_pairs_tested_across_3seeds": 30,
+    "non_harmonic_confirmed": false
+  },
+  "recoverable_assets": {
+    "empirical_macaque_sl_maps": [
+      "paper/jomission_lansa_v2_12/figures/fig1_phenomenon_and_anatomy.png",
+      "paper/jomission_lansa_v2_12/supplement_figures/figS02_empirical_sl_maps_11areas.png",
+      "paper/jomission_lansa_v2_12/supplement_figures/figS03_empirical_band_profiles_11areas.png",
+      "paper/jomission_lansa_v2_12/supplement_figures/figS04_empirical_peaks_crossovers_similarity.png"
+    ],
+    "macaque_anatomy_and_connectivity": [
+      "paper/jomission_lansa_v2_12/supplement_figures/figS01_macaque_cortical_areas.png",
+      "paper/jomission_lansa_v2_12/supplement_figures/figS05_connectivity_matrix_and_kinetics.png",
+      "paper/jomission_lansa_v2_12/supplement_figures/figS25_macaque_anatomy_chen2023_heterogeneity.png"
+    ],
+    "herrera_phase2_protocols": "results/lansa_divergence/lansa_herrera_phase2_v1.json",
+    "saved_spiking_archives": [
+      "results/laminar_e2/t8_ref_n4000_s1_T8.npz",
+      "results/laminar_e2/t8_ref_n4000_s2_T8.npz",
+      "results/laminar_e2/t8_ref_n4000_s3_T8.npz"
+    ]
+  }
+}
