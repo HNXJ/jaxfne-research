@@ -3284,6 +3284,16 @@
    "path": "results/fixation_boat/fixation_glo_p1_emergent_context_v1.json",
    "blob": "6937cc319e76c7ebe69c4d7c2036aa5758733ba5",
    "sealed_in": "b7b804e"
+  },
+  {
+   "path": "results/lansa_divergence/lansa_p1b_lfp_dipole_resolution_v1.json",
+   "blob": "c411d3e82ed5f302f35c3fdcf2a8970c25b20427",
+   "sealed_in": "87b310c"
+  },
+  {
+   "path": "results/fixation_boat/fixation_glo_p1b_spiking_emergent_v1.json",
+   "blob": "614da2c081855bff2517290c3eb9996b9252748e",
+   "sealed_in": "87b310c"
   }
  ]
 }
