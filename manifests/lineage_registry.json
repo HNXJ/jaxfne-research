@@ -5113,6 +5113,10 @@
  {
   "path": "results/lansa_divergence/lansa_p5_seven_figure_programme_v1.json",
   "first_tracked_commit": "d8521b3"
+ },
+ {
+  "path": "results/lansa_divergence/lansa_p6_exact_spatial_and_ablation_v1.json",
+  "first_tracked_commit": "7952fea"
  }
 ]
 }
