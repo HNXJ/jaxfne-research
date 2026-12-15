@@ -2,6 +2,7 @@
 """Generate all 7 P5 publication figures into paper/jomission_lansa_v4_herrera/figures/ and results/viz/lansa_p5/."""
 from __future__ import annotations
 
+import argparse
 import json
 import pathlib
 import shutil
@@ -121,10 +122,10 @@ def make_fig1(p5: dict) -> None:
     ax.axis("off")
     ax.set_title("C. End-to-End Biophysical Pipeline", fontweight="bold")
     steps = [
-        (8.0, "1. AdEx Spiking Column (N = 5,000)\nChen 2023 densities + Full Allen 12×12\nCampagnola tau_PV (4/4/8 ms), alpha_eph = 1.0"),
-        (5.4, "2. Homeostatic Rate Matching (Zero Spectral Loss)\nTargets awake V1 rates: E 2/4/5, PV 15/18/16,\nSST 6/7/8, VIP 8/6/5 Hz (AI regime, CV_ISI > 0.6)"),
-        (2.8, "3. 12-Channel Synaptic Currents -> Cable LFP\n32-seg Rall cables (Kirchhoff err 1.67e-16)\nOff-probe pia (-0.70 mm) & 0°..90° angular probe"),
-        (0.4, "4. Dynamic & Statistical Tests (Figs. 03–07)\n2×2×2 E×PV×SST & S×M×D sweeps, twin FTLE,\nand Campbell spatial point-process toy model"),
+        (8.0, "1. 3D Macaque V1 Column (N = 5,000)\nChen 2023 densities + 3D Allen (σ_xy=0.20mm)\nIntralaminar PV, 3D delays (1–9 ms), α_eph=1.0"),
+        (5.4, "2. Homeostatic Rate Matching (Zero Spectral Loss)\nTargets awake V1 rates: E 2/4/5, PV 15/18/16,\nSST 6/7/8, VIP 8/6/5 Hz (sync=0.000, Fano≈0.83)"),
+        (2.8, "3. Exact Population-Sum Cable LFP (P_indep + P_coh)\n32-seg Rall cables (Kirchhoff err < 1e-12)\nOff-probe pia (-0.70 mm) & 0°..90° angular probe"),
+        (0.4, "4. Dynamic & Statistical Tests (Figs. 03–07)\n2×2×2 E×PV×SST & S×M×D sweeps, twin FTLE,\nand frozen Campbell spatial point-process toy"),
     ]
     for y0, txt in steps:
         box = FancyBboxPatch((0.4, y0), 9.2, 1.75, boxstyle="round,pad=0.1,rounding_size=0.15", fc="#F4F6F9", ec="#2C3E50", lw=1.0)
@@ -226,14 +227,14 @@ def make_fig2(p5: dict, proto_Y: np.ndarray, freqs: np.ndarray, channels: np.nda
     sp_l = ma["lfp_summary"]["pia_m0.70"]
     _draw_sl_panel(
         fig.add_subplot(gs[1, 1]), np.asarray(ma["lfp_pia_sl_map_mean"]), freqs, channels,
-        f"F. Cable LFP (0° pia -0.70 mm)\nr_αβ={sp_l['r_ab']['mean']:+.2f}, r_γ40={sp_l['r_gm40']['mean']:+.2f}",
+        f"F. Cable LFP (0° pia -0.70 mm)\nr_αβ={sp_l['r_ab']['mean']:+.2f}, r_γ40={sp_l['r_gm40']['mean']:+.2f}, SSIM={sp_l['ssim_100']['mean']:+.2f}",
         show_ylabel=False,
     )
     # G. Guide tube (-0.80)
     sg_l = ma["lfp_summary"]["guide_tube_m0.80"]
     _draw_sl_panel(
         fig.add_subplot(gs[1, 2]), np.asarray(ma["lfp_gt_sl_map_mean"]), freqs, channels,
-        f"G. Cable LFP (GT -0.80 mm)\nr_αβ={sg_l['r_ab']['mean']:+.2f}, r_γ40={sg_l['r_gm40']['mean']:+.2f}",
+        f"G. Cable LFP (GT -0.80 mm)\nr_αβ={sg_l['r_ab']['mean']:+.2f}, r_γ40={sg_l['r_gm40']['mean']:+.2f}, SSIM={sg_l['ssim_100']['mean']:+.2f}",
         show_ylabel=False,
     )
     # H. Empirical PROTO
@@ -324,7 +325,7 @@ def _plot_lyapunov_fig(sweep_dict: dict, title_prefix: str, axis_a: str, axis_b:
         "E0.7_PV0.7_SST0.7": (-8, -14, "right"),
         "E0.7_PV0.7_SST1.3": (8, -4, "left"),
         "E0.7_PV1.3_SST0.7": (8, 6, "left"),
-        "E0.7_PV1.3_SST1.3": (8, 6, "left"),
+        "E0.7_PV1.3_SST1.3": (-10, 12, "right"),
         "E1.3_PV0.7_SST0.7": (-6, -16, "right"),
         "E1.3_PV0.7_SST1.3": (-10, 14, "right"),
         "E1.3_PV1.3_SST0.7": (-10, -14, "right"),
@@ -336,7 +337,7 @@ def _plot_lyapunov_fig(sweep_dict: dict, title_prefix: str, axis_a: str, axis_b:
         "S1.4_M0.6_D0.6": (0, -22, "right"),
         "S1.4_M0.6_D1.4": (-10, 10, "right"),
         "S1.4_M1.4_D0.6": (-10, -14, "right"),
-        "S1.4_M1.4_D1.4": (10, -12, "left"),
+        "S1.4_M1.4_D1.4": (10, -18, "left"),
     }
     for k, x_pt, y_pt in zip(keys, ftles, ms):
         dx, dy, ha = offsets_map.get(k, (6, 6, "left"))
@@ -539,6 +540,10 @@ def make_fig7(p5: dict, proto_Y: np.ndarray, freqs: np.ndarray, channels: np.nda
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description="Generate P5-C LANSA figures")
+    parser.add_argument("--regenerate-fig7", action="store_true", help="Regenerate Figure 7 (frozen by default)")
+    args = parser.parse_args()
+
     p5 = json.loads(P5_JSON.read_text(encoding="utf-8"))
     proto = json.loads(PROTO_JSON.read_text(encoding="utf-8"))
     proto_Y = np.asarray(proto["Y"], dtype=np.float64).mean(axis=2)
@@ -551,8 +556,11 @@ def main() -> None:
     _plot_lyapunov_fig(p5["module_c_celltype_2x2x2"], "E×PV×SST", "g_E", "g_PV", "g_SST", "fig4_lyapunov_dynamics_celltype_2x2x2.png")
     make_fig5(p5, freqs, channels)
     _plot_lyapunov_fig(p5["module_d_drive_2x2x2"], "S×M×D Drive", "drive_M", "drive_D", "drive_S", "fig6_lyapunov_dynamics_drive_2x2x2.png", extra_dict=p5["module_c_celltype_2x2x2"])
-    make_fig7(p5, proto_Y, freqs, channels)
-    print("Generated all 7 P5 figures in paper/jomission_lansa_v4_herrera/figures/ and results/viz/lansa_p5/.")
+    if args.regenerate_fig7:
+        make_fig7(p5, proto_Y, freqs, channels)
+        print("Generated all 7 P5 figures in paper/jomission_lansa_v4_herrera/figures/ and results/viz/lansa_p5/.")
+    else:
+        print("Generated P5 figures 1-6 (Figure 7 frozen per owner directive).")
 
 
 if __name__ == "__main__":
