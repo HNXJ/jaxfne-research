@@ -16,7 +16,7 @@
     urlcolor=blue!60!black
 }
 
-\title{\textbf{Natural Emergence of the Spectrolaminar Motif from Primate Cortical Cell Densities and Synaptic Connectivity}}
+\title{\textbf{Rate-Matched Macaque--Allen V1 Circuitry, Angular Probe Geometry, Lyapunov Dynamics, and Statistical Spatial Emergence of the Spectrolaminar Motif}}
 \author{Anonymous Author(s) --- Internal Scientific Review Draft}
 \date{\today}
 
@@ -24,131 +24,103 @@
 \maketitle
 
 \begin{abstract}
-Primate neocortex exhibits a canonical spectrolaminar motif---deep-layer (L5/6) alpha/beta ($\alpha/\beta$, $10\text{--}30\text{ Hz}$) dominance paired with superficial/middle-layer (L2/3--L4) gamma ($\gamma$, $40\text{--}150\text{ Hz}$) dominance---which emerges in mouse V1 models without oscillatory training objectives \citep{Herrera2026}. Here we test whether the same spectrolaminar motif emerges naturally in a 5,000-neuron adaptive exponential integrate-and-fire (AdEx) macaque V1 column (\texttt{N2\_Macaque\_CampagnolaTau}) constrained strictly by measured Chen et al.\ (2023) laminar E/PV/SST/VIP cell densities, Allen/Campagnola connectivity ratios, and \texttt{PORT\_SPEC} recurrent conductance scales ($Q_{EE}=2.0$, $Q_{EI}=3.0$, $Q_{\mathrm{PV}}=5.0\cdot(8/\tau_{\mathrm{PV}})$, $Q_{\mathrm{SST}\to\mathrm{E}}=2.67\text{ nS}$, $Q_{\mathrm{VIP}\to\mathrm{SST}}=5.0\text{ nS}$), with SST interneurons undriven externally and zero spectral optimization or layer-specific weight hacks. Coupled to both the Mazzoni/e2 RWS current proxy and a Kirchhoff-conserving ($1.18\times 10^{-16}$) 32-segment passive cable LFP operator with strictly off-probe referencing ($z_{\mathrm{ref}}=-0.70\text{ mm}$ pia, $-0.80\text{ mm}$ guide tube), the intact macaque column exhibits physiological firing ($S_E=2.63$, $M_E=1.06$, $D_E=4.94\text{ Hz}$), non-harmonic $\gamma$ and $\alpha/\beta$ modes ($0/6$ harmonic EMD pairs), stimulus-invariant RWS spectrolaminar maps across gratings and naturalistic movies ($r = 0.964\text{--}0.976$), positive RWS contrast slope ($M = +0.464$, $r_{\gamma 50} = +0.658$), and simultaneous positive physical cable LFP agreement ($r_{\alpha\beta} = +0.755$, $r_{\gamma 40} = +0.407$, $\mathrm{SSIM} = 0.227$). Shuffling laminar PV/SST/VIP densities (\texttt{N3\_ShuffledDensity\_Null}) collapses physical LFP $\gamma$ organization ($r_{\gamma 40} = -0.323$, $\mathrm{SSIM} = 0.068$), ablating $\mathrm{VIP}\to\mathrm{SST}$ disinhibition degrades RWS contrast ($M = +0.412 \to +0.340$), silencing deep SST abolishes deep $\alpha/\beta$ power ($0.015\times$), and isolated $\text{L4}\leftrightarrow\text{L5/6}$ swaps establish that laminar density and connectivity (not external drive) govern the motif. We also document why our earlier weak-recurrence column (\texttt{U4}) and interior-contact pial referencing (\texttt{pia\_m0.50}) masked the true 2D motif.
+Cortical spectrolaminar organization---deep alpha/beta ($\alpha/\beta$, $10\text{--}30\text{ Hz}$) dominance paired with superficial/middle gamma ($\gamma$, $40\text{--}150\text{ Hz}$) dominance---emerges in mouse V1 models without oscillatory training objectives \citep{Herrera2026}. Here we integrate Chen et al.\ (2023) macaque V1 laminar E/PV/SST/VIP cell densities ($N = 5{,}000$) with the complete $12\times 12$ Allen V1 connectivity matrix, Campagnola et al.\ (2022) kinetics, endogenous ephaptic coupling ($\alpha_{\mathrm{eph}} = 1.0$), and homeostatic rate matching targeting empirical awake firing rates without spectral loss (\textbf{Figures~1--2}). Across $n=5$ seeds, the network operates in an asynchronous-irregular cortical regime ($\mathrm{CV}_{\mathrm{ISI}} = 0.612$, Fano $= 0.836$, synchronous fraction $= 0.0173$) with $E=(2.14, 4.26, 5.06)\text{ Hz}$, eliminating prior hyper-synchronous interneuron burst combs while yielding strong RWS-LFP $\gamma$ organization ($r_{\gamma 40} = +0.730$, $r_{\gamma 50} = +0.888$, $M_{\mathrm{slope}} = +0.037$). Under Kirchhoff-conserving ($1.67\times 10^{-16}$) physical cable projection with off-probe pial referencing ($z_{\mathrm{ref}} = -0.70\text{ mm}$), deep $\alpha/\beta$ agreement remains high ($r_{\alpha\beta} = +0.772$), whereas uncorrelated external AMPA shot noise onto thick-tufted L5/6 cables ($L_D = 0.85\text{ mm}$) inverts physical LFP $\gamma$ ($r_{\gamma 40} = -0.663$). Rotating a 3D laminar probe from perpendicular ($0^\circ$) to parallel ($90^\circ$) collapses LFP contrast slope from $+0.062$ ($0^\circ$) and $+0.100$ ($30^\circ$) to $-0.015$ ($90^\circ$; \textbf{Figure~3}). Systematic $2\times 2\times 2$ sweeps of intrinsic cell-type gains ($\mathrm{E}\times\mathrm{PV}\times\mathrm{SST}$; \textbf{Figures~3--4}) and extrinsic Poisson drive ($\mathrm{S}\times\mathrm{M}\times\mathrm{D}$; \textbf{Figures~5--6}) with paired twin-trajectory Finite-Time Lyapunov Exponent proxies ($\lambda_{\mathrm{FTLE}} \in [-5.18, -1.18]\text{ s}^{-1}$) show that strong PV/SST inhibition accelerates perturbation decay. Finally, a vanilla uncoupled 3D spatial Poisson point-process toy model (\textbf{Figure~7}) solved analytically via Campbell's theorem ($T\to\infty$) and verified by Monte Carlo ($T=60\text{ s}$) achieves $r_{\alpha\beta} = +0.767$, $r_{\gamma 40} = +0.551$, and $\mathrm{SSIM} = 0.425$ against empirical macaque \texttt{PROTO}, isolating the exact boundary between intrinsic spatial-temporal filtering and extrinsic background shot noise.
 \end{abstract}
 
 \section{Introduction}
-Across primate cortical areas, laminar local field potential (LFP) recordings reveal an inverse frequency gradient in which gamma-band ($\gamma$) power peaks in superficial and middle layers (L2/3 and L4) while alpha/beta-band ($\alpha/\beta$) power peaks in deep layers (L5/6) \citep{Bastos2020,MendozaHalliday2024}, though extracellular expression depends sensitively on referencing and volume conduction \citep{Einevoll2013,Mazzoni2015}. Recently, Herrera et al.\ (2026) showed that this spectrolaminar motif emerges in a bio-realistic mouse primary visual cortex (V1) network constrained by empirical cell-type physiology and connectivity without oscillatory optimization \citep{Herrera2026,Billeh2020,Siegle2021}.
-
-Whether the same motif emerges naturally from primate laminar cell-type densities \citep{Chen2023} and mammalian connectivity/kinetics \citep{Campagnola2022}---without hand-tuned layer weight multipliers---and survives physical projection onto thick-tufted L5/6 pyramidal cables ($L_D = 0.85\text{ mm}$) remained open. In earlier development (\texttt{U4\_LaminarSeparated\_Macaque}, $N=1{,}350$, $w_0=0.8\text{ nS}$), weak recurrent gain left the network in an asynchronous shot-noise regime without narrowband laminar oscillations, while an interior-contact referencing bug (\texttt{pia\_m0.50} subtracting probe contact 3 at $-0.50\text{ mm}$) artificially zeroed superficial power and inflated 1D $r_{\alpha\beta}$ despite poor 2D structural similarity. Here we resolve both issues by scaling a 5,000-neuron macaque V1 column to the \texttt{PORT\_SPEC} recurrent conductance regime with Allen/Campagnola cell-type connectivity and strictly off-probe referencing \citep{JaxFNE,Jomission}.
+Laminar local field potential (LFP) recordings across primate cortex reveal deep-layer $\alpha/\beta$ dominance and superficial/middle-layer $\gamma$ dominance \citep{Bastos2020,MendozaHalliday2024}, whose extracellular expression depends on dendritic cable geometry, electrode referencing, and probe orientation \citep{Einevoll2013,Mazzoni2015}. While Herrera et al.\ (2026) demonstrated non-oscillatory-objective emergence in mouse V1 \citep{Herrera2026,Billeh2020,Siegle2021}, two critical questions remained: (1) does the motif survive when macaque Chen et al.\ (2023) densities \citep{Chen2023} and full Allen V1 connectivity are rate-matched into a genuine asynchronous-irregular (AI) cortical firing regime without $20\text{--}32\text{ Hz}$ interneuron burst combs, and (2) how much of the long-term spectrolaminar map arises simply from spatially distributed, rate-matched synaptic point processes versus recurrent network dynamics? Here we address both questions across a unified seven-figure biophysical, dynamical, and statistical programme \citep{JaxFNE,Jomission}.
 
 \section{Results}
 
-\subsection{Natural Emergence from Chen 2023 Densities, Allen Connectivity, and \texttt{PORT\_SPEC} Conductances}
-We constructed a 5,000-neuron AdEx macaque V1 column spanning superficial (S, L2/3, $n=1{,}733$: 1,513 E, 63 PV, 106 SST, 51 VIP), middle (M, L4, $n=2{,}019$: 1,811 E, 115 PV, 64 SST, 29 VIP), and deep (D, L5/6, $n=1{,}248$: 1,166 E, 29 PV, 46 SST, 7 VIP) layers strictly matching Chen et al.\ (2023) Stereo-seq fractions \citep{Chen2023} (Figure~\ref{fig:fig1}A). Crucially, M (L4) is naturally PV-dominated ($\mathrm{SST}/\mathrm{PV} = 0.56$), D (L5/6) is SST-dominated ($\mathrm{SST}/\mathrm{PV} = 1.59$), and S (L2/3) carries dense VIP disinhibition ($\mathrm{VIP}\to\mathrm{SST}$). Synaptic weights follow \texttt{PORT\_SPEC} ($Q_{EE}=2.0$, $Q_{EI}=3.0$, $Q_{\mathrm{PV}}=5.0\cdot(8/\tau_{\mathrm{PV}})$, charge-conserved $Q_{\mathrm{SST}\to\mathrm{E}}=2.67\text{ nS}$ at $\tau_{\mathrm{SST}}=15\text{ ms}$, $Q_{\mathrm{VIP}\to\mathrm{SST}}=5.0\text{ nS}$, $2\text{ ms}$ delay), connection probabilities follow Allen/Campagnola cell-type ratios with uniform $K$-conservation, and external Poisson drive ($2{,}240\text{ Hz}\times 2.5\text{ nS}$) targets E, PV, and VIP only (SST is undriven externally).
-
-Across $n=5$ development seeds ($[1001\text{--}1005]$), the Campagnola-kinetics macaque column (\texttt{N2\_Macaque\_CampagnolaTau}, $\tau_{\mathrm{PV}}=4\text{ ms}$ in S/M, $8\text{ ms}$ in D) fires in the physiological cortical range ($S_E=2.63$, $M_E=1.06$, $D_E=4.94\text{ Hz}$; Figure~\ref{fig:fig1}B) and generates sharp, narrowband oscillatory peaks across $\alpha/\beta$ ($\sim 21\text{ Hz}$) and $\gamma$ ($40\text{--}100\text{ Hz}$; Figure~\ref{fig:fig1}C). Offline masking-signal empirical mode decomposition (EMD) confirms $0/6$ harmonic pairs between $\gamma$ ($\sim 51\text{ Hz}$) and $\alpha/\beta$ ($10\text{--}16\text{ Hz}$; Figure~\ref{fig:fig1}D).
-
-To test necessity of the biological ingredients without spectral tuning, we compared five prospective arms ($n=5$ seeds; Table~\ref{tab:arms}):
-\begin{enumerate}
-\item \texttt{N0\_Macaque\_Natural\_UnifTau} (uniform $\tau_{\mathrm{PV}}=8\text{ ms}$ across all layers) already yields positive RWS slope ($M = +0.412$, $r_{\gamma 50} = +0.581$) and positive off-probe cable LFP agreement ($r_{\alpha\beta} = +0.664$, $r_{\gamma 40} = +0.405$, $\mathrm{SSIM} = 0.222$).
-\item \texttt{N1\_Macaque\_VIP\_Ablated} ($Q_{\mathrm{VIP}\to\mathrm{SST}}=0$) degrades RWS slope ($M = +0.412 \to +0.340$), RWS $r_{\alpha\beta}$ ($-0.636 \to -0.949$), and LFP $\mathrm{SSIM}$ ($0.222 \to 0.201$), showing that L2/3 VIP disinhibition supports laminar spectral contrast.
-\item \texttt{N2\_Macaque\_CampagnolaTau} raises $M_E$ into the $>1\text{ Hz}$ physiological regime ($1.06\text{ Hz}$) and improves both RWS ($M = +0.464$, $r_{\gamma 50} = +0.658$, $\mathrm{SSIM} = 0.040$) and physical cable LFP ($r_{\alpha\beta} = +0.755$, $r_{\gamma 40} = +0.407$, $\mathrm{SSIM} = 0.227$).
-\item \texttt{N3\_ShuffledDensity\_Null} (uniform laminar PV/SST/VIP fractions) collapses physical cable LFP $\gamma$ ($r_{\gamma 40} = -0.323$, a $-0.730$ drop) and cuts 2D $\mathrm{SSIM}$ by $3.3\times$ ($0.227 \to 0.068$).
-\item \texttt{N4\_T1\_RhoBridge\_N5000} (\texttt{caminos\_stack} $\rho=\{0.25, 1.0, 2.0\}$ at $N=5{,}000$) achieves the strongest RWS contrast ($M = +0.854$, $r_{\alpha\beta} = +0.392$) but fails physical cable LFP $\gamma$ projection ($r_{\gamma 40} = -0.324$, $\mathrm{SSIM} = 0.060$), demonstrating that Chen 2023 + Allen connectivity outperforms the synthetic $\rho$-ramp under physical dipole projection.
-\end{enumerate}
+\subsection{Rate-Matched Macaque--Allen V1 Architecture and End-to-End Spiking-to-LFP Pipeline (Figures 1--2)}
+We constructed a 5,000-neuron AdEx column spanning superficial (S, L2/3: 1,513 E, 63 PV, 106 SST, 51 VIP), middle (M, L4: 1,811 E, 115 PV, 64 SST, 29 VIP), and deep (D, L5/6: 1,166 E, 29 PV, 46 SST, 7 VIP) layers matching Chen et al.\ (2023) \citep{Chen2023}, wired with the complete $12\times 12$ Allen V1 EM connectivity matrix ($K$-conserved, $w_{\mathrm{rec,scale}} = 0.78$) and Campagnola et al.\ (2022) kinetics ($\tau_{\mathrm{PV}} = 4/4/8\text{ ms}$, $\tau_{\mathrm{SST}} = 15\text{ ms}$, $\tau_{\mathrm{VIP}} = 8\text{ ms}$) \citep{Campagnola2022} plus endogenous ephaptic coupling ($\alpha_{\mathrm{eph}} = 1.0$; Figure~\ref{fig:fig1}). Homeostatic calibration of external Poisson drive against awake V1 targets (without any spectral objective) yielded physiological firing across all 12 populations ($n=5$ seeds: $S_E=2.14$, $M_E=4.26$, $D_E=5.06\text{ Hz}$; PV $18.29, 25.55, 21.78\text{ Hz}$; SST $2.35, 12.33, 7.50\text{ Hz}$; VIP $8.29, 5.68, 5.14\text{ Hz}$) in an AI regime ($\mathrm{CV}_{\mathrm{ISI}} = 0.612$, Fano $= 0.836$, $1\text{ ms}$ synchronous E fraction $= 0.0173$; Figure~\ref{fig:fig2}A--D).
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\textwidth]{figures/fig1_herrera_baseline_and_emd.png}
-\caption{\textbf{Natural macaque V1 column composition, emergent oscillations, and EMD non-harmonicity ($N=5{,}000$, $n=5$ seeds).} (\textbf{A}) Laminar E, PV, SST, and VIP counts from Chen et al.\ (2023). (\textbf{B}) 2-s sampled spike raster of \texttt{N2\_Macaque\_CampagnolaTau} (seed 1001). (\textbf{C}) Layer population firing-rate PSDs ($4\text{--}150\text{ Hz}$) showing narrowband $\alpha/\beta$ and $\gamma$ peaks. (\textbf{D}) Offline EMD harmonicity test ($0/6$ $\gamma$--$\alpha/\beta$ pairs).}
+\includegraphics[width=\textwidth]{figures/fig1_architecture_overview.png}
+\caption{\textbf{Macaque--Allen V1 architecture and end-to-end pipeline.} (\textbf{A}) Chen et al.\ (2023) laminar E, PV, SST, and VIP counts ($N=5{,}000$). (\textbf{B}) Full $12\times 12$ Allen V1 connection probability matrix ($K$-scaled). (\textbf{C}) End-to-end spiking-to-cable LFP and dynamical-analysis pipeline.}
 \label{fig:fig1}
 \end{figure}
 
-\begin{table}[htbp]
-\centering
-\caption{\textbf{Prospective emergence and falsifier arms ($N=5{,}000$, $n=5$ seeds, $\max\text{Kirchhoff err} = 1.18\times 10^{-16}$).} Physical Cable LFP is evaluated under strictly off-probe pial referencing ($z_{\mathrm{ref}} = -0.70\text{ mm}$); all 21 probe contacts remain active ($\min_z \max_f R \ge 0.035$).}
-\label{tab:arms}
-\small
-\begin{tabular}{lccccccc}
-\toprule
-Arm & $S_E/M_E/D_E$ (Hz) & RWS $M$ & RWS $r_{\gamma 50}$ & LFP $r_{\alpha\beta}$ & LFP $r_{\gamma 40}$ & LFP SSIM \\
-\midrule
-\texttt{N0\_Macaque\_Natural\_UnifTau} & $2.93 / 0.80 / 4.93$ & $+0.412$ & $+0.581$ & $+0.664$ & $+0.405$ & $0.222$ \\
-\texttt{N1\_Macaque\_VIP\_Ablated} & $3.17 / 0.68 / 4.68$ & $+0.340$ & $+0.600$ & $+0.709$ & $+0.379$ & $0.201$ \\
-\texttt{N2\_Macaque\_CampagnolaTau} & $2.63 / 1.06 / 4.94$ & $+0.464$ & $+0.658$ & $+0.755$ & $+0.407$ & $0.227$ \\
-\texttt{N3\_ShuffledDensity\_Null} & $3.02 / 0.63 / 4.33$ & $+0.579$ & $+0.265$ & $+0.880$ & $-0.323$ & $0.068$ \\
-\texttt{N4\_T1\_RhoBridge\_N5000} & $2.31 / 5.29 / 8.21$ & $+0.854$ & $+0.293$ & $+0.764$ & $-0.324$ & $0.060$ \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\subsection{Stimulus Invariance and Side-by-Side RWS vs.\ Physical Cable LFP Comparison}
-Driving \texttt{N2\_Macaque\_CampagnolaTau} with four LGN visual stimuli ($0^\circ$ grating, $45^\circ$ grating, static natural scene with drift, and dynamic $1/f$ natural movie; $n=5$ seeds) preserved the RWS spectrolaminar map across all conditions ($r = 0.964\text{--}0.976$ vs.\ $0^\circ$ grating; Figure~\ref{fig:fig2}A--C; Table~\ref{tab:stim_inv}). Side-by-side 2D comparison on true cortical depth ($-0.6\text{ to }+0.4\text{ mm}$ rel.\ L4) confirms that both the 5-seed mean RWS-LFP map ($M = +0.460$, $r_{\gamma 50} = +0.67$) and the off-probe Physical Cable LFP map ($z_{\mathrm{ref}}=-0.70\text{ mm}$, $r_{\alpha\beta} = +0.736$, $r_{\gamma 40} = +0.465$, $\mathrm{SSIM} = 0.23$) recover the deep-$\alpha/\beta$ to superficial-$\gamma$ transition observed in empirical macaque V1 (\texttt{PROTO}; Figure~\ref{fig:fig2}D--F), with zero dead or zeroed probe contacts ($\min_z \max_f R \ge 0.11$).
-
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\textwidth]{figures/fig2_herrera_stimulus_invariance.png}
-\caption{\textbf{Stimulus invariance and side-by-side 2D spectrolaminar maps ($n=5$ seeds).} (\textbf{A}--\textbf{B}) 2-s rasters during static natural scene and dynamic $1/f$ natural movie stimulation. (\textbf{C}) RWS map correlation vs.\ $0^\circ$ grating ($r = 0.964\text{--}0.976$). (\textbf{D}--\textbf{F}) 5-seed mean RWS-LFP map, Physical Cable LFP map (off-probe pia $-0.70\text{ mm}$), and empirical macaque V1 \texttt{PROTO} on identical depth ($-0.6\text{ to }+0.4\text{ mm}$) and frequency ($4\text{--}150\text{ Hz}$) axes.}
+\includegraphics[width=\textwidth]{figures/fig2_rate_matched_spiking_to_lfp.png}
+\caption{\textbf{All-in-one rate-matched spiking to physical cable LFP ($n=5$ seeds).} (\textbf{A}) 2-s AI spike raster ($\mathrm{CV}_{\mathrm{ISI}} = 0.61$). (\textbf{B}) Achieved vs.\ awake V1 target firing rates. (\textbf{C}) Population PSDs ($4\text{--}150\text{ Hz}$). (\textbf{D}) Laminar RWS traces. (\textbf{E}) RWS-LFP map ($r_{\gamma 40} = +0.73$, $r_{\gamma 50} = +0.89$, $M = +0.04$). (\textbf{F}--\textbf{G}) Physical cable LFP under off-probe pial ($-0.70\text{ mm}$) and guide-tube ($-0.80\text{ mm}$) referencing. (\textbf{H}) Empirical macaque V1 \texttt{PROTO}.}
 \label{fig:fig2}
 \end{figure}
 
-\begin{table}[htbp]
-\centering
-\caption{\textbf{Stimulus invariance and causal $M\leftrightarrow D$ swaps on \texttt{N2\_Macaque\_CampagnolaTau} ($n=5$ seeds).} Physical Cable LFP reported for off-probe pial referencing ($z_{\mathrm{ref}} = -0.70\text{ mm}$).}
-\label{tab:stim_inv}
-\small
-\begin{tabular}{lccccc}
-\toprule
-Condition & RWS $M$ & RWS $r$ vs.\ $0^\circ$ & LFP $r_{\alpha\beta}$ & LFP $r_{\gamma 40}$ & LFP SSIM \\
-\midrule
-Spontaneous & $+0.464$ & $0.970$ & $+0.755$ & $+0.407$ & $0.227$ \\
-Grating $0^\circ$ & $+0.460$ & $1.000$ & $+0.736$ & $+0.465$ & $0.233$ \\
-Grating $45^\circ$ & $+0.420$ & $0.973$ & $+0.744$ & $+0.495$ & $0.260$ \\
-Natural Scene (drift) & $+0.472$ & $0.976$ & $+0.703$ & $+0.480$ & $0.243$ \\
-Natural Movie ($1/f$) & $+0.470$ & $0.964$ & $+0.809$ & $+0.431$ & $0.258$ \\
-\midrule
-\texttt{swap\_M\_D\_density} & $+0.005$ & --- & $+0.676$ & $-0.402$ & $0.002$ \\
-\texttt{swap\_M\_D\_connectivity} & $-0.129$ & --- & $+0.457$ & $+0.273$ & $0.171$ \\
-\texttt{swap\_M\_D\_kinetics} & $+0.236$ & --- & $+0.705$ & $+0.111$ & $0.128$ \\
-\texttt{swap\_M\_D\_drive} & $+0.455$ & --- & $+0.783$ & $+0.433$ & $0.236$ \\
-\bottomrule
-\end{tabular}
-\end{table}
+In the RWS-LFP proxy, superficial/middle $\gamma$ organization is strongly positive ($r_{\gamma 40} = +0.730$, $r_{\gamma 50} = +0.888$, contrast slope $M = +0.037$; Figure~\ref{fig:fig2}E). Under Kirchhoff-conserving ($1.67\times 10^{-16}$) physical cable projection with off-probe pial ($-0.70\text{ mm}$) and guide-tube ($-0.80\text{ mm}$) referencing, deep $\alpha/\beta$ agreement remains strong ($r_{\alpha\beta} = +0.772$ and $+0.704$), while broadband external AMPA Poisson shot noise onto thick-tufted L5/6 cables ($L_D = 0.85\text{ mm}$) produces negative physical LFP $\gamma$ correlation ($r_{\gamma 40} = -0.663$; Figure~\ref{fig:fig2}F--G).
 
-\subsection{Causal Interneuron Silencing, Graded L4 PV Disinhibition, and $M \leftrightarrow D$ Swaps}
-Silencing deep SST interneurons (\texttt{silence\_D\_SST\_100pct}) collapsed deep $\alpha/\beta$ power to \textbf{$0.015\times$ baseline} ($D_E: 4.92 \to 1.40\text{ Hz}$ under $0^\circ$ grating; Figure~\ref{fig:fig3}A), directly confirming SST's causal role in deep low-frequency generation. By contrast, graded silencing of L4 PV ($25\%, 50\%, 75\%, 100\%$; Figure~\ref{fig:fig4}) exposed a strong-recurrence disinhibition boundary: removing L4 PV drove $M_E$ firing from $1.10\text{ Hz}$ to $12.53\text{ Hz}$ at $100\%$, producing a $22.46\times$ raw $M_{\gamma 50}$ surge ($1.97\times$ rate-normalized) rather than rate-clamped PING suppression, and silencing \texttt{S\_PV} or \texttt{D\_PV} similarly disinhibited their host layers ($17.40\text{ Hz}$ and $18.35\text{ Hz}$).
-
-Isolated $\text{M}\leftrightarrow\text{D}$ parameter swaps (Figure~\ref{fig:fig5}; Table~\ref{tab:stim_inv}) establish causal necessity of intrinsic laminar structure: swapping $\text{M}\leftrightarrow\text{D}$ cell densities collapsed RWS contrast slope $M$ ($+0.460 \to +0.005$) and inverted Physical Cable LFP $r_{\gamma 40}$ ($+0.465 \to -0.402$, $\mathrm{SSIM}=0.002$); swapping local Allen connectivity flipped $M$ negative ($-0.129$); swapping $\tau_{\mathrm{PV}}$ ($4 \leftrightarrow 8\text{ ms}$) halved $M$ ($+0.236$) and reduced $r_{\gamma 40}$ ($+0.111$); whereas swapping external LGN drive left both RWS ($M = +0.455$) and Physical LFP ($r_{\alpha\beta} = +0.783$, $r_{\gamma 40} = +0.433$) invariant.
+\subsection{3D Angular Laminar Probe and $2\times 2\times 2$ Cell-Type Sweep (Figure 3)}
+Evaluating 3D Kirchhoff-conserving cable kernels across probe tilt $\theta \in \{0^\circ, 15^\circ, 30^\circ, 45^\circ, 60^\circ, 75^\circ, 90^\circ\}$ in a wide cortical slab ($r_{\mathrm{sheet}} = 0.80\text{ mm}$; Figure~\ref{fig:fig3}A--D) shows that laminar contrast slope $M$ is positive for perpendicular-to-oblique penetrations ($+0.062$ at $0^\circ$, $+0.050$ at $15^\circ$, $+0.100$ at $30^\circ$, $+0.040$ at $45^\circ$) and collapses to near zero/negative as the shank approaches parallel ($-0.018$ at $60^\circ$, $-0.017$ at $75^\circ$, $-0.015$ at $90^\circ$). Across all 8 corners of the $2\times 2\times 2$ cell-type recurrent gain sweep ($\mathrm{E}\times\mathrm{PV}\times\mathrm{SST} \in \{0.7, 1.3\}^3$, $n=3$ seeds; Figure~\ref{fig:fig3}), reducing excitation ($g_E=0.7$) strengthens RWS contrast slope ($M = +0.065\text{ to }+0.176$) while keeping RWS $r_{\gamma 50} \ge +0.851$ across all 8 corners.
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\textwidth]{figures/fig3_herrera_interneuron_silencing.png}
-\caption{\textbf{Causal interneuron silencing and emergence falsifiers ($n=5$ seeds).} (\textbf{A}) Deep $\alpha/\beta$ power ratio across $100\%$ subclass silencing (\texttt{D\_SST} collapses $\alpha/\beta$ to $0.015\times$). (\textbf{B}) Physical Cable LFP agreement across \texttt{N0..N4} showing collapse of $r_{\gamma 40}$ and SSIM in \texttt{N3\_ShuffledDensity\_Null} and \texttt{N4\_T1\_RhoBridge}. (\textbf{C}) RWS contrast slope $M$ and $r_{\gamma 50}$ across \texttt{N0..N4}.}
+\includegraphics[width=\textwidth]{figures/fig3_angular_probe_and_2x2x2_celltypes.png}
+\caption{\textbf{3D angular probe sweep ($0^\circ\text{--}90^\circ$) and $2\times 2\times 2$ $\mathrm{E}\times\mathrm{PV}\times\mathrm{SST}$ gain sweep.} (\textbf{A}) Contrast slope $M(\theta)$ collapses from perpendicular/oblique ($0^\circ\text{--}45^\circ$) to parallel ($60^\circ\text{--}90^\circ$). (\textbf{B}--\textbf{D}) Physical cable LFP maps at $0^\circ$, $45^\circ$, and $90^\circ$. Bottom two rows: all 8 corners of the $\mathrm{E}\times\mathrm{PV}\times\mathrm{SST}$ $2\times 2\times 2$ sweep ($n=3$ seeds).}
 \label{fig:fig3}
 \end{figure}
 
+\subsection{Lyapunov-Like Dynamical Maps of Intrinsic and Extrinsic Sweeps (Figures 4--6)}
+Paired twin-trajectory perturbations ($+2.0\text{ pA}$ onto 50 L4 E cells for $1\text{ ms}$ at $t=1{,}000\text{ ms}$) across the $\mathrm{E}\times\mathrm{PV}\times\mathrm{SST}$ sweep (Figure~\ref{fig:fig4}) reveal strictly negative Finite-Time Lyapunov Exponent proxies ($\lambda_{\mathrm{FTLE}} \in [-5.18, -1.20]\text{ s}^{-1}$): strongest combined inhibition (\texttt{E1.3\_PV1.3\_SST1.3}) produces the fastest perturbation decay ($\lambda_{\mathrm{FTLE}} = -5.18\text{ s}^{-1}$), whereas weakest inhibition (\texttt{E0.7\_PV0.7\_SST0.7}) decays slowest ($\lambda_{\mathrm{FTLE}} = -1.20\text{ s}^{-1}$) while maintaining asynchronous irregularity ($\mathrm{CV}_{\mathrm{ISI}} = 0.573\text{--}0.612$, Fano $= 0.819\text{--}0.838$).
+
+In the $2\times 2\times 2$ laminar Poisson drive sweep ($\mathrm{S}\times\mathrm{M}\times\mathrm{D} \in \{0.6, 1.4\}^3$, $n=3$ seeds; Figure~\ref{fig:fig5}; Table~\ref{tab:sweeps}), driving M (L4) increases Cable LFP SSIM ($\Delta\mathrm{SSIM} = +0.033$), whereas driving D (L5/6) reduces RWS contrast slope ($\Delta M = -0.133$). Twin-trajectory analysis (Figure~\ref{fig:fig6}) yields $\lambda_{\mathrm{FTLE}} \in [-4.69, -1.18]\text{ s}^{-1}$, showing comparable intrinsic and extrinsic stability ranges in the AI regime.
+
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\textwidth]{figures/fig4_herrera_pv_graded_suppression.png}
-\caption{\textbf{Graded L4 PV silencing ($0\text{--}100\%$, $n=5$ seeds).} (\textbf{A}) $M_E$ firing rate rises from $1.10\text{ Hz}$ to $12.53\text{ Hz}$ under $100\%$ disinhibition. (\textbf{B}) Raw $M_{\gamma 50}$ surge ($22.46\times$) vs.\ rate-normalized $M_{\gamma 50}/r_E$ ($1.97\times$).}
+\includegraphics[width=\textwidth]{figures/fig4_lyapunov_dynamics_celltype_2x2x2.png}
+\caption{\textbf{Lyapunov-like dynamical map of the $\mathrm{E}\times\mathrm{PV}\times\mathrm{SST}$ $2\times 2\times 2$ sweep.} (\textbf{A}) Twin-trajectory divergence $\log\|\Delta\mathrm{RWS}(t)\|_2$. (\textbf{B}) $\lambda_{\mathrm{FTLE}}$ vs.\ RWS slope $M$ colored by $\mathrm{CV}_{\mathrm{ISI}}$. (\textbf{C}) $\mathrm{CV}_{\mathrm{ISI}}$ and Fano factor across all 8 corners. (\textbf{D}) $(\mathrm{RWS}_S, \mathrm{RWS}_D)$ phase portraits.}
 \label{fig:fig4}
 \end{figure}
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\textwidth]{figures/fig5_herrera_l4_to_l56_swaps.png}
-\caption{\textbf{Isolated $\text{L4}\leftrightarrow\text{L5/6}$ swaps ($n=5$ seeds).} (\textbf{A}) RWS contrast slope $M$ collapses on density ($+0.005$) and connectivity ($-0.129$) swaps, halves on $\tau_{\mathrm{PV}}$ swap ($+0.236$), and remains invariant to external drive swap ($+0.455$). (\textbf{B}) Physical Cable LFP $r_{\gamma 40}$ flips negative ($-0.402$) on density swap.}
+\includegraphics[width=\textwidth]{figures/fig5_poisson_drive_2x2x2_sweeps.png}
+\caption{\textbf{Laminar Poisson drive $2\times 2\times 2$ sweep ($\mathrm{S}\times\mathrm{M}\times\mathrm{D}$, $n=3$ seeds).} Top two rows: all 8 corner SL maps. (\textbf{I}) Layer E firing rates across corners. (\textbf{J}) Exact $2\times 2\times 2$ factorial main effects on RWS slope $M$ and Physical Cable LFP SSIM.}
 \label{fig:fig5}
 \end{figure}
 
-\subsection{Graded Endogenous Ephaptic Coupling and Off-Probe Referencing Geometry}
-Across graded ephaptic gains $\alpha_{\mathrm{eph}} \in \{0, 1, 5, 20\}$ on \texttt{N2} ($n=5$ seeds; Figure~\ref{fig:fig6}A--B), somatic ephaptic deflection scales linearly ($\delta V_{\mathrm{eph,rms}} = 0.0000, 0.0513, 0.2528, 1.0350\text{ mV}$) while de-confounded \texttt{W\_Int\_1200ms\_randPhi} F1 orientation decoding fluctuates around chance ($d' = -0.098, +1.122, -0.593, +0.964$; $n=8$ trials/class). Finally, comparing referencing geometries under exact Kirchhoff conservation ($\max\text{err} = 1.18\times 10^{-16}$; Figure~\ref{fig:fig6}C) confirms that off-probe guide-tube ($-0.80\text{ mm}$: $r_{\alpha\beta} = +0.639$, $r_{\gamma 40} = +0.477$) and off-probe pial referencing ($-0.70\text{ mm}$: $r_{\alpha\beta} = +0.736$, $r_{\gamma 40} = +0.465$) both recover joint positive $\alpha/\beta$ and $\gamma$ LFP organization, whereas unipolar ($r_{\alpha\beta} = -0.214$) and 1D CSD ($r_{\alpha\beta} = -0.248$) invert $\alpha/\beta$.
-
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\textwidth]{figures/fig6_herrera_ephaptic_and_decoding.png}
-\caption{\textbf{Endogenous ephaptic sweep, F1 decoding, and off-probe referencing ($n=5$ seeds).} (\textbf{A}) Somatic $\delta V_{\mathrm{eph,rms}}$ scales linearly with $\alpha_{\mathrm{eph}}$. (\textbf{B}) \texttt{W\_Int\_1200ms\_randPhi} F1 $d'$ across $\alpha_{\mathrm{eph}}\in\{0,1,5,20\}$. (\textbf{C}) Physical Cable LFP agreement across unipolar, off-probe guide-tube ($-0.80\text{ mm}$), off-probe pia ($-0.70\text{ mm}$), and 1D CSD.}
+\includegraphics[width=\textwidth]{figures/fig6_lyapunov_dynamics_drive_2x2x2.png}
+\caption{\textbf{Lyapunov-like dynamical map of the $\mathrm{S}\times\mathrm{M}\times\mathrm{D}$ drive sweep.} (\textbf{A}) Twin divergence $\log\|\Delta\mathrm{RWS}(t)\|_2$. (\textbf{B}) $\lambda_{\mathrm{FTLE}}$ vs.\ RWS slope $M$. (\textbf{C}) $\mathrm{CV}_{\mathrm{ISI}}$ and Fano across corners. (\textbf{D}) Intrinsic ($\mathrm{E}\times\mathrm{PV}\times\mathrm{SST}$) vs.\ extrinsic ($\mathrm{S}\times\mathrm{M}\times\mathrm{D}$) $\lambda_{\mathrm{FTLE}}$ range.}
 \label{fig:fig6}
 \end{figure}
 
-\section{Discussion and Historical Control Note}
-These results demonstrate that the canonical spectrolaminar motif---both in RWS synaptic proxies and in Kirchhoff-conserving thick-tufted physical cable LFPs---emerges naturally from Chen et al.\ (2023) primate cell-type densities, Allen/Campagnola connectivity, and \texttt{PORT\_SPEC} recurrent conductance scales without spectral optimization or hand-tuned layer weight multipliers. Shuffled-density nulls, VIP ablation, deep SST silencing, and $\text{M}\leftrightarrow\text{D}$ swaps establish that laminar inhibitory-subtype gradients and intrinsic connectivity are causally required, while external drive swaps are invariant.
+\begin{table}[htbp]
+\centering
+\caption{\textbf{Representative corners of the $2\times 2\times 2$ cell-type and Poisson-drive sweeps ($n=3$ seeds) and spatial toy model.}}
+\label{tab:sweeps}
+\small
+\begin{tabular}{lccccc}
+\toprule
+Condition & $\lambda_{\mathrm{FTLE}}$ ($\text{s}^{-1}$) & $\mathrm{CV}_{\mathrm{ISI}}$ & RWS $M$ & Cable $r_{\alpha\beta}$ & Cable SSIM \\
+\midrule
+\texttt{E0.7\_PV0.7\_SST0.7} & $-1.20$ & $0.606$ & $+0.176$ & $+0.787$ & $-0.028$ \\
+\texttt{E0.7\_PV0.7\_SST1.3} & $-4.91$ & $0.591$ & $+0.168$ & $+0.834$ & $-0.025$ \\
+\texttt{E1.3\_PV1.3\_SST1.3} & $-5.18$ & $0.593$ & $-0.033$ & $+0.774$ & $-0.029$ \\
+\texttt{S0.6\_M0.6\_D0.6} & $-4.69$ & $0.503$ & $+0.195$ & $+0.769$ & $-0.020$ \\
+\texttt{S0.6\_M1.4\_D0.6} & $-1.80$ & $0.611$ & $+0.046$ & $+0.877$ & $+0.092$ \\
+\texttt{S1.4\_M1.4\_D1.4} & $-3.00$ & $0.638$ & $-0.031$ & $+0.824$ & $-0.034$ \\
+\midrule
+Toy Campbell ($T\to\infty$, $\rho=0$) & --- & --- & --- & $+0.767$ & $+0.425$ \\
+Toy MC ($T=60\text{ s}$) & --- & --- & --- & $+0.738$ & $+0.403$ \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-We explicitly preserve two earlier methodological findings as documented controls: (i) in our earlier 1,350-neuron weak-recurrence column (\texttt{U4}, $w_0=0.8\text{ nS}$), finite-size Poisson shot noise ($r/N_E$ $1.9\times$ higher in D than M) masked narrowband oscillations; and (ii) our earlier \texttt{pia\_m0.50} reference subtracted interior contact 3 ($-0.50\text{ mm}$), zeroing channel 3 identically and inflating 1D $r_{\alpha\beta}$ from $+0.254$ to $+0.705$ despite horizontal banding. Evaluating true off-probe references ($-0.70\text{ mm}$, $-0.80\text{ mm}$) and 2D $\mathrm{SSIM}$ eliminates that artifact.
+\subsection{Vanilla Spatial Point-Process Toy Model and Long-Term Campbell Limit (Figure 7)}
+Finally, we distributed $N=5{,}000$ uncoupled Poisson neurons (`E`, `PV`, `SST`) in 3D cortical space matching Chen et al.\ (2023) densities and the exact Figure~\ref{fig:fig2} firing rates, filtered through exponential synaptic kernels ($\tau_{\mathrm{AMPA}}=2$, $\tau_{\mathrm{PV}}=4/4/8$, $\tau_{\mathrm{SST}}=15\text{ ms}$) and projected through the same Kirchhoff-conserving `pia_m0.70` cable operator (Figure~\ref{fig:fig7}A). The closed-form Campbell-theorem $T\to\infty$ SL map ($\rho=0$; Figure~\ref{fig:fig7}B) achieves **$r_{\alpha\beta} = +0.767$, $r_{\gamma 40} = +0.551$, and $\mathrm{SSIM} = 0.425$** against empirical macaque \texttt{PROTO} (Figure~\ref{fig:fig7}D), preserved across weak common-input correlations $\rho \in \{0.005, 0.02, 0.05\}$ ($r_{\gamma 40} = +0.507\text{ to }+0.538$, $\mathrm{SSIM} = 0.403\text{ to }0.431$; Figure~\ref{fig:fig7}F). Finite-horizon Monte Carlo simulations ($T = 2, 5, 20, 60\text{ s}$; Figure~\ref{fig:fig7}C,E) converge smoothly onto the Campbell limit ($\mathrm{SSIM} = 0.319 \to 0.386 \to 0.415 \to 0.403$). This cleanly separates the intrinsic spatial-kinetic origin of the spectrolaminar motif from the external AMPA shot-noise mask present in the coupled AI cable LFP.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig7_spatial_point_process_toy_model.png}
+\caption{\textbf{Vanilla 3D spatial point-process toy model and Campbell $T\to\infty$ limit.} (\textbf{A}) 3D spatial distribution of rate-matched uncoupled `E`, `PV`, and `SST` sources. (\textbf{B}) Closed-form Campbell $T\to\infty$ SL map ($\rho=0$: $r_{\alpha\beta}=+0.77$, $r_{\gamma 40}=+0.55$, $\mathrm{SSIM}=0.42$). (\textbf{C}) Monte Carlo realization ($T=60\text{ s}$, $\mathrm{SSIM}=0.40$). (\textbf{D}) Empirical macaque \texttt{PROTO}. (\textbf{E}) Convergence over $T=2\text{--}60\text{ s}$. (\textbf{F}) Correlation sweep $\rho \in [0, 0.05]$ vs.\ coupled Figure~\ref{fig:fig2}.}
+\label{fig:fig7}
+\end{figure}
 
 \section{Methods}
-The 5,000-neuron column (Figure~\ref{fig:fig1}A) uses Chen et al.\ (2023) V1 proportions \citep{Chen2023}, \texttt{JaxFNE} AdEx defaults \citep{JaxFNE,Jomission}, and Campagnola et al.\ (2022) kinetics \citep{Campagnola2022} integrated at $\Delta t = 0.2\text{ ms}$ ($5{,}000\text{ ms}$ trials, initial $1{,}000\text{ ms}$ discarded). RWS and physical cable cross-spectra are computed with 1-s DPSS multitaper windows ($2\text{ Hz}$ smoothing) across 21 empirical depth bins ($-0.60\text{ to }+0.40\text{ mm}$ rel.\ L4) and compared against empirical macaque \texttt{PROTO} via Pearson $r$ and 2D Wang et al.\ (2004) SSIM.
+All simulations used \texttt{JaxFNE} \citep{JaxFNE,Jomission} at $\Delta t = 0.2\text{ ms}$, with 1-s DPSS multitaper cross-spectra ($2\text{ Hz}$ smoothing) across 21 empirical depth contacts ($-0.60\text{ to }+0.40\text{ mm}$ rel.\ L4) and strictly off-probe referencing ($z_{\mathrm{ref}} = -0.70, -0.80\text{ mm}$).
 
 \bibliographystyle{unsrtnat}
 \bibliography{refs}

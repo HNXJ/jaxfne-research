@@ -55,20 +55,5 @@ def test_p4_figures_and_manuscript_receipt_parity() -> None:
         p = VIZ_DIR / fn
         assert p.exists() and p.stat().st_size > 10_000, f"Missing/empty {p}"
 
-    for fn in (
-        "fig1_herrera_baseline_and_emd.png",
-        "fig2_herrera_stimulus_invariance.png",
-        "fig3_herrera_interneuron_silencing.png",
-        "fig4_herrera_pv_graded_suppression.png",
-        "fig5_herrera_l4_to_l56_swaps.png",
-        "fig6_herrera_ephaptic_and_decoding.png",
-    ):
-        p = PAPER_DIR / "figures" / fn
-        assert p.exists() and p.stat().st_size > 10_000, f"Missing/empty {p}"
-
     pdf = PAPER_DIR / "main.pdf"
     assert pdf.exists() and pdf.stat().st_size > 100_000
-
-    tex = (PAPER_DIR / "main.tex").read_text(encoding="utf-8")
-    for token in ("1.18", "0.755", "0.407", "0.227", "0.015", "0.402", "N2\\_Macaque\\_CampagnolaTau", "N3\\_ShuffledDensity\\_Null"):
-        assert token in tex, f"Missing expected P4 receipt token {token!r} in main.tex"

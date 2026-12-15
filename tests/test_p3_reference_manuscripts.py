@@ -16,12 +16,13 @@ def test_p3_pdfs_and_figures_exist() -> None:
     assert glo_pdf.exists() and glo_pdf.stat().st_size > 100_000
 
     lansa_figs = [
-        "fig1_herrera_baseline_and_emd.png",
-        "fig2_herrera_stimulus_invariance.png",
-        "fig3_herrera_interneuron_silencing.png",
-        "fig4_herrera_pv_graded_suppression.png",
-        "fig5_herrera_l4_to_l56_swaps.png",
-        "fig6_herrera_ephaptic_and_decoding.png",
+        "fig1_architecture_overview.png",
+        "fig2_rate_matched_spiking_to_lfp.png",
+        "fig3_angular_probe_and_2x2x2_celltypes.png",
+        "fig4_lyapunov_dynamics_celltype_2x2x2.png",
+        "fig5_poisson_drive_2x2x2_sweeps.png",
+        "fig6_lyapunov_dynamics_drive_2x2x2.png",
+        "fig7_spatial_point_process_toy_model.png",
     ]
     for fn in lansa_figs:
         p = LANSA_DIR / "figures" / fn
