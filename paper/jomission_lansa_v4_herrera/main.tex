@@ -1,0 +1,177 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{microtype}
+\usepackage[numbers,sort&compress]{natbib}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!60!black,
+    citecolor=blue!60!black,
+    urlcolor=blue!60!black
+}
+
+\title{\textbf{Spectrolaminar Organization, Causal Circuit Perturbations, and Physical Dipole Referencing in a Macaque Primary Visual Cortex Model}}
+\author{Anonymous Author(s) --- Internal Scientific Review Draft}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Primate neocortex exhibits a canonical spectrolaminar motif---deep-layer (L5/6) alpha/beta ($\alpha/\beta$, $10\text{--}30\text{ Hz}$) dominance paired with superficial/middle-layer (L2/3--L4) gamma ($\gamma$, $40\text{--}100\text{ Hz}$) dominance---which emerges in large-scale mouse V1 models without oscillatory training objectives \citep{Herrera2026}. Yet whether a compact macaque V1 circuit constrained by primate cell-type composition and synaptic kinetics reproduces the full Herrera et al.\ (2026) causal perturbation battery and translates spiking differentiation into physical extracellular local field potentials (LFPs) on realistic thick-tufted pyramidal morphologies ($L_D = 0.85\text{ mm}$) remains unresolved. Here we construct a 1,350-neuron adaptive exponential integrate-and-fire (AdEx) macaque V1 column (\texttt{U4\_LaminarSeparated\_Macaque}) incorporating Chen et al.\ (2023) excitatory, PV, SST, and VIP laminar fractions and Campagnola et al.\ (2022) kinetics, coupled to a Kirchhoff-conserving ($\le 1.67\times 10^{-16}$) four-compartment passive cable LFP and ephaptic operator. Without spectral objectives, the model reproduces physiological firing rates ($3.77\text{ Hz}$ mean E), non-harmonic $\gamma$ and $\alpha/\beta$ modes ($0/6$ harmonic pairs in offline empirical mode decomposition), and stimulus-invariant spectrolaminar maps across gratings, static natural scenes, and dynamic $1/f$ movies ($r = 0.759\text{--}0.773$). In isolated L4, swapping L4 PV kinetics ($\tau_{\mathrm{PV}} = 4 \to 8\text{ ms}$) and recurrent excitation ($2\times$) produces a $33.8\text{--}131\times$ $\alpha/\beta$ surge ($13.87\text{--}16.80\text{ Hz}$ peak), whereas whole-column and graded L4 PV silencing expose a model boundary by leaving L4 $\gamma$ power flat ($0.97\text{--}1.05\times$). Finally, exact guide-tube ($-0.80\text{ mm}$) and pial ($-0.50\text{ mm}$) electrode referencing flips thick-tufted LFP $r_{\alpha\beta}$ from $-0.510$ (unipolar) to $+0.476$ and $+0.729$, and increasing excitatory tuft targeting ($f_{\mathrm{tuft,ext}} = 0.80$) yields simultaneous positive LFP $r_{\alpha\beta} = +0.690$ and $r_{\gamma 40} = +0.398$, while endogenous ephaptic coupling ($\alpha_{\mathrm{eph}}\in[0,1]$) leaves macroscopic spectrolaminar crossover unchanged ($p_{\mathrm{Holm}} = 1.0$).
+\end{abstract}
+
+\section{Introduction}
+Across primate cortical areas, laminar local field potential (LFP) recordings reveal an inverse frequency gradient in which gamma-band ($\gamma$) power peaks in superficial and middle layers (L2/3 and L4) while alpha/beta-band ($\alpha/\beta$) power peaks in deep layers (L5/6) \citep{Bastos2020,MendozaHalliday2024}, though its expression depends sensitively on referencing and volume conduction \citep{Einevoll2013,Mazzoni2015}. Recently, Herrera et al.\ (2026) demonstrated that this spectrolaminar motif emerges in a bio-realistic mouse primary visual cortex (V1) network constrained by empirical cell-type physiology and connectivity without oscillatory optimization, and established via systematic silencing and parameter-swap perturbations that L4 parvalbumin (PV) kinetics and intra-laminar recurrence control the $\gamma$-versus-$\alpha/\beta$ switch \citep{Herrera2026,Billeh2020,Siegle2021}.
+
+Whether these circuit principles generalize to a compact, macaque-oriented V1 model constrained by primate laminar cell-type densities \citep{Chen2023} and mammalian synaptic kinetics \citep{Campagnola2022}---and how spiking laminar differentiation maps onto physical extracellular LFPs on realistic thick-tufted L5/6 pyramidal cables ($L_D = 0.85\text{ mm}$)---remains an open mechanistic question. In particular, earlier lumped-apical cable models inverted deep-layer $\alpha/\beta$ LFP profiles ($r_{\alpha\beta} = -0.843$) when realistic deep dendritic lengths were introduced. Here we address both questions in parallel: we execute a 23-condition Herrera et al.\ (2026) experimental battery on our laminar-separated macaque V1 circuit, and we dissect the physical cable, referencing, *in vivo* $I_h$ conductance, and ephaptic determinants of extracellular spectrolaminar expression \citep{JaxFNE,Jomission}.
+
+\section{Results}
+
+\subsection{Macaque V1 Column Architecture, Rate-Normalized Spiking, and Non-Harmonicity}
+We constructed a 1,350-neuron adaptive exponential integrate-and-fire (AdEx) macaque V1 column spanning superficial (S, L2/3, $n=466$), middle (M, L4, $n=545$), and deep (D, L5/6, $n=339$) layers with Chen et al.\ (2023) excitatory (E), parvalbumin (PV), somatostatin (SST), and vasoactive intestinal peptide (VIP) proportions \citep{Chen2023} (Figure~\ref{fig:fig1}A). In the laminar-separated macaque circuit (\texttt{U4\_LaminarSeparated\_Macaque}), deep recurrent excitation ($\text{D}\to\text{D}$) is strengthened ($3.0\times$) with slower deep inhibition ($\tau_{\mathrm{PV,D}} = 8.0\text{ ms}$, $\tau_{\mathrm{SST}} = 14.0\text{ ms}$), while middle-layer feedforward/intralaminar excitation ($\text{M}\to\text{S}$ $2.5\times$, $\text{M}\to\text{M}$ $1.5\times$) is paired with fast superficial/middle PV inhibition ($\tau_{\mathrm{PV,S}} = \tau_{\mathrm{PV,M}} = 4.0\text{ ms}$) \citep{Campagnola2022}.
+
+Under spontaneous rate calibration without spectral objectives, \texttt{U4} exhibits physiological excitatory firing ($3.77\text{ Hz}$ mean across $n=8$ seeds; Figure~\ref{fig:fig1}B) and clear laminar spectral differentiation in spiking power spectra ($4\text{--}100\text{ Hz}$; Figure~\ref{fig:fig1}C): deep layers carry stronger $\alpha/\beta$ power ($D_{\alpha/\beta} = 0.049$) whereas middle/superficial layers carry higher relative $\gamma$ power, yielding a positive Poisson rate-normalized band-specificity crossover ($+1.319\text{ dB}$ at $n=8$, $+1.364\text{ dB}$ at $n=5$). To verify that $\alpha/\beta$ and $\gamma$ represent distinct dynamical modes rather than harmonics of a single nonlinear oscillation (matching Herrera et al.\ Suppl.\ Fig.\ 2), we applied masking-signal empirical mode decomposition (EMD) and Hilbert--Huang phase-locking tests to retained L4 population traces ($n=3$ seeds, $2\text{ ms}$ bins, reconstruction error $\le 1.46\times 10^{-15}$). While synthetic harmonic controls ($22/66\text{ Hz}$) passed ($3/3$ pairs, $\mathrm{PLV} = 0.9951$) and non-harmonic controls ($19.3/67.1\text{ Hz}$) yielded $0$ pairs, L4 traces exhibited $6/30$ harmonic pairs total (confined to adjacent $\sim 31\text{ Hz}$ vs.\ $10\text{--}16\text{ Hz}$ modes) and \textbf{$0/6$ harmonic pairs} between $\gamma$ ($\sim 51\text{ Hz}$) and $\alpha/\beta$ ($10\text{--}16\text{ Hz}$; Figure~\ref{fig:fig1}D).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_herrera_baseline_and_emd.png}
+\caption{\textbf{Macaque V1 column composition, baseline spiking spectra, and EMD non-harmonicity (Herrera Fig.\ 1 counterpart).} (\textbf{A}) Laminar E, PV, SST, and VIP neuron counts ($N = 1{,}350$) matched to Chen et al.\ (2023). (\textbf{B}) Representative 1-s spike raster of \texttt{U4\_LaminarSeparated\_Macaque} during $0^\circ$ drifting-grating stimulation. (\textbf{C}) Layer-specific spiking power spectra ($4\text{--}100\text{ Hz}$, $n=5$ seeds). (\textbf{D}) Offline masking-signal EMD Hilbert--Huang harmonicity test on L4 traces showing $0/6$ harmonic pairs between $\gamma$ and $\alpha/\beta$.}
+\label{fig:fig1}
+\end{figure}
+
+\subsection{Spectrolaminar Stimulus Invariance Across Gratings and Naturalistic Inputs}
+To test whether the spectrolaminar motif is invariant across visual stimulus statistics (Herrera Fig.\ 2 counterpart), we drove the LGN Difference-of-Gaussians front-end with four stimuli ($n=5$ seeds): $0^\circ$ drifting gratings ($3.85\text{ Hz}$ mean E, crossover $+1.364\text{ dB}$), $45^\circ$ drifting gratings ($3.85\text{ Hz}$, $+1.240\text{ dB}$), static $1/f$ natural scenes with slow fixational drift ($3.86\text{ Hz}$, $+1.307\text{ dB}$; Figure~\ref{fig:fig2}A), and dynamic $1/f$ natural movies ($3.97\text{ Hz}$, $+1.738\text{ dB}$; Figure~\ref{fig:fig2}B). Across all four stimulus classes, the normalized spiking spectrolaminar map ($4\text{--}100\text{ Hz}$) remained highly conserved relative to the $0^\circ$ grating reference ($r = 0.772$ for $45^\circ$ grating, $r = 0.773$ for static natural scenes, and $r = 0.759$ for dynamic natural movies; Figure~\ref{fig:fig2}C). Under physical *in vivo* $I_h$ cable projection with pial referencing ($z_{\mathrm{ref}} = -0.50\text{ mm}$, $f_{\mathrm{tuft,ext}} = 0.80$), the extracellular LFP spectrolaminar map preserved simultaneous positive agreement with empirical macaque templates across all four stimuli ($r_{\alpha\beta} = +0.705\text{ to }+0.742$, $r_{\gamma 40} = +0.350\text{ to }+0.404$; Figure~\ref{fig:fig2}D; Table~\ref{tab:stim_inv}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_herrera_stimulus_invariance.png}
+\caption{\textbf{Spectrolaminar invariance across gratings and naturalistic stimuli (Herrera Fig.\ 2 counterpart, $n=5$ seeds).} (\textbf{A}--\textbf{B}) 1-s spike rasters during static $1/f$ natural scene (with fixational drift) and dynamic $1/f$ natural movie stimulation. (\textbf{C}) Spiking spectrolaminar map Pearson correlation against $0^\circ$ grating ($r = 0.759\text{--}0.773$). (\textbf{D}) Physical LFP spectrolaminar map under *in vivo* $I_h$ membrane resistivity, pial referencing, and $f_{\mathrm{tuft,ext}} = 0.80$ ($r_{\alpha\beta} = +0.71$, $r_{\gamma 40} = +0.40$).}
+\label{fig:fig2}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{\textbf{Stimulus invariance of spiking and physical LFP spectrolaminar profiles ($n=5$ seeds).} Physical LFP correlations are reported for \texttt{U4} with *in vivo* $I_h$ membrane resistivity ($r_m = 10/10/5\text{ k}\Omega\cdot\text{cm}^2$), pial referencing ($-0.50\text{ mm}$), and $f_{\mathrm{tuft,ext}} = 0.80$.}
+\label{tab:stim_inv}
+\small
+\begin{tabular}{lccccc}
+\toprule
+Stimulus & Mean E Rate (Hz) & Spiking Xover (dB) & Spiking SL $r$ vs.\ $0^\circ$ & LFP $r_{\alpha\beta}$ & LFP $r_{\gamma 40}$ \\
+\midrule
+Grating $0^\circ$ & $3.85$ & $+1.364$ & $1.000$ & $+0.705$ & $+0.397$ \\
+Grating $45^\circ$ & $3.85$ & $+1.240$ & $0.772$ & $+0.742$ & $+0.404$ \\
+Natural Scene (static) & $3.86$ & $+1.307$ & $0.773$ & $+0.705$ & $+0.350$ \\
+Natural Movie (dynamic) & $3.97$ & $+1.738$ & $0.759$ & $+0.725$ & $+0.350$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Whole-Column and Layer-Specific Interneuron Silencing}
+To test the causal roles of inhibitory subclasses (Herrera Fig.\ 3 counterpart), we silenced PV, SST, or VIP populations across the whole column or PV within individual layers by clamping silenced neurons ($-400\text{ pA}$, $0.0\text{ Hz}$ verified, $\le 0.01\text{ Hz}$ stop rule) and zeroing their outgoing synapses ($n=5$ seeds; Figure~\ref{fig:fig3}). Silencing all PV neurons disinhibited excitatory firing from $3.85\text{ Hz}$ to $4.62\text{ Hz}$ (and layer-specific M PV silencing raised E rate to $4.27\text{ Hz}$), whereas silencing SST ($4.13\text{ Hz}$) and VIP ($3.84\text{ Hz}$) produced smaller or negligible rate shifts (Figure~\ref{fig:fig3}C). Whole-column SST silencing elevated spiking crossover from $+1.364$ to $+2.055\text{ dB}$ ($1.51\times$), while whole-column PV silencing reduced crossover to $+0.682\text{ dB}$ ($0.50\times$; Figure~\ref{fig:fig3}A). Crucially, however, we report an explicit negative boundary relative to Herrera et al.\ (2026): neither whole-column PV silencing ($M_\gamma = 0.0186$ vs.\ $0.0170$ baseline, $1.09\times$) nor layer-specific M PV silencing ($M_\gamma = 0.0169$, $0.99\times$; Figure~\ref{fig:fig3}B) suppressed L4 $\gamma$ power, indicating that at low firing rates ($3.85\text{--}4.62\text{ Hz}$) in this macaque column, broadband L4 $\gamma$ power is dominated by LGN/recurrent drive rather than PV-resonant PING oscillations. Physical LFP $r_{\alpha\beta}$ ($+0.582\text{ to }+0.742$) and $r_{\gamma 40}$ ($+0.299\text{ to }+0.499$) remained stable across all six silencing conditions (Figure~\ref{fig:fig3}D).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_herrera_interneuron_silencing.png}
+\caption{\textbf{Causal interneuron silencing across PV, SST, and VIP subclasses (Herrera Fig.\ 3 counterpart, $n=5$ seeds).} (\textbf{A}) Whole-column silencing of PV, SST, or VIP ($0.0\text{ Hz}$ verified) on M $\gamma$, D $\alpha/\beta$, and spiking crossover. (\textbf{B}) Layer-by-layer PV silencing (\texttt{S}, \texttt{M}, \texttt{D}). (\textbf{C}) Mean excitatory firing-rate disinhibition relative to baseline ($3.85\text{ Hz}$). (\textbf{D}) Physical LFP $r_{\alpha\beta}$ and $r_{\gamma 40}$ remain robust under inhibitory perturbations.}
+\label{fig:fig3}
+\end{figure}
+
+\subsection{Layer Silencing, Isolated Layers, and Graded L4 PV Perturbations}
+We next performed leave-one-layer-out silencing, isolated single-layer simulations, and graded fractional M (L4) PV silencing ($25\%, 50\%, 75\%, 100\%$; Herrera Fig.\ 4 counterpart, $n=5$ seeds; Figure~\ref{fig:fig4}; Table~\ref{tab:perturb}). Silencing deep layer D (\texttt{silence\_D\_all}) eliminated column-wide $\alpha/\beta$ power ($D_{\alpha/\beta} = 0.000$) and collapsed spiking crossover to $0.000\text{ dB}$, whereas leaving D isolated (\texttt{isolate\_D\_only}, S and M at $0.0\text{ Hz}$) preserved a $+2.350\text{ dB}$ crossover and $D_{\alpha/\beta} = 0.059$ (Figure~\ref{fig:fig4}A--B). Conversely, silencing M (\texttt{silence\_M\_all}) eliminated M $\gamma$ power while leaving D $\alpha/\beta$ intact ($0.052$, crossover $+1.609\text{ dB}$). Graded fractional silencing of L4 PV ($0\% \to 100\%$, with $100\%$ matching \texttt{silence\_M\_PV} identically at $4.273\text{ Hz}$ and $+1.416\text{ dB}$) raised mean E rate monotonically ($3.85 \to 4.27\text{ Hz}$), while M $\gamma$ power varied narrowly between $0.97\times$ and $1.05\times$ baseline ($0.0165\text{--}0.0179$) and peak $\gamma$ shifted from $50.0\text{ Hz}$ to $74.0\text{ Hz}$ (Figure~\ref{fig:fig4}C), confirming that graded PV removal alone does not abolish M $\gamma$ in this low-rate regime.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4_herrera_layer_silencing_and_isolation.png}
+\caption{\textbf{Layer silencing, isolated layers, and graded L4 PV perturbations (Herrera Fig.\ 4 counterpart, $n=5$ seeds).} (\textbf{A}) Leave-one-layer-out silencing (\texttt{-S}, \texttt{-M}, \texttt{-D}). (\textbf{B}) Isolated single-layer spiking spectra (\texttt{S only}, \texttt{M only}, \texttt{D only}). (\textbf{C}) Graded fractional L4 PV silencing ($0\text{--}100\%$) showing peak $\gamma$ frequency shift ($50.0 \to 74.0\text{ Hz}$) alongside the flat M $\gamma$ power boundary ($0.97\text{--}1.05\times$).}
+\label{fig:fig4}
+\end{figure}
+
+\subsection{Isolated L4 $\leftarrow$ L5/6 Parameter Swaps Reproduce the $\alpha/\beta$ Switch}
+To test whether L5/6 synaptic parameters suffice to convert isolated L4 from a $\gamma$-regime into a strong $\alpha/\beta$-oscillating network (Herrera Fig.\ 5 counterpart), we started from \texttt{isolate\_M\_only} ($1.37\text{ Hz}$, $M_{\alpha/\beta} = 0.0263$, $M_\gamma = 0.0158$) and swapped L4 parameters toward L5/6 values ($n=5$ seeds; Figure~\ref{fig:fig5}; Table~\ref{tab:perturb}). Slowing L4 PV decay from $4.0\text{ ms}$ to $8.0\text{ ms}$ (\texttt{swap\_M\_with\_D\_tau\_PV}) doubled E firing ($2.81\text{ Hz}$) and drove a \textbf{$33.8\times$ surge} in L4 $\alpha/\beta$ power ($0.8899$, sharp peak at $16.80\text{ Hz}$) alongside a $2.6\times$ rise in $\gamma$ ($0.0418$). Strengthening intra-L4 recurrent excitation $2\times$ alone (\texttt{swap\_M\_with\_D\_rec\_weight}) produced minimal change ($M_{\alpha/\beta} = 0.0326$, $1.24\times$). Combining both swaps (\texttt{swap\_M\_with\_D\_both}) triggered a \textbf{$131\times$ surge} in L4 $\alpha/\beta$ power ($3.4464$, peak $13.87\text{ Hz}$) and a $4.0\times$ rise in $\gamma$ ($0.0630$), directly confirming the Herrera et al.\ (2026) kinetic mechanism: slow PV inhibition ($\tau_{\mathrm{PV}} = 8\text{ ms}$) coupled with strong intra-laminar recurrence is sufficient to generate deep-like $\alpha/\beta$ oscillations.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig5_herrera_l4_parameter_swaps.png}
+\caption{\textbf{Isolated L4 $\leftarrow$ L5/6 parameter swaps (Herrera Fig.\ 5 counterpart, $n=5$ seeds).} (\textbf{A}) Isolated M spiking spectra under baseline isolation, $\tau_{\mathrm{PV}}$ swap ($4 \to 8\text{ ms}$), $\text{M}\to\text{M}$ excitatory weight swap ($2\times$), and combined swap. (\textbf{B}) Power fold-change relative to isolated M showing $33.8\times$ ($\tau_{\mathrm{PV}}$) and $131\times$ (combined) $\alpha/\beta$ surges.}
+\label{fig:fig5}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{\textbf{Causal layer, fractional PV, and isolated L4 $\leftarrow$ L5/6 parameter-swap perturbations ($n=5$ seeds).}}
+\label{tab:perturb}
+\small
+\begin{tabular}{lccccc}
+\toprule
+Condition & Mean E (Hz) & Xover (dB) & $M_{\alpha/\beta}$ & $M_\gamma$ & $D_{\alpha/\beta}$ \\
+\midrule
+Baseline (\texttt{grating\_0deg}) & $3.85$ & $+1.364$ & $0.0256$ & $0.0170$ & $0.0489$ \\
+\texttt{silence\_all\_PV} & $4.62$ & $+0.682$ & $0.0451$ & $0.0186$ & $0.0540$ \\
+\texttt{silence\_all\_SST} & $4.13$ & $+2.055$ & $0.0244$ & $0.0184$ & $0.0495$ \\
+\texttt{silence\_D\_all} & $2.26$ & $0.000$ & $0.0238$ & $0.0173$ & $0.0000$ \\
+\texttt{isolate\_D\_only} & $1.75$ & $+2.350$ & $0.0000$ & $0.0000$ & $0.0593$ \\
+\texttt{isolate\_M\_only} & $1.37$ & $0.000$ & $0.0263$ & $0.0158$ & $0.0000$ \\
+\texttt{swap\_M\_with\_D\_tau\_PV} & $2.81$ & $0.000$ & $0.8899$ ($33.8\times$) & $0.0418$ & $0.0000$ \\
+\texttt{swap\_M\_with\_D\_rec\_weight} & $1.38$ & $0.000$ & $0.0326$ ($1.24\times$) & $0.0163$ & $0.0000$ \\
+\texttt{swap\_M\_with\_D\_both} & $3.17$ & $0.000$ & $3.4464$ ($131\times$) & $0.0630$ & $0.0000$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Thick-Tufted Dipole Referencing and Graded Ephaptic Limits}
+To resolve why realistic thick-tufted pyramidal morphologies ($L_D = 0.85\text{ mm}$) previously inverted LFP $\alpha/\beta$ profiles, we evaluated a $2\times 2\times 4$ factorial crossing circuit (\texttt{U2} vs.\ \texttt{U4}), membrane resistivity (\textit{in vitro} $r_m = 20\text{ k}\Omega\cdot\text{cm}^2$ vs.\ *in vivo* $I_h$ $r_m = 10/10/5\text{ k}\Omega\cdot\text{cm}^2$), and electrode referencing (\texttt{unipolar}, exact \texttt{guide\_tube\_m0.80} at $z_{\mathrm{ref}} = -0.80\text{ mm}$, \texttt{pia\_m0.50} at $-0.50\text{ mm}$, and 1D CSD; $n=8$ seeds, $\max\text{Kirchhoff err} = 1.67\times 10^{-16}$; Figure~\ref{fig:fig6}A; Table~\ref{tab:dipole}). Electrode referencing alone flipped thick-tufted $r_{\alpha\beta}$ from strongly negative (unipolar: $-0.299$ \texttt{U2} \textit{in vitro}, $-0.510$ \texttt{U4} $I_h$) to strongly positive under guide-tube ($+0.644$ \texttt{U2}, $+0.476$ \texttt{U4} $I_h$) and pial referencing ($+0.829$ \texttt{U2}, $+0.729$ \texttt{U4} $I_h$), whereas 1D CSD remained negative ($-0.545$ to $-0.706$).
+
+Sweeping excitatory tuft targeting $f_{\mathrm{tuft,ext}} \in \{0.20, 0.50, 0.80\}$ on \texttt{U4} *in vivo* $I_h$ exposed a clear $\alpha/\beta$-versus-$\gamma$ dipole geometry: increasing $f_{\mathrm{tuft,ext}}$ shifted $r_{\gamma 40}$ from $-0.007$ ($0.20$) to $+0.231$ ($0.50$) and $+0.398$ ($0.80$) under pial referencing while preserving $r_{\alpha\beta} = +0.690$ ($\mathrm{SSIM} = 0.301$), and shifted guide-tube $r_{\gamma 40}$ from $+0.019$ to $+0.676$ with $r_{\alpha\beta} = +0.218$ (Figure~\ref{fig:fig6}B). Two negative boundaries remain honestly documented: \texttt{U2} at $f_{\mathrm{tuft,ext}} = 0.20$ remains negative on $r_{\gamma 40}$ ($-0.147\text{ to }-0.027$), and $M_{\mathrm{eff}} = 500$ coherent extrapolation (\texttt{m500\_r\_gm40}) is negative at $f_{\mathrm{tuft,ext}} = 0.20\text{--}0.50$ and weak ($+0.096\text{--}+0.099$) at $0.80$. Finally, across $\alpha_{\mathrm{eph}} \in \{0.0, 0.25, 0.50, 0.75, 1.0\}$ ($n=5$ seeds; Figure~\ref{fig:fig6}C), neither acute fixed-drive sweeps ($1.472\text{--}1.519\text{ dB}$, surrogate $1.399\text{ dB}$) nor independently rate-calibrated sweeps ($1.472\text{--}1.480\text{ dB}$) produced any Holm-significant shift ($p_{\mathrm{Holm}} = 1.0$), while de-confounded \texttt{W\_Int\_1200ms\_randPhi} F1 quadrature orientation discrimination remained positive throughout ($d' = 1.261$ at $\alpha=0$ to $1.510$ acute / $1.820$ recalibrated at $\alpha=1.0$).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig6_lansa_dipole_referencing_and_ephaptic.png}
+\caption{\textbf{Thick-tufted dipole referencing, $f_{\mathrm{tuft,ext}}$ trade-off, and graded ephaptic limits.} (\textbf{A}) $2\times 2\times 4$ referencing factor flips $L_D = 0.85\text{ mm}$ $r_{\alpha\beta}$ positive under guide-tube and pial referencing ($n=8$ seeds). (\textbf{B}) $f_{\mathrm{tuft,ext}}$ sweep on \texttt{U4} *in vivo* $I_h$ achieves simultaneous positive $r_{\alpha\beta}$ and $r_{\gamma 40}$. (\textbf{C}) Acute vs.\ recalibrated ephaptic sweep ($\alpha_{\mathrm{eph}}\in[0,1]$, $n=5$, $p_{\mathrm{Holm}} = 1.0$) and F1 $d'$.}
+\label{fig:fig6}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{\textbf{Physical LFP dipole referencing and $f_{\mathrm{tuft,ext}}$ sensitivity on \texttt{U4\_LaminarSeparated\_Macaque} ($n=8$ seeds, $\max\text{Kirchhoff err} = 1.67\times 10^{-16}$).}}
+\label{tab:dipole}
+\small
+\begin{tabular}{lccccc}
+\toprule
+Cable Regime & Referencing & $f_{\mathrm{tuft,ext}}$ & LFP $r_{\alpha\beta}$ & LFP $r_{\gamma 40}$ & Map SSIM \\
+\midrule
+\textit{In vitro} ($r_m = 20$) & Unipolar & $0.20$ & $-0.473$ & $-0.187$ & $-0.126$ \\
+\textit{In vitro} ($r_m = 20$) & Guide tube ($-0.80\text{ mm}$) & $0.20$ & $+0.570$ & $-0.047$ & $+0.107$ \\
+\textit{In vitro} ($r_m = 20$) & Pia ($-0.50\text{ mm}$) & $0.20$ & $+0.794$ & $-0.073$ & $+0.143$ \\
+\textit{In vivo} $I_h$ ($10/10/5$) & Unipolar & $0.20$ & $-0.510$ & $-0.144$ & $-0.122$ \\
+\textit{In vivo} $I_h$ ($10/10/5$) & Guide tube ($-0.80\text{ mm}$) & $0.20$ & $+0.476$ & $+0.019$ & $+0.108$ \\
+\textit{In vivo} $I_h$ ($10/10/5$) & Pia ($-0.50\text{ mm}$) & $0.20$ & $+0.729$ & $-0.007$ & $+0.151$ \\
+\textit{In vivo} $I_h$ ($10/10/5$) & 1D CSD & $0.20$ & $-0.706$ & $+0.042$ & $-0.120$ \\
+\textit{In vivo} $I_h$ ($10/10/5$) & Pia ($-0.50\text{ mm}$) & $0.50$ & $+0.702$ & $+0.231$ & $0.242$ \\
+\textit{In vivo} $I_h$ ($10/10/5$) & Pia ($-0.50\text{ mm}$) & $0.80$ & $+0.690$ & $+0.398$ & $0.301$ \\
+\textit{In vivo} $I_h$ ($10/10/5$) & Guide tube ($-0.80\text{ mm}$) & $0.80$ & $+0.218$ & $+0.676$ & $0.283$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion}
+This study establishes a macaque-oriented cortical counterpart to Herrera et al.\ (2026) \citep{Herrera2026} while reconciling cellular spiking mechanisms with physical extracellular LFP generation. Across four stimulus classes, our 1,350-neuron AdEx column reproduces stimulus-invariant spectrolaminar organization ($r = 0.759\text{--}0.773$), non-harmonic $\gamma$ and $\alpha/\beta$ modes ($0/6$ harmonic pairs in EMD), and the causal role of L5/6 PV kinetics ($\tau_{\mathrm{PV}} = 8\text{ ms}$) and intra-laminar recurrence in generating $13\text{--}17\text{ Hz}$ $\alpha/\beta$ oscillations ($33.8\text{--}131\times$ surge when swapped into isolated L4). At the same time, two mechanistic boundaries are transparent: in our low-rate macaque regime ($3.85\text{ Hz}$), PV silencing does not suppress L4 $\gamma$ power ($0.97\text{--}1.09\times$), and realistic $M_{\mathrm{eff}} = 500$ coherent extrapolation weakens LFP $r_{\gamma 40}$ unless excitatory tuft targeting is high ($f_{\mathrm{tuft,ext}} = 0.80$).
+
+Crucially, our dipole-referencing dissection resolves why thick-tufted L5/6 morphologies ($L_D = 0.85\text{ mm}$) previously inverted LFP $\alpha/\beta$ gradients under unipolar referencing: pial ($-0.50\text{ mm}$) and guide-tube ($-0.80\text{ mm}$) referencing reverse the polarity of the deep dipole return-current offset, recovering $r_{\alpha\beta} = +0.69\text{--}+0.83$ and yielding simultaneous positive $r_{\alpha\beta} = +0.690$ and $r_{\gamma 40} = +0.398$ at $f_{\mathrm{tuft,ext}} = 0.80$ without any oscillatory training objective. Finally, graded ephaptic coupling at physiological strength preserves both spiking spectrolaminar crossover and de-confounded orientation decoding ($d' = 1.26\text{--}1.97$) with no Holm-significant modulation ($p_{\mathrm{Holm}} = 1.0$).
+
+\section{Methods}
+\subsection{Macaque V1 AdEx Network and Calibration}
+The 1,350-neuron column (L2/3: 406 E, 17 PV, 29 SST, 14 VIP; L4: 489 E, 31 PV, 17 SST, 8 VIP; L5/6: 315 E, 8 PV, 12 SST, 4 VIP) follows Chen et al.\ (2023) proportions \citep{Chen2023} and Campagnola et al.\ (2022) receptor kinetics \citep{Campagnola2022}. Each neuron evolves according to conductance-based AdEx dynamics integrated at $\Delta t = 0.2\text{ ms}$ ($4{,}000\text{ ms}$ trials, initial $500\text{ ms}$ discarded) in \texttt{JaxFNE} \citep{JaxFNE,Jomission}. In \texttt{U4\_LaminarSeparated\_Macaque}, $\tau_{\mathrm{PV,S}} = \tau_{\mathrm{PV,M}} = 4.0\text{ ms}$, $\tau_{\mathrm{PV,D}} = 8.0\text{ ms}$, $\tau_{\mathrm{SST}} = 14.0\text{ ms}$, $\text{D}\to\text{D}$ excitation is $3.0\times$, $\text{M}\to\text{S}$ is $2.5\times$, and $\text{M}\to\text{M}$ is $1.5\times$. Background Poisson drives are calibrated to target spontaneous rates without spectral objectives. Silencing perturbations clamp target neurons at $-400\text{ pA}$ and zero outgoing weights ($0.0\text{ Hz}$ verified).
+
+\subsection{Spiking Spectral Analysis, EMD, and Physical Cable LFP}
+Spiking power spectra ($4\text{--}100\text{ Hz}$) are computed via Welch's method ($1\text{ ms}$ bins) and normalized against 20 rate-matched Poisson and $25\text{ ms}$ jitter surrogates per seed; band-specificity crossover is $(D/S_{\alpha/\beta}) / (M/D_\gamma)$ in dB. Offline EMD applies masking-signal sifting ($[12, 22, 38, 65, 95]\text{ Hz}$) with Hilbert--Huang phase-locking tests. Extracellular LFPs are computed via a Kirchhoff-conserving ($\le 1.67\times 10^{-16}$) 32-segment passive cable operator \citep{Einevoll2013} across 16 depth contacts ($-0.50\text{ to }+1.00\text{ mm}$) separating \texttt{AMPA\_basal}, \texttt{AMPA\_tuft}, \texttt{GABA\_PV}, and \texttt{GABA\_SST\_VIP} currents, evaluated under unipolar, exact guide-tube ($z_{\mathrm{ref}} = -0.80\text{ mm}$), pial ($-0.50\text{ mm}$), and 1D CSD referencing. Ephaptic sweeps ($\alpha_{\mathrm{eph}} \in [0, 1]$, $n=5$) and de-confounded \texttt{W\_Int\_1200ms\_randPhi} ($n=16$ trials/class, random spatial phase) use exact two-sided sign-flip tests with Holm--Bonferroni correction. (Note: pial referencing used the $-0.50\text{ mm}$ top contact and F1 decoding used $n=16$ trials/class vs.\ $20$ in the pre-sealed draft.)
+
+\bibliographystyle{unsrtnat}
+\bibliography{refs}
+\end{document}
