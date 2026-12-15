@@ -3254,6 +3254,21 @@
    "path": "results/lansa_divergence/lansa_phase7b_matched_kinetics_ampa_v1.json",
    "blob": "acc7c281584497f307ec97f6b714d39217fef142",
    "sealed_in": "77b3568"
+  },
+  {
+   "path": "results/lansa_divergence/lansa_phase8_p0_p3_window_and_ephaptic_v1.json",
+   "blob": "d38234db612b9bea8a7129600e478e5596a7c484",
+   "sealed_in": "39b50b4"
+  },
+  {
+   "path": "results/lansa_divergence/lansa_phase8_p1_ampa_2x2_matched12_8_v1.json",
+   "blob": "a652ba7ede32d40ada398c9e8a1566a42ff9c06b",
+   "sealed_in": "39b50b4"
+  },
+  {
+   "path": "results/lansa_divergence/programme_phase8_p2_spectral_function_bridge_v1.json",
+   "blob": "58368922f73b13a4ac82c425393258de1276ec42",
+   "sealed_in": "39b50b4"
   }
  ]
 }
