@@ -146,7 +146,10 @@
      "tests/test_lansa_herrera_reconstruction_v1.py",
      "tests/test_lansa_herrera_spike_compare.py",
      "tests/test_lansa_phase7_negative_dprime_diagnostic.py",
-     "tests/test_lansa_phase7b_matched_kinetics_ampa.py"
+     "tests/test_lansa_phase7b_matched_kinetics_ampa.py",
+     "tests/test_lansa_phase8_p0_p3.py",
+     "tests/test_lansa_phase8_p1_ampa_2x2.py",
+     "tests/test_programme_phase8_p2_spectral_function_bridge.py"
     ],
     "unclassified subsystems": "classify cost and writes on first use; add here"
    }
