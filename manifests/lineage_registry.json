@@ -5105,6 +5105,14 @@
  {
   "path": "results/laminar_e2_confirm_rerun_01891ac/t1_confirm_kd1p41_sst15_sstd21_n4000_s6_T12_verdict.json",
   "first_tracked_commit": "ba6a084"
+ },
+ {
+  "path": "results/lansa_divergence/lansa_p4_natural_emergent_motif_v1.json",
+  "first_tracked_commit": "f51506c"
+ },
+ {
+  "path": "results/lansa_divergence/lansa_p5_seven_figure_programme_v1.json",
+  "first_tracked_commit": "d8521b3"
  }
 ]
 }
