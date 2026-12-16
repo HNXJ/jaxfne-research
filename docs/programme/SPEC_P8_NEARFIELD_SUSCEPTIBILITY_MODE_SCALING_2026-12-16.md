@@ -97,3 +97,8 @@ Compare extracellular forward operators on the exact 4,490-cell currents (evalua
   - `snr_lfp_peak`: `2.22` (`S_E`), `1.97` (`M_E`), `1.74` (`D_E`).
   - Linearity (`40.0` vs `80.0 pA`, `S_E`): `cos_sim_rate = 0.860`, `cos_sim_lfp = 0.554`, `max_abs_delta_rate_frac = 0.246`.
 - **Amended Block 2 simulation duration:** `duration_ms = 9000.0` (`discard_ms = 1000`, `8000 ms` evaluation = `24` multitaper realizations per seed; `72` realizations pooled across 3 seeds), keeping `sigma_stim = 80.0 pA` (`2–150 Hz`) and `40.0 vs 80.0 pA` linearity check. Blocks 1, 3, and 4 remain at `duration_ms = 5000.0`.
+
+### Amendment v1.3 (2026-12-16) — Conductance-Matched Block 2 Stimulus for `sigma_inf_raw`
+- **Observed `sigma_inf_raw` `80.0 pA` (`2–150 Hz`, `9000 ms`) smoke finding (seed `1001`):**
+  - `min_snr = 1.222`: `snr_rate_self = 1.29` (`S_E`), `1.37` (`M_E`), `1.22` (`D_E`); `snr_lfp_peak = 1.28` (`S_E`), `1.67` (`M_E`), `1.24` (`D_E`), due to ~5× higher recurrent edge count and larger endogenous collective fluctuations.
+- **Amended `sigma_inf_raw` Block 2 stimulus:** `sigma_stim = 240.0 pA` (`2–150 Hz`, `9000 ms`, linearity check `120.0 vs 240.0 pA`), while keeping `sigma_stim = 80.0 pA` (`40.0 vs 80.0 pA`) for `sigma_0.20_raw`. Because $\hat{\chi}(\omega) = S_{YU}/S_{UU}$ is normalized per pA and linearity is verified empirically on both arms, units and transfer magnitudes remain directly comparable.
