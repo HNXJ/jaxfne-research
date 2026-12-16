@@ -5121,6 +5121,10 @@
  {
   "path": "results/lansa_divergence/lansa_p7_mechanistic_dissection_v1.json",
   "first_tracked_commit": "4ba753a"
+ },
+ {
+  "path": "results/lansa_divergence/lansa_p8_scientific_closure_v1.json",
+  "first_tracked_commit": "ac293b1"
  }
 ]
 }
