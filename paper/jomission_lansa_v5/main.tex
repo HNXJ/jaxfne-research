@@ -1,0 +1,331 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{microtype}
+\usepackage[numbers,sort&compress]{natbib}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!60!black,
+    citecolor=blue!60!black,
+    urlcolor=blue!60!black
+}
+
+\title{\textbf{Emergence of Cortical Spectrolaminar Organization from Cortical Architecture and Collective Dynamics}}
+\author{Anonymous Author(s) --- Internal Scientific Review Draft}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Cortical local field potentials (LFPs) exhibit a canonical spectrolaminar motif---deep-layer alpha/beta ($\alpha/\beta$, $10\text{--}30\text{ Hz}$) dominance paired with superficial/middle-layer gamma ($\gamma$, $40\text{--}150\text{ Hz}$) dominance---widely attributed to specialized laminar oscillators. We test an alternative central hypothesis: cortical spectrolaminar organization emerges, at least in part, from the heterogeneous spatial distribution, activity, morphology, and temporal current dynamics of cortical neuronal populations without requiring specialized collective oscillatory mechanisms, while recurrent dynamics subsequently reshape this intrinsic spectral organization through geometry-weighted current covariance. Across a 5,000-neuron macaque--Allen V1 column (no spectral training objective), uncoupled spatial point processes (frozen Campbell baseline, $\mathrm{SSIM} = +0.425$) and passive broadband synaptic shot noise ($\mathrm{SSIM} = +0.384$) already capture substantial motif polarity, shifting the explanatory question from what generates oscillations to what fraction of observed laminar spectra requires collective dynamics. Expressing LFP power as $P_\phi(\mathbf{r},\omega) = \sum_m \lambda_m(\omega)|\mathbf{k}^\dagger(\mathbf{r},\omega)\mathbf{u}_m(\omega)|^2$ separates mode strength ($\lambda_m$) from geometric observability ($|\mathbf{k}^\dagger\mathbf{u}_m|^2$). Replacing a $0.10\text{ mm}$ softened point-source operator with finite line-source projection ($0.030\text{ mm}$ shank-radius cutoff) raises localized-baseline $\gamma$ correlation ($+0.101 \to +0.246$, $\Delta\mathrm{SSIM} = +0.044\pm 0.007$) while trading off $\alpha/\beta$ ($+0.978 \to +0.919$). Scaling uniform in-degree $1\times \to 9\times$ collapses $\gamma$ participation ratio ($10.92 \to 1.47\text{--}3.69$) without reproducing unrestricted Allen connectivity ($\mathrm{SSIM} = +0.434$), and paired-seed ablations ($n=3$) identify morphology ($\Delta\mathrm{SSIM} = -0.179\pm 0.006$), intralaminar PV targeting ($-0.113\pm 0.017$), and charge-preserving kinetics ($-0.108\pm 0.007$) as leading conditional contributors, whereas delay permutation and acute ephaptic coupling remain inconclusive.
+\end{abstract}
+
+\section{Introduction}
+Laminar recordings across primate neocortex frequently reveal deep-layer $\alpha/\beta$ ($10\text{--}30\text{ Hz}$) power dominance alongside superficial/middle-layer $\gamma$ ($40\text{--}150\text{ Hz}$) power dominance \citep{Bastos2020,MendozaHalliday2024}, though its universality and biophysical generators remain actively investigated \citep{Mackey2026,Major2026,Mulvey2024}. Extracellular LFP spectra depend jointly on transmembrane current generation, dendritic cable geometry, electrode referencing, and probe orientation \citep{Buzsaki2012,Einevoll2013,Mazzoni2015}. Recently, Herrera et al.\ (2026) \citep{Herrera2026} demonstrated that spectrolaminar organization can emerge in a mouse V1 spiking model \citep{Billeh2020} constrained by independent physiology without explicit oscillatory training objectives.
+
+Four distinct scientific questions must be separated when evaluating mechanistic models of this phenomenon: (1) \emph{qualitative motif emergence} (recovering correct laminar polarity without spectral loss), (2) \emph{quantitative empirical correspondence} (reproducing normalized depth--frequency maps against empirical templates), (3) \emph{physiological admissibility} (operating at realistic, low-synchrony firing rates without artificial interneuron burst combs), and (4) \emph{mechanistic identification} (isolating which biophysical, anatomical, or dynamical factors are necessary or sufficient).
+
+Our investigation is anchored in a simple anatomical intuition: superficial cortex contains more densely packed, generally smaller pyramidal neurons generating numerous spatially distributed current contributions, whereas deep cortex contains relatively sparser, larger pyramidal neurons with extended dendritic arbors generating larger, spatially extended current contributions. The anatomical packing and morphological contrasts are structural observations \citep{OKusky1982,Chen2023}; whether they map respectively onto relative superficial $\gamma$ dominance and deep $\alpha/\beta$ dominance is a mechanistic hypothesis requiring qualification across cell types, temporal current kinetics, and cortical areas. This frames our central hypothesis: \emph{cortical spectrolaminar organization emerges, at least in part, from the heterogeneous spatial distribution, activity, morphology, and temporal current dynamics of cortical neuronal populations without requiring specialized collective oscillatory mechanisms, and recurrent network dynamics subsequently reshape this intrinsic spectral organization through geometry-weighted current covariance.} Asking \emph{what fraction of the observed spectral organization actually requires collective oscillations?} rather than \emph{what generates the oscillations?} leads to a five-stage trajectory---anatomical intuition $\to$ mathematical formulation $\to$ statistical sufficiency (Figure~\ref{fig:fig7}) $\to$ biophysical realization (Figures~\ref{fig:fig1}--\ref{fig:fig6}) $\to$ mechanistic dissection (Figure~\ref{fig:fig8})---implemented in a 5,000-neuron macaque--Allen V1 column \citep{Chen2023,JaxFNE,Jomission} around five propositions:
+\begin{itemize}
+\item \textbf{P1 (Non-oscillatory emergence):} Rate-matched, low-synchrony cortical networks and uncoupled spatial point processes both generate qualitative spectrolaminar polarity without spectral training objectives.
+\item \textbf{P2 (Geometry-weighted covariance):} Exact cell-resolved current projection, off-probe referencing, probe tilt, and near-field regularization govern how intracellular currents map onto extracellular LFP spectra.
+\item \textbf{P3 (Passive source sufficiency):} Spatially distributed, rate-matched passive synaptic shot noise accounts for substantial empirical map structure.
+\item \textbf{P4 (Recurrent collective reorganization):} Recurrent connectivity reshapes extracellular spectra through collective eigenmodes, in-degree scaling, and regime-dependent linear responsiveness, yet neither in-degree nor mode condensation alone explains unrestricted Allen connectivity.
+\item \textbf{P5 (Conditional biological mechanisms):} Dendritic morphology, intralaminar PV targeting, and synaptic temporal kinetics contribute conditionally to the motif, whereas delay structure and acute ephaptic coupling remain inconclusive under three-seed uncertainty.
+\end{itemize}
+
+\section{Results}
+
+\subsection{Geometry-Weighted Current-Covariance Modal Theory}
+Before introducing recurrent interactions, consider independent heterogeneous neuronal current sources distributed across depth $z$ with firing rates $\nu_i$ and geometry- and frequency-dependent extracellular current kernels $K_i(z,\omega)$. Under Campbell's theorem, the resulting power spectrum is
+\begin{equation}
+P_\phi(z,\omega) = \sum_{i} \nu_i \left|K_i(z,\omega)\right|^2,
+\label{eq:campbell_het}
+\end{equation}
+which expresses our anatomical intuition through three quantities: \textbf{crowding} (the spatial density and number of contributing sources), \textbf{activity} (source firing rates $\nu_i$), and \textbf{neuronal size and morphology} (the kernels $K_i$). Crucially, increasing neuronal density uniformly increases total power under independence without altering relative spectral composition; frequency-dependent laminar contrast emerges only through the interaction of spatial density, cell-type composition, dendritic morphology, and temporal current kernels.
+
+To incorporate recurrent synaptic correlations across all $N_E = 4{,}490$ excitatory pyramidal neurons, each driven by four synaptic current channels (recurrent basal AMPA, recurrent apical-tuft AMPA, PV GABA, and SST/VIP GABA) whose Fourier transforms at frequency $\omega$ form the transmembrane-current vector $\mathbf{I}(\omega) \in \mathbb{C}^{4N_E}$, let $\mathbf{k}(\mathbf{r},\omega) \in \mathbb{C}^{4N_E}$ be any Kirchhoff-conserving, referenced cable-and-volume-conductor observation vector at contact $\mathbf{r}$. The extracellular potential is $\phi(\mathbf{r},\omega) = \mathbf{k}^\dagger(\mathbf{r},\omega)\mathbf{I}(\omega)$ (implemented via un-conjugated kernel convention $\mathbf{k}^\mathsf{T}\mathbf{I}$ matching $\mathbf{k}^\mathsf{T}\mathbf{S}_I\mathbf{k}^*$), and the exact extracellular power spectrum is the quadratic form
+\begin{equation}
+P_\phi(\mathbf{r},\omega) = \mathbf{k}^\dagger(\mathbf{r},\omega)\,\mathbf{S}_I(\omega)\,\mathbf{k}(\mathbf{r},\omega) = \sum_{i,j=1}^{N_E} \mathbf{k}_i^\dagger(\mathbf{r},\omega)\,\mathbf{S}_{ij}(\omega)\,\mathbf{k}_j(\mathbf{r},\omega) = P_{\mathrm{self}} + P_{\mathrm{within}} + P_{\mathrm{between}},
+\label{eq:quad_proj}
+\end{equation}
+where $\mathbf{S}_I(\omega) = \mathbb{E}[\mathbf{I}(\omega)\mathbf{I}^\dagger(\omega)]$ is the Hermitian positive-semidefinite cross-spectral current covariance partitioned into single-cell auto-power ($P_{\mathrm{self}}$), within-layer cross-power ($P_{\mathrm{within}}$), and between-layer cross-power ($P_{\mathrm{between}}$). Using the eigendecomposition $\mathbf{S}_I(\omega) = \sum_m \lambda_m(\omega)\mathbf{u}_m(\omega)\mathbf{u}_m^\dagger(\omega)$ with $\lambda_1 \ge \lambda_2 \ge \dots \ge 0$ and orthonormal modes $\mathbf{u}_m$, Equation~\eqref{eq:quad_proj} yields the modal projection identity
+\begin{equation}
+P_\phi(\mathbf{r},\omega) = \sum_{m} \lambda_m(\omega)\left|\mathbf{k}^\dagger(\mathbf{r},\omega)\,\mathbf{u}_m(\omega)\right|^2.
+\label{eq:modal_proj}
+\end{equation}
+Equation~\eqref{eq:modal_proj} separates two analytical roles: \textbf{dynamical mode strength} ($\lambda_m(\omega)$) and \textbf{geometric observability} ($\left|\mathbf{k}^\dagger(\mathbf{r},\omega)\mathbf{u}_m(\omega)\right|^2$). Consequently, a strong intracellular current mode ($\lambda_1 \gg \lambda_2$) can be nearly invisible extracellularly if $\mathbf{u}_1$ lies near the nullspace of $\mathbf{k}^\dagger$, whereas a weaker mode aligned with asymmetric laminar dipoles can dominate measured LFP.
+
+To connect observation physics, recurrent circuit dynamics, and driving fluctuations across multi-contact depth arrays, we organize the observable cross-spectral matrix $\mathbf{S}_y(\omega)$ under the linearized framework
+\begin{equation}
+\mathbf{S}_y(\omega) = \mathbf{H}(\omega)\,\mathbf{R}(\omega)\,\mathbf{Q}(\omega)\,\mathbf{R}^\dagger(\omega)\,\mathbf{H}^\dagger(\omega), \qquad \mathbf{R}(\omega) = [i\omega\mathbf{I} - \mathbf{A}(\omega)]^{-1},
+\label{eq:hrq}
+\end{equation}
+where $\mathbf{H}(\omega)$ is the observation and volume-conduction operator, $\mathbf{R}(\omega)$ is the linearized dynamical response (recurrent resolvent), and $\mathbf{Q}(\omega)$ is the effective driving-fluctuation spectral covariance. This linearized formulation is an organizing framework rather than an exact generative decomposition of the nonlinear spiking network, because $\mathbf{Q}(\omega)$ may itself depend on recurrent state and connectivity, and morphological changes can alter both $\mathbf{H}$ and $\mathbf{R}$.
+
+\subsection{Passive Source Sufficiency and the Independent-to-Recurrent Hierarchy (Figure 7)}
+A central finding of this programme is that uncoupled, rate-matched synaptic point processes already account for substantial empirical spectrolaminar structure (\textbf{P1, P3}). The frozen Campbell point-process baseline (Figure~\ref{fig:fig7}; $N=5{,}000$ uncoupled Poisson neurons at target rates, $\rho = 0$) achieves $r_{\alpha\beta} = +0.767$, $r_{\gamma 40} = +0.551$, and $\mathrm{SSIM}_{100} = +0.425$ analytically ($T=60\text{ s}$ Monte Carlo $\mathrm{SSIM}_{100} = +0.403$). Replacing stylized wiring with exact realized 3D in-degrees and $\mathrm{S}_E\to\mathrm{D}_E$ tuft routing in current units (\texttt{Module E} Campbell) yields $r_{\alpha\beta} = +0.439$, $r_{\gamma 40} = +0.560$, and $\mathrm{SSIM}_{100} = +0.352$ ($T=60\text{ s}$ MC $+0.332$; conductance-unit reference $+0.670, +0.576, +0.407$), closely matching the independent-source limit ($P_{\mathrm{indep}}$) of the coupled 3D network ($r_{\alpha\beta} = +0.483$, $r_{\gamma 40} = +0.552$, $\mathrm{SSIM}_{100} = +0.362$).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig7_spatial_point_process_toy_model.png}
+\caption{\textbf{Frozen statistical point-process Campbell baseline (Figure 7).} (\textbf{A}) 3D spatial distribution of rate-matched uncoupled \texttt{E}, \texttt{PV}, and \texttt{SST} sources. (\textbf{B}) Closed-form Campbell $T\to\infty$ SL map ($\rho=0$: $r_{\alpha\beta}=+0.77$, $r_{\gamma 40}=+0.55$, $\mathrm{SSIM}=0.42$). (\textbf{C}) Monte Carlo realization ($T=60\text{ s}$, $\mathrm{SSIM}=0.40$). (\textbf{D}) Empirical macaque \texttt{PROTO}. (\textbf{E}) Convergence over $T=2\text{--}60\text{ s}$. (\textbf{F}) Correlation sweep $\rho \in [0, 0.05]$ vs.\ the pre-reconciliation coupled baseline.}
+\label{fig:fig7}
+\end{figure}
+
+In the exact 4,490-cell 3D projection ($r_0 = 0.10\text{ mm}$), a four-stage separation from passive broadband shot noise (\texttt{L0\_passive\_shot}) through independent single-cell current replay (\texttt{L1\_indep\_replay}), within-layer correlated replay (\texttt{L2\_within\_replay}), and closed-loop dynamics (\texttt{L3\_closed\_loop}) confirms this hierarchy (Table~\ref{tab:hierarchy}). Pure passive filtering (\texttt{L0\_passive\_shot}) achieves $\mathrm{SSIM}_{100} = +0.384$ ($l_2 = 0.202$) on \texttt{sigma\_0.20\_raw} and $+0.387$ ($l_2 = 0.207$) on \texttt{sigma\_inf\_raw}, exceeding the closed-loop localized recurrent baseline ($+0.266$ at $r_0=0.10\text{ mm}$; $+0.310$ under finite LSA). Recurrent covariance shifts the $\alpha/\beta$-to-$\gamma$ crossover depth $z_{\mathrm{cross}}$ from $+0.184\text{ mm}$ (\texttt{L0}) toward L4 ($+0.007\text{ mm}$ at $r_0=0.10\text{ mm}$; $-0.037\text{ mm}$ under finite LSA) while degrading $\alpha/\beta$ under \texttt{L0\_passive\_shot} when evaluated with finite LSA ($\Delta r_{\alpha\beta} = -1.053\pm 0.019$). Thus, passive and independent-source models are not trivial baselines to discard: they explain a major share of normalized map similarity, while recurrent interactions reshape spectral crossover and collective modes. Importantly, across all tested models, maximum $\mathrm{SSIM}_{100}$ reaches $+0.434\text{--}+0.436$---establishing \emph{qualitative motif polarity emergence}, not quantitative replication of empirical macaque recordings.
+
+\begin{table}[htbp]
+\centering
+\caption{\textbf{Descriptive comparison across passive, independent-source, factorized, and cell-resolved recurrent models vs.\ empirical \texttt{PROTO}.} Values compare configurations across separate lineages rather than a controlled single-factor contrast.}
+\label{tab:hierarchy}
+\small
+\begin{tabular}{lccccc}
+\toprule
+Model / Regime & Projection / Notes & $r_{\alpha\beta}$ & $r_{\gamma 40}$ & $\mathrm{SSIM}_{100}$ & $l_2$ err \\
+\midrule
+\texttt{sigma\_inf\_raw} (Allen uniform) & Exact 4,490, $r_0=0.10\text{ mm}$ & $+0.923$ & $+0.639$ & $+0.436$ & $0.363$ \\
+\texttt{sigma\_inf\_raw} (Allen uniform) & Exact 4,490, LSA ($0.03\text{ mm}$) & $+0.885$ & $+0.646$ & $+0.434$ & $0.372$ \\
+Frozen Campbell baseline (Fig.~7) & Analytical $T\to\infty$, $\rho=0$ & $+0.767$ & $+0.551$ & $+0.425$ & --- \\
+\texttt{L0\_passive\_shot} ($\sigma_\infty$) & Exact 4,490, $r_0=0.10\text{ mm}$ & $+0.842$ & $+0.256$ & $+0.387$ & $0.207$ \\
+\texttt{L0\_passive\_shot} ($\sigma_{0.20}$) & Exact 4,490, $r_0=0.10\text{ mm}$ & $+0.777$ & $+0.277$ & $+0.384$ & $0.202$ \\
+\texttt{L1\_indep\_replay} ($\sigma_\infty$) & Exact 4,490, $r_0=0.10\text{ mm}$ & $+0.666$ & $+0.732$ & $+0.381$ & $0.301$ \\
+$P_{\mathrm{indep}}$ limit ($\rho=0$) & Population-factorized, pia & $+0.483$ & $+0.552$ & $+0.362$ & --- \\
+Module E Campbell (exact routing) & Analytical $\rho=0$, current units & $+0.439$ & $+0.560$ & $+0.352$ & --- \\
+\texttt{Baseline} ($\sigma_{0.20}$, localized) & Exact 4,490, LSA ($0.03\text{ mm}$) & $+0.919$ & $+0.246$ & $+0.310$ & $0.312$ \\
+\texttt{Baseline} ($\sigma_{0.20}$, localized) & Exact 4,490, $r_0=0.10\text{ mm}$ & $+0.978$ & $+0.101$ & $+0.266$ & $0.328$ \\
+\texttt{L1\_indep\_replay} ($\sigma_{0.20}$) & Exact 4,490, $r_0=0.10\text{ mm}$ & $+0.737$ & $+0.187$ & $+0.255$ & $0.292$ \\
+\texttt{L2\_within\_replay} ($\sigma_{0.20}$) & Exact 4,490, $r_0=0.10\text{ mm}$ & $+0.892$ & $+0.138$ & $+0.220$ & $0.329$ \\
+\texttt{Baseline} ($\sigma_{0.20}$, factorized) & Population-sum, pia ($n=5$) & $+0.768$ & $+0.321$ & $+0.218$ & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Rate-Matched 3D Macaque--Allen V1 Architecture and Observation Physics (Figures 1--3)}
+We built a 5,000-neuron AdEx column spanning superficial (S, L2/3: 1,513 E, 63 PV, 106 SST, 51 VIP), middle (M, L4: 1,811 E, 115 PV, 64 SST, 29 VIP), and deep (D, L5/6: 1,166 E, 29 PV, 46 SST, 7 VIP) populations matching Chen et al.\ (2023) \citep{Chen2023}, distributed in a 3D cortical disk ($r_{\mathrm{sheet}} = 0.80\text{ mm}$). Neurons were wired using the $12\times 12$ Allen V1 EM connectivity matrix \citep{Billeh2020} with 3D Gaussian spatial decay ($\sigma_{xy} = 0.20\text{ mm}$; $\sigma_z = 0.15\text{ mm}$ for PV, $0.50\text{ mm}$ for E/SST/VIP), strictly intralaminar PV basket-cell projections ($p_{\mathrm{PV}, l\to l'} = 0$ for $l\neq l'$), distance-dependent 3D conduction delays ($1.12\text{--}9.00\text{ ms}$, mean $3.92\text{ ms}$; intra-layer $3.51\text{ ms}$, inter-layer $4.76\text{ ms}$), Campagnola et al.\ (2022) kinetics \citep{Campagnola2022}, and nominal ephaptic coupling ($\alpha_{\mathrm{eph}} = 1.0$; Figure~\ref{fig:fig1}). Homeostatic calibration without spectral loss yielded physiological firing across all 12 populations ($n=5$ seeds: $S_E=1.72$, $M_E=4.01$, $D_E=4.95\text{ Hz}$; PV $12.83, 16.74, 14.78\text{ Hz}$; SST $4.67, 5.65, 5.13\text{ Hz}$; VIP $7.31, 6.00, 4.39\text{ Hz}$) in a low-synchrony, weakly irregular regime ($\mathrm{sync} = 0.0000$, Fano $= 0.830$, $\mathrm{CV}_{\mathrm{ISI}} = 0.502$; Figure~\ref{fig:fig2}A--D; noting that $\mathrm{CV}_{\mathrm{ISI}} \approx 0.5$ and sub-Poisson Fano indicate low-synchrony regular-to-irregular spiking rather than a canonical Poisson asynchronous-irregular limit).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_architecture_overview.png}
+\caption{\textbf{3D Macaque--Allen V1 architecture and pipeline.} (\textbf{A}) Chen et al.\ (2023) laminar E, PV, SST, and VIP counts ($N=5{,}000$). (\textbf{B}) Full $12\times 12$ Allen V1 connection probability matrix (before 3D spatial decay and intralaminar PV localization). (\textbf{C}) End-to-end spiking-to-cable LFP and dynamical-analysis pipeline.}
+\label{fig:fig1}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_rate_matched_spiking_to_lfp.png}
+\caption{\textbf{Rate-matched spiking to physical cable LFP ($n=5$ seeds).} (\textbf{A}) 2-s spike raster ($\mathrm{CV}_{\mathrm{ISI}} = 0.50$, $\mathrm{sync} = 0.000$). (\textbf{B}) Achieved vs.\ target firing rates. (\textbf{C}) Population PSDs ($4\text{--}150\text{ Hz}$). (\textbf{D}) Laminar RWS traces. (\textbf{E}) RWS-LFP proxy ($r_{\gamma 40} = +0.52$, $M = -0.06$). (\textbf{F}--\textbf{G}) Population-factorized cable LFP under off-probe pial ($-0.70\text{ mm}$: $r_{\alpha\beta} = +0.77$, $r_{\gamma 40} = +0.32$, $\mathrm{SSIM} = +0.22$) and guide-tube ($-0.80\text{ mm}$: $+0.71, +0.28, +0.19$) referencing. (\textbf{H}) Empirical macaque \texttt{PROTO}.}
+\label{fig:fig2}
+\end{figure}
+
+Observation physics governs extracellular motif expression (\textbf{P2}). In the population-factorized projection, pial ($-0.70\text{ mm}$) and guide-tube ($-0.80\text{ mm}$) referencing recover joint positivity (pial $r_{\alpha\beta} = +0.768$, $r_{\gamma 40} = +0.321$, $\mathrm{SSIM}_{100} = +0.218$; 5-seed mean map $+0.786, +0.323, +0.265$; retaining external $\mathrm{AMPA}_{\mathrm{ext}}$ yields $+0.738, +0.431, +0.169$), whereas rotating the 3D probe from perpendicular ($0^\circ$) to parallel ($90^\circ$) collapses contrast slope $M$ from $+0.073$ to $-0.132$ (Figure~\ref{fig:fig3}A--D; radial attenuation asymmetry across thick-tufted cables yields $r_{\gamma 40} = -0.505$ at $0^\circ$ in the factorized slab \citep{Linden2011}). A sequential progression from uniform $2\text{ ms}$-delay connectivity ($w=0.35$, $r_{\gamma 40}=-0.671, \mathrm{SSIM}=-0.024$) through 2D spatial ($w=0.78$, $-0.338, +0.080$), 3D spatial ($w=0.78$, $-0.088, +0.139$), and 3D+intralaminar PV ($w=1.00$, $+0.321, +0.218$) restores positive $\gamma$ polarity, though simultaneous recurrent-weight changes prevent isolating individual causal effects from that progression alone.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_angular_probe_and_2x2x2_celltypes.png}
+\caption{\textbf{3D angular probe sweep ($0^\circ\text{--}90^\circ$) and $2\times 2\times 2$ $\mathrm{E}\times\mathrm{PV}\times\mathrm{SST}$ gain sweep ($n=3$ seeds).} (\textbf{A}) Contrast slope $M(\theta)$ collapses from $0^\circ$ ($+0.073$) to $90^\circ$ ($-0.132$). (\textbf{B}--\textbf{D}) Factorized cable LFP maps at $0^\circ$, $45^\circ$, and $90^\circ$. Bottom rows: all 8 corners of the $\mathrm{E}\times\mathrm{PV}\times\mathrm{SST}$ gain sweep.}
+\label{fig:fig3}
+\end{figure}
+
+Eliminating population factorization via exact 4,490-cell 3D projection resolves the factorized 3D-disk $\gamma$ artifact ($n=3$ paired seeds; Kirchhoff error $1.665\times 10^{-16}$, algebraic closure $\le 2.01\times 10^{-16}$). Comparing the softened point-source operator (\texttt{O3\_Point\_r0\_0.10}) against an analytical finite line-source projection with a hard shank-radius radial cutoff ($\rho_{\mathrm{eff}} = \max(\rho, \rho_{\mathrm{excl}})$, $\rho_{\mathrm{excl}} = 0.030\text{ mm}$, zero $r_0$ softening \citep{HoltKoch1999}; far-field convergence error $2.940\times 10^{-5}$ at $\rho = 1.0\text{ mm}$) reveals an observation-operator trade-off (Table~\ref{tab:nearfield}). Note that $\rho_{\mathrm{eff}} = \max(\rho, \rho_{\mathrm{excl}})$ is a near-field radial cutoff regularization rather than geometric exclusion of source volume. On \texttt{Baseline}, \texttt{O1\_LSA\_excl0.030} increases $\gamma$ correspondence ($+0.101 \to +0.246$, $\Delta = +0.145\pm 0.010$) and $\mathrm{SSIM}_{100}$ ($+0.266 \to +0.310$, $\Delta = +0.044\pm 0.007$, $l_2: 0.328 \to 0.312$), while lowering $r_{\alpha\beta}$ ($+0.978 \to +0.919$, $\Delta = -0.059\pm 0.014$). On \texttt{sigma\_inf\_raw}, it yields a small $\gamma$ gain ($+0.639 \to +0.646$), lower $r_{\alpha\beta}$ ($+0.923 \to +0.885$), and slightly higher $l_2$ error ($0.363 \to 0.372$). An $8$-point disk average ($a_c = 0.025\text{ mm}$, \texttt{O2\_DiskLSA\_a0.025}) matches \texttt{O1\_LSA\_excl0.030} within $0.002$ SSIM. Sweeping $r_0 \in [0.02, 0.20]\text{ mm}$ in \texttt{O3\_Point} monotonically trades $\alpha/\beta$ correlation ($+0.920 \to +0.996$) against $\gamma$ correlation ($+0.240 \to -0.075$; Table~\ref{tab:nearfield}).
+
+\begin{table}[htbp]
+\centering
+\caption{\textbf{Exact 4,490-cell near-field operator and $r_0$ sensitivity ($n=3$ paired seeds).}}
+\label{tab:nearfield}
+\small
+\begin{tabular}{llccccc}
+\toprule
+Network Arm & Observation Operator & $r_{\alpha\beta}$ & $r_{\gamma 40}$ & $\mathrm{SSIM}_{100}$ & $z_{\mathrm{cross}}$ (mm) & $l_2$ err \\
+\midrule
+\texttt{Baseline} ($\sigma_{0.20}$) & \texttt{O1\_LSA\_excl0.020} & $+0.910$ & $+0.257$ & $+0.313$ & $-0.045$ & $0.311$ \\
+\texttt{Baseline} ($\sigma_{0.20}$) & \texttt{O1\_LSA\_excl0.030} & $+0.919$ & $+0.246$ & $+0.310$ & $-0.037$ & $0.312$ \\
+\texttt{Baseline} ($\sigma_{0.20}$) & \texttt{O1\_LSA\_excl0.050} & $+0.931$ & $+0.221$ & $+0.302$ & $-0.033$ & $0.315$ \\
+\texttt{Baseline} ($\sigma_{0.20}$) & \texttt{O2\_DiskLSA\_a0.025} & $+0.919$ & $+0.241$ & $+0.308$ & $-0.034$ & $0.313$ \\
+\texttt{Baseline} ($\sigma_{0.20}$) & \texttt{O3\_Point\_r0\_0.02} & $+0.920$ & $+0.240$ & $+0.310$ & $-0.038$ & $0.309$ \\
+\texttt{Baseline} ($\sigma_{0.20}$) & \texttt{O3\_Point\_r0\_0.05} & $+0.949$ & $+0.188$ & $+0.294$ & $-0.031$ & $0.315$ \\
+\texttt{Baseline} ($\sigma_{0.20}$) & \texttt{O3\_Point\_r0\_0.10} & $+0.978$ & $+0.101$ & $+0.266$ & $+0.007$ & $0.328$ \\
+\texttt{Baseline} ($\sigma_{0.20}$) & \texttt{O3\_Point\_r0\_0.15} (P7) & $+0.991$ & $+0.011$ & $+0.234$ & --- & $0.345$ \\
+\texttt{Baseline} ($\sigma_{0.20}$) & \texttt{O3\_Point\_r0\_0.20} & $+0.996$ & $-0.075$ & $+0.205$ & $+0.138$ & $0.365$ \\
+\midrule
+\texttt{sigma\_inf\_raw} & \texttt{O1\_LSA\_excl0.030} & $+0.885$ & $+0.646$ & $+0.434$ & $-0.126$ & $0.372$ \\
+\texttt{sigma\_inf\_raw} & \texttt{O2\_DiskLSA\_a0.025} & $+0.885$ & $+0.646$ & $+0.434$ & $-0.127$ & $0.373$ \\
+\texttt{sigma\_inf\_raw} & \texttt{O3\_Point\_r0\_0.10} & $+0.923$ & $+0.639$ & $+0.436$ & $-0.116$ & $0.363$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Collective Modes, Connectivity Scaling, Driven Susceptibility, and Projected Perturbation Growth (Figures 4--6)}
+Exact thin-SVD decomposition of $\mathbf{S}_I(\omega)$ (Gram PSD $\lambda_{\min}/\lambda_{\max} \ge 1.39\times 10^{-4}$, mode closure $\le 1.39\times 10^{-14}$) exposes how connectivity shapes collective dimensionality (\textbf{P4}; Table~\ref{tab:modes_scaling}). Matching per-population edge counts in uniform connectivity (\texttt{sigma\_inf\_Kmatched}, $208{,}108$ edges) yields nearly identical performance ($r_{\gamma 40} = +0.248$, $\mathrm{SSIM}_{100} = +0.315$, $\mathrm{PR}_\gamma = 10.92$, Mode-1 $\gamma$ fraction $M_{1,\gamma} = 0.171$ under \texttt{O1\_LSA\_excl0.030}) to localized \texttt{sigma\_0.20\_raw}, whereas unrestricted Allen connectivity (\texttt{sigma\_inf\_raw}) condenses $89.8\%$ of $\gamma$ LFP power into Mode 1 ($\mathrm{PR}_\gamma = 1.67$ at $r_0=0.10\text{ mm}$).
+
+\begin{table}[htbp]
+\centering
+\caption{\textbf{Collective eigenmodes and in-degree $\times$ weight-normalization sweep ($n=3$ seeds, \texttt{O1\_LSA\_excl0.030} unless noted).}}
+\label{tab:modes_scaling}
+\small
+\begin{tabular}{lrccccc}
+\toprule
+Condition / Scaling Arm & Edges & $r_{\alpha\beta}$ & $r_{\gamma 40}$ & $\mathrm{SSIM}_{100}$ & $M_{1,\gamma}$ frac & $\mathrm{PR}_\gamma$ \\
+\midrule
+\texttt{sigma\_0.10\_raw} ($r_0=0.10\text{ mm}$) & --- & $+0.960$ & $+0.191$ & $+0.320$ & $0.114$ & $11.36$ \\
+\texttt{sigma\_0.20\_raw} ($r_0=0.10\text{ mm}$) & $208{,}108$ & $+0.978$ & $+0.101$ & $+0.266$ & $0.152$ & $10.37$ \\
+\texttt{sigma\_inf\_raw} ($r_0=0.10\text{ mm}$) & --- & $+0.923$ & $+0.639$ & $+0.436$ & $0.898$ & $1.67$ \\
+\midrule
+\texttt{mK1\_base} (\texttt{sigma\_inf\_Kmatched}) & $208{,}108$ & $+0.955$ & $+0.248$ & $+0.315$ & $0.171$ & $10.92$ \\
+\texttt{mK3\_w\_const} ($w=\mathrm{const}$) & $624{,}324$ & $+0.935$ & $+0.087$ & $+0.184$ & $0.623$ & $3.44$ \\
+\texttt{mK3\_w\_invK} ($w \propto K^{-1}$) & $624{,}324$ & $+0.933$ & $+0.094$ & $+0.226$ & $0.312$ & $7.47$ \\
+\texttt{mK3\_w\_invSqrtK} ($w \propto K^{-1/2}$) & $624{,}324$ & $+0.960$ & $+0.165$ & $+0.233$ & $0.457$ & $4.43$ \\
+\texttt{mK9\_w\_const} ($w=\mathrm{const}$) & $1{,}872{,}869$ & $+0.909$ & $+0.210$ & $+0.263$ & $0.648$ & $2.90$ \\
+\texttt{mK9\_w\_invK} ($w \propto K^{-1}$) & $1{,}872{,}869$ & $+0.948$ & $+0.170$ & $+0.242$ & $0.361$ & $3.69$ \\
+\texttt{mK9\_w\_invSqrtK} ($w \propto K^{-1/2}$) & $1{,}872{,}869$ & $+0.977$ & $+0.221$ & $+0.253$ & $0.728$ & $1.47$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Crucially, sweeping uniform in-degree $m_K \in \{1\times, 3\times, 9\times\}$ ($208{,}108 \to 1{,}872{,}869$ edges) across $w=\mathrm{const}$ (i.i.d.\ mean/variance $O(K)/O(K)$), $w\propto K^{-1}$ ($O(1)/O(K^{-1})$), and $w\propto K^{-1/2}$ ($O(\sqrt{K})/O(1)$) shows that \emph{increased in-degree drives collective-mode concentration across all three scaling laws ($\mathrm{PR}_\gamma: 10.92 \to 1.47\text{--}3.69$; $M_{1,\gamma}: 0.171 \to 0.361\text{--}0.728$), yet neither increased degree nor mode concentration alone explains the improved spectrolaminar correspondence of unrestricted Allen connectivity} ($\mathrm{SSIM}_{100} = +0.242\text{--}+0.263$ at $m_K = 9\times$ vs.\ $+0.434$ for \texttt{sigma\_inf\_raw}; Figure~\ref{fig:fig8}B). Recurrent correlations invalidate i.i.d.\ scaling assumptions, and low $\mathrm{PR}_\gamma$ alone does not establish synchronization or proximity to instability; specific laminar edge-ratio causality in \texttt{sigma\_inf\_raw} remains unisolated.
+
+Subsampling neuronal density at fixed disk radius ($R=0.80\text{ mm}$) reproduces the theoretical quadratic coherent scaling diagnostic ($\beta_{\mathrm{self,dens},\gamma} = 0.964\text{--}0.992$, $\beta_{\mathrm{coh,dens},\gamma} = 1.961\text{--}2.014$); these exponents describe subsampling within a fixed network and must not be extrapolated to independently simulated larger networks. Expanding $R \in [0.20, 0.80]\text{ mm}$ without $1/r$ falloff preserves $N^2$ scaling for unrestricted connectivity ($\beta = 1.994$) while spatial locality reduces $\beta$ to $1.342$ ($\sigma_{xy}=0.10\text{ mm}$); restoring $1/r$ falloff yields $0.918$ ($\sigma_\infty$) and $0.490$ ($\sigma_{xy}=0.10\text{ mm}$). Empirically across all tested regimes, $P_{\mathrm{within}} \ge 0$ ($0.0\%$ negative $(z,f)$ bins) whereas $33.2\text{--}46.4\%$ of $\gamma$ bins exhibit destructive $P_{\mathrm{between}} < 0$; this nonnegativity of $P_{\mathrm{within}}$ is an empirical finding of the tested regimes rather than a general mathematical consequence of positive-semidefinite covariance.
+
+Band-limited white-noise injections ($2\text{--}150\text{ Hz}$, $\sigma_{\mathrm{stim}} = 80.0\text{ pA}$, $9{,}000\text{ ms}$; stimulus amplitude and duration calibrated on seed $1001$ for SNR and firing-rate bounds, unlike the uncalibrated near-field, scaling, and ablation protocols) separate regime responsiveness (Figure~\ref{fig:fig8}C). In \texttt{sigma\_0.20\_raw}, driven rate and LFP responses reach pooled $\mathrm{SNR} = 3.899$ (min single-seed $2.151$) and approximate directional consistency between $40\text{ pA}$ and $80\text{ pA}$ ($\cos_{\mathrm{rate}} = 0.938$, $\cos_{\mathrm{LFP}} = 0.870$, $\max |\Delta r|/r = 0.228$), which does not establish strict linearity. Under matched $80\text{ pA}$ drive in \texttt{sigma\_inf\_raw}, linear-response identifiability is poor (pooled $\mathrm{SNR} = 1.378$, min $1.089$, $\cos_{\mathrm{rate}} = -0.115$, $\cos_{\mathrm{LFP}} = -0.039$, $\max |\Delta r|/r = 0.108$), compatible with endogenous fluctuations, nonstationarity, nonlinear response, or estimator variance; raising drive to $240\text{ pA}$ on seed $1001$ already shifts rates by $+69.9\%$ at $\mathrm{SNR} = 1.34$.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4_lyapunov_dynamics_celltype_2x2x2.png}
+\caption{\textbf{Projected perturbation-growth diagnostic for the $\mathrm{E}\times\mathrm{PV}\times\mathrm{SST}$ $2\times 2\times 2$ sweep ($n=3$ seeds).} (\textbf{A}) Shared-seed twin divergence $\log\|\Delta\mathrm{RWS}(t)\|_2$ ($+2.0\text{ pA}$ on 50 $M_E$ cells for $1\text{ ms}$). (\textbf{B}) Projected growth rate $\hat{\lambda}_{\mathrm{RWS}}$ vs.\ RWS slope $M$. (\textbf{C}) $\mathrm{CV}_{\mathrm{ISI}}$ and Fano across corners. (\textbf{D}) $(\mathrm{RWS}_S, \mathrm{RWS}_D)$ phase portraits.}
+\label{fig:fig4}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig5_poisson_drive_2x2x2_sweeps.png}
+\caption{\textbf{Laminar Poisson drive $2\times 2\times 2$ sweep ($\mathrm{S}\times\mathrm{M}\times\mathrm{D}$, $n=3$ seeds).} Top two rows: all 8 corner SL maps. (\textbf{I}) Layer E firing rates. (\textbf{J}) Exact $2\times 2\times 2$ factorial main effects on RWS slope $M$ and factorized Cable LFP SSIM.}
+\label{fig:fig5}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig6_lyapunov_dynamics_drive_2x2x2.png}
+\caption{\textbf{Projected perturbation-growth diagnostic for the $\mathrm{S}\times\mathrm{M}\times\mathrm{D}$ drive sweep ($n=3$ seeds).} (\textbf{A}) Shared-seed twin divergence $\log\|\Delta\mathrm{RWS}(t)\|_2$. (\textbf{B}) $\hat{\lambda}_{\mathrm{RWS}}$ vs.\ RWS slope $M$. (\textbf{C}) $\mathrm{CV}_{\mathrm{ISI}}$ and Fano across corners. (\textbf{D}) Intrinsic vs.\ extrinsic $\hat{\lambda}_{\mathrm{RWS}}$ range.}
+\label{fig:fig6}
+\end{figure}
+
+Across all 16 corners of the $\mathrm{E}\times\mathrm{PV}\times\mathrm{SST}$ and $\mathrm{S}\times\mathrm{M}\times\mathrm{D}$ $2\times 2\times 2$ sweeps (Figures~\ref{fig:fig3}, \ref{fig:fig5}), pial factorized cable LFP preserves positive $\mathrm{SSIM}_{100}$ ($+0.160\text{ to }+0.257$ intrinsic; $+0.085\text{ to }+0.284$ extrinsic). Shared-seed twin perturbations ($+2.0\text{ pA}$ onto 50 $M_E$ cells for $1\text{ ms}$, fitted over $[0.02, 0.34]\text{ s}$ before saturation; Figures~\ref{fig:fig4}, \ref{fig:fig6}) yield projected finite-time perturbation-growth rates $\hat{\lambda}_{\mathrm{RWS}} \in [-6.23, +19.34]\text{ s}^{-1}$ (intrinsic) and $[-16.24, +33.43]\text{ s}^{-1}$ (extrinsic); because $\hat{\lambda}_{\mathrm{RWS}}$ tracks a 3D projected observable over a finite post-perturbation window, it serves as a comparative sensitivity diagnostic rather than a formal maximal Lyapunov exponent or proof of chaos.
+
+\subsection{Conditional Biological Contributions and Paired-Seed Uncertainty (Figure 8)}
+In the P7 $2\times 2\times 2$ morphology$\times$kinetics$\times$PV factorial ($r_0=0.10\text{ mm}$), dendritic morphology is the leading tested contributor ($\Delta\mathrm{SSIM} = +0.0729$, $\Delta r_{\gamma 40} = +0.1544$, $\Delta l_2 = -0.1259$), reinforced by intralaminar PV ($\Delta\mathrm{SSIM} = +0.0430$) and charge-matched kinetics ($\Delta\mathrm{SSIM} = +0.0343$, with Morph$\times$PV $+0.0417$ and Morph$\times$Kin $+0.0364$ synergies; peak-matched \texttt{KinFlatPeak}: $r_{\gamma 40}=+0.134, \mathrm{SSIM}=+0.225$). Evaluating paired-seed contrasts ($n=3$, $\mathrm{df}=2$, $t_{0.975,2}=4.30265$; nominal, unadjusted per-contrast $t$-intervals quantifying simulation-seed variability rather than simultaneous bounds or biological population uncertainty) under \texttt{O1\_LSA\_excl0.030} confirms a non-additive ablation hierarchy on the recurrent nonlinear circuit (Figure~\ref{fig:fig8}D, Table~\ref{tab:contrasts}): morphology flattening (\texttt{M\_flat}: $-0.179\pm 0.006$), PV cross-layer perturbation (\texttt{PV\_cross}: $-0.113\pm 0.017$), charge-preserving kernel flattening (\texttt{K\_flat\_charge}: $-0.108\pm 0.007$), and passive shot noise (\texttt{L0\_passive\_shot}: $-0.105\pm 0.010$, $\Delta r_{\alpha\beta} = -1.053\pm 0.019$) all degrade correspondence, whereas peak-matched flattening (\texttt{K\_flat\_peak}: $-0.057\pm 0.015$, CI $[-0.123, +0.010]$) remains uncertain.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig8_v5_p8_synthesis.png}
+\caption{\textbf{P8 synthesis: observation physics, collective dimensionality, driven susceptibility, and paired-seed contrasts ($n=3$ seeds).} (\textbf{A}) Normalized LFP maps ($4\text{--}100\text{ Hz}$) across \texttt{O1\_LSA\_excl0.030}, \texttt{O3\_Point\_r0\_0.10}, \texttt{sigma\_inf\_raw}, and \texttt{PROTO}. (\textbf{B}) $\mathrm{PR}_\gamma$ and $M_{1,\gamma}$ across $1\times\to 9\times$ in-degree scaling. (\textbf{C}) Mean $|\hat{\chi}_{ll}(\omega)|$ under $80\text{ pA}$ ($2\text{--}150\text{ Hz}$) drive. (\textbf{D}) Paired-seed $\Delta\mathrm{SSIM}$ across observation-operator contrasts (top) and circuit/ephaptic ablations under finite LSA (bottom; nominal 95\% $t$-CI, $\mathrm{df}=2$).}
+\label{fig:fig8}
+\end{figure}
+
+Crucially, three-seed uncertainty reconciles two earlier apparent effects (\textbf{P5}): (1) \textbf{stratified delay permutation} (\texttt{Del\_shuffled\_strat}, preserving marginal delay $\mu=3.92, \sigma=1.14\text{ ms}$) yields $\Delta\mathrm{SSIM} = -0.043\pm 0.025$ (nominal 95\% CI $[-0.149, +0.063]$), so any delay-structure contribution beyond marginal dispersion remains \emph{inconclusive}; and (2) \textbf{acute ephaptic coupling} ($\alpha_{\mathrm{eph}} = 20.0$, $dV_{\mathrm{rms}} = 0.445\text{ mV}$ in deep layers vs.\ $\alpha_{\mathrm{eph}} = 0.0$; nominal $\alpha_{\mathrm{eph}}=1.0$ yields $E_{\mathrm{rms}} = [0.049, 0.016, 0.186]\text{ mV/mm}$, $dV_{\mathrm{rms}} = [0.006, 0.002, 0.022]\text{ mV}$) yields $\Delta\mathrm{SSIM} = -0.003\pm 0.018$ (CI $[-0.081, +0.074]$), which is \emph{inconclusive and unsupported} for SL improvement rather than proof of a negligible effect.
+
+\begin{table}[htbp]
+\centering
+\caption{\textbf{Paired-seed contrasts ($+1\cdot A - 1\cdot B$, $n=3$, $\mathrm{df}=2$, nominal 95\% $t$-CI for seed variability).}}
+\label{tab:contrasts}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lcccc}
+\toprule
+Paired Contrast ($A - B$) & $\Delta r_{\alpha\beta} \pm \mathrm{SEM}$ & $\Delta r_{\gamma 40} \pm \mathrm{SEM}$ & $\Delta\mathrm{SSIM}_{100} \pm \mathrm{SEM}$ & Nominal 95\% CI ($\mathrm{SSIM}$) \\
+\midrule
+\texttt{O1\_LSA - O3\_Point\_0.10} (\texttt{Base}) & $-0.059\pm 0.014$ & $+0.145\pm 0.010$ & $+0.044\pm 0.007$ & $[+0.013, +0.076]$ \\
+\texttt{O2\_DiskLSA - O1\_LSA} (\texttt{Base}) & $+0.001\pm 0.001$ & $-0.006\pm 0.000$ & $-0.002\pm 0.000$ & $[-0.004, -0.000]$ \\
+\texttt{O1\_LSA - O3\_Point\_0.10} (\texttt{sigma\_inf}) & $-0.038\pm 0.001$ & $+0.007\pm 0.001$ & $-0.002\pm 0.001$ & $[-0.005, +0.000]$ \\
+\midrule
+\texttt{mK9\_w\_const - mK1\_base} (LSA) & $-0.046\pm 0.002$ & $-0.038\pm 0.011$ & $-0.052\pm 0.010$ & $[-0.096, -0.007]$ \\
+\texttt{mK9\_w\_invK - mK1\_base} (LSA) & $-0.007\pm 0.008$ & $-0.078\pm 0.080$ & $-0.072\pm 0.027$ & $[-0.188, +0.043]$ \\
+\texttt{mK9\_w\_invSqrtK - mK1\_base} (LSA) & $+0.022\pm 0.002$ & $-0.027\pm 0.046$ & $-0.062\pm 0.023$ & $[-0.162, +0.039]$ \\
+\midrule
+\texttt{M\_flat - Baseline} (LSA) & $-0.042\pm 0.009$ & $-0.382\pm 0.040$ & $-0.179\pm 0.006$ & $[-0.203, -0.154]$ \\
+\texttt{PV\_cross - Baseline} (LSA) & $+0.040\pm 0.015$ & $-0.336\pm 0.063$ & $-0.113\pm 0.017$ & $[-0.186, -0.040]$ \\
+\texttt{K\_flat\_charge - Baseline} (LSA) & $-0.078\pm 0.017$ & $-0.277\pm 0.057$ & $-0.108\pm 0.007$ & $[-0.139, -0.078]$ \\
+\texttt{L0\_passive\_shot - Baseline} (LSA) & $-1.053\pm 0.019$ & $+0.186\pm 0.055$ & $-0.105\pm 0.010$ & $[-0.150, -0.061]$ \\
+\texttt{K\_flat\_peak - Baseline} (LSA) & $-0.121\pm 0.023$ & $+0.020\pm 0.070$ & $-0.057\pm 0.015$ & $[-0.123, +0.010]$ \\
+\texttt{Del\_shuffled\_strat - Baseline} (LSA) & $+0.032\pm 0.015$ & $-0.111\pm 0.066$ & $-0.043\pm 0.025$ & $[-0.149, +0.063]$ \\
+\texttt{Eph\_alpha20 - Eph\_alpha0} (LSA) & $-0.008\pm 0.008$ & $+0.011\pm 0.045$ & $-0.003\pm 0.018$ & $[-0.081, +0.074]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion and Limitations}
+This work reframes cortical spectrolaminar organization from a purely oscillatory-microcircuit signature into a joint consequence of \emph{statistical source sufficiency}, \emph{extracellular observation geometry}, and \emph{recurrent collective dynamics} organized by Equations~\eqref{eq:quad_proj}--\eqref{eq:hrq}. Relative to Herrera et al.\ (2026) \citep{Herrera2026}, our results confirm non-oscillatory-objective emergence under rate-matched macaque cell densities \citep{Chen2023} while demonstrating that substantial $\mathrm{SSIM}_{100}$ already arises from uncoupled spatial point processes (Figure~\ref{fig:fig7}) and passive dendritic filtering (\texttt{L0\_passive\_shot}). Thus, reproducing qualitative spectrolaminar polarity does not uniquely identify a recurrent oscillatory mechanism \citep{MendozaHalliday2024,Mackey2026}. Biologically, the ablation hierarchy (Table~\ref{tab:contrasts}) highlights why thick-tufted deep vs.\ compact middle/superficial pyramidal morphology, strictly intralaminar PV basket-cell targeting, and realistic inhibitory kinetics jointly shape laminar current dipoles and modal observability.
+
+Five principal limitations remain explicit: (1) \emph{Cross-species chimeric wiring:} Chen et al.\ (2023) macaque cell densities are combined with mouse Allen V1 EM connection probabilities \citep{Billeh2020} and Campagnola et al.\ (2022) kinetics \citep{Campagnola2022}; species-specific primate inter-laminar connection strengths could alter collective-mode alignment. (2) \emph{Qualitative vs.\ quantitative correspondence:} maximum $\mathrm{SSIM}_{100} = +0.436$ leaves empirical narrowband $\alpha/\beta$ and $\gamma$ peaks and absolute power levels unreplicated. (3) \emph{Near-field cutoff:} $\rho_{\mathrm{eff}} = \max(\rho, \rho_{\mathrm{excl}})$ is a hard radial regularization rather than physical tissue-displacement modeling. (4) \emph{Linearized and statistical limits:} $\mathbf{S}_y = \mathbf{H}\mathbf{R}\mathbf{Q}\mathbf{R}^\dagger\mathbf{H}^\dagger$ is an organizing framework where $\mathbf{Q}$ can depend on recurrent state, and three-seed $t$-intervals are nominal per-contrast seed bounds. (5) \emph{Unresolved ephaptic functional utility:} the inconclusive $\alpha_{\mathrm{eph}} = 20$ vs.\ $0$ SL contrast leaves whether physiological ephaptic coupling ($\alpha_{\mathrm{eph}} \in [0, 1.00]$) modulates stability, responsiveness, or coding efficiency to a separate prospective study.
+
+\section{Methods}
+
+\paragraph{1. AdEx Spiking Dynamics.}
+All 5,000 neurons obey adaptive exponential integrate-and-fire (AdEx) equations \citep{Brette2005} integrated at $\Delta t = 0.2\text{ ms}$ in \texttt{JaxFNE} v0.5.8 \citep{JaxFNE}:
+\[
+C_m \frac{dV_j}{dt} = -g_L (V_j - E_L) + g_L \Delta_T \exp\!\left(\frac{V_j - V_T}{\Delta_T}\right) - w_j + I_{\mathrm{syn},j}(t) + I_{\mathrm{eph},j}(t) + I_{\mathrm{stim},j}(t),
+\]
+\[
+\tau_w \frac{dw_j}{dt} = a (V_j - E_L) - w_j,
+\]
+with spike emission at $V_j \ge 0\text{ mV}$, reset $V_j \leftarrow V_{\mathrm{reset}}$, adaptation jump $w_j \leftarrow w_j + b$, and absolute refractory period $T_{\mathrm{ref}} = 5.0\text{ ms}$ (Table~\ref{tab:adex_params}). Synaptic conductances $g_{j,r}$ decay exponentially with $\tau_r$ ($2.0\text{ ms}$ AMPA, $4/4/8\text{ ms}$ PV across S/M/D, $15.0\text{ ms}$ SST, $8.0\text{ ms}$ VIP) and drive $I_{\mathrm{syn},j,r} = g_{j,r}(E_{\mathrm{rev},r} - V_j)$ ($E_{\mathrm{rev}} = 0\text{ mV}$ E, $-80\text{ mV}$ I).
+
+\begin{table}[htbp]
+\centering
+\caption{\textbf{AdEx intrinsic cell-type parameters (\texttt{JaxFNE} defaults; VIP shares adapting SOM parameters).} Units: $C_m$ (pF), $g_L$ (nS), $E_L, V_T, \Delta_T, V_r$ (mV), $\tau_w, T_{\mathrm{ref}}$ (ms), $a$ (nS), $b$ (pA).}
+\label{tab:adex_params}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lcccccccccc}
+\toprule
+Class & $C_m$ & $g_L$ & $E_L$ & $V_T$ & $\Delta_T$ & $V_r$ & $\tau_w$ & $a$ & $b$ & $T_{\mathrm{ref}}$ \\
+\midrule
+\texttt{E} & $200.0$ & $10.0$ & $-65.0$ & $-50.0$ & $2.0$ & $-65.0$ & $500.0$ & $4.0$ & $50.0$ & $5.0$ \\
+\texttt{PV} & $200.0$ & $10.0$ & $-65.0$ & $-50.0$ & $0.5$ & $-65.0$ & $500.0$ & $0.0$ & $0.0$ & $5.0$ \\
+\texttt{SST/VIP} & $200.0$ & $10.0$ & $-55.0$ & $-50.0$ & $2.0$ & $-65.0$ & $500.0$ & $4.0$ & $80.0$ & $5.0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{2. Anatomy, Allen Connectivity, and Degree Scaling.}
+Laminar counts match Chen et al.\ (2023) \citep{Chen2023} ($N=5{,}000$; $N_E=4{,}490$) within a 3D disk ($r_{\mathrm{sheet}} = 0.80\text{ mm}$; $z$ bounds S $[-0.60,-0.175]$, M $[-0.175,+0.175]$, D $[+0.175,+0.40]\text{ mm}$). Baseline wiring collapses the 19-population Allen V1 EM matrix (\texttt{allen\_v1\_blocks.json}, source SHA \texttt{bd25da66} \citep{Billeh2020}) into $12\times 12$ probabilities modulated by $\exp(-\Delta r_{xy}^2 / 2\sigma_{xy}^2 - \Delta z^2 / 2\sigma_z^2)$ ($\sigma_{xy}=0.20\text{ mm}$, $\sigma_z = 0.15\text{ mm}$ PV / $0.50\text{ mm}$ E/SST/VIP), zero cross-layer PV, and 3D delays $\mathrm{clip}(1.0 + d_{3\mathrm{D}}/0.15 + U(0,1.5), 1.0, 9.0)\text{ ms}$ ($208{,}108$ total edges). In P8 degree scaling, uniform $m_K \in \{1\times, 3\times, 9\times\}$ scales per-block edge counts from \texttt{sigma\_inf\_Kmatched} ($208{,}108 \to 624{,}324 \to 1{,}872{,}869$ edges, clamped to \texttt{sigma\_inf\_raw}) with synaptic weights scaled by $1$, $1/\mathrm{eff\_m}$, or $1/\sqrt{\mathrm{eff\_m}}$.
+
+\paragraph{3. Homeostatic Rate Matching.}
+External Poisson drive $\lambda_{\mathrm{ext}}$ per population is calibrated over $8$ iterations ($1{,}500\text{ ms}$ per iteration, $500\text{ ms}$ discard) against independent Neuropixels-grounded firing-rate targets ($E$: $2/4/5\text{ Hz}$, PV: $15/18/16\text{ Hz}$, SST: $6/7/8\text{ Hz}$, VIP: $8/6/5\text{ Hz}$) using proportional-multiplicative updates without any spectral objective.
+
+\paragraph{4. Rall Cable Reconstruction.}
+For each E neuron, 32-segment passive Rall cables ($R_m = 20\text{ k}\Omega\cdot\text{cm}^2$, $R_a = 150\;\Omega\cdot\text{cm}$, $C_m = 1.0\;\mu\text{F/cm}^2$) are solved in the frequency domain across 100 morphological templates per layer (means $L = 0.35/0.12/0.85\text{ mm}$, $d = 2.0/1.5/3.2\;\mu\text{m}$, soma $16/14/22\;\mu\text{m}$; uniform ablation $L=0.50\text{ mm}, d=2.4\;\mu\text{m}$, soma $17\;\mu\text{m}$) with compartment-specific fractional synaptic placements $x_{\mathrm{syn}}$ and exact Kirchhoff current conservation ($\mathrm{err} < 10^{-12}$).
+
+\paragraph{5. Volume Conduction, Referencing, and Near-Field Regularization.}
+Extracellular potentials are evaluated at 21 contacts ($-0.60\text{ to }+0.40\text{ mm}$ in $0.05\text{ mm}$ steps) in homogeneous tissue ($\sigma_s = 0.30\text{ S/m}$) referenced to off-probe pial ($-0.70\text{ mm}$) or guide-tube ($-0.80\text{ mm}$) electrodes. Softened point-source kernels use $1/(4\pi\sigma_s\sqrt{\Delta z^2 + \rho^2 + r_0^2})$. Analytical finite LSA kernels \citep{HoltKoch1999} integrate uniform segment current density over segment length $\Delta s$ using branch-safe logarithms with a hard shank-radius radial cutoff $\rho_{\mathrm{eff}} = \max(\rho, \rho_{\mathrm{excl}})$ ($\rho_{\mathrm{excl}} = 0.030\text{ mm}$, zero $r_0$ softening). \texttt{O2\_DiskLSA\_a0.025} averages 8 azimuthally spaced disk points at $a_c = 0.025\text{ mm}$.
+
+\paragraph{6. Empirical \texttt{PROTO} Provenance.}
+Empirical macaque spectra (\texttt{lansa\_lfp\_Y.json}, extracted from \texttt{spectrolaminar\_data.mat}, SHA256 \texttt{aad7f702}) span 21 depth bins ($-0.60\text{ to }+0.40\text{ mm}$ rel.\ L4) $\times$ 150 frequencies ($1\text{--}150\text{ Hz}$) $\times$ 11 cortical areas (V1, V3, V4, MT, MST, LIP, TEO, PMD, 7A, 8A, PFC), column-normalized by maximum power over bins per area and frequency and averaged across areas to form \texttt{PROTO}.
+
+\paragraph{7. Spectrolaminar Metrics.}
+Given $P(z,f) \ge 0$, column-normalized maps $R(z,f) = P(z,f)/\max_z P(z,f)$ are scored over $4\text{--}100\text{ Hz}$ against \texttt{PROTO} via $\mathrm{SSIM}_{100}$ and $l_2$ map error; $r_{\alpha\beta}$ ($10\text{--}30\text{ Hz}$) and $r_{\gamma 40}$ ($40\text{--}100\text{ Hz}$) compute Pearson correlations of band-averaged depth profiles; $z_{\mathrm{cross}}$ locates the zero-crossing of $\bar{R}_{\alpha\beta}(z)\allowbreak -\bar{R}_{\gamma}(z)$ nearest L4; and $M_{\mathrm{slope}}$ measures the superficial-minus-deep band-ratio contrast.
+
+\paragraph{8. Cell-Resolved Covariance and Modal Decomposition.}
+All 1-ms binned currents ($5{,}000\text{ ms}$ total, $1{,}000\text{ ms}$ discard) are windowed into four $1{,}000\text{ ms}$ segments with $K=3$ DPSS tapers ($NW=2.0$, $12$ realizations). Thin-SVD of the stacked current matrix $\mathbf{Q}_f \in \mathbb{C}^{4N_E \times 12}$ yields eigenvalues $\lambda_m = s_m^2 / 12$, participation ratio $\mathrm{PR} = (\sum \lambda_m)^2 / \sum \lambda_m^2$, and Mode-1 LFP power fraction $M_1 = \sum_c P_{\mathrm{mode},1}(c) / \sum_{c,m} P_{\mathrm{mode},m}(c)$.
+
+\paragraph{9. Campbell Point-Process Baseline.}
+In Figure~\ref{fig:fig7}, $N=5{,}000$ uncoupled Poisson sources at target firing rates yield closed-form power $P_{\mathrm{Campbell}}(\mathbf{r},\omega) = \sum_i |\mathbf{k}_i(\mathbf{r},\omega)|^2 S_{ii}^{\mathrm{shot}}(\omega)$ ($\rho = 0$) plus $T = 2\text{--}60\text{ s}$ Monte Carlo realizations; \texttt{Module E} evaluates the same shot-noise limit using realized 3D in-degrees and $\mathrm{S}_E\to\mathrm{D}_E$ tuft routing.
+
+\paragraph{10. Projected Perturbation-Growth Estimator.}
+Twin simulations sharing identical Poisson seeds receive $+2.0\text{ pA}$ on 50 $M_E$ cells for $1\text{ ms}$ at $t = 1{,}000\text{ ms}$ ($2{,}500\text{ ms}$ total). The Euclidean norm $\|\Delta\mathrm{RWS}(t)\|_2$ of the 3-layer RWS difference is averaged in $20\text{ ms}$ bins and fitted by ordinary least squares to $\log\|\Delta\mathrm{RWS}(t)\|_2$ over $t_{\mathrm{rel}} \in [0.02, 0.34]\text{ s}$ to obtain $\hat{\lambda}_{\mathrm{RWS}}$.
+
+\paragraph{11. Band-Limited Driven Susceptibility.}
+Zero-mean flat-spectrum noise ($2\text{--}150\text{ Hz}$, $\sigma_{\mathrm{stim}} = 80.0\text{ pA}$, $9{,}000\text{ ms}$ total, $1{,}000\text{ ms}$ discard, $24$ realizations/seed) is injected separately into $S_E$, $M_E$, or $D_E$. Because only one layer $l$ is driven per experiment, the multivariate estimator $\mathbf{S}_{YU}\mathbf{S}_{UU}^{-1}$ reduces without approximation to column-wise scalar transfer $\hat{\chi}_{ml}(\omega) = S_{Y_m U_l}(\omega) / S_{U_l U_l}(\omega)$. SNR is evaluated over $4\text{--}100\text{ Hz}$ against 30 circular time-shifts ($\ge 500\text{ ms}$) both per seed and pooled across all 3 seeds ($72$ realizations).
+
+\paragraph{12. Paired-Seed Uncertainty and Software Reproducibility.}
+Paired-seed contrasts ($+1\cdot A - 1\cdot B$, seeds $[1001, 1002, 1003]$, $\mathrm{df}=2$, $t_{0.975,2}=4.30265$) report $\bar{\Delta} \pm \mathrm{SEM}_{\mathrm{paired}}$ and nominal per-contrast $95\%$ $t$-intervals. All simulations ran in \texttt{JaxFNE} v0.5.8 / JAX GPU \citep{JaxFNE,Jomission}; archived receipts are stored under \path{results/lansa_divergence/} in \path{lansa_p5_seven_figure_programme_v1.json}, \path{lansa_p7_mechanistic_dissection_v1.json}, and \path{lansa_p8_scientific_closure_v1.json}.
+
+\bibliographystyle{unsrtnat}
+\bibliography{refs}
+\end{document}
