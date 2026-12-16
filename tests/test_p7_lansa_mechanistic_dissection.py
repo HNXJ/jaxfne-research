@@ -62,3 +62,12 @@ def test_p7_spec_invariants_and_blocks() -> None:
     assert set(b6.keys()) == {"alpha_0.0", "alpha_1.0", "alpha_5.0", "alpha_20.0"}
     assert all(float(x) == 0.0 for x in b6["alpha_0.0"]["eph_stats"]["E_rms_mV_per_mm"]["mean"])
     assert all(float(x) > 0.0 for x in b6["alpha_1.0"]["eph_stats"]["E_rms_mV_per_mm"]["mean"])
+
+
+def test_p7_lansa_v4_manuscript_parity() -> None:
+    paper_dir = ROOT / "paper" / "jomission_lansa_v4_herrera"
+    pdf = paper_dir / "main.pdf"
+    assert pdf.exists() and pdf.stat().st_size > 100_000
+    tex = (paper_dir / "main.tex").read_text(encoding="utf-8")
+    for tok in ("0.978", "0.266", "0.248", "0.436", "0.898", "0.384", "0.732", "1.994", "0.490", "0.0729", "0.445"):
+        assert tok in tex, f"Missing P7 receipt token {tok!r} in main.tex"
