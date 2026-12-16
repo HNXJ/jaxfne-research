@@ -165,3 +165,16 @@ def test_p8_block4_contrasts_and_maps(p8_data: dict) -> None:
         arr = np.asarray(maps[mname], dtype=np.float64)
         assert arr.shape == (21, 150), f"{mname} wrong shape {arr.shape}"
         assert np.all(np.isfinite(arr)) and np.all(arr >= 0.0)
+
+
+def test_p8_figure8_and_lansa_v4_tex_parity() -> None:
+    paper_dir = ROOT / "paper/jomission_lansa_v4_herrera"
+    fig8 = paper_dir / "figures/fig8_p8_nearfield_modes_and_ablations.png"
+    pdf = paper_dir / "main.pdf"
+    tex_path = paper_dir / "main.tex"
+    assert fig8.exists() and fig8.stat().st_size > 10_000
+    assert pdf.exists() and pdf.stat().st_size > 100_000
+    tex = tex_path.read_text(encoding="utf-8")
+    assert r"\mathbf{R}(\omega)" in tex or r"R(\omega)" in tex
+    for tok in ("0.310", "0.246", "0.434", "3.899", "1.378", "10.92", "1.47", "0.728", "-0.179", "-0.081", "+0.074"):
+        assert tok in tex, f"Missing P8 parity token {tok!r} in main.tex"
