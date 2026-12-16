@@ -78,3 +78,15 @@ Compare extracellular forward operators on the exact 4,490-cell currents (evalua
 4. Unit/regression tests (`tests/test_p8_lansa_scientific_closure.py` plus P5/P6/P7 suites) pass.
 5. Independent `research` referee audit returns `VERDICT: PASS`.
 6. JSON registered in `manifests/lineage_registry.json` with exact `first_tracked_commit`, committed and pushed to `origin/dev`, and `scripts/project_check.py --offline` ends `PROJECT_CHECK_PASS`.
+
+---
+
+## 7. Amendment v1.1 (2026-12-16) — Block 2 Band-Limited Stimulus Calibration
+- **Observed `--smoke` negative finding at `25.0 pA` broadband (`0–500 Hz`):**
+  - `S_E` inj: `snr_rate = 1.31` (`self = 1.93`), `snr_irec = 1.26`, `snr_lfp = 1.02` (`peak_ch18 = 1.14`).
+  - `M_E` inj: `snr_rate = 1.40` (`self = 1.70`), `snr_irec = 1.37`, `snr_lfp = 1.08` (`peak_ch12 = 1.14`).
+  - `D_E` inj: `snr_rate = 1.47` (`self = 2.00`), `snr_irec = 1.02`, `snr_lfp = 0.94` (`peak_ch18 = 0.94`).
+  - Linearity check (`12.5 pA` vs `25.0 pA`, `S_E`, seed `1001`): `snr_lfp_12p5 = 0.87`, `cos_sim_lfp = 0.220` (noise-dominated).
+- **Amended Block 2 stimulus:** Zero-mean band-limited flat white noise (`2–150 Hz`) at `sigma_stim = 80.0 pA` (exact random-phase flat-spectrum `irfft` on `[2, 150] Hz`, zero-meaned and normalized to exact `std = 80.0 pA`), giving `34.6x` higher in-band PSD (`5.9x` amplitude SNR) with zero wasted power above `150 Hz`.
+- **Amended linearity check:** `40.0 pA` vs `80.0 pA` (`S_E`, seed `1001`), recording `cos_sim_rate`, `rel_l2_diff_rate`, `cos_sim_lfp`, `rel_l2_diff_lfp`, and mean firing-rate shift `delta_rate_frac` vs unstimulated baseline.
+- **Amended Block 2 SNR gate (`4–100 Hz`):** `snr_rate_self > 2.0` and `snr_lfp_peak > 2.0` across all 3 injected layers (`S_E`, `M_E`, `D_E`), while reporting all 5 SNR metrics (`snr_rate`, `snr_rate_self`, `snr_irec`, `snr_lfp`, `snr_lfp_peak`).
