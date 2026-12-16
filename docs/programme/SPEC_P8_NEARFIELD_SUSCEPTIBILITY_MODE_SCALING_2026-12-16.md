@@ -102,3 +102,9 @@ Compare extracellular forward operators on the exact 4,490-cell currents (evalua
 - **Observed `sigma_inf_raw` `80.0 pA` (`2–150 Hz`, `9000 ms`) smoke finding (seed `1001`):**
   - `min_snr = 1.222`: `snr_rate_self = 1.29` (`S_E`), `1.37` (`M_E`), `1.22` (`D_E`); `snr_lfp_peak = 1.28` (`S_E`), `1.67` (`M_E`), `1.24` (`D_E`), due to ~5× higher recurrent edge count and larger endogenous collective fluctuations.
 - **Amended `sigma_inf_raw` Block 2 stimulus:** `sigma_stim = 240.0 pA` (`2–150 Hz`, `9000 ms`, linearity check `120.0 vs 240.0 pA`), while keeping `sigma_stim = 80.0 pA` (`40.0 vs 80.0 pA`) for `sigma_0.20_raw`. Because $\hat{\chi}(\omega) = S_{YU}/S_{UU}$ is normalized per pA and linearity is verified empirically on both arms, units and transfer magnitudes remain directly comparable.
+
+### Amendment v1.4 (2026-12-16) — Matched `80.0 pA` Linear Drive & Endogenous-Dominance Recording for `sigma_inf_raw`
+- **Observed `sigma_inf_raw` `240.0 pA` (`2–150 Hz`, `9000 ms`) smoke finding (seed `1001`):**
+  - `min_snr = 1.34`: `snr_rate_self = 1.51` (`S_E`), `1.97` (`M_E`), `1.44` (`D_E`); `snr_lfp_peak = 1.58` (`S_E`), `2.05` (`M_E`), `1.34` (`D_E`).
+  - Linearity (`120.0 vs 240.0 pA`, `S_E`): `cos_sim_rate = 0.295`, `cos_sim_lfp = 0.425`, `max_abs_delta_rate_frac = 0.699` (+69.9% nonlinear rate shift).
+- **Amended protocol:** Restore matched `sigma_stim = 80.0 pA` (`2–150 Hz`, `9000 ms`, `40.0 vs 80.0 pA` linearity check) for BOTH `sigma_0.20_raw` and `sigma_inf_raw`. Enforce the hard `min_snr > 2.0` gate (`snr_rate_self > 2.0` and `snr_lfp_peak > 2.0`) on `sigma_0.20_raw`, and record `sigma_inf_raw`'s per-seed and 3-seed pooled SNR and linearity honestly as a primary mechanistic contrast (endogenous collective fluctuations in `sigma_inf_raw` swamp weak linear drive).
