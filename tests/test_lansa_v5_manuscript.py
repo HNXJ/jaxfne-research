@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import pathlib
+import re
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 V5_DIR = ROOT / "paper/jomission_lansa_v5"
@@ -46,4 +47,29 @@ def test_lansa_v5_assets_and_parity() -> None:
     bib = bib_path.read_text(encoding="utf-8")
     assert "HoltKoch1999" in bib
     assert "OKusky1982" in bib
+
+    bib_keys = set(re.findall(r"^@[a-zA-Z]+\{([^,]+),", bib, flags=re.MULTILINE))
+    cited_keys = set()
+    for grp in re.findall(r"\\cite[a-zA-Z]*\{([^}]+)\}", tex):
+        for k in grp.split(","):
+            cited_keys.add(k.strip())
+    assert bib_keys == cited_keys, f"BibTeX/citation mismatch: extra_bib={bib_keys - cited_keys}, missing_bib={cited_keys - bib_keys}"
+
+    for key in (
+        "Ness2025",
+        "Meneghetti2025",
+        "Herreras2016",
+        "Rall1959",
+        "Thomson1982",
+        "Buffalo2011",
+        "Haegens2015",
+        "Mejias2016",
+        "Brunel2000",
+        "Ito2026",
+        "Hagen2018",
+    ):
+        assert key in bib_keys and key in cited_keys, f"Missing komposer-synced citation {key!r}"
+
+    assert "Causal spatiotemporal kernels linking spiking network activity" not in bib
+    assert "Data-driven modeling of mouse primary visual cortex with homeostatic" not in bib
     assert (V4_DIR / "main.pdf").exists()
