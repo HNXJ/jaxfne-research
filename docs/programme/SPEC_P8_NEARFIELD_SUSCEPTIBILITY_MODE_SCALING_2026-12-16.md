@@ -90,3 +90,10 @@ Compare extracellular forward operators on the exact 4,490-cell currents (evalua
 - **Amended Block 2 stimulus:** Zero-mean band-limited flat white noise (`2–150 Hz`) at `sigma_stim = 80.0 pA` (exact random-phase flat-spectrum `irfft` on `[2, 150] Hz`, zero-meaned and normalized to exact `std = 80.0 pA`), giving `34.6x` higher in-band PSD (`5.9x` amplitude SNR) with zero wasted power above `150 Hz`.
 - **Amended linearity check:** `40.0 pA` vs `80.0 pA` (`S_E`, seed `1001`), recording `cos_sim_rate`, `rel_l2_diff_rate`, `cos_sim_lfp`, `rel_l2_diff_lfp`, and mean firing-rate shift `delta_rate_frac` vs unstimulated baseline.
 - **Amended Block 2 SNR gate (`4–100 Hz`):** `snr_rate_self > 2.0` and `snr_lfp_peak > 2.0` across all 3 injected layers (`S_E`, `M_E`, `D_E`), while reporting all 5 SNR metrics (`snr_rate`, `snr_rate_self`, `snr_irec`, `snr_lfp`, `snr_lfp_peak`).
+
+### Amendment v1.2 (2026-12-16) — Block 2 9000 ms Window
+- **Observed `4000 ms` `80.0 pA` (`2–150 Hz`) smoke result (seed `1001`):**
+  - `snr_rate_self`: `3.14` (`S_E`), `2.80` (`M_E`), `3.54` (`D_E`).
+  - `snr_lfp_peak`: `2.22` (`S_E`), `1.97` (`M_E`), `1.74` (`D_E`).
+  - Linearity (`40.0` vs `80.0 pA`, `S_E`): `cos_sim_rate = 0.860`, `cos_sim_lfp = 0.554`, `max_abs_delta_rate_frac = 0.246`.
+- **Amended Block 2 simulation duration:** `duration_ms = 9000.0` (`discard_ms = 1000`, `8000 ms` evaluation = `24` multitaper realizations per seed; `72` realizations pooled across 3 seeds), keeping `sigma_stim = 80.0 pA` (`2–150 Hz`) and `40.0 vs 80.0 pA` linearity check. Blocks 1, 3, and 4 remain at `duration_ms = 5000.0`.
