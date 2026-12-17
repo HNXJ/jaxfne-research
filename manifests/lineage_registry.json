@@ -5129,6 +5129,22 @@
  {
   "path": "results/lansa_divergence/lansa_campbell_anatomy_robustness_v1.json",
   "first_tracked_commit": "f5496d8"
+ },
+ {
+  "path": "results/lansa_divergence/lansa_p10_sheet_expansion_v1.json",
+  "first_tracked_commit": "27e9d72"
+ },
+ {
+  "path": "results/lansa_divergence/lansa_v5_arborization_expression_v1.json",
+  "first_tracked_commit": "27e9d72"
+ },
+ {
+  "path": "results/agsdr/agsdr_p3_synthetic_validation_v1.json",
+  "first_tracked_commit": "27e9d72"
+ },
+ {
+  "path": "results/lansa_divergence/lansa_p9_e0_sheet_geometry_v1.json",
+  "first_tracked_commit": "32ef508"
  }
 ]
 }
