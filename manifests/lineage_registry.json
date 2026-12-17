@@ -5213,6 +5213,14 @@
  {
   "path": "results/lansa_scz/scz_h0_h3_healthy_gamma_v1.json",
   "first_tracked_commit": "HEAD"
+ },
+ {
+  "path": "results/jaxfne_0517_migration.json",
+  "first_tracked_commit": "17a1159"
+ },
+ {
+  "path": "results/lansa_divergence/lansa_p11_superficial_theta_v1.json",
+  "first_tracked_commit": "17a1159"
  }
 ]
 }
