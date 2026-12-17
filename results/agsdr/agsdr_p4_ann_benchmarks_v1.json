@@ -1,0 +1,380 @@
+{
+  "schema_version": "agsdr.p4_ann_benchmarks.v1",
+  "architecture": "32->64(ReLU)->6",
+  "unsupervised_objective": "label-free linear encoder reconstruction MSE on X",
+  "n_steps": 250,
+  "batch_size": 64,
+  "n_seeds": 5,
+  "regimes": {
+    "clean_full": {
+      "SGD": {
+        "is_oracle": false,
+        "test_acc_mean": 0.9987999999999999,
+        "test_acc_sem": 0.0008000000000000007,
+        "test_loss_mean": 0.003926350899344818,
+        "test_loss_sem": 0.002154044845838693,
+        "steps_to_75_mean": 10.0,
+        "wall_s_mean": 0.14242273819982074,
+        "overhead_vs_adamw_pct": 0.0,
+        "mean_alpha": 1.0
+      },
+      "Adam": {
+        "is_oracle": false,
+        "test_acc_mean": 0.9992000000000001,
+        "test_acc_sem": 0.0004898979485566361,
+        "test_loss_mean": 0.0038933562005314835,
+        "test_loss_sem": 0.0023605534523196406,
+        "steps_to_75_mean": 10.0,
+        "wall_s_mean": 0.16586623679941112,
+        "overhead_vs_adamw_pct": 0.0,
+        "mean_alpha": 1.0
+      },
+      "AdamW": {
+        "is_oracle": false,
+        "test_acc_mean": 0.9992000000000001,
+        "test_acc_sem": 0.0004898979485566361,
+        "test_loss_mean": 0.003894813219817643,
+        "test_loss_sem": 0.0023602472437202347,
+        "steps_to_75_mean": 10.0,
+        "wall_s_mean": 0.16532163619958737,
+        "overhead_vs_adamw_pct": 0.0,
+        "mean_alpha": 1.0
+      },
+      "Static-GSDR-0.25": {
+        "is_oracle": false,
+        "test_acc_mean": 0.9987999999999999,
+        "test_acc_sem": 0.0008000000000000007,
+        "test_loss_mean": 0.0053448420846522885,
+        "test_loss_sem": 0.0025538137997704767,
+        "steps_to_75_mean": 10.0,
+        "wall_s_mean": 0.1852923564001685,
+        "overhead_vs_adamw_pct": 12.079919277154467,
+        "mean_alpha": 0.25
+      },
+      "Static-GSDR-0.50": {
+        "is_oracle": false,
+        "test_acc_mean": 0.9987999999999999,
+        "test_acc_sem": 0.0008000000000000007,
+        "test_loss_mean": 0.004783027367160526,
+        "test_loss_sem": 0.0026318578543081273,
+        "steps_to_75_mean": 10.0,
+        "wall_s_mean": 0.18074738280010932,
+        "overhead_vs_adamw_pct": 9.330748808884858,
+        "mean_alpha": 0.5
+      },
+      "Static-GSDR-0.75": {
+        "is_oracle": false,
+        "test_acc_mean": 0.9987999999999999,
+        "test_acc_sem": 0.0008000000000000007,
+        "test_loss_mean": 0.003933732294822522,
+        "test_loss_sem": 0.002468613020753809,
+        "steps_to_75_mean": 10.0,
+        "wall_s_mean": 0.17922585900014382,
+        "overhead_vs_adamw_pct": 8.410407203912705,
+        "mean_alpha": 0.75
+      },
+      "Scheduled-GSDR": {
+        "is_oracle": false,
+        "test_acc_mean": 0.9984,
+        "test_acc_sem": 0.000979795897113272,
+        "test_loss_mean": 0.004529942879172688,
+        "test_loss_sem": 0.0025701160076072554,
+        "steps_to_75_mean": 10.0,
+        "wall_s_mean": 0.18303805379982804,
+        "overhead_vs_adamw_pct": 10.716333329082364,
+        "mean_alpha": 0.6
+      },
+      "Practical-AGSDR-V": {
+        "is_oracle": false,
+        "test_acc_mean": 0.9992000000000001,
+        "test_acc_sem": 0.0008000000000000006,
+        "test_loss_mean": 0.002967987052648162,
+        "test_loss_sem": 0.002036995592846077,
+        "steps_to_75_mean": 10.0,
+        "wall_s_mean": 0.21451301159977448,
+        "overhead_vs_adamw_pct": 29.754953151322546,
+        "mean_alpha": 0.6968090067514559
+      },
+      "Practical-AGSDR-C": {
+        "is_oracle": false,
+        "test_acc_mean": 0.9987999999999999,
+        "test_acc_sem": 0.0008000000000000007,
+        "test_loss_mean": 0.00357587490943983,
+        "test_loss_sem": 0.0021104016469271365,
+        "steps_to_75_mean": 10.0,
+        "wall_s_mean": 0.19529445960033626,
+        "overhead_vs_adamw_pct": 18.13000650717229,
+        "mean_alpha": 0.9747193108603721
+      },
+      "Practical-AGSDR-B": {
+        "is_oracle": false,
+        "test_acc_mean": 0.9984,
+        "test_acc_sem": 0.0007483314773547889,
+        "test_loss_mean": 0.004622784173429799,
+        "test_loss_sem": 0.002771173760175389,
+        "steps_to_75_mean": 10.0,
+        "wall_s_mean": 0.20988657340021746,
+        "overhead_vs_adamw_pct": 26.95650625356037,
+        "mean_alpha": 0.7819950973448572
+      },
+      "Oracle-AGSDR": {
+        "is_oracle": true,
+        "test_acc_mean": 0.9984,
+        "test_acc_sem": 0.0007483314773547889,
+        "test_loss_mean": 0.004610379150004848,
+        "test_loss_sem": 0.0027403899804228885,
+        "steps_to_75_mean": 10.0,
+        "wall_s_mean": 0.4598289693996776,
+        "overhead_vs_adamw_pct": 178.14203873747127,
+        "mean_alpha": 0.7614650648187433
+      }
+    },
+    "reduced_supervision": {
+      "SGD": {
+        "is_oracle": false,
+        "test_acc_mean": 0.9960000000000001,
+        "test_acc_sem": 0.0026076809620810618,
+        "test_loss_mean": 0.01176949933074599,
+        "test_loss_sem": 0.00646725259582765,
+        "steps_to_75_mean": 10.0,
+        "wall_s_mean": 0.13572281659980945,
+        "overhead_vs_adamw_pct": 0.0,
+        "mean_alpha": 1.0
+      },
+      "Adam": {
+        "is_oracle": false,
+        "test_acc_mean": 0.9968,
+        "test_acc_sem": 0.002727636339397174,
+        "test_loss_mean": 0.010022989237881346,
+        "test_loss_sem": 0.007115282603736705,
+        "steps_to_75_mean": 10.0,
+        "wall_s_mean": 0.15499834419970285,
+        "overhead_vs_adamw_pct": 0.0,
+        "mean_alpha": 1.0
+      },
+      "AdamW": {
+        "is_oracle": false,
+        "test_acc_mean": 0.9968,
+        "test_acc_sem": 0.002727636339397174,
+        "test_loss_mean": 0.010022409719688628,
+        "test_loss_sem": 0.007112386086271443,
+        "steps_to_75_mean": 10.0,
+        "wall_s_mean": 0.15625968239983196,
+        "overhead_vs_adamw_pct": 0.0,
+        "mean_alpha": 1.0
+      },
+      "Static-GSDR-0.25": {
+        "is_oracle": false,
+        "test_acc_mean": 0.9852000000000001,
+        "test_acc_sem": 0.011429785649783648,
+        "test_loss_mean": 0.04205051661921288,
+        "test_loss_sem": 0.023475010794196033,
+        "steps_to_75_mean": 10.0,
+        "wall_s_mean": 0.17379759900068165,
+        "overhead_vs_adamw_pct": 11.223571129483206,
+        "mean_alpha": 0.25
+      },
+      "Static-GSDR-0.50": {
+        "is_oracle": false,
+        "test_acc_mean": 0.992,
+        "test_acc_sem": 0.006033241251599347,
+        "test_loss_mean": 0.02887262350831581,
+        "test_loss_sem": 0.016362176081055644,
+        "steps_to_75_mean": 10.0,
+        "wall_s_mean": 0.17477018360041258,
+        "overhead_vs_adamw_pct": 11.845986703861703,
+        "mean_alpha": 0.5
+      },
+      "Static-GSDR-0.75": {
+        "is_oracle": false,
+        "test_acc_mean": 0.994,
+        "test_acc_sem": 0.0032863353450309995,
+        "test_loss_mean": 0.019443427368289284,
+        "test_loss_sem": 0.010068359769792486,
+        "steps_to_75_mean": 10.0,
+        "wall_s_mean": 0.17878405539959202,
+        "overhead_vs_adamw_pct": 14.414705478618258,
+        "mean_alpha": 0.75
+      },
+      "Scheduled-GSDR": {
+        "is_oracle": false,
+        "test_acc_mean": 0.9924,
+        "test_acc_sem": 0.006144916598294891,
+        "test_loss_mean": 0.028956179960620602,
+        "test_loss_sem": 0.017481911695766142,
+        "steps_to_75_mean": 10.0,
+        "wall_s_mean": 0.18029472759990312,
+        "overhead_vs_adamw_pct": 15.38147577861518,
+        "mean_alpha": 0.6
+      },
+      "Practical-AGSDR-V": {
+        "is_oracle": false,
+        "test_acc_mean": 0.9927999999999999,
+        "test_acc_sem": 0.005314132102234573,
+        "test_loss_mean": 0.0240484935815024,
+        "test_loss_sem": 0.01566636388462863,
+        "steps_to_75_mean": 10.0,
+        "wall_s_mean": 0.20106690640022862,
+        "overhead_vs_adamw_pct": 28.674846455751435,
+        "mean_alpha": 0.7350144357692412
+      },
+      "Practical-AGSDR-C": {
+        "is_oracle": false,
+        "test_acc_mean": 0.9944,
+        "test_acc_sem": 0.0042614551505325065,
+        "test_loss_mean": 0.015199553953638218,
+        "test_loss_sem": 0.010379634629250912,
+        "steps_to_75_mean": 10.0,
+        "wall_s_mean": 0.18406503660007728,
+        "overhead_vs_adamw_pct": 17.794324020893587,
+        "mean_alpha": 0.9717706370395117
+      },
+      "Practical-AGSDR-B": {
+        "is_oracle": false,
+        "test_acc_mean": 0.9952,
+        "test_acc_sem": 0.0034985711369071833,
+        "test_loss_mean": 0.016493492318724202,
+        "test_loss_sem": 0.010501575384478233,
+        "steps_to_75_mean": 10.0,
+        "wall_s_mean": 0.2137188510001579,
+        "overhead_vs_adamw_pct": 36.771589265938324,
+        "mean_alpha": 0.789509740401449
+      },
+      "Oracle-AGSDR": {
+        "is_oracle": true,
+        "test_acc_mean": 0.9952,
+        "test_acc_sem": 0.0038781438859330666,
+        "test_loss_mean": 0.01845283452761504,
+        "test_loss_sem": 0.012034528710847843,
+        "steps_to_75_mean": 10.0,
+        "wall_s_mean": 0.439137338999717,
+        "overhead_vs_adamw_pct": 181.030482243057,
+        "mean_alpha": 0.8078872078897332
+      }
+    },
+    "corrupted_labels": {
+      "SGD": {
+        "is_oracle": false,
+        "test_acc_mean": 0.7411999999999999,
+        "test_acc_sem": 0.006499230723708774,
+        "test_loss_mean": 0.7584487120538175,
+        "test_loss_sem": 0.014686344587333174,
+        "steps_to_75_mean": 10.0,
+        "wall_s_mean": 0.11120708840026054,
+        "overhead_vs_adamw_pct": 0.0,
+        "mean_alpha": 1.0
+      },
+      "Adam": {
+        "is_oracle": false,
+        "test_acc_mean": 0.7668,
+        "test_acc_sem": 0.006529931086925809,
+        "test_loss_mean": 0.6595744473697484,
+        "test_loss_sem": 0.022415797207569362,
+        "steps_to_75_mean": 10.0,
+        "wall_s_mean": 0.14132994860010512,
+        "overhead_vs_adamw_pct": 0.0,
+        "mean_alpha": 1.0
+      },
+      "AdamW": {
+        "is_oracle": false,
+        "test_acc_mean": 0.7568,
+        "test_acc_sem": 0.006887670143089031,
+        "test_loss_mean": 0.6646040428669784,
+        "test_loss_sem": 0.022423222693124325,
+        "steps_to_75_mean": 10.0,
+        "wall_s_mean": 0.1398127692002163,
+        "overhead_vs_adamw_pct": 0.0,
+        "mean_alpha": 1.0
+      },
+      "Static-GSDR-0.25": {
+        "is_oracle": false,
+        "test_acc_mean": 0.7507999999999999,
+        "test_acc_sem": 0.008569714114251427,
+        "test_loss_mean": 0.6851020606537273,
+        "test_loss_sem": 0.035868466767528244,
+        "steps_to_75_mean": 10.0,
+        "wall_s_mean": 0.136763678999705,
+        "overhead_vs_adamw_pct": -2.1808381437212545,
+        "mean_alpha": 0.25
+      },
+      "Static-GSDR-0.50": {
+        "is_oracle": false,
+        "test_acc_mean": 0.7632,
+        "test_acc_sem": 0.009707728879609284,
+        "test_loss_mean": 0.6952800292629155,
+        "test_loss_sem": 0.040856911813876025,
+        "steps_to_75_mean": 10.0,
+        "wall_s_mean": 0.16764376100036316,
+        "overhead_vs_adamw_pct": 19.905901270213747,
+        "mean_alpha": 0.5
+      },
+      "Static-GSDR-0.75": {
+        "is_oracle": false,
+        "test_acc_mean": 0.7636,
+        "test_acc_sem": 0.010533755265810964,
+        "test_loss_mean": 0.6969475792035704,
+        "test_loss_sem": 0.041415294968808615,
+        "steps_to_75_mean": 10.0,
+        "wall_s_mean": 0.17126713580037176,
+        "overhead_vs_adamw_pct": 22.497492024574537,
+        "mean_alpha": 0.75
+      },
+      "Scheduled-GSDR": {
+        "is_oracle": false,
+        "test_acc_mean": 0.744,
+        "test_acc_sem": 0.008966604708583965,
+        "test_loss_mean": 0.7398340644249279,
+        "test_loss_sem": 0.03462911090991462,
+        "steps_to_75_mean": 10.0,
+        "wall_s_mean": 0.1837921287999052,
+        "overhead_vs_adamw_pct": 31.455896232703235,
+        "mean_alpha": 0.6
+      },
+      "Practical-AGSDR-V": {
+        "is_oracle": false,
+        "test_acc_mean": 0.8728,
+        "test_acc_sem": 0.01003194896318757,
+        "test_loss_mean": 0.47653679989545983,
+        "test_loss_sem": 0.020017037026254528,
+        "steps_to_75_mean": 10.0,
+        "wall_s_mean": 0.1972459174005053,
+        "overhead_vs_adamw_pct": 41.07861429884342,
+        "mean_alpha": 0.01720708989994254
+      },
+      "Practical-AGSDR-C": {
+        "is_oracle": false,
+        "test_acc_mean": 0.8055999999999999,
+        "test_acc_sem": 0.027592752671670866,
+        "test_loss_mean": 0.5691600058302023,
+        "test_loss_sem": 0.06563366037874774,
+        "steps_to_75_mean": 10.0,
+        "wall_s_mean": 0.20498593939992132,
+        "overhead_vs_adamw_pct": 46.614605069709334,
+        "mean_alpha": 0.23774364916879706
+      },
+      "Practical-AGSDR-B": {
+        "is_oracle": false,
+        "test_acc_mean": 0.8212000000000002,
+        "test_acc_sem": 0.01358823020117041,
+        "test_loss_mean": 0.5454186375846858,
+        "test_loss_sem": 0.038851414323719635,
+        "steps_to_75_mean": 10.0,
+        "wall_s_mean": 0.2096733171998494,
+        "overhead_vs_adamw_pct": 49.9672157266198,
+        "mean_alpha": 0.09098257013179781
+      },
+      "Oracle-AGSDR": {
+        "is_oracle": true,
+        "test_acc_mean": 0.7407999999999999,
+        "test_acc_sem": 0.008064738061462387,
+        "test_loss_mean": 0.7374463870398216,
+        "test_loss_sem": 0.02876407171509334,
+        "steps_to_75_mean": 10.0,
+        "wall_s_mean": 0.3676537979998102,
+        "overhead_vs_adamw_pct": 162.96153069775647,
+        "mean_alpha": 0.6304734554349499
+      }
+    }
+  },
+  "runtime_s": 32.93
+}

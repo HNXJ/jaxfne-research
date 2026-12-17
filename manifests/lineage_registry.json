@@ -5145,6 +5145,14 @@
  {
   "path": "results/lansa_divergence/lansa_p9_e0_sheet_geometry_v1.json",
   "first_tracked_commit": "32ef508"
+ },
+ {
+  "path": "results/lansa_divergence/jaxfne_0517_compatibility_audit_v1.json",
+  "first_tracked_commit": "580f63b"
+ },
+ {
+  "path": "results/agsdr/agsdr_p4_ann_benchmarks_v1.json",
+  "first_tracked_commit": "HEAD"
  }
 ]
 }

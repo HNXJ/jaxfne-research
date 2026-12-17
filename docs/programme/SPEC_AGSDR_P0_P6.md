@@ -51,6 +51,6 @@ All 9 theorems (`T1`–`T9`) proved in `AgsdrLean/AdaptiveMixing.lean` under sta
 | `AGSDR-P1` | Derive statistical weighting and descent conditions | Complete |
 | `AGSDR-P2` | Lean 4 formalization of T1–T9 | Complete (verified) |
 | `AGSDR-P3` | Analytical & synthetic stochastic-gradient validation | Complete (verified) |
-| `AGSDR-P4` | Controlled ANN learning benchmarks (matched budgets) | Planned |
+| `AGSDR-P4` | Controlled ANN learning benchmarks (Oracle vs. Practical, matched budgets) | Complete (`results/agsdr/agsdr_p4_ann_benchmarks_v1.json`) |
 | `AGSDR-P5` | SNN and biologically motivated learning | Planned |
 | `AGSDR-P6` | Mechanistic interpretation and manuscript | Planned |
