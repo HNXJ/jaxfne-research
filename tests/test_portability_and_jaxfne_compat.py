@@ -31,6 +31,18 @@ REPAIRED_SCRIPTS = (
     "scripts/run_fixation_learning_stability_study.py",
     "scripts/run_lansa_p9_e0_pre_e1_closure.py",
     "scripts/run_fixation_glo_p2_audit.py",
+    "scripts/run_fixation_glo_p2_spiking_readout.py",
+    "scripts/run_fixation_acquisition_vs_retention.py",
+    "scripts/run_fixation_diagnostic_oracle_and_5factor_audit.py",
+    "scripts/run_fixation_dual_consolidation_and_freeze.py",
+    "scripts/run_fixation_gain_compensation_and_credit_oracle.py",
+    "scripts/run_fixation_oracle_convergence_and_bio_plasticity.py",
+    "scripts/run_fixation_spiking_realization_and_t4_forensics.py",
+    "scripts/run_fixation_stability_plasticity_and_variance.py",
+    "scripts/run_fixation_stage1_dev_qualification.py",
+    "scripts/run_fixation_stage1_mechanistic_dissection.py",
+    "scripts/run_fixation_temporal_representation_and_objectives.py",
+    "scripts/run_fixation_timescale_factorial.py",
 )
 
 
