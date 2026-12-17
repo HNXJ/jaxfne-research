@@ -98,3 +98,10 @@ To prevent conflating superficial enhancement with deep suppression or alpha/bet
 - `A3 - A4` (phys-delay 30 ms vs. bimodal `{1, 29} ms` dispersed): `Delta_(th-ab) = +0.0326 ± 0.0860` (`[-0.3374, +0.4025]`, $d_z = +0.22$); `sup_theta_peak_db = +1.58 ± 0.44 dB` (`[-0.33, +3.49 dB]`, $d_z = +2.06$).
 
 **Scientific verdict (`BOUNDED NEGATIVE ON INVERSION; POSITIVE ON INTERAREAL COHERENCE`):** Closed-loop `V1 <-> V4` SST-mediated negative feedback strongly increases interareal `V1 S_E <-> V4 D_E` theta coherence (`0.143 -> 0.434`, `A3 - A1 = +0.236 [+0.192, +0.280]`), and bimodal `{1, 29} ms` dispersion (`A4`) selectively suppresses interareal alpha/beta coherence (`0.422 -> 0.270`, `-35.9%`) relative to theta (`0.434 -> 0.422`), confirming the analytical dispersion-attenuation prediction. However, `A3` does **not** generate an endogenous narrowband theta bump (`pk_db = -7.31 dB`) or reproduce the empirical superficial theta inversion (`Delta_(th-ab) = -0.0068` vs. `A0 +0.0571` and `PROTO +0.1018`); deep coherent amplification (`M_deep = 29.03`) continues to outpace superficial amplification (`M_sup = 12.74`) by `2.28×`.
+
+### 6.1 Closure (`LANSA-P12`, Owner Ruling 2026-12-17)
+
+`LANSA-P12` is **closed as a qualified negative reconstruction result with positive interareal coordination evidence**. Three phenomena are explicitly separated:
+- **Interareal coordination (`POSITIVE`):** `V1 S_E <-> V4 D_E` theta coherence rises from `0.143` (`A0`) / `0.198` (`A1`) to `0.434` (`A3`), with dispersion-selective attenuation of alpha/beta (`-35.9%`) in `A4`.
+- **Oscillatory resonance (`NEGATIVE`):** `15/15` runs are `NO_THETA_RESONANCE` (`pk_db = -6.41` to `-8.89 dB`).
+- **Laminar spectral organization (`NEGATIVE`):** `A3` does not reproduce superficial theta-over-alpha/beta inversion (`Delta_(th-ab) = -0.0068` vs. `PROTO +0.1018`).
