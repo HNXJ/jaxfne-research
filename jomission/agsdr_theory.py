@@ -3,7 +3,8 @@
 Implements:
   - Closed-form variance-optimal (`alpha_var_opt`) and MSE-optimal (`alpha_mse_opt`)
     mixing weights.
-  - Candidate adaptive rules: AGSDR-V, AGSDR-MV, AGSDR-C, AGSDR-B, AGSDR-H.
+  - Candidate adaptive rules: AGSDR-V, AGSDR-MV, AGSDR-C, AGSDR-B, AGSDR-H,
+    AGSDR-W (weight-adaptive), and AGSDR-X (activity-adaptive).
   - Layer-wise adaptive statistics (`LayerwiseAdaptiveStats`) for per-group `alpha_{l,t}`.
   - Nested optimizers: AGSDR-SGD, AGSDR-Adam, AGSDR-AdamW, each reducing
     bit-for-bit to its supervised counterpart when alpha_t == 1.0.
@@ -169,7 +170,55 @@ def compute_candidate_alpha(mode: str, stats: dict[str, float], static_alpha: fl
             g = float(stats.get("alpha_ema_decay", 0.85))
             return float(np.clip(g * float(stats["alpha_hist"]) + (1.0 - g) * a_raw, 0.0, 1.0))
         return a_raw
+    if mode == "AGSDR-W":
+        a_b = alpha_mse_opt(stats["v_s"], stats["v_r"], stats["bias_sq"], c_sr=stats["c_sr"])
+        ratio = max(0.0, float(stats.get("weight_ratio", 0.0)))
+        scale = max(0.0, float(stats.get("weight_scale", 1.0)))
+        return float(np.clip(a_b / (1.0 + scale * ratio), 0.0, 1.0))
+    if mode == "AGSDR-X":
+        a_b = alpha_mse_opt(stats["v_s"], stats["v_r"], stats["bias_sq"], c_sr=stats["c_sr"])
+        dev = max(0.0, float(stats.get("activity_dev", 0.0)))
+        scale = max(0.0, float(stats.get("activity_scale", 0.5)))
+        return float(np.clip(a_b / (1.0 + scale * dev), 0.0, 1.0))
     raise ValueError(f"Unknown AGSDR mode: {mode!r}")
+
+
+def compute_weight_adaptive_alpha(
+    stats: dict[str, float],
+    w: np.ndarray,
+    w_ref: np.ndarray | None = None,
+    weight_scale: float = 1.0,
+    eps: float = 1e-12,
+) -> float:
+    """AGSDR-W: modulate AGSDR-B mixing using parameter norm or relative weight-drift ratio."""
+    a_b = compute_candidate_alpha("AGSDR-B", stats)
+    w_arr = np.asarray(w, dtype=np.float64)
+    if w_ref is not None:
+        w_ref_arr = np.asarray(w_ref, dtype=np.float64)
+        drift = float(np.linalg.norm(w_arr - w_ref_arr))
+        ref_norm = max(float(np.linalg.norm(w_ref_arr)), eps)
+        ratio = drift / ref_norm
+    else:
+        ratio = float(np.sqrt(np.mean(w_arr ** 2))) if w_arr.size > 0 else 0.0
+    scale = max(0.0, float(weight_scale))
+    return float(np.clip(a_b / (1.0 + scale * ratio), 0.0, 1.0))
+
+
+def compute_activity_adaptive_alpha(
+    stats: dict[str, float],
+    act_var: float,
+    act_sparsity: float = 0.0,
+    target_var: float = 1.0,
+    activity_scale: float = 0.5,
+    eps: float = 1e-12,
+) -> float:
+    """AGSDR-X: modulate AGSDR-B mixing using hidden-layer activation variance and sparsity."""
+    a_b = compute_candidate_alpha("AGSDR-B", stats)
+    var_ratio = max(0.0, float(act_var)) / max(float(target_var), eps)
+    sparsity = float(np.clip(act_sparsity, 0.0, 1.0))
+    dev = abs(var_ratio - 1.0) + sparsity
+    scale = max(0.0, float(activity_scale))
+    return float(np.clip(a_b / (1.0 + scale * dev), 0.0, 1.0))
 
 
 class NestedOptimizer:

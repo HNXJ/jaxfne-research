@@ -1,0 +1,82 @@
+{
+  "schema_version": "agsdr.p4b_continual.v1",
+  "architecture": "32->64(ReLU)->3 (shared encoder, task heads)",
+  "unsupervised_objective": "label-free EWC-free Task A hidden-feature consolidation on unlabeled replay buffer",
+  "n_steps_task_a": 160,
+  "n_steps_task_b": 180,
+  "batch_size": 64,
+  "n_seeds": 5,
+  "methods": {
+    "Supervised-AdamW": {
+      "acc_a_after_a_mean": 0.9584999999999999,
+      "acc_a_after_a_sem": 0.008085480814398124,
+      "acc_a_retention_mean": 0.5095,
+      "acc_a_retention_sem": 0.02759528945309326,
+      "acc_b_acquisition_mean": 0.9715,
+      "acc_b_acquisition_sem": 0.0034095454242464734,
+      "forgetting_mean": 0.449,
+      "forgetting_sem": 0.03219666131759627,
+      "avg_continual_acc_mean": 0.7405,
+      "avg_continual_acc_sem": 0.012812347560068743,
+      "mean_alpha": 1.0,
+      "wall_s_mean": 0.09196676699939417
+    },
+    "Static-GSDR-0.50": {
+      "acc_a_after_a_mean": 0.9584999999999999,
+      "acc_a_after_a_sem": 0.008085480814398124,
+      "acc_a_retention_mean": 0.952,
+      "acc_a_retention_sem": 0.009727538229171858,
+      "acc_b_acquisition_mean": 0.943,
+      "acc_b_acquisition_sem": 0.008638576271585496,
+      "forgetting_mean": 0.006500000000000017,
+      "forgetting_sem": 0.006642665127793198,
+      "avg_continual_acc_mean": 0.9475,
+      "avg_continual_acc_sem": 0.0052737557774322555,
+      "mean_alpha": 0.5,
+      "wall_s_mean": 0.09617739939931198
+    },
+    "Practical-AGSDR-B": {
+      "acc_a_after_a_mean": 0.9584999999999999,
+      "acc_a_after_a_sem": 0.008085480814398124,
+      "acc_a_retention_mean": 0.9574999999999999,
+      "acc_a_retention_sem": 0.007664854858377946,
+      "acc_b_acquisition_mean": 0.9349999999999999,
+      "acc_b_acquisition_sem": 0.010093314619093168,
+      "forgetting_mean": 0.001000000000000023,
+      "forgetting_sem": 0.0009999999999999953,
+      "avg_continual_acc_mean": 0.94625,
+      "avg_continual_acc_sem": 0.0036657195746537963,
+      "mean_alpha": 0.1466675077043808,
+      "wall_s_mean": 0.09586262740122038
+    },
+    "AGSDR-W": {
+      "acc_a_after_a_mean": 0.9584999999999999,
+      "acc_a_after_a_sem": 0.008085480814398124,
+      "acc_a_retention_mean": 0.9570000000000001,
+      "acc_a_retention_sem": 0.007960841664045322,
+      "acc_b_acquisition_mean": 0.9309999999999998,
+      "acc_b_acquisition_sem": 0.012160386507015303,
+      "forgetting_mean": 0.0015000000000000124,
+      "forgetting_sem": 0.0006123724356957996,
+      "avg_continual_acc_mean": 0.944,
+      "avg_continual_acc_sem": 0.004461642074393689,
+      "mean_alpha": 0.12119486423849313,
+      "wall_s_mean": 0.0995979580009589
+    },
+    "AGSDR-X": {
+      "acc_a_after_a_mean": 0.9584999999999999,
+      "acc_a_after_a_sem": 0.008085480814398124,
+      "acc_a_retention_mean": 0.9564999999999999,
+      "acc_a_retention_sem": 0.007770135133960024,
+      "acc_b_acquisition_mean": 0.9255000000000001,
+      "acc_b_acquisition_sem": 0.013815751879648102,
+      "forgetting_mean": 0.0020000000000000018,
+      "forgetting_sem": 0.0005000000000000006,
+      "avg_continual_acc_mean": 0.9410000000000001,
+      "avg_continual_acc_sem": 0.004700398919240786,
+      "mean_alpha": 0.10224011498216816,
+      "wall_s_mean": 0.09561648579983739
+    }
+  },
+  "runtime_s": 2.63
+}

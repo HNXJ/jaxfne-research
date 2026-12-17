@@ -56,5 +56,6 @@ All 13 theorems (`T1`–`T13`, 20 Lean declarations) proved in `AgsdrLean/Adapti
 | `AGSDR-P2` | Lean 4 formalization of T1–T13 | Complete (verified) |
 | `AGSDR-P3` | Analytical & synthetic stochastic-gradient validation | Complete (verified) |
 | `AGSDR-P4` | Controlled ANN learning benchmarks (Oracle vs. Practical, non-saturated, matched budgets) | Complete (`results/agsdr/agsdr_p4_ann_benchmarks_v1.json`) |
+| `AGSDR-P4b` | Sequential 2-task continual learning with `AGSDR-W` (weight-drift) and `AGSDR-X` (activity) rules | Complete (`results/agsdr/agsdr_p4b_continual_v1.json`) |
 | `AGSDR-P5` | SNN and biologically motivated learning (LIF + surrogate BPTT + local Oja/BCM) | Complete (`results/agsdr/agsdr_p5_snn_benchmarks_v1.json`) |
 | `AGSDR-P6` | Mechanistic interpretation and manuscript | Complete (`paper/jomission_agsdr/main.pdf`) |

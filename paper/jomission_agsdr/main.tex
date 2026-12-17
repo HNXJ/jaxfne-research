@@ -24,7 +24,7 @@
 \maketitle
 
 \begin{abstract}
-We present \emph{Adaptive GSDR} (AGSDR), a statistical framework and nested-optimizer architecture for dynamically combining a supervised update $S_t$ with a strictly label-free unsupervised or local-plasticity update $R_t$ via $G_t = \alpha_t S_t + (1 - \alpha_t) R_t$, $\alpha_t \in [0, 1]$. Recovering canonical static/walked GSDR ($\Delta W_t = \eta_t[\alpha S_t + (1 - \alpha) R_t]$) and reducing bit-for-bit to SGD, Adam, and AdamW at $\alpha_t \equiv 1$, AGSDR derives closed-form variance-optimal ($\alpha^*_{\mathrm{var}}$) and bias--variance MSE-optimal ($\alpha^*_{\mathrm{MSE}}$) mixing rules from online debiased EMA estimates of gradient variances ($V_S, V_R$), cross-covariance ($C_{SR}$), and bias ($\|b\|^2$). Thirteen theorems (\textbf{T1--T13}, 20 Lean declarations) are machine-checked in Lean~4.28.0 + Mathlib under standard axioms only, establishing equivalence, global optimality on $[0, 1]$, cosine-gate descent safety, dual-bias MSE optimality, layer-wise MSE dominance ($\sum_l \mathrm{MSE}_l(\alpha^*_l) \le \sum_l \mathrm{MSE}_l(\alpha_{\mathrm{glob}})$), and $O(1/T)$ $L$-smooth average progress rates. Empirically, we evaluate AGSDR across three benchmarks, reporting positive, null, and negative outcomes: (1) in synthetic stochastic-gradient landscapes (\textbf{AGSDR-P3}), bias- and cosine-aware rules (\texttt{AGSDR-B}, \texttt{AGSDR-C}) prevent divergence under adversarial opposing bias where static GSDR and variance-only \texttt{AGSDR-V} fail; (2) in a non-saturated nonlinear concentric-shell ANN task (\textbf{AGSDR-P4}, 5 seeds), layer-wise \texttt{AGSDR-B-Layer} ($87.36\%$) and history-smoothed \texttt{AGSDR-H} ($90.88\%$) improve over global \texttt{AGSDR-B} ($85.92\%$) and \texttt{AGSDR-V} ($83.08\%$) under full supervision and outperform \texttt{AdamW} under $5\%$ supervision ($44.08\%$/$43.92\%$ vs.\ $42.04\%$), while \texttt{AdamW} ($91.72\%$, $63.04\%$) remains ahead under $100\%$ clean and $30\%$ corrupted labels due to linear-reconstruction bias; and (3) in a deterministic LIF spiking neural network (\textbf{AGSDR-P5}, surrogate BPTT + local Oja/BCM plasticity, 5 seeds), static GSDR collapses under misaligned local plasticity ($60.73\%$ clean, $31.40\%$ corrupted), whereas \texttt{AGSDR-C}'s cosine safety gate preserves supervised accuracy ($87.20\%$ clean, $77.80\%$ corrupted) and \texttt{AGSDR-B}/\texttt{H} achieve the highest accuracy under $10\%$ sparse supervision ($78.67\%$/$78.13\%$ vs.\ $76.67\%$).
+We present \emph{Adaptive GSDR} (AGSDR), a statistical framework and nested-optimizer architecture for dynamically combining a supervised update $S_t$ with a strictly label-free unsupervised or local-plasticity update $R_t$ via $G_t = \alpha_t S_t + (1 - \alpha_t) R_t$, $\alpha_t \in [0, 1]$. Recovering canonical static/walked GSDR ($\Delta W_t = \eta_t[\alpha S_t + (1 - \alpha) R_t]$) and reducing bit-for-bit to SGD, Adam, and AdamW at $\alpha_t \equiv 1$, AGSDR derives closed-form variance-optimal ($\alpha^*_{\mathrm{var}}$) and bias--variance MSE-optimal ($\alpha^*_{\mathrm{MSE}}$) mixing rules from online debiased EMA estimates of gradient variances ($V_S, V_R$), cross-covariance ($C_{SR}$), and bias ($\|b\|^2$). Thirteen theorems (\textbf{T1--T13}, 20 Lean declarations) are machine-checked in Lean~4.28.0 + Mathlib under standard axioms only, establishing equivalence, global optimality on $[0, 1]$, cosine-gate descent safety, dual-bias MSE optimality, layer-wise MSE dominance ($\sum_l \mathrm{MSE}_l(\alpha^*_l) \le \sum_l \mathrm{MSE}_l(\alpha_{\mathrm{glob}})$), and $O(1/T)$ $L$-smooth average progress rates. Empirically, we evaluate AGSDR across four benchmarks, reporting positive, null, and negative outcomes: (1) in synthetic stochastic-gradient landscapes (\textbf{AGSDR-P3}), bias- and cosine-aware rules (\texttt{AGSDR-B}, \texttt{AGSDR-C}) prevent divergence under adversarial opposing bias where static GSDR and variance-only \texttt{AGSDR-V} fail; (2) in a non-saturated nonlinear concentric-shell ANN task (\textbf{AGSDR-P4}, 5 seeds), layer-wise \texttt{AGSDR-B-Layer} ($87.36\%$) and history-smoothed \texttt{AGSDR-H} ($90.88\%$) improve over global \texttt{AGSDR-B} ($85.92\%$) and \texttt{AGSDR-V} ($83.08\%$) under full supervision and outperform \texttt{AdamW} under $5\%$ supervision ($44.08\%$/$43.92\%$ vs.\ $42.04\%$), while \texttt{AdamW} ($91.72\%$, $63.04\%$) remains ahead under $100\%$ clean and $30\%$ corrupted labels due to linear-reconstruction bias; (3) in a sequential 2-task continual learning benchmark (\textbf{AGSDR-P4b}, 5 seeds) with label-free feature-consolidation replay, \texttt{AGSDR-B}, weight-adaptive \texttt{AGSDR-W}, and activity-adaptive \texttt{AGSDR-X} eliminate catastrophic forgetting ($0.10\%$--$0.20\%$ vs.\ $44.90\%$ for \texttt{Supervised-AdamW}) and raise average continual accuracy from $74.05\%$ to $94.10\%$--$94.63\%$, with \texttt{Static-GSDR-0.50} ($94.75\%$) marginally higher in Task~B plasticity; and (4) in a deterministic LIF spiking neural network (\textbf{AGSDR-P5}, surrogate BPTT + local Oja/BCM plasticity, 5 seeds), static GSDR collapses under misaligned local plasticity ($60.73\%$ clean, $31.40\%$ corrupted), whereas \texttt{AGSDR-C}'s cosine safety gate preserves supervised accuracy ($87.20\%$ clean, $77.80\%$ corrupted) and \texttt{AGSDR-B}/\texttt{H} achieve the highest accuracy under $10\%$ sparse supervision ($78.67\%$/$78.13\%$ vs.\ $76.67\%$).
 \end{abstract}
 
 \section{Introduction and Canonical GSDR Recovery (AGSDR-P0)}
@@ -51,13 +51,15 @@ Minimizing $\mathrm{MSE}(\alpha)$ over $\alpha \in [0, 1]$ when $V_S + V_R + B^2
 \end{equation}
 with $\alpha^*_{\mathrm{var}}$ obtained by setting $B^2 = 0$. When $S_t$ also carries bias $b_S$ ($B_{S2} = \|b_S\|^2$, $C_B = \langle b_S, b_R\rangle$), the dual-bias MSE maps $(V_S, V_R, C_{SR}) \mapsto (V_S + B_{S2}, V_R + B_{R2}, C_{SR} + C_B)$.
 
-From this theory we instantiate five practical online rules using debiased EMA estimates (step-1 bias correction $1 - d^{t-1}$):
+From this theory we instantiate seven practical online rules using debiased EMA estimates (step-1 bias correction $1 - d^{t-1}$):
 \begin{itemize}
 \item \textbf{\texttt{AGSDR-V}}: Variance-optimal $\alpha^*_{\mathrm{var}}$ assuming $C_{SR} = 0$, $B^2 = 0$.
 \item \textbf{\texttt{AGSDR-C}}: Variance-optimal $\alpha^*_{\mathrm{var}}$ with $C_{SR}$ plus a cosine-alignment safety gate ($\alpha_t = 1$ whenever $\langle \hat{\mu}_S, \hat{\mu}_R \rangle < 0$).
 \item \textbf{\texttt{AGSDR-B}}: MSE-optimal $\alpha^*_{\mathrm{MSE}}$ using online bias proxy $\hat{b} = \hat{\mu}_R - \hat{\mu}_S$.
 \item \textbf{\texttt{AGSDR-B-Layer}}: Per-parameter-group $\alpha_{l,t}$ via \texttt{LayerwiseAdaptiveStats}.
 \item \textbf{\texttt{AGSDR-H}}: History-smoothed $\alpha_t = \gamma \alpha_{t-1} + (1 - \gamma)\alpha^{\mathrm{raw}}_t$ ($\gamma = 0.85$) applied to \texttt{AGSDR-B}.
+\item \textbf{\texttt{AGSDR-W}}: Weight-adaptive modulation $\alpha_t = \alpha^{\mathrm{B}}_t / (1 + \lambda_w r_w)$ where $r_w = \|W_t - W_{\mathrm{ref}}\|_2 / \|W_{\mathrm{ref}}\|_2$ (or parameter RMS when no reference is set), shifting weight toward $R_t$ as parameter drift grows.
+\item \textbf{\texttt{AGSDR-X}}: Activity-adaptive modulation $\alpha_t = \alpha^{\mathrm{B}}_t / (1 + \lambda_x (|\sigma^2_h / \sigma^2_{\mathrm{ref}} - 1| + s_h))$ using hidden-layer activation variance $\sigma^2_h$ and sparsity $s_h$.
 \end{itemize}
 
 \section{Machine-Checked Lean 4 Formalization (AGSDR-P2)}
@@ -133,6 +135,36 @@ As shown in Table~\ref{tab:p4} and Figure~\ref{fig:p4}, \textbf{AGSDR-P4} yields
 \includegraphics[width=0.96\textwidth]{../../results/agsdr/fig_agsdr_p4_benchmarks.png}
 \caption{\textbf{AGSDR-P4:} Non-saturated concentric-shell ANN benchmarks comparing Practical AGSDR variants, baselines, and Oracle-AGSDR across 3 regimes ($n=5$ seeds).}
 \label{fig:p4}
+\end{figure}
+
+\section{Sequential 2-Task Continual Learning (AGSDR-P4b)}
+To test continual learning without EWC or stored task labels, \textbf{AGSDR-P4b} evaluates a shared-encoder MLP ($32 \to 64(\mathrm{ReLU}) \to 3$ per task head, 5 seeds) trained sequentially on Task~A (3-class concentric-shell classification, $N_{\mathrm{steps}}=160$, reaching $0.9585 \pm 0.0081$ held-out accuracy) followed by Task~B (rotated and shifted 3-class concentric-shell task, $N_{\mathrm{steps}}=180$). During Task~B, $S_t$ is the Task~B supervised gradient while $R_t$ is a strictly label-free feature-consolidation gradient matching Task~A's hidden-layer activations on an unlabeled replay buffer ($N_{\mathrm{rep}}=256$).
+
+\begin{table}[H]
+\centering
+\small
+\caption{\textbf{AGSDR-P4b} sequential continual learning metrics (mean $\pm$ SEM, $n=5$ seeds). Baseline Task~A accuracy after Task~A is $0.9585 \pm 0.0081$.}
+\label{tab:p4b}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Method} & \textbf{Task A Ret.} & \textbf{Task B Acq.} & \textbf{Forgetting} & \textbf{Avg Continual} & $\bar{\alpha}_t$ \\
+\midrule
+\texttt{Supervised-AdamW} ($\alpha=1$) & $0.5095 \pm 0.0276$ & $\mathbf{0.9715} \pm 0.0034$ & $0.4490 \pm 0.0322$ & $0.7405 \pm 0.0128$ & $1.000$ \\
+\texttt{Static-GSDR-0.50} & $0.9520 \pm 0.0097$ & $0.9430 \pm 0.0086$ & $0.0065 \pm 0.0066$ & $\mathbf{0.9475} \pm 0.0053$ & $0.500$ \\
+\texttt{Practical-AGSDR-B} & $\mathbf{0.9575} \pm 0.0077$ & $0.9350 \pm 0.0101$ & $\mathbf{0.0010} \pm 0.0010$ & $0.9463 \pm 0.0037$ & $0.147$ \\
+\texttt{AGSDR-W} & $0.9570 \pm 0.0080$ & $0.9310 \pm 0.0122$ & $0.0015 \pm 0.0006$ & $0.9440 \pm 0.0045$ & $0.121$ \\
+\texttt{AGSDR-X} & $0.9565 \pm 0.0078$ & $0.9255 \pm 0.0138$ & $0.0020 \pm 0.0005$ & $0.9410 \pm 0.0047$ & $0.102$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:p4b} and Figure~\ref{fig:p4b} show that \texttt{Supervised-AdamW} suffers severe catastrophic forgetting ($44.90\%$ drop on Task~A, $74.05\%$ average continual accuracy). By contrast, all four label-free consolidation methods preserve Task~A accuracy above $95.2\%$ ($0.10\%$--$0.65\%$ forgetting) and raise average continual accuracy to $94.10\%$--$94.75\%$. \texttt{Practical-AGSDR-B} achieves the highest Task~A retention ($95.75\%$) and lowest forgetting ($0.10\%$), while \texttt{AGSDR-W} ($0.15\%$ forgetting) and \texttt{AGSDR-X} ($0.20\%$ forgetting) further lower $\bar{\alpha}_t$ ($0.121$ and $0.102$ vs.\ $0.147$), trading a small amount of Task~B acquisition ($93.10\%$ and $92.55\%$ vs.\ $93.50\%$ and $94.30\%$ for \texttt{Static-GSDR-0.50}) for stronger representation stability.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\textwidth]{../../results/agsdr/fig_agsdr_p4b_continual.png}
+\caption{\textbf{AGSDR-P4b:} Sequential 2-task continual learning (Task~A retention, Task~B acquisition, and stability--plasticity trade-off across $n=5$ seeds).}
+\label{fig:p4b}
 \end{figure}
 
 \section{Deterministic LIF SNN Benchmarks (AGSDR-P5)}

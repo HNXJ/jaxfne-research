@@ -5164,7 +5164,19 @@
  },
  {
   "path": "results/agsdr/agsdr_p5_snn_benchmarks_v1.json",
+  "first_tracked_commit": "1e887d6"
+ },
+ {
+  "path": "results/agsdr/agsdr_p4b_continual_v1.json",
   "first_tracked_commit": "HEAD"
+ },
+ {
+  "path": "results/fixation_boat/fixation_glo_p2b_closure_v1.json",
+  "first_tracked_commit": "HEAD"
+ },
+ {
+  "path": "results/fixation_boat/fixation_glo_p2_spiking_v4m_readout_v1.json",
+  "first_tracked_commit": "c42bdf7"
  }
 ]
 }
