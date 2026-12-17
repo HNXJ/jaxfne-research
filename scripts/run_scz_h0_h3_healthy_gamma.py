@@ -510,9 +510,20 @@ def main() -> None:
     jomission_path = pathlib.Path(jomission.__file__).resolve()
     if not jomission_path.is_relative_to(ROOT):
         raise RuntimeError(f"Provenance error: jomission imported from {jomission_path}, expected under {ROOT}")
+    import hashlib
     expected_jf = str(json.loads((ROOT / "manifests" / "current_state.json").read_text())["jaxfne_version"])
     if str(jaxfne.__version__) != expected_jf:
         raise RuntimeError(f"Provenance error: expected jaxfne=={expected_jf}, got {jaxfne.__version__}")
+    ref = json.loads((ROOT / "manifests" / "harness" / "jaxfne_reference.json").read_text())
+    jf_root = pathlib.Path(jaxfne.__file__).resolve().parent
+    h = hashlib.sha256()
+    for rel, p in sorted((p.relative_to(jf_root).as_posix(), p) for p in jf_root.rglob("*.py")):
+        h.update(f"{rel}\0{hashlib.sha256(p.read_bytes()).hexdigest()}\n".encode())
+    if ref.get("jaxfne_version") != expected_jf or h.hexdigest() != ref.get("digest"):
+        raise RuntimeError(
+            f"Provenance error: imported jaxfne ({jf_root}, sha256={h.hexdigest()[:12]}) "
+            f"does not match jaxfne_reference.json ({ref.get('jaxfne_version')}, {str(ref.get('digest'))[:12]})"
+        )
     backend = str(jax.default_backend())
     if not args.allow_cpu and backend != "gpu":
         raise RuntimeError(f"GPU required for 3-seed SCZ run unless --allow-cpu passed (got backend={backend!r})")

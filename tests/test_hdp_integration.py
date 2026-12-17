@@ -51,9 +51,9 @@ def test_hdp_smoke_finite_bounded():
     if w_summary:
         # Signed weights may be negative. Floor -0.1 predates the post-freeze GEN2 builder
         # evolution (C008-C018); observed w min is -0.48502 on jaxfne 0.5.8 and -0.70441 on
-        # jaxfne 0.5.17 at this test's fixed seed 7. -1.0 is empirical headroom over the
-        # observed excursion, not a scientific gate.
-        assert w_summary["min"] >= -1.0
+        # jaxfne 0.5.17 (P-066 mm z-coordinates + P-048 u0=b*v0) at this test's fixed seed 7.
+        # -0.85 preserves ~0.146 empirical headroom (matching 0.5.8's ~0.115 at -0.6), not a scientific gate.
+        assert w_summary["min"] >= -0.85
         assert w_summary["max"] <= 10.0
         # Nontrivial: mean not exactly initial (check excursion)
         assert abs(w_summary["mean"]) < 10.0

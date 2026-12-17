@@ -12,12 +12,13 @@
     "reference_file": "manifests/harness/jaxfne_reference.json"
   },
   "delta_science": {
-    "config_hash": "unchanged: canonical build_jomission_model(n_per_area=100, seed=0) config_hash remains 05f3d334451c53d2",
-    "canonical_edge_count": "10666 -> 10836 (recurrent: 10076 -> 10246; FF: 287 unchanged; FB: 303 unchanged) due to vectorized NumPy within-area sampling in jaxfne 0.5.17",
+    "config_hash": "unchanged: canonical build_jomission_model(n_per_area=100, seed=0) config_hash remains 05f3d334451c53d2; identical config_hash does NOT imply identical realized topology across 0.5.8 vs 0.5.17",
+    "canonical_edge_count": "10666 -> 10836 (+170 recurrent edges, +1.59%; recurrent 10076 -> 10246; between-area 590 unchanged: FF 287, FB 303). Observed root cause: jaxfne 0.5.17 P-066 changed layered positions[:, 2] from dimensionless [0, 1] (0.5.8: [0.004904, 0.996575], column_height_mm=None) to physical mm [0, 1.60] (0.5.17: [0.007846, 1.594520], column_height_mm=1.60). In jomission/network/builder.py, _prune_within_area_edges (spatial_sigma=0.08) and _augment_vertical_motif_edges (vertical_sigma=0.12) use Euclidean 3D distance, which is now physically isotropic in mm; steeper z-distance pruning reduced initial cross-layer edges inside the 10000-edge local cap, causing _augment_vertical_motif_edges to add 170 more vertical edges to meet k_target. Additional 0.5.17 dynamical fixes: P-048 (u0 = b * v0) and P-054 (refresh_v_coefs).",
+    "version_conditioning": "Historical 0.5.8 scientific receipts are explicitly version-conditioned; this migration qualification does not retroactively establish bit-exact numerical equivalence with 0.5.8.",
     "population_rates_api": "seconds arguments dt/discard_s removed in jaxfne 0.5.10; callers updated to pass dt_ms and discard_ms",
     "project_laminar_sources_api": "optional column_height_mm parameter added in jaxfne 0.5.17 (P-066); area parameter remains absent",
     "structural_only_ff_cut": "stimulus-evoked cut delta abs(stim - stim_cut) == 0.0 < 1e-9; spontaneous baseline difference r0['delta']['V4'] - r0['delta_cut']['V4'] == 0.04 matches r['delta']['V4'] - r['delta_cut']['V4']",
-    "hdp_smoke_w_min": "fixed-seed-7 smoke excursion w_final_summary['min'] = -0.70441 (finite, bounded; empirical headroom updated from -0.6 to -1.0 in tests/test_hdp_integration.py)"
+    "hdp_smoke_w_min": "fixed-seed-7 smoke (n_per_area=100, 3x800ms) remains finite and bounded: 0.5.8 H in [0.8034, 1.0879] (mean 1.0002, std 0.0404), w in [-0.4850, 0.7492] (mean 0.00716); 0.5.17 H in [0.7236, 1.0772] (mean 0.9873, std 0.0383), w in [-0.7044, 0.6701] (mean 0.00657). Non-gate empirical headroom in tests/test_hdp_integration.py set to -0.85 (~0.146 margin below -0.70441, matching 0.5.8's ~0.115 margin at -0.6)."
   },
   "difference_ledger": [
     "pyproject.toml: jaxfne==0.5.17; relaxed upper cap on jax/jaxlib to >=0.4.25",
