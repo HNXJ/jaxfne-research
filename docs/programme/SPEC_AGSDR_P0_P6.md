@@ -45,6 +45,7 @@ All 13 theorems (`T1`–`T13`, 20 Lean declarations) proved in `AgsdrLean/Adapti
 - **T11:** Dual-bias MSE identity and optimal weighting ($B_{S2} \neq 0$).
 - **T12:** Layer-wise minimized MSE sum $\le$ global minimized MSE.
 - **T13:** $L$-smooth descent from gradient norm squared and $O(1/T)$ average progress rate.
+- **T14:** Harmful vs. knowledge-preserving gradient conflict separation (`cosine_gate_violates_retention_on_conflict`, `joint_descent_on_preserving_conflict`, `harmful_vs_preserving_conflict_separation`).
 
 ---
 
@@ -53,10 +54,11 @@ All 13 theorems (`T1`–`T13`, 20 Lean declarations) proved in `AgsdrLean/Adapti
 | --- | --- | --- |
 | `AGSDR-P0` | Recover canonical GSDR definitions | Complete |
 | `AGSDR-P1` | Derive statistical weighting and descent conditions | Complete |
-| `AGSDR-P2` | Lean 4 formalization of T1–T13 | Complete (verified) |
+| `AGSDR-P2` | Lean 4 formalization of T1–T14 (23 theorems) | Complete (verified) |
 | `AGSDR-P3` | Analytical & synthetic stochastic-gradient validation | Complete (verified) |
 | `AGSDR-P4` | Controlled ANN learning benchmarks (Oracle vs. Practical, non-saturated, matched budgets) | Complete (`results/agsdr/agsdr_p4_ann_benchmarks_v1.json`) |
 | `AGSDR-P4b` | Sequential 2-task continual learning with `AGSDR-W` (weight-drift) and `AGSDR-X` (activity) rules | Complete (`results/agsdr/agsdr_p4b_continual_v1.json`) |
 | `AGSDR-P4c` | Nonstationary regimes (55% sup noise, adversarial $R_t$, 5% label availability) & 5-task CL vs. tuned static sweep ($\alpha \in \{0.10, 0.25, 0.50, 0.75, 0.90\}$), schedules, `EWC-AdamW` ($\lambda=25$), `Replay-AdamW` (stored labels), and FLOPs/wall-clock accounting | Complete (`results/agsdr/agsdr_p4c_nonstationary_v1.json`) |
+| `AGSDR-P4d` | Compute/wall-time-matched `AdamW`/`SGD`, multiscale $K$-step (`K in {1, 5, 10, 20}`), unseen 4-phase transition, and conventional ANN (`Two-Moons`, `Digits 8x8`) benchmarks | Complete (`results/agsdr/agsdr_p4d_multiscale_and_ann_v1.json`) |
 | `AGSDR-P5` | SNN and biologically motivated learning (LIF + surrogate BPTT + local Oja/BCM) | Complete (`results/agsdr/agsdr_p5_snn_benchmarks_v1.json`) |
 | `AGSDR-P6` | Mechanistic interpretation and manuscript | Complete (`paper/jomission_agsdr/main.pdf`) |

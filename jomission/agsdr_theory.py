@@ -144,6 +144,46 @@ class LayerwiseAdaptiveStats:
         return alphas
 
 
+class MultiscaleAdaptiveController:
+    """Multiscale AGSDR controller updating alpha_t only every K steps.
+
+    Reduces online gradient-statistics overhead (dot products + EMA updates) by ~K-fold
+    while caching the previous mixing weight alpha_t on intermediate steps.
+    """
+
+    def __init__(
+        self,
+        mode: str = "AGSDR-H",
+        update_interval: int = 1,
+        ema_decay: float = 0.9,
+        alpha_ema_decay: float = 0.85,
+        static_alpha: float = 0.5,
+    ) -> None:
+        if int(update_interval) < 1:
+            raise ValueError(f"update_interval must be >= 1, got {update_interval!r}")
+        self.mode = mode
+        self.update_interval = int(update_interval)
+        self.static_alpha = float(static_alpha)
+        self.stats = AdaptiveRuleStats(ema_decay=ema_decay, alpha_ema_decay=alpha_ema_decay)
+        self.step_count = 0
+        self.alpha_updates = 0
+        self.cached_alpha = float(np.clip(static_alpha, 0.0, 1.0))
+
+    def step_alpha(self, s_t: np.ndarray, r_t: np.ndarray) -> float:
+        """Return alpha_t, recomputing statistics only every `update_interval` steps."""
+        idx = self.step_count
+        self.step_count += 1
+        if idx % self.update_interval == 0:
+            st = self.stats.update(s_t, r_t)
+            if self.mode == "AGSDR-H":
+                a_raw = compute_candidate_alpha("AGSDR-B", st, static_alpha=self.static_alpha)
+                self.cached_alpha = self.stats.smooth_alpha(a_raw)
+            else:
+                self.cached_alpha = compute_candidate_alpha(self.mode, st, static_alpha=self.static_alpha)
+            self.alpha_updates += 1
+        return self.cached_alpha
+
+
 def compute_candidate_alpha(mode: str, stats: dict[str, float], static_alpha: float = 0.5) -> float:
     """Evaluate alpha_t for supervised, static GSDR, or candidate AGSDR families."""
     if mode == "supervised":

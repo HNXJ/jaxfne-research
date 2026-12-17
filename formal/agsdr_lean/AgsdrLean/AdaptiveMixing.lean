@@ -340,6 +340,46 @@ theorem avg_progress_rate (T : ℕ) (f : ℕ → ℝ) (f_star η L : ℝ) (prog 
 
 end Convergence
 
+section ConflictSeparation
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+
+/-- T14a: When current-task gradient `μS` and memory-consolidation gradient `μR` have
+negative inner product (`inner ℝ μS μR < 0`), setting `α = 1` (e.g., AGSDR-C's cosine gate)
+gives `inner ℝ μR (mixGrad 1 μS μR) < 0`, actively violating memory retention. -/
+theorem cosine_gate_violates_retention_on_conflict (μS μR : E)
+    (hconf : inner ℝ μS μR < 0) :
+    inner ℝ μR (mixGrad (1 : ℝ) μS μR) < 0 := by
+  rw [supervised_equivalence, real_inner_comm]
+  exact hconf
+
+/-- T14b: Under beneficial knowledge-preserving conflict (`inner ℝ μS μR < 0` with `μS + μR ≠ 0`),
+balanced mixing (`α = 1/2`) achieves strictly positive descent along the joint objective
+`μS + μR`, even when `inner ℝ μS μR < 0` causes pure supervised (`α = 1`) to violate
+retention (`T14a`). -/
+theorem joint_descent_on_preserving_conflict (μS μR : E)
+    (hsum_pos : 0 < inner ℝ (μS + μR) (μS + μR)) :
+    0 < inner ℝ (μS + μR) (mixGrad ((1 : ℝ) / 2) μS μR) := by
+  have hmix : mixGrad ((1 : ℝ) / 2) μS μR = ((1 : ℝ) / 2) • (μS + μR) := by
+    simp only [mixGrad, smul_add]
+    congr 1
+    norm_num
+  rw [hmix, inner_smul_right]
+  nlinarith
+
+/-- T14c: Exact algebraic separation between harmful conflict (opposing a single true
+objective `g`, where `inner ℝ g μR ≤ 0 < inner ℝ g μS` makes `α = 1` strictly superior to `α < 1`)
+and knowledge-preserving conflict (`T14b`). -/
+theorem harmful_vs_preserving_conflict_separation (g μS μR : E)
+    (hS : 0 < inner ℝ g μS) (hR : inner ℝ g μR ≤ 0) (α : ℝ) (hα0 : 0 ≤ α) (hα1 : α < 1) :
+    inner ℝ g (mixGrad α μS μR) < inner ℝ g μS := by
+  simp only [mixGrad, inner_add_right, inner_smul_right]
+  have h1 : (1 - α) * inner ℝ g μR ≤ 0 := mul_nonpos_of_nonneg_of_nonpos (by linarith) hR
+  have h2 : α * inner ℝ g μS < inner ℝ g μS := by nlinarith
+  linarith
+
+end ConflictSeparation
+
 end
 
 end AgsdrLean

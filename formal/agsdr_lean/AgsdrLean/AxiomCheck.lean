@@ -20,3 +20,6 @@ import AgsdrLean.AdaptiveMixing
 #print axioms AgsdrLean.layerwise_mse_le_global
 #print axioms AgsdrLean.lsmooth_descent_from_norm
 #print axioms AgsdrLean.avg_progress_rate
+#print axioms AgsdrLean.cosine_gate_violates_retention_on_conflict
+#print axioms AgsdrLean.joint_descent_on_preserving_conflict
+#print axioms AgsdrLean.harmful_vs_preserving_conflict_separation
