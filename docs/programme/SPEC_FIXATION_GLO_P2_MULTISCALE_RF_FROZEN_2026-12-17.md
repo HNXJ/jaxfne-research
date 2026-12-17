@@ -1,6 +1,6 @@
 # Fixation-GLO P2 — Multiscale Temporal Receptive-Field Protocol (FROZEN, EXECUTED)
 
-- **Status:** `AUTHORIZED — EXECUTED ONCE ON 2026-12-17 (jaxfne==0.5.17, verdict=INCONCLUSIVE)`
+- **Status:** `ACCEPTED & CLOSED (2026-12-17) — EXPLORATORY ARCHITECTURAL COMPARISON (AUTHORIZED — EXECUTED ONCE ON 2026-12-17, jaxfne==0.5.17, verdict=INCONCLUSIVE)`
 - **Date:** `2026-12-17`
 - **Execution state:** `p2_multiscale_executed: true`
 - **Parent lineage:** `_temp_collab_glo_p2_multiscale_exec` (building on P1 `63411576`, P1 drive-confound closure `9966a876`, and `origin/dev@d019e664` `jaxfne==0.5.17` baseline)
@@ -76,3 +76,11 @@ Do not force inconclusive evidence into equivalence or falsification:
 - **`MULTISCALE_INFERIOR` (falsification):** At least one single-width baseline (`N`, `I`, or `B`) strictly dominates `M` (95% CI of `M - X < 0` on a primary metric with no compensating `> 0` superiority on another), OR `M` fails positive `AAAA_GO`/`AAAB_GO` at `0 ms`/`80 ms` (95% CI `< 0`), OR exceeds the `+10%` realized synaptic-event cost ceiling (95% CI `> +10%`).
 - **`INCONCLUSIVE`:** Neither superiority, equivalence, nor inferiority is met at 8-seed precision (95% CIs straddle zero and extend outside the equivalence band).
 - **Stopping rule:** Execute this frozen 8-seed protocol **once** on `jaxfne==0.5.17`; record all positive, null, negative, and inconclusive outcomes verbatim with zero post-hoc parameter or criterion adjustments.
+
+---
+
+## 6. P2 Closure Summary (2026-12-17)
+
+- **Disposition:** Accepted and closed as an exploratory architectural comparison with an **`INCONCLUSIVE`** superiority verdict (`fixation_glo_p2_multiscale_rf_v1.json`, commit `8b9ff351`, `90/90` pytest PASS on `jaxfne==0.5.17`, independent non-writer audit `ACCEPT`).
+- **No further RF-width sweeps or seed expansion** are initiated solely to obtain significance.
+- **Follow-on zero-simulation mechanistic investigation:** `results/fixation_boat/fixation_glo_p2_mechanistic_analysis_v1.json` (`jomission/fixation_boat/glo_p2_mechanistic_analysis.py`) and smallest discriminating next-experiment proposal `docs/programme/SPEC_FIXATION_GLO_P3_BOTTLENECK_DISSECTION_PROPOSAL.md` (`UNSIGNED / HOLD`).
