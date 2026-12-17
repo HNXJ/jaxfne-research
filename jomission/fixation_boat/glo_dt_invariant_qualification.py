@@ -139,7 +139,7 @@ def audit_learning_signal_provenance() -> dict[str, Any]:
         "variables_entering_err_ab": {
             "pfc_signal": "Causal smoothed V4_M spiking rate readout r_v4m (zero direct u_ab).",
             "pred_ab": "PFC internal prediction W_p @ h_pre.",
-            "gate": "External slot_is_stim in 'slot_is_stim' mode; purely spike-derived (r_hz_sum > 14 Hz) in 'self_v4m' mode.",
+            "gate": "External slot_is_stim in 'slot_is_stim' mode; purely spike-derived (r_hz_sum > 4.0 Hz) in 'self_v4m' mode.",
         },
     }
 
