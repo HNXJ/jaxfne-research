@@ -27,6 +27,7 @@ def test_lansa_v5_assets_and_parity() -> None:
         "fig6_lyapunov_dynamics_drive_2x2x2.png",
         "fig7_spatial_point_process_toy_model.png",
         "fig8_v5_p8_synthesis.png",
+        "fig9_v5_campbell_anatomy_robustness.png",
     ]
     for fn in figs:
         p = V5_DIR / "figures" / fn

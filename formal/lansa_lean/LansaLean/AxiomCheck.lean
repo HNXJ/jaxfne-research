@@ -1,0 +1,22 @@
+import LansaLean.SpectralCrossover
+import LansaLean.CovarianceModal
+
+#print axioms LansaLean.spectralRatio_strictMonoOn
+#print axioms LansaLean.nonoscillatory_spectral_crossover_formula
+#print axioms LansaLean.nonoscillatory_spectral_crossover
+#print axioms LansaLean.admissibleSLRegion_nonempty
+#print axioms LansaLean.admissibleSLRegion_isOpen
+#print axioms LansaLean.admissibleSLRegion_robust
+#print axioms LansaLean.bandSLRegion_subset_admissible
+#print axioms LansaLean.bandSLRegion_isOpen
+#print axioms LansaLean.bandSpecific_spectral_crossover
+#print axioms LansaLean.bandSLRegion_nonempty
+#print axioms LansaLean.quadraticForm_nonneg_of_posSemidef
+#print axioms LansaLean.covariance_layer_partition
+#print axioms LansaLean.modal_projection_identity
+#print axioms LansaLean.modal_nullspace_invisibility
+#print axioms LansaLean.modal_observability_dominance_of_null
+#print axioms LansaLean.modal_observability_dominance_exists
+#print axioms LansaLean.independent_source_additivity
+#print axioms LansaLean.normalized_density_scaling_invariance
+#print axioms LansaLean.uniform_correlation_scaling

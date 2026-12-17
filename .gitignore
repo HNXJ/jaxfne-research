@@ -66,3 +66,7 @@ paper/**/*.blg
 paper/**/*.log
 paper/**/*.out
 paper/**/*.toc
+
+# Lean 4 / Lake build cache (multi-GB Mathlib .olean artifacts)
+formal/**/.lake/
+.lake/

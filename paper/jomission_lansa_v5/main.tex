@@ -43,32 +43,125 @@ Our investigation is anchored in a simple anatomical intuition: superficial cort
 
 \section{Results}
 
-\subsection{Geometry-Weighted Current-Covariance Modal Theory}
-Before introducing recurrent interactions, consider independent heterogeneous neuronal current sources distributed across depth $z$ with firing rates $\nu_i$ and geometry- and frequency-dependent extracellular current kernels $K_i(z,\omega)$ \citep{Rall1959,Pettersen2008}. Under Campbell's theorem, the resulting power spectrum is
+\subsection{Architectural, Electromagnetic, and Modal Theory}
+At cortical spatial scales and LFP frequencies, the electroquasistatic approximation relates extracellular potential $\phi(\mathbf{r},t)$ to volumetric transmembrane current-source density $j_m(\mathbf{r},t)$ via \citep{Buzsaki2012,Einevoll2013,Herreras2016}
+\begin{equation}
+\nabla \cdot \left[\sigma(\mathbf{r})\,\nabla\phi(\mathbf{r},t)\right] = -j_m(\mathbf{r},t),
+\label{eq:eqs_pde}
+\end{equation}
+\begin{equation*}
+\text{Divergence of }\bigl[\text{tissue conductivity}\times\text{potential gradient}\bigr]
+= -\,\text{transmembrane current-source density},
+\end{equation*}
+which for a homogeneous isotropic conductor ($\sigma(\mathbf{r})=\sigma$) yields the Green-function superposition
+\begin{equation}
+\phi(\mathbf{r},t) = \frac{1}{4\pi\sigma}\int_{\Omega} \frac{j_m(\mathbf{r}',t)}{\left|\mathbf{r}-\mathbf{r}'\right|}\,d^3\mathbf{r}',
+\label{eq:eqs_green}
+\end{equation}
+\begin{equation*}
+\text{Extracellular potential}
+= \frac{1}{4\pi\times\text{conductivity}}
+\int_{\Omega}\frac{\text{local transmembrane current density}}{\text{source--electrode distance}}\,d^3\mathbf{r}'.
+\end{equation*}
+In a frequency-independent resistive medium, volume conduction itself introduces no temporal frequency selectivity; frequency-dependent laminar contrast originates in the source currents, their covariance, and frequency-dependent cellular cable responses.
+
+Modeling cortical tissue as a heterogeneous continuum of neuronal classes $c$ with spatial density $\rho_c(\mathbf{r}')$, mean event rate $\nu_c(\mathbf{r}')$, and elementary extracellular transfer kernel $K_c(\mathbf{r},\mathbf{r}',\omega)$ (incorporating morphology, synaptic kinetics, cable dynamics, and volume conduction) \citep{Rall1959,Pettersen2008}, independent Poisson activation yields the continuum Campbell spectrum
+\begin{equation}
+P_\phi(\mathbf{r},\omega) = \sum_{c}\int_{\Omega} \rho_c(\mathbf{r}')\,\nu_c(\mathbf{r}')\left|K_c(\mathbf{r},\mathbf{r}',\omega)\right|^2 d^3\mathbf{r}',
+\label{eq:campbell_continuum}
+\end{equation}
+\begin{equation*}
+\text{Extracellular power} = \sum_{\text{classes}}\int_{\Omega}
+\bigl(\text{packing density}\bigr)\bigl(\text{event rate}\bigr)
+\left|\text{biophysical source-to-LFP kernel}\right|^2 d^3\mathbf{r}'.
+\end{equation*}
+Discretizing over individual neuronal current sources $i$ at depth $z$ recovers the finite-population Campbell form
 \begin{equation}
 P_\phi(z,\omega) = \sum_{i} \nu_i \left|K_i(z,\omega)\right|^2,
 \label{eq:campbell_het}
 \end{equation}
-which expresses our anatomical intuition through three quantities: \textbf{crowding} (the spatial density and number of contributing sources), \textbf{activity} (source firing rates $\nu_i$), and \textbf{neuronal size and morphology} (the kernels $K_i$). Crucially, increasing neuronal density uniformly increases total power under independence without altering relative spectral composition; frequency-dependent laminar contrast emerges only through the interaction of spatial density, cell-type composition, dendritic morphology, and temporal current kernels.
+\begin{equation*}
+\text{Depth-resolved LFP power} = \sum_{\text{sources}} \bigl(\text{source rate}\bigr)\left|\text{source cable-and-field gain}\right|^2,
+\end{equation*}
+which expresses our anatomical intuition through \textbf{crowding} ($\rho_c$), \textbf{activity} ($\nu_i$), and \textbf{neuronal size and morphology} ($K_i$). Crucially, scaling all densities or firing rates uniformly by $c > 0$ multiplies $P_\phi(z,\omega)$ by $c$ without altering the column-normalized map $R(z,\omega) = P_\phi(z,\omega)/\max_{z'} P_\phi(z',\omega)$ (formally verified in Theorem~T5); frequency-dependent laminar contrast requires heterogeneity across depth, cell types, dendritic morphology, or temporal kinetics.
+
+Passive cable electrodynamics provides an elementary frequency-dependent mechanism \citep{Rall1959}. For a passive dendritic cable with membrane time constant $\tau_m$ and space constant $\lambda_0$,
+\begin{equation}
+\tau_m \frac{\partial V}{\partial t} = \lambda_0^2 \frac{\partial^2 V}{\partial x^2} - V, \qquad \gamma(\omega) = \frac{\sqrt{1 + i\omega\tau_m}}{\lambda_0},
+\label{eq:cable_pde}
+\end{equation}
+\begin{equation*}
+\begin{aligned}
+\bigl(\text{membrane timescale}\bigr)\frac{\partial\,\text{voltage}}{\partial t}
+&= \bigl(\text{space constant}^2\bigr)\frac{\partial^2\,\text{voltage}}{\partial x^2} - \text{voltage}, \\
+\text{propagation constant} &= \frac{\sqrt{1 + i\omega\,\tau_m}}{\text{space constant}},
+\end{aligned}
+\end{equation*}
+so voltage transfer over electrotonic path length $L$ decays at high frequencies as
+\begin{equation}
+\left|H(L,\omega)\right|^2 \approx \exp\!\left[-\frac{2L}{\lambda_0}\sqrt{\frac{\omega\tau_m}{2}}\right],
+\label{eq:cable_hf}
+\end{equation}
+\begin{equation*}
+\bigl|\text{high-frequency cable transfer}\bigr|^2 \approx \exp\!\left[-2\bigl(\text{electrotonic path length}\bigr)\sqrt{\frac{\omega\,\tau_m}{2}}\right],
+\end{equation*}
+meaning extended deep apical arbors ($L = 0.85\text{ mm}$) attenuate high-frequency intracellular voltage more strongly than compact superficial arbors ($L = 0.35\text{ mm}$) without any oscillatory resonance. Because extracellular LFP integrates distributed transmembrane currents rather than dendritic voltage alone, full Kirchhoff-conserving Rall cable projection is required to evaluate LFP polarity.
+
+To formalize why nonoscillatory heterogeneity suffices for a canonical spectral crossover, consider two independent low-pass populations ($l \in \{S,D\}$) with effective source strengths $A_S, A_D > 0$ and time constants $\tau_S, \tau_D > 0$:
+\begin{equation}
+P_l(\omega) = \frac{A_l}{1 + \omega^2\tau_l^2}, \qquad \mathcal{R}(\omega) = \frac{P_S(\omega)}{P_D(\omega)} = \frac{A_S}{A_D}\,\frac{1 + \omega^2\tau_D^2}{1 + \omega^2\tau_S^2},
+\label{eq:two_pop_ratio}
+\end{equation}
+\begin{equation*}
+\text{Population power} = \frac{\text{effective source strength}}{1 + \text{low-pass attenuation}},
+\qquad
+\text{superficial/deep ratio} = \bigl(\text{amplitude ratio}\bigr)\frac{1 + \omega^2\,\tau_D^2}{1 + \omega^2\,\tau_S^2}.
+\end{equation*}
+Whenever $\tau_D > \tau_S$ and $\tau_S^2/\tau_D^2 < A_S/A_D < 1$, $\mathcal{R}(\omega)$ increases strictly on $[0,\infty)$ and reverses across a unique positive crossover frequency (Theorem~T6):
+\begin{equation}
+\frac{\tau_S^2}{\tau_D^2} < \frac{A_S}{A_D} < 1 \implies \omega_* = \sqrt{\frac{A_D - A_S}{A_S\tau_D^2 - A_D\tau_S^2}} > 0,
+\label{eq:crossover_freq}
+\end{equation}
+\begin{equation*}
+\begin{aligned}
+\bigl(\text{timescale-ratio}^2 < \text{amplitude ratio} < 1\bigr)
+&\implies
+\text{unique crossover frequency} \\
+&= \sqrt{\frac{\text{deep}-\text{superficial strength}}{\text{cross-weighted timescale contrast}}} > 0,
+\end{aligned}
+\end{equation*}
+with $P_D(\omega) > P_S(\omega)$ for $0 \le \omega < \omega_*$ and $P_S(\omega) > P_D(\omega)$ for $\omega > \omega_*$. Moreover, the admissible region $\Omega_{\mathrm{SL}} \subset \mathbb{R}^4$ and its band-specific restriction $\Omega_{\mathrm{SL}}(\omega_{\alpha\beta},\omega_\gamma)$ guaranteeing $\alpha/\beta$ deep dominance on $[0,\omega_{\alpha\beta}]$ and $\gamma$ superficial dominance on $[\omega_\gamma,\infty)$ are nonempty and open (Theorem~T7), so qualitative emergence persists over open parameter neighborhoods without fine-tuning.
 
 To incorporate recurrent synaptic correlations across all $N_E = 4{,}490$ excitatory pyramidal neurons, each driven by four synaptic current channels (recurrent basal AMPA, recurrent apical-tuft AMPA, PV GABA, and SST/VIP GABA) whose Fourier transforms at frequency $\omega$ form the transmembrane-current vector $\mathbf{I}(\omega) \in \mathbb{C}^{4N_E}$, let $\mathbf{k}(\mathbf{r},\omega) \in \mathbb{C}^{4N_E}$ be any Kirchhoff-conserving, referenced cable-and-volume-conductor observation vector at contact $\mathbf{r}$. The extracellular potential is $\phi(\mathbf{r},\omega) = \mathbf{k}^\dagger(\mathbf{r},\omega)\mathbf{I}(\omega)$ (implemented via un-conjugated kernel convention $\mathbf{k}^\mathsf{T}\mathbf{I}$ matching $\mathbf{k}^\mathsf{T}\mathbf{S}_I\mathbf{k}^*$), and the exact extracellular power spectrum is the quadratic form
 \begin{equation}
 P_\phi(\mathbf{r},\omega) = \mathbf{k}^\dagger(\mathbf{r},\omega)\,\mathbf{S}_I(\omega)\,\mathbf{k}(\mathbf{r},\omega) = \sum_{i,j=1}^{N_E} \mathbf{k}_i^\dagger(\mathbf{r},\omega)\,\mathbf{S}_{ij}(\omega)\,\mathbf{k}_j(\mathbf{r},\omega) = P_{\mathrm{self}} + P_{\mathrm{within}} + P_{\mathrm{between}},
 \label{eq:quad_proj}
 \end{equation}
-where $\mathbf{S}_I(\omega) = \mathbb{E}[\mathbf{I}(\omega)\mathbf{I}^\dagger(\omega)]$ is the Hermitian positive-semidefinite cross-spectral current covariance partitioned into single-cell auto-power ($P_{\mathrm{self}}$), within-layer cross-power ($P_{\mathrm{within}}$), and between-layer cross-power ($P_{\mathrm{between}}$). Using the eigendecomposition $\mathbf{S}_I(\omega) = \sum_m \lambda_m(\omega)\mathbf{u}_m(\omega)\mathbf{u}_m^\dagger(\omega)$ with $\lambda_1 \ge \lambda_2 \ge \dots \ge 0$ and orthonormal modes $\mathbf{u}_m$, Equation~\eqref{eq:quad_proj} yields the modal projection identity
+\begin{equation*}
+\begin{aligned}
+\text{Extracellular power} &= \bigl(\text{field kernel}^\dagger\bigr)\bigl(\text{current covariance}\bigr)\bigl(\text{field kernel}\bigr) \\
+&= \text{auto-power} + \text{within-layer cross-power} + \text{between-layer cross-power},
+\end{aligned}
+\end{equation*}
+where $\mathbf{S}_I(\omega) = \mathbb{E}[\mathbf{I}(\omega)\mathbf{I}^\dagger(\omega)]$ is the Hermitian positive-semidefinite cross-spectral current covariance (ensuring $P_\phi \ge 0$, Theorem~T1). Using the eigendecomposition $\mathbf{S}_I(\omega) = \sum_m \lambda_m(\omega)\mathbf{u}_m(\omega)\mathbf{u}_m^\dagger(\omega)$ with $\lambda_1 \ge \lambda_2 \ge \dots \ge 0$ and orthonormal modes $\mathbf{u}_m$, Equation~\eqref{eq:quad_proj} yields the modal projection identity (Theorem~T3)
 \begin{equation}
-P_\phi(\mathbf{r},\omega) = \sum_{m} \lambda_m(\omega)\left|\mathbf{k}^\dagger(\mathbf{r},\omega)\,\mathbf{u}_m(\omega)\right|^2.
+P_\phi(\mathbf{r},\omega) = \sum_{m} \lambda_m(\omega)\left|\mathbf{k}^\dagger(\mathbf{r},\omega)\,\mathbf{u}_m(\omega)\right|^2,
 \label{eq:modal_proj}
 \end{equation}
-Equation~\eqref{eq:modal_proj} separates two analytical roles: \textbf{dynamical mode strength} ($\lambda_m(\omega)$) and \textbf{geometric observability} ($\left|\mathbf{k}^\dagger(\mathbf{r},\omega)\mathbf{u}_m(\omega)\right|^2$). Consequently, a strong intracellular current mode ($\lambda_1 \gg \lambda_2$) can be nearly invisible extracellularly if $\mathbf{u}_1$ lies near the nullspace of $\mathbf{k}^\dagger$, whereas a weaker mode aligned with asymmetric laminar dipoles can dominate measured LFP \citep{Herreras2016,Ness2025}.
+\begin{equation*}
+\text{Extracellular power} = \sum_{\text{modes}} \bigl(\text{intracellular mode strength}\bigr)\bigl(\text{geometric observability of mode}\bigr).
+\end{equation*}
+Equation~\eqref{eq:modal_proj} separates \textbf{dynamical mode strength} ($\lambda_m(\omega)$) from \textbf{geometric observability} ($\left|\mathbf{k}^\dagger(\mathbf{r},\omega)\mathbf{u}_m(\omega)\right|^2$). Consequently, a strong intracellular current mode ($\lambda_1 \gg \lambda_2$) is invisible extracellularly if $\mathbf{u}_1$ lies in the nullspace of $\mathbf{k}^\dagger$, whereas a weaker mode aligned with asymmetric laminar dipoles can dominate measured LFP \citep{Herreras2016,Ness2025}.
 
 To connect observation physics, recurrent circuit dynamics, and driving fluctuations across multi-contact depth arrays, we organize the observable cross-spectral matrix $\mathbf{S}_y(\omega)$ under the linearized framework
 \begin{equation}
 \mathbf{S}_y(\omega) = \mathbf{H}(\omega)\,\mathbf{R}(\omega)\,\mathbf{Q}(\omega)\,\mathbf{R}^\dagger(\omega)\,\mathbf{H}^\dagger(\omega), \qquad \mathbf{R}(\omega) = [i\omega\mathbf{I} - \mathbf{A}(\omega)]^{-1},
 \label{eq:hrq}
 \end{equation}
-where $\mathbf{H}(\omega)$ is the observation and volume-conduction operator, $\mathbf{R}(\omega)$ is the linearized dynamical response (recurrent resolvent), and $\mathbf{Q}(\omega)$ is the effective driving-fluctuation spectral covariance. This linearized formulation is an organizing framework rather than an exact generative decomposition of the nonlinear spiking network, because $\mathbf{Q}(\omega)$ may itself depend on recurrent state and connectivity, and morphological changes can alter both $\mathbf{H}$ and $\mathbf{R}$.
+\begin{equation*}
+\text{Observed LFP covariance} \sim \bigl(\text{observation}\bigr)\bigl(\text{resolvent}\bigr)\bigl(\text{driving covariance}\bigr)\bigl(\text{resolvent}^\dagger\bigr)\bigl(\text{observation}^\dagger\bigr),
+\end{equation*}
+where $\mathbf{H}(\omega)$ is the observation and volume-conduction operator, $\mathbf{R}(\omega)$ is the linearized dynamical response (recurrent resolvent), and $\mathbf{Q}(\omega)$ is the effective driving-fluctuation spectral covariance. As indicated by $\sim$, this linearized formulation is an organizing framework rather than an exact generative identity for the nonlinear spiking network, because $\mathbf{Q}(\omega)$ may depend on recurrent state and connectivity, and morphological changes can alter both $\mathbf{H}$ and $\mathbf{R}$.
 
 \subsection{Passive Source Sufficiency and the Independent-to-Recurrent Hierarchy (Figure 7)}
 A central finding of this programme is that uncoupled, rate-matched synaptic point processes already account for substantial empirical spectrolaminar structure (\textbf{P1, P3}). The frozen Campbell point-process baseline (Figure~\ref{fig:fig7}; $N=5{,}000$ uncoupled Poisson neurons at target rates, $\rho = 0$) achieves $r_{\alpha\beta} = +0.767$, $r_{\gamma 40} = +0.551$, and $\mathrm{SSIM}_{100} = +0.425$ analytically ($T=60\text{ s}$ Monte Carlo $\mathrm{SSIM}_{100} = +0.403$). Replacing stylized wiring with exact realized 3D in-degrees and $\mathrm{S}_E\to\mathrm{D}_E$ tuft routing in current units (\texttt{Module E} Campbell) yields $r_{\alpha\beta} = +0.439$, $r_{\gamma 40} = +0.560$, and $\mathrm{SSIM}_{100} = +0.352$ ($T=60\text{ s}$ MC $+0.332$; conductance-unit reference $+0.670, +0.576, +0.407$), closely matching the independent-source limit ($P_{\mathrm{indep}}$) of the coupled 3D network ($r_{\alpha\beta} = +0.483$, $r_{\gamma 40} = +0.552$, $\mathrm{SSIM}_{100} = +0.362$).
@@ -259,6 +352,63 @@ Paired Contrast ($A - B$) & $\Delta r_{\alpha\beta} \pm \mathrm{SEM}$ & $\Delta 
 \end{tabular}
 \end{table}
 
+\subsection{Anatomical Sensitivity, Robust Sufficiency, and Cross-Area Prediction (Figure 9)}
+To isolate which architectural factors drive the independent-source Campbell motif without confounding recurrent network feedback, we performed single-factor anatomical interventions, a 250-draw physiological uncertainty sweep, and a zero-fit cross-area prediction across 9 macaque cortical areas using Chen et al.\ (2023) cytoarchitecture \citep{Chen2023} (Figure~\ref{fig:fig9}, Table~\ref{tab:campbell_anatomy}). Homogenizing laminar density (\texttt{A1a}) or all 12 population counts (\texttt{A1b}) degrades $\mathrm{SSIM}_{100}$ ($\Delta\mathrm{SSIM}_{100} = -0.073$ and $-0.117$) and collapses $\gamma$ profile correspondence ($r_{\gamma 40}: +0.560 \to +0.243$ and $+0.092$), while swapping superficial and deep densities (\texttt{A6}) reverses $\gamma$ polarity ($r_{\gamma 40} = -0.179$, $\Delta\mathrm{SSIM}_{100} = -0.201$). Homogenizing cable morphology (\texttt{A2}) eliminates contrast slope ($M_{\mathrm{slope}} = -0.005$, $\Delta\mathrm{SSIM}_{100} = -0.089$), and swapping superficial and deep morphologies (\texttt{A5}) reverses slope ($M_{\mathrm{slope}} = -0.013$) and collapses $\alpha/\beta$ correlation ($r_{\alpha\beta} = +0.056$).
+
+\begin{table}[htbp]
+\centering
+\caption{\textbf{Single-factor anatomical interventions on the current-unit Campbell ($\rho = 0$) model.} All evaluations use identical pial-referenced Rall cable projection without empirical LFP fitting.}
+\label{tab:campbell_anatomy}
+\small
+\begin{tabular}{lcccccc}
+\toprule
+Intervention & $r_{\alpha\beta}$ & $r_{\gamma 40}$ & $\mathrm{SSIM}_{100}$ & $\Delta\mathrm{SSIM}_{100}$ & $M_{\mathrm{slope}}$ & $z_{\mathrm{cross}}$ (mm) \\
+\midrule
+\texttt{Baseline\_Campbell} & $+0.439$ & $+0.560$ & $+0.352$ & $0.000$ & $+0.025$ & $-0.064$ \\
+\texttt{A1a\_Homog\_LayerDensity} & $+0.693$ & $+0.243$ & $+0.279$ & $-0.073$ & $+0.042$ & $+0.195$ \\
+\texttt{A1b\_Homog\_AllCounts} & $+0.776$ & $+0.092$ & $+0.235$ & $-0.117$ & $+0.065$ & $+0.200$ \\
+\texttt{A2\_Homog\_Morphology} & $+0.457$ & $+0.522$ & $+0.263$ & $-0.089$ & $-0.005$ & $0.000$ \\
+\texttt{A3\_Homog\_Kinetics} & $+0.244$ & $+0.714$ & $+0.380$ & $+0.027$ & $+0.049$ & $-0.300$ \\
+\texttt{A4a\_Homog\_LayerRates} & $+0.375$ & $+0.634$ & $+0.362$ & $+0.010$ & $+0.039$ & $+0.010$ \\
+\texttt{A4b\_Uniform\_AllRates} & $+0.303$ & $+0.483$ & $+0.296$ & $-0.056$ & $-0.025$ & $-0.035$ \\
+\texttt{A5\_Swap\_SD\_Morphology} & $+0.056$ & $+0.811$ & $+0.311$ & $-0.042$ & $-0.013$ & $+0.094$ \\
+\texttt{A6\_Swap\_SD\_Density} & $+0.867$ & $-0.179$ & $+0.152$ & $-0.201$ & $+0.040$ & $+0.200$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Across 250 independent draws spanning physiological ranges of S/D density ratio ($0.8\text{--}2.2$), dendritic cable lengths ($L_S \in [0.25,0.45]$, $L_M \in [0.08,0.20]$, $L_D \in [0.65,1.05]\text{ mm}$), synaptic kinetics ($0.7\text{--}1.4\times$), and laminar firing rates ($0.6\text{--}1.6\times$), $94.8\%$ of draws achieve joint positive correlation ($r_{\alpha\beta} > 0$ and $r_{\gamma 40} > 0$; $53.2\%$ exceed $+0.3$ on both), $86.8\%$ preserve $M_{\mathrm{slope}} > 0$, and $99.6\%$ place $z_{\mathrm{cross}} \in [-0.35, +0.30]\text{ mm}$ (median $\mathrm{SSIM}_{100} = +0.339$, IQR $[+0.309, +0.363]$; Figure~\ref{fig:fig9}C). Zero-fit forward prediction across 9 macaque areas (\texttt{V1, V3, V4, MT, MST, LIP, TEO, 8A, PFC}) yields positive $r_{\alpha\beta}$ and $r_{\gamma 40}$ in $9/9$ areas (mean $r_{\alpha\beta} = +0.482$, mean $r_{\gamma 40} = +0.448$, matched mean $\mathrm{SSIM}_{100} = +0.293$; Figure~\ref{fig:fig9}D). However, matched-area $\mathrm{SSIM}_{100}$ does not exceed off-diagonal area-pair comparisons ($+0.301$, $\Delta = -0.008$), establishing that conserved cytoarchitecture robustly predicts shared motif polarity across areas whereas cell-density variation alone (with frozen V1 morphology and kinetics) does not account for area-specific spectral residuals.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig9_v5_campbell_anatomy_robustness.png}
+\caption{\textbf{Analytical anatomical sensitivity, parameter robustness, and zero-fit cross-area prediction (Figure 9).} (\textbf{A}) Exact two-population nonoscillatory crossover region $\Omega_{\mathrm{SL}}$ and band-specific subset $\Omega_{\mathrm{SL}}(30,40\text{ Hz})$ (Theorems~T6--T7). (\textbf{B}) $\Delta\mathrm{SSIM}_{100}$ under single-factor Campbell anatomical interventions. (\textbf{C}) 250-draw physiological uncertainty sweep ($94.8\%$ joint $r_{\alpha\beta}, r_{\gamma 40} > 0$). (\textbf{D}) Zero-fit cross-area predictions across 9 macaque areas using Chen et al.\ (2023) laminar cell counts.}
+\label{fig:fig9}
+\end{figure}
+
+\subsection{Formal Mathematical Verification (Lean 4)}
+To separate deductive mathematical implications from biophysical realization and empirical observation, we formalized the core spectral and algebraic claims in a standalone Lean~4 (\texttt{v4.28.0}) and Mathlib (\texttt{v4.28.0}) package (\path{formal/lansa_lean/}, Table~\ref{tab:lean_theorems}). All 19 formalized theorems compile cleanly with zero \texttt{sorry}, zero \texttt{admit}, and zero custom axioms (verified via \texttt{\#print axioms} depending solely on \texttt{[propext, Classical.choice, Quot.sound]}). Explicitly, Layer~1 (Lean~4) certifies mathematical sufficiency and openness under explicit hypotheses; Layer~2 (Rall cables and finite LSA) tests physical realization; and Layer~3 (macaque LFP and Chen et al.\ 2023 anatomy) tests biological correspondence.
+
+\begin{table}[htbp]
+\centering
+\caption{\textbf{Summary of machine-checked Lean 4 theorems (\texttt{formal/lansa\_lean/}).} All theorems depend solely on standard Lean axioms.}
+\label{tab:lean_theorems}
+\footnotesize
+\begin{tabular}{lll}
+\toprule
+Theorem & Formal Statement Summary & Lean Module / Identifier \\
+\midrule
+T1 (Positivity) & $\mathbf{S} \succeq 0 \implies \operatorname{Re}(\mathbf{k}^\dagger\mathbf{S}\mathbf{k}) \ge 0,\ \operatorname{Im}=0$ & \texttt{quadraticForm\_nonneg\_of\_posSemidef} \\
+T2 (Layer split) & $\mathbf{k}^\dagger\mathbf{S}\mathbf{k} = P_{\mathrm{self}} + P_{\mathrm{within}} + P_{\mathrm{between}}$ & \texttt{covariance\_layer\_partition} \\
+T3 (Modal proj.) & $\mathbf{k}^\dagger(\sum_m \lambda_m\mathbf{u}_m\mathbf{u}_m^\dagger)\mathbf{k} = \sum_m \lambda_m\|\mathbf{k}^\dagger\mathbf{u}_m\|^2$ + nullspace & \texttt{modal\_projection\_identity}, \texttt{\_of\_null} \\
+T4 (Additivity) & Diagonal $\mathbf{S} \implies \mathbf{k}^\dagger\mathbf{S}\mathbf{k} = \sum_i S_{ii}\|k_i\|^2$ & \texttt{independent\_source\_additivity} \\
+T5 (Invariance) & $\boldsymbol{\nu}\mapsto c\boldsymbol{\nu}\ (c>0)$ leaves $P(z)/P_{\max}$ invariant & \texttt{normalized\_density\_scaling\_invariance} \\
+T6 (Crossover) & $\tau_S^2/\tau_D^2 < A_S/A_D < 1 \implies \exists!\,\omega_* > 0$ reversal & \texttt{nonoscillatory\_spectral\_crossover} \\
+T7 (Robustness) & $\Omega_{\mathrm{SL}}$ and $\Omega_{\mathrm{SL}}(\omega_{\alpha\beta},\omega_\gamma)$ nonempty and open & \texttt{admissibleSLRegion\_robust}, \texttt{bandSLRegion\_} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \section{Discussion and Limitations}
 This work reframes cortical spectrolaminar organization from a purely oscillatory-microcircuit signature into a joint consequence of \emph{statistical source sufficiency}, \emph{extracellular observation geometry}, and \emph{recurrent collective dynamics} organized by Equations~\eqref{eq:quad_proj}--\eqref{eq:hrq}. Relative to Herrera et al.\ (2026) \citep{Herrera2026}, our results confirm non-oscillatory-objective emergence under rate-matched macaque cell densities \citep{Chen2023} while demonstrating that substantial $\mathrm{SSIM}_{100}$ already arises from uncoupled spatial point processes (Figure~\ref{fig:fig7}) and passive dendritic filtering (\texttt{L0\_passive\_shot}). Thus, reproducing qualitative spectrolaminar polarity does not uniquely identify a recurrent oscillatory mechanism \citep{MendozaHalliday2024,Mackey2026}, nor can population-rate proxies alone separate source generation from observation physics \citep{Ness2025,Meneghetti2025}. Biologically, the ablation hierarchy (Table~\ref{tab:contrasts}) highlights why thick-tufted deep vs.\ compact middle/superficial pyramidal morphology, strictly intralaminar PV basket-cell targeting, and realistic inhibitory kinetics jointly shape laminar current dipoles and modal observability.
 
@@ -268,12 +418,21 @@ Five principal limitations remain explicit: (1) \emph{Cross-species chimeric wir
 
 \paragraph{1. AdEx Spiking Dynamics.}
 All 5,000 neurons obey adaptive exponential integrate-and-fire (AdEx) equations \citep{Brette2005} integrated at $\Delta t = 0.2\text{ ms}$ in \texttt{JaxFNE} v0.5.8 \citep{JaxFNE}:
-\[
+\begin{equation*}
 C_m \frac{dV_j}{dt} = -g_L (V_j - E_L) + g_L \Delta_T \exp\!\left(\frac{V_j - V_T}{\Delta_T}\right) - w_j + I_{\mathrm{syn},j}(t) + I_{\mathrm{eph},j}(t) + I_{\mathrm{stim},j}(t),
-\]
-\[
+\end{equation*}
+\begin{equation*}
+\begin{aligned}
+\bigl(\text{capacitance}\bigr)\frac{d\,\text{voltage}_j}{dt} &= -\text{leak} + \text{exponential spike current} - \text{adaptation}_j \\
+&\quad + \text{synaptic}_j + \text{ephaptic}_j + \text{stimulus}_j,
+\end{aligned}
+\end{equation*}
+\begin{equation*}
 \tau_w \frac{dw_j}{dt} = a (V_j - E_L) - w_j,
-\]
+\end{equation*}
+\begin{equation*}
+\bigl(\text{adaptation timescale}\bigr)\frac{d\,\text{adaptation}_j}{dt} = \text{subthreshold coupling} - \text{adaptation}_j,
+\end{equation*}
 with spike emission at $V_j \ge 0\text{ mV}$, reset $V_j \leftarrow V_{\mathrm{reset}}$, adaptation jump $w_j \leftarrow w_j + b$, and absolute refractory period $T_{\mathrm{ref}} = 5.0\text{ ms}$ (Table~\ref{tab:adex_params}). Synaptic conductances $g_{j,r}$ decay exponentially with $\tau_r$ ($2.0\text{ ms}$ AMPA, $4/4/8\text{ ms}$ PV across S/M/D, $15.0\text{ ms}$ SST, $8.0\text{ ms}$ VIP) and drive $I_{\mathrm{syn},j,r} = g_{j,r}(E_{\mathrm{rev},r} - V_j)$ ($E_{\mathrm{rev}} = 0\text{ mV}$ E, $-80\text{ mV}$ I).
 
 \begin{table}[htbp]
@@ -303,16 +462,36 @@ External Poisson drive $\lambda_{\mathrm{ext}}$ per population is calibrated ove
 For each E neuron, 32-segment passive Rall cables \citep{Rall1959} ($R_m = 20\text{ k}\Omega\cdot\text{cm}^2$, $R_a = 150\;\Omega\cdot\text{cm}$, $C_m = 1.0\;\mu\text{F/cm}^2$) are solved in the frequency domain across 100 morphological templates per layer (means $L = 0.35/0.12/0.85\text{ mm}$, $d = 2.0/1.5/3.2\;\mu\text{m}$, soma $16/14/22\;\mu\text{m}$; uniform ablation $L=0.50\text{ mm}, d=2.4\;\mu\text{m}$, soma $17\;\mu\text{m}$) with compartment-specific fractional synaptic placements $x_{\mathrm{syn}}$ and exact Kirchhoff current conservation ($\mathrm{err} < 10^{-12}$).
 
 \paragraph{5. Volume Conduction, Referencing, and Near-Field Regularization.}
-Extracellular potentials are evaluated at 21 contacts ($-0.60\text{ to }+0.40\text{ mm}$ in $0.05\text{ mm}$ steps) in homogeneous tissue ($\sigma_s = 0.30\text{ S/m}$) referenced to off-probe pial ($-0.70\text{ mm}$) or guide-tube ($-0.80\text{ mm}$) electrodes. Softened point-source kernels use $1/(4\pi\sigma_s\sqrt{\Delta z^2 + \rho^2 + r_0^2})$. Analytical finite LSA kernels \citep{HoltKoch1999,Hagen2018} integrate uniform segment current density over segment length $\Delta s$ using branch-safe logarithms with a hard shank-radius radial cutoff $\rho_{\mathrm{eff}} = \max(\rho, \rho_{\mathrm{excl}})$ ($\rho_{\mathrm{excl}} = 0.030\text{ mm}$, zero $r_0$ softening). \texttt{O2\_DiskLSA\_a0.025} averages 8 azimuthally spaced disk points at $a_c = 0.025\text{ mm}$.
+Extracellular potentials are evaluated at 21 contacts ($-0.60\text{ to }+0.40\text{ mm}$ in $0.05\text{ mm}$ steps) in homogeneous tissue ($\sigma_s = 0.30\text{ S/m}$) referenced to off-probe pial ($-0.70\text{ mm}$) or guide-tube ($-0.80\text{ mm}$) electrodes. Softened point-source kernels use
+\begin{equation*}
+G_{\mathrm{pt}}(\Delta z, \rho; r_0) = \frac{1}{4\pi\sigma_s\sqrt{\Delta z^2 + \rho^2 + r_0^2}},
+\qquad
+\text{point-source kernel} = \frac{1}{4\pi\times\text{conductivity}\times\text{regularized distance}}.
+\end{equation*}
+Analytical finite LSA kernels \citep{HoltKoch1999,Hagen2018} integrate uniform segment current density over segment length $\Delta s$ using branch-safe logarithms with a hard shank-radius radial cutoff $\rho_{\mathrm{eff}} = \max(\rho, \rho_{\mathrm{excl}})$ ($\rho_{\mathrm{excl}} = 0.030\text{ mm}$, zero $r_0$ softening). \texttt{O2\_DiskLSA\_a0.025} averages 8 azimuthally spaced disk points at $a_c = 0.025\text{ mm}$.
 
 \paragraph{6. Empirical \texttt{PROTO} Provenance.}
 Empirical macaque spectra (\texttt{lansa\_lfp\_Y.json}, extracted from \texttt{spectrolaminar\_data.mat}, SHA256 \texttt{aad7f702}) span 21 depth bins ($-0.60\text{ to }+0.40\text{ mm}$ rel.\ L4) $\times$ 150 frequencies ($1\text{--}150\text{ Hz}$) $\times$ 11 cortical areas (V1, V3, V4, MT, MST, LIP, TEO, PMD, 7A, 8A, PFC), column-normalized by maximum power over bins per area and frequency and averaged across areas to form \texttt{PROTO}.
 
 \paragraph{7. Spectrolaminar Metrics.}
-Given $P(z,f) \ge 0$, column-normalized maps $R(z,f) = P(z,f)/\max_z P(z,f)$ are scored over $4\text{--}100\text{ Hz}$ against \texttt{PROTO} via $\mathrm{SSIM}_{100}$ and $l_2$ map error; $r_{\alpha\beta}$ ($10\text{--}30\text{ Hz}$) and $r_{\gamma 40}$ ($40\text{--}100\text{ Hz}$) compute Pearson correlations of band-averaged depth profiles; $z_{\mathrm{cross}}$ locates the zero-crossing of $\bar{R}_{\alpha\beta}(z)\allowbreak -\bar{R}_{\gamma}(z)$ nearest L4; and $M_{\mathrm{slope}}$ measures the superficial-minus-deep band-ratio contrast.
+Given $P(z,f) \ge 0$, column-normalized maps
+\begin{equation*}
+\begin{aligned}
+R(z,f) &= \frac{P(z,f)}{\max_{z'} P(z',f)}, \\
+\text{relative power at }(z,f) &= \frac{\text{power at }(z,f)}{\text{peak power across depth at }f},
+\end{aligned}
+\end{equation*}
+are scored over $4\text{--}100\text{ Hz}$ against \texttt{PROTO} via $\mathrm{SSIM}_{100}$ and $l_2$ map error; $r_{\alpha\beta}$ ($10\text{--}30\text{ Hz}$) and $r_{\gamma 40}$ ($40\text{--}100\text{ Hz}$) compute Pearson correlations of band-averaged depth profiles; $z_{\mathrm{cross}}$ locates the zero-crossing of $\bar{R}_{\alpha\beta}(z)\allowbreak -\bar{R}_{\gamma}(z)$ nearest L4; and $M_{\mathrm{slope}}$ measures the superficial-minus-deep band-ratio contrast.
 
 \paragraph{8. Cell-Resolved Covariance and Modal Decomposition.}
-All 1-ms binned currents ($5{,}000\text{ ms}$ total, $1{,}000\text{ ms}$ discard) are windowed into four $1{,}000\text{ ms}$ segments with $K=3$ DPSS tapers ($NW=2.0$, $12$ realizations) \citep{Thomson1982}. Thin-SVD of the stacked current matrix $\mathbf{Q}_f \in \mathbb{C}^{4N_E \times 12}$ yields eigenvalues $\lambda_m = s_m^2 / 12$, participation ratio $\mathrm{PR} = (\sum \lambda_m)^2 / \sum \lambda_m^2$, and Mode-1 LFP power fraction $M_1 = \sum_c P_{\mathrm{mode},1}(c) / \sum_{c,m} P_{\mathrm{mode},m}(c)$.
+All 1-ms binned currents ($5{,}000\text{ ms}$ total, $1{,}000\text{ ms}$ discard) are windowed into four $1{,}000\text{ ms}$ segments with $K=3$ DPSS tapers ($NW=2.0$, $12$ realizations) \citep{Thomson1982}. Thin-SVD of the stacked current matrix $\mathbf{Q}_f \in \mathbb{C}^{4N_E \times 12}$ yields eigenvalues $\lambda_m = s_m^2 / 12$, participation ratio
+\begin{equation*}
+\begin{aligned}
+\mathrm{PR} &= \frac{\left(\sum_m \lambda_m\right)^2}{\sum_m \lambda_m^2}, \\
+\text{effective active modes} &= \frac{\left(\text{total modal variance}\right)^2}{\sum_{\text{modes}}\left(\text{mode variance}\right)^2},
+\end{aligned}
+\end{equation*}
+and Mode-1 LFP power fraction $M_1 = \sum_c P_{\mathrm{mode},1}(c) / \sum_{c,m} P_{\mathrm{mode},m}(c)$.
 
 \paragraph{9. Campbell Point-Process Baseline.}
 In Figure~\ref{fig:fig7}, $N=5{,}000$ uncoupled Poisson sources at target firing rates yield closed-form power $P_{\mathrm{Campbell}}(\mathbf{r},\omega) = \sum_i |\mathbf{k}_i(\mathbf{r},\omega)|^2 S_{ii}^{\mathrm{shot}}(\omega)$ ($\rho = 0$) plus $T = 2\text{--}60\text{ s}$ Monte Carlo realizations; \texttt{Module E} evaluates the same shot-noise limit using realized 3D in-degrees and $\mathrm{S}_E\to\mathrm{D}_E$ tuft routing.
@@ -321,10 +500,16 @@ In Figure~\ref{fig:fig7}, $N=5{,}000$ uncoupled Poisson sources at target firing
 Twin simulations sharing identical Poisson seeds receive $+2.0\text{ pA}$ on 50 $M_E$ cells for $1\text{ ms}$ at $t = 1{,}000\text{ ms}$ ($2{,}500\text{ ms}$ total). The Euclidean norm $\|\Delta\mathrm{RWS}(t)\|_2$ of the 3-layer RWS difference is averaged in $20\text{ ms}$ bins and fitted by ordinary least squares to $\log\|\Delta\mathrm{RWS}(t)\|_2$ over $t_{\mathrm{rel}} \in [0.02, 0.34]\text{ s}$ to obtain $\hat{\lambda}_{\mathrm{RWS}}$.
 
 \paragraph{11. Band-Limited Driven Susceptibility.}
-Zero-mean flat-spectrum noise ($2\text{--}150\text{ Hz}$, $\sigma_{\mathrm{stim}} = 80.0\text{ pA}$, $9{,}000\text{ ms}$ total, $1{,}000\text{ ms}$ discard, $24$ realizations/seed) is injected separately into $S_E$, $M_E$, or $D_E$. Because only one layer $l$ is driven per experiment, the multivariate estimator $\mathbf{S}_{YU}\mathbf{S}_{UU}^{-1}$ reduces without approximation to column-wise scalar transfer $\hat{\chi}_{ml}(\omega) = S_{Y_m U_l}(\omega) / S_{U_l U_l}(\omega)$. SNR is evaluated over $4\text{--}100\text{ Hz}$ against 30 circular time-shifts ($\ge 500\text{ ms}$) both per seed and pooled across all 3 seeds ($72$ realizations).
+Zero-mean flat-spectrum noise ($2\text{--}150\text{ Hz}$, $\sigma_{\mathrm{stim}} = 80.0\text{ pA}$, $9{,}000\text{ ms}$ total, $1{,}000\text{ ms}$ discard, $24$ realizations/seed) is injected separately into $S_E$, $M_E$, or $D_E$. Because only one layer $l$ is driven per experiment, the multivariate estimator $\mathbf{S}_{YU}\mathbf{S}_{UU}^{-1}$ reduces without approximation to column-wise scalar transfer
+\begin{equation*}
+\hat{\chi}_{ml}(\omega) = \frac{S_{Y_m U_l}(\omega)}{S_{U_l U_l}(\omega)},
+\qquad
+\text{estimated susceptibility}_{m\leftarrow l}(\omega) = \frac{\text{output--input cross-spectrum}_{m,l}(\omega)}{\text{input auto-spectrum}_{l}(\omega)}.
+\end{equation*}
+SNR is evaluated over $4\text{--}100\text{ Hz}$ against 30 circular time-shifts ($\ge 500\text{ ms}$) both per seed and pooled across all 3 seeds ($72$ realizations).
 
 \paragraph{12. Paired-Seed Uncertainty and Software Reproducibility.}
-Paired-seed contrasts ($+1\cdot A - 1\cdot B$, seeds $[1001, 1002, 1003]$, $\mathrm{df}=2$, $t_{0.975,2}=4.30265$) report $\bar{\Delta} \pm \mathrm{SEM}_{\mathrm{paired}}$ and nominal per-contrast $95\%$ $t$-intervals. All simulations ran in \texttt{JaxFNE} v0.5.8 / JAX GPU \citep{JaxFNE,Jomission}; archived receipts are stored under \path{results/lansa_divergence/} in \path{lansa_p5_seven_figure_programme_v1.json}, \path{lansa_p7_mechanistic_dissection_v1.json}, and \path{lansa_p8_scientific_closure_v1.json}.
+Paired-seed contrasts ($+1\cdot A - 1\cdot B$, seeds $[1001, 1002, 1003]$, $\mathrm{df}=2$, $t_{0.975,2}=4.30265$) report $\bar{\Delta} \pm \mathrm{SEM}_{\mathrm{paired}}$ and nominal per-contrast $95\%$ $t$-intervals. All simulations ran in \texttt{JaxFNE} v0.5.8 / JAX GPU \citep{JaxFNE,Jomission}; archived receipts are stored under \path{results/lansa_divergence/} in \path{lansa_p5_seven_figure_programme_v1.json}, \path{lansa_p7_mechanistic_dissection_v1.json}, \path{lansa_p8_scientific_closure_v1.json}, and \path{lansa_campbell_anatomy_robustness_v1.json}, and Lean~4 proofs are archived in \path{formal/lansa_lean/}.
 
 \bibliographystyle{unsrtnat}
 \bibliography{refs}
