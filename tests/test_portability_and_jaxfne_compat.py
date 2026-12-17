@@ -32,6 +32,7 @@ REPAIRED_SCRIPTS = (
     "scripts/run_lansa_p9_e0_pre_e1_closure.py",
     "scripts/run_fixation_glo_p2_audit.py",
     "scripts/run_fixation_glo_p2_spiking_readout.py",
+    "scripts/run_fixation_glo_dt_and_controls.py",
     "scripts/run_fixation_acquisition_vs_retention.py",
     "scripts/run_fixation_diagnostic_oracle_and_5factor_audit.py",
     "scripts/run_fixation_dual_consolidation_and_freeze.py",
