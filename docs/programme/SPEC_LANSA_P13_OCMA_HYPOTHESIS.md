@@ -1,44 +1,18 @@
-# LANSA-P13 Tri-Orientation OCMA Mechanistic Analysis & Discriminating Hypothesis
+# LANSA-P13 Specification: 2×2 Factorial Dissection of Superficial Alpha/Beta Covariance Bias
 
-**Status:** `PROPOSED — AWAITING OWNER REVIEW (ZERO NEW SPIKING SIMULATIONS EXECUTED)`  
+**Status:** `PROPOSED — AWAITING OWNER AUTHORIZATION (ZERO SPIKING EXECUTION STARTED)`  
 **Date:** `2026-12-17`  
-**Analytical Receipt:** `results/lansa_divergence/lansa_p13_ocma_triad_v1.json`, `results/lansa_divergence/fig_lansa_p13_ocma_triad.png` (verified by `tests/test_lansa_p13_ocma_triad.py`)
+**Analytical Closure Receipt (Accepted):** `results/lansa_divergence/lansa_p13_ocma_triad_v1.json`, `results/lansa_divergence/fig_lansa_p13_ocma_triad.png` (verified by `tests/test_lansa_p13_ocma_triad.py`)  
+**Execution Authority (when authorized):** `jaxfne 0.5.17` (`manifests/current_state.json`, wheel digest `c0a211045f95`)
 
 ---
 
-## 1. `(+1, -1)` Pure Mathematics — Necessary Conditions for Superficial Theta Inversion
+## 1. Exact Decomposition & Revised Mechanistic Interpretation
 
-Write extracellular band power in layer $L \in \{S, D\}$ and band $b \in \{\theta, \alpha\beta\}$ as $P_L(b) = P_L^{\mathrm{self}}(b)\, M_L(b)$, where $M_L(b) = 1 + P_L^{\mathrm{cross}}(b)/P_L^{\mathrm{self}}(b) = (1 - f_{\mathrm{cross}, L}(b))^{-1} > 0$ is the collective coherent amplification factor and $R_0(b) = P_S^{\mathrm{self}}(b)/P_D^{\mathrm{self}}(b)$ is the independent-source ratio.
+From `LANSA-P13` analytical closure (`max_abs_closure_err = 1.39e-16` across all 15 `LANSA-P12` per-seed realizations), extracellular power $P_L(b) = P_L^{\mathrm{self}}(b)\,M_L(b)$ with $R_0(b) = P_S^{\mathrm{self}}(b)/P_D^{\mathrm{self}}(b)$ satisfies **Theorem P13-M1**:
+$$\Delta_{\theta-\alpha\beta} = \underbrace{\log_{10}\!\left(\frac{R_0(\theta)}{R_0(\alpha\beta)}\right)}_{\Delta_0 \text{ (self / observation geometry)}} + \underbrace{\log_{10}\!\left(\frac{M_S(\theta)}{M_S(\alpha\beta)}\right)}_{\Delta_{\mathrm{coh},S}} + \underbrace{\left(-\log_{10}\!\left(\frac{M_D(\theta)}{M_D(\alpha\beta)}\right)\right)}_{-\Delta_{\mathrm{coh},D}}$$
 
-- **Theorem P13-M1 (Exact Additive Factorization):**
-  $$\Delta_{\theta-\alpha\beta} = \underbrace{\log_{10}\!\left(\frac{R_0(\theta)}{R_0(\alpha\beta)}\right)}_{\Delta_0 \text{ (self/architectural)}} + \underbrace{\log_{10}\!\left(\frac{M_S(\theta)}{M_S(\alpha\beta)}\right)}_{\Delta_{\mathrm{coh}, S}} + \underbrace{\left(-\log_{10}\!\left(\frac{M_D(\theta)}{M_D(\alpha\beta)}\right)\right)}_{-\Delta_{\mathrm{coh}, D}}$$
-  Verified to machine precision (`max_abs_closure_err = 1.39e-16`) across all 15 `LANSA-P12` per-seed realizations.
-- **Corollary P13-M2 (Band-Uniform Amplification Invariance):** Scaling $M_S(b)$ or $M_D(b)$ by any band-independent scalar factor leaves $\Delta_{\theta-\alpha\beta}$ identically unchanged.
-- **Corollary P13-M3 (Necessary Cross-Ratio Condition):** Achieving $\Delta_{\theta-\alpha\beta} \ge \Delta_{\mathrm{PROTO}} = +0.1018$ requires the collective cross-ratio $\Gamma = \frac{M_S(\theta)\, M_D(\alpha\beta)}{M_S(\alpha\beta)\, M_D(\theta)} \ge \Gamma^\star = 10^{\Delta_{\mathrm{PROTO}} - \Delta_0}$ (`1.163` in `A0`, `1.190` in `A3`).
-
----
-
-## 2. `(+1, +1)` Theoretical Physics — Why Deep Collective Amplification Dominates
-
-Linearized 12-population LANSA column eigenmode and variance ablations (`kappa_rho = 0.60`, zero spiking simulations):
-
-| Linearized Column Ablation | `Var(D_E)/Var(S_E)` at `6 Hz` | `Var(D_E)/Var(S_E)` at `20 Hz` | `u1` Deep/Sup Energy (`6 Hz`) |
-|---|---|---|---|
-| `T0_Baseline_Asym` (`D_E=5.08`, `S_E=1.77 Hz`, `tau_PV,D=8 ms`) | `2.923` | `2.792` | `0.735` |
-| `T1_FastDeepPV_4ms` (`tau_PV,D: 8 -> 4 ms`) | `2.920` | `2.794` | `0.715` |
-| `T2_MatchedChi_D_eq_S` (`chi_D = chi_S`) | `0.994` | `0.969` | `0.690` |
-| `T3_Both_FastPV_MatchedChi` | `0.993` | `0.969` | `0.674` |
-
-- **Primary cause of `M_deep / M_sup ≈ 2.3–2.6×`:** Operating-point firing-rate / linear-response susceptibility asymmetry (`D_E = 5.08 Hz` vs. `S_E = 1.77 Hz`, `2.87×`) plus deep dendritic dipole extent (`L_D = 0.85 mm` vs. `L_S = 0.35 mm`) — **not** slower deep PV kinetics (`tau_PV,D = 8 ms` changes `Var(D_E)/Var(S_E)` by `< 0.2%`).
-- **Feedback filter alpha/beta leakage in `A3`:** `A3`'s `50/50 AMPA(2 ms) + NMDA(50 ms)` feedback filter yields only `+1.98 dB` theta-over-alpha/beta power selectivity (`0.428` at `6 Hz` vs. `0.271` at `20 Hz`), transmitting `V4 D_E`'s strong alpha/beta collective power into `V1 S_SST`. By contrast, `100% NMDA (100 ms)` (`B2`) yields `+10.19 dB` selectivity (`+8.21 dB` advantage over `A3`).
-
----
-
-## 3. `(0, +1)` Empirical Physics — Evaluation Against Existing `P11` & `P12` Receipts
-
-Exact Theorem P13-M1 decomposition across `LANSA-P12` (`n = 3` seeds, `max_abs_closure_err = 1.39e-16`):
-
-| Arm | `Delta_0` (self) | `Delta_coh,S` (sup $\theta/\alpha\beta$) | `-Delta_coh,D` (deep $\alpha\beta/\theta$) | `Delta_coh` (net) | Cross-Ratio $\Gamma$ (req. $\Gamma^\star$) | `Delta_obs` |
+| `LANSA-P12` Arm | `Delta_0` (self) | `Delta_coh,S` (sup $\theta/\alpha\beta$) | `-Delta_coh,D` (deep $\alpha\beta/\theta$) | `Delta_coh` (net) | Cross-Ratio $\Gamma$ (req. $\Gamma^\star$) | `Delta_obs` |
 |---|---|---|---|---|---|---|
 | `A0_Uncoupled` | `+0.0361` | `-0.0783` | `+0.0994` | `+0.0211` | `1.050` (`1.163`) | `+0.0571` |
 | `A1_FF_Only` | `+0.0361` | `-0.0783` | `+0.0994` | `+0.0211` | `1.050` (`1.163`) | `+0.0571` |
@@ -46,19 +20,63 @@ Exact Theorem P13-M1 decomposition across `LANSA-P12` (`n = 3` seeds, `max_abs_c
 | `A3_PhysDelay_Loop` | `+0.0264` | `-0.1752` | `+0.1421` | `-0.0332` | `0.930` (`1.190`) | `-0.0068` |
 | `A4_DispersedDelay_Control` | `+0.0188` | `-0.2157` | `+0.1576` | `-0.0581` | `0.896` (`1.211`) | `-0.0394` |
 
-**Decisive empirical finding:** Deep collective coherence in `A0` (`+0.0994`) and `A3` (`+0.1421`) **already** favors alpha/beta over theta strongly enough to drive superficial theta inversion — **the bottleneck is superficial alpha/beta bias (`Delta_coh,S = -0.0783` in `A0`, worsening to `-0.1752` in `A3`)**, which cancels the deep gain.
+- **Revised mechanistic interpretation:** **Superficial alpha/beta covariance bias** ($\Delta_{\mathrm{coh},S} = -0.0783$ in `A0`, worsening to $-0.1752$ in `A3`) is the **dominant opposing contribution**, whereas **deep coherence already contributes favorably to inversion** ($-\Delta_{\mathrm{coh},D} = +0.0994$ in `A0`, $+0.1421$ in `A3`, exceeding `PROTO +0.1018` on its own).
+
+### 1.1 Explicit Conceptual Separations
+1. **Assumed susceptibility vs. measured firing rate vs. empirical susceptibility:** In the linearized `T0–T3` column ablations (`Var(D_E)/Var(S_E)` dropping `2.923 -> 0.994` when matching $\chi_D = \chi_S$, vs. `2.920` for `tau_PV,D: 8 -> 4 ms`), $\chi_p \propto \nu_p$ was an **assumed** linear-response scaling. Measured firing rate ($\nu_p$) is **not** identical to operating-point susceptibility ($\hat{\chi}_p = \partial \nu_p / \partial I_p$); execution must measure $\hat{\chi}_p$ directly in the nonlinear spiking circuit.
+2. **Observation geometry vs. collective dynamics:** $\Delta_0$ and $R_0(b)$ reflect single-cell spectra projected through observation geometry ($L_D = 0.85$ vs. $L_S = 0.35\text{ mm}$, channel depths, $N_{\mathrm{eff},L}(b)$), whereas $M_L(b)$ and $\Gamma$ reflect collective cross-cell current covariance $\mathbf{S}_I(\omega)$. Both must be reported separately.
 
 ---
 
-## 4. Proposed Smallest Discriminating Intervention (HOLD — Awaiting Owner Review)
+## 2. Frozen Minimal 2×2 Factorial Design (`Factor K × Factor R`)
 
-- **Competing explanations:**
-  - **E1 (Interareal AMPA alpha/beta leakage + `V1 S_SST` rate shift):** `A3`'s 50% fast AMPA feedback component + uncompensated `S_SST` rate jump (`3.78 -> 5.89 Hz`) injected `V4 D_E` alpha/beta into `V1 S_SST`, pushing `Delta_coh,S` from `-0.078` to `-0.175`.
-  - **E2 (Intrinsic local-column superficial alpha/beta bias):** Even without interareal alpha/beta leakage, the local `S` E–PV circuit (`A0: Delta_coh,S = -0.078`) inherently favors alpha/beta over theta, requiring either intrinsic superficial slow resonance (e.g., $I_h$ / apical-tuft resonance) or sharper deep alpha/beta bandpass narrowing.
-- **Minimal 1-new-arm discriminating test (`n = 3` seeds on `jaxfne 0.5.17`, reusing `A0` and `A3`, zero prescribed theta input, firewalls preserved):**
-  - **`B2_PureSlowNMDA100_FB_RateMatched`:** Identical to `A3_PhysDelay_Loop` (`D_rt = 30 ms`), except `V4 D_E -> V1 S_SST` uses **100% charge-conserving slow NMDA (`tau = 100 ms`, `+8.21 dB` selective alpha/beta suppression)** AND `V1 S_SST` baseline drive is matched to `A0` (`3.78 Hz`).
-- **Falsifier:**
-  - Supports **E1** if `B2 - A3` raises `Delta_coh,S` by `> +0.08` (95% CI `> 0`), keeps `-Delta_coh,D >= +0.10`, and shifts `Delta_(th-ab)` above `+0.08` toward `PROTO (+0.102)`.
-  - Falsifies **E1** (supporting **E2**) if `B2` still yields `Delta_coh,S <= -0.05` and `Delta_(th-ab) < +0.07`.
+To avoid confounding feedback-filter kinetics with `V1 S_SST` operating-point shifts (as a single composite arm would), we separate two orthogonal factors on the `D_rt = 30 ms` two-area (`V1 <-> V4`) circuit:
 
-**HOLD:** No spiking simulation started; awaiting Hamm's review and authorization.
+- **Factor `K` (Interareal `V4 D_E -> V1 S_SST` feedback-filter kinetics, charge-conserving):**
+  - `K0`: `50/50 AMPA (2 ms) + NMDA (50 ms)` (`+1.98 dB` analytical $\theta/\alpha\beta$ selectivity).
+  - `K1`: `100% slow NMDA (100 ms)` (`+10.19 dB` analytical $\theta/\alpha\beta$ selectivity; `+8.21 dB` advantage over `K0`).
+- **Factor `R` (`V1 S_SST` operating-point drive adjustment):**
+  - `R0`: Unadjusted `A0` baseline Poisson drive (`V1 S_SST` rises `3.78 -> 5.89 Hz` under feedback).
+  - `R1`: `V1 S_SST` baseline Poisson drive adjusted **once** (pre-run, fixed across seeds) to hold `V1 S_SST` operating rate at the `A0` target (`~3.78 Hz` under active feedback).
+
+| Arm | `Factor K` (FB Kinetics) | `Factor R` (`V1 S_SST` Rate) | Execution Status |
+|---|---|---|---|
+| `A0_Uncoupled` | None (`g_FF = g_FB = 0`) | Baseline (`~3.78 Hz`) | **Reused from `P12`** (exact `jaxfne 0.5.17`, digest `c0a211045f95`) |
+| `F00 = (K0, R0)` | `50/50 AMPA(2ms)+NMDA(50ms)` | Unadjusted (`~5.89 Hz`) | **Reused from `P12 A3_PhysDelay_Loop`** (verified via 1-seed exact parity check before reuse) |
+| `F01 = (K0, R1)` | `50/50 AMPA(2ms)+NMDA(50ms)` | Matched to `A0` (`~3.78 Hz`) | **NEW** (3 seeds) |
+| `F10 = (K1, R0)` | `100% NMDA(100ms)` | Unadjusted | **NEW** (3 seeds) |
+| `F11 = (K1, R1)` | `100% NMDA(100ms)` | Matched to `A0` (`~3.78 Hz`) | **NEW** (3 seeds) |
+
+---
+
+## 3. Frozen Observables, Primary Contrasts, Uncertainty & Resource Constraints
+
+- **Required observables (full `per_seed` arrays persisted for `seeds = [1001, 1002, 1003]`):**
+  1. Realized firing rates for all 12 V1 & V4 populations + residual `V1 S_SST` and `V1 S_E` rate mismatches vs. `A0`.
+  2. Realized `V4 D_E -> V1 S_SST` feedback synaptic currents: tonic DC mean (pA), theta (`4–8 Hz`) and alpha/beta (`10–30 Hz`) PSD, and empirical `K1 - K0` $\theta/\alpha\beta$ selectivity gain (dB; manipulation check `>= 5.0 dB`).
+  3. Empirically measured operating-point susceptibility ($\hat{\chi}_{S_E}, \hat{\chi}_{S_{\mathrm{SST}}}, \hat{\chi}_{D_E}$) via a small non-oscillatory DC step or broadband linear-response cross-spectral ratio (explicitly distinct from firing rate).
+  4. Frequency-specific self vs. cross covariance decomposition ($\Delta_0$, $\Delta_{\mathrm{coh},S}$, $-\Delta_{\mathrm{coh},D}$, $\Gamma$, $M_S(\theta)$, $M_S(\alpha\beta)$, $M_D(\theta)$, $M_D(\alpha\beta)$), plus observation-geometry ($R_0$) vs. collective-dynamics ($M_S/M_D$) breakdown and `coh_V1SE_V4DE_theta`/`ab`.
+- **Frozen primary paired contrasts (`n = 3`, `df = 2`, $t_{0.975,2} = 4.30265$; report mean $\Delta$, paired SEM, 95% $t$-CI, Cohen's $d_z$, and unadjusted multiplicity note):**
+  - Main effect `K`: $\frac{1}{2}[(F10 - F00) + (F11 - F01)]$ on $\Delta_{\mathrm{coh},S}$, $-\Delta_{\mathrm{coh},D}$, and $\Delta_{\theta-\alpha\beta}$.
+  - Main effect `R`: $\frac{1}{2}[(F01 - F00) + (F11 - F10)]$ on $\Delta_{\mathrm{coh},S}$, $-\Delta_{\mathrm{coh},D}$, and $\Delta_{\theta-\alpha\beta}$.
+  - Interaction `K × R`: $(F11 - F10) - (F01 - F00)$.
+  - Anchor contrasts vs. `A0_Uncoupled`: `F11 - A0`, `F10 - A0`, `F01 - A0`.
+- **Resource constraints & guards:** `3 new arms × 3 seeds = 9 GPU runs` (`N = 10,000`, `~7–8 min` total on RTX A4000, `< 5 GB` VRAM, `< 4%` host RAM). Zero prescribed theta input, zero adaptive retuning across arms/seeds, and all empirical firewalls (`seed 2026`, OGLO, `media-2.xlsx`) preserved.
+
+---
+
+## 4. Frozen Decision Matrix (Including `INCONCLUSIVE` & Non-Automatic-Rival Rule)
+
+| Outcome | Frozen Criterion | Permitted Inference |
+|---|---|---|
+| `K_RESCUE_SUPPORTED` | Main effect `K` on $\Delta_{\mathrm{coh},S} > +0.06$ (95% CI `> 0`), FB current selectivity gain `>= 5 dB`, $-\Delta_{\mathrm{coh},D} \ge +0.08$ | Feedback AMPA alpha/beta leakage materially drove `A3`'s superficial alpha/beta bias. |
+| `R_OPERATING_POINT_SUPPORTED` | Main effect `R` on $\Delta_{\mathrm{coh},S} > +0.06$ (95% CI `> 0`) while `K` main effect CI spans `0` | `V1 S_SST` tonic operating-point shift drove `A3`'s superficial alpha/beta bias. |
+| `JOINT_EFFECT_SUPPORTED` | Both `K` and `R` (or `K × R` interaction) have 95% CIs `> 0` on $\Delta_{\mathrm{coh},S}$ | Both feedback kinetics and `S_SST` operating point contribute. |
+| `RESCUE_FAILED_BOUNDED` | `F11 - F00` upper 95% CI `< +0.05` AND `F11` $\Delta_{\mathrm{coh},S} \le -0.05$ (with manipulation checks passing) | Refutes **only** this tested feedback-kinetics / `S_SST`-operating-point rescue. **Does NOT automatically establish rival mechanism E2** (intrinsic superficial slow resonance / $I_h$ / deep bandpass narrowing), which requires its own direct positive test. |
+| `INCONCLUSIVE` | 95% CIs span both `0` and `+0.06`, OR residual `V1 S_SST` mismatch in `R1` exceeds `±10%` of `A0`, OR `K1 - K0` FB current selectivity `< 5 dB` | Unresolved at `n = 3` or failed manipulation check; do not claim rescue or refutation. |
+
+---
+
+## 5. Authorization Status
+
+**HOLD:** No spiking simulation script has been written or executed. Awaiting Hamm's explicit authorization to seal and run the 2×2 factorial (`F01`, `F10`, `F11` + `F00`/`A0` parity check).
