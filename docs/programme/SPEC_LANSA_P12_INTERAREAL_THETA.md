@@ -79,4 +79,22 @@ To prevent conflating superficial enhancement with deep suppression or alpha/bet
 
 ## 6. Observed 3-Seed GPU Results (`jaxfne 0.5.17`)
 
-*To be populated verbatim from `results/lansa_divergence/lansa_p12_interareal_theta_v1.json` after 3-seed GPU execution and independent review.*
+**Execution provenance (`OBSERVED`):** Full 3-seed GPU sweep (`seeds = [1001, 1002, 1003]`, `jax_backend = gpu`, `jaxfne = 0.5.17`, `digest = c0a211045f95`, `runtime_s = 752.33 s`, `kirchhoff_err = 1.67e-16`, `external_theta_drive = false`, `adaptive_retuning_across_arms = false`) recorded in `results/lansa_divergence/lansa_p12_interareal_theta_v1.json` and `results/lansa_divergence/fig_lansa_p12_interareal_theta.png` (verified by `tests/test_lansa_p12_interareal_theta.py`). Realized `A3` interareal connectivity: `FF = 68,321` edges (`37.7` syn/cell, `ff/local charge = 1.89`), `FB = 7,407` pairs (`69.9` syn/cell, `fb/local charge = 0.77`).
+
+**Dynamical regime classification:** All 15/15 runs (5 arms × 3 seeds) are physiologically stable and classified as **`NO_THETA_RESONANCE`** (zero instability, zero self-sustained oscillation, zero positive narrowband theta bump).
+
+| Arm | `V1 S_E / S_SST` (Hz) | `V4 M_E` (Hz) | `Delta_(th-ab)` (mean ± SEM) | `th_S/D` | `ab_S/D` | `M_sup(th)` | `M_deep(th)` | `pk_db` (dB) | `coh_th` | `coh_ab` |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `A0_Uncoupled` | `1.77 / 3.78` | `4.38` | `+0.0571 ± 0.0189` | `0.5323` | `0.4685` | `12.01` | `30.91` | `-6.41` | `0.143` | `0.296` |
+| `A1_FF_Only` | `1.77 / 3.78` | `4.73` | `+0.0571 ± 0.0189` | `0.5323` | `0.4685` | `12.01` | `30.91` | `-6.41` | `0.198` | `0.328` |
+| `A2_MinDelay_Loop` | `1.59 / 5.88` | `4.70` | `-0.1477 ± 0.0232` | `0.4836` | `0.6835` | `12.37` | `34.33` | `-7.66` | `0.416` | `0.372` |
+| `A3_PhysDelay_Loop` | `1.59 / 5.89` | `4.70` | `-0.0068 ± 0.0133` | `0.5744` | `0.5803` | `12.74` | `29.03` | `-7.31` | `0.434` | `0.422` |
+| `A4_DispersedDelay_Control` | `1.59 / 5.86` | `4.69` | `-0.0394 ± 0.0778` | `0.5552` | `0.6205` | `10.50` | `25.46` | `-8.89` | `0.422` | `0.270` |
+
+**Paired contrasts (`n = 3`, `df = 2`, $t_{0.975,2} = 4.30265$):**
+- `A3 - A0` (phys-delay loop vs. uncoupled): `Delta_(th-ab) = -0.0639 ± 0.0320` (`[-0.2015, +0.0736]`, $d_z = -1.15$); `coh_V1SE_V4DE_theta = +0.2912 ± 0.0135` (`[+0.2332, +0.3493]`, $d_z = +12.45$).
+- `A3 - A1` (phys-delay loop vs. FF-only): `coh_V1SE_V4DE_theta = +0.2358 ± 0.0103` (`[+0.1917, +0.2799]`, $d_z = +13.28$); `M_deep(th) = -1.88 ± 1.62` (`[-8.85, +5.09]`).
+- `A3 - A2` (phys-delay 30 ms vs. min-delay 2 ms): `Delta_(th-ab) = +0.1409 ± 0.0322` (`[+0.0022, +0.2796]`, $d_z = +2.52$); `th_S/D = +0.0908 ± 0.0547` (`[-0.1444, +0.3261]`).
+- `A3 - A4` (phys-delay 30 ms vs. bimodal `{1, 29} ms` dispersed): `Delta_(th-ab) = +0.0326 ± 0.0860` (`[-0.3374, +0.4025]`, $d_z = +0.22$); `sup_theta_peak_db = +1.58 ± 0.44 dB` (`[-0.33, +3.49 dB]`, $d_z = +2.06$).
+
+**Scientific verdict (`BOUNDED NEGATIVE ON INVERSION; POSITIVE ON INTERAREAL COHERENCE`):** Closed-loop `V1 <-> V4` SST-mediated negative feedback strongly increases interareal `V1 S_E <-> V4 D_E` theta coherence (`0.143 -> 0.434`, `A3 - A1 = +0.236 [+0.192, +0.280]`), and bimodal `{1, 29} ms` dispersion (`A4`) selectively suppresses interareal alpha/beta coherence (`0.422 -> 0.270`, `-35.9%`) relative to theta (`0.434 -> 0.422`), confirming the analytical dispersion-attenuation prediction. However, `A3` does **not** generate an endogenous narrowband theta bump (`pk_db = -7.31 dB`) or reproduce the empirical superficial theta inversion (`Delta_(th-ab) = -0.0068` vs. `A0 +0.0571` and `PROTO +0.1018`); deep coherent amplification (`M_deep = 29.03`) continues to outpace superficial amplification (`M_sup = 12.74`) by `2.28×`.
