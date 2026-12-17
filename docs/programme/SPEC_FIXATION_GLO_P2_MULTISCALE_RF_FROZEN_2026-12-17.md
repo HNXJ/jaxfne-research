@@ -1,4 +1,4 @@
-# Fixation-GLO P2 — Multiscale Temporal Receptive-Field Protocol (FROZEN, UNSIGNED)
+# Fixation-GLO P2 — Multiscale Temporal Receptive-Field Protocol (FROZEN, EXECUTED)
 
 - **Status:** `AUTHORIZED — EXECUTED ONCE ON 2026-12-17 (jaxfne==0.5.17, verdict=INCONCLUSIVE)`
 - **Date:** `2026-12-17`
