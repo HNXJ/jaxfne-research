@@ -1,0 +1,113 @@
+{
+  "schema_version": "agsdr.p3_synthetic_validation.v1",
+  "analytical_check": {
+    "V_S": 0.6,
+    "V_R": 0.5,
+    "bias_norm": 0.5,
+    "C_SR": 0.0,
+    "alpha_opt_mse": 0.5555555555555555,
+    "mse_supervised": 0.6,
+    "mse_optimal": 0.33333333333333337,
+    "mse_reduction_frac": 0.44444444444444436
+  },
+  "nested_supervised_equivalence_max_diff": 0.0,
+  "regimes": {
+    "ill_cond_noisy": {
+      "supervised": {
+        "final_loss_mean": 0.032418131755656734,
+        "final_loss_sem": 0.0030435064771838706,
+        "mean_alpha": 1.0
+      },
+      "static_gsdr": {
+        "final_loss_mean": 0.01307844583038566,
+        "final_loss_sem": 0.001470633778356796,
+        "mean_alpha": 0.5
+      },
+      "AGSDR-V": {
+        "final_loss_mean": 0.011360013941103796,
+        "final_loss_sem": 0.00102899589254654,
+        "mean_alpha": 0.3901367339288004
+      },
+      "AGSDR-MV": {
+        "final_loss_mean": 0.011772969511600359,
+        "final_loss_sem": 0.0011732480138152352,
+        "mean_alpha": 0.41909733924159764
+      },
+      "AGSDR-C": {
+        "final_loss_mean": 0.01875761072632142,
+        "final_loss_sem": 0.0026097977270048583,
+        "mean_alpha": 0.5281753339498265
+      },
+      "AGSDR-B": {
+        "final_loss_mean": 0.01173935168495388,
+        "final_loss_sem": 0.001157643912563146,
+        "mean_alpha": 0.46195842796496644
+      }
+    },
+    "adversarial_bias": {
+      "supervised": {
+        "final_loss_mean": 0.013085855139968777,
+        "final_loss_sem": 0.0019969371974023127,
+        "mean_alpha": 1.0
+      },
+      "static_gsdr": {
+        "final_loss_mean": 11369.034868953719,
+        "final_loss_sem": 3.0359673855392133,
+        "mean_alpha": 0.5
+      },
+      "AGSDR-V": {
+        "final_loss_mean": 617.5352723097997,
+        "final_loss_sem": 134.17844062946259,
+        "mean_alpha": 0.5757718729772112
+      },
+      "AGSDR-MV": {
+        "final_loss_mean": 0.016022545709750216,
+        "final_loss_sem": 0.0008197828855341994,
+        "mean_alpha": 0.9643786129737436
+      },
+      "AGSDR-C": {
+        "final_loss_mean": 0.1012876838177819,
+        "final_loss_sem": 0.0471010045509132,
+        "mean_alpha": 0.9274127607588701
+      },
+      "AGSDR-B": {
+        "final_loss_mean": 0.016469869687466897,
+        "final_loss_sem": 0.0009977581120457766,
+        "mean_alpha": 0.9540113680885839
+      }
+    },
+    "nonstationary": {
+      "supervised": {
+        "final_loss_mean": 0.032418131755656734,
+        "final_loss_sem": 0.0030435064771838706,
+        "mean_alpha": 1.0
+      },
+      "static_gsdr": {
+        "final_loss_mean": 23.133773064773642,
+        "final_loss_sem": 0.31272690681700754,
+        "mean_alpha": 0.5
+      },
+      "AGSDR-V": {
+        "final_loss_mean": 1726.956945800165,
+        "final_loss_sem": 4.5317329555140535,
+        "mean_alpha": 0.34242280238962697
+      },
+      "AGSDR-MV": {
+        "final_loss_mean": 0.07501183388230795,
+        "final_loss_sem": 0.020639419885682707,
+        "mean_alpha": 0.6615389392822647
+      },
+      "AGSDR-C": {
+        "final_loss_mean": 0.10079456110525767,
+        "final_loss_sem": 0.040340822826868544,
+        "mean_alpha": 0.6891923328586165
+      },
+      "AGSDR-B": {
+        "final_loss_mean": 0.07726395146206982,
+        "final_loss_sem": 0.020833255099615505,
+        "mean_alpha": 0.6662879701954207
+      }
+    }
+  },
+  "runtime_s": 1.42
+}

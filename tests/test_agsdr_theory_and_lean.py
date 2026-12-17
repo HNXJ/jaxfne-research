@@ -1,0 +1,84 @@
+"""Verification tests for AGSDR theory, Lean 4 formalization (T1-T9), and P3 landscapes."""
+from __future__ import annotations
+
+import json
+import math
+import pathlib
+import re
+
+import numpy as np
+
+from jomission.agsdr_theory import (
+    NestedOptimizer,
+    alpha_mse_opt,
+    alpha_var_opt,
+    combined_mse,
+)
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+LEAN_DIR = ROOT / "formal" / "agsdr_lean"
+P3_JSON = ROOT / "results" / "agsdr" / "agsdr_p3_synthetic_validation_v1.json"
+P3_FIG = ROOT / "results" / "agsdr" / "fig_agsdr_p3_landscapes.png"
+
+
+def test_agsdr_lean_formalization_integrity() -> None:
+    assert (LEAN_DIR / "lean-toolchain").read_text(encoding="utf-8").strip() == "leanprover/lean4:v4.28.0"
+    src = (LEAN_DIR / "AgsdrLean" / "AdaptiveMixing.lean").read_text(encoding="utf-8")
+    assert not re.search(r"\bsorry\b", src)
+    assert not re.search(r"\badmit\b", src)
+    assert not re.search(r"^axiom\b", src, flags=re.MULTILINE)
+
+    receipt = (LEAN_DIR / "VERIFICATION_RECEIPT.md").read_text(encoding="utf-8")
+    assert "Build completed successfully" in receipt
+    for thm in (
+        "AgsdrLean.supervised_equivalence",
+        "AgsdrLean.unsupervised_equivalence",
+        "AgsdrLean.static_gsdr_equivalence",
+        "AgsdrLean.descent_preservation",
+        "AgsdrLean.adaptive_update_boundedness",
+        "AgsdrLean.combined_variance_identity",
+        "AgsdrLean.combined_mse_identity",
+        "AgsdrLean.optimal_variance_weighting",
+        "AgsdrLean.optimal_mse_weighting",
+        "AgsdrLean.mse_reduction_uncorrelated",
+        "AgsdrLean.conditional_superiority_mse",
+        "AgsdrLean.smooth_expected_step_bound",
+        "AgsdrLean.telescoping_convergence_bound",
+        "AgsdrLean.conditional_superiority_step",
+    ):
+        assert f"'{thm}' depends on axioms: [propext, Classical.choice, Quot.sound]" in receipt
+
+
+def test_agsdr_analytical_and_nested_equivalence() -> None:
+    # V_S=0.60, V_R=0.50, ||b||=0.50 (b^2=0.25), C_SR=0 -> alpha*=0.556, 44.4% reduction
+    a_opt = alpha_mse_opt(0.60, 0.50, 0.25, 0.0)
+    assert math.isclose(a_opt, 0.75 / 1.35, rel_tol=1e-12)
+    mse_sup = combined_mse(1.0, 0.60, 0.50, 0.25, 0.0)
+    mse_opt = combined_mse(a_opt, 0.60, 0.50, 0.25, 0.0)
+    assert math.isclose((mse_sup - mse_opt) / mse_sup, 4.0 / 9.0, rel_tol=1e-12)
+    assert 0.0 <= alpha_var_opt(0.60, 0.50, 0.10) <= 1.0
+
+    # Bit-exact supervised equivalence at alpha = 1.0
+    rng = np.random.default_rng(7)
+    for kind in ("sgd", "adam", "adamw"):
+        w1 = np.ones(6)
+        w2 = w1.copy()
+        o1 = NestedOptimizer(kind, (6,), lr=0.03, weight_decay=0.01)
+        o2 = NestedOptimizer(kind, (6,), lr=0.03, weight_decay=0.01)
+        for _ in range(10):
+            s = rng.normal(size=6)
+            r = rng.normal(size=6)
+            w1 = o1.step(w1, s, r, alpha_t=1.0)
+            w2 = o2.step(w2, s, np.zeros_like(r), alpha_t=1.0)
+        assert np.allclose(w1, w2, atol=0.0, rtol=0.0)
+
+
+def test_agsdr_p3_receipt_and_safety() -> None:
+    assert P3_JSON.exists()
+    assert P3_FIG.exists() and P3_FIG.stat().st_size > 20_000
+    d = json.loads(P3_JSON.read_text(encoding="utf-8"))
+    assert d["nested_supervised_equivalence_max_diff"] == 0.0
+    adv = d["regimes"]["adversarial_bias"]
+    # AGSDR-B and AGSDR-C must beat static_gsdr and naive AGSDR-V under opposing bias
+    assert adv["AGSDR-B"]["final_loss_mean"] < adv["static_gsdr"]["final_loss_mean"]
+    assert adv["AGSDR-C"]["final_loss_mean"] < adv["AGSDR-V"]["final_loss_mean"]

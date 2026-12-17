@@ -20,6 +20,8 @@ EXPECTED_SUPP_FIGS = [
     "figS10_driven_susceptibility_3x3_and_null_snr.png",
     "figS11_probe_angle_and_2x2x2_sweeps_detail.png",
     "figS12_lean4_proof_architecture_and_3layer_map.png",
+    "figS13_infinite_sheet_expansion_and_convergence.png",
+    "figS14_dendritic_arborization_and_expression.png",
 ]
 
 
@@ -50,4 +52,4 @@ def test_lansa_v5_supplement_assets_and_parity() -> None:
         assert tok in tex, f"Missing token {tok!r} in supplement.tex"
 
     main_tex = (V5_DIR / "main.tex").read_text(encoding="utf-8")
-    assert "Figures~S1--S12" in main_tex
+    assert "Figures~S1--S14" in main_tex
