@@ -1,9 +1,9 @@
 # LANSA-P13 Specification: 2×2 Factorial Dissection of Superficial Alpha/Beta Covariance Bias
 
-**Status:** `PROPOSED — AWAITING OWNER AUTHORIZATION (ZERO SPIKING EXECUTION STARTED)`  
+**Status:** `AUTHORIZED — SEALED FOR EXECUTION (Owner Standing Authorization 2026-12-17)`  
 **Date:** `2026-12-17`  
 **Analytical Closure Receipt (Accepted):** `results/lansa_divergence/lansa_p13_ocma_triad_v1.json`, `results/lansa_divergence/fig_lansa_p13_ocma_triad.png` (verified by `tests/test_lansa_p13_ocma_triad.py`)  
-**Execution Authority (when authorized):** `jaxfne 0.5.17` (`manifests/current_state.json`, wheel digest `c0a211045f95`)
+**Execution Authority:** `jaxfne 0.5.17` (`manifests/current_state.json`, wheel digest `c0a211045f95`)
 
 ---
 
@@ -79,4 +79,10 @@ To avoid confounding feedback-filter kinetics with `V1 S_SST` operating-point sh
 
 ## 5. Authorization Status
 
-**HOLD:** No spiking simulation script has been written or executed. Awaiting Hamm's explicit authorization to seal and run the 2×2 factorial (`F01`, `F10`, `F11` + `F00`/`A0` parity check).
+**AUTHORIZED & SEALED (2026-12-17):** Sealed prior to GPU execution under `jaxfne 0.5.17` per owner standing authorization across LANSA / LANSA-SCZ / SCZ.
+
+---
+
+## 6. Observed 3-Seed GPU Results (`jaxfne 0.5.17`)
+
+*To be populated verbatim from `results/lansa_divergence/lansa_p13_factorial_v1.json` after 3-seed GPU execution and independent review.*
