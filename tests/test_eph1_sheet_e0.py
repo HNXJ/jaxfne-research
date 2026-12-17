@@ -1,7 +1,10 @@
 """Analytical tests for SPEC_P9 E0-C1..E0-C3 (spatial coherence, radius reconciliation, K_eph audit)."""
 from __future__ import annotations
 
+import hashlib
+import json
 import math
+import pathlib
 
 import numpy as np
 from scipy import integrate
@@ -9,13 +12,19 @@ from scipy import integrate
 from jomission.laminar import eph1
 from jomission.laminar.eph1_sheet_e0 import (
     DEFAULT_N5000_SIZES,
+    VALID_REF_REGIMES,
+    audit_biological_density_consistency,
+    build_reference_coupling_operator,
     compute_e0_report,
+    compute_pre_e1_closure_report,
     disc_field_operator_at_radius,
     point_dipole_field_kernel_mm,
     sheet_field_operator,
     slab_mean_E_axis_sheet,
     spatial_coherence_field_integrals,
 )
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 
 def test_sheet_limit_matches_large_radius_disc_and_quadrature() -> None:
@@ -118,3 +127,75 @@ def test_e0_c1_c2_c3_report_invariants_and_electrotonic_bounds() -> None:
     e_sheet = sheet_field_operator(DEFAULT_N5000_SIZES)
     e_huge = disc_field_operator_at_radius(DEFAULT_N5000_SIZES, patch_radius_um=1e9)
     assert np.allclose(e_sheet, e_huge, rtol=5e-6, atol=1e-9)
+
+
+def test_pre_e1_density_rms_power_covariance_and_operator_invariants() -> None:
+    """Verify Pre-E1 density consistency, RMS-vs-power identity, P6 fits, and reference operator."""
+    spec_e1 = ROOT / "docs" / "programme" / "SPEC_P9_E1_FROZEN_2026-12-16.md"
+    receipt_path = ROOT / "results" / "lansa_divergence" / "lansa_p9_e0_pre_e1_closure_v1.json"
+    assert spec_e1.exists(), "Frozen E1 spec missing"
+    assert receipt_path.exists(), "Pre-E1 closure receipt JSON missing"
+
+    receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+    assert receipt["schema"] == "jaxfne_research.spec_p9_pre_e1_closure.v1"
+    assert receipt["e1_simulations_executed"] is False
+    assert receipt["alpha_1_equals_physiological"] is False
+    assert receipt["alpha_20_equals_physiological"] is False
+    assert receipt["kirchhoff_R_max_abs_colsum"] < 1e-12
+    assert receipt["frozen_e1_spec_sha256"] == hashlib.sha256(spec_e1.read_bytes()).hexdigest()
+
+    # 1. Biological density consistency & double-counting guard
+    dens = audit_biological_density_consistency()
+    assert dens["eph1_density_already_biological"] is True
+    assert dens["apply_eta_multiplier_to_eph1"] is False
+    assert math.isclose(dens["eta_bio_over_sim"], 80.42477193189872, rel_tol=1e-6)
+    regs = dens["scaling_regimes"]
+    assert regs["prop_kin_fixed_w"]["rate_consistent_without_retuning"] is False
+    assert regs["prop_kin_balanced_inv_sqrt"]["rate_consistent_without_retuning"] is True
+    assert regs["prop_kin_meanfield_inv"]["ind_field_power_exp_eta"] == 0.0
+
+    # 2. P6 radial covariance fit quality & ordering
+    fits = receipt["empirical_spatial_covariance"]["p6_radial_fits"]
+    assert fits["within_ab"]["gaussian"]["r2"] > 0.95
+    assert fits["within_gm"]["gaussian"]["r2"] > 0.95
+    assert 0.20 <= fits["within_gm"]["gaussian"]["xi_mm"] <= 0.80
+    assert 0.20 <= fits["within_ab"]["gaussian"]["xi_mm"] <= 0.80
+    assert fits["within_ab"]["gaussian"]["c0"] > fits["within_gm"]["gaussian"]["c0"] > 0.0
+
+    # 3. Exact power_amp == rms_amp ** 2 across every layer, origin, and regime
+    amp_tbl = receipt["empirical_spatial_covariance"]["sheet_amplification_by_layer"]
+    for mod in eph1.MODULES:
+        for origin in ("from_89um", "from_800um"):
+            for reg_k, pair in amp_tbl[mod][origin].items():
+                assert math.isclose(pair["power_amp"], pair["rms_amp"] ** 2, rel_tol=1e-12), (mod, origin, reg_k)
+
+    # 4. Reference operator norm monotonicity & non-equivalence flags
+    rows = [
+        {"layer": m, "cell_type": ct}
+        for m, d in DEFAULT_N5000_SIZES.items()
+        for ct, n_c in d.items()
+        for _ in range(n_c)
+    ]
+    gL_nS = np.full(len(rows), 10.0, dtype=np.float64)
+    norms = []
+    for reg in VALID_REF_REGIMES:
+        gamma_rms = receipt["reference_coupling_operators"][reg]["gamma_rms_by_layer"]
+        op = build_reference_coupling_operator(
+            DEFAULT_N5000_SIZES, rows, gL_nS, regime=reg, gamma_rms_by_layer=gamma_rms
+        )
+        assert op["density_already_biological"] is True
+        assert op["apply_eta_density_multiplier"] is False
+        assert op["alpha_1_equals_physiological"] is False
+        assert op["alpha_20_equals_physiological"] is False
+        assert np.linalg.norm(op["C_ref_lower"]) < np.linalg.norm(op["C_ref"]) < np.linalg.norm(op["C_ref_upper"])
+        norms.append(float(np.linalg.norm(op["C_ref"])))
+    assert norms[0] < norms[1] < norms[2] <= norms[3] < norms[4]
+
+    # 5. Live recomputation matches pinned receipt
+    live = compute_pre_e1_closure_report(ROOT, spec_e1)
+    assert live["frozen_e1_spec_sha256"] == receipt["frozen_e1_spec_sha256"]
+    assert math.isclose(
+        live["reference_coupling_operators"]["finite_coherence_p6_gamma"]["C_ref_frobenius_norm"],
+        receipt["reference_coupling_operators"]["finite_coherence_p6_gamma"]["C_ref_frobenius_norm"],
+        rel_tol=1e-12,
+    )

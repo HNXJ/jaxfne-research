@@ -13,10 +13,13 @@ import jax
 import numpy as np
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-JAXFNE_REPO = pathlib.Path("/mnt/d/repos/jaxfne")
-for _p in (str(ROOT), str(JAXFNE_REPO)):
-    if _p not in sys.path:
-        sys.path.insert(0, _p)
+import os as _os
+
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+if _env_jaxfne := _os.environ.get("JAXFNE_REPO"):
+    if _env_jaxfne not in sys.path:
+        sys.path.append(_env_jaxfne)
 
 from jomission.laminar import emergence_adex as em  # noqa: E402
 from jomission.laminar import endogenous_covariance as ec  # noqa: E402

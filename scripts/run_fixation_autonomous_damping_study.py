@@ -361,7 +361,13 @@ def main() -> None:
     t_start = time.perf_counter()
     diss_path = ROOT / "results/fixation_boat/stage1_mechanistic_dissection_2025.json"
     diss_data = json.loads(diss_path.read_text(encoding="utf-8"))
-    jaxfne_sha = subprocess.run(["git", "-C", "/mnt/e/repos/jaxfne", "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
+    import os as _os
+    _jaxfne_dir = _os.environ.get("JAXFNE_REPO")
+    jaxfne_sha = (
+        subprocess.run(["git", "-C", _jaxfne_dir, "rev-parse", "HEAD"], capture_output=True, text=True, check=False).stdout.strip()
+        if _jaxfne_dir
+        else "installed_wheel"
+    ) or "installed_wheel"
     jomission_sha = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
 
     n_starts = 2 if args.smoke else 20

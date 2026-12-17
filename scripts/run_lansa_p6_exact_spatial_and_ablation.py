@@ -21,10 +21,14 @@ import numpy as np
 from scipy.signal.windows import dpss
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-JAXFNE_REPO = pathlib.Path("/mnt/d/repos/jaxfne")
-for _p in (str(ROOT), str(ROOT / "scripts"), str(JAXFNE_REPO)):
+import os as _os
+
+for _p in (str(ROOT), str(ROOT / "scripts")):
     if _p not in sys.path:
         sys.path.insert(0, _p)
+if _env_jaxfne := _os.environ.get("JAXFNE_REPO"):
+    if _env_jaxfne not in sys.path:
+        sys.path.append(_env_jaxfne)
 
 from jaxfne import emitters_adex as ea  # noqa: E402
 from jomission.laminar import apical_cable_plausibility as acp  # noqa: E402

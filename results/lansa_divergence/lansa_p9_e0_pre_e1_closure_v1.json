@@ -1,0 +1,672 @@
+{
+  "schema": "jaxfne_research.spec_p9_pre_e1_closure.v1",
+  "frozen_e1_spec_path": "docs/programme/SPEC_P9_E1_FROZEN_2026-12-16.md",
+  "frozen_e1_spec_sha256": "2b227a0916d42d15fa3afe9c5258c2f648c82016ed8e5e1629b097be459a4fde",
+  "e1_simulations_executed": false,
+  "kirchhoff_R_max_abs_colsum": 0.0,
+  "alpha_1_equals_physiological": false,
+  "alpha_20_equals_physiological": false,
+  "biological_density_consistency": {
+    "n_total_n5000": 5000,
+    "R_lansa_mm": 0.8,
+    "R_eph1_S_um": 89.20620580763855,
+    "n_areal_bio_per_mm2": 200000.0,
+    "n_areal_lansa_sim_per_mm2": 2486.7959858108643,
+    "eta_bio_over_sim": 80.42477193189872,
+    "eph1_density_already_biological": true,
+    "apply_eta_multiplier_to_eph1": false,
+    "double_counting_guard": "eph1.field_operator(sizes) already packs N=5,000 neurons at biological density n_A=200,000 mm^-2 inside R_eph1=89.21 um. Multiplying eph1 by eta=80.425x would double-count biological density; only radial sheet extension R_eph1 -> inf at fixed n_A applies.",
+    "scaling_regimes": {
+      "fixed_kin_fixed_w": {
+        "synaptic_in_degree_exp_eta": 0.0,
+        "synaptic_weight_exp_eta": 0.0,
+        "single_cell_mean_current_exp_eta": 0.0,
+        "single_cell_var_current_exp_eta": 0.0,
+        "ind_field_power_exp_eta": 1.0,
+        "ind_field_rms_exp_eta": 0.5,
+        "coh_field_power_exp_eta": 2.0,
+        "coh_field_rms_exp_eta": 1.0,
+        "rate_consistent_without_retuning": true,
+        "notes": "P10 Exp B baseline: per-cell currents & rates invariant; only areal source count scales with eta."
+      },
+      "prop_kin_fixed_w": {
+        "synaptic_in_degree_exp_eta": 1.0,
+        "synaptic_weight_exp_eta": 0.0,
+        "single_cell_mean_current_exp_eta": 1.0,
+        "single_cell_var_current_exp_eta": 1.0,
+        "ind_field_power_exp_eta": 2.0,
+        "ind_field_rms_exp_eta": 1.0,
+        "coh_field_power_exp_eta": 3.0,
+        "coh_field_rms_exp_eta": 1.5,
+        "rate_consistent_without_retuning": false,
+        "notes": "Unrescaled proportional k_in: mean synaptic drive scales as eta (~80x), saturating/diverging rates unless E/I retuned."
+      },
+      "prop_kin_balanced_inv_sqrt": {
+        "synaptic_in_degree_exp_eta": 1.0,
+        "synaptic_weight_exp_eta": -0.5,
+        "single_cell_mean_current_exp_eta": 0.5,
+        "single_cell_var_current_exp_eta": 0.0,
+        "ind_field_power_exp_eta": 1.0,
+        "ind_field_rms_exp_eta": 0.5,
+        "coh_field_power_exp_eta": 2.0,
+        "coh_field_rms_exp_eta": 1.0,
+        "rate_consistent_without_retuning": true,
+        "notes": "Balanced E/I 1/sqrt(K) scaling: O(sqrt(eta)) mean terms cancel in E/I balance, leaving O(1) fluctuations per cell."
+      },
+      "prop_kin_meanfield_inv": {
+        "synaptic_in_degree_exp_eta": 1.0,
+        "synaptic_weight_exp_eta": -1.0,
+        "single_cell_mean_current_exp_eta": 0.0,
+        "single_cell_var_current_exp_eta": -1.0,
+        "ind_field_power_exp_eta": 0.0,
+        "ind_field_rms_exp_eta": 0.0,
+        "coh_field_power_exp_eta": 1.0,
+        "coh_field_rms_exp_eta": 0.5,
+        "rate_consistent_without_retuning": true,
+        "notes": "Mean-field 1/K scaling: single-cell current variance shrinks as 1/eta, cancelling N~eta in independent field power."
+      }
+    },
+    "p8_empirical_indegree_crosscheck": {
+      "mK1_base": {
+        "total_edges": 208108,
+        "S_E_hz": 1.7394800616875965,
+        "M_E_hz": 4.1225842076201,
+        "D_E_hz": 4.978630646083476,
+        "ssim_100": 0.3146220439526714,
+        "P_sup_ab": 101902644.47992148
+      },
+      "mK9_w_const": {
+        "total_edges": 1872869,
+        "S_E_hz": 1.7518726591760299,
+        "M_E_hz": 4.296889379716547,
+        "D_E_hz": 4.816966838193253,
+        "ssim_100": 0.2630822318707655,
+        "P_sup_ab": 36192152595.18284
+      },
+      "mK9_w_invK": {
+        "total_edges": 1872869,
+        "S_E_hz": 1.7209187045604757,
+        "M_E_hz": 4.074820541137492,
+        "D_E_hz": 5.001715265866209,
+        "ssim_100": 0.24241752858379673,
+        "P_sup_ab": 108936412.9116239
+      },
+      "mK9_w_invSqrtK": {
+        "total_edges": 1872869,
+        "S_E_hz": 1.6904604538444594,
+        "M_E_hz": 3.9876679550892695,
+        "D_E_hz": 5.006432246998284,
+        "ssim_100": 0.2530640926143016,
+        "P_sup_ab": 1043255790.248211
+      }
+    }
+  },
+  "empirical_spatial_covariance": {
+    "p6_radial_bins_count": 8,
+    "p6_radial_fits": {
+      "within_ab": {
+        "gaussian": {
+          "c0": 0.339486574882874,
+          "c0_se": 0.0052713464822760165,
+          "c0_loo_min": 0.33464372437669127,
+          "c0_loo_max": 0.3417490467191634,
+          "xi_mm": 0.5101978160938687,
+          "xi_se_mm": 0.011908171102261339,
+          "xi_loo_min_mm": 0.4981832417295311,
+          "xi_loo_max_mm": 0.51734355406615,
+          "r2": 0.9906096821525957,
+          "rmse": 0.007396463388997169
+        },
+        "exponential": {
+          "c0": 0.3934400773361213,
+          "xi_mm": 0.742472261741798,
+          "r2": 0.9693750813797049,
+          "rmse": 0.013357384797283075
+        }
+      },
+      "within_gm": {
+        "gaussian": {
+          "c0": 0.20727332617981573,
+          "c0_se": 0.0018929639454527518,
+          "c0_loo_min": 0.20525077937069433,
+          "c0_loo_max": 0.20798911709768803,
+          "xi_mm": 0.3277462798000268,
+          "xi_se_mm": 0.003516089754124773,
+          "xi_loo_min_mm": 0.3260677529888782,
+          "xi_loo_max_mm": 0.32993549828622504,
+          "r2": 0.998854489823454,
+          "rmse": 0.0022685221308092456
+        },
+        "exponential": {
+          "c0": 0.25787010400402016,
+          "xi_mm": 0.38017143275547294,
+          "r2": 0.9535981907547357,
+          "rmse": 0.014438131791671137
+        }
+      },
+      "between_ab": {
+        "gaussian": {
+          "c0": 0.09828356718205529,
+          "c0_se": 0.0009737777572883453,
+          "c0_loo_min": 0.0972236635659822,
+          "c0_loo_max": 0.09903559878317153,
+          "xi_mm": 0.5193277496368719,
+          "xi_se_mm": 0.007873892304303435,
+          "xi_loo_min_mm": 0.514300762579769,
+          "xi_loo_max_mm": 0.5242068832110794,
+          "r2": 0.9960271244706635,
+          "rmse": 0.0013725978933023053
+        },
+        "exponential": {
+          "c0": 0.11250771307873861,
+          "xi_mm": 0.7812826598673708,
+          "r2": 0.937151737326894,
+          "rmse": 0.005459306620865844
+        }
+      },
+      "between_gm": {
+        "gaussian": {
+          "c0": 0.010640271361922336,
+          "c0_se": 0.0004611479060861197,
+          "c0_loo_min": 0.00979725956995297,
+          "c0_loo_max": 0.01080654058978257,
+          "xi_mm": 0.3503548822739373,
+          "xi_se_mm": 0.018091723694697977,
+          "xi_loo_min_mm": 0.33724347173548225,
+          "xi_loo_max_mm": 0.37248811587590663,
+          "r2": 0.9697158681642405,
+          "rmse": 0.0005689872325503689
+        },
+        "exponential": {
+          "c0": 0.013389534056420006,
+          "xi_mm": 0.40537060625689314,
+          "r2": 0.9889411010545706,
+          "rmse": 0.00034383564871498973
+        }
+      }
+    },
+    "p6_finite_n_caveat": "P6 simulates N=5,000 on R=0.80 mm (n_sim=2,486.8 mm^-2) with sigma_xy=0.20 mm; at fixed k_in this increases pairwise shared-input overlap relative to n_A=200,000 mm^-2, so P6 (c0, xi) is an empirical finite-N upper estimate.",
+    "endogenous_covariance_null_subtracted": {
+      "B0_baseline": {
+        "cov_total_currents": {
+          "S": {
+            "delta_rho_ab": 0.024024716496612912,
+            "delta_rho_gm40": 0.025853310549194913
+          },
+          "M": {
+            "delta_rho_ab": 0.0006494539821754568,
+            "delta_rho_gm40": 0.0020864910325166888
+          },
+          "D": {
+            "delta_rho_ab": 3.821694685814808e-05,
+            "delta_rho_gm40": 0.001324954776964818
+          }
+        },
+        "cov_recurrent_currents": {
+          "S": {
+            "delta_rho_ab": 0.03992522076339656,
+            "delta_rho_gm40": 0.06947460697206535
+          },
+          "M": {
+            "delta_rho_ab": 0.02356031707590665,
+            "delta_rho_gm40": 0.0688880737686006
+          },
+          "D": {
+            "delta_rho_ab": 0.007692871525098776,
+            "delta_rho_gm40": 0.014056574931392757
+          }
+        }
+      },
+      "I1_recurrent": {
+        "cov_total_currents": {
+          "S": {
+            "delta_rho_ab": 0.02066006774163946,
+            "delta_rho_gm40": 0.00980758024380611
+          },
+          "M": {
+            "delta_rho_ab": 0.010074997225526138,
+            "delta_rho_gm40": 0.0018163679822866294
+          },
+          "D": {
+            "delta_rho_ab": 0.01776534901882144,
+            "delta_rho_gm40": 0.002063848139765942
+          }
+        },
+        "cov_recurrent_currents": {
+          "S": {
+            "delta_rho_ab": 0.036671722555544295,
+            "delta_rho_gm40": 0.015609323780991901
+          },
+          "M": {
+            "delta_rho_ab": 0.013227143803557702,
+            "delta_rho_gm40": 0.002230262636645661
+          },
+          "D": {
+            "delta_rho_ab": 0.029045361300321492,
+            "delta_rho_gm40": 0.0015680848334595154
+          }
+        }
+      },
+      "EPH_I1_alpha1": {
+        "cov_total_currents": {
+          "S": {
+            "delta_rho_ab": 0.023605046980321554,
+            "delta_rho_gm40": 0.010087236758568829
+          },
+          "M": {
+            "delta_rho_ab": 0.006812007907451589,
+            "delta_rho_gm40": 0.003242006533915298
+          },
+          "D": {
+            "delta_rho_ab": 0.0229493057026638,
+            "delta_rho_gm40": 0.0029513979324360534
+          }
+        },
+        "cov_recurrent_currents": {
+          "S": {
+            "delta_rho_ab": 0.03793779596589664,
+            "delta_rho_gm40": 0.015670759503017887
+          },
+          "M": {
+            "delta_rho_ab": 0.008823822233443732,
+            "delta_rho_gm40": 0.005647958908191434
+          },
+          "D": {
+            "delta_rho_ab": 0.03115652352937631,
+            "delta_rho_gm40": 0.004617645165912966
+          }
+        }
+      },
+      "EPH_I1_alpha20": {
+        "cov_total_currents": {
+          "S": {
+            "delta_rho_ab": 0.024691714717011693,
+            "delta_rho_gm40": 0.009689710135948068
+          },
+          "M": {
+            "delta_rho_ab": 0.00817763209436745,
+            "delta_rho_gm40": 0.0022721469659612186
+          },
+          "D": {
+            "delta_rho_ab": 0.024090003023294802,
+            "delta_rho_gm40": 0.0018427746568772901
+          }
+        },
+        "cov_recurrent_currents": {
+          "S": {
+            "delta_rho_ab": 0.04083538380652167,
+            "delta_rho_gm40": 0.01656235944446644
+          },
+          "M": {
+            "delta_rho_ab": 0.01245247043662331,
+            "delta_rho_gm40": 0.003698142518460695
+          },
+          "D": {
+            "delta_rho_ab": 0.02924798017135312,
+            "delta_rho_gm40": 0.002198830108159802
+          }
+        }
+      }
+    },
+    "calibrated_coherence_brackets": {
+      "lower_endog_ab_c0": 0.0006494539821754568,
+      "lower_endog_gm_c0": 0.0020864910325166888,
+      "lower_xi_mm": 0.2,
+      "p6_gamma_c0": 0.20727332617981573,
+      "p6_gamma_xi_mm": 0.3277462798000268,
+      "p6_ab_c0": 0.339486574882874,
+      "p6_ab_xi_mm": 0.5101978160938687
+    },
+    "sheet_amplification_by_layer": {
+      "S": {
+        "from_89um": {
+          "independent": {
+            "rms_amp": 2.6105419524078455,
+            "power_amp": 6.814929285281365
+          },
+          "finite_coherence_lower_endog_gm": {
+            "rms_amp": 6.57466942147529,
+            "power_amp": 43.22627800168223
+          },
+          "finite_coherence_lower_endog_ab": {
+            "rms_amp": 5.301133249428945,
+            "power_amp": 28.10201372820109
+          },
+          "finite_coherence_p6_gamma": {
+            "rms_amp": 10.958585267709871,
+            "power_amp": 120.09059106966784
+          },
+          "finite_coherence_p6_ab": {
+            "rms_amp": 14.2829264878041,
+            "power_amp": 204.00198905601593
+          },
+          "coherent_upper_bound": {
+            "rms_amp": 28.33835571731558,
+            "power_amp": 803.0624047611126
+          }
+        },
+        "from_800um": {
+          "independent": {
+            "rms_amp": 1.01326483065451,
+            "power_amp": 1.0267056170413127
+          },
+          "finite_coherence_lower_endog_gm": {
+            "rms_amp": 1.0248342199756622,
+            "power_amp": 1.050285178433124
+          },
+          "finite_coherence_lower_endog_ab": {
+            "rms_amp": 1.0236457323952088,
+            "power_amp": 1.0478505854509237
+          },
+          "finite_coherence_p6_gamma": {
+            "rms_amp": 1.0465795529327993,
+            "power_amp": 1.095328760617018
+          },
+          "finite_coherence_p6_ab": {
+            "rms_amp": 1.0959896099456454,
+            "power_amp": 1.201193225108808
+          },
+          "coherent_upper_bound": {
+            "rms_amp": 1.6848072477758873,
+            "power_amp": 2.8385754621581603
+          }
+        }
+      },
+      "M": {
+        "from_89um": {
+          "independent": {
+            "rms_amp": 2.256943550004322,
+            "power_amp": 5.093794187906111
+          },
+          "finite_coherence_lower_endog_gm": {
+            "rms_amp": 5.808441772264758,
+            "power_amp": 33.737995821790165
+          },
+          "finite_coherence_lower_endog_ab": {
+            "rms_amp": 4.9142151687895375,
+            "power_amp": 24.14951072516118
+          },
+          "finite_coherence_p6_gamma": {
+            "rms_amp": 8.938572872707592,
+            "power_amp": 79.89808500070406
+          },
+          "finite_coherence_p6_ab": {
+            "rms_amp": 11.356213371845469,
+            "power_amp": 128.96358214688183
+          },
+          "coherent_upper_bound": {
+            "rms_amp": 20.46307435899083,
+            "power_amp": 418.73741222158793
+          }
+        },
+        "from_800um": {
+          "independent": {
+            "rms_amp": 1.0071781310658383,
+            "power_amp": 1.0144077876972748
+          },
+          "finite_coherence_lower_endog_gm": {
+            "rms_amp": 1.015038761730108,
+            "power_amp": 1.030303687814591
+          },
+          "finite_coherence_lower_endog_ab": {
+            "rms_amp": 1.0144752780021078,
+            "power_amp": 1.029160089677454
+          },
+          "finite_coherence_p6_gamma": {
+            "rms_amp": 1.0311290735457839,
+            "power_amp": 1.0632271663113866
+          },
+          "finite_coherence_p6_ab": {
+            "rms_amp": 1.0706524442004197,
+            "power_amp": 1.1462966562723327
+          },
+          "coherent_upper_bound": {
+            "rms_amp": 1.5318708339890506,
+            "power_amp": 2.346628252026309
+          }
+        }
+      },
+      "D": {
+        "from_89um": {
+          "independent": {
+            "rms_amp": 1.6074994811477694,
+            "power_amp": 2.584054581890348
+          },
+          "finite_coherence_lower_endog_gm": {
+            "rms_amp": 3.4737144654372076,
+            "power_amp": 12.066692187387705
+          },
+          "finite_coherence_lower_endog_ab": {
+            "rms_amp": 2.8384817195950327,
+            "power_amp": 8.056978472475173
+          },
+          "finite_coherence_p6_gamma": {
+            "rms_amp": 5.270128654348497,
+            "power_amp": 27.774256033385097
+          },
+          "finite_coherence_p6_ab": {
+            "rms_amp": 6.309862759939459,
+            "power_amp": 39.814368049270804
+          },
+          "coherent_upper_bound": {
+            "rms_amp": 9.464572988861386,
+            "power_amp": 89.57814186148454
+          }
+        },
+        "from_800um": {
+          "independent": {
+            "rms_amp": 1.0015119216755402,
+            "power_amp": 1.0030261292582334
+          },
+          "finite_coherence_lower_endog_gm": {
+            "rms_amp": 1.0042143151868501,
+            "power_amp": 1.0084463908261942
+          },
+          "finite_coherence_lower_endog_ab": {
+            "rms_amp": 1.0038474031326423,
+            "power_amp": 1.00770960877615
+          },
+          "finite_coherence_p6_gamma": {
+            "rms_amp": 1.0119812977635951,
+            "power_amp": 1.0241061470232902
+          },
+          "finite_coherence_p6_ab": {
+            "rms_amp": 1.0350216848447147,
+            "power_amp": 1.0712698880987919
+          },
+          "coherent_upper_bound": {
+            "rms_amp": 1.307095444137148,
+            "power_amp": 1.7084985000840882
+          }
+        }
+      }
+    }
+  },
+  "reference_coupling_operators": {
+    "independent": {
+      "gamma_rms_by_layer": {
+        "S": 2.6105419524078455,
+        "M": 2.256943550004322,
+        "D": 1.6074994811477694
+      },
+      "gamma_power_by_layer": {
+        "S": 6.814929285281366,
+        "M": 5.09379418790611,
+        "D": 2.584054581890348
+      },
+      "C_ref_frobenius_norm": 0.0005768963019363582,
+      "C_ref_lower_frobenius_norm": 0.0002884481509681791,
+      "C_ref_upper_frobenius_norm": 0.0011560444254428148,
+      "predicted_E_rms_mV_per_mm": {
+        "S": 0.12791655566798443,
+        "M": 0.03611109680006915,
+        "D": 0.2989949034934851
+      },
+      "predicted_dV_rms_nominal_mV": {
+        "S": 0.01534998668015813,
+        "M": 0.004333331616008298,
+        "D": 0.035879388419218214
+      },
+      "predicted_dV_rms_bracket_mV": {
+        "lower": {
+          "S": 0.007674993340079065,
+          "M": 0.002166665808004149,
+          "D": 0.017939694209609107
+        },
+        "upper": {
+          "S": 0.03069997336031626,
+          "M": 0.008666663232016597,
+          "D": 0.07175877683843643
+        }
+      }
+    },
+    "finite_coherence_lower": {
+      "gamma_rms_by_layer": {
+        "S": 6.57466942147529,
+        "M": 5.808441772264758,
+        "D": 3.4737144654372076
+      },
+      "gamma_power_by_layer": {
+        "S": 43.22627800168223,
+        "M": 33.737995821790165,
+        "D": 12.066692187387705
+      },
+      "C_ref_frobenius_norm": 0.001429524039849639,
+      "C_ref_lower_frobenius_norm": 0.0007147620199248195,
+      "C_ref_upper_frobenius_norm": 0.002864627167582512,
+      "predicted_E_rms_mV_per_mm": {
+        "S": 0.3221588016522892,
+        "M": 0.09293506835623613,
+        "D": 0.6461108905713207
+      },
+      "predicted_dV_rms_nominal_mV": {
+        "S": 0.038659056198274706,
+        "M": 0.011152208202748336,
+        "D": 0.07753330686855847
+      },
+      "predicted_dV_rms_bracket_mV": {
+        "lower": {
+          "S": 0.019329528099137353,
+          "M": 0.005576104101374168,
+          "D": 0.038766653434279236
+        },
+        "upper": {
+          "S": 0.07731811239654941,
+          "M": 0.02230441640549667,
+          "D": 0.15506661373711694
+        }
+      }
+    },
+    "finite_coherence_p6_gamma": {
+      "gamma_rms_by_layer": {
+        "S": 10.958585267709871,
+        "M": 8.938572872707592,
+        "D": 5.270128654348497
+      },
+      "gamma_power_by_layer": {
+        "S": 120.09059106966784,
+        "M": 79.89808500070406,
+        "D": 27.774256033385097
+      },
+      "C_ref_frobenius_norm": 0.0022221163380891085,
+      "C_ref_lower_frobenius_norm": 0.0011110581690445542,
+      "C_ref_upper_frobenius_norm": 0.004452903289347887,
+      "predicted_E_rms_mV_per_mm": {
+        "S": 0.5369706781177838,
+        "M": 0.14301716596332148,
+        "D": 0.9802439297088205
+      },
+      "predicted_dV_rms_nominal_mV": {
+        "S": 0.06443648137413405,
+        "M": 0.017162059915598576,
+        "D": 0.11762927156505845
+      },
+      "predicted_dV_rms_bracket_mV": {
+        "lower": {
+          "S": 0.032218240687067023,
+          "M": 0.008581029957799288,
+          "D": 0.058814635782529226
+        },
+        "upper": {
+          "S": 0.1288729627482681,
+          "M": 0.03432411983119715,
+          "D": 0.2352585431301169
+        }
+      }
+    },
+    "finite_coherence_p6_ab": {
+      "gamma_rms_by_layer": {
+        "S": 14.2829264878041,
+        "M": 11.356213371845469,
+        "D": 6.309862759939459
+      },
+      "gamma_power_by_layer": {
+        "S": 204.00198905601593,
+        "M": 128.96358214688183,
+        "D": 39.814368049270804
+      },
+      "C_ref_frobenius_norm": 0.0028094907756894827,
+      "C_ref_lower_frobenius_norm": 0.0014047453878447413,
+      "C_ref_upper_frobenius_norm": 0.0056299446150660515,
+      "predicted_E_rms_mV_per_mm": {
+        "S": 0.6998633979024009,
+        "M": 0.1816994139495275,
+        "D": 1.1736344733487394
+      },
+      "predicted_dV_rms_nominal_mV": {
+        "S": 0.08398360774828811,
+        "M": 0.021803929673943297,
+        "D": 0.14083613680184873
+      },
+      "predicted_dV_rms_bracket_mV": {
+        "lower": {
+          "S": 0.04199180387414406,
+          "M": 0.010901964836971648,
+          "D": 0.07041806840092436
+        },
+        "upper": {
+          "S": 0.16796721549657623,
+          "M": 0.04360785934788659,
+          "D": 0.28167227360369745
+        }
+      }
+    },
+    "coherent_upper_bound": {
+      "gamma_rms_by_layer": {
+        "S": 28.33835571731558,
+        "M": 20.46307435899083,
+        "D": 9.464572988861386
+      },
+      "gamma_power_by_layer": {
+        "S": 803.0624047611126,
+        "M": 418.737412221588,
+        "D": 89.57814186148455
+      },
+      "C_ref_frobenius_norm": 0.0050432514399290085,
+      "C_ref_lower_frobenius_norm": 0.0025216257199645042,
+      "C_ref_upper_frobenius_norm": 0.010106182657182217,
+      "predicted_E_rms_mV_per_mm": {
+        "S": 1.3885794301484635,
+        "M": 0.3274091897438533,
+        "D": 1.7604105759282178
+      },
+      "predicted_dV_rms_nominal_mV": {
+        "S": 0.16662953161781563,
+        "M": 0.039289102769262396,
+        "D": 0.21124926911138614
+      },
+      "predicted_dV_rms_bracket_mV": {
+        "lower": {
+          "S": 0.08331476580890781,
+          "M": 0.019644551384631198,
+          "D": 0.10562463455569307
+        },
+        "upper": {
+          "S": 0.33325906323563126,
+          "M": 0.07857820553852479,
+          "D": 0.4224985382227723
+        }
+      }
+    }
+  }
+}

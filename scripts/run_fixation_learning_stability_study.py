@@ -297,7 +297,13 @@ def main() -> None:
     tsf_data = json.loads((ROOT / "results/fixation_boat/stage1_timescale_factorial_2025.json").read_text(encoding="utf-8"))
     sealed_l0_W = None if args.smoke else np.asarray(tsf_data["factorial_3x3_arms"]["lyap_av0p15__tau_0p8"]["W"], dtype=np.float64)
     protocol_sha = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
-    jaxfne_sha = subprocess.run(["git", "-C", "/mnt/e/repos/jaxfne", "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
+    import os as _os
+    _jaxfne_dir = _os.environ.get("JAXFNE_REPO")
+    jaxfne_sha = (
+        subprocess.run(["git", "-C", _jaxfne_dir, "rev-parse", "HEAD"], capture_output=True, text=True, check=False).stdout.strip()
+        if _jaxfne_dir
+        else "installed_wheel"
+    ) or "installed_wheel"
 
     n_starts = 2 if args.smoke else 20
     n_train_ep = 5 if args.smoke else 120
