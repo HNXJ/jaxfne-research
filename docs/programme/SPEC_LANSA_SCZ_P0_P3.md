@@ -102,3 +102,7 @@ Receipt: `results/lansa_scz/scz_h3_pv_vs_sst_ratematched_contrasts_v1.json` (ver
 | `sup_gamma_raw` | Spont | `-6.27e6` (`-28.9%`) | Welch `1.40e6` / Tri. `3.19e6` | Welch `[-1.23e7, -2.34e5]` / Tri. `[-2.00e7, +7.44e6]` | — | `SUMMARY_BOUNDED` |
 
 3. **Non-equivalence qualification:** With `n = 3` seeds (`df = 2`), CIs spanning zero (e.g., `sup_gamma_raw` and `sup_f_cross_gamma` in StimDC) establish **no detected difference**, **not** statistical equivalence. Conversely, spatial-spectral divergence (`r_gm40`, `ssim_100`, `sup_deep_gamma_ratio`) separates rate-matched PV from rate-matched SST with large paired effect sizes ($|d_z| = 5.87\text{–}8.28$ in StimDC; $3.61\text{–}25.12$ in Spont).
+
+### 5.3 Exploratory Closure (`SCZ-H3`, Owner Ruling 2026-12-17)
+
+`SCZ-H3` is **closed as exploratory evidence of cell-type-dependent gamma spatial-spectral organization under approximate rate matching** (no additional SCZ simulations planned). All qualifications remain binding: residual `S_PV` rate mismatch (`-0.870 Hz`, `-5.2%`), unadjusted multiplicity across metrics, `n = 3` seed limitation, and explicit non-claim of an established schizophrenia mechanism.

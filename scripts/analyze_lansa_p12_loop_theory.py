@@ -205,7 +205,8 @@ def _find_loop_resonance(
 
 
 def _dispersion_attenuation(freqs_hz: np.ndarray) -> dict[str, dict[str, Any]]:
-    """Exact phase-coherence attenuation |E[exp(-i w (d - d_bar))]| for candidate dispersed-delay controls."""
+    """Exact phase-coherence attenuation for single-direction |M_1way(f)| = |E[exp(-i 2pi f (d - d_bar))]|
+    and independent round-trip product |M_rt(f)| = |M_1way(f)|^2 for candidate dispersed-delay controls."""
     w = 2.0 * math.pi * freqs_hz * 1e-3  # rad/ms
     idx_6 = int(np.argmin(np.abs(freqs_hz - 6.0)))
     idx_20 = int(np.argmin(np.abs(freqs_hz - 20.0)))

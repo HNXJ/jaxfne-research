@@ -1,8 +1,8 @@
 # LANSA-P12 Specification: Endogenous Two-Area Interareal Loop & Superficial Theta Emergence
 
-**Status:** `PROPOSED — AWAITING OWNER AUTHORIZATION (NO SPIKING EXECUTION STARTED)`  
+**Status:** `AUTHORIZED — SEALED FOR EXECUTION (Owner Hamm 2026-12-17)`  
 **Date:** `2026-12-17`  
-**Execution Authority (when authorized):** `jaxfne 0.5.17` (`manifests/current_state.json`, wheel digest `c0a21104...`)  
+**Execution Authority:** `jaxfne 0.5.17` (`manifests/current_state.json`, wheel digest `c0a21104...`)  
 **Analytical Pre-Qualification Receipt:** `results/lansa_divergence/lansa_p12_loop_theory_v1.json`, `results/lansa_divergence/fig_lansa_p12_loop_theory.png` (verified by `tests/test_lansa_p12_loop_theory.py`)
 
 ---
@@ -28,11 +28,16 @@ Pure linearized analysis (`scripts/analyze_lansa_p12_loop_theory.py`, zero spiki
      - Fast AMPA onto `S_SST` ($\tau_{\mathrm{SST}} = 15\text{ ms}$) at $D_{\mathrm{rt}} = 30\text{ ms}$: $f_{\mathrm{res}} = \mathbf{8.06\text{ Hz}}$ ($\phi_{\mathrm{col+syn}} = 93.0^\circ$, $\phi_{\mathrm{delay}} = 87.0^\circ$, `req_g_loop = 0.330`).
      - 50/50 AMPA+NMDA (`50 ms`) onto `S_SST` at $D_{\mathrm{rt}} = 30\text{ ms}$: $f_{\mathrm{res}} = \mathbf{7.54\text{ Hz}}$ (`req_g_loop = 0.527`); at $D_{\mathrm{rt}} = 40\text{ ms}$: $f_{\mathrm{res}} = \mathbf{6.74\text{ Hz}}$ (`req_g_loop = 0.513`).
      - 50/50 AMPA+NMDA (`100 ms`) onto `S_SST` at $D_{\mathrm{rt}} = 30\text{ ms}$: $f_{\mathrm{res}} = \mathbf{7.73\text{ Hz}}$.
-   - **Design implication:** Testing only fast excitatory `V4 D_E -> V1 S_E` feedback would test an alpha/beta loop, not a theta loop. The physiological-delay recurrence arm (`A3`) must target `V1 S_SST` (disynaptic net-inhibitory feedback with 50/50 AMPA+NMDA `50 ms` kinetics, `D_rt = 30 ms`), where the analytical phase budget lands squarely in theta (`7.54 Hz`).
-3. **Non-vacuous dispersed-delay control (`|M_disp(f)| = |E[exp(-i w (d - d_bar))]|`):**
-   - Narrow physiological jitter ($\sigma_d = 3\text{ ms}$) is **vacuous at theta** (`|M_disp(6 Hz)| = 0.9936`, only `0.64%` attenuation).
-   - Uniform `U[1, 29] ms` per direction (RT mean `30 ms`) gives only `8.95%` attenuation at `6 Hz` (`68.8%` at `20 Hz`).
-   - **Selected non-vacuous control:** **50/50 Bimodal `{1, 29} ms` per direction** (exact matched mean `15 ms` per direction, RT mean `30 ms`), which delivers **`25.4%` attenuation at `6 Hz`** (`|M_disp| = 0.746`) and **`96.5%` attenuation at `20 Hz`** (`|M_disp| = 0.035`), cleanly separating phase-locked delay resonance from mean-delay/weight effects.
+   - **Design implication & realized connectivity mapping (Correction A):** Predicted phase-closure frequencies are hypotheses, not established oscillation frequencies; actual dynamics depend on realized loop gain, operating point, and nonlinear saturation. To verify that `req_g_loop = 0.527` maps to physiologically admissible realized connectivity (long-range excitatory drive `~15–25%` of local recurrent excitatory charge), we wire:
+     - `FF (V1 S_E -> V4 M_E)`: `p_FF = 0.025` (`~47` syn/cell, `q_AMPA = 2.0 nS`, `tau = 2 ms`).
+     - `FB (V4 D_E -> V1 S_SST)`: `p_FB = 0.06` (`~63` syn/cell), split 50/50 charge-conserving `AMPA (2 ms, 1.5 nS)` + `NMDA (50 ms, 0.06 nS)` (total charge `= 3.0 nS * 2 ms`, matching a single physiological `E -> SST` synapse).
+     - Stationary baseline Poisson drive is calibrated **once** on `A0_Uncoupled` and held **fixed** across `A1–A4` (zero adaptive parameter retuning).
+3. **Non-vacuous dispersed-delay control (Correction B — reconciled single-direction vs. round-trip notation):**
+   - For independent per-direction delays $d \sim \text{Bimodal}\{1, 29\}\text{ ms}$ ($\bar{d} = 15\text{ ms}$, half-span $\Delta = 14\text{ ms}$):
+     - Single-direction expectation: $|M_{\mathrm{1way}}(f)| = |\mathbb{E}[e^{-i 2\pi f(d - \bar{d})}]| = |\cos(2\pi f \cdot 0.014)|$ (`0.864` at `6 Hz`, `0.187` at `20 Hz`).
+     - Round-trip independent product: $|M_{\mathrm{rt}}(f)| = |M_{\mathrm{1way}}(f)|^2 = \cos^2(2\pi f \cdot 0.014)$ (`0.746` at `6 Hz` -> `25.4%` attenuation; `0.035` at `20 Hz` -> `96.5%` attenuation).
+   - Narrow physiological jitter ($\sigma_d = 3\text{ ms}$) is **vacuous at theta** (`|M_1way(6 Hz)| = 0.9936`, `0.64%` attenuation); `Uniform[1, 29] ms` per direction gives only `8.95%` round-trip attenuation at `6 Hz`.
+   - **Characterization:** Bimodal `{1, 29} ms` is a **deliberately strong mechanistic dispersion intervention** chosen for non-vacuousness at theta, **not** a physiologically representative axonal delay distribution.
 
 ---
 
@@ -58,9 +63,20 @@ To prevent conflating superficial enhancement with deep suppression or alpha/bet
 2. **Ratio & inversion metrics:** `th_S/D`, `ab_S/D`, `Delta_(th-ab) = log10(th_S/D) - log10(ab_S/D)`, `r_th`, `r_ab`, `r_gm40`, `SSIM_100`.
 3. **Endogenous oscillation & interareal phase-locking:** `sup_theta_peak_db` (positive narrowband bump vs. aperiodic baseline), `V1 S_E <-> V4 D_E` interareal theta & alpha/beta coherence and phase lag.
 4. **Paired contrasts (`n = 3`, `df = 2`):** `A3 - A0`, `A3 - A1` (recurrence vs. FF-only), `A3 - A2` (physiological vs. minimal delay), and `A3 - A4` (phase-locked vs. non-vacuous dispersed delay).
+5. **Explicit 3-regime dynamical classifier (per arm & per seed):**
+   - `UNSTABLE_OR_INADMISSIBLE`: any population rate blows up (`E > 25 Hz` or `PV > 80 Hz`), goes silent (`E < 0.2 Hz`), or produces non-finite values.
+   - `SELF_SUSTAINED_OSCILLATION`: physiological rates AND sharp narrowband theta peak (`sup_theta_peak_db >= 6.0 dB` AND `coh_V1SE_V4DE_theta >= 0.50`).
+   - `SUBCRITICAL_RESONANT_AMPLIFICATION`: physiological rates AND graded theta boost (`sup_theta_peak_db > 0 dB` OR positive paired `A3 - A0` / `A3 - A2` superficial theta power/coherence below self-sustained threshold).
+   - `NO_THETA_RESONANCE`: physiological rates, `sup_theta_peak_db <= 0 dB`, and no positive paired `A3` theta enhancement over controls.
 
 ---
 
 ## 5. Authorization Status
 
-**HOLD:** No GPU simulation script has been executed. Awaiting Hamm's explicit authorization to implement and run `scripts/run_lansa_p12_interareal_theta.py`.
+**AUTHORIZED & SEALED (2026-12-17):** Sealed prior to GPU execution under `jaxfne 0.5.17`. Zero adaptive retuning, zero prescribed theta input, and all empirical firewalls preserved.
+
+---
+
+## 6. Observed 3-Seed GPU Results (`jaxfne 0.5.17`)
+
+*To be populated verbatim from `results/lansa_divergence/lansa_p12_interareal_theta_v1.json` after 3-seed GPU execution and independent review.*
