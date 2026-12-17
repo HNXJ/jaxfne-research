@@ -57,6 +57,10 @@ def test_agsdr_lean_formalization_integrity() -> None:
         "AgsdrLean.cosine_gate_violates_retention_on_conflict",
         "AgsdrLean.joint_descent_on_preserving_conflict",
         "AgsdrLean.harmful_vs_preserving_conflict_separation",
+        "AgsdrLean.deterministic_rule_indistinguishable",
+        "AgsdrLean.gradient_only_impossibility_regret",
+        "AgsdrLean.stale_mixGrad_error_bound",
+        "AgsdrLean.stale_mse_error_bound",
     ):
         assert f"'{thm}' depends on axioms: [propext, Classical.choice, Quot.sound]" in receipt
 

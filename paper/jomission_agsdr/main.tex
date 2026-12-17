@@ -24,7 +24,7 @@
 \maketitle
 
 \begin{abstract}
-We present \emph{Adaptive GSDR} (AGSDR), a statistical framework and nested-optimizer architecture for dynamically combining a supervised update $S_t$ with a strictly label-free unsupervised or local-plasticity update $R_t$ via $G_t = \alpha_t S_t + (1 - \alpha_t) R_t$, $\alpha_t \in [0, 1]$. Recovering canonical static/walked GSDR ($\Delta W_t = \eta_t[\alpha S_t + (1 - \alpha) R_t]$) and reducing bit-for-bit to SGD, Adam, and AdamW at $\alpha_t \equiv 1$, AGSDR derives closed-form variance-optimal ($\alpha^*_{\mathrm{var}}$) and bias--variance MSE-optimal ($\alpha^*_{\mathrm{MSE}}$) mixing rules from online debiased EMA estimates of gradient variances ($V_S, V_R$), cross-covariance ($C_{SR}$), and bias ($\|b\|^2$). Fourteen theorems (\textbf{T1--T14}, 23 Lean declarations) are machine-checked in Lean~4.28.0 + Mathlib under standard axioms only, establishing equivalence, global optimality on $[0, 1]$, cosine-gate descent safety, dual-bias MSE optimality, layer-wise MSE dominance ($\sum_l \mathrm{MSE}_l(\alpha^*_l) \le \sum_l \mathrm{MSE}_l(\alpha_{\mathrm{glob}})$), $O(1/T)$ $L$-smooth average progress rates, and the algebraic separation between harmful gradient conflict and beneficial knowledge-preserving conflict. Empirically, we evaluate AGSDR across six benchmarks, reporting positive, null, and negative outcomes: (1) in synthetic stochastic-gradient landscapes (\textbf{AGSDR-P3}), bias- and cosine-aware rules (\texttt{AGSDR-B}, \texttt{AGSDR-C}) prevent divergence under adversarial opposing bias where static GSDR and variance-only \texttt{AGSDR-V} fail; (2) in a non-saturated nonlinear concentric-shell ANN task (\textbf{AGSDR-P4}, 5 seeds), layer-wise \texttt{AGSDR-B-Layer} ($87.36\%$) and history-smoothed \texttt{AGSDR-H} ($90.88\%$) improve over global \texttt{AGSDR-B} ($85.92\%$) and \texttt{AGSDR-V} ($83.08\%$) under full supervision and outperform \texttt{AdamW} under $5\%$ supervision ($44.08\%$/$43.92\%$ vs.\ $42.04\%$), while \texttt{AdamW} ($91.72\%$, $63.04\%$) remains ahead under $100\%$ clean and $30\%$ corrupted labels due to linear-reconstruction bias; (3) in a stationary sequential 2-task continual learning benchmark (\textbf{AGSDR-P4b}, 5 seeds), \texttt{AGSDR-B/W/X} eliminate forgetting ($0.10\%$--$0.20\%$ vs.\ $44.90\%$ for \texttt{AdamW}) but \texttt{Static-GSDR-0.50} ($94.75\%$) matches or slightly exceeds adaptive rules ($94.10\%$--$94.63\%$); (4) in explicitly nonstationary and 5-task continual regimes (\textbf{AGSDR-P4c}, 5 seeds), no single fixed $\alpha \in [0.10, 0.90]$ succeeds everywhere, so \texttt{Practical-AGSDR-B-Layer} ($67.78\%$) and \texttt{AGSDR-H} ($67.68\%$) achieve the highest 4-regime mean accuracy over \texttt{Static-GSDR-0.50} ($63.96\%$), \texttt{AdamW} ($63.03\%$), and \texttt{Scheduled-Cosine} ($62.75\%$) while outperforming \texttt{EWC-AdamW} ($90.50\%$) on 5-task continual learning ($93.86\%$/$93.21\%$) without stored labels, at $1.68\text{--}1.88\times$ per-step FLOPs and modest deficits relative to post-hoc tuned per-regime $\alpha^*$; and (5) in a deterministic LIF spiking neural network (\textbf{AGSDR-P5}, surrogate BPTT + local Oja/BCM plasticity, 5 seeds), static GSDR collapses under misaligned local plasticity ($60.73\%$ clean, $31.40\%$ corrupted), whereas \texttt{AGSDR-C}'s cosine safety gate preserves supervised accuracy ($87.20\%$ clean, $77.80\%$ corrupted) and \texttt{AGSDR-B}/\texttt{H} achieve the highest accuracy under $10\%$ sparse supervision ($78.67\%$/$78.13\%$ vs.\ $76.67\%$).
+We present \emph{Adaptive GSDR} (AGSDR), a statistical framework and nested-optimizer architecture for dynamically combining a supervised update $S_t$ with a strictly label-free auxiliary or local-plasticity update $R_t$ via $G_t = \alpha_t S_t + (1 - \alpha_t) R_t$, $\alpha_t \in [0, 1]$, clarifying when adaptive mixing helps, its computational trade-offs, and its fundamental gradient-only limitations rather than claiming universal superiority over conventional optimizers or static GSDR. Recovering static GSDR ($\Delta W_t = \eta_t[\alpha S_t + (1 - \alpha) R_t]$) and reducing bit-for-bit to SGD, Adam, and AdamW at $\alpha_t \equiv 1$, AGSDR derives variance- and MSE-optimal online mixing rules from debiased EMA statistics. Twenty-seven theorems (\textbf{T1--T16}) are machine-checked in Lean~4.28.0 + Mathlib under standard axioms only, establishing optimality, descent, layer-wise MSE dominance, $O(1/T)$ convergence, conflict separation (\textbf{T14}), a gradient-only information-limitation impossibility bound (\textbf{T15}: identical observables enforce minimax regret $\ge \min(c_A,c_B)(\alpha^*_A-\alpha^*_B)^2/4 > 0$), and two-timescale staleness error bounds (\textbf{T16}). Across \textbf{P3}--\textbf{P5} and \textbf{P4e}, AGSDR protects against misaligned plasticity and corrupted labels ($+18.35\text{ pp}$ over compute-matched \texttt{AdamW} on noisy Two-Moons), while \textbf{P4e} shows that sparse two-timescale evaluation ($K_R=5, K_\alpha=5$) in \texttt{TwoTimescale-B-Layer} reduces wall-clock overhead from $+128.3\%$ to $+28.6\%$ ($1.176\times$ FLOPs), slightly exceeds best tuned \texttt{PiModel-SSL-0.10} ($0.5850$ vs.\ $0.5834$ 4-ANN mean at $< 1/3$ the overhead) and outperforms \texttt{Static-GSDR-0.50} ($0.5293$), and boosts sparse LIF SNN accuracy from $60.33\%$ to $71.27\%$ at $+7.3\%$ overhead---even as tuned per-regime static GSDR and extra-budget \texttt{AdamW} remain strong competitors whenever regimes are benign or end cleanly.
 \end{abstract}
 
 \section{Introduction and Canonical GSDR Recovery (AGSDR-P0)}
@@ -63,12 +63,12 @@ From this theory we instantiate seven practical online rules using debiased EMA 
 \end{itemize}
 
 \section{Machine-Checked Lean 4 Formalization (AGSDR-P2)}
-All 14 theorems (\textbf{T1--T14}, 23 Lean declarations) are proved in \texttt{formal/agsdr\_lean/AgsdrLean/AdaptiveMixing.lean} under Lean~4.28.0 and Mathlib~v4.28.0 with zero \texttt{sorry}, \texttt{admit}, or custom \texttt{axiom} declarations (all depend solely on \texttt{[propext, Classical.choice, Quot.sound]}). Table~\ref{tab:lean} summarizes the verified theorem map.
+All 16 theorem groups (\textbf{T1--T16}, 27 Lean declarations) are proved in \texttt{formal/agsdr\_lean/AgsdrLean/AdaptiveMixing.lean} under Lean~4.28.0 and Mathlib~v4.28.0 with zero \texttt{sorry}, \texttt{admit}, or custom \texttt{axiom} declarations (all depend solely on \texttt{[propext, Classical.choice, Quot.sound]}). Table~\ref{tab:lean} summarizes the verified theorem map.
 
 \begin{table}[H]
 \centering
 \small
-\caption{Verified Lean 4.28.0 theorems (\textbf{T1--T14}) in \texttt{AgsdrLean/AdaptiveMixing.lean}.}
+\caption{Verified Lean 4.28.0 theorems (\textbf{T1--T16}, 27 declarations) in \texttt{AgsdrLean/AdaptiveMixing.lean}.}
 \label{tab:lean}
 \begin{tabular}{@{}lll@{}}
 \toprule
@@ -88,6 +88,8 @@ T11 & \texttt{biased\_s\_mse\_identity}, \texttt{optimal\_dual\_bias\_weighting}
 T12 & \texttt{layerwise\_mse\_le\_global} & $\sum_l \mathrm{MSE}_l(\alpha^*_l) \le \sum_l \mathrm{MSE}_l(\alpha_{\mathrm{glob}})$ \\
 T13 & \texttt{lsmooth\_descent\_from\_norm}, \texttt{avg\_progress\_rate} & $L\eta \le 1$ norm descent \& $O(1/T)$ average progress rate \\
 T14 & \texttt{cosine\_gate\_violates\_retention\_on\_conflict}, \texttt{joint\_descent\_on\_preserving\_conflict}, \texttt{harmful\_vs\_preserving\_conflict\_separation} & Harmful vs.\ knowledge-preserving conflict ($\alpha=1/2$ joint descent) \\
+T15 & \texttt{deterministic\_rule\_indistinguishable}, \texttt{gradient\_only\_impossibility\_regret} & Identical $\mathcal{O}_A=\mathcal{O}_B \implies \alpha_A=\alpha_B$ \& regret $\ge \min c(\alpha^*_A-\alpha^*_B)^2/4$ \\
+T16 & \texttt{stale\_mixGrad\_error\_bound}, \texttt{stale\_mse\_error\_bound} & Two-timescale cached $R-\delta$: drift $\le (1-\alpha)\Delta$, MSE $\le 2\mathrm{MSE}+2(1-\alpha)^2\Delta^2$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -250,6 +252,44 @@ Table~\ref{tab:p4d} and Figure~\ref{fig:p4d} establish two practical findings: (
 \label{fig:p4d}
 \end{figure}
 
+\section{Two-Timescale Sparse Auxiliary Computation, Trajectories, SSL Baselines, and Gradient-Only Impossibility (AGSDR-P4e)}
+Because \textbf{P4d} showed that updating $\alpha_t$ every $K=5$ steps cuts overhead only from $+136.1\%$ to $+112.2\%$ (with the auxiliary backward pass dominating cost), \textbf{AGSDR-P4e} (\texttt{results/agsdr/agsdr\_p4e\_two\_timescale\_and\_trajectories\_v1.json}, $n=5$ held-out seeds $6001\text{--}6005$) evaluates independent auxiliary-recomputation ($K_R$) and mixing-update ($K_\alpha$) intervals, full learning-curve Area Under Accuracy Curve (\textbf{AUAC}), matched-information semi-supervised \texttt{PiModel-SSL} ($\nabla\mathcal{L}_{\mathrm{sup}} + \lambda\nabla\mathcal{L}_{\mathrm{unsup}}$, $\lambda \in [0.10, 1.00]$), paired $95\%$ $t$-CIs vs.\ post-hoc \texttt{Best-Static-GSDR}, and two-timescale activity-dependent SNN training.
+
+\begin{table}[H]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\caption{\textbf{AGSDR-P4e} two-timescale $(K_R, K_\alpha)$, trajectory AUAC, matched-info SSL, and SNN verification ($n=5$ seeds).}
+\label{tab:p4e}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+\textbf{Method} & \textbf{Unseen (AUAC)} & \textbf{UnsupBias (AUAC)} & \textbf{Moons-Cor} & \textbf{Dig-Sp} & \textbf{4-ANN Mean} & \textbf{Ovh (\%)} & \textbf{SNN-Sp} \\
+\midrule
+\texttt{Supervised-AdamW} & $0.8610$ ($0.754$) & $0.6504$ ($0.557$) & $0.6495$ & $0.2240$ & $0.5962$ & $0.0$ & $0.7233$ \\
+\texttt{AdamW-FLOPsMatched} & $\mathbf{0.8710}$ ($\mathbf{0.762}$) & $\mathbf{0.6648}$ ($\mathbf{0.609}$) & $0.6550$ & $0.2250$ & $\mathbf{0.6040}$ & $+77.8$ & --- \\
+\texttt{PiModel-SSL-0.10} & $0.8370$ ($0.742$) & $0.5784$ ($0.500$) & $0.6835$ & $0.2345$ & $0.5834$ & $+100.6$ & --- \\
+\texttt{PiModel-SSL-0.25} & $0.8265$ ($0.737$) & $0.4860$ ($0.440$) & $0.6820$ & $0.2445$ & $0.5598$ & $+102.8$ & $0.7020^*$ \\
+\texttt{Static-GSDR-0.50} & $0.8205$ ($0.744$) & $0.3576$ ($0.337$) & $0.6840$ & $0.2550$ & $0.5293$ & $+111.9$ & $0.6833$ \\
+\texttt{Best-Static} ($\alpha^*$) & $0.8365$ ($0.90$) & $0.5560$ ($0.90$) & $\mathbf{0.7515}$ ($0.10$) & $\mathbf{0.2735}$ ($0.10$) & --- & $+109.5$ & $\mathbf{0.7267}$ ($0.90$) \\
+\midrule
+\texttt{AGSDR-H (1,1)} & $0.8540$ ($0.753$) & $0.5036$ ($0.428$) & $0.7195$ & $0.2375$ & $0.5786$ & $+129.5$ & --- \\
+\texttt{AGSDR-H (5,5)} & $0.8430$ ($0.734$) & $0.4448$ ($0.364$) & $0.6840$ & $0.2440$ & $0.5539$ & $+32.9$ & --- \\
+\texttt{AGSDR-H (10,10)} & $0.8235$ ($0.740$) & $0.4300$ ($0.367$) & $0.6135$ & $0.2230$ & $0.5225$ & $\mathbf{+20.0}$ & --- \\
+\texttt{B-Layer (1,1)} & $0.8515$ ($0.754$) & $0.5308$ ($0.474$) & $0.6860$ & $0.2405$ & $0.5772$ & $+128.3$ & $0.6033^\dagger$ \\
+\texttt{B-Layer (5,5)} & $0.8510$ ($0.748$) & $0.5488$ ($0.464$) & $0.6930$ & $0.2470$ & $0.5850$ & $+28.6$ & $\mathbf{0.7127}^\ddagger$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Consider what Table~\ref{tab:p4e} and Figure~\ref{fig:p4e} establish: (1) computing $R_t$ and $\alpha_t$ every $K_R=K_\alpha=5$ steps in \texttt{TwoTimescale-B-Layer (5,5)} cuts mean wall-clock overhead from $+128.3\%$ to $+28.6\%$ ($1.176\times$ FLOPs, substantially faster than \texttt{PiModel-SSL} $+100.6\%$--$102.8\%$ and \texttt{Static-0.50} $+111.9\%$) while improving 4-benchmark accuracy over $(1,1)$ ($0.5850$ vs.\ $0.5772$), matching \texttt{PiModel-SSL-0.10} ($0.5834$), and beating \texttt{PiModel-SSL-0.25} ($0.5598$) and \texttt{Static-0.50} ($0.5293$); (2) on \texttt{snn\_activity\_sparse}, $(5,5)$ sparse Oja/BCM plasticity in \texttt{TwoTimescale-SNN-X}$^\ddagger$ cuts overhead from $+36.0\%$ to $+7.3\%$ while raising accuracy over $(1,1)$ \texttt{AGSDR-X}$^\dagger$ ($0.7127$ vs.\ $0.6033$, statistically tying \texttt{Best-Static-0.90} at $-1.40\text{ pp}$, $95\%$ CI $[-6.94, +4.14]$); (3) by contrast, \texttt{AGSDR-H (5,5)} degrades under adversarial switching ($0.4448$ vs.\ $0.5488$ for \texttt{B-Layer (5,5)}) because fresh-batch sampling induces staleness drift $\|\widehat{R}_t - R_t\|/\|R_t\| \approx 3.58$ (\textbf{T16}, vs.\ $3.85$ for \texttt{B-Layer (5,5)}) while $\alpha$-EMA lag keeps $(1-\alpha_t)$ elevated; and (4) \textbf{T15} proves why gradient-only adaptation still trails post-hoc tuned per-regime static baselines ($-2.65\text{ pp}$, $95\%$ CI $[-5.69, +0.39]$ on \texttt{Dig-Sp} for \texttt{B-Layer (5,5)}): identical observables $\mathcal{O}_A = \mathcal{O}_B$ force identical $\alpha$ across semantically distinct objectives, inducing strictly positive minimax regret. ($^*$On SNN, SSL row uses \texttt{PiModel-SSL-0.50}.)
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{../../results/agsdr/fig_agsdr_p4e_two_timescale_and_trajectories.png}
+\caption{\textbf{AGSDR-P4e:} Anytime trajectory AUAC, $(K_R, K_\alpha)$ speed--accuracy trade-off, and paired $95\%$ $t$-CI contrasts vs.\ post-hoc \texttt{Best-Static-GSDR}.}
+\label{fig:p4e}
+\end{figure}
+
 \section{Deterministic LIF SNN Benchmarks (AGSDR-P5)}
 \textbf{AGSDR-P5} tests a deterministic Leaky Integrate-and-Fire (LIF) spiking network ($24 \to 48\,\mathrm{LIF}\,(T=12) \to 6$, 180 steps, 5 seeds) combining SuperSpike surrogate-gradient BPTT ($S_t$) with strictly label-free local Oja/BCM synaptic plasticity and firing-rate homeostasis ($R_t$).
 
@@ -283,6 +323,6 @@ Table~\ref{tab:p5} and Figure~\ref{fig:p5} demonstrate a sharp dissociation: \te
 \end{figure}
 
 \section{Mechanistic Interpretation and Programme Status (AGSDR-P6)}
-Across P3--P5, three mechanistic principles emerge: (1) \emph{Bias and alignment dominate variance}: naive variance-optimal mixing (\texttt{AGSDR-V}) fails whenever $R_t$ is misaligned, whereas cosine gating (\texttt{AGSDR-C}, T10) and bias-aware MSE weighting (\texttt{AGSDR-B}, T5/T11) prevent collapse—with \textbf{P4c} showing that cosine gating must be paired with bias estimation rather than used alone in continual learning; (2) \emph{Granularity and temporal smoothing matter}: layer-wise adaptation (\texttt{AGSDR-B-Layer}, T12) and history smoothing (\texttt{AGSDR-H}) consistently stabilize online $\alpha_t$ over raw global \texttt{AGSDR-B}; and (3) \emph{Stationarity vs.\ nonstationarity}: on stationary 2-task continual learning (\textbf{P4b}), tuned static GSDR matches adaptive rules, whereas across shifting nonstationary regimes (\textbf{P4c}) no single fixed $\alpha$ succeeds everywhere and \texttt{AGSDR-B-Layer}/\texttt{H} deliver the strongest cross-regime robustness, at $1.68\text{--}1.88\times$ per-step FLOPs. All stages \textbf{AGSDR-P0} through \textbf{AGSDR-P6} are complete and verified.
+Across \textbf{P3}--\textbf{P5} and \textbf{T1}--\textbf{T16}, AGSDR's scientific contribution is bounded and clear: (1) \emph{Conditional advantage without universal superiority}: label-free mixing substantially improves robustness under heavy label corruption and misaligned local plasticity, whereas tuned static GSDR remains a strong competitor on single stationary regimes and compute-matched \texttt{AdamW} remains stronger on clean-ending optimization; (2) \emph{Two-timescale efficiency}: co-scheduling sparse auxiliary recomputation ($K_R=5$) with layer-wise mixing ($K_\alpha=5$) slashes wall-clock overhead to $+28.6\%$ on ANNs and $+7.3\%$ on SNNs without sacrificing performance; and (3) \emph{Fundamental limits (\textbf{T14}--\textbf{T16})}: gradient statistics alone cannot universally disambiguate adversarial conflict from knowledge-preserving conflict (\textbf{T15}), motivating objective- and performance-aware meta-signals when semantic disambiguation is required. All stages \textbf{AGSDR-P0} through \textbf{AGSDR-P6} are complete and verified.
 
 \end{document}

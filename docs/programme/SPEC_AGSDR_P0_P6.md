@@ -1,8 +1,8 @@
 # SPEC_AGSDR_P0_P6 — Adaptive GSDR (AGSDR) Programme Specification
 
 **Programme:** AGSDR (Fifth scientific programme in `jaxfne-research`)  
-**Title:** *Adaptive GSDR: Statistical Integration of Supervised and Unsupervised Learning Signals*  
-**Initialized Score:** `1/100` (theoretical development first; `AGSDR-P0` through `AGSDR-P3` ready for verification).
+**Title:** *Adaptive GSDR: Conditional Advantages, Computational Trade-Offs, and Information Limitations of Dynamic Gradient Mixing*  
+**Status:** `72/100` (`AGSDR-P0` through `AGSDR-P6` verified with T1–T16 in Lean 4.28.0).
 
 ---
 
@@ -31,7 +31,7 @@
 ---
 
 ## 3. AGSDR-P2 — Lean 4 Formalization (`formal/agsdr_lean/`)
-All 13 theorems (`T1`–`T13`, 20 Lean declarations) proved in `AgsdrLean/AdaptiveMixing.lean` under standard Lean axioms `[propext, Classical.choice, Quot.sound]`:
+All 27 theorems (`T1`–`T16`) proved in `AgsdrLean/AdaptiveMixing.lean` under standard Lean axioms `[propext, Classical.choice, Quot.sound]`:
 - **T1:** Supervised equivalence ($\alpha=1 \implies G = S$).
 - **T2:** Unsupervised ($\alpha=0 \implies R$) and static GSDR ($\alpha=c$) equivalence.
 - **T3:** Combined variance and MSE quadratic identities.
@@ -46,6 +46,8 @@ All 13 theorems (`T1`–`T13`, 20 Lean declarations) proved in `AgsdrLean/Adapti
 - **T12:** Layer-wise minimized MSE sum $\le$ global minimized MSE.
 - **T13:** $L$-smooth descent from gradient norm squared and $O(1/T)$ average progress rate.
 - **T14:** Harmful vs. knowledge-preserving gradient conflict separation (`cosine_gate_violates_retention_on_conflict`, `joint_descent_on_preserving_conflict`, `harmful_vs_preserving_conflict_separation`).
+- **T15:** Information-limitation impossibility (`deterministic_rule_indistinguishable`, `gradient_only_impossibility_regret`: identical gradient observables across conflicting environments impose strict minimax regret lower bound $\min(c_A,c_B)(\alpha^*_A-\alpha^*_B)^2/4 > 0$).
+- **T16:** Two-timescale stale auxiliary error bounds (`stale_mixGrad_error_bound`, `stale_mse_error_bound`: $\|(1-\alpha)\delta\| \le (1-\alpha)\Delta$ and quadratic MSE $2\mathrm{MSE} + 2(1-\alpha)^2\Delta^2$).
 
 ---
 
@@ -54,11 +56,12 @@ All 13 theorems (`T1`–`T13`, 20 Lean declarations) proved in `AgsdrLean/Adapti
 | --- | --- | --- |
 | `AGSDR-P0` | Recover canonical GSDR definitions | Complete |
 | `AGSDR-P1` | Derive statistical weighting and descent conditions | Complete |
-| `AGSDR-P2` | Lean 4 formalization of T1–T14 (23 theorems) | Complete (verified) |
+| `AGSDR-P2` | Lean 4 formalization of T1–T16 (27 theorems) | Complete (verified) |
 | `AGSDR-P3` | Analytical & synthetic stochastic-gradient validation | Complete (verified) |
 | `AGSDR-P4` | Controlled ANN learning benchmarks (Oracle vs. Practical, non-saturated, matched budgets) | Complete (`results/agsdr/agsdr_p4_ann_benchmarks_v1.json`) |
 | `AGSDR-P4b` | Sequential 2-task continual learning with `AGSDR-W` (weight-drift) and `AGSDR-X` (activity) rules | Complete (`results/agsdr/agsdr_p4b_continual_v1.json`) |
 | `AGSDR-P4c` | Nonstationary regimes (55% sup noise, adversarial $R_t$, 5% label availability) & 5-task CL vs. tuned static sweep ($\alpha \in \{0.10, 0.25, 0.50, 0.75, 0.90\}$), schedules, `EWC-AdamW` ($\lambda=25$), `Replay-AdamW` (stored labels), and FLOPs/wall-clock accounting | Complete (`results/agsdr/agsdr_p4c_nonstationary_v1.json`) |
 | `AGSDR-P4d` | Compute/wall-time-matched `AdamW`/`SGD`, multiscale $K$-step (`K in {1, 5, 10, 20}`), unseen 4-phase transition, and conventional ANN (`Two-Moons`, `Digits 8x8`) benchmarks | Complete (`results/agsdr/agsdr_p4d_multiscale_and_ann_v1.json`) |
+| `AGSDR-P4e` | Two-timescale sparse auxiliary $(K_R, K_\alpha)$, anytime AUAC trajectories, paired 95% CIs vs. `Best-Static-GSDR`, matched-info `Pi-Model` SSL baselines, and sparse LIF SNN `AGSDR-X` verification | Complete (`results/agsdr/agsdr_p4e_two_timescale_and_trajectories_v1.json`) |
 | `AGSDR-P5` | SNN and biologically motivated learning (LIF + surrogate BPTT + local Oja/BCM) | Complete (`results/agsdr/agsdr_p5_snn_benchmarks_v1.json`) |
 | `AGSDR-P6` | Mechanistic interpretation and manuscript | Complete (`paper/jomission_agsdr/main.pdf`) |

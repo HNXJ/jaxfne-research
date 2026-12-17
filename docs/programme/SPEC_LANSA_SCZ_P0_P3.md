@@ -56,7 +56,7 @@ $$P_\phi(z,\omega\mid u) = P_{\mathrm{self}}(z,\omega\mid u) + P_{\mathrm{cross}
 | Stage | Experiment | Dependency | Primary Observables & Controls |
 | --- | --- | --- | --- |
 | `SCZ-H0` | Spontaneous healthy LANSA baseline | None | Baseline $P_{\mathrm{self}}(z,\omega)$, $P_{\mathrm{cross}}(z,\omega)$, aperiodic $1/f^\chi$ fit, $\mathrm{SSIM}_{100}$ |
-| `SCZ-H1` | Nonoscillatory physiological visual drive | None | Tonic DC step, inhomogeneous Poisson, or slow-envelope-modulated drive to `M_E`/`S_E`/`M_PV` (strictly zero gamma-frequency modulation in input $u(t)$) |
+| `SCZ-H1` | Nonoscillatory physiological visual drive | None | Tonic DC step, inhomogeneous Poisson, or slow-envelope-modulated drive to `M_E`/`S_E`/`M_PV`; verify **absence of any imposed narrowband gamma peak** in input power spectra (acknowledging stochastic Poisson drive contains broadband gamma fluctuations) and include **matched-rate controls** |
 | `SCZ-H2` | Emergent narrowband gamma test | `H1` | Aperiodic-subtracted narrowband $\gamma$ peak power ($\Delta\mathrm{dB}$), peak frequency $f_{\mathrm{peak}} \in [30, 90]\text{ Hz}$, FWHM bandwidth, `E–PV` phase lag, $\Delta P_{\mathrm{self}}$ vs.\ $\Delta P_{\mathrm{cross}}$, circular-shift / uncoupled replay controls |
 | `SCZ-H3` | E–PV and E–SST circuit dissection | `H2` | Paired-seed perturbations of `S`/`M` `E->PV`, `PV->E`, and `SST->E` gain/kinetics separating broadband power shifts from narrowband covariance resonance |
 

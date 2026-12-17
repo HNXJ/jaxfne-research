@@ -145,29 +145,56 @@ class LayerwiseAdaptiveStats:
 
 
 class MultiscaleAdaptiveController:
-    """Multiscale AGSDR controller updating alpha_t only every K steps.
+    """Two-timescale AGSDR controller with sparse auxiliary gradient & alpha updates.
 
-    Reduces online gradient-statistics overhead (dot products + EMA updates) by ~K-fold
-    while caching the previous mixing weight alpha_t on intermediate steps.
+    - `k_aux` (K_R >= 1): recompute auxiliary R_t only every K_R steps, reusing
+      cached R_hat_{t-1} on intermediate steps (saving the auxiliary backward pass).
+    - `update_interval` (K_alpha >= 1): update statistics and alpha_t every K_alpha steps.
+    When `k_aux == 1` and `update_interval == K`, this preserves backward compatibility.
     """
 
     def __init__(
         self,
         mode: str = "AGSDR-H",
         update_interval: int = 1,
+        k_aux: int = 1,
         ema_decay: float = 0.9,
         alpha_ema_decay: float = 0.85,
         static_alpha: float = 0.5,
     ) -> None:
         if int(update_interval) < 1:
             raise ValueError(f"update_interval must be >= 1, got {update_interval!r}")
+        if int(k_aux) < 1:
+            raise ValueError(f"k_aux must be >= 1, got {k_aux!r}")
         self.mode = mode
         self.update_interval = int(update_interval)
+        self.k_aux = int(k_aux)
         self.static_alpha = float(static_alpha)
         self.stats = AdaptiveRuleStats(ema_decay=ema_decay, alpha_ema_decay=alpha_ema_decay)
         self.step_count = 0
         self.alpha_updates = 0
+        self.aux_evals = 0
         self.cached_alpha = float(np.clip(static_alpha, 0.0, 1.0))
+        self.cached_r: np.ndarray | None = None
+
+    def should_recompute_aux(self) -> bool:
+        """Return True if the current step should evaluate fresh R(W_t, X_t)."""
+        return (self.step_count % self.k_aux) == 0 or self.cached_r is None
+
+    def step_two_timescale(
+        self,
+        s_t: np.ndarray,
+        r_fn: Any,
+    ) -> tuple[float, np.ndarray]:
+        """Advance one step with K_R-sparse R_t evaluation and K_alpha-sparse alpha_t update."""
+        if self.should_recompute_aux():
+            r_fresh = np.asarray(r_fn(), dtype=np.float64)
+            self.cached_r = r_fresh.copy()
+            self.aux_evals += 1
+        assert self.cached_r is not None
+        r_hat = self.cached_r
+        alpha = self.step_alpha(s_t, r_hat)
+        return alpha, r_hat
 
     def step_alpha(self, s_t: np.ndarray, r_t: np.ndarray) -> float:
         """Return alpha_t, recomputing statistics only every `update_interval` steps."""

@@ -371,7 +371,7 @@ theorem joint_descent_on_preserving_conflict (μS μR : E)
 objective `g`, where `inner ℝ g μR ≤ 0 < inner ℝ g μS` makes `α = 1` strictly superior to `α < 1`)
 and knowledge-preserving conflict (`T14b`). -/
 theorem harmful_vs_preserving_conflict_separation (g μS μR : E)
-    (hS : 0 < inner ℝ g μS) (hR : inner ℝ g μR ≤ 0) (α : ℝ) (hα0 : 0 ≤ α) (hα1 : α < 1) :
+    (hS : 0 < inner ℝ g μS) (hR : inner ℝ g μR ≤ 0) (α : ℝ) (_hα0 : 0 ≤ α) (hα1 : α < 1) :
     inner ℝ g (mixGrad α μS μR) < inner ℝ g μS := by
   simp only [mixGrad, inner_add_right, inner_smul_right]
   have h1 : (1 - α) * inner ℝ g μR ≤ 0 := mul_nonpos_of_nonneg_of_nonpos (by linarith) hR
@@ -379,6 +379,105 @@ theorem harmful_vs_preserving_conflict_separation (g μS μR : E)
   linarith
 
 end ConflictSeparation
+
+section InformationAndStaleness
+
+/-- T15a: Any deterministic adaptive rule reading only identical observable statistics
+`O_A = O_B` necessarily outputs identical mixing weights `α_A = α_B`. -/
+theorem deterministic_rule_indistinguishable {Obs : Type*} (ctrl : Obs → ℝ)
+    (O_A O_B : Obs) (hobs : O_A = O_B) :
+    ctrl O_A = ctrl O_B :=
+  congrArg ctrl hobs
+
+/-- T15b: Information-limitation impossibility bound. If two indistinguishable environments
+share the same observable `O_A = O_B` (forcing a common `α = ctrl O_A = ctrl O_B`), yet
+differ in their MSE-optimal weights `αA* ≠ αB*` with curvature bounds `cA, cB > 0`,
+then the worst-case MSE regret is strictly bounded below by `min cA cB * (αA* - αB*)^2 / 4 > 0`. -/
+theorem gradient_only_impossibility_regret {Obs : Type*} (ctrl : Obs → ℝ)
+    (O_A O_B : Obs) (hobs : O_A = O_B)
+    (regretA regretB : ℝ → ℝ) (αA αB cA cB : ℝ)
+    (hcA : 0 < cA) (hcB : 0 < cB) (hne : αA ≠ αB)
+    (hquadA : ∀ a, cA * (a - αA) ^ 2 ≤ regretA a)
+    (hquadB : ∀ a, cB * (a - αB) ^ 2 ≤ regretB a) :
+    0 < min cA cB * ((αA - αB) ^ 2 / 4) ∧
+      min cA cB * ((αA - αB) ^ 2 / 4) ≤ max (regretA (ctrl O_A)) (regretB (ctrl O_B)) := by
+  have hα : ctrl O_A = ctrl O_B := congrArg ctrl hobs
+  set α := ctrl O_A
+  have hdiff : αA - αB ≠ 0 := sub_ne_zero.mpr hne
+  have hmin_pos : 0 < min cA cB := lt_min hcA hcB
+  have hsq_pos : 0 < (αA - αB) ^ 2 / 4 := by positivity
+  have hbound_pos : 0 < min cA cB * ((αA - αB) ^ 2 / 4) := mul_pos hmin_pos hsq_pos
+  have hsum_sq : (αA - αB) ^ 2 / 2 ≤ (α - αA) ^ 2 + (α - αB) ^ 2 := by
+    have hnn : 0 ≤ (2 * α - (αA + αB)) ^ 2 := sq_nonneg _
+    linarith
+  have hA : min cA cB * (α - αA) ^ 2 ≤ regretA α := by
+    have h1 : min cA cB ≤ cA := min_le_left cA cB
+    have h2 : min cA cB * (α - αA) ^ 2 ≤ cA * (α - αA) ^ 2 :=
+      mul_le_mul_of_nonneg_right h1 (sq_nonneg _)
+    exact h2.trans (hquadA α)
+  have hB : min cA cB * (α - αB) ^ 2 ≤ regretB (ctrl O_B) := by
+    rw [← hα]
+    have h1 : min cA cB ≤ cB := min_le_right cA cB
+    have h2 : min cA cB * (α - αB) ^ 2 ≤ cB * (α - αB) ^ 2 :=
+      mul_le_mul_of_nonneg_right h1 (sq_nonneg _)
+    exact h2.trans (hquadB α)
+  have havg :
+      min cA cB * ((αA - αB) ^ 2 / 4) ≤
+        (min cA cB * (α - αA) ^ 2 + min cA cB * (α - αB) ^ 2) / 2 := by
+    have : min cA cB * ((αA - αB) ^ 2 / 4) ≤
+        min cA cB * (((α - αA) ^ 2 + (α - αB) ^ 2) / 2) :=
+      mul_le_mul_of_nonneg_left (by linarith) (le_of_lt hmin_pos)
+    linarith
+  have hmax : (regretA α + regretB (ctrl O_B)) / 2 ≤ max (regretA α) (regretB (ctrl O_B)) :=
+    by linarith [le_max_left (regretA α) (regretB (ctrl O_B)),
+                 le_max_right (regretA α) (regretB (ctrl O_B))]
+  exact ⟨hbound_pos, havg.trans (by linarith) |>.trans hmax⟩
+
+section Staleness
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+
+/-- T16a: Two-timescale sparse auxiliary error bound: reusing cached `R - δ` with `‖δ‖ ≤ Δ`
+perturbs the mixed update `mixGrad α S R` by at most `(1 - α) * Δ` for `α ∈ [0, 1]`. -/
+theorem stale_mixGrad_error_bound (α : ℝ) (S R δ : E) (Δ : ℝ)
+    (hα1 : α ≤ 1) (hδ : ‖δ‖ ≤ Δ) :
+    ‖mixGrad α S (R - δ) - mixGrad α S R‖ ≤ (1 - α) * Δ := by
+  have hdiff : mixGrad α S (R - δ) - mixGrad α S R = -(1 - α) • δ := by
+    simp only [mixGrad]
+    module
+  rw [hdiff, norm_smul, Real.norm_eq_abs, abs_neg, abs_of_nonneg (sub_nonneg.mpr hα1)]
+  exact mul_le_mul_of_nonneg_left hδ (sub_nonneg.mpr hα1)
+
+/-- T16b: Quadratic MSE staleness bound: `‖mixGrad α S (R - δ) - g‖^2 ≤ 2‖mixGrad α S R - g‖^2 + 2(1 - α)^2 Δ^2`. -/
+theorem stale_mse_error_bound (α : ℝ) (S R δ g : E) (Δ : ℝ)
+    (hα1 : α ≤ 1) (hδ : ‖δ‖ ≤ Δ) :
+    ‖mixGrad α S (R - δ) - g‖ ^ 2 ≤
+      2 * ‖mixGrad α S R - g‖ ^ 2 + 2 * ((1 - α) * Δ) ^ 2 := by
+  have htri :
+      ‖mixGrad α S (R - δ) - g‖ ≤
+        ‖mixGrad α S R - g‖ + ‖mixGrad α S (R - δ) - mixGrad α S R‖ := by
+    have heq :
+        mixGrad α S (R - δ) - g =
+          (mixGrad α S R - g) + (mixGrad α S (R - δ) - mixGrad α S R) := by
+      abel
+    rw [heq]
+    exact norm_add_le _ _
+  have hstale := stale_mixGrad_error_bound α S R δ Δ hα1 hδ
+  have hcomb : ‖mixGrad α S (R - δ) - g‖ ≤ ‖mixGrad α S R - g‖ + (1 - α) * Δ := by linarith
+  have hsq :
+      ‖mixGrad α S (R - δ) - g‖ ^ 2 ≤ (‖mixGrad α S R - g‖ + (1 - α) * Δ) ^ 2 := by
+    have hnn : 0 ≤ ‖mixGrad α S (R - δ) - g‖ := norm_nonneg _
+    nlinarith
+  have h2ab :
+      (‖mixGrad α S R - g‖ + (1 - α) * Δ) ^ 2 ≤
+        2 * ‖mixGrad α S R - g‖ ^ 2 + 2 * ((1 - α) * Δ) ^ 2 := by
+    have hnn2 : 0 ≤ (‖mixGrad α S R - g‖ - (1 - α) * Δ) ^ 2 := sq_nonneg _
+    linarith
+  exact hsq.trans h2ab
+
+end Staleness
+
+end InformationAndStaleness
 
 end
 

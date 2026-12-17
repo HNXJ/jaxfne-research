@@ -23,3 +23,7 @@ import AgsdrLean.AdaptiveMixing
 #print axioms AgsdrLean.cosine_gate_violates_retention_on_conflict
 #print axioms AgsdrLean.joint_descent_on_preserving_conflict
 #print axioms AgsdrLean.harmful_vs_preserving_conflict_separation
+#print axioms AgsdrLean.deterministic_rule_indistinguishable
+#print axioms AgsdrLean.gradient_only_impossibility_regret
+#print axioms AgsdrLean.stale_mixGrad_error_bound
+#print axioms AgsdrLean.stale_mse_error_bound
