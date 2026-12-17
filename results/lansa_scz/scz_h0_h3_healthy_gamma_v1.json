@@ -1,0 +1,1887 @@
+{
+  "schema_version": "lansa_scz.h0_h3_healthy_gamma.v1",
+  "smoke_mode": true,
+  "seeds": [
+    1001
+  ],
+  "operator": "O1_LSA_excl0.030",
+  "kirchhoff_err": 1.6653345369377348e-16,
+  "stages_h0_h2": {
+    "H0_Spontaneous": {
+      "ssim_100": {
+        "mean": 0.360079017318339,
+        "sem": 0.0
+      },
+      "r_ab": {
+        "mean": 0.9541539583200814,
+        "sem": 0.0
+      },
+      "r_gm40": {
+        "mean": 0.37048162615603336,
+        "sem": 0.0
+      },
+      "sup_gamma_peak_db": {
+        "mean": 5.126776595921422,
+        "sem": 0.0
+      },
+      "sup_gamma_peak_hz": {
+        "mean": 32.0,
+        "sem": 0.0
+      },
+      "sup_gamma_fwhm_hz": {
+        "mean": 6.0,
+        "sem": 0.0
+      },
+      "sup_gamma_raw": {
+        "mean": 23640063.754609566,
+        "sem": 0.0
+      },
+      "sup_gamma_self": {
+        "mean": 1540754.989320812,
+        "sem": 0.0
+      },
+      "sup_gamma_cross": {
+        "mean": 22099308.76528875,
+        "sem": 0.0
+      },
+      "sup_f_cross_gamma": {
+        "mean": 0.9348244148021648,
+        "sem": 0.0
+      },
+      "sup_chi_aper": {
+        "mean": 1.2679239425693112,
+        "sem": 0.0
+      },
+      "mid_gamma_peak_db": {
+        "mean": 4.355534768094619,
+        "sem": 0.0
+      },
+      "deep_ab_mean": {
+        "mean": 211560392.1532898,
+        "sem": 0.0
+      },
+      "S_epv_xcorr_lag_ms": {
+        "mean": 5.0,
+        "sem": 0.0
+      },
+      "S_epv_gamma_coh": {
+        "mean": 0.1443880095522221,
+        "sem": 0.0
+      },
+      "M_epv_gamma_coh": {
+        "mean": 0.4608100863422918,
+        "sem": 0.0
+      },
+      "rates_mean_hz": {
+        "S_E": 1.6944811632518175,
+        "S_PV": 12.761904761904763,
+        "S_SST": 4.67688679245283,
+        "M_E": 4.001380452788514,
+        "M_PV": 16.69782608695652,
+        "D_E": 4.925600343053174,
+        "D_PV": 14.120689655172415
+      },
+      "input_audit": {
+        "input_mean_pA": 0.0,
+        "input_std_pA": 0.0,
+        "input_gamma_peak_db": 0.0
+      },
+      "narrowband_count": 1,
+      "circular_shift_mean": {
+        "sup_gamma_peak_db": 3.2553943009335953,
+        "sup_gamma_raw": 1491082.6776130123,
+        "sup_f_cross_gamma": -0.0431313494358572
+      }
+    },
+    "H1_DC_Step": {
+      "ssim_100": {
+        "mean": 0.33601086110045864,
+        "sem": 0.0
+      },
+      "r_ab": {
+        "mean": 0.9537323992526119,
+        "sem": 0.0
+      },
+      "r_gm40": {
+        "mean": 0.27362704456832576,
+        "sem": 0.0
+      },
+      "sup_gamma_peak_db": {
+        "mean": 5.552502822149253,
+        "sem": 0.0
+      },
+      "sup_gamma_peak_hz": {
+        "mean": 30.0,
+        "sem": 0.0
+      },
+      "sup_gamma_fwhm_hz": {
+        "mean": 10.0,
+        "sem": 0.0
+      },
+      "sup_gamma_raw": {
+        "mean": 31373707.241422918,
+        "sem": 0.0
+      },
+      "sup_gamma_self": {
+        "mean": 2057981.1125393878,
+        "sem": 0.0
+      },
+      "sup_gamma_cross": {
+        "mean": 29315726.12888353,
+        "sem": 0.0
+      },
+      "sup_f_cross_gamma": {
+        "mean": 0.9344042737218438,
+        "sem": 0.0
+      },
+      "sup_chi_aper": {
+        "mean": 1.2766382800149292,
+        "sem": 0.0
+      },
+      "mid_gamma_peak_db": {
+        "mean": 6.64126460966831,
+        "sem": 0.0
+      },
+      "deep_ab_mean": {
+        "mean": 296283898.41641444,
+        "sem": 0.0
+      },
+      "S_epv_xcorr_lag_ms": {
+        "mean": -1.0,
+        "sem": 0.0
+      },
+      "S_epv_gamma_coh": {
+        "mean": 0.24746182729393887,
+        "sem": 0.0
+      },
+      "M_epv_gamma_coh": {
+        "mean": 0.6251194464475817,
+        "sem": 0.0
+      },
+      "rates_mean_hz": {
+        "S_E": 2.5517184401850628,
+        "S_PV": 16.436507936507937,
+        "S_SST": 5.040094339622642,
+        "M_E": 5.231916068470459,
+        "M_PV": 23.452173913043477,
+        "D_E": 4.911663807890223,
+        "D_PV": 16.71551724137931
+      },
+      "input_audit": {
+        "input_mean_pA": 65.0,
+        "input_std_pA": 0.0,
+        "input_gamma_peak_db": 0.0
+      },
+      "narrowband_count": 1,
+      "circular_shift_mean": {
+        "sup_gamma_peak_db": 4.429368081054126,
+        "sup_gamma_raw": 1937768.461643872,
+        "sup_f_cross_gamma": -0.0675103445174781
+      },
+      "contrast_vs_h0": {
+        "sup_gamma_raw": {
+          "mean_delta": 7733643.4868133515,
+          "sem_paired": 0.0,
+          "ci95": [
+            7733643.4868133515,
+            7733643.4868133515
+          ]
+        },
+        "sup_gamma_peak_db": {
+          "mean_delta": 0.4257262262278312,
+          "sem_paired": 0.0,
+          "ci95": [
+            0.4257262262278312,
+            0.4257262262278312
+          ]
+        },
+        "sup_gamma_self": {
+          "mean_delta": 517226.1232185757,
+          "sem_paired": 0.0,
+          "ci95": [
+            517226.1232185757,
+            517226.1232185757
+          ]
+        },
+        "sup_gamma_cross": {
+          "mean_delta": 7216417.363594778,
+          "sem_paired": 0.0,
+          "ci95": [
+            7216417.363594778,
+            7216417.363594778
+          ]
+        },
+        "S_epv_gamma_coh": {
+          "mean_delta": 0.10307381774171676,
+          "sem_paired": 0.0,
+          "ci95": [
+            0.10307381774171676,
+            0.10307381774171676
+          ]
+        },
+        "ssim_100": {
+          "mean_delta": -0.024068156217880388,
+          "sem_paired": 0.0,
+          "ci95": [
+            -0.024068156217880388,
+            -0.024068156217880388
+          ]
+        }
+      }
+    },
+    "H1_Poisson_Shot": {
+      "ssim_100": {
+        "mean": 0.3335335736506339,
+        "sem": 0.0
+      },
+      "r_ab": {
+        "mean": 0.9165986666381557,
+        "sem": 0.0
+      },
+      "r_gm40": {
+        "mean": 0.3582497831777192,
+        "sem": 0.0
+      },
+      "sup_gamma_peak_db": {
+        "mean": 4.147614328518471,
+        "sem": 0.0
+      },
+      "sup_gamma_peak_hz": {
+        "mean": 44.0,
+        "sem": 0.0
+      },
+      "sup_gamma_fwhm_hz": {
+        "mean": 6.0,
+        "sem": 0.0
+      },
+      "sup_gamma_raw": {
+        "mean": 44468806.38206854,
+        "sem": 0.0
+      },
+      "sup_gamma_self": {
+        "mean": 2372410.300941166,
+        "sem": 0.0
+      },
+      "sup_gamma_cross": {
+        "mean": 42096396.081127375,
+        "sem": 0.0
+      },
+      "sup_f_cross_gamma": {
+        "mean": 0.9466500116832952,
+        "sem": 0.0
+      },
+      "sup_chi_aper": {
+        "mean": 1.7208506921878208,
+        "sem": 0.0
+      },
+      "mid_gamma_peak_db": {
+        "mean": 4.319505234385554,
+        "sem": 0.0
+      },
+      "deep_ab_mean": {
+        "mean": 734153949.9815335,
+        "sem": 0.0
+      },
+      "S_epv_xcorr_lag_ms": {
+        "mean": -1.0,
+        "sem": 0.0
+      },
+      "S_epv_gamma_coh": {
+        "mean": 0.39023805639459047,
+        "sem": 0.0
+      },
+      "M_epv_gamma_coh": {
+        "mean": 0.647689383231489,
+        "sem": 0.0
+      },
+      "rates_mean_hz": {
+        "S_E": 2.64920687376074,
+        "S_PV": 17.178571428571427,
+        "S_SST": 5.162735849056604,
+        "M_E": 5.615405853119824,
+        "M_PV": 24.234782608695653,
+        "D_E": 4.90180102915952,
+        "D_PV": 17.913793103448278
+      },
+      "input_audit": {
+        "input_mean_pA": 65.00000000000001,
+        "input_std_pA": 39.83313098715322,
+        "input_gamma_peak_db": 3.118074914318405
+      },
+      "narrowband_count": 1,
+      "circular_shift_mean": {
+        "sup_gamma_peak_db": 3.365972776258989,
+        "sup_gamma_raw": 2046454.9349278908,
+        "sup_f_cross_gamma": -0.1173616296727969
+      },
+      "contrast_vs_h0": {
+        "sup_gamma_raw": {
+          "mean_delta": 20828742.62745897,
+          "sem_paired": 0.0,
+          "ci95": [
+            20828742.62745897,
+            20828742.62745897
+          ]
+        },
+        "sup_gamma_peak_db": {
+          "mean_delta": -0.979162267402951,
+          "sem_paired": 0.0,
+          "ci95": [
+            -0.979162267402951,
+            -0.979162267402951
+          ]
+        },
+        "sup_gamma_self": {
+          "mean_delta": 831655.311620354,
+          "sem_paired": 0.0,
+          "ci95": [
+            831655.311620354,
+            831655.311620354
+          ]
+        },
+        "sup_gamma_cross": {
+          "mean_delta": 19997087.315838624,
+          "sem_paired": 0.0,
+          "ci95": [
+            19997087.315838624,
+            19997087.315838624
+          ]
+        },
+        "S_epv_gamma_coh": {
+          "mean_delta": 0.24585004684236836,
+          "sem_paired": 0.0,
+          "ci95": [
+            0.24585004684236836,
+            0.24585004684236836
+          ]
+        },
+        "ssim_100": {
+          "mean_delta": -0.026545443667705115,
+          "sem_paired": 0.0,
+          "ci95": [
+            -0.026545443667705115,
+            -0.026545443667705115
+          ]
+        }
+      }
+    },
+    "H1_SlowEnv_1Hz": {
+      "ssim_100": {
+        "mean": 0.3274271179027538,
+        "sem": 0.0
+      },
+      "r_ab": {
+        "mean": 0.9435934561571087,
+        "sem": 0.0
+      },
+      "r_gm40": {
+        "mean": 0.27745824621796805,
+        "sem": 0.0
+      },
+      "sup_gamma_peak_db": {
+        "mean": 5.583107507549547,
+        "sem": 0.0
+      },
+      "sup_gamma_peak_hz": {
+        "mean": 56.0,
+        "sem": 0.0
+      },
+      "sup_gamma_fwhm_hz": {
+        "mean": 14.0,
+        "sem": 0.0
+      },
+      "sup_gamma_raw": {
+        "mean": 27727032.18660634,
+        "sem": 0.0
+      },
+      "sup_gamma_self": {
+        "mean": 2067229.6386096328,
+        "sem": 0.0
+      },
+      "sup_gamma_cross": {
+        "mean": 25659802.547996707,
+        "sem": 0.0
+      },
+      "sup_f_cross_gamma": {
+        "mean": 0.9254435301731206,
+        "sem": 0.0
+      },
+      "sup_chi_aper": {
+        "mean": 1.3035228524052622,
+        "sem": 0.0
+      },
+      "mid_gamma_peak_db": {
+        "mean": 7.67180956659812,
+        "sem": 0.0
+      },
+      "deep_ab_mean": {
+        "mean": 298729639.4861977,
+        "sem": 0.0
+      },
+      "S_epv_xcorr_lag_ms": {
+        "mean": -1.0,
+        "sem": 0.0
+      },
+      "S_epv_gamma_coh": {
+        "mean": 0.25463122734857474,
+        "sem": 0.0
+      },
+      "M_epv_gamma_coh": {
+        "mean": 0.651436524114043,
+        "sem": 0.0
+      },
+      "rates_mean_hz": {
+        "S_E": 2.557666886979511,
+        "S_PV": 16.575396825396826,
+        "S_SST": 5.009433962264151,
+        "M_E": 5.269326339039205,
+        "M_PV": 23.345652173913045,
+        "D_E": 4.913379073756432,
+        "D_PV": 16.767241379310345
+      },
+      "input_audit": {
+        "input_mean_pA": 65.0,
+        "input_std_pA": 29.875261505131633,
+        "input_gamma_peak_db": -0.47158451971072424
+      },
+      "narrowband_count": 1,
+      "contrast_vs_h0": {
+        "sup_gamma_raw": {
+          "mean_delta": 4086968.431996774,
+          "sem_paired": 0.0,
+          "ci95": [
+            4086968.431996774,
+            4086968.431996774
+          ]
+        },
+        "sup_gamma_peak_db": {
+          "mean_delta": 0.45633091162812534,
+          "sem_paired": 0.0,
+          "ci95": [
+            0.45633091162812534,
+            0.45633091162812534
+          ]
+        },
+        "sup_gamma_self": {
+          "mean_delta": 526474.6492888208,
+          "sem_paired": 0.0,
+          "ci95": [
+            526474.6492888208,
+            526474.6492888208
+          ]
+        },
+        "sup_gamma_cross": {
+          "mean_delta": 3560493.7827079557,
+          "sem_paired": 0.0,
+          "ci95": [
+            3560493.7827079557,
+            3560493.7827079557
+          ]
+        },
+        "S_epv_gamma_coh": {
+          "mean_delta": 0.11024321779635263,
+          "sem_paired": 0.0,
+          "ci95": [
+            0.11024321779635263,
+            0.11024321779635263
+          ]
+        },
+        "ssim_100": {
+          "mean_delta": -0.03265189941558522,
+          "sem_paired": 0.0,
+          "ci95": [
+            -0.03265189941558522,
+            -0.03265189941558522
+          ]
+        }
+      }
+    },
+    "H1_MatchedRate_Bg": {
+      "ssim_100": {
+        "mean": 0.30269492498875494,
+        "sem": 0.0
+      },
+      "r_ab": {
+        "mean": 0.944647882893716,
+        "sem": 0.0
+      },
+      "r_gm40": {
+        "mean": 0.23548129942451568,
+        "sem": 0.0
+      },
+      "sup_gamma_peak_db": {
+        "mean": 4.953457561819597,
+        "sem": 0.0
+      },
+      "sup_gamma_peak_hz": {
+        "mean": 42.0,
+        "sem": 0.0
+      },
+      "sup_gamma_fwhm_hz": {
+        "mean": 12.0,
+        "sem": 0.0
+      },
+      "sup_gamma_raw": {
+        "mean": 29360973.022149768,
+        "sem": 0.0
+      },
+      "sup_gamma_self": {
+        "mean": 1971182.9196636507,
+        "sem": 0.0
+      },
+      "sup_gamma_cross": {
+        "mean": 27389790.102486122,
+        "sem": 0.0
+      },
+      "sup_f_cross_gamma": {
+        "mean": 0.9328638421425407,
+        "sem": 0.0
+      },
+      "sup_chi_aper": {
+        "mean": 1.1854247565953582,
+        "sem": 0.0
+      },
+      "mid_gamma_peak_db": {
+        "mean": 4.928471033933601,
+        "sem": 0.0
+      },
+      "deep_ab_mean": {
+        "mean": 263283527.22026548,
+        "sem": 0.0
+      },
+      "S_epv_xcorr_lag_ms": {
+        "mean": -2.0,
+        "sem": 0.0
+      },
+      "S_epv_gamma_coh": {
+        "mean": 0.23842612271864347,
+        "sem": 0.0
+      },
+      "M_epv_gamma_coh": {
+        "mean": 0.5418954029145279,
+        "sem": 0.0
+      },
+      "rates_mean_hz": {
+        "S_E": 2.6554857898215465,
+        "S_PV": 16.49206349206349,
+        "S_SST": 5.091981132075472,
+        "M_E": 4.6220320265046935,
+        "M_PV": 20.558695652173913,
+        "D_E": 4.922384219554031,
+        "D_PV": 15.732758620689655
+      },
+      "input_audit": {
+        "input_mean_pA": 0.0,
+        "input_std_pA": 0.0,
+        "input_gamma_peak_db": 0.0
+      },
+      "narrowband_count": 1,
+      "circular_shift_mean": {
+        "sup_gamma_peak_db": 4.442472176790298,
+        "sup_gamma_raw": 1890742.2662065362,
+        "sup_f_cross_gamma": -0.04827035088167043
+      },
+      "contrast_vs_h0": {
+        "sup_gamma_raw": {
+          "mean_delta": 5720909.267540202,
+          "sem_paired": 0.0,
+          "ci95": [
+            5720909.267540202,
+            5720909.267540202
+          ]
+        },
+        "sup_gamma_peak_db": {
+          "mean_delta": -0.1733190341018247,
+          "sem_paired": 0.0,
+          "ci95": [
+            -0.1733190341018247,
+            -0.1733190341018247
+          ]
+        },
+        "sup_gamma_self": {
+          "mean_delta": 430427.93034283863,
+          "sem_paired": 0.0,
+          "ci95": [
+            430427.93034283863,
+            430427.93034283863
+          ]
+        },
+        "sup_gamma_cross": {
+          "mean_delta": 5290481.337197371,
+          "sem_paired": 0.0,
+          "ci95": [
+            5290481.337197371,
+            5290481.337197371
+          ]
+        },
+        "S_epv_gamma_coh": {
+          "mean_delta": 0.09403811316642136,
+          "sem_paired": 0.0,
+          "ci95": [
+            0.09403811316642136,
+            0.09403811316642136
+          ]
+        },
+        "ssim_100": {
+          "mean_delta": -0.05738409232958408,
+          "sem_paired": 0.0,
+          "ci95": [
+            -0.05738409232958408,
+            -0.05738409232958408
+          ]
+        }
+      }
+    }
+  },
+  "stage_h3_perturbations": {
+    "H3_Healthy": {
+      "spontaneous": {
+        "ssim_100": {
+          "mean": 0.360079017318339,
+          "sem": 0.0
+        },
+        "r_ab": {
+          "mean": 0.9541539583200814,
+          "sem": 0.0
+        },
+        "r_gm40": {
+          "mean": 0.37048162615603336,
+          "sem": 0.0
+        },
+        "sup_gamma_peak_db": {
+          "mean": 5.126776595921422,
+          "sem": 0.0
+        },
+        "sup_gamma_peak_hz": {
+          "mean": 32.0,
+          "sem": 0.0
+        },
+        "sup_gamma_fwhm_hz": {
+          "mean": 6.0,
+          "sem": 0.0
+        },
+        "sup_gamma_raw": {
+          "mean": 23640063.754609566,
+          "sem": 0.0
+        },
+        "sup_gamma_self": {
+          "mean": 1540754.989320812,
+          "sem": 0.0
+        },
+        "sup_gamma_cross": {
+          "mean": 22099308.76528875,
+          "sem": 0.0
+        },
+        "sup_f_cross_gamma": {
+          "mean": 0.9348244148021648,
+          "sem": 0.0
+        },
+        "sup_chi_aper": {
+          "mean": 1.2679239425693112,
+          "sem": 0.0
+        },
+        "mid_gamma_peak_db": {
+          "mean": 4.355534768094619,
+          "sem": 0.0
+        },
+        "deep_ab_mean": {
+          "mean": 211560392.1532898,
+          "sem": 0.0
+        },
+        "S_epv_xcorr_lag_ms": {
+          "mean": 5.0,
+          "sem": 0.0
+        },
+        "S_epv_gamma_coh": {
+          "mean": 0.1443880095522221,
+          "sem": 0.0
+        },
+        "M_epv_gamma_coh": {
+          "mean": 0.4608100863422918,
+          "sem": 0.0
+        },
+        "rates_mean_hz": {
+          "S_E": 1.6944811632518175,
+          "S_PV": 12.761904761904763,
+          "S_SST": 4.67688679245283,
+          "M_E": 4.001380452788514,
+          "M_PV": 16.69782608695652,
+          "D_E": 4.925600343053174,
+          "D_PV": 14.120689655172415
+        },
+        "input_audit": {
+          "input_mean_pA": 0.0,
+          "input_std_pA": 0.0,
+          "input_gamma_peak_db": 0.0
+        },
+        "narrowband_count": 1
+      },
+      "stim_dc": {
+        "ssim_100": {
+          "mean": 0.33601086110045864,
+          "sem": 0.0
+        },
+        "r_ab": {
+          "mean": 0.9537323992526119,
+          "sem": 0.0
+        },
+        "r_gm40": {
+          "mean": 0.27362704456832576,
+          "sem": 0.0
+        },
+        "sup_gamma_peak_db": {
+          "mean": 5.552502822149253,
+          "sem": 0.0
+        },
+        "sup_gamma_peak_hz": {
+          "mean": 30.0,
+          "sem": 0.0
+        },
+        "sup_gamma_fwhm_hz": {
+          "mean": 10.0,
+          "sem": 0.0
+        },
+        "sup_gamma_raw": {
+          "mean": 31373707.241422918,
+          "sem": 0.0
+        },
+        "sup_gamma_self": {
+          "mean": 2057981.1125393878,
+          "sem": 0.0
+        },
+        "sup_gamma_cross": {
+          "mean": 29315726.12888353,
+          "sem": 0.0
+        },
+        "sup_f_cross_gamma": {
+          "mean": 0.9344042737218438,
+          "sem": 0.0
+        },
+        "sup_chi_aper": {
+          "mean": 1.2766382800149292,
+          "sem": 0.0
+        },
+        "mid_gamma_peak_db": {
+          "mean": 6.64126460966831,
+          "sem": 0.0
+        },
+        "deep_ab_mean": {
+          "mean": 296283898.41641444,
+          "sem": 0.0
+        },
+        "S_epv_xcorr_lag_ms": {
+          "mean": -1.0,
+          "sem": 0.0
+        },
+        "S_epv_gamma_coh": {
+          "mean": 0.24746182729393887,
+          "sem": 0.0
+        },
+        "M_epv_gamma_coh": {
+          "mean": 0.6251194464475817,
+          "sem": 0.0
+        },
+        "rates_mean_hz": {
+          "S_E": 2.5517184401850628,
+          "S_PV": 16.436507936507937,
+          "S_SST": 5.040094339622642,
+          "M_E": 5.231916068470459,
+          "M_PV": 23.452173913043477,
+          "D_E": 4.911663807890223,
+          "D_PV": 16.71551724137931
+        },
+        "input_audit": {
+          "input_mean_pA": 65.0,
+          "input_std_pA": 0.0,
+          "input_gamma_peak_db": 0.0
+        },
+        "narrowband_count": 1
+      }
+    },
+    "H3_Red_S_PV_50": {
+      "spontaneous": {
+        "ssim_100": {
+          "mean": 0.11610482969757585,
+          "sem": 0.0
+        },
+        "r_ab": {
+          "mean": 0.7820286731590422,
+          "sem": 0.0
+        },
+        "r_gm40": {
+          "mean": -0.09399135402136073,
+          "sem": 0.0
+        },
+        "sup_gamma_peak_db": {
+          "mean": 5.492124159896832,
+          "sem": 0.0
+        },
+        "sup_gamma_peak_hz": {
+          "mean": 46.0,
+          "sem": 0.0
+        },
+        "sup_gamma_fwhm_hz": {
+          "mean": 6.0,
+          "sem": 0.0
+        },
+        "sup_gamma_raw": {
+          "mean": 14453161.017050495,
+          "sem": 0.0
+        },
+        "sup_gamma_self": {
+          "mean": 1164486.835967414,
+          "sem": 0.0
+        },
+        "sup_gamma_cross": {
+          "mean": 13288674.181083085,
+          "sem": 0.0
+        },
+        "sup_f_cross_gamma": {
+          "mean": 0.9194303007768572,
+          "sem": 0.0
+        },
+        "sup_chi_aper": {
+          "mean": 1.5426053716824033,
+          "sem": 0.0
+        },
+        "mid_gamma_peak_db": {
+          "mean": 4.762860022140491,
+          "sem": 0.0
+        },
+        "deep_ab_mean": {
+          "mean": 172614075.81152135,
+          "sem": 0.0
+        },
+        "S_epv_xcorr_lag_ms": {
+          "mean": 7.0,
+          "sem": 0.0
+        },
+        "S_epv_gamma_coh": {
+          "mean": 0.1509513479464737,
+          "sem": 0.0
+        },
+        "M_epv_gamma_coh": {
+          "mean": 0.441801934928558,
+          "sem": 0.0
+        },
+        "rates_mean_hz": {
+          "S_E": 1.8747521480502314,
+          "S_PV": 12.448412698412698,
+          "S_SST": 4.964622641509434,
+          "M_E": 3.986195472114854,
+          "M_PV": 16.645652173913042,
+          "D_E": 4.943396226415095,
+          "D_PV": 14.060344827586206
+        },
+        "input_audit": {
+          "input_mean_pA": 0.0,
+          "input_std_pA": 0.0,
+          "input_gamma_peak_db": 0.0
+        },
+        "narrowband_count": 1,
+        "contrast_vs_healthy": {
+          "sup_gamma_raw": {
+            "mean_delta": -9186902.73755907,
+            "sem_paired": 0.0,
+            "ci95": [
+              -9186902.73755907,
+              -9186902.73755907
+            ]
+          },
+          "sup_gamma_peak_db": {
+            "mean_delta": 0.36534756397541024,
+            "sem_paired": 0.0,
+            "ci95": [
+              0.36534756397541024,
+              0.36534756397541024
+            ]
+          },
+          "sup_gamma_self": {
+            "mean_delta": -376268.15335339797,
+            "sem_paired": 0.0,
+            "ci95": [
+              -376268.15335339797,
+              -376268.15335339797
+            ]
+          },
+          "sup_gamma_cross": {
+            "mean_delta": -8810634.584205667,
+            "sem_paired": 0.0,
+            "ci95": [
+              -8810634.584205667,
+              -8810634.584205667
+            ]
+          },
+          "S_epv_gamma_coh": {
+            "mean_delta": 0.006563338394251578,
+            "sem_paired": 0.0,
+            "ci95": [
+              0.006563338394251578,
+              0.006563338394251578
+            ]
+          }
+        }
+      },
+      "stim_dc": {
+        "ssim_100": {
+          "mean": 0.08823261991620586,
+          "sem": 0.0
+        },
+        "r_ab": {
+          "mean": 0.7921391944346655,
+          "sem": 0.0
+        },
+        "r_gm40": {
+          "mean": -0.2165230971930283,
+          "sem": 0.0
+        },
+        "sup_gamma_peak_db": {
+          "mean": 8.298059215199721,
+          "sem": 0.0
+        },
+        "sup_gamma_peak_hz": {
+          "mean": 30.0,
+          "sem": 0.0
+        },
+        "sup_gamma_fwhm_hz": {
+          "mean": 8.0,
+          "sem": 0.0
+        },
+        "sup_gamma_raw": {
+          "mean": 22709398.535522595,
+          "sem": 0.0
+        },
+        "sup_gamma_self": {
+          "mean": 1490374.7281605727,
+          "sem": 0.0
+        },
+        "sup_gamma_cross": {
+          "mean": 21219023.807362027,
+          "sem": 0.0
+        },
+        "sup_f_cross_gamma": {
+          "mean": 0.9343718977924808,
+          "sem": 0.0
+        },
+        "sup_chi_aper": {
+          "mean": 1.4498221520001662,
+          "sem": 0.0
+        },
+        "mid_gamma_peak_db": {
+          "mean": 6.384769348317367,
+          "sem": 0.0
+        },
+        "deep_ab_mean": {
+          "mean": 224187868.54032227,
+          "sem": 0.0
+        },
+        "S_epv_xcorr_lag_ms": {
+          "mean": -2.0,
+          "sem": 0.0
+        },
+        "S_epv_gamma_coh": {
+          "mean": 0.18250977329656318,
+          "sem": 0.0
+        },
+        "M_epv_gamma_coh": {
+          "mean": 0.6269022857423163,
+          "sem": 0.0
+        },
+        "rates_mean_hz": {
+          "S_E": 2.880039656311963,
+          "S_PV": 15.325396825396826,
+          "S_SST": 5.518867924528302,
+          "M_E": 5.1956101601325235,
+          "M_PV": 23.456521739130434,
+          "D_E": 4.917667238421956,
+          "D_PV": 16.698275862068964
+        },
+        "input_audit": {
+          "input_mean_pA": 65.0,
+          "input_std_pA": 0.0,
+          "input_gamma_peak_db": 0.0
+        },
+        "narrowband_count": 1,
+        "contrast_vs_healthy": {
+          "sup_gamma_raw": {
+            "mean_delta": -8664308.705900323,
+            "sem_paired": 0.0,
+            "ci95": [
+              -8664308.705900323,
+              -8664308.705900323
+            ]
+          },
+          "sup_gamma_peak_db": {
+            "mean_delta": 2.7455563930504683,
+            "sem_paired": 0.0,
+            "ci95": [
+              2.7455563930504683,
+              2.7455563930504683
+            ]
+          },
+          "sup_gamma_self": {
+            "mean_delta": -567606.3843788151,
+            "sem_paired": 0.0,
+            "ci95": [
+              -567606.3843788151,
+              -567606.3843788151
+            ]
+          },
+          "sup_gamma_cross": {
+            "mean_delta": -8096702.321521502,
+            "sem_paired": 0.0,
+            "ci95": [
+              -8096702.321521502,
+              -8096702.321521502
+            ]
+          },
+          "S_epv_gamma_coh": {
+            "mean_delta": -0.06495205399737569,
+            "sem_paired": 0.0,
+            "ci95": [
+              -0.06495205399737569,
+              -0.06495205399737569
+            ]
+          }
+        }
+      },
+      "stimulus_evoked_delta_vs_healthy": {
+        "delta_gamma_raw_ratio": 1.5712409561294003,
+        "healthy_gamma_raw_ratio": 1.327141397209869,
+        "delta_peak_db_diff": 2.380208829075058
+      }
+    },
+    "H3_Red_S_SST_50": {
+      "spontaneous": {
+        "ssim_100": {
+          "mean": 0.28975776466788217,
+          "sem": 0.0
+        },
+        "r_ab": {
+          "mean": 0.9702376105902952,
+          "sem": 0.0
+        },
+        "r_gm40": {
+          "mean": 0.20458983962835328,
+          "sem": 0.0
+        },
+        "sup_gamma_peak_db": {
+          "mean": 6.7403929203121296,
+          "sem": 0.0
+        },
+        "sup_gamma_peak_hz": {
+          "mean": 30.0,
+          "sem": 0.0
+        },
+        "sup_gamma_fwhm_hz": {
+          "mean": 14.0,
+          "sem": 0.0
+        },
+        "sup_gamma_raw": {
+          "mean": 21951665.861066975,
+          "sem": 0.0
+        },
+        "sup_gamma_self": {
+          "mean": 1540870.336705975,
+          "sem": 0.0
+        },
+        "sup_gamma_cross": {
+          "mean": 20410795.524361003,
+          "sem": 0.0
+        },
+        "sup_f_cross_gamma": {
+          "mean": 0.9298062230694378,
+          "sem": 0.0
+        },
+        "sup_chi_aper": {
+          "mean": 1.1742704993993334,
+          "sem": 0.0
+        },
+        "mid_gamma_peak_db": {
+          "mean": 5.9421160326862035,
+          "sem": 0.0
+        },
+        "deep_ab_mean": {
+          "mean": 191204705.43684712,
+          "sem": 0.0
+        },
+        "S_epv_xcorr_lag_ms": {
+          "mean": -2.0,
+          "sem": 0.0
+        },
+        "S_epv_gamma_coh": {
+          "mean": 0.1621859178671549,
+          "sem": 0.0
+        },
+        "M_epv_gamma_coh": {
+          "mean": 0.43151793619427403,
+          "sem": 0.0
+        },
+        "rates_mean_hz": {
+          "S_E": 1.8375743555849307,
+          "S_PV": 14.432539682539682,
+          "S_SST": 4.877358490566038,
+          "M_E": 3.921314191054666,
+          "M_PV": 17.419565217391305,
+          "D_E": 4.936106346483705,
+          "D_PV": 14.318965517241379
+        },
+        "input_audit": {
+          "input_mean_pA": 0.0,
+          "input_std_pA": 0.0,
+          "input_gamma_peak_db": 0.0
+        },
+        "narrowband_count": 1,
+        "contrast_vs_healthy": {
+          "sup_gamma_raw": {
+            "mean_delta": -1688397.8935425915,
+            "sem_paired": 0.0,
+            "ci95": [
+              -1688397.8935425915,
+              -1688397.8935425915
+            ]
+          },
+          "sup_gamma_peak_db": {
+            "mean_delta": 1.6136163243907076,
+            "sem_paired": 0.0,
+            "ci95": [
+              1.6136163243907076,
+              1.6136163243907076
+            ]
+          },
+          "sup_gamma_self": {
+            "mean_delta": 115.34738516295329,
+            "sem_paired": 0.0,
+            "ci95": [
+              115.34738516295329,
+              115.34738516295329
+            ]
+          },
+          "sup_gamma_cross": {
+            "mean_delta": -1688513.2409277484,
+            "sem_paired": 0.0,
+            "ci95": [
+              -1688513.2409277484,
+              -1688513.2409277484
+            ]
+          },
+          "S_epv_gamma_coh": {
+            "mean_delta": 0.017797908314932775,
+            "sem_paired": 0.0,
+            "ci95": [
+              0.017797908314932775,
+              0.017797908314932775
+            ]
+          }
+        }
+      },
+      "stim_dc": {
+        "ssim_100": {
+          "mean": 0.27617283613506144,
+          "sem": 0.0
+        },
+        "r_ab": {
+          "mean": 0.9547575188861189,
+          "sem": 0.0
+        },
+        "r_gm40": {
+          "mean": 0.15623125416706296,
+          "sem": 0.0
+        },
+        "sup_gamma_peak_db": {
+          "mean": 6.245323505871817,
+          "sem": 0.0
+        },
+        "sup_gamma_peak_hz": {
+          "mean": 32.0,
+          "sem": 0.0
+        },
+        "sup_gamma_fwhm_hz": {
+          "mean": 14.0,
+          "sem": 0.0
+        },
+        "sup_gamma_raw": {
+          "mean": 32193241.175555184,
+          "sem": 0.0
+        },
+        "sup_gamma_self": {
+          "mean": 1983319.1546054254,
+          "sem": 0.0
+        },
+        "sup_gamma_cross": {
+          "mean": 30209922.020949755,
+          "sem": 0.0
+        },
+        "sup_f_cross_gamma": {
+          "mean": 0.9383933061045312,
+          "sem": 0.0
+        },
+        "sup_chi_aper": {
+          "mean": 1.118949486112075,
+          "sem": 0.0
+        },
+        "mid_gamma_peak_db": {
+          "mean": 7.617892707439059,
+          "sem": 0.0
+        },
+        "deep_ab_mean": {
+          "mean": 262697861.40062314,
+          "sem": 0.0
+        },
+        "S_epv_xcorr_lag_ms": {
+          "mean": -1.0,
+          "sem": 0.0
+        },
+        "S_epv_gamma_coh": {
+          "mean": 0.20396954980101967,
+          "sem": 0.0
+        },
+        "M_epv_gamma_coh": {
+          "mean": 0.5594071578727448,
+          "sem": 0.0
+        },
+        "rates_mean_hz": {
+          "S_E": 2.7177792465300725,
+          "S_PV": 18.305555555555557,
+          "S_SST": 5.318396226415095,
+          "M_E": 5.099254555494202,
+          "M_PV": 24.12608695652174,
+          "D_E": 4.92409948542024,
+          "D_PV": 16.82758620689655
+        },
+        "input_audit": {
+          "input_mean_pA": 65.0,
+          "input_std_pA": 0.0,
+          "input_gamma_peak_db": 0.0
+        },
+        "narrowband_count": 1,
+        "contrast_vs_healthy": {
+          "sup_gamma_raw": {
+            "mean_delta": 819533.9341322668,
+            "sem_paired": 0.0,
+            "ci95": [
+              819533.9341322668,
+              819533.9341322668
+            ]
+          },
+          "sup_gamma_peak_db": {
+            "mean_delta": 0.6928206837225641,
+            "sem_paired": 0.0,
+            "ci95": [
+              0.6928206837225641,
+              0.6928206837225641
+            ]
+          },
+          "sup_gamma_self": {
+            "mean_delta": -74661.95793396235,
+            "sem_paired": 0.0,
+            "ci95": [
+              -74661.95793396235,
+              -74661.95793396235
+            ]
+          },
+          "sup_gamma_cross": {
+            "mean_delta": 894195.8920662254,
+            "sem_paired": 0.0,
+            "ci95": [
+              894195.8920662254,
+              894195.8920662254
+            ]
+          },
+          "S_epv_gamma_coh": {
+            "mean_delta": -0.0434922774929192,
+            "sem_paired": 0.0,
+            "ci95": [
+              -0.0434922774929192,
+              -0.0434922774929192
+            ]
+          }
+        }
+      },
+      "stimulus_evoked_delta_vs_healthy": {
+        "delta_gamma_raw_ratio": 1.4665511665177293,
+        "healthy_gamma_raw_ratio": 1.327141397209869,
+        "delta_peak_db_diff": -0.9207956406681435
+      }
+    },
+    "H3_Red_S_PV_SST_50": {
+      "spontaneous": {
+        "ssim_100": {
+          "mean": 0.1515470609629168,
+          "sem": 0.0
+        },
+        "r_ab": {
+          "mean": 0.9041626296391092,
+          "sem": 0.0
+        },
+        "r_gm40": {
+          "mean": -0.19986537534033297,
+          "sem": 0.0
+        },
+        "sup_gamma_peak_db": {
+          "mean": 6.980451947022184,
+          "sem": 0.0
+        },
+        "sup_gamma_peak_hz": {
+          "mean": 30.0,
+          "sem": 0.0
+        },
+        "sup_gamma_fwhm_hz": {
+          "mean": 8.0,
+          "sem": 0.0
+        },
+        "sup_gamma_raw": {
+          "mean": 13945187.678232485,
+          "sem": 0.0
+        },
+        "sup_gamma_self": {
+          "mean": 1054258.1610785257,
+          "sem": 0.0
+        },
+        "sup_gamma_cross": {
+          "mean": 12890929.517153962,
+          "sem": 0.0
+        },
+        "sup_f_cross_gamma": {
+          "mean": 0.9243998585458874,
+          "sem": 0.0
+        },
+        "sup_chi_aper": {
+          "mean": 1.3157564280642533,
+          "sem": 0.0
+        },
+        "mid_gamma_peak_db": {
+          "mean": 4.0383739000376435,
+          "sem": 0.0
+        },
+        "deep_ab_mean": {
+          "mean": 143356406.4165999,
+          "sem": 0.0
+        },
+        "S_epv_xcorr_lag_ms": {
+          "mean": 7.0,
+          "sem": 0.0
+        },
+        "S_epv_gamma_coh": {
+          "mean": 0.135901259119861,
+          "sem": 0.0
+        },
+        "M_epv_gamma_coh": {
+          "mean": 0.4982767252338968,
+          "sem": 0.0
+        },
+        "rates_mean_hz": {
+          "S_E": 2.101454064771976,
+          "S_PV": 12.658730158730158,
+          "S_SST": 5.278301886792453,
+          "M_E": 3.877553837658752,
+          "M_PV": 17.536956521739132,
+          "D_E": 4.955188679245283,
+          "D_PV": 14.310344827586206
+        },
+        "input_audit": {
+          "input_mean_pA": 0.0,
+          "input_std_pA": 0.0,
+          "input_gamma_peak_db": 0.0
+        },
+        "narrowband_count": 1,
+        "contrast_vs_healthy": {
+          "sup_gamma_raw": {
+            "mean_delta": -9694876.07637708,
+            "sem_paired": 0.0,
+            "ci95": [
+              -9694876.07637708,
+              -9694876.07637708
+            ]
+          },
+          "sup_gamma_peak_db": {
+            "mean_delta": 1.8536753511007618,
+            "sem_paired": 0.0,
+            "ci95": [
+              1.8536753511007618,
+              1.8536753511007618
+            ]
+          },
+          "sup_gamma_self": {
+            "mean_delta": -486496.82824228634,
+            "sem_paired": 0.0,
+            "ci95": [
+              -486496.82824228634,
+              -486496.82824228634
+            ]
+          },
+          "sup_gamma_cross": {
+            "mean_delta": -9208379.24813479,
+            "sem_paired": 0.0,
+            "ci95": [
+              -9208379.24813479,
+              -9208379.24813479
+            ]
+          },
+          "S_epv_gamma_coh": {
+            "mean_delta": -0.008486750432361106,
+            "sem_paired": 0.0,
+            "ci95": [
+              -0.008486750432361106,
+              -0.008486750432361106
+            ]
+          }
+        }
+      },
+      "stim_dc": {
+        "ssim_100": {
+          "mean": 0.19446714030153495,
+          "sem": 0.0
+        },
+        "r_ab": {
+          "mean": 0.9296268667070372,
+          "sem": 0.0
+        },
+        "r_gm40": {
+          "mean": -0.01824053273887467,
+          "sem": 0.0
+        },
+        "sup_gamma_peak_db": {
+          "mean": 11.377127345019055,
+          "sem": 0.0
+        },
+        "sup_gamma_peak_hz": {
+          "mean": 30.0,
+          "sem": 0.0
+        },
+        "sup_gamma_fwhm_hz": {
+          "mean": 4.0,
+          "sem": 0.0
+        },
+        "sup_gamma_raw": {
+          "mean": 20189909.16725521,
+          "sem": 0.0
+        },
+        "sup_gamma_self": {
+          "mean": 1341226.8692789383,
+          "sem": 0.0
+        },
+        "sup_gamma_cross": {
+          "mean": 18848682.29797627,
+          "sem": 0.0
+        },
+        "sup_f_cross_gamma": {
+          "mean": 0.9335694451040822,
+          "sem": 0.0
+        },
+        "sup_chi_aper": {
+          "mean": 1.3473778839084474,
+          "sem": 0.0
+        },
+        "mid_gamma_peak_db": {
+          "mean": 7.2342052228591704,
+          "sem": 0.0
+        },
+        "deep_ab_mean": {
+          "mean": 186892490.7890137,
+          "sem": 0.0
+        },
+        "S_epv_xcorr_lag_ms": {
+          "mean": 0.0,
+          "sem": 0.0
+        },
+        "S_epv_gamma_coh": {
+          "mean": 0.1977846902577119,
+          "sem": 0.0
+        },
+        "M_epv_gamma_coh": {
+          "mean": 0.5836392101140285,
+          "sem": 0.0
+        },
+        "rates_mean_hz": {
+          "S_E": 3.192333113020489,
+          "S_PV": 15.579365079365079,
+          "S_SST": 5.936320754716981,
+          "M_E": 5.0659856432909995,
+          "M_PV": 24.26086956521739,
+          "D_E": 4.922169811320755,
+          "D_PV": 16.93103448275862
+        },
+        "input_audit": {
+          "input_mean_pA": 65.0,
+          "input_std_pA": 0.0,
+          "input_gamma_peak_db": 0.0
+        },
+        "narrowband_count": 1,
+        "contrast_vs_healthy": {
+          "sup_gamma_raw": {
+            "mean_delta": -11183798.074167706,
+            "sem_paired": 0.0,
+            "ci95": [
+              -11183798.074167706,
+              -11183798.074167706
+            ]
+          },
+          "sup_gamma_peak_db": {
+            "mean_delta": 5.824624522869802,
+            "sem_paired": 0.0,
+            "ci95": [
+              5.824624522869802,
+              5.824624522869802
+            ]
+          },
+          "sup_gamma_self": {
+            "mean_delta": -716754.2432604495,
+            "sem_paired": 0.0,
+            "ci95": [
+              -716754.2432604495,
+              -716754.2432604495
+            ]
+          },
+          "sup_gamma_cross": {
+            "mean_delta": -10467043.83090726,
+            "sem_paired": 0.0,
+            "ci95": [
+              -10467043.83090726,
+              -10467043.83090726
+            ]
+          },
+          "S_epv_gamma_coh": {
+            "mean_delta": -0.049677137036226976,
+            "sem_paired": 0.0,
+            "ci95": [
+              -0.049677137036226976,
+              -0.049677137036226976
+            ]
+          }
+        }
+      },
+      "stimulus_evoked_delta_vs_healthy": {
+        "delta_gamma_raw_ratio": 1.4478047648487602,
+        "healthy_gamma_raw_ratio": 1.327141397209869,
+        "delta_peak_db_diff": 3.97094917176904
+      }
+    },
+    "H3_PV_Tau_8ms": {
+      "spontaneous": {
+        "ssim_100": {
+          "mean": 0.2569907978084974,
+          "sem": 0.0
+        },
+        "r_ab": {
+          "mean": 0.9561818696223395,
+          "sem": 0.0
+        },
+        "r_gm40": {
+          "mean": 0.051512330520956426,
+          "sem": 0.0
+        },
+        "sup_gamma_peak_db": {
+          "mean": 5.466486812547696,
+          "sem": 0.0
+        },
+        "sup_gamma_peak_hz": {
+          "mean": 44.0,
+          "sem": 0.0
+        },
+        "sup_gamma_fwhm_hz": {
+          "mean": 12.0,
+          "sem": 0.0
+        },
+        "sup_gamma_raw": {
+          "mean": 20319596.493519932,
+          "sem": 0.0
+        },
+        "sup_gamma_self": {
+          "mean": 1562851.379985521,
+          "sem": 0.0
+        },
+        "sup_gamma_cross": {
+          "mean": 18756745.113534413,
+          "sem": 0.0
+        },
+        "sup_f_cross_gamma": {
+          "mean": 0.9230864953207153,
+          "sem": 0.0
+        },
+        "sup_chi_aper": {
+          "mean": 1.50896512045978,
+          "sem": 0.0
+        },
+        "mid_gamma_peak_db": {
+          "mean": 7.283441643126425,
+          "sem": 0.0
+        },
+        "deep_ab_mean": {
+          "mean": 238044719.7383641,
+          "sem": 0.0
+        },
+        "S_epv_xcorr_lag_ms": {
+          "mean": -1.0,
+          "sem": 0.0
+        },
+        "S_epv_gamma_coh": {
+          "mean": 0.15729968037153705,
+          "sem": 0.0
+        },
+        "M_epv_gamma_coh": {
+          "mean": 0.5951961119193938,
+          "sem": 0.0
+        },
+        "rates_mean_hz": {
+          "S_E": 1.6212822207534698,
+          "S_PV": 10.80952380952381,
+          "S_SST": 4.46933962264151,
+          "M_E": 3.7722252898950854,
+          "M_PV": 13.082608695652175,
+          "D_E": 4.950042881646655,
+          "D_PV": 14.241379310344827
+        },
+        "input_audit": {
+          "input_mean_pA": 0.0,
+          "input_std_pA": 0.0,
+          "input_gamma_peak_db": 0.0
+        },
+        "narrowband_count": 1,
+        "contrast_vs_healthy": {
+          "sup_gamma_raw": {
+            "mean_delta": -3320467.261089634,
+            "sem_paired": 0.0,
+            "ci95": [
+              -3320467.261089634,
+              -3320467.261089634
+            ]
+          },
+          "sup_gamma_peak_db": {
+            "mean_delta": 0.33971021662627443,
+            "sem_paired": 0.0,
+            "ci95": [
+              0.33971021662627443,
+              0.33971021662627443
+            ]
+          },
+          "sup_gamma_self": {
+            "mean_delta": 22096.390664709033,
+            "sem_paired": 0.0,
+            "ci95": [
+              22096.390664709033,
+              22096.390664709033
+            ]
+          },
+          "sup_gamma_cross": {
+            "mean_delta": -3342563.6517543383,
+            "sem_paired": 0.0,
+            "ci95": [
+              -3342563.6517543383,
+              -3342563.6517543383
+            ]
+          },
+          "S_epv_gamma_coh": {
+            "mean_delta": 0.012911670819314935,
+            "sem_paired": 0.0,
+            "ci95": [
+              0.012911670819314935,
+              0.012911670819314935
+            ]
+          }
+        }
+      },
+      "stim_dc": {
+        "ssim_100": {
+          "mean": 0.33742743362556876,
+          "sem": 0.0
+        },
+        "r_ab": {
+          "mean": 0.9066638733229015,
+          "sem": 0.0
+        },
+        "r_gm40": {
+          "mean": 0.469190546364063,
+          "sem": 0.0
+        },
+        "sup_gamma_peak_db": {
+          "mean": 5.810178593976682,
+          "sem": 0.0
+        },
+        "sup_gamma_peak_hz": {
+          "mean": 46.0,
+          "sem": 0.0
+        },
+        "sup_gamma_fwhm_hz": {
+          "mean": 14.0,
+          "sem": 0.0
+        },
+        "sup_gamma_raw": {
+          "mean": 32297283.524170782,
+          "sem": 0.0
+        },
+        "sup_gamma_self": {
+          "mean": 2008698.2530808046,
+          "sem": 0.0
+        },
+        "sup_gamma_cross": {
+          "mean": 30288585.27108998,
+          "sem": 0.0
+        },
+        "sup_f_cross_gamma": {
+          "mean": 0.9378059689887688,
+          "sem": 0.0
+        },
+        "sup_chi_aper": {
+          "mean": 1.4025392646589612,
+          "sem": 0.0
+        },
+        "mid_gamma_peak_db": {
+          "mean": 9.391497272583397,
+          "sem": 0.0
+        },
+        "deep_ab_mean": {
+          "mean": 469260956.5687929,
+          "sem": 0.0
+        },
+        "S_epv_xcorr_lag_ms": {
+          "mean": -1.0,
+          "sem": 0.0
+        },
+        "S_epv_gamma_coh": {
+          "mean": 0.27012733438103514,
+          "sem": 0.0
+        },
+        "M_epv_gamma_coh": {
+          "mean": 0.6902662104751064,
+          "sem": 0.0
+        },
+        "rates_mean_hz": {
+          "S_E": 2.407633840052875,
+          "S_PV": 13.706349206349206,
+          "S_SST": 4.816037735849057,
+          "M_E": 5.079376035339592,
+          "M_PV": 18.193478260869565,
+          "D_E": 4.920668953687821,
+          "D_PV": 17.370689655172413
+        },
+        "input_audit": {
+          "input_mean_pA": 65.0,
+          "input_std_pA": 0.0,
+          "input_gamma_peak_db": 0.0
+        },
+        "narrowband_count": 1,
+        "contrast_vs_healthy": {
+          "sup_gamma_raw": {
+            "mean_delta": 923576.2827478647,
+            "sem_paired": 0.0,
+            "ci95": [
+              923576.2827478647,
+              923576.2827478647
+            ]
+          },
+          "sup_gamma_peak_db": {
+            "mean_delta": 0.2576757718274285,
+            "sem_paired": 0.0,
+            "ci95": [
+              0.2576757718274285,
+              0.2576757718274285
+            ]
+          },
+          "sup_gamma_self": {
+            "mean_delta": -49282.859458583174,
+            "sem_paired": 0.0,
+            "ci95": [
+              -49282.859458583174,
+              -49282.859458583174
+            ]
+          },
+          "sup_gamma_cross": {
+            "mean_delta": 972859.1422064491,
+            "sem_paired": 0.0,
+            "ci95": [
+              972859.1422064491,
+              972859.1422064491
+            ]
+          },
+          "S_epv_gamma_coh": {
+            "mean_delta": 0.022665507087096276,
+            "sem_paired": 0.0,
+            "ci95": [
+              0.022665507087096276,
+              0.022665507087096276
+            ]
+          }
+        }
+      },
+      "stimulus_evoked_delta_vs_healthy": {
+        "delta_gamma_raw_ratio": 1.5894648072598598,
+        "healthy_gamma_raw_ratio": 1.327141397209869,
+        "delta_peak_db_diff": -0.08203444479884592
+      }
+    }
+  },
+  "freqs_fine_hz": [
+    2.0,
+    4.0,
+    6.0,
+    8.0,
+    10.0,
+    12.0,
+    14.0,
+    16.0,
+    18.0,
+    20.0,
+    22.0,
+    24.0,
+    26.0,
+    28.0,
+    30.0,
+    32.0,
+    34.0,
+    36.0,
+    38.0,
+    40.0,
+    42.0,
+    44.0,
+    46.0,
+    48.0,
+    50.0,
+    52.0,
+    54.0,
+    56.0,
+    58.0,
+    60.0,
+    62.0,
+    64.0,
+    66.0,
+    68.0,
+    70.0,
+    72.0,
+    74.0,
+    76.0,
+    78.0,
+    80.0,
+    82.0,
+    84.0,
+    86.0,
+    88.0,
+    90.0,
+    92.0,
+    94.0,
+    96.0,
+    98.0,
+    100.0,
+    102.0,
+    104.0,
+    106.0,
+    108.0,
+    110.0,
+    112.0,
+    114.0,
+    116.0,
+    118.0,
+    120.0,
+    122.0,
+    124.0,
+    126.0,
+    128.0,
+    130.0,
+    132.0,
+    134.0,
+    136.0,
+    138.0,
+    140.0
+  ],
+  "runtime_s": 1458.91
+}

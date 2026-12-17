@@ -5209,6 +5209,10 @@
  {
   "path": "results/agsdr/agsdr_p5a_oscillatory_controls_v1.json",
   "first_tracked_commit": "HEAD"
+ },
+ {
+  "path": "results/lansa_scz/scz_h0_h3_healthy_gamma_v1.json",
+  "first_tracked_commit": "HEAD"
  }
 ]
 }

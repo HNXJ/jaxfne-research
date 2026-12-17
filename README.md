@@ -1,147 +1,88 @@
-# JaxFNE-Research (package: `jomission`)
+# JaxFNE-Research (Internal Package: `jomission`)
 
-Mechanistic computational neuroscience research, biological models, theoretical developments, experimental protocols, simulations, and manuscripts built upon the frozen **JaxFNE** modeling library (`jaxfne==0.5.8` execution authority).
+Mechanistic computational neuroscience research, cortical circuit models, formal proofs, simulations, and manuscripts built upon the frozen **JaxFNE** modeling library (`jaxfne==0.5.8` execution authority).
 
 - **Repository:** `https://github.com/HNXJ/jaxfne-research` (formerly `HNXJ/jomission`)
 - **Scientific Atlas & Dashboard:** `https://hnxj.github.io/jaxfne-research/`
-- **Internal Python package:** `jomission` (retained for scientific continuity, sealed artifact reproducibility, and pinned execution environments)
-- **Canonical separation:** `jaxfne` provides the general-purpose modeling toolbox; `jaxfne-research` houses LANSA, Fixation, plasticity, ephaptic coupling, and predictive routing investigations; `jnwb` handles synthetic and experimental neuroscience data analysis.
+- **Internal Python package:** `jomission` (retained for scientific continuity, sealed-artifact reproducibility, and pinned execution environments)
+- **Canonical three-repository architecture:**
+  - **`jaxfne`** — general-purpose mathematical, computational, and biophysical modeling toolbox
+  - **`jaxfne-research`** — mechanistic neuroscience investigations, biological models, Lean 4 formalizations, experimental protocols, and manuscripts
+  - **`jnwb`** — analysis of synthetic and experimental neuroscience data
 
-Simulation output is not evidence for empirical manuscripts or for JaxFNE itself.
+> **Provenance & Epistemic Rule:** Simulation output is not empirical evidence for biological claims or for `JaxFNE` itself. All held-out and omission firewalls apply strictly as specified below.
 
-## Subprojects
+---
 
-- **jomission-lansa** — spectrolaminar cortex. The best-matching small cortex model per V1/V4/FEF becomes the model used in the omission paradigm.
-- **jomission-fixationboat** — the task on which jomission-oxm runs. Given a sequence of waves: A (45°), B (135°), or random R (A ~ B, 50% Bernoulli). A boat is controlled by deep-layer E neurons of FEF. We determine which E or I population, or which layer, is the best controller on a minimal V1–V4–FEF model (3000 neurons, 1000 per area, canonical connections as in the dashboard; layers may be expanded). HDP stays in the spectrolaminar motif model.
-- **jomission-oxm** — the omission paradigm on the fixation boat. A/B/R are moving-grating waves, with timing and context identical to the in-vivo omission paradigm. A is the environment wave, input to L4 of V1/V4 as it changes distance from fixation. FEF eye neurons adjust the boat's ±u, v movement through spiking. The decision is made from the firing of two groups, left–right and up–down.
+## Scientific Programmes
 
-## Architecture
+1. **LANSA** (*Laminar Spectrolaminar Architecture*) — Investigates how cortical cytoarchitecture (density, cell-type composition, apical morphology, compartment targeting) and collective current covariance generate and modulate extracellular spectrolaminar organization relative to Mendoza-Halliday et al. (2024) and Herrera et al. (2026), anchored by finite Line-Source Approximation (`O1_LSA_excl0.030`) and machine-checked Lean 4 theorems (`formal/lansa_lean/`).
+2. **LANSA-SCZ** (*Schizophrenia Interneuron Neuropathology*) — Separates marker-positive cell-density scaling from synaptic/functional scaling under Mulvey et al. (2025) cortical constraints (`SPEC_LANSA_SCZ_P0_P3.md`, `SCZ-P0–P2` data-blocked on human-downloaded `media-2.xlsx`) alongside the unblocked healthy stimulus-induced narrowband gamma investigation (`SCZ-H0–H3`).
+3. **Fixation-GLO** (*Closed-Loop Visual Fixation & Local–Global Oddball*) — Evaluates hierarchical sequence-context sensitivity, extragranular feedback, and visuomotor fixation control across a three-area spiking cortical network (`V1 → V4 → FEF/PFC`) aligned to Westerberg–Xiong et al. (2025). Held-out `seed 2026` remains locked.
+4. **Fixation-OGLO** (*Omission Paradigm Extension*) — Prospective extension of `Fixation-GLO` to stimulus-omission dynamics (`AXAB`/`AAXB`/`AAAX` etc.). Remains locked behind explicit owner acceptance of `Fixation-GLO` and the omission firewall.
+5. **AGSDR** (*Adaptive GSDR*) — Statistical, stochastic ($\operatorname{tr}(H\Sigma_G)$, temporal autocovariance), computational (two-timescale $K_R(t)$ allocation), and oscillatory-neurodynamic theory for integrating supervised and label-free auxiliary learning signals, backed by 41 machine-checked Lean 4.28.0 theorems (**T1–T25**, `formal/agsdr_lean/`) and ANN/LIF SNN experiments (`P0–P5a`).
 
-```
-V1 → V4 → FEF → PFC
-X = { X_{a,l,c} }   a=area, l=layer, c={E,PV,SST,VIP}
-C_t = (X_t, H_t, Theta_t, D_t)  →  q_t → φ_t → y_t
-```
+---
 
-- 4 cortical areas, laminar (L1, L2/3, L4, L5, L6) × E/PV/SST/VIP populations, explicit FF/FB.
-- Continuous trajectory: `init → baseline → ≥1000s AAAB/BBBA exposure → omission → recovery` with no reset of `(X,H,Θ,D)`.
-- JaxFNE provides neurons, synapses, HDP/RBD, continuation state, delays, source/field/probe.
+## Manuscript & Paper List
 
-## Paradigm: authoritative timing (p1-relative)
+Full catalog and archive index: [`paper/README.md`](paper/README.md)
 
-| epoch | start (ms) | end (ms) | duration |
-|-------|------------|----------|----------|
-| fx    | -500       | 0        | 500 ms   |
-| p1    | 0          | 531      | 531 ms   |
-| d1    | 531        | 1031     | 500 ms   |
-| p2    | 1031       | 1562     | 531 ms   |
-| d2    | 1562       | 2062     | 500 ms   |
-| p3    | 2062       | 2593     | 531 ms   |
-| d3    | 2593       | 3093     | 500 ms   |
-| p4    | 3093       | 3624     | 531 ms   |
-| d4    | 3624       | 4124     | 500 ms   |
+| Programme | Directory | Current Title | Status |
+| --- | --- | --- | --- |
+| **LANSA** | [`paper/jomission_lansa_v5/`](paper/jomission_lansa_v5/) | *Emergence of Cortical Spectrolaminar Organization from Cortical Architecture and Collective Dynamics* | **Frozen (`94/100`)** |
+| **LANSA** (Ref.) | [`paper/jomission_lansa_v4_herrera/`](paper/jomission_lansa_v4_herrera/) | *Spectrolaminar Emergence in Rate-Matched 3D Macaque--Allen V1 Circuitry: Geometry-Weighted Transmembrane Current Covariance and Collective Modes* | **Frozen reference** |
+| **LANSA-SCZ** | [`paper/jomission_scz/`](paper/jomission_scz/) | *LANSA-SCZ: Prospective Laminar-Spectral Dissection of Density vs. Functional Interneuron Deficits in Schizophrenia* | **Prospective (`15/100`, `SCZ-H0–H3` active)** |
+| **Fixation-GLO** | [`paper/jomission_fixation_glo_v2_wx/`](paper/jomission_fixation_glo_v2_wx/) | *Emergent Hierarchical Sequence Context, Extragranular Feedback, and Closed-Loop Active Fixation in a Three-Area Spiking Cortical Network* | **Active (`83/100`)** |
+| **AGSDR** | [`paper/jomission_agsdr/`](paper/jomission_agsdr/) | *Adaptive GSDR: Statistical, Stochastic and Oscillatory Principles of Supervised–Unsupervised Learning* | **Active (`80/100`, `P0–P5a` verified)** |
 
-A full trial lasts 4624 ms. The p1→d4 span is 4124 ms and includes fixation. `X` means no stimulus during the 531-ms slot. The interval is **not** deleted: the temporal geometry is identical on omission trials.
+Historical snapshots (`jomission_lansa`, `jomission_lansa_v2*`, `jomission_lansa_v3_herrera`, `jomission_fixation_v1..v4`, `jomission_fixation_glo_v1`) are preserved verbatim in `paper/` for SHA-256 checksum reproducibility; see [`paper/README.md`](paper/README.md).
 
-12 conditions:
+---
 
-```
-A: AAAB  AXAB  AAXB  AAAX
-B: BBBA  BXBA  BBXA  BBBX
-R: RRRR  RXRR  RRXR  RRRX
+## Repository Structure
 
-p2 omission: AXAB  BXBA  RXRR
-p3 omission: AAXB  BBXA  RRXR
-p4 omission: AAAX  BBBX  RRRX
-```
-
-Omission-local windows (time reindexed to t=0 at expected onset): `[-1000,+1000] ms`, baseline `[-250,-50] ms`, omission slot `[0,531] ms`, post `[531,1000] ms`. Do not pool p2/p3/p4 before you test position dependence.
-
-**UNRESOLVED** (explicitly `None`, never invented): reward schedule, full fixation schedule, exact stimulus metadata (identity A/B/R is canonical, visual parameters pending), block ordering, AAAB:BBBA ratio beyond condition taxonomy.
-
-`PARADIGM_EXACT` = exact for currently authoritative variables. Unresolved fields remain `UNRESOLVED`.
-
-## Timescales
-
-- `τ_H ∈ {0.1, 1, 10, 100, 1000} s`: initial design. Each H_k has explicit meaning/driver/domain/coupling. HDP `τ_Θ ≫ τ_X`, bounded, switchable.
-- `H` = finite-dimensional biophysical/history state, **not** homeostasis.
-
-## Recording
-
-`C_t → q_t → φ_t → y_t` via JaxFNE source/readout. Outputs: `SPK`, `MUAe-like`, `LFP-like`, `CSD-like`, band/TFR. Terminology stays `*-like` until physical calibration.
-
-## Evaluation (frozen, not tuned)
-
-```
-T1 sparse omission-linked spiking
-T2 higher-order bias
-T3 weak V1 population omission spiking
-T4 frontal low-gamma omission effect
-T5 gamma-rate coupling
-T6 weaker field coupling for omission-selective units
-T7 absence of strong fixed between-area lead/lag
+```text
+jaxfne-research/
+  jomission/        Core research Python package (retained internal namespace)
+    paradigm/       Authoritative oddball & omission trial geometry (531 + 500 ms / 500 + 500 ms)
+    anatomy/        Chen et al. (2023) macaque cortical cell-type & laminar tensors
+    laminar/        3D Rall-cable LFP/LSA operators, AdEx columns, Campbell & ephaptic modules
+    fixation_boat/  Closed-loop visuomotor fixation & multi-area GLO hierarchy
+    agsdr_theory.py AGSDR online statistics, adaptive K_R(t), and oscillatory controllers
+    lansa_scz.py    Mulvey et al. (2025) meta-analysis & 7-arm PFC SCZ pipeline
+    harness/        Manifest, gate, lineage, and sealed-artifact verification
+    visual/         LGN quadrature DoG front-end
+  formal/           Machine-checked Lean 4.28.0 + Mathlib proofs (`lansa_lean/`, `agsdr_lean/`)
+  docs/             Programme specifications (`docs/programme/`), `PROGRAMME_COVERAGE_MATRIX.md`, `OPEN.md`
+  manifests/        `current_state.json`, `todo.json`, `sealed_artifacts.json`, `lineage_registry.json`
+  paper/            Manuscript LaTeX/PDF directories & canonical paper index (`paper/README.md`)
+  results/          Tracked JSON receipts and summary figures (protected under lineage & seal guards)
+  scripts/          Experiment runners, manuscript figure builders, `project_check.py`, `build_pages.py`
+  site-src/         GitHub Pages scientific atlas & dashboard sources
+  tests/            Tiered pytest suites (`manifests/test_tiers.json`, 404+ Tier-0 tests)
 ```
 
-Failures are evidence about the model.
+---
 
-## First milestone (historical 2026-08 snapshot; active items in `manifests/todo.json`)
-
-- [x] stale mlxEngine removed (provenance: `a526f58`, tree `dcaf37b`)
-- [x] JaxFNE installed (`0.4.17` at this milestone; current execution authority `0.5.8` in `manifests/current_state.json`)
-- [ ] exact paradigm validation passes
-- [ ] 4 areas × layer × E/PV/SST/VIP instantiated
-- [ ] FF+FB graph instantiated (`W_{(a,l,c)→(a',l',c')}`)
-- [ ] short continuous trajectory executes, H/HDP survive trial boundaries
-- [ ] omission removes input but preserves timing
-- [ ] JaxFNE source/readout path executes
-- [ ] deterministic manifest, tests pass
-
-## Structure
-
-```
-jomission/
-  paradigm/     exact timing + conditions
-  network/      populations, geometry, connectivity, builder
-  dynamics/     H-state, HDP config
-  simulation/   continuous trajectory orchestration
-  recording/    probes, LFP/CSD-like
-  analysis/     T1–T7 + Δ_exposure
-  ablations/    factorial controls
-  configs/      area-specific fractions, connectivity tables
-  anatomy/      Chen 2023 macaque laminar tensors & presets
-  laminar/       Herrera-aligned column & ephaptic operators
-  fixation_boat/ closed-loop visual-motor fixation & GLO
-  visual/        LGN quadrature DoG front-end
-  harness/       manifest, gate, handoff, and seal validators
-  qualification/ target bands & diagnostic qualification
-  tfne/          TFNE context & circuit helpers
-  visualization/ model summary & atlas rendering
-  visualize/     legacy report helpers
-tests/          tiered test suites (manifests/test_tiers.json)
-manifests/      current_state.json, todo.json, sealed_artifacts.json
-results/        tracked JSON receipts
-scripts/        experiment, verification, and dashboard builders
-docs/           PROGRAMME_COVERAGE_MATRIX.md, HANDOFF_CURRENT.md, OPEN.md
-paper/          active manuscripts (jomission_lansa_v3_herrera, jomission_fixation_glo_v1) & frozen archives
-site-src/       GitHub Pages scientific atlas sources
-```
-
-## Project status and plans
-
-The authoritative execution state and authorized work are in `manifests/current_state.json` and `manifests/todo.json`; see `AGENTS.md`, `MEMORY.md`, `docs/PROGRAMME_COVERAGE_MATRIX.md`, and [context audit and near-term dependencies](docs/CONTEXT_AUDIT_2026-11-13.md) for routing and coverage.
-
-## Provenance
-
-- Stale tree archived at provenance commit `a526f58d69060c1762fa86c0303c3b10b8dd3754` (tree `dcaf37b`).
-- Engine: `jaxfne==0.5.8` (execution authority recorded in `manifests/current_state.json` and `pyproject.toml`).
-- History preserved; active development lands on `dev` (`main` merges and pushes require explicit owner authorization).
-
-## Install
+## Install & Verification
 
 ```bash
 pip install -e .[dev]
 ```
 
-## Tests & Verification
+Run the workspace, manifest, lineage, and Tier-0 gate suite from the canonical checkout:
 
-Run `python scripts/project_check.py` (or `--offline` when offline) for Tier-0 workspace, manifest, and policy verification. Run lower covering tiers per `manifests/test_tiers.json` rather than bare whole-tree `pytest` (Tier 3 executes scientific simulations only under an authorizing TODO).
+```bash
+python scripts/project_check.py --offline
+```
+
+Use lower covering tiers per [`manifests/test_tiers.json`](manifests/test_tiers.json) rather than bare whole-tree `pytest` (Tier-3 simulation suites run only under an explicit authorizing entry in `manifests/todo.json`).
+
+---
+
+## Authoritative State & Governance
+
+- **Project Policy & Stack:** [`AGENTS.md`](AGENTS.md), [`manifests/current_state.json`](manifests/current_state.json), [`manifests/todo.json`](manifests/todo.json), [`docs/PROGRAMME_COVERAGE_MATRIX.md`](docs/PROGRAMME_COVERAGE_MATRIX.md).
+- **Branches:** Active verified development integrates onto `dev`; pushes to `main` and releases/publications require explicit per-SHA owner approval.
+- **Preserved Holds:** Omission firewall (`Fixation-OGLO`), Fixation held-out `seed 2026`, Mulvey `media-2.xlsx` provenance check (no synthetic substitution), and immutable sealed files listed in [`manifests/sealed_artifacts.json`](manifests/sealed_artifacts.json).

@@ -1,4 +1,4 @@
-# Programme Reference Coverage Matrix (`G-LANSA`, `G-FIXATION-GLO`, `G-FIXATION-OGLO`)
+# Programme Reference Coverage Matrix (`JaxFNE-Research`: `G-LANSA`, `G-LANSA-SCZ`, `G-FIXATION-GLO`, `G-FIXATION-OGLO`, `G-AGSDR`)
 
 Generated: 2026-12-12 (updated through Phase 7: 2026-12-13, `8ed4488`). Reconciles the three-goal progressive programme with primary literature, canonical paradigm code (`jomission/paradigm/`), and existing sealed holds.
 
@@ -215,3 +215,12 @@ Primary references: Westerberg, Xiong, Bastos et al. (local–global oddball / G
 - **LANSA v4 (`paper/jomission_lansa_v4_herrera/main.pdf`, 10 pp., 6 figures, 3 tables):** Near 1:1 Herrera et al. (2026) macaque V1 counterpart integrating P0 EMD (`0/6` $\gamma$–$\alpha/\beta$ pairs), P1-B thick-tufted ($L_D=0.85\text{ mm}$) dipole referencing (`guide_tube_m0.80` / `pia_m0.50` + $f_{\mathrm{tuft,ext}}=0.80 \to r_{\alpha\beta}=+0.690, r_{\gamma 40}=+0.398$) & graded ephaptic sweeps ($p_{\mathrm{Holm}}=1.0$), and P2 23-condition Herrera Fig. 1–5 battery (stimulus invariance $r=0.759\text{--}0.773$, isolated L4 $\leftarrow$ L5/6 swaps $33.8\text{--}131\times$ $\alpha/\beta$, plus transparent `U4` PV-silencing $0.97\text{--}1.05\times$ and `m500_r_gm40` boundaries).
 - **Fixation GLO v2 (`paper/jomission_fixation_glo_v2_wx/main.pdf`, 7 pp., 5 figures, 3 tables):** Near 1:1 Westerberg–Xiong et al. (2025) counterpart + closed-loop active fixation integrating P2 3-area laminar hierarchy (`V1 -> V4 -> PFC`, dual `500+500 ms` & `531+500 ms` protocols, `LO` FF latency `71.8 < 153.3 < 163.5 ms`, `GO` FB latency `111.7 < 207.3 < 232.1 ms`, extragranular `S/D > M` GO dominance, stepwise causal FB ablations, PV/SST co-modulation), P1-B ED7 $p_{\mathrm{LO}}$ scaling, and Phase 7 active fixation (`k_v=0.0`, `seed 2026` locked, zero omissions, `U3c` constant-carrier readout confound boundary).
 - **Producer & Tests:** `scripts/generate_p3_manuscript_figures.py`, `tests/test_p3_reference_manuscripts.py`.
+
+---
+
+## 9. Updated Manuscript & Programme Index (`paper/README.md`)
+- Full paper catalog: [`paper/README.md`](../paper/README.md).
+- **LANSA v5 (`paper/jomission_lansa_v5/main.pdf`):** **Frozen (`94/100`)**, Lean `T1–T19`, Campbell + collective covariance + anatomical intervention theory.
+- **LANSA-SCZ (`paper/jomission_scz/main.pdf`):** Prospective interneuron pathology pipeline (`SPEC_LANSA_SCZ_P0_P3.md`, `SCZ-P0–P2` blocked on `media-2.xlsx`) + unblocked healthy stimulus-gamma `SCZ-H0–H3` track.
+- **Fixation-GLO v2 (`paper/jomission_fixation_glo_v2_wx/main.pdf`):** Active (`83/100`, `dt=0.25 ms` refinement & M1/M2 decomposition integrated; `seed 2026` & `OGLO` holds preserved).
+- **AGSDR (`paper/jomission_agsdr/main.pdf`):** Active (`80/100`, `P0–P5a` & Lean `T1–T25` 41 theorems verified; `P5b–P5d` prospective).

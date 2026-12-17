@@ -1,4 +1,4 @@
-/* Jomission Scientific Atlas — lightweight vanilla JS interactive renderers */
+/* JaxFNE-Research Scientific Atlas — lightweight vanilla JS interactive renderers */
 (function () {
   "use strict";
 
