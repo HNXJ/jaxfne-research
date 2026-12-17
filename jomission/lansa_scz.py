@@ -89,13 +89,27 @@ def load_mulvey_spreadsheet(xlsx_path: pathlib.Path | str = DEFAULT_XLSX_PATH) -
 
 def fit_hierarchical_lrr(records: list[StudyRecord]) -> dict[str, Any]:
     """Cluster overlapping cohorts, then fit DerSimonian-Laird random-effects LRR."""
+    from scipy import stats
+
     if not records:
         raise ValueError("records must be non-empty")
 
     clusters: dict[str, list[tuple[float, float]]] = {}
     for rec in records:
-        if rec.hc_mean <= 0.0 or rec.scz_mean <= 0.0:
-            raise ValueError("Group means must be strictly positive for log response ratio")
+        if not (
+            math.isfinite(rec.hc_mean)
+            and math.isfinite(rec.scz_mean)
+            and rec.hc_mean > 0.0
+            and rec.scz_mean > 0.0
+        ):
+            raise ValueError("Group means must be finite and strictly positive for log response ratio")
+        if not (
+            math.isfinite(rec.hc_sd)
+            and math.isfinite(rec.scz_sd)
+            and rec.hc_sd >= 0.0
+            and rec.scz_sd >= 0.0
+        ):
+            raise ValueError("Group SDs must be finite and non-negative")
         if rec.hc_n <= 0 or rec.scz_n <= 0:
             raise ValueError("Sample sizes must be positive")
         lrr = math.log(rec.scz_mean / rec.hc_mean)
@@ -118,25 +132,39 @@ def fit_hierarchical_lrr(records: list[StudyRecord]) -> dict[str, Any]:
     theta_fe = float(np.sum(w_fe * y_arr) / np.sum(w_fe))
 
     if k == 1:
+        q = 0.0
+        df_int = 0
         tau2 = 0.0
         i2 = 0.0
         theta_re = theta_fe
         se_re = float(math.sqrt(1.0 / np.sum(w_fe)))
+        hksj_se = None
+        hksj_ci_lo = None
+        hksj_ci_hi = None
     else:
         q = float(np.sum(w_fe * (y_arr - theta_fe) ** 2))
-        df = float(k - 1)
+        df_int = k - 1
+        df = float(df_int)
         c_denom = float(np.sum(w_fe) - np.sum(w_fe ** 2) / np.sum(w_fe))
         tau2 = max(0.0, (q - df) / max(c_denom, 1e-12))
         i2 = max(0.0, (q - df) / q) if q > 1e-12 else 0.0
         w_re = 1.0 / (np.array([v for _, v in cluster_est], dtype=np.float64) + tau2)
-        theta_re = float(np.sum(w_re * y_arr) / np.sum(w_re))
-        se_re = float(math.sqrt(1.0 / np.sum(w_re)))
+        w_re_sum = float(np.sum(w_re))
+        theta_re = float(np.sum(w_re * y_arr) / w_re_sum)
+        se_re = float(math.sqrt(1.0 / w_re_sum))
+        q_hksj = max(1.0, float(np.sum(w_re * (y_arr - theta_re) ** 2)) / df)
+        hksj_se = float(math.sqrt(q_hksj / w_re_sum))
+        t_crit = float(stats.t.ppf(0.975, df_int))
+        hksj_ci_lo = theta_re - t_crit * hksj_se
+        hksj_ci_hi = theta_re + t_crit * hksj_se
 
     ci_lo = theta_re - 1.959963984540054 * se_re
     ci_hi = theta_re + 1.959963984540054 * se_re
     return {
         "n_records": len(records),
         "n_clusters": k,
+        "q_stat": q,
+        "df": df_int,
         "pooled_lrr": theta_re,
         "se": se_re,
         "ci95_low": ci_lo,
@@ -146,6 +174,11 @@ def fit_hierarchical_lrr(records: list[StudyRecord]) -> dict[str, Any]:
         "ratio": math.exp(theta_re),
         "ratio_ci95_low": math.exp(ci_lo),
         "ratio_ci95_high": math.exp(ci_hi),
+        "hksj_se": hksj_se,
+        "hksj_ci95_low": hksj_ci_lo,
+        "hksj_ci95_high": hksj_ci_hi,
+        "hksj_ratio_ci95_low": math.exp(hksj_ci_lo) if hksj_ci_lo is not None else None,
+        "hksj_ratio_ci95_high": math.exp(hksj_ci_hi) if hksj_ci_hi is not None else None,
     }
 
 
@@ -153,23 +186,29 @@ def _build_spatial_control_counts(
     healthy_counts: dict[str, int],
     scz_d_counts: dict[str, int],
 ) -> dict[str, int]:
-    """Redistribute the total inhibitory deficit uniformly across S/M/D layers, conserving total count."""
+    """Redistribute the total inhibitory deficit across S/M/D layers, conserving total count exactly."""
     out = dict(healthy_counts)
+    layers = ("S", "M", "D")
     for ct in ("PV", "SST", "VIP"):
-        hc_tot = sum(int(healthy_counts[f"{lay}_{ct}"]) for lay in ("S", "M", "D"))
-        scz_tot = sum(int(scz_d_counts[f"{lay}_{ct}"]) for lay in ("S", "M", "D"))
+        hc_tot = sum(int(healthy_counts[f"{lay}_{ct}"]) for lay in layers)
+        scz_tot = sum(int(scz_d_counts[f"{lay}_{ct}"]) for lay in layers)
         if hc_tot <= 0 or scz_tot == hc_tot:
             continue
-        scale = float(scz_tot) / float(hc_tot)
-        raw = {lay: max(1.0, float(healthy_counts[f"{lay}_{ct}"]) * scale) for lay in ("S", "M", "D")}
-        rounded = {lay: max(1, int(round(raw[lay]))) for lay in ("S", "M", "D")}
-        # Adjust largest layer to guarantee exact total conservation
-        diff = scz_tot - sum(rounded.values())
-        if diff != 0:
-            best_lay = max(("S", "M", "D"), key=lambda l: rounded[l])
-            rounded[best_lay] = max(1, rounded[best_lay] + diff)
-        for lay in ("S", "M", "D"):
-            out[f"{lay}_{ct}"] = rounded[lay]
+        if scz_tot < len(layers):
+            raise ValueError(f"scz_tot={scz_tot} for {ct} cannot preserve >= 1 cell per layer")
+        # Constrained Hamilton (largest-remainder) apportionment above the 1-cell/layer floor.
+        rem_tot = scz_tot - len(layers)
+        raw_rem = {
+            lay: float(rem_tot) * (float(healthy_counts[f"{lay}_{ct}"]) / float(hc_tot))
+            for lay in layers
+        }
+        floors = {lay: int(math.floor(raw_rem[lay])) for lay in layers}
+        leftover = rem_tot - sum(floors.values())
+        order = sorted(layers, key=lambda l: (raw_rem[l] - floors[l], healthy_counts[f"{l}_{ct}"]), reverse=True)
+        for lay in order[:leftover]:
+            floors[lay] += 1
+        for lay in layers:
+            out[f"{lay}_{ct}"] = 1 + floors[lay]
     return out
 
 
@@ -182,10 +221,12 @@ def _compute_campbell_with_strength(
     base_edges: dict[str, int],
     degree_mode: str = "proportional",
     target_map: np.ndarray | None = None,
+    reference_counts: dict[str, int] | None = None,
 ) -> tuple[dict[str, float], np.ndarray, np.ndarray]:
     """Evaluate Campbell forward spectrum with separate density counts and presynaptic strength s_{c,l}."""
     if degree_mode not in ("proportional", "compensated"):
         raise ValueError(f"Unsupported degree_mode: {degree_mode!r}")
+    ref_counts = base_counts if reference_counts is None else reference_counts
 
     omega = 2.0 * math.pi * (FREQS / 1000.0)
     S_12 = np.zeros((FREQS.size, 12, 12), dtype=np.complex128)
@@ -205,8 +246,10 @@ def _compute_campbell_with_strength(
             edge_key = f"{pname_pre}->{lay}_E"
             base_pre = max(1, int(base_counts[pname_pre]))
             base_post = max(1, int(base_counts[f"{lay}_E"]))
+            ref_pre = max(1, int(ref_counts[pname_pre]))
             k_in_base = float(base_edges.get(edge_key, 0)) / float(base_post)
-            k_in = k_in_base * (float(counts[pname_pre]) / float(base_pre)) if degree_mode == "proportional" else k_in_base
+            k_in_ref = k_in_base * (float(ref_pre) / float(base_pre))
+            k_in = k_in_ref * (float(counts[pname_pre]) / float(ref_pre)) if degree_mode == "proportional" else k_in_ref
 
             if comp == "AMPA_tuft":
                 if not (lay_pre == "S" and lay == "D"):
@@ -341,6 +384,7 @@ def evaluate_pfc_scz_arms(
             base_counts=base_counts,
             base_edges=base_edges,
             degree_mode=degree_mode,
+            reference_counts=hc_counts,
         )
         if arm_name == "Healthy":
             p_healthy = P_c
@@ -370,21 +414,42 @@ def propagate_scz_uncertainty(
     ref_bundle: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Propagate hierarchical LRR (mean, se) and functional s bounds across SCZ-DF draws."""
+    if int(n_draws) <= 0:
+        raise ValueError(f"n_draws must be positive, got {n_draws}")
+    for p, (s_lo, s_hi) in s_bounds_by_pop.items():
+        if float(s_lo) > float(s_hi):
+            raise ValueError(f"Invalid s bounds for {p}: ({s_lo}, {s_hi})")
+
     bundle = load_pfc_healthy_reference() if ref_bundle is None else ref_bundle
+    hc_counts = dict(bundle["pfc_counts"])
+    base_counts = dict(bundle["v1_counts"])
+    base_edges = dict(bundle["v1_edges"])
+    rates_hz = dict(bundle["rates_hz"])
+    K_pia = bundle["K_pia"]
+
     rng = np.random.default_rng(int(seed))
     ssims = []
     r_abs = []
     r_gms = []
-    for _ in range(n_draws):
-        d_draw = {}
+    for _ in range(int(n_draws)):
+        cnt_draw = {}
         s_draw = {}
         for p in POP_NAMES_12:
             mu_lrr, se_lrr = lrr_by_pop.get(p, (0.0, 0.0))
-            d_draw[p] = math.exp(float(rng.normal(mu_lrr, se_lrr))) if se_lrr > 0.0 else math.exp(float(mu_lrr))
+            d_val = math.exp(float(rng.normal(mu_lrr, se_lrr))) if se_lrr > 0.0 else math.exp(float(mu_lrr))
+            cnt_draw[p] = max(1, int(round(float(hc_counts[p]) * d_val)))
             s_lo, s_hi = s_bounds_by_pop.get(p, (1.0, 1.0))
             s_draw[p] = float(rng.uniform(s_lo, s_hi))
-        res = evaluate_pfc_scz_arms(d_draw, s_draw, degree_mode=degree_mode, ref_bundle=bundle)
-        sc = res["arms"]["SCZ-DF"]["scores"]
+        sc, _, _ = _compute_campbell_with_strength(
+            K_pia=K_pia,
+            counts=cnt_draw,
+            s_by_pop=s_draw,
+            rates_hz=rates_hz,
+            base_counts=base_counts,
+            base_edges=base_edges,
+            degree_mode=degree_mode,
+            reference_counts=hc_counts,
+        )
         ssims.append(float(sc["ssim_100"]))
         r_abs.append(float(sc["r_ab"]))
         r_gms.append(float(sc["r_gm40"]))
