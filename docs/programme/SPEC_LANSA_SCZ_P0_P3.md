@@ -78,3 +78,27 @@ Receipt: `results/lansa_scz/scz_h0_h3_healthy_gamma_v1.json` (`fig_scz_h0_h3_hea
    - **`-50% S_SST` (unmatched & rate-matched) and `PV tau 8ms` controls:** Under stimulation, `-50% S_SST` (`raw = 3.11e7`, `r_gm40 = 0.331`, `ssim = 0.325`), rate-matched `-50% S_SST` (`raw = 3.13e7`, `r_gm40 = 0.233`, `ssim = 0.302`), and `PV tau 8ms` (`raw = 3.15e7`, `r_gm40 = 0.303`, `ssim = 0.320`) all retain 95% paired CIs spanning zero relative to Healthy; `-50% Both` yields the largest combined drop (`raw = 1.91e7`, $\Delta = -1.30\times 10^7$ $[-1.94\times 10^7,\,-6.50\times 10^6]$; `r_gm40 = -0.135`, $\Delta = -0.442$ $[-0.696,\,-0.188]$).
 
 Exploratory healthy-substrate results only (`SCZ-P0`–`SCZ-P2` remain data-blocked on human-downloaded `media-2.xlsx`, and pathology-specific `SCZ-P3` remains held).
+
+### 5.2 Direct Paired Rate-Matched PV-vs.-SST Contrasts (`DERIVED` from `scz_h0_h3_healthy_gamma_v1.json`)
+
+Receipt: `results/lansa_scz/scz_h3_pv_vs_sst_ratematched_contrasts_v1.json` (verified by `tests/test_scz_h3_pv_vs_sst_contrasts.py`; mechanical reconciliation against `scz_h0_h3_healthy_gamma_v1.json` passes with `max_mean_err = 0.00307`, `max_sem_err = 0.00233`, `n = 3`, `df = 2`, $t_{0.975,2} = 4.30265$).
+
+1. **Residual rate mismatches (`H3_Red_S_PV_50_RateMatched` vs. `H3_Red_S_SST_50_RateMatched`):**
+   - **Stimulated DC:** `S_E` `2.686` vs. `2.728 Hz` (`PV_RM - SST_RM = -0.042 Hz`, `-1.5%`, paired CI `[-0.090, +0.010]`); `M_E` `5.486` vs. `5.424 Hz` (`+0.062 Hz`, `+1.1%`); `D_E` `5.026` vs. `5.064 Hz` (`-0.038 Hz`, `-0.7%`); `S_SST` `4.454` vs. `4.303 Hz` (`+0.152 Hz`, `+3.5%`); **largest residual mismatch is `S_PV`**: `15.884` vs. `16.754 Hz` (`-0.870 Hz`, `-5.2%`, paired CI `[-1.092, -0.641]`).
+   - **Spontaneous:** `S_E` `1.691` vs. `1.849 Hz` (`-0.158 Hz`, `-8.5%`); `S_PV` `13.124` vs. `12.631 Hz` (`+0.493 Hz`, `+3.9%`); `S_SST` `3.858` vs. `3.907 Hz` (`-0.050 Hz`, `-1.3%`); `D_E` `5.051` vs. `5.085 Hz` (`-0.034 Hz`, `-0.7%`).
+2. **Direct `PV_RM - SST_RM` contrasts (`EXACT_PAIRED_PER_SEED` for logged metrics; `SUMMARY_BOUNDED` for `sup_gamma_raw` & `S_epv_gamma_coh`):**
+
+| Metric (`PV_RM - SST_RM`) | State | Mean $\Delta$ | Paired SEM (or Welch / Tri. Bound) | 95% $t$-CI (`df=2`) | Cohen's $d_z$ | Evidence Class |
+|---|---|---|---|---|---|---|
+| `sup_deep_gamma_ratio` | StimDC | `+0.4077` | `0.0401` | `[+0.2353, +0.5801]` | `+5.87` | `EXACT_PAIRED_PER_SEED` |
+| `r_gm40` | StimDC | `-0.2443` | `0.0170` | `[-0.3176, -0.1710]` | `-8.28` | `EXACT_PAIRED_PER_SEED` |
+| `ssim_100` | StimDC | `-0.1223` | `0.0108` | `[-0.1688, -0.0758]` | `-6.54` | `EXACT_PAIRED_PER_SEED` |
+| `sup_gamma_peak_db` | StimDC | `+3.983 dB` | `0.552 dB` | `[+1.608, +6.359 dB]` | `+4.17` | `EXACT_PAIRED_PER_SEED` (30 Hz edge) |
+| `sup_f_cross_gamma` | StimDC | `+0.0133` | `0.0035` | `[-0.0018, +0.0285]` | `+2.18` | `EXACT_PAIRED_PER_SEED` (CI spans 0) |
+| `sup_gamma_raw` | StimDC | `-1.66e6` (`-5.3%`) | Welch `1.81e6` / Tri. `3.65e6` | Welch `[-9.43e6, +6.11e6]` | — | `SUMMARY_BOUNDED` (CI spans 0) |
+| `S_epv_gamma_coh` | StimDC | `-0.0884` | Welch `0.0116` / Tri. `0.0340` | Welch `[-0.1382, -0.0386]` / Tri. `[-0.2345, +0.0577]` | — | `SUMMARY_BOUNDED` |
+| `r_gm40` | Spont | `-0.2823` | `0.0065` | `[-0.3103, -0.2544]` | `-25.12` | `EXACT_PAIRED_PER_SEED` |
+| `ssim_100` | Spont | `-0.1063` | `0.0170` | `[-0.1796, -0.0331]` | `-3.61` | `EXACT_PAIRED_PER_SEED` |
+| `sup_gamma_raw` | Spont | `-6.27e6` (`-28.9%`) | Welch `1.40e6` / Tri. `3.19e6` | Welch `[-1.23e7, -2.34e5]` / Tri. `[-2.00e7, +7.44e6]` | — | `SUMMARY_BOUNDED` |
+
+3. **Non-equivalence qualification:** With `n = 3` seeds (`df = 2`), CIs spanning zero (e.g., `sup_gamma_raw` and `sup_f_cross_gamma` in StimDC) establish **no detected difference**, **not** statistical equivalence. Conversely, spatial-spectral divergence (`r_gm40`, `ssim_100`, `sup_deep_gamma_ratio`) separates rate-matched PV from rate-matched SST with large paired effect sizes ($|d_z| = 5.87\text{–}8.28$ in StimDC; $3.61\text{–}25.12$ in Spont).

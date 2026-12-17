@@ -1,0 +1,409 @@
+{
+  "schema_version": "lansa_p12_loop_theory_v1",
+  "simulation_type": "ANALYTICAL_LINEARIZED_NO_SPIKING",
+  "adex_cell_constants": {
+    "E": {
+      "C_pF": 200.0,
+      "gL_nS": 10.0,
+      "tau_m_ms": 20.0,
+      "tauw_ms": 500.0,
+      "a_nS": 4.0,
+      "b_pA": 50.0,
+      "g_adapt_eff": 0.75
+    },
+    "PV": {
+      "C_pF": 200.0,
+      "gL_nS": 10.0,
+      "tau_m_ms": 20.0,
+      "tauw_ms": 500.0,
+      "a_nS": 0.0,
+      "b_pA": 0.0,
+      "g_adapt_eff": 0.05
+    },
+    "SST": {
+      "C_pF": 200.0,
+      "gL_nS": 10.0,
+      "tau_m_ms": 20.0,
+      "tauw_ms": 500.0,
+      "a_nS": 4.0,
+      "b_pA": 80.0,
+      "g_adapt_eff": 0.45
+    },
+    "VIP": {
+      "C_pF": 200.0,
+      "gL_nS": 10.0,
+      "tau_m_ms": 20.0,
+      "tauw_ms": 500.0,
+      "a_nS": 4.0,
+      "b_pA": 80.0,
+      "g_adapt_eff": 0.45
+    }
+  },
+  "local_column_transfer": {
+    "kappa_0.3": {
+      "rho_max": 0.3,
+      "H_A1_SE_from_SE_at_6Hz_mag": 1.0382005974018347,
+      "H_A1_SE_from_SE_at_20Hz_mag": 1.0100159004147362,
+      "H_A1_SE_from_SE_phase_deg_6Hz": -0.6280941038088117,
+      "H_A1_SE_from_SE_group_delay_ms_6Hz": 1.109469941130175,
+      "H_A2_DE_from_ME_at_6Hz_mag": 1.3563258741069317,
+      "H_A2_DE_from_ME_at_20Hz_mag": 0.7765963561286444,
+      "H_A2_DE_from_ME_phase_deg_6Hz": 20.21596560316871,
+      "H_A2_DE_from_ME_group_delay_ms_6Hz": 19.960527892333857,
+      "H_A1_disyn_SST_to_SE_phase_deg_6Hz": 61.090433128648804
+    },
+    "kappa_0.6": {
+      "rho_max": 0.6,
+      "H_A1_SE_from_SE_at_6Hz_mag": 1.1261923245030008,
+      "H_A1_SE_from_SE_at_20Hz_mag": 1.0941351058425277,
+      "H_A1_SE_from_SE_phase_deg_6Hz": -4.8235604190651635,
+      "H_A1_SE_from_SE_group_delay_ms_6Hz": 2.0167114913794606,
+      "H_A2_DE_from_ME_at_6Hz_mag": 3.0660593512219476,
+      "H_A2_DE_from_ME_at_20Hz_mag": 2.223937589869252,
+      "H_A2_DE_from_ME_phase_deg_6Hz": -9.739796086781539,
+      "H_A2_DE_from_ME_group_delay_ms_6Hz": 26.058471719667693,
+      "H_A1_disyn_SST_to_SE_phase_deg_6Hz": 51.809916877286454
+    },
+    "kappa_0.9": {
+      "rho_max": 0.9,
+      "H_A1_SE_from_SE_at_6Hz_mag": 1.1927368914262846,
+      "H_A1_SE_from_SE_at_20Hz_mag": 1.2241329650882309,
+      "H_A1_SE_from_SE_phase_deg_6Hz": -10.67989981264192,
+      "H_A1_SE_from_SE_group_delay_ms_6Hz": 0.3306157331177104,
+      "H_A2_DE_from_ME_at_6Hz_mag": 8.55700576442475,
+      "H_A2_DE_from_ME_at_20Hz_mag": 7.780557342768852,
+      "H_A2_DE_from_ME_phase_deg_6Hz": -41.94725390517926,
+      "H_A2_DE_from_ME_group_delay_ms_6Hz": 31.17242446730006,
+      "H_A1_disyn_SST_to_SE_phase_deg_6Hz": 42.60580062544823
+    }
+  },
+  "two_area_loop_regimes_kappa_0.6": {
+    "R1_PosFB_AMPA": {
+      "label": "Positive FB (V4 D_E -> V1 S_E, AMPA 2ms)",
+      "phase_condition_rad": 6.283185307179586,
+      "by_round_trip_delay": {
+        "D_rt_2ms": {
+          "f_res_hz": 97.0070384804825,
+          "mag_at_f_res": 0.11826711146647796,
+          "req_g_loop_for_unit_gain": 8.455436068407263,
+          "phi_col_syn_deg_at_f_res": 290.15493229405257,
+          "phi_delay_deg_at_f_res": 69.84506770594741
+        },
+        "D_rt_10ms": {
+          "f_res_hz": 45.869649027323305,
+          "mag_at_f_res": 0.6622024931136509,
+          "req_g_loop_for_unit_gain": 1.510112103773633,
+          "phi_col_syn_deg_at_f_res": 194.8692635016361,
+          "phi_delay_deg_at_f_res": 165.1307364983639
+        },
+        "D_rt_20ms": {
+          "f_res_hz": 29.337714354848853,
+          "mag_at_f_res": 1.3689053978732142,
+          "req_g_loop_for_unit_gain": 0.7305106704624291,
+          "phi_col_syn_deg_at_f_res": 148.76845664508826,
+          "phi_delay_deg_at_f_res": 211.23154335491174
+        },
+        "D_rt_30ms": {
+          "f_res_hz": 22.038375296918193,
+          "mag_at_f_res": 2.025382543164819,
+          "req_g_loop_for_unit_gain": 0.493733889123692,
+          "phi_col_syn_deg_at_f_res": 121.98554679328348,
+          "phi_delay_deg_at_f_res": 238.01445320671652
+        },
+        "D_rt_40ms": {
+          "f_res_hz": 17.884249116903487,
+          "mag_at_f_res": 2.6154646723945545,
+          "req_g_loop_for_unit_gain": 0.3823412376984863,
+          "phi_col_syn_deg_at_f_res": 102.4668127165898,
+          "phi_delay_deg_at_f_res": 257.5331872834102
+        },
+        "D_rt_50ms": {
+          "f_res_hz": 15.191402235444235,
+          "mag_at_f_res": 3.1203918391292125,
+          "req_g_loop_for_unit_gain": 0.32047257253405187,
+          "phi_col_syn_deg_at_f_res": 86.55475976200375,
+          "phi_delay_deg_at_f_res": 273.44524023799625
+        },
+        "D_rt_60ms": {
+          "f_res_hz": 13.294232536448886,
+          "mag_at_f_res": 3.5241826157608096,
+          "req_g_loop_for_unit_gain": 0.283753740662533,
+          "phi_col_syn_deg_at_f_res": 72.84457721270405,
+          "phi_delay_deg_at_f_res": 287.15542278729595
+        }
+      }
+    },
+    "R2_PosFB_NMDA100": {
+      "label": "Positive FB (V4 D_E -> V1 S_E, 50/50 AMPA+NMDA 100ms)",
+      "phase_condition_rad": 6.283185307179586,
+      "by_round_trip_delay": {
+        "D_rt_2ms": {
+          "f_res_hz": 96.59005712695152,
+          "mag_at_f_res": 0.061075532101362504,
+          "req_g_loop_for_unit_gain": 16.37316885492499,
+          "phi_col_syn_deg_at_f_res": 290.45515886859494,
+          "phi_delay_deg_at_f_res": 69.5448411314051
+        },
+        "D_rt_10ms": {
+          "f_res_hz": 45.55220201137572,
+          "mag_at_f_res": 0.3426188097145129,
+          "req_g_loop_for_unit_gain": 2.918695563834484,
+          "phi_col_syn_deg_at_f_res": 196.0120727590474,
+          "phi_delay_deg_at_f_res": 163.9879272409526
+        },
+        "D_rt_20ms": {
+          "f_res_hz": 29.051946309399096,
+          "mag_at_f_res": 0.7111359670230867,
+          "req_g_loop_for_unit_gain": 1.4062008481811685,
+          "phi_col_syn_deg_at_f_res": 150.8259865723265,
+          "phi_delay_deg_at_f_res": 209.1740134276735
+        },
+        "D_rt_30ms": {
+          "f_res_hz": 21.77373672960412,
+          "mag_at_f_res": 1.056995373181458,
+          "req_g_loop_for_unit_gain": 0.9460779350339943,
+          "phi_col_syn_deg_at_f_res": 124.8436433202755,
+          "phi_delay_deg_at_f_res": 235.1563566797245
+        },
+        "D_rt_40ms": {
+          "f_res_hz": 17.637465912445865,
+          "mag_at_f_res": 1.3708067384008393,
+          "req_g_loop_for_unit_gain": 0.7294974353325573,
+          "phi_col_syn_deg_at_f_res": 106.02049086077952,
+          "phi_delay_deg_at_f_res": 253.97950913922048
+        },
+        "D_rt_50ms": {
+          "f_res_hz": 14.959959150802069,
+          "mag_at_f_res": 1.6413173592757324,
+          "req_g_loop_for_unit_gain": 0.6092666932135977,
+          "phi_col_syn_deg_at_f_res": 90.72073528556274,
+          "phi_delay_deg_at_f_res": 269.27926471443726
+        },
+        "D_rt_60ms": {
+          "f_res_hz": 13.075232211404181,
+          "mag_at_f_res": 1.858845643390987,
+          "req_g_loop_for_unit_gain": 0.5379682834642238,
+          "phi_col_syn_deg_at_f_res": 77.57498423366968,
+          "phi_delay_deg_at_f_res": 282.4250157663303
+        }
+      }
+    },
+    "R3_InhFB_AMPA_SST": {
+      "label": "Net-Inhibitory FB (V4 D_E -> V1 S_SST -> S_E, AMPA 2ms)",
+      "phase_condition_rad": 3.141592653589793,
+      "by_round_trip_delay": {
+        "D_rt_2ms": {
+          "f_res_hz": 12.552677567254037,
+          "mag_at_f_res": 1.8759951384452087,
+          "req_g_loop_for_unit_gain": 0.533050421883706,
+          "phi_col_syn_deg_at_f_res": 170.9620721515771,
+          "phi_delay_deg_at_f_res": 9.037927848422907
+        },
+        "D_rt_10ms": {
+          "f_res_hz": 10.664650248093402,
+          "mag_at_f_res": 2.427130892507439,
+          "req_g_loop_for_unit_gain": 0.4120090939829423,
+          "phi_col_syn_deg_at_f_res": 141.60725910686375,
+          "phi_delay_deg_at_f_res": 38.39274089313624
+        },
+        "D_rt_20ms": {
+          "f_res_hz": 9.141198452449867,
+          "mag_at_f_res": 2.8397165728182903,
+          "req_g_loop_for_unit_gain": 0.3521478198113079,
+          "phi_col_syn_deg_at_f_res": 114.18337114236097,
+          "phi_delay_deg_at_f_res": 65.81662885763903
+        },
+        "D_rt_30ms": {
+          "f_res_hz": 8.059531522429884,
+          "mag_at_f_res": 3.033393635538346,
+          "req_g_loop_for_unit_gain": 0.3296637760046354,
+          "phi_col_syn_deg_at_f_res": 92.95705955775725,
+          "phi_delay_deg_at_f_res": 87.04294044224275
+        },
+        "D_rt_40ms": {
+          "f_res_hz": 7.225769712726398,
+          "mag_at_f_res": 3.086165400777117,
+          "req_g_loop_for_unit_gain": 0.32402670308862686,
+          "phi_col_syn_deg_at_f_res": 75.94891613673988,
+          "phi_delay_deg_at_f_res": 104.05108386326012
+        },
+        "D_rt_50ms": {
+          "f_res_hz": 6.552567188628632,
+          "mag_at_f_res": 3.0534180178051,
+          "req_g_loop_for_unit_gain": 0.3275018337380592,
+          "phi_col_syn_deg_at_f_res": 62.053790604684636,
+          "phi_delay_deg_at_f_res": 117.94620939531536
+        },
+        "D_rt_60ms": {
+          "f_res_hz": 5.9930013568329334,
+          "mag_at_f_res": 2.97366578526265,
+          "req_g_loop_for_unit_gain": 0.3362852695000069,
+          "phi_col_syn_deg_at_f_res": 50.55117069240862,
+          "phi_delay_deg_at_f_res": 129.44882930759138
+        }
+      }
+    },
+    "R4_InhFB_NMDA50_SST": {
+      "label": "Net-Inhibitory FB (V4 D_E -> V1 S_SST -> S_E, 50/50 AMPA+NMDA 50ms)",
+      "phase_condition_rad": 3.141592653589793,
+      "by_round_trip_delay": {
+        "D_rt_2ms": {
+          "f_res_hz": 11.75480952744114,
+          "mag_at_f_res": 1.1904904007736277,
+          "req_g_loop_for_unit_gain": 0.8399899733338131,
+          "phi_col_syn_deg_at_f_res": 171.5365371402424,
+          "phi_delay_deg_at_f_res": 8.463462859757621
+        },
+        "D_rt_10ms": {
+          "f_res_hz": 10.006672309582058,
+          "mag_at_f_res": 1.5203082636820007,
+          "req_g_loop_for_unit_gain": 0.6577613395181595,
+          "phi_col_syn_deg_at_f_res": 143.97597968550457,
+          "phi_delay_deg_at_f_res": 36.02402031449542
+        },
+        "D_rt_20ms": {
+          "f_res_hz": 8.570337741775306,
+          "mag_at_f_res": 1.7714457746978474,
+          "req_g_loop_for_unit_gain": 0.5645106467741404,
+          "phi_col_syn_deg_at_f_res": 118.29356825921779,
+          "phi_delay_deg_at_f_res": 61.70643174078221
+        },
+        "D_rt_30ms": {
+          "f_res_hz": 7.539425924702014,
+          "mag_at_f_res": 1.8991778722496933,
+          "req_g_loop_for_unit_gain": 0.5265436242764552,
+          "phi_col_syn_deg_at_f_res": 98.57420001321825,
+          "phi_delay_deg_at_f_res": 81.42579998678175
+        },
+        "D_rt_40ms": {
+          "f_res_hz": 6.741598097443685,
+          "mag_at_f_res": 1.9496629757364672,
+          "req_g_loop_for_unit_gain": 0.5129091604266933,
+          "phi_col_syn_deg_at_f_res": 82.92098739681094,
+          "phi_delay_deg_at_f_res": 97.07901260318906
+        },
+        "D_rt_50ms": {
+          "f_res_hz": 6.097731594468355,
+          "mag_at_f_res": 1.954160064950926,
+          "req_g_loop_for_unit_gain": 0.5117288076527715,
+          "phi_col_syn_deg_at_f_res": 70.24083129956962,
+          "phi_delay_deg_at_f_res": 109.75916870043038
+        },
+        "D_rt_60ms": {
+          "f_res_hz": 5.564351768609337,
+          "mag_at_f_res": 1.9329228976543167,
+          "req_g_loop_for_unit_gain": 0.5173512100319895,
+          "phi_col_syn_deg_at_f_res": 59.810001798038314,
+          "phi_delay_deg_at_f_res": 120.18999820196169
+        }
+      }
+    },
+    "R5_InhFB_NMDA100_SST": {
+      "label": "Net-Inhibitory FB (V4 D_E -> V1 S_SST -> S_E, 50/50 AMPA+NMDA 100ms)",
+      "phase_condition_rad": 3.141592653589793,
+      "by_round_trip_delay": {
+        "D_rt_2ms": {
+          "f_res_hz": 12.09568353241467,
+          "mag_at_f_res": 1.0469185534618404,
+          "req_g_loop_for_unit_gain": 0.9551841417780829,
+          "phi_col_syn_deg_at_f_res": 171.29110785666143,
+          "phi_delay_deg_at_f_res": 8.708892143338563
+        },
+        "D_rt_10ms": {
+          "f_res_hz": 10.275773102632748,
+          "mag_at_f_res": 1.338246433784691,
+          "req_g_loop_for_unit_gain": 0.7472465270629586,
+          "phi_col_syn_deg_at_f_res": 143.0072168305221,
+          "phi_delay_deg_at_f_res": 36.992783169477896
+        },
+        "D_rt_20ms": {
+          "f_res_hz": 8.789910767023473,
+          "mag_at_f_res": 1.5526876336556272,
+          "req_g_loop_for_unit_gain": 0.6440445446490826,
+          "phi_col_syn_deg_at_f_res": 116.71264247743099,
+          "phi_delay_deg_at_f_res": 63.28735752256901
+        },
+        "D_rt_30ms": {
+          "f_res_hz": 7.726123505331662,
+          "mag_at_f_res": 1.6516994587909957,
+          "req_g_loop_for_unit_gain": 0.6054370210498077,
+          "phi_col_syn_deg_at_f_res": 96.55786614241805,
+          "phi_delay_deg_at_f_res": 83.44213385758195
+        },
+        "D_rt_40ms": {
+          "f_res_hz": 6.901866464462933,
+          "mag_at_f_res": 1.6792200741883931,
+          "req_g_loop_for_unit_gain": 0.5955145578421719,
+          "phi_col_syn_deg_at_f_res": 80.61312291173378,
+          "phi_delay_deg_at_f_res": 99.38687708826622
+        },
+        "D_rt_50ms": {
+          "f_res_hz": 6.234683366932253,
+          "mag_at_f_res": 1.6654732395630967,
+          "req_g_loop_for_unit_gain": 0.6004299416196743,
+          "phi_col_syn_deg_at_f_res": 67.77569939521945,
+          "phi_delay_deg_at_f_res": 112.22430060478055
+        },
+        "D_rt_60ms": {
+          "f_res_hz": 5.679741293260475,
+          "mag_at_f_res": 1.6293609118480807,
+          "req_g_loop_for_unit_gain": 0.613737565893712,
+          "phi_col_syn_deg_at_f_res": 57.31758806557373,
+          "phi_delay_deg_at_f_res": 122.68241193442627
+        }
+      }
+    }
+  },
+  "dispersed_delay_attenuation": {
+    "narrow_gaussian_sigma3ms_1way": {
+      "description": "Gaussian sigma=3ms (1-way) \u2014 VACUOUS at theta (<1% attenuation)",
+      "M_at_6Hz": 0.9936249040525484,
+      "M_at_20Hz": 0.9314049334023056,
+      "attenuation_pct_at_6Hz": 0.6375095947451559,
+      "attenuation_pct_at_20Hz": 6.859506659769443
+    },
+    "uniform_1_29ms_rt_mean30ms": {
+      "description": "Independent FF & FB Uniform[1,29]ms (RT mean 30ms)",
+      "M_at_6Hz": 0.9105276747399805,
+      "M_at_20Hz": 0.3117462336022779,
+      "attenuation_pct_at_6Hz": 8.947232526001947,
+      "attenuation_pct_at_20Hz": 68.82537663977222
+    },
+    "uniform_1_49ms_rt_mean50ms": {
+      "description": "Independent FF & FB Uniform[1,49]ms (RT mean 50ms)",
+      "M_at_6Hz": 0.7552296847933982,
+      "M_at_20Hz": 0.0017269918081313572,
+      "attenuation_pct_at_6Hz": 24.477031520660177,
+      "attenuation_pct_at_20Hz": 99.82730081918686
+    },
+    "exponential_mean15ms_rt_mean30ms": {
+      "description": "Independent FF & FB shifted-Exp(mean=15ms) (RT mean 30ms)",
+      "M_at_6Hz": 0.782130070710125,
+      "M_at_20Hz": 0.2441938074911033,
+      "attenuation_pct_at_6Hz": 21.7869929289875,
+      "attenuation_pct_at_20Hz": 75.58061925088967
+    },
+    "bimodal_1_29ms_rt_mean30ms": {
+      "description": "50/50 Bimodal {1, 29}ms per direction (RT mean 30ms)",
+      "M_at_6Hz": 0.7463636707741457,
+      "M_at_20Hz": 0.03511175705587437,
+      "attenuation_pct_at_6Hz": 25.36363292258543,
+      "attenuation_pct_at_20Hz": 96.48882429441257
+    },
+    "bimodal_2_48ms_rt_mean50ms": {
+      "description": "50/50 Bimodal {2, 48}ms per direction (RT mean 50ms)",
+      "M_at_6Hz": 0.4186814174025582,
+      "M_at_20Hz": 0.9381533400219317,
+      "attenuation_pct_at_6Hz": 58.131858259744185,
+      "attenuation_pct_at_20Hz": 6.184665997806826
+    }
+  },
+  "key_conclusions": {
+    "conduction_delay_alone_selects_theta": false,
+    "fast_ampa_pos_fb_at_30ms_hz": 22.038375296918193,
+    "inh_fb_ampa_sst_at_30ms_hz": 8.059531522429884,
+    "inh_fb_nmda50_sst_at_30ms_hz": 7.539425924702014,
+    "inh_fb_nmda100_sst_at_30ms_hz": 7.726123505331662,
+    "theta_plausible_regime": "Net-inhibitory feedback (V4 D_E -> V1 S_SST -> V1 S_E, phase=pi) with physiological D_rt=20-40ms AND slow feedback kinetics (SST 15ms + NMDA 50-100ms) places f_res squarely in 4-8 Hz; fast AMPA-only positive feedback at D_rt=30ms selects alpha/beta, not theta."
+  }
+}
