@@ -44,3 +44,20 @@
 - **Trigger Gate:** Only after `SCZ-P0`–`SCZ-P2` receipts (`results/lansa_scz/lansa_scz_p0_p2_v1.json`) are generated from `data/external/mulvey2025/media-2.xlsx` and independently reviewed.
 - **Design:** 3-seed (`1001, 1002, 1003`) 5,000-neuron AdEx PFC column (`JaxFNE v0.5.8`, finite LSA `O1_LSA_excl0.030`, rate-matched without spectral objectives) testing `Healthy`, `SCZ-D`, `SCZ-F`, `SCZ-DF`, `Spatial-Control`, `Rescue-D`, and `Rescue-F` on emergent collective covariance ($\lambda_m$, $\mathrm{PR} \le 12$, $M_1$), driven susceptibility $\hat{\chi}_{ml}(\omega)$, and perturbation growth $\hat{\lambda}_{\mathrm{RWS}}$.
 - **Preregistered Falsifiable Hypothesis (Spontaneous Broadband vs. Stimulus-Induced Narrowband Gamma Dissociation):** Evaluate paired **spontaneous** (baseline unstimulated) vs. **stimulus-driven** (`S_E`/`M_E` input) extracellular power spectra, reporting $\Delta P_{\phi,\gamma}(\text{stim} - \text{base})$, gamma-band coherent cross-cell power fraction $f_{\mathrm{cross},\gamma}$, and driven susceptibility $\hat{\chi}_{S\leftarrow M/S}(\omega)$ across `Healthy`, `SCZ-D`, `SCZ-F`, `SCZ-DF`, and `Spatial-Control`. This tests whether superficial PV/SST deficits selectively dissociate spontaneous broadband gamma power from stimulus-induced narrowband gamma entrainment, **without assuming the sign or direction of recurrent effects** (both positive, null, and negative/disinhibitory outcomes will be preserved).
+
+---
+
+## 5. Healthy-Circuit Stimulus-Induced Gamma Investigation (`SCZ-H0`–`SCZ-H3`, Unblocked)
+
+To establish the healthy mechanism before any pathological perturbation (`SCZ-P3`)—and independently of blocked `media-2.xlsx`—`SCZ-H0`–`SCZ-H3` test whether the qualified 5,000-neuron LANSA reference circuit (`JaxFNE v0.5.8`, `O1_LSA_excl0.030`, rate-matched without spectral loss) generates endogenous narrowband gamma under **nonoscillatory** physiological visual drive:
+
+$$P_\phi(z,\omega\mid u) = P_{\mathrm{self}}(z,\omega\mid u) + P_{\mathrm{cross}}(z,\omega\mid u).$$
+
+| Stage | Experiment | Dependency | Primary Observables & Controls |
+| --- | --- | --- | --- |
+| `SCZ-H0` | Spontaneous healthy LANSA baseline | None | Baseline $P_{\mathrm{self}}(z,\omega)$, $P_{\mathrm{cross}}(z,\omega)$, aperiodic $1/f^\chi$ fit, $\mathrm{SSIM}_{100}$ |
+| `SCZ-H1` | Nonoscillatory physiological visual drive | None | Tonic DC step, inhomogeneous Poisson, or slow-envelope-modulated drive to `M_E`/`S_E`/`M_PV` (strictly zero gamma-frequency modulation in input $u(t)$) |
+| `SCZ-H2` | Emergent narrowband gamma test | `H1` | Aperiodic-subtracted narrowband $\gamma$ peak power ($\Delta\mathrm{dB}$), peak frequency $f_{\mathrm{peak}} \in [30, 90]\text{ Hz}$, FWHM bandwidth, `E–PV` phase lag, $\Delta P_{\mathrm{self}}$ vs.\ $\Delta P_{\mathrm{cross}}$, circular-shift / uncoupled replay controls |
+| `SCZ-H3` | E–PV and E–SST circuit dissection | `H2` | Paired-seed perturbations of `S`/`M` `E->PV`, `PV->E`, and `SST->E` gain/kinetics separating broadband power shifts from narrowband covariance resonance |
+
+**Strict Guards:** (1) Never inject gamma-band oscillatory drive to claim endogenous gamma; (2) never fit to protected empirical outcomes or modify frozen LANSA v4/v5 manuscripts or `manifests/sealed_artifacts.json`; (3) preserve null/negative outcomes if nonoscillatory drive fails to elicit a narrowband peak; (4) pathology-specific `SCZ-P3` remains held until `H3` + `SCZ-P0`–`SCZ-P2` (`media-2.xlsx`) are both complete.
