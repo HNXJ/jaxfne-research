@@ -61,9 +61,9 @@ def test_p2_mechanistic_analysis_receipt_and_p3_proposal() -> None:
     recomputed = run_p2_mechanistic_analysis()
     assert recomputed["pure_mathematics"]["quadrature_check_0ms"] == q
 
-    # P3 proposal exists and is UNSIGNED / HOLD
+    # P3 proposal exists and records single-pass execution
     assert P3_PROPOSAL.exists(), f"Missing P3 proposal: {P3_PROPOSAL}"
     prop_text = P3_PROPOSAL.read_text(encoding="utf-8")
-    assert "UNSIGNED — PROPOSAL ONLY, HOLD FOR OWNER AUTHORIZATION" in prop_text
-    assert "p3_bottleneck_executed: false" in prop_text
+    assert "AUTHORIZED — EXECUTED ONCE ON 2026-12-17" in prop_text
+    assert "p3_bottleneck_executed: true" in prop_text
     assert "seed 2026" in prop_text.lower()

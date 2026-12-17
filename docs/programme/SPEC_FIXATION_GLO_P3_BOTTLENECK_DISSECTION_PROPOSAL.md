@@ -1,8 +1,8 @@
-# Fixation-GLO P3 — Minimal 2×2 Bottleneck Dissection Proposal (UNSIGNED, HOLD)
+# Fixation-GLO P3 — Minimal 2×2 Bottleneck Dissection Protocol
 
-- **Status:** `UNSIGNED — PROPOSAL ONLY, HOLD FOR OWNER AUTHORIZATION`
+- **Status:** `AUTHORIZED — EXECUTED ONCE ON 2026-12-17 (jaxfne==0.5.17, verdict=INCONCLUSIVE_OR_NEITHER)`
 - **Date:** `2026-12-17`
-- **Execution state:** `p3_bottleneck_executed: false`
+- **Execution state:** `p3_bottleneck_executed: true`
 - **Evidence base:** Zero-simulation tri-orientation mechanistic analysis of closed P2 outputs (`results/fixation_boat/fixation_glo_p2_mechanistic_analysis_v1.json`, derived from `fixation_glo_p2_multiscale_rf_v1.json`, `jaxfne==0.5.17`).
 - **Hard holds preserved:** `seed 2026` strictly locked (`guard_seed`), `OGLO` omission firewall (`zero omissions`), `k_v = 0.0`, zero `u_ab` oracle in PFC, no RF-width sweep, no seed expansion, and `JaxFNE` in `maintenance_only`.
 
@@ -57,3 +57,12 @@ Paired `n = 8` (`df = 7`, reporting mean ± SEM, 95% $t$-CI, and `2018–2021` v
 | `DOWNSTREAM_DOMINANT` | Main effect `B` increases `PFC_E` `pos4_acc` (`CI > +0.08`) and `p3 vs p4` (`CI > +0.05`) while Main effect `A` CI spans `0` on `p3` interference and `AAAA_GO` | Rank-2 rectified `err_ab` channel is the primary temporal-accessibility bottleneck. |
 | `JOINT_BOTTLENECK` | Both Main effect `A` (upstream targets) and Main effect `B` (downstream decoding targets) pass their 95% CI criteria | Both upstream `z_slow` carry-over and downstream `err_ab` compression independently limit Fixation-GLO. |
 | `INCONCLUSIVE_OR_NEITHER` | Neither `A` nor `B` meets its 95% CI criterion (or rate/cost bounds fail) | Refutes the tested ITI-reset / linear-projection remedies without automatically establishing an untested rival mechanism. |
+
+---
+
+## 4. Single-Pass Execution Receipt (2026-12-17, `jaxfne==0.5.17`)
+
+- **Disposition:** **`INCONCLUSIVE_OR_NEITHER`** (`fixation_glo_p3_bottleneck_dissection_v1.json`, `upstream_hit: true`, `downstream_hit: true`, `rates_within_15pct_of_A0B0: false`, `syn_cost_within_10pct_of_A0B0: false`).
+- **Rate/cost bound failure (`B1` rate confound + `A1B0` synaptic-event cost):**
+  - `B1` (`h_pre_24 -> PFC` balanced `E/PV` projection) over-drove `PFC_E` to `52.72–53.12 Hz` (`A0B1`) and `45.11–45.71 Hz` (`A1B1`) vs `21.81 Hz` (`A0B0`), violating the `±15%` rate bound and `+10%` synaptic-event bound (`289k–353k` vs `136k`). Consequently, `B1`'s `PFC_E` decoding gains (`0.786–0.933` across `0/80 ms`) are **not** rate-matched.
+  - **`A1B0` upstream effect & resource qualification:** Fast ITI decay (`tau_iti = 0.25 s`, `A1B0`) preserved physiological `p4` `PFC_E` (`20.60 Hz` at `0 ms`, `20.85 Hz` at `80 ms`, within `-5.5%` of `A0B0`) while reducing `h_pre_24` `p3 <-> p4` confusion (`0.269 -> 0.156`), halving `p3` interference (`+1.79 -> +0.79 Hz`), nearly doubling `AAAA_GO` (`+2.28 -> +4.46 Hz` at `0 ms`, `+2.06 -> +3.44 Hz` at `80 ms`), and reducing `AAAB - AAAA` asymmetry (`4.62 -> 3.18 Hz`). However, `A1B0` **also** exceeded the `+10%` trial-summed `syn_events_per_trial` bound (`161,157` / `161,517` vs `136,299` / `136,282`, **`+17.75%`**, 95% CI `[+14.69%, +20.81%]`) because resetting `z_slow` across the ITI increases early-slot prediction error. Preserved verbatim with zero retuning.
