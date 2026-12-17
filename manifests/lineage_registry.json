@@ -5177,6 +5177,10 @@
  {
   "path": "results/fixation_boat/fixation_glo_p2_spiking_v4m_readout_v1.json",
   "first_tracked_commit": "c42bdf7"
+ },
+ {
+  "path": "results/agsdr/agsdr_p4c_nonstationary_v1.json",
+  "first_tracked_commit": "HEAD"
  }
 ]
 }

@@ -122,6 +122,8 @@ We further conducted a dedicated two-seed numerical and mechanistic audit (\text
 
 Second, replacing the $u_{ab}$ direct baseline with unbalanced \texttt{spiking\_v4\_readout} (\texttt{p2\_audit}) caused runaway firing (\texttt{V1\_E} $34.31$, \texttt{V4\_E} $51.46$, \texttt{PFC\_E} $88.91\text{ Hz}$) and collapse of GO selectivity (\texttt{V1} $-0.06$, \texttt{V4} $-0.34$, \texttt{PFC} $-0.13\text{ Hz}$). In \texttt{p2b\_spiking\_readout} ($n=8$ seeds; Figure~\ref{fig:fig6}A), we set the \texttt{eff\_ab} bypass to \texttt{PFC} to $0.0$, drove $z_{\mathrm{slow}}$ and $r_{\mathrm{slot}}$ from divisively normalized \texttt{V4} spiking (\texttt{ff4p\_buf}), and applied balanced \texttt{PFC} inhibitory/gain normalization (\texttt{pfc\_inh\_scale} $= 1.15$, \texttt{err\_pfc\_gain} $= 0.85$, \texttt{nmda\_v4\_gain} $= 0.12$). This stabilized firing rates within physiological bounds (\texttt{V1\_E} $8.62$, \texttt{V4\_E} $3.52$, \texttt{PFC\_E} $3.27\text{ Hz}$) and preserved feedforward LO in \texttt{V1} ($+0.79\text{ Hz}$, $p_{\mathrm{sf}} = 0.0078$) and \texttt{V4} ($+0.32\text{ Hz}$, $p_{\mathrm{sf}} = 0.0312$), but GO emergence did not survive without the $u_{ab}$ bypass (\texttt{PFC} $+0.60\text{ Hz}$, $p_{\mathrm{sf}} = 0.0703$; \texttt{V4} $+0.23\text{ Hz}$, $p_{\mathrm{sf}} = 0.1016$; \texttt{V1} $+0.05\text{ Hz}$, $p_{\mathrm{sf}} = 0.4062$; $\mathrm{XG}-\mathrm{M}$ $+0.13\text{--}+0.91\text{ Hz}$ vs.\ $+5.32\text{--}+14.64\text{ Hz}$ in $u_{ab}$).
 
+Third, routing spiking inputs directly through \texttt{V4\_M} (\texttt{spiking\_v4\_m\_readout\_plastic}, $n=8$ development seeds $2018\text{--}2025$, \texttt{zero\_u\_ab\_oracle\_in\_pfc} $=$ \texttt{true}; Table~\ref{tab:v4m_readout}) recovers a hierarchical top-down GO gradient at $\Delta t = 2.0\text{ ms}$ ordered strictly as \texttt{PFC} $+2.64\text{ Hz}$ ($\mathrm{XG}-\mathrm{G} = +3.31\text{ Hz}$) $>$ \texttt{V4} $+1.55\text{ Hz}$ ($+1.99\text{ Hz}$) $>$ \texttt{V1} $+0.68\text{ Hz}$ ($+0.95\text{ Hz}$), with mean excitatory rates \texttt{V1\_E} $= 13.29$, \texttt{V4\_E} $= 15.48$, and \texttt{PFC\_E} $= 26.19\text{ Hz}$. Removing plasticity (\texttt{spiking\_v4\_m\_readout\_static}) collapses GO across all three areas (\texttt{PFC} $+0.35$, \texttt{V4} $+0.20$, \texttt{V1} $+0.06\text{ Hz}$); ablating $\text{PFC}\to\text{V4}$ feedback preserves \texttt{PFC} ($+2.37\text{ Hz}$) while abolishing \texttt{V4} ($+0.05\text{ Hz}$) and \texttt{V1} ($-0.005\text{ Hz}$); and ablating $\text{V4}\to\text{V1}$ feedback preserves \texttt{PFC} ($+2.22\text{ Hz}$) and \texttt{V4} ($+1.19\text{ Hz}$) while abolishing \texttt{V1} ($+0.01\text{ Hz}$). However, two boundaries remain open: (i) refining the integration step to $\Delta t = 1.0\text{ ms}$ (\texttt{spiking\_v4\_m\_readout\_plastic\_dt1p0ms}) attenuates \texttt{PFC} GO to $+1.09\text{ Hz}$ ($\mathrm{XG}-\mathrm{G} = +1.64\text{ Hz}$) and eliminates downstream propagation in \texttt{V4} ($+0.07\text{ Hz}$, $\mathrm{XG}-\mathrm{G} = -0.56\text{ Hz}$) and \texttt{V1} ($-0.22\text{ Hz}$, $\mathrm{XG}-\mathrm{G} = -0.35\text{ Hz}$); and (ii) probability-dependent amplification under the tested grammar does not by itself establish genuine global regularity-violation coding, as falsification controls against local stimulus history, repetition suppression, and engineered readout remain pending.
+
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{figures/fig6_p2b_spiking_and_pLO.png}
@@ -176,8 +178,27 @@ Exact Exp (\texttt{u\_ab}) & $0.5$ & $8.39$ & $+2.83$ & $+7.84$ & $+14.09$ \\
 \end{tabular}
 \end{table}
 
+\begin{table}[htbp]
+\centering
+\caption{\textbf{Oracle-free \texttt{V4\_M} spiking readout and ablation qualification (\texttt{fixation\_glo\_p2\_spiking\_v4m\_readout\_v1.json}, $n=8$ development seeds $2018\text{--}2025$, \texttt{seed 2026} untouched).}}
+\label{tab:v4m_readout}
+\small
+\begin{tabular}{lcccc}
+\toprule
+Arm & $\Delta t$ (ms) & \texttt{PFC} $E_{\mathrm{GO}}$ ($\mathrm{XG-G}$) & \texttt{V4} $E_{\mathrm{GO}}$ ($\mathrm{XG-G}$) & \texttt{V1} $E_{\mathrm{GO}}$ ($\mathrm{XG-G}$) \\
+\midrule
+\texttt{u\_ab\_direct\_baseline} & $2.0$ & $+10.89$ ($+13.87$) & $+6.44$ ($+8.08$) & $+2.70$ ($+4.16$) \\
+\texttt{spiking\_v4\_m\_readout\_plastic} & $2.0$ & $+2.64$ ($+3.31$) & $+1.55$ ($+1.99$) & $+0.68$ ($+0.95$) \\
+\texttt{spiking\_v4\_m\_readout\_static} & $2.0$ & $+0.35$ ($+0.23$) & $+0.20$ ($+0.28$) & $+0.06$ ($-0.04$) \\
+\texttt{ablate\_pfc\_v4\_fb} & $2.0$ & $+2.37$ ($+3.44$) & $+0.05$ ($-0.03$) & $-0.005$ ($-0.09$) \\
+\texttt{ablate\_v4\_v1\_fb} & $2.0$ & $+2.22$ ($+2.88$) & $+1.19$ ($+1.71$) & $+0.01$ ($-0.09$) \\
+\texttt{spiking\_v4\_m\_readout\_plastic} & $1.0$ & $+1.09$ ($+1.64$) & $+0.07$ ($-0.56$) & $-0.22$ ($-0.35$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \section{Discussion}
-Our three-area spiking hierarchy reproduces the core physiological signatures of Westerberg, Xiong et al.\ (2025) \citep{Westerberg2024} without hard-wired expectation/error labels or stimulus omissions: LO propagates feedforward ($\text{V1} < \text{V4} < \text{PFC}$) and scales inversely with $p_{\mathrm{LO}}$, GO emerges in unassigned \texttt{PFC} and propagates top-down ($\text{PFC} < \text{V4} < \text{V1}$) to extragranular layers ($\text{S/D} > \text{M}$), stepwise ablations confirm strict hierarchical necessity, and PV/SST interneurons co-modulate with local excitation. All results strictly preserve our omission firewall (zero stimulus omissions or empirical omission outcomes) and hold out development seed $2026$ untouched for future blind evaluation.
+Our three-area spiking hierarchy reproduces the core physiological signatures of Westerberg, Xiong et al.\ (2025) \citep{Westerberg2024} without hard-wired expectation/error labels or stimulus omissions: LO propagates feedforward ($\text{V1} < \text{V4} < \text{PFC}$) and scales inversely with $p_{\mathrm{LO}}$, GO emerges in unassigned \texttt{PFC} and propagates top-down ($\text{PFC} < \text{V4} < \text{V1}$) to extragranular layers ($\text{S/D} > \text{M}$), stepwise ablations confirm strict hierarchical necessity, and PV/SST interneurons co-modulate with local excitation. Consider that while oracle-free \texttt{V4\_M} spiking readout recovers the $\text{PFC} > \text{V4} > \text{V1}$ GO ordering ($+2.64 / +1.55 / +0.68\text{ Hz}$) at $\Delta t = 2.0\text{ ms}$, two mechanistic boundaries remain before OGLO unlock: sensitivity to step refinement ($\Delta t = 1.0\text{ ms}$), and prospective falsification controls distinguishing genuine global regularity violations from local stimulus history, repetition suppression, or engineered readout. All results strictly preserve our omission firewall (zero stimulus omissions or empirical omission outcomes) and hold out development seed $2026$ untouched for future blind evaluation.
 
 \section{Methods}
 \subsection{Three-Area Laminar Conductance LIF Hierarchy}
