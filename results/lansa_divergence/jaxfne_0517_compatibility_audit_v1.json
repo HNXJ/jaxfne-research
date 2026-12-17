@@ -1,0 +1,269 @@
+{
+  "schema": "jaxfne_research.jaxfne_0517_compatibility_audit.v1",
+  "jaxfne_version_tested": "0.5.17",
+  "eph1_vs_jaxfne_fields_ephaptic": {
+    "max_abs_diff_field_operator_e": 2.117582368135751e-22,
+    "max_abs_diff_source_matrix_R_block": 0.0,
+    "max_abs_diff_coupling_matrix_C": 0.0,
+    "exact_match_within_fp_precision": true
+  },
+  "hardcoded_mnt_d_repos_jaxfne_scripts_count": 64,
+  "hardcoded_mnt_d_repos_jaxfne_scripts": [
+    {
+      "path": "scripts/compute_lansa_v2_7_matched_gamma_sensitivity.py",
+      "in_sealed_artifacts": false
+    },
+    {
+      "path": "scripts/lansa_cl1_closed_loop_2x2.py",
+      "in_sealed_artifacts": false
+    },
+    {
+      "path": "scripts/lansa_cl1_tier2_qual.py",
+      "in_sealed_artifacts": false
+    },
+    {
+      "path": "scripts/lansa_node0_qual.py",
+      "in_sealed_artifacts": false
+    },
+    {
+      "path": "scripts/lansa_node0_replay.py",
+      "in_sealed_artifacts": false
+    },
+    {
+      "path": "scripts/lansa_node0b_source_decomp.py",
+      "in_sealed_artifacts": false
+    },
+    {
+      "path": "scripts/lansa_node0c_factorial.py",
+      "in_sealed_artifacts": false
+    },
+    {
+      "path": "scripts/lansa_nulls_poisson.py",
+      "in_sealed_artifacts": false
+    },
+    {
+      "path": "scripts/run_ephaptic_functional_utility_v1.py",
+      "in_sealed_artifacts": false
+    },
+    {
+      "path": "scripts/run_fixation_acquisition_vs_retention.py",
+      "in_sealed_artifacts": false
+    },
+    {
+      "path": "scripts/run_fixation_diagnostic_oracle_and_5factor_audit.py",
+      "in_sealed_artifacts": false
+    },
+    {
+      "path": "scripts/run_fixation_dual_consolidation_and_freeze.py",
+      "in_sealed_artifacts": false
+    },
+    {
+      "path": "scripts/run_fixation_gain_compensation_and_credit_oracle.py",
+      "in_sealed_artifacts": false
+    },
+    {
+      "path": "scripts/run_fixation_glo_benchmark_v1.py",
+      "in_sealed_artifacts": false
+    },
+    {
+      "path": "scripts/run_fixation_glo_p1_emergent_context.py",
+      "in_sealed_artifacts": false
+    },
+    {
+      "path": "scripts/run_fixation_glo_p1b_spiking_emergent.py",
+      "in_sealed_artifacts": false
+    },
+    {
+      "path": "scripts/run_fixation_glo_p2_multiarea_laminar.py",
+      "in_sealed_artifacts": false
+    },
+    {
+      "path": "scripts/run_fixation_glo_phase2_controls_and_spiking.py",
+      "in_sealed_artifacts": false
+    },
+    {
+      "path": "scripts/run_fixation_glo_phase3_demand_and_hierarchy.py",
+      "in_sealed_artifacts": false
+    },
+    {
+      "path": "scripts/run_fixation_glo_phase4_unified.py",
+      "in_sealed_artifacts": false
+    },
+    {
+      "path": "scripts/run_fixation_glo_phase5_adapt_and_context.py",
+      "in_sealed_artifacts": false
+    },
+    {
+      "path": "scripts/run_fixation_glo_phase6_controls_and_causal_context.py",
+      "in_sealed_artifacts": false
+    },
+    {
+      "path": "scripts/run_fixation_glo_phase7_fable_p0_controls.py",
+      "in_sealed_artifacts": false
+    },
+    {
+      "path": "scripts/run_fixation_oracle_convergence_and_bio_plasticity.py",
+      "in_sealed_artifacts": false
+    },
+    {
+      "path": "scripts/run_fixation_spiking_realization_and_t4_forensics.py",
+      "in_sealed_artifacts": false
+    },
+    {
+      "path": "scripts/run_fixation_stability_plasticity_and_variance.py",
+      "in_sealed_artifacts": false
+    },
+    {
+      "path": "scripts/run_fixation_temporal_representation_and_objectives.py",
+      "in_sealed_artifacts": false
+    },
+    {
+      "path": "scripts/run_lansa_adex_transfer_and_area_residuals.py",
+      "in_sealed_artifacts": false
+    },
+    {
+      "path": "scripts/run_lansa_apical_plausibility_and_fir_audit.py",
+      "in_sealed_artifacts": false
+    },
+    {
+      "path": "scripts/run_lansa_coherence_vs_dispersion.py",
+      "in_sealed_artifacts": false
+    },
+    {
+      "path": "scripts/run_lansa_coherent_norm_check.py",
+      "in_sealed_artifacts": false
+    },
+    {
+      "path": "scripts/run_lansa_complex_L_and_operator_swaps.py",
+      "in_sealed_artifacts": false
+    },
+    {
+      "path": "scripts/run_lansa_cross_spectral_and_scaling_dissection.py",
+      "in_sealed_artifacts": false
+    },
+    {
+      "path": "scripts/run_lansa_emergence_failure_diagnosis.py",
+      "in_sealed_artifacts": false
+    },
+    {
+      "path": "scripts/run_lansa_endogenous_covariance.py",
+      "in_sealed_artifacts": false
+    },
+    {
+      "path": "scripts/run_lansa_ephaptic_closure_and_pop_chi.py",
+      "in_sealed_artifacts": false
+    },
+    {
+      "path": "scripts/run_lansa_herrera_phase2.py",
+      "in_sealed_artifacts": false
+    },
+    {
+      "path": "scripts/run_lansa_herrera_phase3.py",
+      "in_sealed_artifacts": false
+    },
+    {
+      "path": "scripts/run_lansa_herrera_phase4.py",
+      "in_sealed_artifacts": false
+    },
+    {
+      "path": "scripts/run_lansa_herrera_phase5_p5_decomp.py",
+      "in_sealed_artifacts": false
+    },
+    {
+      "path": "scripts/run_lansa_herrera_phase6_kinetics_and_joint_lfp.py",
+      "in_sealed_artifacts": false
+    },
+    {
+      "path": "scripts/run_lansa_herrera_phase7_fable_p0_controls.py",
+      "in_sealed_artifacts": false
+    },
+    {
+      "path": "scripts/run_lansa_herrera_reconstruction_v1.py",
+      "in_sealed_artifacts": false
+    },
+    {
+      "path": "scripts/run_lansa_inverse_cov_and_slow_nmda_dissection.py",
+      "in_sealed_artifacts": false
+    },
+    {
+      "path": "scripts/run_lansa_layer_recurrence_and_ephaptic_controls.py",
+      "in_sealed_artifacts": false
+    },
+    {
+      "path": "scripts/run_lansa_lockin_chi_and_joint_realizations.py",
+      "in_sealed_artifacts": false
+    },
+    {
+      "path": "scripts/run_lansa_mode_selective_and_ephaptic_sweep.py",
+      "in_sealed_artifacts": false
+    },
+    {
+      "path": "scripts/run_lansa_p1_unified_circuit_and_ephaptic.py",
+      "in_sealed_artifacts": false
+    },
+    {
+      "path": "scripts/run_lansa_p1b_lfp_dipole_resolution.py",
+      "in_sealed_artifacts": false
+    },
+    {
+      "path": "scripts/run_lansa_p2_herrera_full_battery.py",
+      "in_sealed_artifacts": false
+    },
+    {
+      "path": "scripts/run_lansa_p4_natural_emergent_motif.py",
+      "in_sealed_artifacts": false
+    },
+    {
+      "path": "scripts/run_lansa_p5_full_programme.py",
+      "in_sealed_artifacts": false
+    },
+    {
+      "path": "scripts/run_lansa_p6_exact_spatial_and_ablation.py",
+      "in_sealed_artifacts": false
+    },
+    {
+      "path": "scripts/run_lansa_p7_mechanistic_dissection.py",
+      "in_sealed_artifacts": false
+    },
+    {
+      "path": "scripts/run_lansa_p9_campbell_anatomy.py",
+      "in_sealed_artifacts": false
+    },
+    {
+      "path": "scripts/run_lansa_phase7b_matched_kinetics_ampa.py",
+      "in_sealed_artifacts": false
+    },
+    {
+      "path": "scripts/run_lansa_phase8_p0_p3_window_and_ephaptic.py",
+      "in_sealed_artifacts": false
+    },
+    {
+      "path": "scripts/run_lansa_phase8_p1_ampa_2x2_matched12_8.py",
+      "in_sealed_artifacts": false
+    },
+    {
+      "path": "scripts/run_lansa_proxy_lfp_divergence_and_raglio.py",
+      "in_sealed_artifacts": false
+    },
+    {
+      "path": "scripts/run_lansa_realizability_audit_and_spiking_transfer.py",
+      "in_sealed_artifacts": false
+    },
+    {
+      "path": "scripts/run_lansa_recurrence_and_ephaptic_dissection.py",
+      "in_sealed_artifacts": false
+    },
+    {
+      "path": "scripts/run_lansa_source_geometry_and_heterogeneity.py",
+      "in_sealed_artifacts": false
+    },
+    {
+      "path": "scripts/run_lansa_spectral_decomp_and_fir_controls.py",
+      "in_sealed_artifacts": false
+    },
+    {
+      "path": "scripts/run_programme_phase8_p2_spectral_function_bridge.py",
+      "in_sealed_artifacts": false
+    }
+  ]
+}
