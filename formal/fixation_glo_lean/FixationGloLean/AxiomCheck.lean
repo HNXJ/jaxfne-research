@@ -1,0 +1,17 @@
+import FixationGloLean.ClosedLoopStability
+
+#print axioms FixationGloLean.lyapunovEnergy_nonneg
+#print axioms FixationGloLean.lyapunovEnergy_eq_zero_iff
+#print axioms FixationGloLean.lyapunovEnergy_deriv_identity
+#print axioms FixationGloLean.lyapunovEnergy_deriv_nonpos
+#print axioms FixationGloLean.lyapunovEnergy_deriv_neg_of_vel_ne_zero
+#print axioms FixationGloLean.clip_mem_box
+#print axioms FixationGloLean.clip_nonexpansive
+#print axioms FixationGloLean.wPredStep_mem_box
+#print axioms FixationGloLean.wPredStep_contraction
+#print axioms FixationGloLean.neuralInput_decoupled
+#print axioms FixationGloLean.trajectory_decoupled
+#print axioms FixationGloLean.exact_exp_decay_bounds
+#print axioms FixationGloLean.exact_exp_decay_strict
+#print axioms FixationGloLean.euler_step_pos_iff
+#print axioms FixationGloLean.euler_step_le_exact_exp

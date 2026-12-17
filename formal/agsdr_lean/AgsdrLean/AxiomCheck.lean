@@ -14,3 +14,9 @@ import AgsdrLean.AdaptiveMixing
 #print axioms AgsdrLean.smooth_expected_step_bound
 #print axioms AgsdrLean.telescoping_convergence_bound
 #print axioms AgsdrLean.conditional_superiority_step
+#print axioms AgsdrLean.agsdr_c_cosine_safety
+#print axioms AgsdrLean.biased_s_mse_identity
+#print axioms AgsdrLean.optimal_dual_bias_weighting
+#print axioms AgsdrLean.layerwise_mse_le_global
+#print axioms AgsdrLean.lsmooth_descent_from_norm
+#print axioms AgsdrLean.avg_progress_rate

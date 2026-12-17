@@ -4,7 +4,7 @@ import Mathlib.Tactic
 /-!
 # AGSDR: Formal Foundations of Adaptive Gradient Mixing
 
-Proves Theorems T1--T9 for Adaptive GSDR (`G_t = α_t S_t + (1 - α_t) R_t`):
+Proves Theorems T1--T13 for Adaptive GSDR (`G_t = α_t S_t + (1 - α_t) R_t`):
 - T1: Supervised equivalence (`α = 1`)
 - T2: Unsupervised (`α = 0`) and static GSDR (`α = c`) equivalence
 - T3: Combined variance and MSE quadratic identities
@@ -14,6 +14,10 @@ Proves Theorems T1--T9 for Adaptive GSDR (`G_t = α_t S_t + (1 - α_t) R_t`):
 - T7: Update norm boundedness under adaptive `α ∈ [0, 1]`
 - T8: L-smooth one-step and telescoping T-step convergence bounds
 - T9: Conditional superiority over pure supervised learning (`α = 1`)
+- T10: AGSDR-C cosine-alignment safety gate (`α = 1` when `⟨μ_S, μ_R⟩ < 0`)
+- T11: Dual-bias MSE identity and optimal weighting (`B_S2 ≠ 0`)
+- T12: Layer-wise minimized MSE ≤ global minimized MSE
+- T13: L-smooth descent from norm and `O(1/T)` average progress rate
 -/
 
 namespace AgsdrLean
@@ -67,6 +71,15 @@ theorem adaptive_update_boundedness (α : ℝ) (S R : E) (M_S M_R : ℝ)
     _ ≤ α * max M_S M_R + (1 - α) * max M_S M_R := by
         gcongr
     _ = max M_S M_R := by ring
+
+/-- T10: AGSDR-C cosine-alignment safety gate (`α = 1` when `inner ℝ μ_S μ_R < 0`)
+preserves expected descent `0 < inner ℝ g (mixGrad 1 μ_S μ_R)` whenever `0 < inner ℝ g μ_S`. -/
+theorem agsdr_c_cosine_safety (g μ_S μ_R : E)
+    (hS : 0 < inner ℝ g μ_S)
+    (_hneg : inner ℝ μ_S μ_R < 0) :
+    0 < inner ℝ g (mixGrad (1 : ℝ) μ_S μ_R) := by
+  rw [supervised_equivalence]
+  exact hS
 
 end VectorOps
 
@@ -223,6 +236,41 @@ theorem conditional_superiority_mse (V_S V_R B2 C_SR : ℝ)
       linarith
     linarith
 
+/-- Dual-bias MSE quadratic when `S_t` also has bias `b_S` (`B_S2 = ‖b_S‖²`, `B_R2 = ‖b_R‖²`,
+`C_B = ⟨b_S, b_R⟩`). -/
+def mseQuadDual (α V_S B_S2 V_R B_R2 C_SR C_B : ℝ) : ℝ :=
+  α ^ 2 * (V_S + B_S2) + (1 - α) ^ 2 * (V_R + B_R2) + 2 * α * (1 - α) * (C_SR + C_B)
+
+/-- Optimal dual-bias MSE-minimizing mixing weight clipped to `[0, 1]`. -/
+def alphaOptMSEDual (V_S B_S2 V_R B_R2 C_SR C_B : ℝ) : ℝ :=
+  max 0 (min 1 ((V_R + B_R2 - (C_SR + C_B)) / ((V_S + B_S2) + (V_R + B_R2) - 2 * (C_SR + C_B))))
+
+/-- T11a: Dual-bias MSE quadratic reduces to `varQuad` with `V_S ↦ V_S + B_S2`, `V_R ↦ V_R + B_R2`,
+and `C_SR ↦ C_SR + C_B`. -/
+theorem biased_s_mse_identity (α V_S B_S2 V_R B_R2 C_SR C_B : ℝ) :
+    mseQuadDual α V_S B_S2 V_R B_R2 C_SR C_B =
+      varQuad α (V_S + B_S2) (V_R + B_R2) (C_SR + C_B) := by
+  rfl
+
+/-- T11b: `alphaOptMSEDual` globally minimizes `mseQuadDual` over `α ∈ [0, 1]`. -/
+theorem optimal_dual_bias_weighting (α V_S B_S2 V_R B_R2 C_SR C_B : ℝ)
+    (hD : 0 < (V_S + B_S2) + (V_R + B_R2) - 2 * (C_SR + C_B))
+    (hα0 : 0 ≤ α) (hα1 : α ≤ 1) :
+    mseQuadDual (alphaOptMSEDual V_S B_S2 V_R B_R2 C_SR C_B) V_S B_S2 V_R B_R2 C_SR C_B ≤
+      mseQuadDual α V_S B_S2 V_R B_R2 C_SR C_B := by
+  exact optimal_variance_weighting α (V_S + B_S2) (V_R + B_R2) (C_SR + C_B) hD hα0 hα1
+
+/-- T12: Sum of layer-wise minimized MSEs is at most the MSE under any shared global `α_glob ∈ [0, 1]`. -/
+theorem layerwise_mse_le_global {ι : Type*} (s : Finset ι)
+    (V_S V_R B2 C_SR : ι → ℝ) (α_glob : ℝ)
+    (hD : ∀ l ∈ s, 0 < V_S l + V_R l + B2 l - 2 * C_SR l)
+    (hα0 : 0 ≤ α_glob) (hα1 : α_glob ≤ 1) :
+    (∑ l ∈ s, mseQuad (alphaOptMSE (V_S l) (V_R l) (B2 l) (C_SR l)) (V_S l) (V_R l) (B2 l) (C_SR l)) ≤
+      ∑ l ∈ s, mseQuad α_glob (V_S l) (V_R l) (B2 l) (C_SR l) := by
+  apply Finset.sum_le_sum
+  intro l hl
+  exact optimal_mse_weighting α_glob (V_S l) (V_R l) (B2 l) (C_SR l) (hD l hl) hα0 hα1
+
 end StatisticalWeighting
 
 section Convergence
@@ -257,6 +305,38 @@ theorem conditional_superiority_step (η L prog V_S V_R B2 C_SR : ℝ)
   have hcoef : 0 < L * η ^ 2 / 2 := by positivity
   have hmse := conditional_superiority_mse V_S V_R B2 C_SR hD hcond
   linarith [mul_lt_mul_of_pos_left hmse hcoef]
+
+/-- T13a: L-smooth one-step descent from gradient norm squared under `L * η ≤ 1`. -/
+theorem lsmooth_descent_from_norm (f_curr f_next η L gnorm2 mse : ℝ)
+    (hη : 0 ≤ η) (hLη : L * η ≤ 1) (hgn : 0 ≤ gnorm2)
+    (hstep : f_next - f_curr ≤ -η * gnorm2 + (L * η ^ 2 / 2) * (gnorm2 + mse)) :
+    f_next - f_curr ≤ -(η / 2) * gnorm2 + (L * η ^ 2 / 2) * mse := by
+  have hquad : L * η ^ 2 / 2 ≤ η / 2 := by
+    have hmul : L * η ^ 2 = (L * η) * η := by ring
+    nlinarith
+  nlinarith
+
+/-- T13b: `O(1/T)` average progress rate derived from `telescoping_convergence_bound`. -/
+theorem avg_progress_rate (T : ℕ) (f : ℕ → ℝ) (f_star η L : ℝ) (prog mse : ℕ → ℝ)
+    (hT : 0 < (T : ℝ)) (hη : 0 < η) (hf : f_star ≤ f T)
+    (hsteps : ∀ t < T, f (t + 1) - f t ≤ -η * prog t + (L * η ^ 2 / 2) * mse t) :
+    (∑ t ∈ Finset.range T, prog t) / (T : ℝ) ≤
+      (f 0 - f_star) / (η * (T : ℝ)) +
+        (L * η / 2) * ((∑ t ∈ Finset.range T, mse t) / (T : ℝ)) := by
+  have htel := telescoping_convergence_bound T f η L prog mse hsteps
+  have hbound : η * (∑ t ∈ Finset.range T, prog t) ≤
+      (f 0 - f_star) + (L * η ^ 2 / 2) * (∑ t ∈ Finset.range T, mse t) := by
+    linarith
+  have hηT : 0 < η * (T : ℝ) := mul_pos hη hT
+  have h1 : (∑ t ∈ Finset.range T, prog t) / (T : ℝ) =
+      (η * (∑ t ∈ Finset.range T, prog t)) / (η * (T : ℝ)) := by
+    field_simp [ne_of_gt hη, ne_of_gt hT]
+  rw [h1, div_le_iff₀ hηT]
+  have h2 : ((f 0 - f_star) / (η * (T : ℝ)) +
+      (L * η / 2) * ((∑ t ∈ Finset.range T, mse t) / (T : ℝ))) * (η * (T : ℝ)) =
+      (f 0 - f_star) + (L * η ^ 2 / 2) * (∑ t ∈ Finset.range T, mse t) := by
+    field_simp [ne_of_gt hη, ne_of_gt hT]
+  linarith
 
 end Convergence
 

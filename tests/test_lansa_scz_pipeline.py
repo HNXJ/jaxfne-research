@@ -165,3 +165,201 @@ def test_propagate_scz_uncertainty_matches_scz_df_and_validates_inputs() -> None
         propagate_scz_uncertainty(lrr, s_bounds, n_draws=0, ref_bundle=ref)
     with pytest.raises(ValueError, match="bounds"):
         propagate_scz_uncertainty(lrr, {"S_PV": (0.9, 0.5)}, n_draws=2, ref_bundle=ref)
+
+
+def test_propagate_scz_uncertainty_emits_all_arms_and_metrics() -> None:
+    """propagate_scz_uncertainty must emit medians/IQRs for all 4 tracked arms and spectral metrics."""
+    from jomission.lansa_scz import propagate_scz_uncertainty
+
+    ref = load_pfc_healthy_reference()
+    lrr = {p: (math.log(0.75) if p == "S_PV" else 0.0, 0.05 if p == "S_PV" else 0.0) for p in POP_NAMES_12}
+    s_bounds = {p: ((0.65, 0.80) if p == "S_PV" else (1.0, 1.0)) for p in POP_NAMES_12}
+    mc = propagate_scz_uncertainty(lrr, s_bounds, n_draws=6, seed=123, degree_mode="proportional", ref_bundle=ref)
+
+    assert set(mc["arms"].keys()) == {"SCZ-D", "SCZ-F", "SCZ-DF", "Spatial-Control"}
+    for arm, summary in mc["arms"].items():
+        for metric in ("ssim_100", "r_ab", "r_gm40", "M_slope", "ds_ab", "sd_gm40"):
+            assert math.isfinite(summary[f"{metric}_median"]), f"Non-finite {arm}.{metric}_median"
+            lo, hi = summary[f"{metric}_iqr"]
+            assert lo <= summary[f"{metric}_median"] <= hi, f"IQR ordering failed for {arm}.{metric}"
+        assert f"z_cross_mm_median" in summary
+        assert f"z_cross_mm_iqr" in summary and len(summary["z_cross_mm_iqr"]) == 2
+
+
+def _write_synthetic_mulvey_xlsx(path: pathlib.Path) -> None:
+    rows = [
+        ["cohort_id", "construct", "cell_type", "layer", "hc_mean", "hc_sd", "hc_n", "scz_mean", "scz_sd", "scz_n"],
+        ["C1", "cell_density", "PV", "S", 10.0, 1.5, 20, 7.5, 1.4, 20],
+        ["C2", "cell_density", "PV", "S", 12.0, 1.8, 25, 9.0, 1.6, 25],
+        ["C1", "neuronal_loss", "SST", "S", 10.0, 1.2, 20, 8.5, 1.1, 20],
+        ["C1", "mrna_expression", "PV", "S", 100.0, 12.0, 20, 60.0, 10.0, 20],
+    ]
+    try:
+        import openpyxl
+
+        wb = openpyxl.Workbook()
+        ws = wb.active
+        ws.title = "MulveySynthetic"
+        for r in rows:
+            ws.append(r)
+        wb.save(path)
+        return
+    except ImportError:
+        pass
+
+    import html
+    import zipfile
+
+    def _col_letter(idx: int) -> str:
+        res = ""
+        n = idx + 1
+        while n > 0:
+            n, rem = divmod(n - 1, 26)
+            res = chr(65 + rem) + res
+        return res
+
+    row_xml = []
+    for r_i, row in enumerate(rows, start=1):
+        cells = []
+        for c_i, val in enumerate(row):
+            ref = f"{_col_letter(c_i)}{r_i}"
+            if isinstance(val, (int, float)):
+                cells.append(f'<c r="{ref}"><v>{val}</v></c>')
+            else:
+                cells.append(f'<c r="{ref}" t="inlineStr"><is><t>{html.escape(str(val))}</t></is></c>')
+        row_xml.append(f'<row r="{r_i}">{"".join(cells)}</row>')
+
+    sheet_xml = (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+        f'<sheetData>{"".join(row_xml)}</sheetData>'
+        "</worksheet>"
+    )
+    workbook_xml = (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" '
+        'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+        '<sheets><sheet name="MulveySynthetic" sheetId="1" r:id="rId1"/></sheets>'
+        "</workbook>"
+    )
+    rels_xml = (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" '
+        'Target="worksheets/sheet1.xml"/>'
+        "</Relationships>"
+    )
+    content_types = (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+        '<Default Extension="xml" ContentType="application/xml"/>'
+        '<Override PartName="/xl/workbook.xml" '
+        'ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
+        '<Override PartName="/xl/worksheets/sheet1.xml" '
+        'ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
+        "</Types>"
+    )
+    with zipfile.ZipFile(path, "w") as zf:
+        zf.writestr("[Content_Types].xml", content_types)
+        zf.writestr("xl/workbook.xml", workbook_xml)
+        zf.writestr("xl/_rels/workbook.xml.rels", rels_xml)
+        zf.writestr("xl/worksheets/sheet1.xml", sheet_xml)
+
+
+def test_parse_mulvey_records_workbook_roundtrip_and_construct_separation(tmp_path: pathlib.Path) -> None:
+    from jomission.lansa_scz import parse_mulvey_records
+
+    xlsx = tmp_path / "synthetic_media2.xlsx"
+    _write_synthetic_mulvey_xlsx(xlsx)
+    wb = load_mulvey_spreadsheet(xlsx)
+
+    density_recs = parse_mulvey_records(wb, construct="cell_density")
+    assert len(density_recs) == 2
+    assert all(r.cell_type == "PV" and r.layer == "S" for r in density_recs)
+
+    loss_recs = parse_mulvey_records(wb, construct="neuronal_loss")
+    assert len(loss_recs) == 1
+    assert loss_recs[0].cell_type == "SST"
+
+    mrna_recs = parse_mulvey_records(wb, construct="mrna_expression")
+    assert len(mrna_recs) == 1
+    assert math.isclose(mrna_recs[0].scz_mean, 60.0)
+
+    with pytest.raises(ValueError, match="Unsupported construct"):
+        parse_mulvey_records(wb, construct="invalid_construct")
+
+
+def test_cli_exit_codes_and_full_pipeline_roundtrip(tmp_path: pathlib.Path) -> None:
+    import json
+    import subprocess
+    import sys
+
+    script = pathlib.Path(__file__).resolve().parents[1] / "scripts" / "run_lansa_scz_p0_p2.py"
+    missing = tmp_path / "missing_media2.xlsx"
+    out_missing = tmp_path / "out_missing.json"
+    proc_missing = subprocess.run(
+        [sys.executable, str(script), "--xlsx", str(missing), "--out-json", str(out_missing)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc_missing.returncode == 2
+    assert "reCAPTCHA" in proc_missing.stderr
+    assert not out_missing.exists()
+
+    xlsx = tmp_path / "synthetic_media2.xlsx"
+    _write_synthetic_mulvey_xlsx(xlsx)
+    out_ok = tmp_path / "out_ok.json"
+    proc_ok = subprocess.run(
+        [
+            sys.executable,
+            str(script),
+            "--xlsx",
+            str(xlsx),
+            "--construct",
+            "cell_density",
+            "--n-draws",
+            "4",
+            "--out-json",
+            str(out_ok),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc_ok.returncode == 0, proc_ok.stderr
+    payload = json.loads(out_ok.read_text(encoding="utf-8"))
+    assert payload["schema_version"] == "lansa_scz.p0_p2.v1"
+    assert payload["construct"] == "cell_density"
+    assert payload["n_parsed_records"] == 2
+    assert "S_PV" in payload["meta_analysis"]
+    assert set(payload["arms_by_degree_mode"].keys()) == {"proportional", "compensated"}
+    assert set(payload["uncertainty_by_degree_mode"].keys()) == {"proportional", "compensated"}
+
+
+def test_lean_scz_verification_receipt_integrity() -> None:
+    root = pathlib.Path(__file__).resolve().parents[1] / "formal" / "scz_lean"
+    invariants = (root / "SczLean" / "SczInvariants.lean").read_text(encoding="utf-8")
+    axiom_check = (root / "SczLean" / "AxiomCheck.lean").read_text(encoding="utf-8")
+    receipt = (root / "VERIFICATION_RECEIPT.md").read_text(encoding="utf-8")
+
+    for forbidden in ("sorry", "admit", "\naxiom "):
+        assert forbidden not in invariants
+
+    expected_theorems = [
+        "SczLean.healthy_degree_mode_invariance",
+        "SczLean.proportional_vs_compensated_separation",
+        "SczLean.rescue_duality",
+        "SczLean.spatialControl_conserves_total",
+        "SczLean.spatialControl_floor_ge_one",
+        "SczLean.dl_tau2_nonneg",
+        "SczLean.i2_lt_one",
+        "SczLean.hksj_se_ge_dl_se",
+        "SczLean.lrr_exp_pos",
+    ]
+    for thm in expected_theorems:
+        assert f"#print axioms {thm}" in axiom_check
+        assert f"'{thm}' depends on axioms:" in receipt
+    assert "Build completed successfully" in receipt
+    assert "0 `sorry`, 0 `admit`, 0 custom `axiom`" in receipt

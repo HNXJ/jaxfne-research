@@ -1,8 +1,8 @@
 # AGSDR Lean 4 Formalization (`formal/agsdr_lean/`)
 
-Machine-checked Lean 4.28.0 + Mathlib v4.28.0 formalization of Theorems **T1–T9** for Adaptive GSDR (`G_t = α_t S_t + (1 - α_t) R_t`), as specified in `docs/programme/SPEC_AGSDR_P0_P6.md`.
+Machine-checked Lean 4.28.0 + Mathlib v4.28.0 formalization of Theorems **T1–T13** for Adaptive GSDR (`G_t = α_t S_t + (1 - α_t) R_t`), as specified in `docs/programme/SPEC_AGSDR_P0_P6.md`.
 
-## Theorem Mapping (T1–T9)
+## Theorem Mapping (T1–T13)
 
 | Theorem | Lean Identifier(s) | Statement |
 | --- | --- | --- |
@@ -15,3 +15,7 @@ Machine-checked Lean 4.28.0 + Mathlib v4.28.0 formalization of Theorems **T1–T
 | T7 (Boundedness) | `adaptive_update_boundedness` | `α ∈ [0, 1] ⟹ ‖mixGrad α S R‖ ≤ max M_S M_R` |
 | T8 (Convergence) | `smooth_expected_step_bound`, `telescoping_convergence_bound` | `L`-smooth one-step & `T`-step telescoping descent bounds |
 | T9 (Conditional sup.) | `conditional_superiority_mse`, `conditional_superiority_step` | `C_SR < V_S ⟹` strict MSE and one-step bound improvement |
+| T10 (Cosine safety) | `agsdr_c_cosine_safety` | `⟨μ_S, μ_R⟩ < 0` gate (`α = 1`) preserves `⟨g, μ_G⟩ > 0` |
+| T11 (Dual-bias MSE) | `biased_s_mse_identity`, `optimal_dual_bias_weighting` | Dual-bias (`B_S2 ≠ 0`) MSE identity & optimal `[0, 1]` weight |
+| T12 (Layerwise MSE) | `layerwise_mse_le_global` | Sum of layer-wise minimized MSEs `≤` global minimized MSE |
+| T13 (Progress rate) | `lsmooth_descent_from_norm`, `avg_progress_rate` | `L`-smooth norm descent & `O(1/T)` average progress rate |

@@ -31,7 +31,7 @@
 ---
 
 ## 3. AGSDR-P2 — Lean 4 Formalization (`formal/agsdr_lean/`)
-All 9 theorems (`T1`–`T9`) proved in `AgsdrLean/AdaptiveMixing.lean` under standard Lean axioms `[propext, Classical.choice, Quot.sound]`:
+All 13 theorems (`T1`–`T13`, 20 Lean declarations) proved in `AgsdrLean/AdaptiveMixing.lean` under standard Lean axioms `[propext, Classical.choice, Quot.sound]`:
 - **T1:** Supervised equivalence ($\alpha=1 \implies G = S$).
 - **T2:** Unsupervised ($\alpha=0 \implies R$) and static GSDR ($\alpha=c$) equivalence.
 - **T3:** Combined variance and MSE quadratic identities.
@@ -41,6 +41,10 @@ All 9 theorems (`T1`–`T9`) proved in `AgsdrLean/AdaptiveMixing.lean` under sta
 - **T7:** Update norm boundedness under adaptive $\alpha_t \in [0, 1]$.
 - **T8:** $L$-smooth one-step expected descent and $T$-step telescoping convergence bound.
 - **T9:** Conditional superiority over $\alpha=1$ (strict MSE reduction whenever $V_S > C_{SR}$ and one-step expected progress gain).
+- **T10:** AGSDR-C cosine-alignment safety gate ($\alpha = 1$ when $\langle \mu_S, \mu_R \rangle < 0$ preserves descent).
+- **T11:** Dual-bias MSE identity and optimal weighting ($B_{S2} \neq 0$).
+- **T12:** Layer-wise minimized MSE sum $\le$ global minimized MSE.
+- **T13:** $L$-smooth descent from gradient norm squared and $O(1/T)$ average progress rate.
 
 ---
 
@@ -49,8 +53,8 @@ All 9 theorems (`T1`–`T9`) proved in `AgsdrLean/AdaptiveMixing.lean` under sta
 | --- | --- | --- |
 | `AGSDR-P0` | Recover canonical GSDR definitions | Complete |
 | `AGSDR-P1` | Derive statistical weighting and descent conditions | Complete |
-| `AGSDR-P2` | Lean 4 formalization of T1–T9 | Complete (verified) |
+| `AGSDR-P2` | Lean 4 formalization of T1–T13 | Complete (verified) |
 | `AGSDR-P3` | Analytical & synthetic stochastic-gradient validation | Complete (verified) |
-| `AGSDR-P4` | Controlled ANN learning benchmarks (Oracle vs. Practical, matched budgets) | Complete (`results/agsdr/agsdr_p4_ann_benchmarks_v1.json`) |
-| `AGSDR-P5` | SNN and biologically motivated learning | Planned |
-| `AGSDR-P6` | Mechanistic interpretation and manuscript | Planned |
+| `AGSDR-P4` | Controlled ANN learning benchmarks (Oracle vs. Practical, non-saturated, matched budgets) | Complete (`results/agsdr/agsdr_p4_ann_benchmarks_v1.json`) |
+| `AGSDR-P5` | SNN and biologically motivated learning (LIF + surrogate BPTT + local Oja/BCM) | Complete (`results/agsdr/agsdr_p5_snn_benchmarks_v1.json`) |
+| `AGSDR-P6` | Mechanistic interpretation and manuscript | Complete (`paper/jomission_agsdr/main.pdf`) |

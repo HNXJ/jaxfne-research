@@ -1,4 +1,4 @@
-"""Verification tests for AGSDR theory, Lean 4 formalization (T1-T9), and P3 landscapes."""
+"""Verification tests for AGSDR theory, Lean 4 formalization (T1-T13), and P3 landscapes."""
 from __future__ import annotations
 
 import json
@@ -9,10 +9,13 @@ import re
 import numpy as np
 
 from jomission.agsdr_theory import (
+    AdaptiveRuleStats,
+    LayerwiseAdaptiveStats,
     NestedOptimizer,
     alpha_mse_opt,
     alpha_var_opt,
     combined_mse,
+    compute_candidate_alpha,
 )
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -45,6 +48,12 @@ def test_agsdr_lean_formalization_integrity() -> None:
         "AgsdrLean.smooth_expected_step_bound",
         "AgsdrLean.telescoping_convergence_bound",
         "AgsdrLean.conditional_superiority_step",
+        "AgsdrLean.agsdr_c_cosine_safety",
+        "AgsdrLean.biased_s_mse_identity",
+        "AgsdrLean.optimal_dual_bias_weighting",
+        "AgsdrLean.layerwise_mse_le_global",
+        "AgsdrLean.lsmooth_descent_from_norm",
+        "AgsdrLean.avg_progress_rate",
     ):
         assert f"'{thm}' depends on axioms: [propext, Classical.choice, Quot.sound]" in receipt
 
@@ -82,3 +91,34 @@ def test_agsdr_p3_receipt_and_safety() -> None:
     # AGSDR-B and AGSDR-C must beat static_gsdr and naive AGSDR-V under opposing bias
     assert adv["AGSDR-B"]["final_loss_mean"] < adv["static_gsdr"]["final_loss_mean"]
     assert adv["AGSDR-C"]["final_loss_mean"] < adv["AGSDR-V"]["final_loss_mean"]
+
+
+def test_agsdr_debiased_ema_layerwise_and_history_smoothing() -> None:
+    # Step-1 debiased EMA starts at exact zero variance (not 0.1 * ||s||^2)
+    stats = AdaptiveRuleStats(ema_decay=0.9, alpha_ema_decay=0.8)
+    s1 = np.array([1.0, -2.0, 0.5])
+    r1 = np.array([0.5, 1.0, -0.5])
+    st1 = stats.update(s1, r1)
+    assert st1["v_s"] == 0.0 and st1["v_r"] == 0.0 and st1["c_sr"] == 0.0
+
+    # Step-2 debiased EMA recovers exact sample squared difference (1 - d) / (1 - d) = 1.0 * ||ds||^2
+    s2 = np.array([2.0, -2.0, 0.5])
+    r2 = np.array([0.5, 2.0, -0.5])
+    st2 = stats.update(s2, r2)
+    assert math.isclose(st2["v_s"], 1.0, rel_tol=1e-12)
+    assert math.isclose(st2["v_r"], 1.0, rel_tol=1e-12)
+
+    # History smoothing (AGSDR-H)
+    a1 = stats.smooth_alpha(0.2)
+    a2 = stats.smooth_alpha(0.8)
+    assert math.isclose(a1, 0.2, rel_tol=1e-12)
+    assert math.isclose(a2, 0.8 * 0.2 + 0.2 * 0.8, rel_tol=1e-12)
+    assert 0.0 <= compute_candidate_alpha("AGSDR-H", st2) <= 1.0
+
+    # LayerwiseAdaptiveStats produces per-group alphas in [0, 1]
+    lstats = LayerwiseAdaptiveStats(["w1", "b1"], ema_decay=0.9, alpha_ema_decay=0.8)
+    lstats.update({"w1": s1, "b1": s1[:2]}, {"w1": r1, "b1": r1[:2]})
+    st_l = lstats.update({"w1": s2, "b1": s2[:2]}, {"w1": r2, "b1": r2[:2]})
+    alphas = lstats.compute_alphas("AGSDR-B", st_l)
+    assert set(alphas.keys()) == {"w1", "b1"}
+    assert all(0.0 <= v <= 1.0 for v in alphas.values())

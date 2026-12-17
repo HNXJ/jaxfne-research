@@ -21,8 +21,11 @@ def test_agsdr_p4_benchmarks_schema_and_oracle_separation() -> None:
     for reg in ("clean_full", "reduced_supervision", "corrupted_labels"):
         rdict = d["regimes"][reg]
         assert "AdamW" in rdict and "Practical-AGSDR-B" in rdict and "Oracle-AGSDR" in rdict
+        assert "Practical-AGSDR-B-Layer" in rdict and "Practical-AGSDR-H" in rdict
         assert rdict["Oracle-AGSDR"]["is_oracle"] is True
         assert rdict["Practical-AGSDR-B"]["is_oracle"] is False
+        assert rdict["Practical-AGSDR-B-Layer"]["is_oracle"] is False
+        assert rdict["Practical-AGSDR-H"]["is_oracle"] is False
         for m, row in rdict.items():
             assert math.isfinite(row["test_acc_mean"])
             assert math.isfinite(row["test_loss_mean"])

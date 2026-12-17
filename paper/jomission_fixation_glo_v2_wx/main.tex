@@ -30,7 +30,7 @@ Primate visual cortex dissociates local stimulus transitions from global sequenc
 \section{Introduction}
 Predictive processing accounts of cortical function propose that sensory hierarchies compare incoming inputs against top-down expectations, yet recent multi-area laminar recordings in macaques and mice during the local--global oddball (GLO) paradigm refine that picture \citep{Westerberg2024,Bekinschtein2009}. Specifically, Westerberg, Xiong et al.\ (2025) established three empirical signatures: (1) predictable local oddballs (LO) arise earliest in V1 and feed forward across the hierarchy; (2) unpredictable global oddballs (GO) arise earliest in higher-order cortex and feed back to extragranular (superficial and deep) layers of lower areas; and (3) optotagged parvalbumin (PV) and somatostatin (SST) interneurons co-modulate with local excitation rather than carrying sign-inverted expectation codes \citep{Westerberg2024}.
 
-Computational models of GLO often hard-wire dedicated expectation and error populations or omit realistic closed-loop oculomotor demands. Here we construct a purely spiking, three-area laminar hierarchy (\texttt{V1} $\to$ \texttt{V4} $\to$ \texttt{PFC}) coupled to an omission-free active fixation controller ($n=8$ development seeds $2018\text{--}2025$; held-out seed $2026$ reserved) \citep{JaxFNE,Jomission}. We test whether continuous-time slow traces and local unsupervised transition plasticity in an unassigned higher-order area suffice to reproduce all four Westerberg--Xiong empirical signatures across both $500+500\text{ ms}$ and $531+500\text{ ms}$ protocols while maintaining strict visual--mechanical decoupling ($k_v = 0.0$).
+Computational models of GLO often hard-wire dedicated expectation and error populations or omit realistic closed-loop oculomotor demands, while laminar circuit models highlight distinct cell-type and inter-laminar routing motifs \citep{Bastos2020,Herrera2026}. Here we construct a purely spiking, three-area laminar hierarchy (\texttt{V1} $\to$ \texttt{V4} $\to$ \texttt{PFC}) coupled to an omission-free active fixation controller ($n=8$ development seeds $2018\text{--}2025$; held-out seed $2026$ reserved) \citep{JaxFNE,Jomission}. We test whether continuous-time slow traces and local unsupervised transition plasticity in an unassigned higher-order area suffice to reproduce all four Westerberg--Xiong empirical signatures across both $500+500\text{ ms}$ and $531+500\text{ ms}$ protocols while maintaining strict visual--mechanical decoupling ($k_v = 0.0$), and we document numerical sensitivity and readout-oracle boundaries via a dedicated two-seed audit (\texttt{p2\_audit}).
 
 \section{Results}
 
@@ -47,7 +47,7 @@ The cortical network spans three areas---\texttt{V1}, \texttt{V4}, and \texttt{P
 \end{figure}
 
 \subsection{Local Oddball Deviance Emerges Early in V1 and Scales Inversely with Probability}
-Matching Westerberg--Xiong Fig.\ 2, local oddball (LO) responses---measured as $(P_4 - P_3)_{\mathrm{main,AAAB}} - (P_4 - P_3)_{\mathrm{ctrl,BBBB}}$ across $n=8$ development seeds---were positive across all three areas in both protocols: $+1.20\text{ Hz}$ (\texttt{V1}), $+1.72\text{ Hz}$ (\texttt{V4}), and $+3.28\text{ Hz}$ (\texttt{PFC}) at $500\text{ ms}$, and $+1.51\text{ Hz}$, $+2.03\text{ Hz}$, and $+3.37\text{ Hz}$ at $531\text{ ms}$ (Figure~\ref{fig:fig2}A; Table~\ref{tab:hier}). Onset latency analysis confirmed strict feedforward temporal progression from sensory to higher-order cortex: \texttt{V1} responded earliest ($71.8\text{ ms}$ at $500\text{ ms}$, $74.2\text{ ms}$ at $531\text{ ms}$), followed by \texttt{V4} ($153.3\text{ ms}$ / $157.4\text{ ms}$) and \texttt{PFC} ($163.5\text{ ms}$ / $162.4\text{ ms}$; Figure~\ref{fig:fig2}B). Moreover, in the two-area spiking model (Westerberg--Xiong Extended Data Fig.\ 7 counterpart), manipulating the probability of \texttt{AAAB} trials ($p_{\mathrm{LO}} \in \{1.00, 0.80, 0.125\}$) produced a monotonic inverse scaling of LO deviance in both \texttt{V1} ($+5.51 \to +7.33 \to +14.97\text{ Hz}$) and higher-order \texttt{H} ($+4.21 \to +6.11 \to +13.75\text{ Hz}$; Figure~\ref{fig:fig2}C).
+Matching Westerberg--Xiong Fig.\ 2, local oddball (LO) responses in the three-area laminar model (\texttt{p2})---measured as $(P_4 - P_3)_{\mathrm{main,AAAB}} - (P_4 - P_3)_{\mathrm{ctrl,BBBB}}$ across $n=8$ development seeds---were positive on average across all three areas in both protocols: $+1.20\text{ Hz}$ (\texttt{V1}), $+1.72\text{ Hz}$ (\texttt{V4}), and $+3.28\text{ Hz}$ (\texttt{PFC}) at $500\text{ ms}$, and $+1.51\text{ Hz}$, $+2.03\text{ Hz}$, and $+3.37\text{ Hz}$ at $531\text{ ms}$ (Figure~\ref{fig:fig2}A; Table~\ref{tab:hier}). However, we explicitly disclose two statistical limitations in \texttt{p2}: under \texttt{westerberg\_xiong\_500ms}, \texttt{V1} cluster-based permutation significance did not reach threshold (\texttt{cluster\_perm\_LO\_sig: false}, likewise \texttt{false} in \texttt{V1} at $531\text{ ms}$, whereas \texttt{V4} and \texttt{PFC} were \texttt{true}), and \texttt{V4} $E_{\mathrm{LO}}$ at $500\text{ ms}$ was non-significant ($p_{\mathrm{sf}} = 0.1016$, $6/8$ seeds positive). Onset latency analysis (\texttt{p2}) confirmed strict feedforward temporal progression from sensory to higher-order cortex: \texttt{V1} responded earliest ($71.8\text{ ms}$ at $500\text{ ms}$, $74.2\text{ ms}$ at $531\text{ ms}$), followed by \texttt{V4} ($153.3\text{ ms}$ / $157.4\text{ ms}$) and \texttt{PFC} ($163.5\text{ ms}$ / $162.4\text{ ms}$; Figure~\ref{fig:fig2}B). Moreover, in the two-area spiking model (\texttt{p1b}, Westerberg--Xiong Extended Data Fig.\ 7 counterpart), manipulating the probability of \texttt{AAAB} trials ($p_{\mathrm{LO}} \in \{1.00, 0.80, 0.125\}$) produced a monotonic inverse scaling of LO deviance in both \texttt{V1} ($+5.51 \to +7.33 \to +14.97\text{ Hz}$) and higher-order \texttt{H} ($+4.21 \to +6.11 \to +13.75\text{ Hz}$; Figure~\ref{fig:fig2}C).
 
 \begin{figure}[htbp]
 \centering
@@ -57,9 +57,9 @@ Matching Westerberg--Xiong Fig.\ 2, local oddball (LO) responses---measured as $
 \end{figure}
 
 \subsection{Global Oddball Emerges in PFC, Propagates Top-Down to Extragranular Layers, and Survives Counterbalanced Controls}
-Matching Westerberg--Xiong Fig.\ 3, global oddball (GO) responses---$(P_4 - P_3)_{\mathrm{main,AAAA}} - (P_4 - P_3)_{\mathrm{ctrl,AAAA}}$---exhibited the opposite hierarchical gradient and temporal ordering (Figure~\ref{fig:fig3}A; Table~\ref{tab:hier}). Excitation increased monotonically up the hierarchy: $+3.30\text{ Hz}$ (\texttt{V1}), $+7.24\text{ Hz}$ (\texttt{V4}), and $+11.50\text{ Hz}$ (\texttt{PFC}) at $500\text{ ms}$ ($+3.59, +7.69, +11.91\text{ Hz}$ at $531\text{ ms}$), and GO onset latencies inverted relative to LO, emerging earliest in \texttt{PFC} ($111.7\text{ ms}$ at $500\text{ ms}$, $116.1\text{ ms}$ at $531\text{ ms}$), then \texttt{V4} ($207.3\text{ ms}$ / $208.9\text{ ms}$), and latest in \texttt{V1} ($232.1\text{ ms}$ / $253.4\text{ ms}$). Consistent with canonical extragranular feedback targeting, GO modulation was strongly concentrated in superficial and deep layers (\texttt{S} and \texttt{D}) relative to granular \texttt{M}: the extragranular-minus-granular GO index $(\mathrm{S}+\mathrm{D})/2 - \mathrm{M}$ reached $+5.32/+5.80\text{ Hz}$ in \texttt{V1}, $+9.02/+9.53\text{ Hz}$ in \texttt{V4}, and $+14.63/+15.16\text{ Hz}$ in \texttt{PFC} (Figure~\ref{fig:fig3}B).
+Matching Westerberg--Xiong Fig.\ 3, global oddball (GO) responses in the three-area model (\texttt{p2})---$(P_4 - P_3)_{\mathrm{main,AAAA}} - (P_4 - P_3)_{\mathrm{ctrl,AAAA}}$---exhibited the opposite hierarchical gradient and temporal ordering, with \texttt{cluster\_perm\_GO\_sig: true} in all three areas and both protocols (Figure~\ref{fig:fig3}A; Table~\ref{tab:hier}). Excitation increased monotonically up the hierarchy: $+3.30\text{ Hz}$ (\texttt{V1}), $+7.24\text{ Hz}$ (\texttt{V4}), and $+11.50\text{ Hz}$ (\texttt{PFC}) at $500\text{ ms}$ ($+3.59, +7.69, +11.91\text{ Hz}$ at $531\text{ ms}$), and GO onset latencies inverted relative to LO, emerging earliest in \texttt{PFC} ($111.7\text{ ms}$ at $500\text{ ms}$, $116.1\text{ ms}$ at $531\text{ ms}$), then \texttt{V4} ($207.3\text{ ms}$ / $208.9\text{ ms}$), and latest in \texttt{V1} ($232.1\text{ ms}$ / $253.4\text{ ms}$). Consistent with canonical extragranular feedback targeting, GO modulation was strongly concentrated in superficial and deep layers (\texttt{S} and \texttt{D}) relative to granular \texttt{M}: the extragranular-minus-granular GO index $(\mathrm{S}+\mathrm{D})/2 - \mathrm{M}$ reached $+5.32/+5.80\text{ Hz}$ in \texttt{V1}, $+9.02/+9.53\text{ Hz}$ in \texttt{V4}, and $+14.63/+15.16\text{ Hz}$ in \texttt{PFC} (\texttt{p2}; Figure~\ref{fig:fig3}B).
 
-To rule out trial-order and habituation confounds, we evaluated a de-confounded $8\times 8$ counterbalanced epoch reversal (\texttt{canonical\_531ms}) alongside stepwise hierarchical causal ablations (Figure~\ref{fig:fig3}C; Table~\ref{tab:ablations}). Plastic \texttt{M2} acquired strong late-window ($120\text{--}500\text{ ms}$) GO selectivity across all three areas (\texttt{PFC} $+10.73\text{ Hz}$, \texttt{V4} $+7.55\text{ Hz}$, \texttt{V1} $+4.08\text{ Hz}$) with cross-epoch population-sign CV $+8.23\text{ Hz}$ ($p_{\mathrm{sf}} = 0.0312$ in the 2-area check), whereas static control \texttt{M3c} stayed near zero ($-0.14, -0.12, -0.13\text{ Hz}$). Stepwise feedback ablations established strict top-down causality: ablating $\text{PFC}\to\text{V4}$ feedback preserved \texttt{PFC} GO ($+10.03\text{ Hz}$) while collapsing both \texttt{V4} ($+0.004\text{ Hz}$) and \texttt{V1} ($-0.04\text{ Hz}$), whereas ablating $\text{V4}\to\text{V1}$ feedback preserved both \texttt{PFC} ($+10.71\text{ Hz}$) and \texttt{V4} ($+7.05\text{ Hz}$) while selectively collapsing \texttt{V1} ($-0.04\text{ Hz}$).
+To rule out trial-order and habituation confounds, we evaluated a de-confounded $8\times 8$ counterbalanced epoch reversal (\texttt{canonical\_531ms}) alongside stepwise hierarchical causal ablations (\texttt{p2}; Figure~\ref{fig:fig3}C; Table~\ref{tab:ablations}). Plastic \texttt{M2} acquired strong late-window ($120\text{--}500\text{ ms}$) GO selectivity across all three areas (\texttt{PFC} $+10.73\text{ Hz}$, \texttt{V4} $+7.55\text{ Hz}$, \texttt{V1} $+4.08\text{ Hz}$ in \texttt{p2}; cross-epoch population-sign CV $+8.23\text{ Hz}$, $p_{\mathrm{sf}} = 0.0312$ in the 2-area \texttt{p1b} check), whereas static control \texttt{M3c} stayed near zero ($-0.14, -0.12, -0.13\text{ Hz}$ in \texttt{p2}). Stepwise feedback ablations (\texttt{p2}) established strict top-down causality: ablating $\text{PFC}\to\text{V4}$ feedback preserved \texttt{PFC} GO ($+10.03\text{ Hz}$) while collapsing both \texttt{V4} ($+0.004\text{ Hz}$) and \texttt{V1} ($-0.04\text{ Hz}$), whereas ablating $\text{V4}\to\text{V1}$ feedback preserved both \texttt{PFC} ($+10.71\text{ Hz}$) and \texttt{V4} ($+7.05\text{ Hz}$) while selectively collapsing \texttt{V1} ($-0.04\text{ Hz}$).
 
 \begin{figure}[htbp]
 \centering
@@ -70,7 +70,7 @@ To rule out trial-order and habituation confounds, we evaluated a de-confounded 
 
 \begin{table}[htbp]
 \centering
-\caption{\textbf{Dual-protocol three-area laminar hierarchy metrics ($n=8$ development seeds, \texttt{seed 2026} locked).}}
+\caption{\textbf{Dual-protocol three-area laminar hierarchy metrics (\texttt{p2}, $n=8$ development seeds, \texttt{seed 2026} locked).}}
 \label{tab:hier}
 \small
 \begin{tabular}{lcccccc}
@@ -90,7 +90,7 @@ Area (Protocol) & E LO (Hz) & E GO (Hz) & Lat.\ LO (ms) & Lat.\ GO (ms) & XG$-$M
 
 \begin{table}[htbp]
 \centering
-\caption{\textbf{Stepwise hierarchical causal feedback ablations on late ($120\text{--}500\text{ ms}$) GO ($8\times 8$ reversal, $n=8$ seeds).}}
+\caption{\textbf{Stepwise hierarchical causal feedback ablations on late ($120\text{--}500\text{ ms}$) GO (\texttt{p2}, $8\times 8$ reversal, $n=8$ seeds).}}
 \label{tab:ablations}
 \small
 \begin{tabular}{lccc}
@@ -106,7 +106,7 @@ Condition (\texttt{canonical\_531ms}) & \texttt{PFC} Late GO (Hz) & \texttt{V4} 
 \end{table}
 
 \subsection{PV and SST Interneurons Co-Modulate with Local Excitation}
-Matching Westerberg--Xiong Fig.\ 4, we quantified LO and GO responses separately across excitatory (E), PV, and SST populations in \texttt{V1}, \texttt{V4}, and \texttt{PFC} (Figure~\ref{fig:fig4}A). Across every area and both protocols, PV and SST interneurons exhibited positive LO and GO modulation matching the sign of local excitatory responses: in $500\text{ ms}$, PV GO reached $+2.52\text{ Hz}$ (\texttt{V1}), $+5.24\text{ Hz}$ (\texttt{V4}), and $+9.85\text{ Hz}$ (\texttt{PFC}), while SST GO reached $+1.20\text{ Hz}$ (\texttt{V1}), $+2.68\text{ Hz}$ (\texttt{V4}), and $+5.13\text{ Hz}$ (\texttt{PFC}), with $\mathrm{PV\_GO}/\mathrm{E\_GO} \approx 0.72\text{--}0.86$ and $\mathrm{SST\_GO}/\mathrm{E\_GO} \approx 0.36\text{--}0.45$ (Figure~\ref{fig:fig4}B). Thus, in agreement with empirical optotagged recordings \citep{Westerberg2024}, inhibitory interneurons track local network excitation rather than forming sign-inverted predictive error signals.
+Matching Westerberg--Xiong Fig.\ 4, we quantified LO and GO responses separately across excitatory (E), PV, and SST populations in \texttt{V1}, \texttt{V4}, and \texttt{PFC} (\texttt{p2}; Figure~\ref{fig:fig4}A). Across every area and both protocols, PV and SST interneurons exhibited positive LO and GO modulation matching the sign of local excitatory responses (consistent with E/I balance mechanisms \citep{Vogels2011}): in $500\text{ ms}$, PV GO reached $+2.52\text{ Hz}$ (\texttt{V1}), $+5.24\text{ Hz}$ (\texttt{V4}), and $+9.85\text{ Hz}$ (\texttt{PFC}), while SST GO reached $+1.20\text{ Hz}$ (\texttt{V1}), $+2.68\text{ Hz}$ (\texttt{V4}), and $+5.13\text{ Hz}$ (\texttt{PFC}), with $\mathrm{PV\_GO}/\mathrm{E\_GO} \approx 0.72\text{--}0.86$ and $\mathrm{SST\_GO}/\mathrm{E\_GO} \approx 0.36\text{--}0.45$ (Figure~\ref{fig:fig4}B). Thus, in agreement with empirical optotagged recordings \citep{Westerberg2024}, inhibitory interneurons track local network excitation rather than forming sign-inverted predictive error signals.
 
 \begin{figure}[htbp]
 \centering
@@ -115,8 +115,10 @@ Matching Westerberg--Xiong Fig.\ 4, we quantified LO and GO responses separately
 \label{fig:fig4}
 \end{figure}
 
-\subsection{Closed-Loop Active Fixation, Consolidation, and Readout-Confound Boundaries}
-Finally, we verified compatibility with closed-loop active fixation on the 2D plant ($m\dot{v} = u + d - \beta v$, $k_v = 0.0$ on all non-oracle arms; Figure~\ref{fig:fig5}; Table~\ref{tab:fixation}). Across five plant regimes ($n=8$ seeds $\times 200$ trials; Figure~\ref{fig:fig5}A), causal filtered PD achieved $1.000$ valid fixation everywhere, whereas spiking ON/OFF control (\texttt{C4}) achieved $0.830$ ($\beta=0.50$) to $0.499$ ($m=2.0$) at lower control effort, and the frozen \texttt{T2} controller confirmed zero visual--mechanical leakage on \texttt{canonical\_531ms} ($|r_A - r_B| = 0.0$). Under online adaptation at $m=2.0$ (Figure~\ref{fig:fig5}B), unconstrained eligibility plasticity (\texttt{A1}) drifted from $0.499$ to $0.302$, whereas low-noise (\texttt{A2}, $0.499$) and performance-gated (\texttt{A4}, $0.501$) consolidation preserved competence. Crucially, we preserve an earlier negative boundary from our 7-arm pulse-4 dose--response ($p_4 = 22.0$; Figure~\ref{fig:fig5}C): when sequence-context pools were routed through a post-decoder sign-alignment readout, a constant-carrier bias (\texttt{U3c}, $0.734$) outperformed plastic \texttt{U2} ($0.378$, $p_{\mathrm{sf}} = 0.0078$), establishing that behavioral utilization claims require strict carrier controls.
+\subsection{Closed-Loop Active Fixation, Consolidation, and Numerical/Readout Boundaries}
+Finally, we verified compatibility with closed-loop active fixation on the 2D plant ($m\dot{v} = u + d - \beta v$, $k_v = 0.0$ on all non-oracle arms; Figure~\ref{fig:fig5}; Table~\ref{tab:fixation}). Across five plant regimes (\texttt{phase7}, $n=8$ seeds $\times 200$ trials; Figure~\ref{fig:fig5}A), causal filtered PD (\texttt{C2}) achieved $1.000$ valid fixation everywhere, whereas spiking ON/OFF control (\texttt{C4}) achieved $0.830$ ($\beta=0.50$) to $0.499$ ($m=2.0$) at lower control effort. On \texttt{canonical\_531ms} (\texttt{p2}), the frozen \texttt{T2} controller confirmed zero visual--mechanical leakage ($|r_A - r_B| = 0.0$), though its task competence was low (\texttt{valid\_fixation\_rate} $= 0.2$, $n=40$ matched trials). Under online adaptation at $m=2.0$ (\texttt{phase7}; Figure~\ref{fig:fig5}B), unconstrained eligibility plasticity (\texttt{A1}) drifted from $0.499$ to $0.302$, whereas low-noise (\texttt{A2}, $0.499$) and performance-gated (\texttt{A4}, $0.501$) consolidation preserved competence. Crucially, we preserve an earlier negative boundary from our 7-arm pulse-4 dose--response (\texttt{phase7}, $p_4 = 22.0$; Figure~\ref{fig:fig5}C): when sequence-context pools were routed through a post-decoder sign-alignment readout, a constant-carrier bias (\texttt{U3c}, $0.734$) outperformed plastic \texttt{U2} ($0.378$, $p_{\mathrm{sf}} = 0.0078$), establishing that behavioral utilization claims require strict carrier controls.
+
+We further conducted a dedicated two-seed numerical and mechanistic audit (\texttt{p2\_audit}, seeds $2018\text{--}2019$, \texttt{seed 2026} untouched; Table~\ref{tab:p2audit}) examining (i) $\Delta t$ and integrator sensitivity and (ii) dependence on the $u_{ab}$ direct baseline. Reducing $\Delta t$ from $2.0\text{ ms}$ to $0.5\text{ ms}$ under forward Euler shifted \texttt{V1\_E} mean rate by $20.8\%$ ($10.82 \to 8.57\text{ Hz}$) and \texttt{V1} $E_{\mathrm{GO}}$ by $50.2\%$ ($5.65 \to 2.81\text{ Hz}$); replacing Euler with exact exponential decay (\texttt{exact\_exp}) reduced those drifts to $13.8\%$ ($9.73 \to 8.39\text{ Hz}$) and $40.2\%$ ($4.74 \to 2.83\text{ Hz}$) while preserving the hierarchical GO gradient (\texttt{V1} $2.83 < \text{V4 } 7.84 < \text{PFC } 14.09\text{ Hz}$ at $0.5\text{ ms}$). Second, replacing the $u_{ab}$ direct baseline with \texttt{spiking\_v4\_readout} caused runaway firing (\texttt{V1\_E} $34.31$, \texttt{V4\_E} $51.46$, \texttt{PFC\_E} $88.91\text{ Hz}$ vs.\ $9.73, 7.88, 13.24\text{ Hz}$ in $u_{ab}$) and complete collapse of GO selectivity (\texttt{V1} $-0.06$, \texttt{V4} $-0.34$, \texttt{PFC} $-0.13\text{ Hz}$), demonstrating that \texttt{spiking\_v4\_readout} fails without the $u_{ab}$ oracle.
 
 \begin{figure}[htbp]
 \centering
@@ -127,7 +129,7 @@ Finally, we verified compatibility with closed-loop active fixation on the 2D pl
 
 \begin{table}[htbp]
 \centering
-\caption{\textbf{Active fixation ladder, $m=2.0$ online consolidation, and \texttt{T2} decoupling ($n=8$ seeds, $k_v = 0.0$).}}
+\caption{\textbf{Active fixation ladder (\texttt{phase7}, $n=8$ seeds), $m=2.0$ online consolidation (\texttt{phase7}), and \texttt{T2} decoupling (\texttt{p2}), all $k_v = 0.0$.}}
 \label{tab:fixation}
 \small
 \begin{tabular}{lccccc}
@@ -143,12 +145,73 @@ Arm / Controller & $\beta=0.50$ & $\beta=0.05$ & $\beta=0.00$ & $m=2.0$ & $40\te
 \end{tabular}
 \end{table}
 
+\begin{table}[htbp]
+\centering
+\caption{\textbf{Numerical sensitivity and readout-oracle audit (\texttt{p2\_audit}, dev seeds $2018\text{--}2019$, \texttt{seed 2026} untouched).}}
+\label{tab:p2audit}
+\small
+\begin{tabular}{lccccc}
+\toprule
+Condition / Integrator & $\Delta t$ (ms) & \texttt{V1\_E} Rate (Hz) & \texttt{V1} $E_{\mathrm{GO}}$ (Hz) & \texttt{V4} $E_{\mathrm{GO}}$ (Hz) & \texttt{PFC} $E_{\mathrm{GO}}$ (Hz) \\
+\midrule
+Euler (\texttt{u\_ab}) & $2.0$ & $10.82$ & $+5.65$ & $+10.19$ & $+14.33$ \\
+Euler (\texttt{u\_ab}) & $1.0$ & $9.12$ & $+3.64$ & $+8.97$ & $+14.77$ \\
+Euler (\texttt{u\_ab}) & $0.5$ & $8.57$ & $+2.81$ & $+7.96$ & $+14.25$ \\
+Exact Exp (\texttt{u\_ab}) & $2.0$ & $9.73$ & $+4.74$ & $+9.35$ & $+13.53$ \\
+Exact Exp (\texttt{u\_ab}) & $1.0$ & $8.72$ & $+3.36$ & $+8.39$ & $+14.29$ \\
+Exact Exp (\texttt{u\_ab}) & $0.5$ & $8.39$ & $+2.83$ & $+7.84$ & $+14.09$ \\
+\midrule
+\texttt{spiking\_v4\_readout} (plastic) & $2.0$ & $34.31$ & $-0.06$ & $-0.34$ & $-0.13$ \\
+\texttt{spiking\_v4\_readout} (ablate FB) & $2.0$ & $7.83$ & $+0.27$ & $-0.09$ & $-0.39$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \section{Discussion}
 Our three-area spiking hierarchy reproduces the core physiological signatures of Westerberg, Xiong et al.\ (2025) \citep{Westerberg2024} without hard-wired expectation/error labels or stimulus omissions: LO propagates feedforward ($\text{V1} < \text{V4} < \text{PFC}$) and scales inversely with $p_{\mathrm{LO}}$, GO emerges in unassigned \texttt{PFC} and propagates top-down ($\text{PFC} < \text{V4} < \text{V1}$) to extragranular layers ($\text{S/D} > \text{M}$), stepwise ablations confirm strict hierarchical necessity, and PV/SST interneurons co-modulate with local excitation. All results strictly preserve our omission firewall (zero stimulus omissions or empirical omission outcomes) and hold out development seed $2026$ untouched for future blind evaluation.
 
 \section{Methods}
 \subsection{Three-Area Laminar Conductance LIF Hierarchy}
-Each area (\texttt{V1}, \texttt{V4}, \texttt{PFC}) contains $24$ excitatory neurons per layer (\texttt{M}, \texttt{S}, \texttt{D}) plus $12$ PV and $12$ SST interneurons ($288$ total), governed by conductance-based LIF dynamics ($V_{\mathrm{rest}} = -70\text{ mV}$, $V_{\mathrm{th}} = -50\text{ mV}$, $V_{\mathrm{reset}} = -65\text{ mV}$, $\tau_m = 20\text{ ms}$, $\tau_{\mathrm{AMPA}} = \tau_{\mathrm{PV}} = 5\text{ ms}$, $\tau_{\mathrm{SST}} = 12\text{ ms}$, $\tau_{\mathrm{NMDA}} = 100\text{ ms}$, $2\text{ ms}$ refractory) integrated at $\Delta t = 2.0\text{ ms}$ in \texttt{JAX} \texttt{lax.scan} with Bernoulli background Poisson spikes ($p_{\mathrm{bg}} = 1 - e^{-0.12}$) and a $2.0\text{ s}$ blank ITI. Feedforward $\text{S}\to\text{M}$ delays are $16\text{ ms}$/hop and extragranular $\text{D}\to\text{S/D}$ feedback delays are $40\text{ ms}$/hop. In \texttt{PFC}, $24$ continuous-time slow traces ($\tau_{\mathrm{slow}} \in [2.2, 2.8]\text{ s}$, localized tuning $\theta_h \in [0.20, 0.88]$, $\sigma = 0.040$) drive local predictive transition plasticity $W_{\mathrm{pred}}$ ($\eta = 0.30$, decay $0.01$). (Note: $\Delta t = 2.0\text{ ms}$, $2.0\text{ s}$ ITI, $\tau_{\mathrm{slow}} \in [2.2, 2.8]\text{ s}$, and $\sigma = 0.040$ were adopted during biophysical rate calibration relative to an initial $1\text{ ms}$/$1.5\text{ s}$ draft.)
+Each area (\texttt{V1}, \texttt{V4}, \texttt{PFC}) contains $24$ excitatory neurons per layer (\texttt{M}, \texttt{S}, \texttt{D}) plus $12$ PV and $12$ SST interneurons ($288$ total), governed by conductance-based leaky integrate-and-fire (LIF) dynamics \citep{Brette2005,Billeh2020}:
+\begin{equation}
+\tau_m \frac{dV_i}{dt} = -(V_i - V_{\mathrm{rest}}) - r_m g_{\mathrm{exc},i}(t)(V_i - E_{\mathrm{exc}}) - r_m g_{\mathrm{inh},i}(t)(V_i - E_{\mathrm{inh}}) + R_m I_{\mathrm{in},i}(t),
+\end{equation}
+with $V_{\mathrm{rest}} = -70\text{ mV}$, threshold $V_{\mathrm{th}} = -50\text{ mV}$, reset $V_{\mathrm{reset}} = -65\text{ mV}$, $\tau_m = 20\text{ ms}$, $2\text{ ms}$ refractory period, and exponential synaptic conductances ($\tau_{\mathrm{AMPA}} = \tau_{\mathrm{PV}} = 5\text{ ms}$, $\tau_{\mathrm{SST}} = 12\text{ ms}$, $\tau_{\mathrm{NMDA}} = 100\text{ ms}$). States are integrated in \texttt{JAX} \texttt{lax.scan} at $\Delta t = 2.0\text{ ms}$ (with $\Delta t \in \{2.0, 1.0, 0.5\}\text{ ms}$ and exact exponential decay $e^{-\Delta t/\tau}$ audited in \texttt{p2\_audit}), driven by Bernoulli background Poisson spikes ($p_{\mathrm{bg}} = 1 - e^{-0.12}$) and separated by a $2.0\text{ s}$ blank ITI. Feedforward $\text{S}\to\text{M}$ delays are $16\text{ ms}$/hop and extragranular $\text{D}\to\text{S/D}$ feedback delays are $40\text{ ms}$/hop.
+
+\subsection{Short-Term Depression, Slow Traces, Predictive Plasticity, and Plant}
+V1 synapses incorporate Tsodyks--Markram short-term depression (STD) \citep{TsodyksMarkram1997}:
+\begin{equation}
+\frac{dx_r}{dt} = \frac{1 - x_r}{\tau_{\mathrm{rec}}} - U\, x_r \sum_k \delta(t - t_k), \qquad \tau_{\mathrm{rec}} = 650\text{ ms}.
+\end{equation}
+In \texttt{PFC}, $24$ unassigned continuous-time slow sequence traces $z_h$ ($\tau_{\mathrm{slow},h} \in [2.2, 2.8]\text{ s}$, localized tuning $\theta_h \in [0.20, 0.88]$, $\sigma = 0.040$) obey $\tau_{\mathrm{slow},h} \dot{z}_h = -z_h + s_{\mathrm{in},h}$ and drive local unsupervised predictive transition plasticity $W_{\mathrm{pred}}$ \citep{FremauxGerstner2016}:
+\begin{equation}
+W_{\mathrm{pred}}(t + \Delta t) = \mathrm{clip}\!\left((1 - \gamma) W_{\mathrm{pred}}(t) + \eta\, h_{\mathrm{post}}(t) h_{\mathrm{pre}}(t),\; 0,\; W_{\max}\right),
+\end{equation}
+with $\eta = 0.30$ and decay $\gamma = 0.01$. (Note: $\Delta t = 2.0\text{ ms}$, $2.0\text{ s}$ ITI, $\tau_{\mathrm{slow}} \in [2.2, 2.8]\text{ s}$, and $\sigma = 0.040$ were adopted during biophysical rate calibration relative to an initial $1\text{ ms}$/$1.5\text{ s}$ draft.) The 2D active fixation plant evolves as
+\begin{equation}
+\dot{x} = v, \qquad m \dot{v} = u + d - \beta v, \qquad u = -k_p x - k_d v,
+\end{equation}
+with visual--mechanical coupling $I_{\mathrm{in}} = I_{\mathrm{stim}} + I_{\mathrm{bg}} + k_v x$ ($k_v = 0.0$ on all non-oracle arms).
+
+\subsection{Formal Lean 4 Verification of Structural Invariants}
+Four core invariants were machine-checked in Lean 4.28.0 + Mathlib (\texttt{formal/fixation\_glo\_lean/FixationGloLean/ClosedLoopStability.lean}, 15 theorems, 0 \texttt{sorry}, 0 custom axioms; Table~\ref{tab:lean}).
+
+\begin{table}[htbp]
+\centering
+\caption{\textbf{Lean 4.28.0 formalization summary (\texttt{formal/fixation\_glo\_lean/}, standard axioms \texttt{[propext, Classical.choice, Quot.sound]}).}}
+\label{tab:lean}
+\small
+\begin{tabular}{lll}
+\toprule
+Invariant & Key Theorems & Established Guarantee \\
+\midrule
+PD + damping Lyapunov stability & \texttt{lyapunovEnergy\_nonneg}, \texttt{lyapunovEnergy\_deriv\_nonpos} & $V \ge 0$, $\dot{V} = -(k_d + \beta)v^2 \le 0$ ($m,k_p,k_d > 0, \beta \ge 0$) \\
+$W_{\mathrm{pred}}$ box \& contraction & \texttt{wPredStep\_mem\_box}, \texttt{wPredStep\_contraction} & $W_t \in [0, W_{\max}]$, Lipschitz rate $1 - \gamma$ \\
+Visual--mechanical decoupling & \texttt{neuralInput\_decoupled}, \texttt{trajectory\_decoupled} & $k_v = 0 \implies$ identical $n$-step trajectories \\
+Exact exp vs.\ Euler step & \texttt{exact\_exp\_decay\_bounds}, \texttt{euler\_step\_pos\_iff} & $0 < e^{-\Delta t/\tau} \le 1$; Euler $> 0 \iff \Delta t < \tau$ \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \subsection{Statistical Inference and Hard Locks}
 All neural deviance contrasts compute $(P_4 - P_3)_{\mathrm{main}} - (P_4 - P_3)_{\mathrm{ctrl}}$ across $n=8$ development seeds ($2018\text{--}2025$) using exact two-sided sign-flip tests, 1D cluster-based permutation tests ($n_{\mathrm{perm}} = 500$), and per-unit onset latency extraction ($20\text{ ms}$ contiguous window). Seed $2026$, all omission tokens, and all empirical omission outcomes remain strictly excluded.

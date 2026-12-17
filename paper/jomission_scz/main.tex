@@ -1,0 +1,90 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{xcolor}
+
+\title{\textbf{LANSA-SCZ: Prospective Laminar-Spectral Dissection of Density vs.\ Functional Interneuron Deficits in Schizophrenia}}
+\author{Jomission Collaboration (Prospective Protocol \& Formal Verification Scaffold)}
+\date{December 17, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We present the prospective analytical protocol and formally verified mathematical scaffold for \textbf{LANSA-SCZ}, extending the Campbell + Rall-cable spectrolaminar forward model to schizophrenia (SCZ) cortical interneuron pathology. The pipeline separates anatomical population-density scaling ($d_{c,l}$) from presynaptic functional-strength scaling ($s_{c,l}$) across superficial (S), middle (M), and deep (D) prefrontal cortex (PFC) laminae, controls for total inhibitory cell loss via a matched-deficit \texttt{Spatial-Control} arm, and propagates hierarchical DerSimonian--Laird / Hartung--Knapp--Sidik--Jonkman (HKSJ) log-response-ratio (LRR) uncertainty. All core algebraic and statistical invariants are machine-checked in Lean 4.28.0 (\texttt{formal/scz\_lean/}). In strict compliance with provenance rules, no empirical values from the reCAPTCHA-gated Mulvey et al.\ (2025, PMC12154732) supplementary workbook are fabricated or embedded here.
+\end{abstract}
+
+\section{Provenance and Anti-Fabrication Block}
+\begin{quote}
+\textbf{Explicit Provenance Notice (Google reCAPTCHA Gate):} Automated retrieval of Mulvey et al.\ (2025, \texttt{PMC12154732/bin/media-2.xlsx})~\cite{mulvey2025scz} is blocked by a Google reCAPTCHA challenge. In accordance with project provenance rules, \texttt{jomission/lansa\_scz.py} (\texttt{load\_mulvey\_spreadsheet}) enforces a strict \texttt{FileNotFoundError} guard and \texttt{scripts/run\_lansa\_scz\_p0\_p2.py} exits cleanly with status code~\texttt{2} when the human-downloaded workbook is absent at \texttt{data/external/mulvey2025/media-2.xlsx}. \textbf{Zero Mulvey empirical numbers are fabricated, estimated, or hardcoded in this manuscript or its software artifacts.}
+\end{quote}
+
+\section{Prospective Pipeline Equations (\texttt{SCZ-P0}--\texttt{SCZ-P3})}
+
+\subsection{\texttt{SCZ-P0}: Construct-Separated Hierarchical LRR Meta-Analysis}
+To prevent conflating distinct biological endpoints, \texttt{parse\_mulvey\_records} enforces strict construct separation across \texttt{cell\_density}, \texttt{neuronal\_loss}, and \texttt{mrna\_expression}. For each study record $i$ in cohort cluster $g$ comparing SCZ against healthy controls (HC), the log-response ratio and sampling variance are
+\begin{equation}
+  y_{g,i} = \ln\!\left(\frac{\bar{x}^{\mathrm{SCZ}}_{g,i}}{\bar{x}^{\mathrm{HC}}_{g,i}}\right), \qquad
+  v_{g,i} = \frac{(s^{\mathrm{SCZ}}_{g,i})^2}{n^{\mathrm{SCZ}}_{g,i} (\bar{x}^{\mathrm{SCZ}}_{g,i})^2}
+          + \frac{(s^{\mathrm{HC}}_{g,i})^2}{n^{\mathrm{HC}}_{g,i} (\bar{x}^{\mathrm{HC}}_{g,i})^2}.
+\end{equation}
+Overlapping cohorts are first pooled by inverse-variance weighting within each cluster $g \in \{1,\dots,k\}$ to obtain $(y_g, v_g)$, followed by DerSimonian--Laird random-effects pooling~\cite{dersimonian1986meta}:
+\begin{equation}
+  \tau^2 = \max\!\left(0,\; \frac{Q - (k-1)}{C}\right), \qquad
+  I^2 = \max\!\left(0,\; \frac{Q - (k-1)}{Q}\right) \;\; (Q > 0),
+\end{equation}
+where $C = \sum_g w_g - \sum_g w_g^2 / \sum_g w_g$ with $w_g = 1/v_g$. For small-$k$ inference, the truncated Hartung--Knapp--Sidik--Jonkman (HKSJ) standard error~\cite{hartung2001refined} is
+\begin{equation}
+  \mathrm{SE}_{\mathrm{HKSJ}} = \sqrt{\frac{\max\!\left(1,\; \frac{1}{k-1}\sum_{g=1}^k w^{\mathrm{RE}}_g (y_g - \hat{\theta}_{\mathrm{RE}})^2\right)}{\sum_{g=1}^k w^{\mathrm{RE}}_g}} \;\ge\; \mathrm{SE}_{\mathrm{DL}}.
+\end{equation}
+The pooled density multiplier is $d_{c,l} = \exp(\hat{\theta}_{\mathrm{RE}}) > 0$.
+
+\subsection{\texttt{SCZ-P1}: Seven-Arm PFC Campbell + Rall-Cable Evaluation}
+Anchored to the macaque PFC (46d/46v mean) reference~\cite{chen2023macaque}, each presynaptic population $(c,l)$ contributes to the 12-compartment postsynaptic PSD via
+\begin{equation}
+  P^{\mathrm{pop}}_{c,l}(\omega) = N_{\mathrm{post}} \, k_{\mathrm{in}}(N_{c,l}) \, r_{c,l} \, \bigl(s_{c,l} \, w^{\mathrm{base}}_{c,l}\bigr)^2 \, |H_{c,l}(\omega)|^2,
+\end{equation}
+where $k_{\mathrm{in}}(N_{c,l}) = k^{\mathrm{ref}}_{\mathrm{in}} \cdot (N_{c,l}/N^{\mathrm{ref}}_{c,l})$ under \texttt{degree\_mode = proportional} and $k_{\mathrm{in}}(N_{c,l}) = k^{\mathrm{ref}}_{\mathrm{in}}$ under \texttt{compensated}. Seven arms are evaluated: \texttt{Healthy} $(N^{\mathrm{HC}}, \mathbf{1})$, \texttt{SCZ-D} $(N^{\mathrm{SCZ}}, \mathbf{1})$, \texttt{SCZ-F} $(N^{\mathrm{HC}}, \mathbf{s})$, \texttt{SCZ-DF} $(N^{\mathrm{SCZ}}, \mathbf{s})$, \texttt{Spatial-Control} $(N^{\mathrm{ctrl}}, \mathbf{1})$, \texttt{Rescue-D} $(N^{\mathrm{HC}}, \mathbf{s}) \equiv \texttt{SCZ-F}$, and \texttt{Rescue-F} $(N^{\mathrm{SCZ}}, \mathbf{1}) \equiv \texttt{SCZ-D}$.
+
+For each inhibitory cell type $c \in \{\mathrm{PV}, \mathrm{SST}, \mathrm{VIP}\}$, \texttt{Spatial-Control} redistributes the total SCZ cell count $N^{\mathrm{SCZ}}_{\mathrm{tot}} = \sum_{l \in \{S,M,D\}} N^{\mathrm{SCZ}}_{c,l} \ge 3$ across layers using constrained Hamilton (largest-remainder) apportionment above a 1-cell/layer floor:
+\begin{equation}
+  N^{\mathrm{ctrl}}_{c,l} = 1 + \left\lfloor (N^{\mathrm{SCZ}}_{\mathrm{tot}} - 3)\frac{N^{\mathrm{HC}}_{c,l}}{N^{\mathrm{HC}}_{\mathrm{tot}}} \right\rfloor + b_{c,l},
+  \qquad \sum_{l \in \{S,M,D\}} N^{\mathrm{ctrl}}_{c,l} = N^{\mathrm{SCZ}}_{\mathrm{tot}},
+\end{equation}
+where $b_{c,l} \in \{0,1\}$ allocates the remaining integer remainder to the layers with largest fractional parts.
+
+\subsection{\texttt{SCZ-P2}: Monte Carlo Uncertainty Propagation}
+Given $(\hat{\theta}_{\mathrm{RE}}, \mathrm{SE})$ and functional bounds $[s^{\mathrm{lo}}_{c,l}, s^{\mathrm{hi}}_{c,l}]$, \texttt{propagate\_scz\_uncertainty} draws $d^{(m)}_{c,l} = \exp(\mathcal{N}(\hat{\theta}_{\mathrm{RE}}, \mathrm{SE}^2))$ and $s^{(m)}_{c,l} \sim \mathrm{Uniform}(s^{\mathrm{lo}}_{c,l}, s^{\mathrm{hi}}_{c,l})$ across \texttt{SCZ-D}, \texttt{SCZ-F}, \texttt{SCZ-DF}, and \texttt{Spatial-Control}, summarizing medians and interquartile ranges (IQRs) for $\mathrm{SSIM}_{100}$, $r_{\alpha\beta}$, $r_{\gamma 40}$, $M_{\mathrm{slope}}$, $z_{\mathrm{cross}}$, $D/S_{\alpha\beta}$, and $S/D_{\gamma 40}$.
+
+\subsection{\texttt{SCZ-P3}: Prospective Empirical Execution Gate}
+\texttt{SCZ-P3} (execution on the empirical Mulvey et al.\ workbook and downstream spiking-network transfer) remains prospectively gated until \texttt{media-2.xlsx} is placed locally and verified by SHA-256 provenance.
+
+\section{Lean 4.28.0 Formal Verification (\texttt{formal/scz\_lean/})}
+All 9 core invariants in \texttt{SczLean/SczInvariants.lean} compile with zero \texttt{sorry}, zero \texttt{admit}, and zero custom axioms under Lean~4.28.0 + Mathlib~\texttt{v4.28.0} (Table~\ref{tab:lean-theorems}).
+
+\begin{table}[htbp]
+\centering
+\caption{Formally verified LANSA-SCZ theorems in \texttt{formal/scz\_lean/SczLean/SczInvariants.lean}.}
+\label{tab:lean-theorems}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Theorem & Domain & Axioms \\
+\midrule
+\texttt{healthy\_degree\_mode\_invariance} & Degree-mode invariance at Healthy & Standard Lean \\
+\texttt{proportional\_vs\_compensated\_separation} & Density-vs-strength separation & Standard Lean \\
+\texttt{rescue\_duality} & \texttt{Rescue-D}=\texttt{SCZ-F}, \texttt{Rescue-F}=\texttt{SCZ-D} & Standard Lean \\
+\texttt{spatialControl\_conserves\_total} & Exact 3-layer count conservation & Standard Lean \\
+\texttt{spatialControl\_floor\_ge\_one} & Minimum 1 cell per layer & Standard Lean \\
+\texttt{dl\_tau2\_nonneg} & DerSimonian--Laird $\tau^2 \ge 0$ & Standard Lean \\
+\texttt{i2\_lt\_one} & Higgins' $I^2 < 1$ for $\mathrm{df} > 0$ & Standard Lean \\
+\texttt{hksj\_se\_ge\_dl\_se} & $\mathrm{SE}_{\mathrm{HKSJ}} \ge \mathrm{SE}_{\mathrm{DL}}$ & Standard Lean \\
+\texttt{lrr\_exp\_pos} & $\exp(\theta) > 0$ & Standard Lean \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\bibliographystyle{plain}
+\bibliography{refs}
+\end{document}

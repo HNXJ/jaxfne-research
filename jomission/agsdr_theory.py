@@ -3,7 +3,8 @@
 Implements:
   - Closed-form variance-optimal (`alpha_var_opt`) and MSE-optimal (`alpha_mse_opt`)
     mixing weights.
-  - Candidate adaptive rules: AGSDR-V, AGSDR-MV, AGSDR-C, AGSDR-B.
+  - Candidate adaptive rules: AGSDR-V, AGSDR-MV, AGSDR-C, AGSDR-B, AGSDR-H.
+  - Layer-wise adaptive statistics (`LayerwiseAdaptiveStats`) for per-group `alpha_{l,t}`.
   - Nested optimizers: AGSDR-SGD, AGSDR-Adam, AGSDR-AdamW, each reducing
     bit-for-bit to its supervised counterpart when alpha_t == 1.0.
 """
@@ -45,15 +46,20 @@ def combined_mse(alpha: float, v_s: float, v_r: float, bias_sq: float, c_sr: flo
 
 @dataclass
 class AdaptiveRuleStats:
-    """Running EMA estimates of supervised/unsupervised gradient statistics."""
+    """Running debiased EMA estimates of supervised/unsupervised gradient statistics."""
 
     ema_decay: float = 0.9
+    alpha_ema_decay: float = 0.85
     step: int = 0
     mu_s: np.ndarray | None = None
     mu_r: np.ndarray | None = None
     v_s: float = 0.0
     v_r: float = 0.0
     c_sr: float = 0.0
+    _v_s_raw: float = 0.0
+    _v_r_raw: float = 0.0
+    _c_sr_raw: float = 0.0
+    alpha_hist: float | None = None
 
     def update(self, s_t: np.ndarray, r_t: np.ndarray) -> dict[str, float]:
         s = np.asarray(s_t, dtype=np.float64)
@@ -62,8 +68,11 @@ class AdaptiveRuleStats:
         if self.mu_s is None:
             self.mu_s = s.copy()
             self.mu_r = r.copy()
-            self.v_s = float(np.dot(s, s)) * 0.1
-            self.v_r = float(np.dot(r, r)) * 0.1
+            self._v_s_raw = 0.0
+            self._v_r_raw = 0.0
+            self._c_sr_raw = 0.0
+            self.v_s = 0.0
+            self.v_r = 0.0
             self.c_sr = 0.0
         else:
             d = self.ema_decay
@@ -71,22 +80,67 @@ class AdaptiveRuleStats:
             dr = r - self.mu_r
             self.mu_s = d * self.mu_s + (1.0 - d) * s
             self.mu_r = d * self.mu_r + (1.0 - d) * r
-            self.v_s = d * self.v_s + (1.0 - d) * float(np.dot(ds, ds))
-            self.v_r = d * self.v_r + (1.0 - d) * float(np.dot(dr, dr))
-            self.c_sr = d * self.c_sr + (1.0 - d) * float(np.dot(ds, dr))
+            self._v_s_raw = d * self._v_s_raw + (1.0 - d) * float(np.dot(ds, ds))
+            self._v_r_raw = d * self._v_r_raw + (1.0 - d) * float(np.dot(dr, dr))
+            self._c_sr_raw = d * self._c_sr_raw + (1.0 - d) * float(np.dot(ds, dr))
+            debias = max(1.0 - (d ** (self.step - 1)), 1e-12)
+            self.v_s = self._v_s_raw / debias
+            self.v_r = self._v_r_raw / debias
+            self.c_sr = self._c_sr_raw / debias
 
         bias_vec = self.mu_r - self.mu_s
         bias_sq = float(np.dot(bias_vec, bias_vec))
         cos_align = float(np.dot(self.mu_s, self.mu_r)) / max(
             float(np.linalg.norm(self.mu_s) * np.linalg.norm(self.mu_r)), 1e-12
         )
-        return {
+        out: dict[str, float] = {
             "v_s": self.v_s,
             "v_r": self.v_r,
             "c_sr": self.c_sr,
             "bias_sq": bias_sq,
             "cos_align": cos_align,
+            "alpha_ema_decay": self.alpha_ema_decay,
         }
+        if self.alpha_hist is not None:
+            out["alpha_hist"] = self.alpha_hist
+        return out
+
+    def smooth_alpha(self, alpha_raw: float) -> float:
+        """Apply history-smoothed EMA to a raw mixing weight (AGSDR-H)."""
+        a_raw = float(np.clip(alpha_raw, 0.0, 1.0))
+        if self.alpha_hist is None:
+            self.alpha_hist = a_raw
+        else:
+            g = self.alpha_ema_decay
+            self.alpha_hist = float(np.clip(g * self.alpha_hist + (1.0 - g) * a_raw, 0.0, 1.0))
+        return self.alpha_hist
+
+
+class LayerwiseAdaptiveStats:
+    """Per-parameter-group adaptive gradient statistics producing alpha_{l,t}."""
+
+    def __init__(self, group_names: tuple[str, ...] | list[str], ema_decay: float = 0.9, alpha_ema_decay: float = 0.85) -> None:
+        self.groups: dict[str, AdaptiveRuleStats] = {
+            name: AdaptiveRuleStats(ema_decay=ema_decay, alpha_ema_decay=alpha_ema_decay)
+            for name in group_names
+        }
+
+    def update(self, s_groups: dict[str, np.ndarray], r_groups: dict[str, np.ndarray]) -> dict[str, dict[str, float]]:
+        return {name: tracker.update(s_groups[name], r_groups[name]) for name, tracker in self.groups.items()}
+
+    def compute_alphas(
+        self,
+        mode: str,
+        stats_by_group: dict[str, dict[str, float]],
+        static_alpha: float = 0.5,
+    ) -> dict[str, float]:
+        alphas: dict[str, float] = {}
+        for name, st in stats_by_group.items():
+            a = compute_candidate_alpha(mode, st, static_alpha=static_alpha)
+            if mode == "AGSDR-H":
+                a = self.groups[name].smooth_alpha(a)
+            alphas[name] = a
+        return alphas
 
 
 def compute_candidate_alpha(mode: str, stats: dict[str, float], static_alpha: float = 0.5) -> float:
@@ -109,6 +163,12 @@ def compute_candidate_alpha(mode: str, stats: dict[str, float], static_alpha: fl
         return a_var
     if mode == "AGSDR-B":
         return alpha_mse_opt(stats["v_s"], stats["v_r"], stats["bias_sq"], c_sr=stats["c_sr"])
+    if mode == "AGSDR-H":
+        a_raw = alpha_mse_opt(stats["v_s"], stats["v_r"], stats["bias_sq"], c_sr=stats["c_sr"])
+        if "alpha_hist" in stats:
+            g = float(stats.get("alpha_ema_decay", 0.85))
+            return float(np.clip(g * float(stats["alpha_hist"]) + (1.0 - g) * a_raw, 0.0, 1.0))
+        return a_raw
     raise ValueError(f"Unknown AGSDR mode: {mode!r}")
 
 

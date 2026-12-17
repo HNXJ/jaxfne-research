@@ -2,11 +2,12 @@
 """AGSDR-P4: Controlled ANN Learning Benchmarks (Oracle vs. Practical Implementable AGSDR).
 
 Pure NumPy 2-layer MLP (32 -> 64 ReLU -> 6) with shared-encoder linear reconstruction
-unsupervised auxiliary objective R_t (strictly label-free). Compares SGD, Adam, AdamW,
-Static-GSDR, Scheduled-GSDR, Practical-AGSDR (online EMA stats only), and Oracle-AGSDR
-(upper reference using clean full-batch supervised gradient) across 3 regimes (5 seeds):
+unsupervised auxiliary objective R_t (strictly label-free) on a non-saturated nonlinear
+concentric-shell / overlapping-manifold task. Compares SGD, Adam, AdamW, Static-GSDR,
+Scheduled-GSDR, Practical-AGSDR (V, C, B, B-Layer, H; online EMA stats only), and
+Oracle-AGSDR (upper reference using clean full-batch supervised gradient) across 3 regimes (5 seeds):
   1. clean_full (100% clean labels)
-  2. reduced_supervision (10% labeled + 90% unlabeled pool for R_t)
+  2. reduced_supervision (5% labeled + 95% unlabeled pool for R_t)
   3. corrupted_labels (30% symmetric train label noise, clean held-out test)
 
 Outputs:
@@ -32,6 +33,7 @@ if str(ROOT) not in sys.path:
 
 from jomission.agsdr_theory import (  # noqa: E402
     AdaptiveRuleStats,
+    LayerwiseAdaptiveStats,
     NestedOptimizer,
     alpha_mse_opt,
     compute_candidate_alpha,
@@ -48,14 +50,28 @@ BATCH_SIZE = 64
 SEEDS = [2001, 2002, 2003, 2004, 2005]
 
 
-def _make_dataset(seed: int, n_train: int = 600, n_val: int = 200, n_test: int = 500) -> dict[str, Any]:
+def _make_dataset(seed: int, n_train: int = 1200, n_val: int = 200, n_test: int = 500) -> dict[str, Any]:
+    """Non-saturated nonlinear concentric-shell / overlapping-manifold 6-class task in R^32."""
     rng = np.random.default_rng(int(seed))
-    # 6 class prototypes embedded in a 6D latent subspace of R^32
-    proj = rng.normal(0.0, 1.0 / np.sqrt(6.0), size=(6, D_IN))
-    centers = rng.normal(0.0, 1.8, size=(D_OUT, 6)) @ proj
+    lat_dim = 3
+    # Random orthonormal 3D manifold basis in R^32
+    raw_basis = rng.normal(0.0, 1.0, size=(D_IN, lat_dim))
+    q_basis, _ = np.linalg.qr(raw_basis)  # (32, 3)
+
     total = n_train + n_val + n_test
     y_clean = rng.integers(0, D_OUT, size=total)
-    x = centers[y_clean] + rng.normal(0.0, 0.85, size=(total, D_IN))
+    shell_idx = y_clean % 3
+    hemi_idx = y_clean // 3
+    radii = np.array([1.0, 2.35, 3.70])[shell_idx]
+
+    z_dir = rng.normal(0.0, 1.0, size=(total, lat_dim))
+    z_dir /= np.maximum(np.linalg.norm(z_dir, axis=1, keepdims=True), 1e-9)
+    # Hemisphere sign on latent axis 0 + nonlinear radial warp
+    z_dir[:, 0] = np.abs(z_dir[:, 0]) * np.where(hemi_idx == 0, 1.0, -1.0)
+    z_lat = radii[:, None] * z_dir + 0.20 * np.sin(1.2 * radii[:, None] * z_dir)
+    z_lat += rng.normal(0.0, 0.14, size=(total, lat_dim))
+
+    x = z_lat @ q_basis.T + rng.normal(0.0, 0.14, size=(total, D_IN))
     # Standardize using train stats only
     mu = x[:n_train].mean(axis=0, keepdims=True)
     sd = np.maximum(x[:n_train].std(axis=0, keepdims=True), 1e-6)
@@ -119,7 +135,7 @@ def _run_one(method: str, regime: str, seed: int) -> dict[str, Any]:
     x_tr = ds["x_train"]
     y_tr = ds["y_train_clean"].copy()
     if regime == "reduced_supervision":
-        sup_idx = np.arange(60)  # 10% labeled
+        sup_idx = np.arange(max(1, int(0.05 * x_tr.shape[0])))  # 5% labeled (60 / 1200)
     elif regime == "corrupted_labels":
         sup_idx = np.arange(x_tr.shape[0])
         flip_mask = rng.uniform(size=y_tr.shape[0]) < 0.30
@@ -149,7 +165,8 @@ def _run_one(method: str, regime: str, seed: int) -> dict[str, Any]:
     opt_b2 = NestedOptimizer(opt_kind, b2.shape, lr=lr, momentum=mom, weight_decay=0.0)
     opt_dec = NestedOptimizer("adamw", w_dec.shape, lr=0.02, weight_decay=1e-4)
 
-    stats = AdaptiveRuleStats(ema_decay=0.90)
+    stats = AdaptiveRuleStats(ema_decay=0.90, alpha_ema_decay=0.85)
+    layer_stats = LayerwiseAdaptiveStats(["w1", "b1"], ema_decay=0.90, alpha_ema_decay=0.85)
     oracle_stats = AdaptiveRuleStats(ema_decay=0.90)
     alphas: list[float] = []
     test_accs: list[float] = []
@@ -166,20 +183,42 @@ def _run_one(method: str, regime: str, seed: int) -> dict[str, Any]:
         s_vec = np.concatenate([gw1_s.ravel(), gb1_s.ravel()])
         r_vec = np.concatenate([gw1_u.ravel(), gb1_u.ravel()])
 
+        alpha_w1: float
+        alpha_b1: float
         if method in ("SGD", "Adam", "AdamW"):
             alpha_t = 1.0
+            alpha_w1 = alpha_b1 = alpha_t
         elif method == "Static-GSDR-0.25":
             alpha_t = 0.25
+            alpha_w1 = alpha_b1 = alpha_t
         elif method == "Static-GSDR-0.50":
             alpha_t = 0.50
+            alpha_w1 = alpha_b1 = alpha_t
         elif method == "Static-GSDR-0.75":
             alpha_t = 0.75
+            alpha_w1 = alpha_b1 = alpha_t
         elif method == "Scheduled-GSDR":
             alpha_t = 0.30 + 0.60 * (t / max(1, N_STEPS - 1))
+            alpha_w1 = alpha_b1 = alpha_t
+        elif method == "Practical-AGSDR-B-Layer":
+            st_l = layer_stats.update(
+                {"w1": gw1_s.ravel(), "b1": gb1_s.ravel()},
+                {"w1": gw1_u.ravel(), "b1": gb1_u.ravel()},
+            )
+            a_l = layer_stats.compute_alphas("AGSDR-B", st_l)
+            alpha_w1 = a_l["w1"]
+            alpha_b1 = a_l["b1"]
+            alpha_t = 0.5 * (alpha_w1 + alpha_b1)
+        elif method == "Practical-AGSDR-H":
+            st = stats.update(s_vec, r_vec)
+            a_raw = compute_candidate_alpha("AGSDR-B", st)
+            alpha_t = stats.smooth_alpha(a_raw)
+            alpha_w1 = alpha_b1 = alpha_t
         elif method.startswith("Practical-"):
             st = stats.update(s_vec, r_vec)
             cand = method.replace("Practical-", "")
             alpha_t = compute_candidate_alpha(cand, st)
+            alpha_w1 = alpha_b1 = alpha_t
         elif method == "Oracle-AGSDR":
             # Theoretical upper reference: uses clean full-batch supervised gradient
             gw1_or, gb1_or, _, _, _, _ = _sup_grads(x_tr, ds["y_train_clean"], w1, b1, w2, b2)
@@ -187,22 +226,25 @@ def _run_one(method: str, regime: str, seed: int) -> dict[str, Any]:
             st_o = oracle_stats.update(s_vec, r_vec)
             bias_true = float(np.sum((r_vec - or_vec) ** 2))
             alpha_t = alpha_mse_opt(st_o["v_s"], st_o["v_r"], bias_true, st_o["c_sr"])
+            alpha_w1 = alpha_b1 = alpha_t
         else:
             raise ValueError(f"Unknown method: {method!r}")
 
         alphas.append(float(alpha_t))
-        w1 = opt_w1.step(w1, gw1_s, gw1_u, alpha_t)
-        b1 = opt_b1.step(b1, gb1_s, gb1_u, alpha_t)
+        w1 = opt_w1.step(w1, gw1_s, gw1_u, alpha_w1)
+        b1 = opt_b1.step(b1, gb1_s, gb1_u, alpha_b1)
         w2 = opt_w2.step(w2, gw2_s, gw2_s, 1.0)
         b2 = opt_b2.step(b2, gb2_s, gb2_s, 1.0)
-        if alpha_t < 1.0:
+        if min(alpha_w1, alpha_b1) < 1.0:
             w_dec = opt_dec.step(w_dec, gw_dec, gw_dec, 1.0)
 
-        if (t + 1) % 10 == 0 or t == N_STEPS - 1:
+        need_curve = (t + 1) % 10 == 0 or t == N_STEPS - 1
+        if steps_to_75 is None or need_curve:
             _, _, _, _, _, acc_te = _sup_grads(ds["x_test"], ds["y_test"], w1, b1, w2, b2)
-            test_accs.append(acc_te)
             if steps_to_75 is None and acc_te >= 0.75:
                 steps_to_75 = t + 1
+            if need_curve:
+                test_accs.append(acc_te)
 
     wall_s = time.perf_counter() - t_start
     _, _, _, _, loss_te, acc_te = _sup_grads(ds["x_test"], ds["y_test"], w1, b1, w2, b2)
@@ -229,6 +271,8 @@ def main() -> None:
         "Practical-AGSDR-V",
         "Practical-AGSDR-C",
         "Practical-AGSDR-B",
+        "Practical-AGSDR-B-Layer",
+        "Practical-AGSDR-H",
         "Oracle-AGSDR",
     ]
     regimes = ["clean_full", "reduced_supervision", "corrupted_labels"]
@@ -279,7 +323,17 @@ def main() -> None:
 
     # 4-panel figure
     fig, axes = plt.subplots(2, 2, figsize=(11.8, 8.2), constrained_layout=True)
-    plot_methods = ["AdamW", "Static-GSDR-0.50", "Scheduled-GSDR", "Practical-AGSDR-V", "Practical-AGSDR-C", "Practical-AGSDR-B", "Oracle-AGSDR"]
+    plot_methods = [
+        "AdamW",
+        "Static-GSDR-0.50",
+        "Scheduled-GSDR",
+        "Practical-AGSDR-V",
+        "Practical-AGSDR-C",
+        "Practical-AGSDR-B",
+        "Practical-AGSDR-B-Layer",
+        "Practical-AGSDR-H",
+        "Oracle-AGSDR",
+    ]
     cols = {
         "AdamW": "black",
         "Static-GSDR-0.50": "#7f7f7f",
@@ -287,6 +341,8 @@ def main() -> None:
         "Practical-AGSDR-V": "#1f77b4",
         "Practical-AGSDR-C": "#2ca02c",
         "Practical-AGSDR-B": "#d62728",
+        "Practical-AGSDR-B-Layer": "#17becf",
+        "Practical-AGSDR-H": "#8c564b",
         "Oracle-AGSDR": "#ff7f0e",
     }
     x_eval = [10 * (i + 1) for i in range(len(summary["clean_full"]["AdamW"]["acc_curve_mean"]))]
@@ -295,7 +351,7 @@ def main() -> None:
         [axes[0, 0], axes[0, 1], axes[1, 0]],
         [
             ("clean_full", "A. Clean Full Supervision (100% labels)"),
-            ("reduced_supervision", "B. Reduced Supervision (10% labeled + 90% unlabeled)"),
+            ("reduced_supervision", "B. Reduced Supervision (5% labeled + 95% unlabeled)"),
             ("corrupted_labels", "C. Corrupted Labels (30% noise, clean test)"),
         ],
     ):
@@ -310,15 +366,15 @@ def main() -> None:
 
     # Panel D: Oracle vs Practical vs Baselines final test accuracy bar comparison across regimes
     ax = axes[1, 1]
-    bar_m = ["AdamW", "Static-GSDR-0.50", "Practical-AGSDR-B", "Oracle-AGSDR"]
+    bar_m = ["AdamW", "Static-GSDR-0.50", "Practical-AGSDR-B", "Practical-AGSDR-B-Layer", "Practical-AGSDR-H", "Oracle-AGSDR"]
     x = np.arange(len(regimes))
-    w = 0.19
+    w = 0.13
     for bi, m in enumerate(bar_m):
         vals = [summary[reg][m]["test_acc_mean"] for reg in regimes]
         errs = [summary[reg][m]["test_acc_sem"] for reg in regimes]
-        ax.bar(x + (bi - 1.5) * w, vals, width=w, yerr=errs, color=cols[m], capsize=2.5, label=m)
+        ax.bar(x + (bi - 2.5) * w, vals, width=w, yerr=errs, color=cols[m], capsize=2.0, label=m)
     ax.set_xticks(x)
-    ax.set_xticklabels(["Clean 100%", "Reduced 10%", "Corrupted 30%"])
+    ax.set_xticklabels(["Clean 100%", "Reduced 5%", "Corrupted 30%"])
     ax.set_ylim(0.0, 1.24)
     ax.set_ylabel("Final held-out test accuracy")
     ax.set_title("D. Final Test Accuracy (Mean ± SEM, n=5)")

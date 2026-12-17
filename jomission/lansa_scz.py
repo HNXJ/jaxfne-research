@@ -51,6 +51,229 @@ class StudyRecord:
     scz_n: int
 
 
+VALID_CONSTRUCTS = ("cell_density", "neuronal_loss", "mrna_expression")
+
+_CONSTRUCT_ALIASES = {
+    "cell_density": "cell_density",
+    "density": "cell_density",
+    "neuronal_density": "cell_density",
+    "interneuron_density": "cell_density",
+    "neuronal_loss": "neuronal_loss",
+    "cell_loss": "neuronal_loss",
+    "loss": "neuronal_loss",
+    "mrna_expression": "mrna_expression",
+    "mrna": "mrna_expression",
+    "expression": "mrna_expression",
+    "transcript": "mrna_expression",
+}
+
+_LAYER_ALIASES = {
+    "S": "S",
+    "SUPERFICIAL": "S",
+    "L2/3": "S",
+    "L2-3": "S",
+    "L2_3": "S",
+    "II-III": "S",
+    "M": "M",
+    "MIDDLE": "M",
+    "L4": "M",
+    "IV": "M",
+    "D": "D",
+    "DEEP": "D",
+    "L5/6": "D",
+    "L5-6": "D",
+    "L5_6": "D",
+    "V-VI": "D",
+}
+
+_CELL_TYPE_ALIASES = {
+    "E": "E",
+    "EXC": "E",
+    "EXCITATORY": "E",
+    "PYR": "E",
+    "PV": "PV",
+    "PVALB": "PV",
+    "SST": "SST",
+    "SOM": "SST",
+    "VIP": "VIP",
+}
+
+
+def _norm_header(val: Any) -> str:
+    return str(val or "").strip().lower().replace("-", "_").replace(" ", "_")
+
+
+def _find_col(header_map: dict[str, int], candidates: tuple[str, ...]) -> int | None:
+    for cand in candidates:
+        if cand in header_map:
+            return header_map[cand]
+    return None
+
+
+def parse_mulvey_records(
+    wb: dict[str, Any],
+    construct: str = "cell_density",
+    sheet_name: str | None = None,
+) -> list[StudyRecord]:
+    """Parse Mulvey et al. (PMC12154732) workbook rows into StudyRecord objects.
+
+    Enforces strict construct separation across ``cell_density``,
+    ``neuronal_loss``, and ``mrna_expression`` so distinct biological endpoints
+    are never silently pooled.
+    """
+    if construct not in VALID_CONSTRUCTS:
+        raise ValueError(f"Unsupported construct {construct!r}; expected one of {VALID_CONSTRUCTS}")
+    sheets = wb.get("sheets")
+    if not isinstance(sheets, dict) or not sheets:
+        raise ValueError("Workbook dictionary must contain a non-empty 'sheets' mapping")
+
+    target_sheets = [sheet_name] if sheet_name is not None else list(sheets.keys())
+    records: list[StudyRecord] = []
+    saw_construct_col = False
+
+    for sname in target_sheets:
+        if sname not in sheets:
+            raise ValueError(f"Sheet {sname!r} not found in workbook")
+        rows = sheets[sname]
+        header_idx: int | None = None
+        header_map: dict[str, int] = {}
+        for idx, row in enumerate(rows):
+            if any(cell is not None and str(cell).strip() != "" for cell in row):
+                header_idx = idx
+                header_map = {_norm_header(cell): col for col, cell in enumerate(row) if _norm_header(cell)}
+                break
+        if header_idx is None:
+            continue
+
+        c_cohort = _find_col(header_map, ("cohort_id", "cohort", "study_id", "study", "dataset"))
+        c_ct = _find_col(header_map, ("cell_type", "celltype", "population", "marker", "interneuron_type"))
+        c_layer = _find_col(header_map, ("layer", "cortical_layer", "lamina"))
+        c_construct = _find_col(header_map, ("construct", "measure_type", "endpoint", "assay", "modality"))
+        c_hc_mean = _find_col(header_map, ("hc_mean", "control_mean", "ctrl_mean"))
+        c_hc_sd = _find_col(header_map, ("hc_sd", "control_sd", "ctrl_sd"))
+        c_hc_n = _find_col(header_map, ("hc_n", "control_n", "ctrl_n"))
+        c_scz_mean = _find_col(header_map, ("scz_mean", "sz_mean", "case_mean"))
+        c_scz_sd = _find_col(header_map, ("scz_sd", "sz_sd", "case_sd"))
+        c_scz_n = _find_col(header_map, ("scz_n", "sz_n", "case_n"))
+
+        required = (c_cohort, c_ct, c_layer, c_hc_mean, c_hc_sd, c_hc_n, c_scz_mean, c_scz_sd, c_scz_n)
+        if any(col is None for col in required):
+            continue
+        if c_construct is None:
+            raise ValueError(
+                f"Sheet {sname!r} is missing a 'construct' column; cannot enforce construct separation"
+            )
+        saw_construct_col = True
+
+        for row in rows[header_idx + 1 :]:
+            if not any(cell is not None and str(cell).strip() != "" for cell in row):
+                continue
+            raw_construct = _norm_header(row[c_construct])
+            norm_construct = _CONSTRUCT_ALIASES.get(raw_construct)
+            if norm_construct is None:
+                raise ValueError(f"Unrecognized construct value {row[c_construct]!r} in sheet {sname!r}")
+            if norm_construct != construct:
+                continue
+
+            raw_ct = str(row[c_ct] or "").strip().upper()
+            norm_ct = _CELL_TYPE_ALIASES.get(raw_ct)
+            if norm_ct is None:
+                raise ValueError(f"Unrecognized cell_type {row[c_ct]!r} in sheet {sname!r}")
+
+            raw_lay = str(row[c_layer] or "").strip().upper()
+            norm_lay = _LAYER_ALIASES.get(raw_lay)
+            if norm_lay is None:
+                raise ValueError(f"Unrecognized layer {row[c_layer]!r} in sheet {sname!r}")
+
+            cohort_id = str(row[c_cohort] or "").strip()
+            if not cohort_id:
+                raise ValueError(f"Empty cohort_id in sheet {sname!r}")
+
+            records.append(
+                StudyRecord(
+                    cohort_id=cohort_id,
+                    cell_type=norm_ct,
+                    layer=norm_lay,
+                    hc_mean=float(row[c_hc_mean]),
+                    hc_sd=float(row[c_hc_sd]),
+                    hc_n=int(row[c_hc_n]),
+                    scz_mean=float(row[c_scz_mean]),
+                    scz_sd=float(row[c_scz_sd]),
+                    scz_n=int(row[c_scz_n]),
+                )
+            )
+
+    if not saw_construct_col:
+        raise ValueError("No valid study-record sheet with required columns and 'construct' found")
+    if not records:
+        raise ValueError(f"No records found for construct={construct!r}")
+    return records
+
+
+def _load_xlsx_stdlib(path: pathlib.Path) -> dict[str, list[list[Any]]]:
+    """Minimal stdlib OOXML (.xlsx) reader fallback when openpyxl is unavailable."""
+    import xml.etree.ElementTree as ET
+    import zipfile
+
+    ns_main = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
+    ns_rel = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+
+    def _col_idx(ref: str) -> int:
+        letters = "".join(ch for ch in ref if ch.isalpha()).upper()
+        idx = 0
+        for ch in letters:
+            idx = idx * 26 + (ord(ch) - ord("A") + 1)
+        return max(0, idx - 1)
+
+    with zipfile.ZipFile(path, "r") as zf:
+        shared_strings: list[str] = []
+        if "xl/sharedStrings.xml" in zf.namelist():
+            ss_root = ET.fromstring(zf.read("xl/sharedStrings.xml"))
+            for si in ss_root.findall(f"{{{ns_main}}}si"):
+                parts = [t.text or "" for t in si.iter(f"{{{ns_main}}}t")]
+                shared_strings.append("".join(parts))
+
+        wb_root = ET.fromstring(zf.read("xl/workbook.xml"))
+        rels_root = ET.fromstring(zf.read("xl/_rels/workbook.xml.rels"))
+        rel_map = {rel.attrib["Id"]: rel.attrib["Target"] for rel in rels_root}
+
+        sheets: dict[str, list[list[Any]]] = {}
+        for sh in wb_root.findall(f".//{{{ns_main}}}sheet"):
+            name = sh.attrib["name"]
+            rid = sh.attrib[f"{{{ns_rel}}}id"]
+            target = rel_map[rid].lstrip("/")
+            if not target.startswith("xl/"):
+                target = f"xl/{target}"
+            sh_root = ET.fromstring(zf.read(target))
+            rows_out: list[list[Any]] = []
+            for row_el in sh_root.findall(f".//{{{ns_main}}}row"):
+                row_vals: dict[int, Any] = {}
+                max_col = -1
+                for c_el in row_el.findall(f"{{{ns_main}}}c"):
+                    ref = c_el.attrib.get("r", "A1")
+                    c_idx = _col_idx(ref)
+                    max_col = max(max_col, c_idx)
+                    c_type = c_el.attrib.get("t", "")
+                    if c_type == "inlineStr":
+                        t_el = c_el.find(f"{{{ns_main}}}is/{{{ns_main}}}t")
+                        val: Any = t_el.text if t_el is not None else ""
+                    else:
+                        v_el = c_el.find(f"{{{ns_main}}}v")
+                        if v_el is None or v_el.text is None:
+                            val = None
+                        elif c_type == "s":
+                            val = shared_strings[int(v_el.text)]
+                        elif c_type in ("str", "b"):
+                            val = v_el.text
+                        else:
+                            num = float(v_el.text)
+                            val = int(num) if num.is_integer() and "." not in v_el.text else num
+                    row_vals[c_idx] = val
+                rows_out.append([row_vals.get(i) for i in range(max_col + 1)])
+            sheets[name] = rows_out
+        return sheets
+
+
 def load_mulvey_spreadsheet(xlsx_path: pathlib.Path | str = DEFAULT_XLSX_PATH) -> dict[str, Any]:
     """Load Mulvey et al. (PMC12154732) media-2.xlsx with SHA-256 provenance.
 
@@ -69,15 +292,15 @@ def load_mulvey_spreadsheet(xlsx_path: pathlib.Path | str = DEFAULT_XLSX_PATH) -
 
     try:
         import openpyxl  # type: ignore
-    except ImportError as exc:  # pragma: no cover
-        raise ImportError("openpyxl is required to parse media-2.xlsx") from exc
-
-    wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
-    sheets: dict[str, list[list[Any]]] = {}
-    for name in wb.sheetnames:
-        ws = wb[name]
-        sheets[name] = [list(row) for row in ws.iter_rows(values_only=True)]
-    wb.close()
+    except ImportError:
+        sheets = _load_xlsx_stdlib(path)
+    else:
+        wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
+        sheets = {}
+        for name in wb.sheetnames:
+            ws = wb[name]
+            sheets[name] = [list(row) for row in ws.iter_rows(values_only=True)]
+        wb.close()
     return {
         "path": str(path),
         "sha256": sha256,
@@ -405,6 +628,14 @@ def evaluate_pfc_scz_arms(
     }
 
 
+def _summarize_metric(vals: list[float | None]) -> tuple[float | None, list[float | None]]:
+    clean = [float(v) for v in vals if v is not None and math.isfinite(float(v))]
+    if not clean:
+        return None, [None, None]
+    arr = np.asarray(clean, dtype=np.float64)
+    return float(np.median(arr)), [float(np.percentile(arr, 25)), float(np.percentile(arr, 75))]
+
+
 def propagate_scz_uncertainty(
     lrr_by_pop: dict[str, tuple[float, float]],
     s_bounds_by_pop: dict[str, tuple[float, float]],
@@ -413,7 +644,7 @@ def propagate_scz_uncertainty(
     degree_mode: str = "proportional",
     ref_bundle: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Propagate hierarchical LRR (mean, se) and functional s bounds across SCZ-DF draws."""
+    """Propagate hierarchical LRR (mean, se) and functional s bounds across SCZ-D, SCZ-F, SCZ-DF, and Spatial-Control."""
     if int(n_draws) <= 0:
         raise ValueError(f"n_draws must be positive, got {n_draws}")
     for p, (s_lo, s_hi) in s_bounds_by_pop.items():
@@ -428,9 +659,13 @@ def propagate_scz_uncertainty(
     K_pia = bundle["K_pia"]
 
     rng = np.random.default_rng(int(seed))
-    ssims = []
-    r_abs = []
-    r_gms = []
+    ones = {p: 1.0 for p in POP_NAMES_12}
+    tracked_arms = ("SCZ-D", "SCZ-F", "SCZ-DF", "Spatial-Control")
+    metrics = ("ssim_100", "r_ab", "r_gm40", "M_slope", "z_cross_mm", "ds_ab", "sd_gm40")
+    samples: dict[str, dict[str, list[float | None]]] = {
+        arm: {m: [] for m in metrics} for arm in tracked_arms
+    }
+
     for _ in range(int(n_draws)):
         cnt_draw = {}
         s_draw = {}
@@ -440,24 +675,53 @@ def propagate_scz_uncertainty(
             cnt_draw[p] = max(1, int(round(float(hc_counts[p]) * d_val)))
             s_lo, s_hi = s_bounds_by_pop.get(p, (1.0, 1.0))
             s_draw[p] = float(rng.uniform(s_lo, s_hi))
-        sc, _, _ = _compute_campbell_with_strength(
-            K_pia=K_pia,
-            counts=cnt_draw,
-            s_by_pop=s_draw,
-            rates_hz=rates_hz,
-            base_counts=base_counts,
-            base_edges=base_edges,
-            degree_mode=degree_mode,
-            reference_counts=hc_counts,
-        )
-        ssims.append(float(sc["ssim_100"]))
-        r_abs.append(float(sc["r_ab"]))
-        r_gms.append(float(sc["r_gm40"]))
+        spatial_draw = _build_spatial_control_counts(hc_counts, cnt_draw)
+        draw_specs = {
+            "SCZ-D": (cnt_draw, ones),
+            "SCZ-F": (hc_counts, s_draw),
+            "SCZ-DF": (cnt_draw, s_draw),
+            "Spatial-Control": (spatial_draw, ones),
+        }
+        for arm, (cnt, s_map) in draw_specs.items():
+            sc, _, _ = _compute_campbell_with_strength(
+                K_pia=K_pia,
+                counts=cnt,
+                s_by_pop=s_map,
+                rates_hz=rates_hz,
+                base_counts=base_counts,
+                base_edges=base_edges,
+                degree_mode=degree_mode,
+                reference_counts=hc_counts,
+            )
+            for m in metrics:
+                samples[arm][m].append(sc[m])
+
+    arms_summary: dict[str, dict[str, Any]] = {}
+    for arm in tracked_arms:
+        arm_dict: dict[str, Any] = {}
+        for m in metrics:
+            med, iqr = _summarize_metric(samples[arm][m])
+            arm_dict[f"{m}_median"] = med
+            arm_dict[f"{m}_iqr"] = iqr
+        arms_summary[arm] = arm_dict
+
+    scz_df = arms_summary["SCZ-DF"]
     return {
         "n_draws": int(n_draws),
         "degree_mode": degree_mode,
-        "ssim_100_median": float(np.median(ssims)),
-        "ssim_100_iqr": [float(np.percentile(ssims, 25)), float(np.percentile(ssims, 75))],
-        "r_ab_median": float(np.median(r_abs)),
-        "r_gm40_median": float(np.median(r_gms)),
+        "ssim_100_median": scz_df["ssim_100_median"],
+        "ssim_100_iqr": scz_df["ssim_100_iqr"],
+        "r_ab_median": scz_df["r_ab_median"],
+        "r_ab_iqr": scz_df["r_ab_iqr"],
+        "r_gm40_median": scz_df["r_gm40_median"],
+        "r_gm40_iqr": scz_df["r_gm40_iqr"],
+        "M_slope_median": scz_df["M_slope_median"],
+        "M_slope_iqr": scz_df["M_slope_iqr"],
+        "z_cross_mm_median": scz_df["z_cross_mm_median"],
+        "z_cross_mm_iqr": scz_df["z_cross_mm_iqr"],
+        "ds_ab_median": scz_df["ds_ab_median"],
+        "ds_ab_iqr": scz_df["ds_ab_iqr"],
+        "sd_gm40_median": scz_df["sd_gm40_median"],
+        "sd_gm40_iqr": scz_df["sd_gm40_iqr"],
+        "arms": arms_summary,
     }
