@@ -1,0 +1,35 @@
+{
+  "schema_version": "agsdr_optax_verification_v1",
+  "optax_version": "0.2.9",
+  "modes_supported": [
+    "AGSDR-B",
+    "AGSDR-C",
+    "AGSDR-H",
+    "AGSDR-MV",
+    "AGSDR-V",
+    "AGSDR-W",
+    "AGSDR-X",
+    "static_gsdr",
+    "supervised",
+    "unsupervised"
+  ],
+  "alpha1_max_abs_diff": {
+    "sgd": 0.0,
+    "adam": 0.0,
+    "adamw": 0.0,
+    "chain_clip_adamw": 0.0
+  },
+  "theory_parity_max_alpha_err": {
+    "AGSDR-V": 1.0421637730573252e-07,
+    "AGSDR-MV": 7.011363234443735e-08,
+    "AGSDR-C": 0.0,
+    "AGSDR-B": 8.677622875818969e-08,
+    "AGSDR-H": 2.31111266346673e-07
+  },
+  "lax_scan_benchmark": {
+    "supervised_mse": 0.007981840521097183,
+    "unsupervised_biased_mse": 0.8787556886672974,
+    "agsdr_h_biased_mse": 0.20758704841136932,
+    "agsdr_h_clean_mse": 0.002812563208863139
+  }
+}
