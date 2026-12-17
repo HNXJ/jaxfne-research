@@ -20,3 +20,6 @@ import LansaLean.CovarianceModal
 #print axioms LansaLean.independent_source_additivity
 #print axioms LansaLean.normalized_density_scaling_invariance
 #print axioms LansaLean.uniform_correlation_scaling
+#print axioms LansaLean.participationRatio_bounds
+#print axioms LansaLean.sampleCov_rank_le_min
+#print axioms LansaLean.sampleCov_dimensionality_bound

@@ -31,4 +31,7 @@ Every theorem depends exclusively on Lean's three standard foundational axioms `
 'LansaLean.independent_source_additivity' depends on axioms: [propext, Classical.choice, Quot.sound]
 'LansaLean.normalized_density_scaling_invariance' depends on axioms: [propext, Classical.choice, Quot.sound]
 'LansaLean.uniform_correlation_scaling' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LansaLean.participationRatio_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LansaLean.sampleCov_rank_le_min' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LansaLean.sampleCov_dimensionality_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```

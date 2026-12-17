@@ -264,4 +264,137 @@ theorem uniform_correlation_scaling (N : ℕ) (P₀ ρ : ℂ) :
           simp only [Finset.sum_const, Finset.card_fin, nsmul_eq_mul]
     _ = (N : ℂ) * P₀ * (1 + ((N : ℂ) - 1) * ρ) := by ring
 
+/-- Participation ratio `PR(λ) = (∑ i, λ_i)^2 / ∑ i, λ_i^2`. -/
+noncomputable def participationRatio {k : ℕ} (lam : Fin k → ℝ) : ℝ :=
+  (∑ i : Fin k, lam i) ^ 2 / ∑ i : Fin k, (lam i) ^ 2
+
+/-- Number of nonzero eigenvalues `#{i | λ_i ≠ 0}`. -/
+noncomputable def supportCard {k : ℕ} (lam : Fin k → ℝ) : ℕ :=
+  (Finset.univ.filter (fun i : Fin k => lam i ≠ 0)).card
+
+/-- **Theorem T8a (Participation ratio bounds):** For any nonnegative eigenvalues
+`lam : Fin k → ℝ` with positive total variance `0 < ∑ i, lam i`,
+`1 ≤ PR(lam) ≤ #{i | lam i ≠ 0} ≤ k`. -/
+theorem participationRatio_bounds {k : ℕ} (lam : Fin k → ℝ)
+    (hnonneg : ∀ i : Fin k, 0 ≤ lam i) (hpos : 0 < ∑ i : Fin k, lam i) :
+    1 ≤ participationRatio lam ∧
+    participationRatio lam ≤ (supportCard lam : ℝ) ∧
+    supportCard lam ≤ k := by
+  classical
+  let s : Finset (Fin k) := Finset.univ.filter (fun i : Fin k => lam i ≠ 0)
+  have hsum_eq : ∑ i : Fin k, lam i = ∑ i ∈ s, lam i := by
+    rw [← Finset.sum_filter_add_sum_filter_not (Finset.univ) (fun i : Fin k => lam i ≠ 0)]
+    have hzero : ∑ i ∈ Finset.univ.filter (fun i : Fin k => ¬lam i ≠ 0), lam i = 0 :=
+      Finset.sum_eq_zero fun i hi => by
+        simp only [Finset.mem_filter, not_not] at hi
+        exact hi.2
+    rw [hzero, add_zero]
+  have hsq_eq : ∑ i : Fin k, (lam i) ^ 2 = ∑ i ∈ s, (lam i) ^ 2 := by
+    rw [← Finset.sum_filter_add_sum_filter_not (Finset.univ) (fun i : Fin k => lam i ≠ 0)]
+    have hzero : ∑ i ∈ Finset.univ.filter (fun i : Fin k => ¬lam i ≠ 0), (lam i) ^ 2 = 0 :=
+      Finset.sum_eq_zero fun i hi => by
+        simp only [Finset.mem_filter, not_not] at hi
+        simp [hi.2]
+    rw [hzero, add_zero]
+  have hsq_pos : 0 < ∑ i : Fin k, (lam i) ^ 2 := by
+    have hne : s.Nonempty := by
+      by_contra hempty
+      rw [Finset.not_nonempty_iff_eq_empty] at hempty
+      rw [hsum_eq, hempty, Finset.sum_empty] at hpos
+      exact lt_irrefl 0 hpos
+    rcases hne with ⟨i₀, hi₀⟩
+    have hi₀_ne : lam i₀ ≠ 0 := (Finset.mem_filter.mp hi₀).2
+    have hterm_pos : 0 < (lam i₀) ^ 2 := sq_pos_iff.mpr hi₀_ne
+    exact lt_of_lt_of_le hterm_pos
+      (Finset.single_le_sum (fun i _ => sq_nonneg (lam i)) (Finset.mem_univ i₀))
+  have hsum_sq_le_sq_sum : ∑ i : Fin k, (lam i) ^ 2 ≤ (∑ i : Fin k, lam i) ^ 2 := by
+    have h1 : ∑ i : Fin k, (lam i) ^ 2 =
+        (∑ i : Fin k, lam i) ^ 2 -
+          ∑ i : Fin k, ∑ j : Fin k, if i ≠ j then lam i * lam j else 0 := by
+      have hsq_expand : (∑ i : Fin k, lam i) ^ 2 =
+          ∑ i : Fin k, ∑ j : Fin k, lam i * lam j := by
+        rw [sq, Finset.sum_mul]
+        refine Finset.sum_congr rfl fun i _ => ?_
+        rw [Finset.mul_sum]
+      have hsplit : ∑ i : Fin k, ∑ j : Fin k, lam i * lam j =
+          (∑ i : Fin k, (lam i) ^ 2) +
+            ∑ i : Fin k, ∑ j : Fin k, if i ≠ j then lam i * lam j else 0 := by
+        have hpt : ∀ i j : Fin k,
+            lam i * lam j =
+              (if i = j then (lam i) ^ 2 else 0) +
+              (if i ≠ j then lam i * lam j else 0) := by
+          intro i j
+          by_cases hij : i = j
+          · subst hij; simp [sq]
+          · simp [hij]
+        calc
+          ∑ i : Fin k, ∑ j : Fin k, lam i * lam j
+            = ∑ i : Fin k, ∑ j : Fin k,
+                ((if i = j then (lam i) ^ 2 else 0) +
+                 (if i ≠ j then lam i * lam j else 0)) :=
+                Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => hpt i j
+          _ = (∑ i : Fin k, ∑ j : Fin k, if i = j then (lam i) ^ 2 else 0) +
+              (∑ i : Fin k, ∑ j : Fin k, if i ≠ j then lam i * lam j else 0) := by
+                simp only [Finset.sum_add_distrib]
+          _ = (∑ i : Fin k, (lam i) ^ 2) +
+              (∑ i : Fin k, ∑ j : Fin k, if i ≠ j then lam i * lam j else 0) := by
+                simp
+      linarith
+    have hcross_nonneg :
+        0 ≤ ∑ i : Fin k, ∑ j : Fin k, if i ≠ j then lam i * lam j else 0 :=
+      Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun j _ => by
+        by_cases hij : i ≠ j
+        · simp [hij, mul_nonneg (hnonneg i) (hnonneg j)]
+        · simp [hij]
+    linarith
+  have hcs : (∑ i ∈ s, lam i) ^ 2 ≤ (s.card : ℝ) * ∑ i ∈ s, (lam i) ^ 2 :=
+    sq_sum_le_card_mul_sum_sq
+  have h1 : 1 ≤ participationRatio lam := by
+    unfold participationRatio
+    exact (one_le_div hsq_pos).mpr hsum_sq_le_sq_sum
+  have h2 : participationRatio lam ≤ (supportCard lam : ℝ) := by
+    unfold participationRatio supportCard
+    rw [div_le_iff₀ hsq_pos]
+    dsimp [s] at hcs
+    rw [hsum_eq, hsq_eq]
+    simpa [s, mul_comm] using hcs
+  have h3 : supportCard lam ≤ k := by
+    unfold supportCard
+    simpa [Fintype.card_fin] using Finset.card_filter_le (Finset.univ : Finset (Fin k)) (fun i : Fin k => lam i ≠ 0)
+  exact ⟨h1, h2, h3⟩
+
+/-- **Theorem T8b (Sample-covariance rank bound):** For any stacked data matrix
+`Q : Matrix (Fin N) (Fin R) ℂ` of `N` variables across `R` spectral realizations,
+`rank(Q * Q†) ≤ min N R`. -/
+theorem sampleCov_rank_le_min {N R : ℕ} (Q : Matrix (Fin N) (Fin R) ℂ) :
+    (Q * Q.conjTranspose).rank ≤ min N R := by
+  have hleft : (Q * Q.conjTranspose).rank ≤ Q.rank :=
+    Matrix.rank_mul_le_left Q Q.conjTranspose
+  have hN : Q.rank ≤ N := by
+    unfold Matrix.rank
+    simpa [Fintype.card_fin] using Submodule.finrank_le (LinearMap.range Q.mulVecLin)
+  have hR : Q.rank ≤ R := by
+    unfold Matrix.rank
+    simpa [Fintype.card_fin] using LinearMap.finrank_range_le Q.mulVecLin
+  exact le_min (le_trans hleft hN) (le_trans hleft hR)
+
+/-- **Theorem T8 (General dimensionality bound):** For any nonzero sample covariance
+`Q * Q†` of `N` variables from `R` spectral realizations whose nonnegative eigenvalues
+`lam` satisfy `supportCard lam ≤ (Q * Q†).rank`,
+`1 ≤ PR(lam) ≤ #{i | lam i ≠ 0} ≤ rank(Q * Q†) ≤ min N R`. -/
+theorem sampleCov_dimensionality_bound {N R k : ℕ}
+    (Q : Matrix (Fin N) (Fin R) ℂ) (lam : Fin k → ℝ)
+    (hnonneg : ∀ i : Fin k, 0 ≤ lam i) (hpos : 0 < ∑ i : Fin k, lam i)
+    (hsupp : supportCard lam ≤ (Q * Q.conjTranspose).rank) :
+    1 ≤ participationRatio lam ∧
+    participationRatio lam ≤ (supportCard lam : ℝ) ∧
+    (supportCard lam : ℝ) ≤ ((Q * Q.conjTranspose).rank : ℝ) ∧
+    (Q * Q.conjTranspose).rank ≤ min N R ∧
+    participationRatio lam ≤ (min N R : ℝ) := by
+  have hpr := participationRatio_bounds lam hnonneg hpos
+  have hrank := sampleCov_rank_le_min Q
+  have hsuppR : (supportCard lam : ℝ) ≤ ((Q * Q.conjTranspose).rank : ℝ) := by exact_mod_cast hsupp
+  have hrankR : ((Q * Q.conjTranspose).rank : ℝ) ≤ (min N R : ℝ) := by exact_mod_cast hrank
+  refine ⟨hpr.1, hpr.2.1, hsuppR, hrank, le_trans hpr.2.1 (le_trans hsuppR hrankR)⟩
+
 end LansaLean

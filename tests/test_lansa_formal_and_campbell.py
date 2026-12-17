@@ -45,11 +45,14 @@ def test_lean_formalization_integrity() -> None:
         "LansaLean.independent_source_additivity",
         "LansaLean.normalized_density_scaling_invariance",
         "LansaLean.uniform_correlation_scaling",
+        "LansaLean.participationRatio_bounds",
+        "LansaLean.sampleCov_rank_le_min",
+        "LansaLean.sampleCov_dimensionality_bound",
     ):
         assert f"'{thm}' depends on axioms: [propext, Classical.choice, Quot.sound]" in receipt
 
     readme = (LEAN_DIR / "README.md").read_text(encoding="utf-8")
-    assert "Layer 1" in readme and "Layer 2" in readme and "Layer 3" in readme
+    assert "Layer 1" in readme and "Layer 2" in readme and "Layer 3" in readme and "T8" in readme
 
 
 def test_campbell_anatomy_and_v5_parity() -> None:
@@ -67,13 +70,28 @@ def test_campbell_anatomy_and_v5_parity() -> None:
     p2 = d["part2_uncertainty_sweep"]
     assert p2["n_draws"] == 250
     assert abs(p2["pass_fractions"]["r_ab_gt_0_and_r_gm40_gt_0"] - 0.948) < 1e-6
+    assert abs(p2["pass_fractions"]["direct_polarity_ds_gt_1_and_sd_gt_1"] - 0.048) < 1e-6
 
     p3 = d["part3_cross_area_zero_fit"]
     assert p3["n_areas"] == 9
     assert len(p3["areas"]) == 9
+    assert abs(p3["common_v1_mean_ssim_100"] - 0.3102) < 1e-3
 
     tex = V5_TEX.read_text(encoding="utf-8")
-    for tok in ("94.8\\%", "0.339", "0.293", "0.301", "-0.201", "-0.117", "-0.089", "v4.28.0"):
+    for tok in (
+        "94.8\\%",
+        "4.8\\%",
+        "0.339",
+        "0.293",
+        "0.301",
+        "0.310",
+        "-0.201",
+        "-0.117",
+        "-0.089",
+        "v4.28.0",
+        "22",
+        r"\tau_D=15\text{ ms}",
+    ):
         assert tok in tex, f"Missing token {tok!r} in main.tex"
 
     # Paired symbolic-semantic equations present in Theory and Methods

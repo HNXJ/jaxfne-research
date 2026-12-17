@@ -5,7 +5,7 @@ Standalone Lean 4 (`v4.28.0`) + Mathlib (`v4.28.0`) formalization of the mathema
 ## Epistemic Boundary (Three Verification Layers)
 
 1. **Layer 1 — Formal mathematics (this package):** Machine-checked algebraic, topological, and spectral implications under explicit premises.
-2. **Layer 2 — Electromagnetic & biophysical realization:** Rall cable equations, Kirchhoff current conservation, and finite line-source volume conduction (`scripts/run_lansa_p9_campbell_anatomy.py`).
+2. **Layer 2 — Electromagnetic & biophysical realization:** Rall cable equations, Kirchhoff current conservation (`apical_cable_plausibility.py`), finite line-source volume conduction (`scripts/run_lansa_p8_scientific_closure.py`), and 1D point-source Campbell analysis (`scripts/run_lansa_p9_campbell_anatomy.py`).
 3. **Layer 3 — Empirical neuroscience:** Macaque laminar LFP (`lansa_lfp_Y.json`) and Chen et al. (2023) cytoarchitecture (`macaque_population_tensor.json`).
 
 **Lean proves the mathematical implications of Layer 1 only; it does not prove that biological cortex satisfies the premises or that the two-population low-pass model is a complete description of the 5,000-neuron AdEx simulation.**
@@ -33,7 +33,7 @@ lake env lean LansaLean/AxiomCheck.lean
 - **Worded:** Total extracellular LFP power equals single-cell auto-power plus within-layer cross-power plus between-layer cross-power.
 - **Assumptions & units:** Arbitrary finite source index `Fin n` and layer map `Fin n → Fin L`.
 - **Proof:** Pointwise indicator split over $(i=j)$, $(i\neq j \land \ell_i=\ell_j)$, and $(\ell_i \neq \ell_j)$, summed by `Finset.sum_add_distrib`.
-- **Biological boundary:** Algebraically exact; cross terms are signed and can cancel destructively, so $P_{\mathrm{self}}$ alone is not a causal separation if recurrent dynamics alter single-cell spectra.
+- **Biological boundary:** Algebraically exact for scalar source entries `Fin n → ℂ` (e.g., cell-level LFP contributions $S_{ij}^{\mathrm{cell}} = \mathbf{k}_i^\dagger \mathbf{S}_{ij} \mathbf{k}_j$ with $k_{\mathrm{eff}}=\mathbf{1}$); cross terms are signed and can cancel destructively, so $P_{\mathrm{self}}$ alone is not a causal separation if recurrent dynamics alter single-cell spectra.
 
 ### 3. Modal Projection Identity & Observability (T3 — `modal_projection_identity`, `modal_nullspace_invisibility`, `modal_observability_dominance_of_null`, `modal_observability_dominance_exists`)
 - **Symbolic:** $\mathbf{S} = \sum_m \lambda_m \mathbf{u}_m \mathbf{u}_m^\dagger \implies \mathbf{k}^\dagger \mathbf{S} \mathbf{k} = \sum_m \lambda_m \|\mathbf{k}^\dagger \mathbf{u}_m\|^2$; $\mathbf{k}^\dagger \mathbf{u}_m = 0 \implies \lambda_m \|\mathbf{k}^\dagger \mathbf{u}_m\|^2 = 0$.
@@ -54,12 +54,12 @@ lake env lean LansaLean/AxiomCheck.lean
 - **Worded:** Uniformly scaling source density or firing rate leaves the column-normalized spectrolaminar map unchanged; uniform pairwise correlation amplifies collective power by $1 + (N-1)\rho$.
 - **Assumptions & units:** $c > 0$ dimensionless; $P_0 \in \mathbb{C}$; $\rho$ dimensionless.
 - **Proof:** Linearity of finite sums and cancellation of $c \neq 0$; explicit summation of diagonal vs. off-diagonal entries.
-- **Biological boundary:** Shows density alone cannot generate depth–frequency contrast under fixed kernels; heterogeneity across depth/cell types is required.
+- **Biological boundary:** Shows uniform global scaling of density or firing rate cannot alter column-normalized depth–frequency maps under fixed kernels; depth-heterogeneous density, morphology, or kinetic differences are required.
 
 ### 6. Nonoscillatory Two-Population Spectral Crossover (T6 — `nonoscillatory_spectral_crossover`, `nonoscillatory_spectral_crossover_formula`, `spectralRatio_strictMonoOn`)
 - **Symbolic:** For $P_l(\omega) = A_l/(1+\omega^2\tau_l^2)$ with $0 < A_S < A_D$, $0 < \tau_S < \tau_D$, and $A_D \tau_S^2 < A_S \tau_D^2$, $\mathcal{R}(\omega)=P_S(\omega)/P_D(\omega)$ is strictly increasing on $[0,\infty)$, and there exists a unique $\omega_* = \sqrt{(A_D-A_S)/(A_S\tau_D^2 - A_D\tau_S^2)} > 0$ where $P_D > P_S$ on $[0,\omega_*)$ and $P_S > P_D$ on $(\omega_*,\infty)$.
 - **Worded:** Two nonoscillatory low-pass populations with larger deep amplitude/time constant and smaller superficial amplitude/time constant necessarily reverse dominance at a unique positive crossover frequency.
-- **Assumptions & units:** $A_S, A_D > 0$ ($\mathrm{mV}^2/\mathrm{Hz}$), $\tau_S, \tau_D > 0$ ($\mathrm{s}$), $\omega \ge 0$ ($\mathrm{rad}/\mathrm{s}$).
+- **Assumptions & units:** $A_S, A_D > 0$ (DC power, $\mathrm{mV}^2/\mathrm{Hz}$), $\tau_S, \tau_D > 0$ ($\mathrm{s}$), $\omega \ge 0$ ($\mathrm{rad}/\mathrm{s}$).
 - **Proof:** `field_simp`/`nlinarith` monotonicity of $(1+\omega^2\tau_D^2)/(1+\omega^2\tau_S^2)$ and `Real.sqrt` witness.
 - **Biological boundary:** Idealized two-population first-order low-pass model; real cortical LFP combines multi-compartment cables, 12 populations, and recurrent covariance.
 
@@ -69,3 +69,10 @@ lake env lean LansaLean/AxiomCheck.lean
 - **Assumptions & units:** $0 < \omega_{\alpha\beta} < \omega_\gamma$ ($\mathrm{rad}/\mathrm{s}$), $\Theta = (A_S, A_D, \tau_S, \tau_D) \in \mathbb{R}^4$.
 - **Proof:** Continuous preimages of `isOpen_lt` (`Metric.isOpen_iff`) and explicit rational witness construction for `bandSLRegion_nonempty`.
 - **Biological boundary:** Establishes mathematical robustness under continuous parameter variation; biological occupancy of $\Omega_{\mathrm{SL}}(\omega_{\alpha\beta},\omega_\gamma)$ is tested empirically in `lansa_campbell_anatomy_robustness_v1.json`.
+
+### 8. Sample-Covariance Dimensionality Bound (T8 — `participationRatio_bounds`, `sampleCov_rank_le_min`, `sampleCov_dimensionality_bound`)
+- **Symbolic:** $1 \le \mathrm{PR}(\boldsymbol{\lambda}) \le \#\{i : \lambda_i \ne 0\} \le \operatorname{rank}(\mathbf{Q}\mathbf{Q}^\dagger) \le \min(N, R)$ for $\mathbf{Q} \in \mathbb{C}^{N\times R}$ and nonnegative nonzero eigenvalues $\boldsymbol{\lambda}$.
+- **Worded:** Estimated effective dimensionality $\le$ estimated covariance rank $\le$ available spectral realizations.
+- **Assumptions & units:** $N, R \in \mathbb{N}$; $\lambda_i \ge 0$ with $\sum_i \lambda_i > 0$ ($\mathrm{pA}^2/\mathrm{Hz}$); $\#\{i:\lambda_i \ne 0\} \le \operatorname{rank}(\mathbf{Q}\mathbf{Q}^\dagger)$.
+- **Proof:** Cauchy–Schwarz on active eigenvalue support (`sq_sum_le_card_mul_sum_sq`) combined with `Matrix.rank_mul_le_left`, `Submodule.finrank_le`, and `LinearMap.finrank_range_le`.
+- **Biological boundary:** Proves that a $12$-realization multitaper estimator caps $\widehat{\mathrm{PR}} \le 12$ regardless of network size $N_E = 4{,}490$; mode condensation ($\widehat{\mathrm{PR}} \ll 12$) remains informative, whereas near-ceiling values ($\approx 10\text{--}11$) reflect estimator rank saturation rather than full-circuit dimensionality.

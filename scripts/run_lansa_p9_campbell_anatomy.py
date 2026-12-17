@@ -189,30 +189,57 @@ def compute_campbell_scores(
     ref_map = PROTO if target_map is None else target_map
     Y100 = ref_map[:, f100] / np.maximum(np.max(ref_map[:, f100], axis=0, keepdims=True), 1e-30)
 
+    ab_mask = (FREQS >= 10.0) & (FREQS <= 30.0)
+    gm_mask = (FREQS >= 40.0) & (FREQS <= 100.0)
+    s_mask = CHANNELS < -0.175
+    d_mask = CHANNELS > 0.175
+
+    # Column max-normalized profiles (R_c) vs ref_map
+    r_ab_max_prof = np.mean(R_c[:, ab_mask], axis=1)
+    r_gm_max_prof = np.mean(R_c[:, gm_mask], axis=1)
+    y_ab_max_prof = np.mean(ref_map[:, ab_mask] / np.maximum(np.max(ref_map[:, ab_mask], axis=0, keepdims=True), 1e-30), axis=1)
+    y_gm_max_prof = np.mean(ref_map[:, gm_mask] / np.maximum(np.max(ref_map[:, gm_mask], axis=0, keepdims=True), 1e-30), axis=1)
+
+    # Column z-scored profiles (Z_c) vs ref_map
+    mu_p = P_c.mean(axis=0, keepdims=True)
+    sd_p = np.maximum(P_c.std(axis=0, keepdims=True), 1e-12)
+    Z_c = (P_c - mu_p) / sd_p
+    mu_y = ref_map.mean(axis=0, keepdims=True)
+    sd_y = np.maximum(ref_map.std(axis=0, keepdims=True), 1e-12)
+    Z_y = (ref_map - mu_y) / sd_y
+    r_ab_z_prof = np.mean(Z_c[:, ab_mask], axis=1)
+    r_gm_z_prof = np.mean(Z_c[:, gm_mask], axis=1)
+    y_ab_z_prof = np.mean(Z_y[:, ab_mask], axis=1)
+    y_gm_z_prof = np.mean(Z_y[:, gm_mask], axis=1)
+
     if target_map is None:
         sc = _score_map_with_gm50(P_c)
+        sc["r_ab_zscore"] = float(sc["r_ab"])
+        sc["r_gm40_zscore"] = float(sc["r_gm40"])
+        sc["r_ab_maxnorm"] = float(_pearson(r_ab_max_prof, y_ab_max_prof))
+        sc["r_gm40_maxnorm"] = float(_pearson(r_gm_max_prof, y_gm_max_prof))
     else:
-        ab_mask = (FREQS >= 10.0) & (FREQS <= 30.0)
-        gm_mask = (FREQS >= 40.0) & (FREQS <= 100.0)
-        r_ab_prof = np.mean(R_c[:, ab_mask], axis=1)
-        r_gm_prof = np.mean(R_c[:, gm_mask], axis=1)
-        y_ab_prof = np.mean(ref_map[:, ab_mask] / np.maximum(np.max(ref_map[:, ab_mask], axis=0, keepdims=True), 1e-30), axis=1)
-        y_gm_prof = np.mean(ref_map[:, gm_mask] / np.maximum(np.max(ref_map[:, gm_mask], axis=0, keepdims=True), 1e-30), axis=1)
+        p_sup_ab = float(P_c[s_mask][:, ab_mask].mean())
+        p_deep_ab = float(P_c[d_mask][:, ab_mask].mean())
+        p_sup_gm = float(P_c[s_mask][:, gm_mask].mean())
+        p_deep_gm = float(P_c[d_mask][:, gm_mask].mean())
         sc = {
-            "r_ab": float(_pearson(r_ab_prof, y_ab_prof)),
-            "r_gm40": float(_pearson(r_gm_prof, y_gm_prof)),
+            "r_ab": float(_pearson(r_ab_max_prof, y_ab_max_prof)),
+            "r_gm40": float(_pearson(r_gm_max_prof, y_gm_max_prof)),
+            "r_ab_maxnorm": float(_pearson(r_ab_max_prof, y_ab_max_prof)),
+            "r_gm40_maxnorm": float(_pearson(r_gm_max_prof, y_gm_max_prof)),
+            "r_ab_zscore": float(_pearson(r_ab_z_prof, y_ab_z_prof)),
+            "r_gm40_zscore": float(_pearson(r_gm_z_prof, y_gm_z_prof)),
+            "ds_ab": float(p_deep_ab / max(p_sup_ab, 1e-30)),
+            "sd_gm40": float(p_sup_gm / max(p_deep_gm, 1e-30)),
         }
 
     sc["ssim_100"] = float(_ssim_2d(R_c[:, f100], Y100))
     sc["l2_err"] = float(np.sqrt(np.mean((R_c[:, f100] - Y100) ** 2)))
 
-    # M_slope and z_cross
-    ab_mask = (FREQS >= 10.0) & (FREQS <= 30.0)
-    gm_mask = (FREQS >= 40.0) & (FREQS <= 100.0)
-    r_ab_z = np.mean(R_c[:, ab_mask], axis=1)
-    r_gm_z = np.mean(R_c[:, gm_mask], axis=1)
-    s_mask = CHANNELS < -0.175
-    d_mask = CHANNELS > 0.175
+    # M_slope (outer-layer band-difference contrast) and z_cross
+    r_ab_z = r_ab_max_prof
+    r_gm_z = r_gm_max_prof
     sup_contrast = float(np.mean(r_gm_z[s_mask]) - np.mean(r_ab_z[s_mask]))
     deep_contrast = float(np.mean(r_ab_z[d_mask]) - np.mean(r_gm_z[d_mask]))
     sc["M_slope"] = 0.5 * (sup_contrast + deep_contrast)
@@ -412,20 +439,38 @@ def main() -> None:
     pass_joint_03 = sum(1 for r in draw_rows if r["r_ab"] > 0.3 and r["r_gm40"] > 0.3) / n_draws
     pass_slope_pos = sum(1 for r in draw_rows if r["M_slope"] > 0.0) / n_draws
     pass_zcross = sum(1 for r in draw_rows if r["z_cross_mm"] is not None and -0.35 <= r["z_cross_mm"] <= 0.30) / n_draws
+    pass_ds_ab_gt_1 = sum(1 for r in draw_rows if r["ds_ab"] > 1.0) / n_draws
+    pass_sd_gm_gt_1 = sum(1 for r in draw_rows if r["sd_gm40"] > 1.0) / n_draws
+    pass_direct_joint = sum(1 for r in draw_rows if r["ds_ab"] > 1.0 and r["sd_gm40"] > 1.0) / n_draws
 
     part2 = {
         "n_draws": n_draws,
         "seed": 20261216,
+        "sampling_spec": {
+            "distribution": "independent_uniform",
+            "sd_density_ratio": [0.8, 2.2],
+            "L_S_mm": [0.25, 0.45],
+            "L_M_mm": [0.08, 0.20],
+            "L_D_mm": [0.65, 1.05],
+            "tau_multiplier": [0.7, 1.4],
+            "layer_rate_multipliers_S_M_D": [0.6, 1.6],
+            "n_cells_per_layer_per_draw": 20,
+        },
         "pass_fractions": {
             "r_ab_gt_0_and_r_gm40_gt_0": float(pass_joint_pos),
             "r_ab_gt_0p3_and_r_gm40_gt_0p3": float(pass_joint_03),
             "M_slope_gt_0": float(pass_slope_pos),
             "z_cross_in_m0p35_to_p0p30": float(pass_zcross),
+            "ds_ab_gt_1": float(pass_ds_ab_gt_1),
+            "sd_gm40_gt_1": float(pass_sd_gm_gt_1),
+            "direct_polarity_ds_gt_1_and_sd_gt_1": float(pass_direct_joint),
         },
         "r_ab": _stats([r["r_ab"] for r in draw_rows]),
         "r_gm40": _stats([r["r_gm40"] for r in draw_rows]),
         "ssim_100": _stats([r["ssim_100"] for r in draw_rows]),
         "M_slope": _stats([r["M_slope"] for r in draw_rows]),
+        "ds_ab": _stats([r["ds_ab"] for r in draw_rows]),
+        "sd_gm40": _stats([r["sd_gm40"] for r in draw_rows]),
         "draw_points": [[float(r["r_ab"]), float(r["r_gm40"]), float(r["ssim_100"])] for r in draw_rows],
     }
 
@@ -480,6 +525,30 @@ def main() -> None:
             else:
                 offdiag_ssims.append(val)
 
+    # Common-V1-anatomy baseline: evaluate frozen V1 Chen2023 map against each area's empirical LFP
+    _, R_v1_common = compute_campbell_scores(K_base, base_counts, rates_base, BASELINE_TAUS, base_counts, base_edges, pop_names)
+    ab_mask_c = (FREQS >= 10.0) & (FREQS <= 30.0)
+    gm_mask_c = (FREQS >= 40.0) & (FREQS <= 100.0)
+    v1_ab_prof = np.mean(R_v1_common[:, ab_mask_c], axis=1)
+    v1_gm_prof = np.mean(R_v1_common[:, gm_mask_c], axis=1)
+    common_v1_ssims = []
+    common_v1_rabs = []
+    common_v1_rgms = []
+    for a in area_names:
+        Ya = emp_maps[a]
+        Y_f100 = Ya[:, f100] / np.maximum(np.max(Ya[:, f100], axis=0, keepdims=True), 1e-30)
+        y_ab_p = np.mean(Ya[:, ab_mask_c] / np.maximum(np.max(Ya[:, ab_mask_c], axis=0, keepdims=True), 1e-30), axis=1)
+        y_gm_p = np.mean(Ya[:, gm_mask_c] / np.maximum(np.max(Ya[:, gm_mask_c], axis=0, keepdims=True), 1e-30), axis=1)
+        c_ssim = float(_ssim_2d(R_v1_common[:, f100], Y_f100))
+        c_rab = float(_pearson(v1_ab_prof, y_ab_p))
+        c_rgm = float(_pearson(v1_gm_prof, y_gm_p))
+        per_area[a]["common_v1_ssim_100"] = c_ssim
+        per_area[a]["common_v1_r_ab"] = c_rab
+        per_area[a]["common_v1_r_gm40"] = c_rgm
+        common_v1_ssims.append(c_ssim)
+        common_v1_rabs.append(c_rab)
+        common_v1_rgms.append(c_rgm)
+
     part3 = {
         "n_areas": len(area_names),
         "areas": per_area,
@@ -488,6 +557,10 @@ def main() -> None:
         "matched_minus_offdiag_ssim_100": float(np.mean(matched_ssims) - np.mean(offdiag_ssims)),
         "matched_mean_r_ab": float(np.mean([per_area[a]["r_ab"] for a in area_names])),
         "matched_mean_r_gm40": float(np.mean([per_area[a]["r_gm40"] for a in area_names])),
+        "common_v1_mean_ssim_100": float(np.mean(common_v1_ssims)),
+        "common_v1_mean_r_ab": float(np.mean(common_v1_rabs)),
+        "common_v1_mean_r_gm40": float(np.mean(common_v1_rgms)),
+        "area_specific_minus_common_v1_ssim_100": float(np.mean(matched_ssims) - np.mean(common_v1_ssims)),
     }
 
     out = {
@@ -531,13 +604,13 @@ def plot_fig9(out: dict[str, Any]) -> None:
     lo_band = (1.0 + (w_gm * tau_s_arr) ** 2) / (1.0 + (w_gm * tau_d_ex) ** 2)
     hi_band = (1.0 + (w_ab * tau_s_arr) ** 2) / (1.0 + (w_ab * tau_d_ex) ** 2)
     ax.fill_between(tau_ratio, tau_ratio ** 2, 1.0, color="#dbeafe", alpha=0.85, label=r"$\Omega_{\mathrm{SL}}$ (crossover $>0$)")
-    ax.fill_between(tau_ratio, lo_band, np.minimum(1.0, hi_band), color="#2563eb", alpha=0.45, label=r"$\Omega_{\mathrm{SL}}(30,40\mathrm{\ Hz})$")
+    ax.fill_between(tau_ratio, lo_band, np.minimum(1.0, hi_band), color="#2563eb", alpha=0.45, label=r"$\Omega_{\mathrm{SL}}(30,40\mathrm{\ Hz}\mid\tau_D=15\mathrm{\ ms})$")
     ax.plot(tau_ratio, tau_ratio ** 2, "k--", lw=1.2, label=r"$A_S/A_D = (\tau_S/\tau_D)^2$")
     ax.axhline(1.0, color="k", lw=1.0)
     ax.set_xlim(0.15, 0.98)
     ax.set_ylim(0.0, 1.05)
     ax.set_xlabel(r"Time-constant ratio $\tau_S / \tau_D$")
-    ax.set_ylabel(r"Effective amplitude ratio $A_S / A_D$")
+    ax.set_ylabel(r"DC power ratio $A_S / A_D$")
     ax.set_title("A. Nonoscillatory Crossover Region (Thm T6–T7)", fontsize=10.5, fontweight="bold")
     ax.legend(fontsize=8, loc="upper left", frameon=True)
 

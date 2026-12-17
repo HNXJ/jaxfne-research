@@ -37,7 +37,7 @@ def test_lansa_v5_assets_and_parity() -> None:
     assert "Emergence of Cortical Spectrolaminar Organization from Cortical Architecture and Collective Dynamics" in tex
     assert r"\nu_i \left|K_i(z,\omega)\right|^2" in tex
     assert r"\lambda_m(\omega)\left|\mathbf{k}^\dagger(\mathbf{r},\omega)\,\mathbf{u}_m(\omega)\right|^2" in tex
-    assert r"\mathbf{R}(\omega) = [i\omega\mathbf{I} - \mathbf{A}(\omega)]^{-1}" in tex
+    assert r"\mathbf{R}(\omega) = [i\omega\mathbb{I} - \mathbf{A}(\omega)]^{-1}" in tex
 
     for m_idx in range(1, 13):
         assert f"\\paragraph{{{m_idx}." in tex, f"Missing Methods item {m_idx}"
