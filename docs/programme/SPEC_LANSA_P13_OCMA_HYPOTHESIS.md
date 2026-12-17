@@ -85,4 +85,30 @@ To avoid confounding feedback-filter kinetics with `V1 S_SST` operating-point sh
 
 ## 6. Observed 3-Seed GPU Results (`jaxfne 0.5.17`)
 
-*To be populated verbatim from `results/lansa_divergence/lansa_p13_factorial_v1.json` after 3-seed GPU execution and independent review.*
+- **Receipt:** `results/lansa_divergence/lansa_p13_factorial_v1.json` (`fig_lansa_p13_factorial.png`, `jaxfne==0.5.17`, `envbind` digest `c0a211045f95`, GPU RTX A4000, `runtime_s = 1132.91 s`, `seeds = [1001, 1002, 1003]`).
+- **Numerical & Parity Verification:** `f00_parity_err_vs_p12_a3 = 0.0` (bit-exact parity with `P12 A3_PhysDelay_Loop`), `max_theorem_p13_m1_closure_err = 1.39e-16`, `kirchhoff_err = 1.67e-16`, `external_theta_drive = 0.0`.
+- **Frozen Decision Verdict:** **`INCONCLUSIVE`** (preserved verbatim under the pre-specified decision rule: `main_K` on `Delta_coh_S` had 95% CI `[-0.0544, +0.1542]` spanning zero, even though `main_K` on net $\Delta_{\theta-\alpha\beta}$ and $\Gamma$ were strictly positive).
+
+### 6.1 Per-Arm 3-Seed Summary (`mean` across `[1001, 1002, 1003]`)
+
+| Arm | `V1_S_E` (Hz) | `V1_S_SST` (Hz) | $\Delta_0$ | $\Delta_{\mathrm{coh},S}$ | $-\Delta_{\mathrm{coh},D}$ | Net $\Delta_{\theta-\alpha\beta}$ (± SEM) | $\Gamma$ | FB $\theta/\alpha\beta$ (dB) | `coh_th` | `r_gm40` | `ssim_100` |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `F00_K0_R0` (`A3`) | `1.59` | `5.89` | `+0.0264` | `-0.1752` | `+0.1421` | `-0.0068 ± 0.0133` | `0.930` | `-4.06` | `0.434` | `0.298` | `0.322` |
+| `F01_K0_R1` (`SST match`) | `1.74` | `4.06` | `+0.0128` | `-0.0749` | `+0.0652` | `+0.0031 ± 0.0812` | `1.005` | `-3.98` | `0.302` | `0.373` | `0.337` |
+| `F10_K1_R0` (`NMDA100`) | `1.60` | `5.72` | `+0.0136` | `-0.0456` | `+0.1211` | `+0.0891 ± 0.0634` | `1.208` | `+5.75` | `0.278` | `0.411` | `0.352` |
+| `F11_K1_R1` (`Both`) | `1.75` | `3.98` | `+0.0216` | `-0.1047` | `+0.0896` | `+0.0065 ± 0.0403` | `0.977` | `+3.97` | `0.235` | `0.306` | `0.326` |
+
+### 6.2 Frozen Primary Factorial Contrasts (`n = 3`, `df = 2`, 95% $t$-CI)
+
+| Contrast | `Delta_coh_S` (95% CI, $d_z$) | Net $\Delta_{\theta-\alpha\beta}$ (95% CI, $d_z$) | $\Gamma$ (95% CI, $d_z$) | FB $\theta/\alpha\beta$ dB (95% CI, $d_z$) |
+|---|---|---|---|---|
+| `main_K` (`NMDA100 - 50/50`) | `+0.0499 [-0.0544, +0.1542]` ($+1.19$) | **`+0.0496 [+0.0169, +0.0824]`** ($+3.77$) | **`+0.1252 [+0.0839, +0.1666]`** ($+7.53$) | **`+8.88 [+5.99, +11.77]`** ($+7.63$) |
+| `main_R` (`R1 - R0`) | `+0.0206 [-0.1113, +0.1525]` ($+0.39$) | `-0.0364 [-0.1813, +0.1085]` ($-0.62$) | `-0.0779 [-0.3404, +0.1847]` ($-0.74$) | `-0.85 [-1.53, -0.16]` ($-3.07$) |
+| `interaction_KxR` | `-0.1594 [-0.5328, +0.2139]` ($-1.06$) | `-0.0925 [-0.7632, +0.5782]` ($-0.34$) | `-0.3059 [-1.8573, +1.2455]` ($-0.49$) | `-1.86 [-5.86, +2.15]` ($-1.15$) |
+| `F11_vs_F00` (`Joint`) | `+0.0705 [-0.1236, +0.2646]` ($+0.90$) | `+0.0133 [-0.1102, +0.1367]` ($+0.27$) | `+0.0473 [-0.1742, +0.2689]` ($+0.53$) | `+8.03 [+4.58, +11.48]` ($+5.78$) |
+
+### 6.3 Empirical DC-Step Susceptibility vs. Firing-Rate Ratio (`s1001`, `+15 pA` probe) & Qualifications
+
+- **`F00_K0_R0`:** Measured $\hat{\chi}_{D_E}/\hat{\chi}_{S_E} = 1.447$ (`31.41 / 21.71 Hz/nA`) vs. firing-rate ratio $\nu_{D_E}/\nu_{S_E} = 2.917$ (susceptibility ratio is **less than half** the firing-rate ratio).
+- **`F11_K1_R1`:** Measured $\hat{\chi}_{D_E}/\hat{\chi}_{S_E} = 1.191$ (`28.09 / 23.59 Hz/nA`) vs. firing-rate ratio $\nu_{D_E}/\nu_{S_E} = 2.704$; `V1_S_SST` susceptibility drops from `23.06` (`F00`) to `12.58 Hz/nA` (`F11`).
+- **Scientific Interpretation & Non-Automatic-Rival Qualification:** Switching interareal feedback kinetics from `50/50 AMPA+NMDA` to charge-conserving `100% NMDA 100ms` (`Factor K`) passed its manipulation check (`+8.88 dB` FB selectivity) and produced a statistically significant main effect on net $\Delta_{\theta-\alpha\beta}$ (`+0.0496 [+0.0169, +0.0824]`, $d_z = +3.77$) and $\Gamma$ (`+0.1252 [+0.0839, +0.1666]`, $d_z = +7.53$), with `F10_K1_R0` reaching $\Delta_{\theta-\alpha\beta} = +0.0891$ (near `PROTO = +0.1018`) by reducing $\Delta_{\mathrm{coh},S}$ from `-0.1752` to `-0.0456`. Because the frozen verdict requires `main_K` on $\Delta_{\mathrm{coh},S}$ to exclude zero across `n = 3` seeds (partially offset by `R1` interaction), the overall factorial verdict remains `INCONCLUSIVE`, and neither this outcome nor `main_R`'s null CI automatically establishes any rival mechanism.
