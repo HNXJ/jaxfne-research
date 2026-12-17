@@ -5197,6 +5197,18 @@
  {
   "path": "results/agsdr/agsdr_p4e_two_timescale_and_trajectories_v1.json",
   "first_tracked_commit": "HEAD"
+ },
+ {
+  "path": "results/agsdr/agsdr_p4f_adaptive_compute_and_snn_v1.json",
+  "first_tracked_commit": "HEAD"
+ },
+ {
+  "path": "results/agsdr/agsdr_p4g_stochasticity_dissection_v1.json",
+  "first_tracked_commit": "HEAD"
+ },
+ {
+  "path": "results/agsdr/agsdr_p5a_oscillatory_controls_v1.json",
+  "first_tracked_commit": "HEAD"
  }
 ]
 }

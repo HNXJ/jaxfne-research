@@ -1,8 +1,8 @@
 # SPEC_AGSDR_P0_P6 — Adaptive GSDR (AGSDR) Programme Specification
 
 **Programme:** AGSDR (Fifth scientific programme in `jaxfne-research`)  
-**Title:** *Adaptive GSDR: Conditional Advantages, Computational Trade-Offs, and Information Limitations of Dynamic Gradient Mixing*  
-**Status:** `82/100` (`AGSDR-P0` through `AGSDR-P4e` verified; `T1–T19` (31 theorems) verified in Lean 4.28.0; `AGSDR-P4f` preregistered).
+**Title:** *Adaptive GSDR: Statistical, Stochastic and Oscillatory Principles of Supervised–Unsupervised Learning*  
+**Status:** `AGSDR-P0` through `AGSDR-P5a` complete and verified; `T1–T25` (41 theorems) verified in Lean 4.28.0; `AGSDR-P5b`–`P5d` prospective.
 
 ---
 
@@ -59,22 +59,39 @@ All 31 theorems (`T1`–`T19`) proved in `AgsdrLean/AdaptiveMixing.lean` under s
 | --- | --- | --- |
 | `AGSDR-P0` | Recover canonical GSDR definitions | Complete |
 | `AGSDR-P1` | Derive statistical weighting and descent conditions | Complete |
-| `AGSDR-P2` | Lean 4 formalization of T1–T19 (31 theorems) | Complete (verified) |
+| `AGSDR-P2` | Lean 4 formalization of T1–T25 (41 theorems across `AdaptiveMixing.lean` & `StochasticOscillatory.lean`) | Complete (verified) |
 | `AGSDR-P3` | Analytical & synthetic stochastic-gradient validation | Complete (verified) |
 | `AGSDR-P4` | Controlled ANN learning benchmarks (Oracle vs. Practical, non-saturated, matched budgets) | Complete (`results/agsdr/agsdr_p4_ann_benchmarks_v1.json`) |
 | `AGSDR-P4b` | Sequential 2-task continual learning with `AGSDR-W` (weight-drift) and `AGSDR-X` (activity) rules | Complete (`results/agsdr/agsdr_p4b_continual_v1.json`) |
 | `AGSDR-P4c` | Nonstationary regimes (55% sup noise, adversarial $R_t$, 5% label availability) & 5-task CL vs. tuned static sweep ($\alpha \in \{0.10, 0.25, 0.50, 0.75, 0.90\}$), schedules, `EWC-AdamW` ($\lambda=25$), `Replay-AdamW` (stored labels), and FLOPs/wall-clock accounting | Complete (`results/agsdr/agsdr_p4c_nonstationary_v1.json`) |
 | `AGSDR-P4d` | Compute/wall-time-matched `AdamW`/`SGD`, multiscale $K$-step (`K in {1, 5, 10, 20}`), unseen 4-phase transition, and conventional ANN (`Two-Moons`, `Digits 8x8`) benchmarks | Complete (`results/agsdr/agsdr_p4d_multiscale_and_ann_v1.json`) |
 | `AGSDR-P4e` | Two-timescale sparse auxiliary $(K_R, K_\alpha)$, anytime AUAC trajectories, paired 95% CIs vs. `Best-Static-GSDR`, matched-info `Pi-Model` SSL baselines, and sparse LIF SNN `AGSDR-X` verification | Complete (`results/agsdr/agsdr_p4e_two_timescale_and_trajectories_v1.json`) |
-| `AGSDR-P4f` | Preregistered: Lean **T17–T19** (state resolution of T15, $K_R(t)$ budget invariant, SNN variance-damping); adaptive $K_R(t)$ vs. matched fixed-$K$; $16\times 16$ 3-layer MLP; $2\times 2$ SNN `(K_R, K_alpha)` mechanism dissection | Preregistered (frozen before run) |
+| `AGSDR-P4f` | Lean **T17–T19** (state resolution of T15, $K_R(t)$ budget invariant); adaptive $K_R(t)$ vs. matched fixed-$K$; $16\times 16$ (`256 -> 128 -> 64 -> 10`) 3-layer MLP; $2\times 2$ SNN `(K_R, K_alpha)` mechanism dissection | Complete (`results/agsdr/agsdr_p4f_adaptive_compute_and_snn_v1.json`) |
+| `AGSDR-P4g` | Lean **T20–T22** ($\operatorname{tr}(H\Sigma_G)$, covariance shift, autocovariance lags); Experiment A (`A1–A8`) stochasticity & persistence dissection | Complete (`results/agsdr/agsdr_p4g_stochasticity_dissection_v1.json`) |
 | `AGSDR-P5` | SNN and biologically motivated learning (LIF + surrogate BPTT + local Oja/BCM) | Complete (`results/agsdr/agsdr_p5_snn_benchmarks_v1.json`) |
-| `AGSDR-P6` | Mechanistic interpretation and manuscript | Complete (`paper/jomission_agsdr/main.pdf`) |
+| `AGSDR-P5a` | Lean **T23–T25** (cycle-averaged oscillatory identity, phase advantage); Experiment B (`B1–B7`) & LIF SNN frequency sweep | Complete (`results/agsdr/agsdr_p5a_oscillatory_controls_v1.json`) |
+| `AGSDR-P6` | Mechanistic interpretation and manuscript (`P0–P5a` verified; `P5b–P5d` endogenous E–I / JaxFNE oscillatory networks & `T26–T27` prospective) | Updated (`paper/jomission_agsdr/main.pdf`) |
 
 ---
 
-## 5. Preregistered Acceptance & Reporting Criteria (`AGSDR-P4f`, Frozen Prior to Execution)
+## 5. Preregistered Acceptance & Reporting Criteria (`AGSDR-P4f`, Complete)
 - **Seeds & Budgets:** Held-out ANN seeds `[7001..7005]` ($n=5$); SNN factorial seeds `[7001..7008]` ($n=8$). Zero oracle leakage (`is_oracle: false` on all practical controllers).
 - **Block 1 (T15 State-Resolution Verification):** Verify paired environments matching gradient moments $(V_S, V_R, C_{SR}, \|b\|^2, \cos)$ where gradient-only `AGSDR-B/C` incurs unavoidable regret (`T15`) while state-augmented `(w_drift, act_var)` controller separates regimes toward `T17` zero regret, plus a negative falsifier where unaligned/constant state proxies fail to separate them.
-- **Block 2 ($K_R(t)$ Adaptive Allocation):** `Adaptive-KR` uses zero auxiliary evaluations to decide recomputation (relying solely on $(1-\alpha_t)\hat{c}(d_W(t) + \delta_S(t)) > \varepsilon_{\mathrm{budget}}$ bounded by $[K_{\min}=1, K_{\max}=12]$). Compare against fixed `(5,5)`, matched-aux-budget fixed `(K_R_eq, K_R_eq)`, `Best-Static-GSDR`, `Best-PiModel-SSL`, and `AdamW-FLOPsMatched` across `unseen_transition_schedule`, `nonstat_unsup_bias`, `conventional_ann_moons_corrupt`, `conventional_ann_digits_sparse`, and a deeper 3-layer `16x16` (`256 -> 128 -> 64 -> 10`) ANN benchmark (`mlp3_16x16_corrupt` & `mlp3_16x16_sparse`).
+- **Block 2 ($K_R(t)$ Adaptive Allocation):** `Adaptive-KR` uses zero auxiliary evaluations to decide recomputation (relying solely on $(1-\alpha_t)\hat{c}(d_W(t) + \delta_S(t)) > \varepsilon_{\mathrm{budget}}$ bounded by $[K_{\min}=1, K_{\max}=12]$). Compare against fixed `(5,5)`, matched-aux-budget fixed `(K_R_eq, K_R_eq)`, `Best-Static-GSDR`, `Best-PiModel-SSL`, and `AdamW-FLOPsMatched` across `unseen_transition_schedule`, `nonstat_unsup_bias`, and a deeper 3-layer `16x16` (`256 -> 128 -> 64 -> 10`) ANN benchmark (`mlp3_16x16_corrupt` & `mlp3_16x16_sparse`).
 - **Block 3 (SNN $2\times 2$ Sparse-Adaptation Dissection):** Isolate `K_R` (`1` vs `5`) $\times$ `K_alpha` (`1` vs `5`) + `Adaptive-KR-SNN-X` against `Best-Static-GSDR`, `PiModel-SSL`, and `Supervised-AdamW` on `snn_activity_sparse`.
 - **Statistical Discipline:** Report paired 95% $t$-CIs (`df=4` ANNs, `df=7` SNN) against both `Best-Static-GSDR` and `Best-SSL`; never claim statistical equivalence from non-significant differences covering zero; preserve every null/negative contrast verbatim.
+
+## 6. Theorem Reconciliation & Extended Programme (`AGSDR-P4g` & `AGSDR-P5a`, Complete; `P5b–P5d` Prospective)
+- **Lean 4 Theorem Reconciliation (`formal/agsdr_lean/`):** Preserve committed `T1--T19` (31 declarations in `AdaptiveMixing.lean`) verbatim without renumbering. Extended-programme theorems are verified in `AgsdrLean/StochasticOscillatory.lean` as **T20--T25** (10 declarations; total 41 verified Lean theorems):
+  - `T20a/b` (provisional T17): `fixed_alpha_covariance_decomposition` & `adaptive_alpha_expectation_covariance_shift`.
+  - `T21a/b` (provisional T18--T19): `quadratic_curvature_noise_expansion`, `positive_curvature_increases_expected_loss`, & `negative_curvature_noise_facilitates_escape` ($\operatorname{tr}(H\Sigma_G)$ sign control).
+  - `T22a/b` (provisional T20): `accumulated_fluctuation_autocovariance` & `persistent_updates_amplify_displacement`.
+  - `T23` (provisional T21): `oscillatory_alpha_admissible` ($\alpha(t) = \alpha_0 + A\cos(\omega t + \varphi) \in [0, 1]$).
+  - `T24` (provisional T22): `cycle_averaged_oscillatory_identity` ($\overline{G} = \overline{R} + \alpha_0 d_0 + \frac{A d_1}{2}\cos(\varphi - \psi)$).
+  - `T25` (provisional T23): `phase_dependent_learning_advantage` (aligned vs constant vs anti-phase).
+  - Existing committed `T17a/b` and `T18--T19` already satisfy provisional `T24` (activity/state indistinguishability resolution) and `T25` (adaptive recomputation error bound); coupled stability/convergence (`T26--T27`) remain prospective for `P5c--P5d`.
+- **Stage `AGSDR-P4g` (Experiment A `A1--A8`, Seeds `[7001..7005]` ANNs / `[7001..7008]` SNN):**
+  - Evaluate matched-norm/matched-budget arms `A1` (`Supervised-AdamW`), `A2` (`+IsotropicNoise`), `A3` (`+CovMatchedNoise` sampling zero-mean perturbations matching $\Sigma_R$ to strip structural bias), `A4` (`+TemporallyCorrelatedNoise` AR(1) $\rho=0.80$ for ANN/SNN, $\rho=0.85$ for analytical landscapes), `A5` (`Static-GSDR-MeanR`), `A6` (`Static-GSDR-StochasticR`), `A7` (`AGSDR-B-Layer (1,1)`), and `A8` (`TwoTimescale-AGSDR (5,5)`) across four scenarios: positive-curvature valley (`H > 0`), negative-curvature saddle escape (`lambda_min < 0`), corrupted Two-Moons, and sparse 10% ANN/SNN. Report empirical $\operatorname{tr}(H\Sigma_G)$, lag autocovariance ratio $\mathrm{Var}(\sum \varepsilon_t) / \sum \mathrm{Var}(\varepsilon_t)$, and paired 95% $t$-CIs. Every scenario must allow AGSDR to lose against baselines.
+- **Stage `AGSDR-P5a` (Experiment B `B1--B7`, Seeds `[7001..7005]` ANNs / `[7001..7008]` LIF SNN):**
+  - Validate analytical cycle-averaging identity `T24` across relative phases $\varphi - \psi \in [0, 2\pi]$.
+  - Evaluate matched-mean ($\alpha_0 = 0.50$) and matched-amplitude/variance controllers `B1` (`Constant`), `B2` (`Random-Fluctuating`), `B3` (`Periodic-Cosine`), `B4` (`Phase-Shuffled` control), `B5` (`Neural-Phase-Locked`), `B6` (`Activity-Dependent AGSDR-X`), and `B7` (`Adaptive-PhaseAmp-AGSDR`) across (i) phase-coupled nonstationary stream ($d_1 > 0$), (ii) non-oscillatory stationary control ($d_1 = 0$, negative control where phase modulation cannot improve direction), and (iii) feedforward LIF SNN across frequency bands `{DC, 4 Hz, 10 Hz, 20 Hz, 50 Hz}` without pre-assuming any optimal band.

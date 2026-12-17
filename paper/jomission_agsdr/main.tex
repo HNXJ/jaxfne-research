@@ -16,15 +16,15 @@
     urlcolor=blue!60!black
 }
 
-\title{\textbf{Adaptive GSDR: Statistical Integration of Supervised and Unsupervised Learning Signals}}
-\author{Jomission Programme --- AGSDR (Stages P0--P6)}
+\title{\textbf{Adaptive GSDR: Statistical, Stochastic and Oscillatory Principles of Supervised--Unsupervised Learning}}
+\author{Jomission Programme --- AGSDR (Stages P0--P5a Verified; P5b--P6 Prospective)}
 \date{\today}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-We present \emph{Adaptive GSDR} (AGSDR), a statistical framework and nested-optimizer architecture for dynamically combining a supervised update $S_t$ with a strictly label-free auxiliary or local-plasticity update $R_t$ via $G_t = \alpha_t S_t + (1 - \alpha_t) R_t$, $\alpha_t \in [0, 1]$, clarifying when adaptive mixing helps, its computational trade-offs, and its fundamental gradient-only limitations rather than claiming universal superiority over conventional optimizers or static GSDR. Recovering static GSDR ($\Delta W_t = \eta_t[\alpha S_t + (1 - \alpha) R_t]$) and reducing bit-for-bit to SGD, Adam, and AdamW at $\alpha_t \equiv 1$, AGSDR derives variance- and MSE-optimal online mixing rules from debiased EMA statistics. Twenty-seven theorems (\textbf{T1--T16}) are machine-checked in Lean~4.28.0 + Mathlib under standard axioms only, establishing optimality, descent, layer-wise MSE dominance, $O(1/T)$ convergence, conflict separation (\textbf{T14}), a gradient-only information-limitation impossibility bound (\textbf{T15}: identical observables enforce minimax regret $\ge \min(c_A,c_B)(\alpha^*_A-\alpha^*_B)^2/4 > 0$), and two-timescale staleness error bounds (\textbf{T16}). Across \textbf{P3}--\textbf{P5} and \textbf{P4e}, AGSDR protects against misaligned plasticity and corrupted labels ($+18.35\text{ pp}$ over compute-matched \texttt{AdamW} on noisy Two-Moons), while \textbf{P4e} shows that sparse two-timescale evaluation ($K_R=5, K_\alpha=5$) in \texttt{TwoTimescale-B-Layer} reduces wall-clock overhead from $+128.3\%$ to $+28.6\%$ ($1.176\times$ FLOPs), slightly exceeds best tuned \texttt{PiModel-SSL-0.10} ($0.5850$ vs.\ $0.5834$ 4-ANN mean at $< 1/3$ the overhead) and outperforms \texttt{Static-GSDR-0.50} ($0.5293$), and boosts sparse LIF SNN accuracy from $60.33\%$ to $71.27\%$ at $+7.3\%$ overhead---even as tuned per-regime static GSDR and extra-budget \texttt{AdamW} remain strong competitors whenever regimes are benign or end cleanly.
+We present \emph{Adaptive GSDR} (AGSDR), a theoretical and computational framework extending static GSDR ($G_t = \alpha S_t + (1 - \alpha) R_t$) into a state-, persistence-, and phase-dependent learning system combining a supervised gradient $S_t$ with a label-free auxiliary or local-plasticity signal $\widehat{R}_t$. Preserving bit-for-bit nesting of SGD, Adam, and AdamW at $\alpha_t \equiv 1$, we examine the statistical, dynamical, and computational regimes under which multi-signal mixing helps or fails rather than claiming universal optimizer superiority. Forty-one theorems (\textbf{T1--T25}) are machine-checked in Lean~4.28.0 + Mathlib under standard axioms only: \textbf{T1--T19} (\texttt{AdaptiveMixing.lean}) establish MSE optimality, $O(1/T)$ descent, conflict separation (\textbf{T14}), gradient-only minimax impossibility (\textbf{T15}), augmented-state zero-regret separation (\textbf{T17}), and adaptive recomputation bounds (\textbf{T18--T19}); \textbf{T20--T25} (\texttt{StochasticOscillatory.lean}) establish adaptive expectation covariance shifts, second-order curvature--noise interactions $\operatorname{tr}(H\Sigma_G)$, temporal autocovariance persistence, admissible oscillatory bounds, the cycle-averaged identity $\overline{G} = \overline{R} + \alpha_0 d_0 + \frac{A d_1}{2}\cos(\varphi-\psi)$, and phase-dependent advantage. Across \textbf{P3}--\textbf{P5a}, state augmentation cuts T15 minimax regret from $0.1107$ to $4.8\times 10^{-5}$; \textbf{P4f} demonstrates selective adaptive $K_R(t)$ gains on deeper 3-layer \texttt{16x16} MLPs ($+9.20\text{ pp}$ sparse, $+3.47\text{ pp}$ corrupt vs.\ matched fixed intervals) and isolates SNN improvement in $K_R=5$ persistence ($+10.10\text{ pp}$ main effect); \textbf{P4g} (\texttt{A1--A8}) shows that persistent $K_R=5$ succeeds only when paired with adaptive down-weighting ($\alpha_t > 0.5$); and \textbf{P5a} (\texttt{B1--B7}) finds no gain in stationary or fast-filtered ANNs while revealing robust frequency-dependent advantages for adaptive phase-amplitude control across $4$--$20\text{ Hz}$ in LIF SNNs ($+14.58\text{ pp}$ vs.\ constant at $10\text{ Hz}$, $+9.13\text{ pp}$ vs.\ phase-shuffled at $20\text{ Hz}$).
 \end{abstract}
 
 \section{Introduction and Canonical GSDR Recovery (AGSDR-P0)}
@@ -63,14 +63,15 @@ From this theory we instantiate seven practical online rules using debiased EMA 
 \end{itemize}
 
 \section{Machine-Checked Lean 4 Formalization (AGSDR-P2)}
-All 16 theorem groups (\textbf{T1--T16}, 27 Lean declarations) are proved in \texttt{formal/agsdr\_lean/AgsdrLean/AdaptiveMixing.lean} under Lean~4.28.0 and Mathlib~v4.28.0 with zero \texttt{sorry}, \texttt{admit}, or custom \texttt{axiom} declarations (all depend solely on \texttt{[propext, Classical.choice, Quot.sound]}). Table~\ref{tab:lean} summarizes the verified theorem map.
+All 25 theorem groups (\textbf{T1--T25}, 41 Lean declarations across \texttt{AdaptiveMixing.lean} and \texttt{StochasticOscillatory.lean}) are proved under Lean~4.28.0 and Mathlib~v4.28.0 with zero \texttt{sorry}, \texttt{admit}, or custom \texttt{axiom} declarations (all depend solely on \texttt{[propext, Classical.choice, Quot.sound]}). Table~\ref{tab:lean} summarizes the verified theorem map (preserving committed \textbf{T1--T19} unrenumbered while verifying stochastic, curvature, persistence, and oscillatory theorems \textbf{T20--T25}).
 
 \begin{table}[H]
 \centering
-\small
-\caption{Verified Lean 4.28.0 theorems (\textbf{T1--T16}, 27 declarations) in \texttt{AgsdrLean/AdaptiveMixing.lean}.}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Verified Lean 4.28.0 theorems (\textbf{T1--T25}, 41 declarations) in \texttt{formal/agsdr\_lean/}.}
 \label{tab:lean}
-\begin{tabular}{@{}lll@{}}
+\begin{tabular}{@{}lp{5.8cm}p{8.0cm}@{}}
 \toprule
 \textbf{ID} & \textbf{Lean Identifier(s)} & \textbf{Verified Statement} \\
 \midrule
@@ -87,9 +88,18 @@ T10 & \texttt{agsdr\_c\_cosine\_safety} & $\langle \mu_S, \mu_R\rangle < 0$ gate
 T11 & \texttt{biased\_s\_mse\_identity}, \texttt{optimal\_dual\_bias\_weighting} & Dual-bias ($B_{S2} \neq 0$) MSE identity \& optimal $[0, 1]$ weight \\
 T12 & \texttt{layerwise\_mse\_le\_global} & $\sum_l \mathrm{MSE}_l(\alpha^*_l) \le \sum_l \mathrm{MSE}_l(\alpha_{\mathrm{glob}})$ \\
 T13 & \texttt{lsmooth\_descent\_from\_norm}, \texttt{avg\_progress\_rate} & $L\eta \le 1$ norm descent \& $O(1/T)$ average progress rate \\
-T14 & \texttt{cosine\_gate\_violates\_retention\_on\_conflict}, \texttt{joint\_descent\_on\_preserving\_conflict}, \texttt{harmful\_vs\_preserving\_conflict\_separation} & Harmful vs.\ knowledge-preserving conflict ($\alpha=1/2$ joint descent) \\
+T14 & \texttt{cosine\_gate\_violates\_retention\_on\_conflict}, \dots (3 thms) & Harmful vs.\ knowledge-preserving conflict separation ($\alpha=1/2$) \\
 T15 & \texttt{deterministic\_rule\_indistinguishable}, \texttt{gradient\_only\_impossibility\_regret} & Identical $\mathcal{O}_A=\mathcal{O}_B \implies \alpha_A=\alpha_B$ \& regret $\ge \min c(\alpha^*_A-\alpha^*_B)^2/4$ \\
-T16 & \texttt{stale\_mixGrad\_error\_bound}, \texttt{stale\_mse\_error\_bound} & Two-timescale cached $R-\delta$: drift $\le (1-\alpha)\Delta$, MSE $\le 2\mathrm{MSE}+2(1-\alpha)^2\Delta^2$ \\
+T16 & \texttt{stale\_mixGrad\_error\_bound}, \texttt{stale\_mse\_error\_bound} & Two-timescale cached $R-\delta$: drift $\le (1-\alpha)\Delta$, MSE bound \\
+T17 & \texttt{augmented\_state\_distinguishes\_zero\_regret}, \texttt{state\_insufficiency\_reverts\_to\_impossibility} & State proxy $(W, X)$ separation gives zero regret (else reverts to T15) \\
+T18 & \texttt{adaptive\_recompute\_budget\_invariant} & $(1-\alpha_t)\hat{c}(d_W + \delta_S) \le \varepsilon \implies \text{drift} \le \varepsilon$ \\
+T19 & \texttt{budget\_enforced\_mse\_staleness\_bound} & Budget-enforced MSE bound $\le 2\mathrm{MSE} + 2\varepsilon^2$ \\
+T20 & \texttt{fixed\_alpha\_covariance\_decomposition}, \texttt{adaptive\_alpha\_expectation\_covariance\_shift} & Fixed covariance decomposition; adaptive shift $\operatorname{Cov}(\alpha, S-R)$ \\
+T21 & \texttt{quadratic\_curvature\_noise\_expansion}, \texttt{positive\_curvature\_...}, \texttt{negative\_curvature\_...} & $\operatorname{tr}(H\Sigma_G)$ controls $+H$ penalty vs.\ negative-curvature escape \\
+T22 & \texttt{accumulated\_fluctuation\_autocovariance}, \texttt{persistent\_updates\_amplify\_displacement} & Exact lag autocovariance sum $\sum_{t<s}\langle\varepsilon_t,\varepsilon_s\rangle$ amplification \\
+T23 & \texttt{oscillatory\_alpha\_admissible} & $\alpha_0 \pm |A| \in [0, 1] \implies \alpha_0 + A\cos(\omega t + \varphi) \in [0, 1]$ \\
+T24 & \texttt{cycle\_averaged\_oscillatory\_identity} & $(2\pi)^{-1}\!\int_0^{2\pi} G(\theta)\,d\theta = \overline{R} + \alpha_0 d_0 + \frac{A d_1}{2}\cos(\varphi - \psi)$ \\
+T25 & \texttt{phase\_dependent\_learning\_advantage} & Matched-mean/amp phase alignment ($\varphi=\psi$) dominates const \& anti-phase \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -290,6 +300,83 @@ Consider what Table~\ref{tab:p4e} and Figure~\ref{fig:p4e} establish: (1) comput
 \label{fig:p4e}
 \end{figure}
 
+\section{State Resolution of T15, Adaptive $K_R(t)$, and SNN Mechanism (AGSDR-P4f)}
+\textbf{AGSDR-P4f} (\texttt{results/agsdr/agsdr\_p4f\_adaptive\_compute\_and\_snn\_v1.json}, held-out seeds \texttt{7001..7005} ANNs, \texttt{7001..7008} LIF SNN) executes three targeted dissections (Figure~\ref{fig:p4f} and Table~\ref{tab:p4f}):
+(1) \emph{Block 1 (T15 vs.\ T17):} Under identical gradient moments (T15 minimax regret floor $0.0875$), gradient-only \texttt{AGSDR-B} ($0.1107$) and \texttt{AGSDR-C} ($0.3500$) cannot separate harmful from knowledge-preserving conflict, and an unaligned state proxy falsifier fails ($0.2380 \pm 0.0164$), whereas state-augmented \texttt{AGSDR-WX} achieves $\Delta\alpha = 0.4929 \pm 0.0004$ and reduces minimax regret to $4.8\times 10^{-5}$.
+(2) \emph{Block 2 (Adaptive $K_R(t)$ \& 3-Layer \texttt{16x16} MLP):} Using zero auxiliary backward passes to decide recomputation (\textbf{T18--T19}) on the 3-layer architecture ($256 \to 128 \to 64 \to 10$), \texttt{Adaptive-KR-B-Layer} beats matched fixed-interval \texttt{Fixed-Matched} on \texttt{mlp3\_16x16\_corrupt} ($0.3343$ vs.\ $0.2997$, $+3.47\text{ pp}$, $95\%$ CI $[+1.37, +5.56]\text{ pp}$) and \texttt{mlp3\_16x16\_sparse} ($0.2587$ vs.\ $0.1667$, $+9.20\text{ pp}$, $95\%$ CI $[+5.96, +12.44]\text{ pp}$), while trailing \texttt{AdamW-FLOPsMatched} on \texttt{unseen\_transition\_schedule} ($0.8135$ vs.\ $0.8450$) and \texttt{Best-SSL-0.10} on \texttt{nonstat\_unsup\_bias} ($0.5400$ vs.\ $0.5692$).
+(3) \emph{Block 3 (SNN $2\times 2$ Factorial, $n=8$):} Isolating $K_R \in \{1, 5\} \times K_\alpha \in \{1, 5\}$ on \texttt{snn\_activity\_sparse} establishes a large main effect of auxiliary persistence $K_R=5$ vs.\ $1$ ($+10.10 \pm 1.50\text{ pp}$, $95\%$ CI $[+6.57, +13.64]\text{ pp}$) alongside a null main effect for $K_\alpha=5$ vs.\ $1$ ($-1.81 \pm 2.11\text{ pp}$, $95\%$ CI $[-6.81, +3.19]\text{ pp}$). Fixed $(5,5)$ reaches $0.7208$ ($+6.8\%$ overhead), whereas frequent triggers degrade \texttt{Adaptive-KR-SNN-X} ($152.4$ aux evals, $0.5808$).
+
+\begin{table}[H]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\caption{\textbf{AGSDR-P4f:} Block 2 (3-layer \texttt{16x16} \& nonstationary ANNs, $n=5$) and Block 3 (LIF SNN $2\times 2$ factorial, $n=8$).}
+\label{tab:p4f}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{ANN Arm / Benchmark ($n=5$)} & \textbf{Unseen} & \textbf{UnsupBias} & \textbf{MLP3-Cor} & \textbf{MLP3-Sp} \\
+\midrule
+\texttt{AdamW-FLOPsMatched} & $\mathbf{0.8450}$ & $\mathbf{0.6468}$ & $0.2870$ & $0.2527$ \\
+\texttt{Fixed-B-Layer (5,5)} & $0.8190$ & $0.5572$ & $0.2430$ & $0.1370$ \\
+\texttt{Fixed-B-Layer-BudgetMatched} & $0.8195$ ($K{=}2$) & $0.5096$ ($K{=}1$) & $0.2997$ ($K{=}1$) & $0.1667$ ($K{=}4$) \\
+\texttt{Adaptive-KR-B-Layer} & $0.8135$ & $0.5400$ & $\mathbf{0.3343}$ & $\mathbf{0.2587}$ \\
+\midrule
+\textbf{LIF SNN Arm ($n=8$)} & \textbf{Accuracy} & \textbf{AUAC} & \textbf{Aux Evals} & \textbf{Overhead (\%)} \\
+\midrule
+\texttt{Supervised-AdamW} / \texttt{Best-Static-0.90} & $0.7442$ / $\mathbf{0.7454}$ & $0.7379$ / $0.7416$ & $0.0$ / $180.0$ & $+0.0$ / $+29.5$ \\
+\texttt{SNN-X (1,1)} / \texttt{(1,5)} & $0.6379$ / $0.5883$ & $0.6019$ / $0.5761$ & $180.0$ / $180.0$ & $+36.2$ / $+28.6$ \\
+\texttt{SNN-X (5,1)} / \texttt{(5,5)} & $0.7075$ / $0.7208$ & $0.6620$ / $0.6406$ & $36.0$ / $36.0$ & $+11.5$ / $+6.8$ \\
+\texttt{Adaptive-KR-SNN-X} & $0.5808$ & $0.5815$ & $152.4$ & $+30.8$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{../../results/agsdr/fig_agsdr_p4f_adaptive_compute_and_snn.png}
+\caption{\textbf{AGSDR-P4f:} (A) State resolution (\textbf{T17}) below the \textbf{T15} impossibility floor; (B) Adaptive $K_R(t)$ across nonstationary and 3-layer \texttt{16x16} ANNs; (C) SNN $2\times 2$ factorial isolating $K_R=5$ persistence ($+10.10\text{ pp}$).}
+\label{fig:p4f}
+\end{figure}
+
+\section{Stochasticity Dissection and Temporal Persistence (AGSDR-P4g)}
+\textbf{AGSDR-P4g} (\texttt{results/agsdr/agsdr\_p4g\_stochasticity\_dissection\_v1.json}) tests Experiment~A (\texttt{A1--A8}) across analytical positive-curvature and saddle landscapes (\textbf{T21--T22}), corrupted Two-Moons, $10\%$ sparse Digits ($n=5$), and sparse LIF SNN persistence controls ($n=8$, Figure~\ref{fig:p4g}). Under a positive-curvature valley ($H \succ 0$), \texttt{A4-Sup-CorrAR1Noise} elevates cumulative displacement variance to $6.14\times$ (vs.\ $0.44\times$ isotropic \texttt{A2}) and worsens final loss ($0.0187$ vs.\ $0.00025$ supervised \texttt{A1}, $0.00023$ \texttt{A7}, $0.00032$ \texttt{A8}), tracking $\operatorname{tr}(H\Sigma_G)$ ($0.309$ for \texttt{A4} vs.\ $0.024$ for \texttt{A7}). On corrupted Two-Moons, structured mixing in \texttt{A8-TwoTimescale-55} ($0.6040$) and \texttt{A7-AGSDR-B-Layer} ($0.5940$) exceeds \texttt{A1-Supervised-AdamW} ($0.5315$), noise controls \texttt{A2--A4} ($0.5450$--$0.5560$), and \texttt{A6-StaticGSDR-StochR} ($0.5340$), though $n=5$ CIs span zero. Critically, on LIF SNNs, holding fixed $\alpha = 0.5$ with cached $K_R=5$ (\texttt{A8-Persistent-KR5}) \emph{degrades} accuracy to $0.6492$ ($-8.38\text{ pp}$ vs.\ \texttt{A1} $0.7329$, $95\%$ CI $[-12.64, -4.11]\text{ pp}$; auxiliary norm $0.326$), proving that SNN persistence benefits require concurrent adaptive attenuation ($\alpha_t > 0.5$, shrinking norm to $0.196$ in \textbf{P4f}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{../../results/agsdr/fig_agsdr_p4g_stochasticity_dissection.png}
+\caption{\textbf{AGSDR-P4g:} Experiment~A (\texttt{A1--A8}) dissecting $\operatorname{tr}(H\Sigma_G)$ on analytical landscapes (A), corrupted/sparse ANNs (B), and fixed-$\alpha$ SNN persistence vs.\ matched noise (C).}
+\label{fig:p4g}
+\end{figure}
+
+\section{Oscillatory Mixing Theory and Frequency Sweep (AGSDR-P5a)}
+\textbf{AGSDR-P5a} (\texttt{results/agsdr/agsdr\_p5a\_oscillatory\_controls\_v1.json}) verifies \textbf{T23--T25} numerically and evaluates Experiment~B (\texttt{B1--B7}, Figure~\ref{fig:p5a}). Quadrature confirms the cycle-averaged identity $\overline{G} = \overline{R} + \alpha_0 d_0 + \frac{A d_1}{2}\cos(\varphi - \psi)$ to $1.11\times 10^{-16}$. Under Two-Moons ($dt=5\text{ ms}$, $n=5$), matched-mean oscillatory, phase-shuffled, and constant controllers (\texttt{B1--B5}, \texttt{B7}) overlap tightly on both phase-coupled ($0.7845$--$0.8165$) and stationary null controls ($0.8465$--$0.8590$; activity-modulated \texttt{B6-ActivityAGSDR-X} obtains $0.7520$ phase-coupled and $0.8840$ stationary), confirming AdamW momentum filtering at $10\text{ Hz}$ and negative control validity. By contrast, across an un-preselected LIF SNN frequency sweep ($n=8$, Table~\ref{tab:p5a}), \texttt{B7-AdaptivePhaseAmp-AGSDR} outperforms constant \texttt{B1} at $4\text{ Hz}$ ($+5.96\text{ pp}$, $95\%$ CI $[+1.49, +10.43]\text{ pp}$) and $10\text{ Hz}$ ($+14.58\text{ pp}$, $[+8.41, +20.75]\text{ pp}$) and outperforms phase-shuffled \texttt{B4} at $4\text{ Hz}$ ($+6.33\text{ pp}$) and $20\text{ Hz}$ ($+9.13\text{ pp}$, $[+2.17, +16.08]\text{ pp}$), whereas \texttt{DC} and fast $50\text{ Hz}$ cycles converge across arms ($0.663$--$0.718$) and unconstrained \texttt{B6-ActivityAGSDR-X} collapses ($0.201$--$0.505$).
+
+\begin{table}[H]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\caption{\textbf{AGSDR-P5a:} Feedforward LIF SNN frequency sweep ($n=8$ seeds, $10\%$ sparse labels, mean accuracy).}
+\label{tab:p5a}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Controller (Experiment B)} & \textbf{DC ($0\text{ Hz}$)} & \textbf{$4\text{ Hz}$} & \textbf{$10\text{ Hz}$} & \textbf{$20\text{ Hz}$} & \textbf{$50\text{ Hz}$} \\
+\midrule
+\texttt{B1-Constant-Alpha0} ($\alpha_0{=}0.65$) & $0.6629$ & $0.5063$ & $0.4442$ & $0.6754$ & $0.7067$ \\
+\texttt{B4-PhaseShuffled-Control} & $0.7008$ & $0.5025$ & $0.5513$ & $0.6217$ & $0.7167$ \\
+\texttt{B5-NeuralPhaseLocked} & $0.7008$ & $0.3854$ & $0.4696$ & $0.6758$ & $\mathbf{0.7183}$ \\
+\texttt{B6-ActivityAGSDR-X} & $0.5054$ & $0.3946$ & $0.2008$ & $0.2438$ & $0.2829$ \\
+\texttt{B7-AdaptivePhaseAmp-AGSDR} & $\mathbf{0.7100}$ & $\mathbf{0.5658}$ & $\mathbf{0.5900}$ & $\mathbf{0.7129}$ & $0.7158$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{../../results/agsdr/fig_agsdr_p5a_oscillatory_controls.png}
+\caption{\textbf{AGSDR-P5a:} (A) \textbf{T24} numerical check; (B) \texttt{B1--B7} on Two-Moons \& stationary null control; (C) LIF SNN frequency sweep showing $4$--$20\text{ Hz}$ sensitivity for adaptive phase-amplitude control.}
+\label{fig:p5a}
+\end{figure}
+
 \section{Deterministic LIF SNN Benchmarks (AGSDR-P5)}
 \textbf{AGSDR-P5} tests a deterministic Leaky Integrate-and-Fire (LIF) spiking network ($24 \to 48\,\mathrm{LIF}\,(T=12) \to 6$, 180 steps, 5 seeds) combining SuperSpike surrogate-gradient BPTT ($S_t$) with strictly label-free local Oja/BCM synaptic plasticity and firing-rate homeostasis ($R_t$).
 
@@ -323,6 +410,6 @@ Table~\ref{tab:p5} and Figure~\ref{fig:p5} demonstrate a sharp dissociation: \te
 \end{figure}
 
 \section{Mechanistic Interpretation and Programme Status (AGSDR-P6)}
-Across \textbf{P3}--\textbf{P5} and \textbf{T1}--\textbf{T16}, AGSDR's scientific contribution is bounded and clear: (1) \emph{Conditional advantage without universal superiority}: label-free mixing substantially improves robustness under heavy label corruption and misaligned local plasticity, whereas tuned static GSDR remains a strong competitor on single stationary regimes and compute-matched \texttt{AdamW} remains stronger on clean-ending optimization; (2) \emph{Two-timescale efficiency}: co-scheduling sparse auxiliary recomputation ($K_R=5$) with layer-wise mixing ($K_\alpha=5$) slashes wall-clock overhead to $+28.6\%$ on ANNs and $+7.3\%$ on SNNs without sacrificing performance; and (3) \emph{Fundamental limits (\textbf{T14}--\textbf{T16})}: gradient statistics alone cannot universally disambiguate adversarial conflict from knowledge-preserving conflict (\textbf{T15}), motivating objective- and performance-aware meta-signals when semantic disambiguation is required. All stages \textbf{AGSDR-P0} through \textbf{AGSDR-P6} are complete and verified.
+Across \textbf{P0}--\textbf{P5a} and \textbf{T1}--\textbf{T25}, AGSDR establishes four bounded findings: (1) \emph{Conditional advantage without universal superiority}: label-free mixing helps under corrupted supervision, sparse deeper \texttt{16x16} MLPs, and misaligned plasticity, whereas tuned static GSDR and extra-budget \texttt{AdamW} remain competitive on benign stationary tasks; (2) \emph{State \& persistence separation}: augmenting gradients with parameter/activity state resolves the \textbf{T15} minimax regret barrier (\textbf{T17}), while SNN persistence benefits require pairing $K_R=5$ with adaptive attenuation (\textbf{P4f}--\textbf{P4g}); (3) \emph{Second-order stochastic geometry (\textbf{T20--T22})}: $\operatorname{tr}(H\Sigma_G)$ and temporal autocovariance govern when auxiliary variability aids saddle escape vs.\ slows valley convergence; and (4) \emph{Phase-dependent oscillatory mixing (\textbf{T23--T25})}: prescribed oscillatory alignment shifts cycle-averaged learning independently of mean $\alpha_0$ and improves sparse LIF SNN performance across $4$--$20\text{ Hz}$. Stages \textbf{P0--P5a} and Lean \textbf{T1--T25} are verified; endogenous recurrent oscillatory SNN circuits (\textbf{P5b--P5d}) and coupled stability proofs (\textbf{T26--T27}) remain prospective.
 
 \end{document}

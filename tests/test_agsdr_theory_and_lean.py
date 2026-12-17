@@ -26,10 +26,11 @@ P3_FIG = ROOT / "results" / "agsdr" / "fig_agsdr_p3_landscapes.png"
 
 def test_agsdr_lean_formalization_integrity() -> None:
     assert (LEAN_DIR / "lean-toolchain").read_text(encoding="utf-8").strip() == "leanprover/lean4:v4.28.0"
-    src = (LEAN_DIR / "AgsdrLean" / "AdaptiveMixing.lean").read_text(encoding="utf-8")
-    assert not re.search(r"\bsorry\b", src)
-    assert not re.search(r"\badmit\b", src)
-    assert not re.search(r"^axiom\b", src, flags=re.MULTILINE)
+    for fname in ("AdaptiveMixing.lean", "StochasticOscillatory.lean"):
+        src = (LEAN_DIR / "AgsdrLean" / fname).read_text(encoding="utf-8")
+        assert not re.search(r"\bsorry\b", src)
+        assert not re.search(r"\badmit\b", src)
+        assert not re.search(r"^axiom\b", src, flags=re.MULTILINE)
 
     receipt = (LEAN_DIR / "VERIFICATION_RECEIPT.md").read_text(encoding="utf-8")
     assert "Build completed successfully" in receipt
@@ -65,6 +66,16 @@ def test_agsdr_lean_formalization_integrity() -> None:
         "AgsdrLean.state_insufficiency_reverts_to_impossibility",
         "AgsdrLean.adaptive_recompute_budget_invariant",
         "AgsdrLean.budget_enforced_mse_staleness_bound",
+        "AgsdrLean.fixed_alpha_covariance_decomposition",
+        "AgsdrLean.adaptive_alpha_expectation_covariance_shift",
+        "AgsdrLean.quadratic_curvature_noise_expansion",
+        "AgsdrLean.positive_curvature_increases_expected_loss",
+        "AgsdrLean.negative_curvature_noise_facilitates_escape",
+        "AgsdrLean.accumulated_fluctuation_autocovariance",
+        "AgsdrLean.persistent_updates_amplify_displacement",
+        "AgsdrLean.oscillatory_alpha_admissible",
+        "AgsdrLean.cycle_averaged_oscillatory_identity",
+        "AgsdrLean.phase_dependent_learning_advantage",
     ):
         assert f"'{thm}' depends on axioms: [propext, Classical.choice, Quot.sound]" in receipt
 

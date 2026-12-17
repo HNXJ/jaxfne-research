@@ -447,3 +447,69 @@ class NestedOptimizer:
         if self.kind == "adamw" and self.weight_decay != 0.0:
             w_arr = w_arr * (1.0 - self.lr * self.weight_decay)
         return w_arr - self.lr * m_hat / (np.sqrt(v_hat) + self.eps)
+
+
+def oscillatory_alpha(alpha_0: float, amplitude: float, phase: float) -> float:
+    """T23 admissible oscillatory mixing coefficient alpha(t) = alpha_0 + A * cos(phase)."""
+    if alpha_0 - abs(amplitude) < -1e-12 or alpha_0 + abs(amplitude) > 1.0 + 1e-12:
+        raise ValueError(
+            f"Inadmissible oscillatory parameters: alpha_0={alpha_0}, amplitude={amplitude}"
+        )
+    return float(np.clip(alpha_0 + amplitude * np.cos(phase), 0.0, 1.0))
+
+
+class AdaptiveOscillatoryController:
+    """Adaptive phase-and-amplitude AGSDR controller estimating quadrature correlation.
+
+    Tracks the cycle-averaged phase alignment between the scalar difference signal
+    `d(t) = <S_t - R_t, e_ref>` (using the smoothed gradient direction as `e_ref`)
+    and complex phasor `e^{i theta_t}` to adapt both phase offset `phi` and amplitude
+    `A <= min(alpha_0, 1 - alpha_0)` without oracle knowledge of target phase `psi`.
+    """
+
+    def __init__(
+        self,
+        alpha_0: float = 0.5,
+        max_amp: float = 0.35,
+        ema_decay: float = 0.85,
+    ) -> None:
+        if alpha_0 - abs(max_amp) < 0.0 or alpha_0 + abs(max_amp) > 1.0:
+            raise ValueError("Inadmissible alpha_0 / max_amp bounds for [0, 1]")
+        self.alpha_0 = float(alpha_0)
+        self.max_amp = float(max_amp)
+        self.ema_decay = float(ema_decay)
+        self.cos_proj = 0.0
+        self.sin_proj = 0.0
+        self.mag_proj = 1e-8
+        self.ref_vec: np.ndarray | None = None
+        self.phi = 0.0
+        self.amp = 0.0
+        self.steps = 0
+
+    def step(self, s_t: np.ndarray, r_t: np.ndarray, theta_t: float) -> float:
+        """Observe current signals + neural phase theta_t, update (phi, A), return alpha_t."""
+        s_arr = np.asarray(s_t, dtype=np.float64).ravel()
+        r_arr = np.asarray(r_t, dtype=np.float64).ravel()
+        diff = s_arr - r_arr
+        if self.ref_vec is None:
+            norm_s = float(np.linalg.norm(s_arr))
+            self.ref_vec = s_arr / max(norm_s, 1e-8)
+        else:
+            # Slow anchor update along supervised trend
+            self.ref_vec = 0.95 * self.ref_vec + 0.05 * s_arr / max(float(np.linalg.norm(s_arr)), 1e-8)
+            self.ref_vec /= max(float(np.linalg.norm(self.ref_vec)), 1e-8)
+        scalar_d = float(np.dot(diff, self.ref_vec))
+        # Complex correlation with exp(i theta_t): aligns alpha_t = alpha_0 + A cos(theta_t - phi)
+        # Note cos(theta - phi) = cos(theta) cos(phi) + sin(theta) sin(phi) -> +d when in phase with psi
+        d = self.ema_decay
+        self.cos_proj = d * self.cos_proj + (1.0 - d) * scalar_d * float(np.cos(theta_t))
+        self.sin_proj = d * self.sin_proj + (1.0 - d) * scalar_d * float(np.sin(theta_t))
+        self.mag_proj = d * self.mag_proj + (1.0 - d) * abs(scalar_d)
+        phasor_norm = float(np.hypot(self.cos_proj, self.sin_proj))
+        coherence = float(np.clip(phasor_norm / max(self.mag_proj, 1e-8), 0.0, 1.0))
+        if phasor_norm > 1e-9:
+            self.phi = float(np.arctan2(-self.sin_proj, self.cos_proj))
+        # Modulate amplitude smoothly by oscillation coherence (suppressed when d1 ~ 0)
+        self.amp = float(self.max_amp * np.clip((coherence - 0.15) / 0.55, 0.0, 1.0))
+        self.steps += 1
+        return oscillatory_alpha(self.alpha_0, self.amp, float(theta_t) + self.phi)

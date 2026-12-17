@@ -3,10 +3,10 @@
 - **Lean toolchain:** `leanprover/lean4:v4.28.0`
 - **Mathlib:** `v4.28.0`
 - **Build command:** `lake build && lake env lean AgsdrLean/AxiomCheck.lean`
-- **Result:** `Build completed successfully (3104 jobs).`
+- **Result:** `Build completed successfully (3129 jobs).`
 - **Forbidden constructs (`sorry`, `admit`, `axiom`):** `0`
 
-## Verified Theorems (31 theorems covering T1–T19)
+## Verified Theorems (41 theorems covering T1–T25)
 
 ```text
 'AgsdrLean.supervised_equivalence' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -40,4 +40,14 @@
 'AgsdrLean.state_insufficiency_reverts_to_impossibility' depends on axioms: [propext, Classical.choice, Quot.sound]
 'AgsdrLean.adaptive_recompute_budget_invariant' depends on axioms: [propext, Classical.choice, Quot.sound]
 'AgsdrLean.budget_enforced_mse_staleness_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AgsdrLean.fixed_alpha_covariance_decomposition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AgsdrLean.adaptive_alpha_expectation_covariance_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AgsdrLean.quadratic_curvature_noise_expansion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AgsdrLean.positive_curvature_increases_expected_loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AgsdrLean.negative_curvature_noise_facilitates_escape' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AgsdrLean.accumulated_fluctuation_autocovariance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AgsdrLean.persistent_updates_amplify_displacement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AgsdrLean.oscillatory_alpha_admissible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AgsdrLean.cycle_averaged_oscillatory_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AgsdrLean.phase_dependent_learning_advantage' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```

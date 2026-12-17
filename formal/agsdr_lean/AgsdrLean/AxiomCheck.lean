@@ -1,4 +1,5 @@
 import AgsdrLean.AdaptiveMixing
+import AgsdrLean.StochasticOscillatory
 
 #print axioms AgsdrLean.supervised_equivalence
 #print axioms AgsdrLean.unsupervised_equivalence
@@ -31,3 +32,13 @@ import AgsdrLean.AdaptiveMixing
 #print axioms AgsdrLean.state_insufficiency_reverts_to_impossibility
 #print axioms AgsdrLean.adaptive_recompute_budget_invariant
 #print axioms AgsdrLean.budget_enforced_mse_staleness_bound
+#print axioms AgsdrLean.fixed_alpha_covariance_decomposition
+#print axioms AgsdrLean.adaptive_alpha_expectation_covariance_shift
+#print axioms AgsdrLean.quadratic_curvature_noise_expansion
+#print axioms AgsdrLean.positive_curvature_increases_expected_loss
+#print axioms AgsdrLean.negative_curvature_noise_facilitates_escape
+#print axioms AgsdrLean.accumulated_fluctuation_autocovariance
+#print axioms AgsdrLean.persistent_updates_amplify_displacement
+#print axioms AgsdrLean.oscillatory_alpha_admissible
+#print axioms AgsdrLean.cycle_averaged_oscillatory_identity
+#print axioms AgsdrLean.phase_dependent_learning_advantage
