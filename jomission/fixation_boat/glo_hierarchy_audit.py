@@ -88,7 +88,7 @@ def _get_audit_block_fn(
 ) -> Any:
     if integrator not in ("euler", "exact_exp"):
         raise ValueError(f"Unknown integrator: {integrator!r}")
-    if pfc_readout_mode not in ("u_ab_direct", "spiking_v4_readout"):
+    if pfc_readout_mode not in ("u_ab_direct", "spiking_v4_readout", "spiking_v4_m_readout"):
         raise ValueError(f"Unknown pfc_readout_mode: {pfc_readout_mode!r}")
     key = (S, t_p, t_d, float(dt_ms_val), integrator, pfc_readout_mode, n_l, n_pv, n_sst, n_trace)
     if key in _AUDIT_BLOCK_CACHE:
@@ -116,6 +116,10 @@ def _get_audit_block_fn(
 
     dec_v4_read = jnp.exp(-dt_ms / jnp.float32(40.0))
     v4_rate_gain = jnp.float32(1.0 / (0.015 * float(dt_ms_val) * float(half_l)))
+    # For V4_M granular readout: mean V4_M rate during active stimulus is ~10-15 Hz (~0.010-0.015 sp/ms)
+    # Subtract spontaneous baseline (~0.005 sp/ms) and scale so active A/B channel reaches ~1.0
+    v4_m_rate_gain = jnp.float32(1.0 / (0.008 * float(dt_ms_val) * float(half_l)))
+    v4_m_base_sp = jnp.float32(0.005 * float(dt_ms_val) * float(half_l))
 
     tau_slow_np = np.tile(np.linspace(2.2, 2.8, n_trace // 2), 2)
     tau_slow = jnp.asarray(tau_slow_np, dtype=jnp.float32)
@@ -174,7 +178,7 @@ def _get_audit_block_fn(
                     v1, r1, ga1, gpv1, gsst1, gn1,
                     v4, r4, ga4, gpv4, gsst4, gn4,
                     vp, rp, gap, gpvp, gsstp, gnp,
-                    x_std, z_slow, ff14_buf, ff4p_buf, fbp4_buf, fb41_buf, r_v4_ab,
+                    x_std, z_slow, ff14_buf, ff4p_buf, fbp4_buf, fb41_buf, r_v4_ab, ff4p_m_buf,
                 ) = carry
                 u_ab, t_idx = xs
                 active = t_idx < s_len
@@ -205,10 +209,17 @@ def _get_audit_block_fn(
                 )
 
                 v4_s_delayed = ff4p_buf[:, 0, :]
-                v4_ab_inst = jnp.stack([
-                    v4_s_delayed[:, :half_l].sum(axis=1),
-                    v4_s_delayed[:, half_l:].sum(axis=1),
-                ], axis=1) * v4_rate_gain
+                v4_m_delayed = ff4p_m_buf[:, 0, :]
+                if pfc_readout_mode == "spiking_v4_m_readout":
+                    v4_ab_inst = jnp.maximum(0.0, jnp.stack([
+                        v4_m_delayed[:, :half_l].sum(axis=1),
+                        v4_m_delayed[:, half_l:].sum(axis=1),
+                    ], axis=1) - v4_m_base_sp) * v4_m_rate_gain
+                else:
+                    v4_ab_inst = jnp.stack([
+                        v4_s_delayed[:, :half_l].sum(axis=1),
+                        v4_s_delayed[:, half_l:].sum(axis=1),
+                    ], axis=1) * v4_rate_gain
                 r_v4_ab = dec_v4_read * r_v4_ab + (1.0 - dec_v4_read) * v4_ab_inst
 
                 pfc_signal = u_ab if pfc_readout_mode == "u_ab_direct" else jnp.clip(r_v4_ab, 0.0, 2.0)
@@ -218,10 +229,13 @@ def _get_audit_block_fn(
                 err_ab = is_stim_f * jnp.maximum(0.0, pfc_signal - pred_ab)
 
                 ff_4p = jnp.einsum("si,sij->sj", v4_s_delayed, W_ff_v4_pfc)
-                ext_pfc_m = ff_4p + jnp.concatenate([
-                    jnp.broadcast_to(0.014 * c_ampa * eff_ab[:, 0:1], (S, half_l)),
-                    jnp.broadcast_to(0.014 * c_ampa * eff_ab[:, 1:2], (S, half_l)),
-                ], axis=1)
+                if pfc_readout_mode == "spiking_v4_m_readout":
+                    ext_pfc_m = ff_4p
+                else:
+                    ext_pfc_m = ff_4p + jnp.concatenate([
+                        jnp.broadcast_to(0.014 * c_ampa * eff_ab[:, 0:1], (S, half_l)),
+                        jnp.broadcast_to(0.014 * c_ampa * eff_ab[:, 1:2], (S, half_l)),
+                    ], axis=1)
                 err_pfc = c_ampa * jnp.einsum("si,sij->sj", err_ab, W_err_pfc)
                 nmda_pfc = 0.15 * c_nmda * jnp.einsum("si,sij->sj", nmda_sig, W_v1_pfc_nmda)
                 vp, rp, gap, gpvp, gsstp, gnp, spp_e, spp_pv, spp_sst = _area_step(
@@ -231,6 +245,7 @@ def _get_audit_block_fn(
 
                 ff14_buf = jnp.concatenate([ff14_buf[:, 1:, :], sp1_e[:, None, n_l : 2 * n_l]], axis=1)
                 ff4p_buf = jnp.concatenate([ff4p_buf[:, 1:, :], sp4_e[:, None, n_l : 2 * n_l]], axis=1)
+                ff4p_m_buf = jnp.concatenate([ff4p_m_buf[:, 1:, :], sp4_e[:, None, :n_l]], axis=1)
                 fbp4_buf = jnp.concatenate([fbp4_buf[:, 1:, :], spp_e[:, None, 2 * n_l : 3 * n_l]], axis=1)
                 fb41_buf = jnp.concatenate([fb41_buf[:, 1:, :], sp4_e[:, None, 2 * n_l : 3 * n_l]], axis=1)
 
@@ -238,7 +253,7 @@ def _get_audit_block_fn(
                     v1, r1, ga1, gpv1, gsst1, gn1,
                     v4, r4, ga4, gpv4, gsst4, gn4,
                     vp, rp, gap, gpvp, gsstp, gnp,
-                    x_std, z_slow, ff14_buf, ff4p_buf, fbp4_buf, fb41_buf, r_v4_ab,
+                    x_std, z_slow, ff14_buf, ff4p_buf, fbp4_buf, fb41_buf, r_v4_ab, ff4p_m_buf,
                 )
                 out_carry = jax.tree_util.tree_map(lambda nw, old: jnp.where(active, nw, old), new_carry, carry)
                 sp_tuple = (sp1_e, sp1_pv, sp1_sst, sp4_e, sp4_pv, sp4_sst, spp_e, spp_pv, spp_sst)
@@ -290,7 +305,7 @@ def _get_audit_block_fn(
                 *st[:18], x_new, z_new,
                 jnp.zeros_like(st[20]), jnp.zeros_like(st[21]),
                 jnp.zeros_like(st[22]), jnp.zeros_like(st[23]),
-                jnp.zeros_like(st[24]),
+                jnp.zeros_like(st[24]), jnp.zeros_like(st[25]),
             )
             out_tr = tuple(val for arr in slot_bins for val in (arr[5], arr[7]))
             return (st, W_p), out_tr
@@ -370,7 +385,7 @@ def simulate_3area_streams_dt(
         jnp.ones((S, 2), dtype=jnp.float32), jnp.zeros((S, n_trace), dtype=jnp.float32),
         jnp.zeros((S, ff_steps, n_l), dtype=jnp.float32), jnp.zeros((S, ff_steps, n_l), dtype=jnp.float32),
         jnp.zeros((S, fb_steps, n_l), dtype=jnp.float32), jnp.zeros((S, fb_steps, n_l), dtype=jnp.float32),
-        jnp.zeros((S, 2), dtype=jnp.float32),
+        jnp.zeros((S, 2), dtype=jnp.float32), jnp.zeros((S, ff_steps, n_l), dtype=jnp.float32),
     )
 
     n_trials = len(streams_per_seed[0])

@@ -20,10 +20,14 @@ import jax
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
-JAXFNE_REPO = Path("/mnt/d/repos/jaxfne")
-for _p in (str(ROOT), str(ROOT / "scripts"), str(JAXFNE_REPO)):
+import os as _os
+
+for _p in (str(ROOT), str(ROOT / "scripts")):
     if _p not in sys.path:
         sys.path.insert(0, _p)
+if _env_jaxfne := _os.environ.get("JAXFNE_REPO"):
+    if _env_jaxfne not in sys.path:
+        sys.path.append(_env_jaxfne)
 
 from jomission.harness import gates as _harness_gates  # noqa: F401,E402
 from run_fixation_autonomous_damping_study import (  # noqa: E402
