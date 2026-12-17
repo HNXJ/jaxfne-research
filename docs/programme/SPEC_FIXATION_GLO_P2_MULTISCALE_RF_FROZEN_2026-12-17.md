@@ -1,10 +1,10 @@
 # Fixation-GLO P2 — Multiscale Temporal Receptive-Field Protocol (FROZEN, UNSIGNED)
 
-- **Status:** `UNSIGNED — PENDING OWNER AUTHORIZATION`
+- **Status:** `AUTHORIZED — EXECUTED ONCE ON 2026-12-17 (jaxfne==0.5.17, verdict=INCONCLUSIVE)`
 - **Date:** `2026-12-17`
-- **Execution state:** `p2_multiscale_executed: false`
-- **Parent lineage:** `_temp_collab_glo_p1_closure_p2_spec` (building on P1 `63411576` and P1 drive-confound closure `fixation_glo_p1_drive_confound_closure_v1.json`)
-- **Hard holds preserved:** `seed 2026` strictly locked (`guard_seed`), `OGLO` omission firewall (`zero omissions`), `k_v = 0.0`, zero `u_ab` oracle in PFC (`spiking_v4_m_invariant`), zero expansion into Allen LGN or additional mechanisms, `JaxFNE` in `maintenance_only`, and `0.5.17` repo cutover deferred until active LANSA run finishes.
+- **Execution state:** `p2_multiscale_executed: true`
+- **Parent lineage:** `_temp_collab_glo_p2_multiscale_exec` (building on P1 `63411576`, P1 drive-confound closure `9966a876`, and `origin/dev@d019e664` `jaxfne==0.5.17` baseline)
+- **Hard holds preserved:** `seed 2026` strictly locked (`guard_seed`), `OGLO` omission firewall (`zero omissions`), `k_v = 0.0`, zero `u_ab` oracle in PFC (`spiking_v4_m_invariant`), zero expansion into Allen LGN or additional mechanisms, and `JaxFNE` in `maintenance_only`.
 
 ---
 
@@ -39,8 +39,9 @@ All four architectures share identical:
 
 ## 3. Experimental Design
 
-- **Paired seeds:** All 8 development seeds `DEV_SEEDS_8 = [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025]` (`seed 2026` strictly excluded).
+- **Paired seeds & inferential scope:** All 8 development seeds `DEV_SEEDS_8 = [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025]` (`seed 2026` strictly excluded). Because seeds `2018–2021` informed P1/P2 design, the 8 development seeds support **exploratory architectural comparison**, not independent confirmation. Both pooled 8-seed (`2018–2025`) paired contrasts AND the transparent 4+4 split (`2018–2021` P1-exploratory vs `2022–2025` fresh dev seeds) are reported.
 - **Existing jitter conditions:** `jitter_ms in {0.0, 40.0, 80.0}` ms (`4` architectures × `3` jitters = `12` cells, plus `raw(0.040)` anchor at `0, 80 ms`).
+- **Realized resource accounting:** Explicitly distinguish **nominal normalization budgets** (`12` units/ch, `48` trainable weights, `C_target = 0.9858`) from **realized drive** (`p4 sum_h_pre`, `p4 ||h||_2^2`, postsynaptic `pred_raw = W_p @ h`, `pred_clipped`, `|W_p|`), **realized firing rates** (`V1/V4/PFC` `E/PV/SST`), and **realized synaptic-event costs** (`syn_events_per_trial`).
 - **Statistical reporting:** Every metric reports paired `mean`, `sem` (explicitly labeled SEM), and `t`-based `95% CI` (`df = 7`, `t_{0.975, 7} = 2.3646`).
 
 ---
@@ -58,17 +59,20 @@ All four architectures share identical:
 4. **Physiological rates, postsynaptic drive & synaptic-event costs:**
    - Mean `V1/V4/PFC` `E/PV/SST` rates (Hz); `pred_raw`, `pred_clipped`, `|W_p|`; and **synaptic-event cost** = mean total spikes/trial × outgoing synaptic fan-out across all local (`W_ee, W_epv, W_esst, W_pve, W_sste`) and inter-area (`W_ff, W_fb`) projections.
 
-**Primary paired contrasts (`M` vs each fixed-width baseline `X in {N, I, B}` across 8 paired seeds):**
-- `Delta_GO_sym(M - X)`: paired difference in `min(AAAA_GO, AAAB_GO)` at `0 ms` and `80 ms`.
-- `Delta_dec_p3p4(M - X)`: paired difference in held-out `M2 AAAA` `p3 vs p4` accuracy (`PFC_E_72` and `h_pre_24`).
-- `Delta_xjit(M - X)`: paired difference in cross-jitter `0 ms -> 80 ms` 4-way position accuracy.
-- `Delta_cost(M - X)`: relative change in synaptic-event cost and `PFC_E` firing rate.
+**Primary paired contrasts (`M` vs every individual homogeneous baseline `X in {N, I, B}` AND explicitly vs the strongest relevant homogeneous comparator `X* = argmax_{X in {N, I, B}} metric(X)` on each axis, never merely their average):**
+- `Delta_GO_sym(M - X*)`: paired difference in `min(AAAA_GO, AAAB_GO)` at `0 ms` and `80 ms`.
+- `Delta_dec_p3p4(M - X*)`: paired difference in held-out `M2 AAAA` `p3 vs p4` accuracy (`PFC_E_72` and `h_pre_24`).
+- `Delta_xjit(M - X*)`: paired difference in cross-jitter `0 ms -> 80 ms` 4-way position accuracy.
+- `Delta_cost(M - I)`: relative change in realized synaptic-event cost and `PFC_E` firing rate.
 
 ---
 
-## 5. Frozen Decision & Stopping Criteria
+## 5. Frozen 4-Way Decision & Stopping Criteria
 
-- **`MULTISCALE_SUPERIOR`:** `M` maintains physiological rates (`V1/V4/PFC_E` within `±15%` of `I`) and synaptic-event cost within `+10%` of `I`, achieves strictly positive `AAAA_GO` and `AAAB_GO` at both `0 ms` and `80 ms`, and strictly dominates every fixed-width baseline (`N`, `I`, `B`) on at least one of `{Delta_GO_sym(80ms), Delta_dec_p3p4, Delta_xjit}` (95% CI `> 0`) without a statistically significant regression (95% CI `< 0`) on any of the others.
-- **`PARETO_TIE`:** `M` matches the best single-width baseline within 95% CIs across precision and jitter robustness without dominating all three fixed-width baselines.
-- **`MULTISCALE_FALSIFIED`:** Any single-width baseline (`N`, `I`, or `B`) strictly dominates `M`, or `M` fails positive `AAAA_GO`/`AAAB_GO` or exceeds the `+10%` synaptic-event cost ceiling.
-- **Stopping rule:** Execute this frozen 8-seed protocol **once** upon owner authorization; record all positive, null, and negative outcomes verbatim with zero post-hoc parameter or criterion adjustments.
+Do not force inconclusive evidence into equivalence or falsification:
+
+- **`MULTISCALE_SUPERIOR`:** `M` satisfies rate (`PFC_E` within `±15%` of `I`) and realized synaptic-event cost (`<= +10%` of `I`) bounds, achieves strictly positive `AAAA_GO` and `AAAB_GO` at `0 ms` & `80 ms`, and beats the strongest relevant homogeneous comparator (`M - X*` 95% CI `> 0`) on at least one of `{Delta_GO_sym(80ms), Delta_dec_p3p4, Delta_xjit}` with no statistically significant regression (95% CI `< 0`) against `X*` on any other primary metric.
+- **`MULTISCALE_EQUIVALENT`:** For every primary metric, `M - X*`'s entire 95% CI lies inside the pre-specified equivalence band (`|Delta_GO_sym| <= 0.75 Hz`, `|Delta_dec_p3p4| <= 0.03`, `|Delta_xjit| <= 0.03`, `|Delta_cost| <= 5%`).
+- **`MULTISCALE_INFERIOR` (falsification):** At least one single-width baseline (`N`, `I`, or `B`) strictly dominates `M` (95% CI of `M - X < 0` on a primary metric with no compensating `> 0` superiority on another), OR `M` fails positive `AAAA_GO`/`AAAB_GO` at `0 ms`/`80 ms` (95% CI `< 0`), OR exceeds the `+10%` realized synaptic-event cost ceiling (95% CI `> +10%`).
+- **`INCONCLUSIVE`:** Neither superiority, equivalence, nor inferiority is met at 8-seed precision (95% CIs straddle zero and extend outside the equivalence band).
+- **Stopping rule:** Execute this frozen 8-seed protocol **once** on `jaxfne==0.5.17`; record all positive, null, negative, and inconclusive outcomes verbatim with zero post-hoc parameter or criterion adjustments.

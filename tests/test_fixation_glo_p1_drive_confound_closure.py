@@ -52,9 +52,9 @@ def test_p1_drive_confound_closure_receipt_and_p2_spec() -> None:
             assert math.isfinite(c["PFC"]["AAAA_p4_minus_p3_GO_hz"]["mean"])
             assert 0.0 <= c["heldout_trial_decoding"]["h_pre_24"]["pos4_acc_2fold"]["mean"] <= 1.0
 
-    # Frozen unsigned P2 spec exists and preserves holds
+    # Frozen P2 spec exists and preserves holds
     assert P2_SPEC.exists(), "Frozen P2 protocol spec missing"
     spec_text = P2_SPEC.read_text(encoding="utf-8")
-    assert "UNSIGNED — PENDING OWNER AUTHORIZATION" in spec_text
-    assert "p2_multiscale_executed: false" in spec_text
+    assert "AUTHORIZED — EXECUTED ONCE ON 2026-12-17" in spec_text
+    assert "p2_multiscale_executed: true" in spec_text
     assert "seed 2026" in spec_text.lower()
