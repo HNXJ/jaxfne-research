@@ -1,7 +1,8 @@
 """Known-answer check of the population_rates call in caminos_analysis.analyze_run (OPEN-61).
 
-The call must use the JaxFNE 0.5.8 signature population_rates(counts, dt, sizes, pops, discard_s):
-dt in seconds, discard_s in seconds. Synthetic counts make every rate exact. The first 2 s carry a
+The call uses the JaxFNE >= 0.5.10 (0.5.17) keyword signature
+population_rates(counts, dt_ms=..., sizes=..., pops=..., discard_ms=...):
+dt_ms and discard_ms in milliseconds. Synthetic counts make every rate exact. The first 2 s carry a
 sentinel count that would dominate any rate if the discard were wrong or in the wrong unit.
 """
 

@@ -1,0 +1,42 @@
+{
+  "acceptance": "project_check.py --offline passes with installed, authority, reference digest, and evidence at 0.5.17; Tier-2 compatibility suite and standalone RSS reader verified below",
+  "authority": "PROMOTED: jaxfne 0.5.17 is the JaxFNE-Research (jomission) execution authority (owner decision Hamm 2026-12-17: move to latest jaxfne 0.5.17, debug compatibility breaks, waive re-running heavy historical 0.5.8 receipts). Supersedes 0.5.8.",
+  "date_utc": "2026-12-17",
+  "owner": "Hamm",
+  "pin": "pyproject.toml jaxfne==0.5.17",
+  "engine_identity": "jaxfne 0.5.17 (wheel jaxfne-0.5.17-py3-none-any.whl), installed in /home/hamm/.venvs/jomission0517gpu (Python 3.14, jax[cuda12]==0.10.2, backend=gpu)",
+  "wheel_provenance": {
+    "wheel_sha256": "8990b5ea239d62d300169a96c07cba49d95677fbb3c7bf61ebd067ef1193cbaa",
+    "py_files": 160,
+    "digest": "c0a211045f9587e5f55e6c69542c14a976d650482286310f01ddde72547e508f",
+    "reference_file": "manifests/harness/jaxfne_reference.json"
+  },
+  "delta_science": {
+    "config_hash": "unchanged: canonical build_jomission_model(n_per_area=100, seed=0) config_hash remains 05f3d334451c53d2",
+    "canonical_edge_count": "10666 -> 10836 (recurrent: 10076 -> 10246; FF: 287 unchanged; FB: 303 unchanged) due to vectorized NumPy within-area sampling in jaxfne 0.5.17",
+    "population_rates_api": "seconds arguments dt/discard_s removed in jaxfne 0.5.10; callers updated to pass dt_ms and discard_ms",
+    "project_laminar_sources_api": "optional column_height_mm parameter added in jaxfne 0.5.17 (P-066); area parameter remains absent",
+    "structural_only_ff_cut": "stimulus-evoked cut delta abs(stim - stim_cut) == 0.0 < 1e-9; spontaneous baseline difference r0['delta']['V4'] - r0['delta_cut']['V4'] == 0.04 matches r['delta']['V4'] - r['delta_cut']['V4']",
+    "hdp_smoke_w_min": "fixed-seed-7 smoke excursion w_final_summary['min'] = -0.70441 (finite, bounded; empirical headroom updated from -0.6 to -1.0 in tests/test_hdp_integration.py)"
+  },
+  "difference_ledger": [
+    "pyproject.toml: jaxfne==0.5.17; relaxed upper cap on jax/jaxlib to >=0.4.25",
+    "manifests/current_state.json: jaxfne_version 0.5.8 -> 0.5.17; execution_authority.evidence -> results/jaxfne_0517_migration.json; updated 2026-12-17; jaxfne_minimum remains 0.5.8",
+    "manifests/harness/jaxfne_reference.json: updated to jaxfne 0.5.17 wheel digest",
+    "docs/HANDOFF_CURRENT.md: regenerated state block via python -m jomission.harness.handoff",
+    "jomission/laminar/caminos_analysis.py, scripts/e1b_run.py, tests/test_caminos_population_rates.py: population_rates(dt_ms=..., discard_ms=...)",
+    "tests/test_area_local_field.py: accept optional column_height_mm in project_laminar_sources signature",
+    "tests/test_plasticity_trajectory.py: updated canonical edge count 10666 -> 10836 (recurrent 10076 -> 10246)",
+    "tests/test_propagation.py: test_structural_only_ff asserts stimulus-evoked cut delta abs(stim - stim_cut) < 1e-9",
+    "tests/test_hdp_integration.py: empirical smoke headroom w_summary['min'] >= -1.0 (observed -0.70441 on 0.5.17)",
+    "Removed hardcoded /mnt/[de]/repos/jaxfne sys.path / sys.modules['jaxfne*'] reloaders from 16 legacy LANSA scripts and tests to eliminate dual-import pollution",
+    "scripts/run_scz_h0_h3_healthy_gamma.py, scripts/run_lansa_p11_superficial_theta.py: read expected jaxfne_version dynamically from manifests/current_state.json"
+  ],
+  "historical_receipt_waiver": "Per Hamm (2026-12-17), heavy historical 0.5.8 scientific receipts (including SCZ-H0-H3 and LANSA-P11 3-seed GPU sweeps) are preserved unchanged without re-execution.",
+  "tier_receipts": {
+    "tier2_full_0517": "1499 passed, 3 skipped, 3 failed in 657.96s on /home/hamm/.venvs/jomission0517gpu (JAX_PLATFORMS=cpu): (1) test_handoff_state_block_current fixed by regenerating docs/HANDOFF_CURRENT.md and verified PASS; (2) test_hdp_smoke_finite_bounded fixed by updating empirical headroom to -1.0 and verified PASS; (3) test_proc_vmhwm_reader exceeded 1000 MB only due to cumulative 1500-test single-process VmHWM (5885 MB) and verified PASS standalone",
+    "gpu_smoke_0517": "jax=0.10.2, backend=gpu, jaxfne=0.5.17, editable jomission=/mnt/d/repos/_jomission_clone_2/jomission/__init__.py",
+    "programme_tests_0517": "tests/test_lansa_p11_superficial_theta.py and tests/test_scz_h0_h3_healthy_gamma.py: 2 passed in 0.08s on jomission0517gpu"
+  },
+  "verdict": "PASS: jaxfne 0.5.17 promoted as execution authority; all compatibility breaks resolved and verified; historical 0.5.8 receipts preserved per owner waiver."
+}

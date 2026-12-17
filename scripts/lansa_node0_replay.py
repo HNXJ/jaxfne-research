@@ -31,9 +31,6 @@ from scipy.stats import ttest_ind, ttest_rel
 
 ROOT = Path(__file__).resolve().parents[1]
 MAIN_O38S_DIR = Path("/mnt/d/repos/jomission/results/laminar_e2")
-JAXFNE_REPO = Path("/mnt/d/repos/jaxfne")
-if str(JAXFNE_REPO) not in sys.path:
-    sys.path.insert(0, str(JAXFNE_REPO))
 if str(ROOT / "scripts") not in sys.path:
     sys.path.insert(0, str(ROOT / "scripts"))
 

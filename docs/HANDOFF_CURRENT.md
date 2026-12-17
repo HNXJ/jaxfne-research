@@ -34,7 +34,7 @@ Retired axes and interpretation rules: `docs/project-sources/SUBSTRATE_PROGRAM.m
 ### Authority
 
 - scientific head: main `be0db96`
-- execution: jaxfne 0.5.8 (`results/jaxfne_058_migration.json`)
+- execution: jaxfne 0.5.17 (`results/jaxfne_0517_migration.json`)
 - program: Closeout program (owner 2026-09-19): empty the todo and problem stacks — harness closeout, context/pages overhaul, code overhaul, and the authorized SCI-EI-REGIME-1 diagnosis; the V2 chain and the coupled-background program are retired with recorded reasons
 
 ### Current state

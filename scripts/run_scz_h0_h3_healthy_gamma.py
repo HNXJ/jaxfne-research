@@ -28,6 +28,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
+from scipy.signal import lfilter
 from scipy.signal.windows import dpss
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -36,6 +37,8 @@ if str(ROOT) not in sys.path:
 if str(ROOT / "scripts") not in sys.path:
     sys.path.insert(0, str(ROOT / "scripts"))
 
+import jaxfne  # noqa: E402
+import jomission  # noqa: E402
 from jomission.laminar import emergence_adex as em  # noqa: E402
 from jomission.laminar import endogenous_covariance as ec  # noqa: E402
 from run_lansa_p1_unified_circuit_and_ephaptic import _simulate_cached_p1  # noqa: E402
@@ -204,6 +207,7 @@ def _compute_fine_lfp_decomposition(
 
     P_self = np.zeros((C, F), dtype=np.float64)
     P_exact = np.zeros((C, F), dtype=np.float64)
+    P_comp = np.zeros((C, F, 4), dtype=np.float64)
     for wi in range(n_win):
         seg = x_cells[wi * 1000 : (wi + 1) * 1000]
         seg_c = seg - seg.mean(axis=0, keepdims=True)
@@ -213,9 +217,12 @@ def _compute_fine_lfp_decomposition(
             P_self += np.sum(a_i.real ** 2 + a_i.imag ** 2, axis=0)
             phi_tot = np.sum(a_i, axis=0)
             P_exact += phi_tot.real ** 2 + phi_tot.imag ** 2
+            phi_comp = np.einsum("ncfr,nfr->cfr", K_lsa_fine, Q)
+            P_comp += phi_comp.real ** 2 + phi_comp.imag ** 2
 
     P_self /= n_real
     P_exact /= n_real
+    P_comp /= n_real
     P_cross = P_exact - P_self
 
     # Layer probe slices: S channels z in [-0.6..-0.2], M [-0.1..+0.2], D [+0.3..+0.8]
@@ -235,7 +242,20 @@ def _compute_fine_lfp_decomposition(
 
     p_sup_self = float(np.mean(P_self[ch_s][:, f_gam]))
     p_sup_cross = float(np.mean(P_cross[ch_s][:, f_gam]))
-    p_sup_tot = max(float(np.mean(P_exact[ch_s][:, f_gam])), 1e-30)
+    p_sup_raw = float(np.mean(P_exact[ch_s][:, f_gam]))
+    p_deep_raw = float(np.mean(P_exact[ch_d][:, f_gam]))
+    p_sup_tot = max(p_sup_raw, 1e-30)
+
+    comp_means = [float(np.mean(P_comp[ch_s][:, f_gam, ri])) for ri in range(4)]
+    sup_gamma_components = {
+        "AMPA_local": comp_means[0],
+        "AMPA_S2D": comp_means[1],
+        "PV": comp_means[2],
+        "SST_VIP": comp_means[3],
+        "cross_component": float(p_sup_raw - sum(comp_means)),
+    }
+    if abs(sum(sup_gamma_components.values()) - p_sup_raw) / max(p_sup_raw, 1e-12) >= 1e-8:
+        raise RuntimeError("Superficial gamma component decomposition failed conservation check")
 
     return {
         "P_exact": P_exact,
@@ -250,6 +270,9 @@ def _compute_fine_lfp_decomposition(
         "sup_gamma_self": p_sup_self,
         "sup_gamma_cross": p_sup_cross,
         "sup_f_cross_gamma": float(p_sup_cross / p_sup_tot),
+        "deep_gamma_raw": p_deep_raw,
+        "sup_deep_gamma_ratio": float(p_sup_raw / max(p_deep_raw, 1e-30)),
+        "sup_gamma_components": sup_gamma_components,
         "sup_ab_mean": float(np.mean(P_exact[ch_s][:, f_ab])),
         "deep_ab_mean": float(np.mean(P_exact[ch_d][:, f_ab])),
     }
@@ -315,20 +338,58 @@ def _make_nonoscillatory_stim(
 
     # Visual current envelope u_m(t) into M_E (primary), scaled to S_E (0.55x) & M_PV (0.35x)
     u_trace = np.zeros(n_ms, dtype=np.float64)
+    if kind == "H1_Poisson_Shot_Indep":
+        k_decay = math.exp(-1.0 / 5.0)
+        raw_m_eval: np.ndarray | None = None
+        for pop_name, pop_scale in (("M_E", 1.00), ("S_E", 0.55), ("M_PV", 0.35)):
+            sl = sp["pop_slices"][pop_name]
+            n_pop = sl.stop - sl.start
+            spikes_mat = rng.poisson(0.25, size=(n_ms, n_pop)).astype(np.float64)
+            raw_mat = lfilter([1.0], [1.0, -k_decay], spikes_mat, axis=0)
+            norm_scale = 65.0 / max(float(np.mean(raw_mat[DISCARD_MS:])), 1e-9)
+            stim[DISCARD_MS:, sl] = (pop_scale * norm_scale * raw_mat[DISCARD_MS:]).astype(np.float32)
+            if pop_name == "M_E":
+                raw_m_eval = (norm_scale * raw_mat[DISCARD_MS:]).astype(np.float64)
+        assert raw_m_eval is not None
+        tapers = dpss(1000, 2.0, Kmax=3)
+        f_w = np.fft.rfftfreq(1000, d=0.001)
+        idx_f = np.array([int(np.argmin(np.abs(f_w - fq))) for fq in FREQS_FINE], dtype=np.int64)
+        raw_sub = raw_m_eval[:, : min(64, raw_m_eval.shape[1])]
+        pop_mean_tr = np.mean(raw_m_eval, axis=1)
+        p_in_single = np.zeros(FREQS_FINE.size, dtype=np.float64)
+        p_in_pop = np.zeros(FREQS_FINE.size, dtype=np.float64)
+        n_win = raw_m_eval.shape[0] // 1000
+        for wi in range(n_win):
+            seg_s = raw_sub[wi * 1000 : (wi + 1) * 1000]
+            seg_s = seg_s - seg_s.mean(axis=0, keepdims=True)
+            seg_p = pop_mean_tr[wi * 1000 : (wi + 1) * 1000]
+            seg_p = seg_p - seg_p.mean()
+            for ki in range(tapers.shape[0]):
+                sp_s = np.fft.rfft(tapers[ki, :, None] * seg_s, axis=0)[idx_f]
+                p_in_single += np.mean(sp_s.real ** 2 + sp_s.imag ** 2, axis=1)
+                sp_p = np.fft.rfft(tapers[ki] * seg_p)[idx_f]
+                p_in_pop += sp_p.real ** 2 + sp_p.imag ** 2
+        p_in_single /= float(n_win * tapers.shape[0])
+        p_in_pop /= float(n_win * tapers.shape[0])
+        audit = {
+            "input_mean_pA": float(np.mean(raw_m_eval)),
+            "input_std_pA": float(np.mean(np.std(raw_m_eval, axis=0))),
+            "input_pop_mean_std_pA": float(np.std(pop_mean_tr)),
+            "input_gamma_peak_db": float(_fit_aperiodic_and_peak(FREQS_FINE, p_in_single)["peak_db"]),
+            "input_pop_mean_gamma_peak_db": float(_fit_aperiodic_and_peak(FREQS_FINE, p_in_pop)["peak_db"]),
+        }
+        return stim, audit
+
     if kind == "H0_Spontaneous":
         pass
     elif kind == "H1_DC_Step":
         # Pure constant tonic step during eval [1000..5000 ms] -> strictly zero energy for f > 0
         u_trace[DISCARD_MS:] = 65.0
     elif kind == "H1_Poisson_Shot":
-        # Broadband filtered Poisson pulse train (tau=5ms exp kernel; zero periodic peak)
+        # Broadband shared filtered Poisson pulse train (tau=5ms exp kernel; zero periodic peak)
         spikes_u = rng.poisson(0.25, size=n_ms).astype(np.float64)
         k_decay = math.exp(-1.0 / 5.0)
-        cur = 0.0
-        raw = np.zeros(n_ms, dtype=np.float64)
-        for t in range(n_ms):
-            cur = cur * k_decay + spikes_u[t]
-            raw[t] = cur
+        raw = lfilter([1.0], [1.0, -k_decay], spikes_u)
         raw = raw * (65.0 / max(float(np.mean(raw[DISCARD_MS:])), 1e-9))
         u_trace[DISCARD_MS:] = raw[DISCARD_MS:]
     elif kind == "H1_SlowEnv_1Hz":
@@ -364,6 +425,7 @@ def _make_nonoscillatory_stim(
         audit = {
             "input_mean_pA": float(np.mean(u_eval)),
             "input_std_pA": float(np.std(u_eval)),
+            "input_pop_mean_std_pA": float(np.std(u_eval)),
             "input_gamma_peak_db": float(pk_in),
         }
     return stim, audit
@@ -410,7 +472,8 @@ def _run_sim(
 def _perturb_spec(sp_base: dict[str, Any], variant: str) -> dict[str, Any]:
     """Create H3 healthy circuit perturbations on superficial PV/SST synapses or PV kinetics."""
     sp = copy.deepcopy(sp_base)
-    if variant == "H3_Healthy":
+    base_var = variant.removesuffix("_RateMatched")
+    if base_var == "H3_Healthy":
         return sp
     w = sp["edge_weight_nS"].copy()
     pre = sp["edge_pre"]
@@ -421,13 +484,13 @@ def _perturb_spec(sp_base: dict[str, Any], variant: str) -> dict[str, Any]:
     in_s_pv_post = (post >= s_pv.start) & (post < s_pv.stop)
     in_s_sst_pre = (pre >= s_sst.start) & (pre < s_sst.stop)
 
-    if variant == "H3_Red_S_PV_50":
+    if base_var == "H3_Red_S_PV_50":
         w[in_s_pv_pre | in_s_pv_post] *= 0.50
-    elif variant == "H3_Red_S_SST_50":
+    elif base_var == "H3_Red_S_SST_50":
         w[in_s_sst_pre] *= 0.50
-    elif variant == "H3_Red_S_PV_SST_50":
+    elif base_var == "H3_Red_S_PV_SST_50":
         w[in_s_pv_pre | in_s_pv_post | in_s_sst_pre] *= 0.50
-    elif variant == "H3_PV_Tau_8ms":
+    elif base_var == "H3_PV_Tau_8ms":
         # Slow superficial/middle PV synapse tau (rec index 1: 4.0 -> 8.0 ms)
         taus = list(sp["receptor_tau_ms"])
         taus[1] = 8.0
@@ -441,11 +504,26 @@ def _perturb_spec(sp_base: dict[str, Any], variant: str) -> dict[str, Any]:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--smoke", action="store_true", help="Run 1-seed smoke verification")
+    parser.add_argument("--allow-cpu", action="store_true", help="Allow CPU backend explicitly")
     args = parser.parse_args()
+
+    jomission_path = pathlib.Path(jomission.__file__).resolve()
+    if not jomission_path.is_relative_to(ROOT):
+        raise RuntimeError(f"Provenance error: jomission imported from {jomission_path}, expected under {ROOT}")
+    expected_jf = str(json.loads((ROOT / "manifests" / "current_state.json").read_text())["jaxfne_version"])
+    if str(jaxfne.__version__) != expected_jf:
+        raise RuntimeError(f"Provenance error: expected jaxfne=={expected_jf}, got {jaxfne.__version__}")
+    backend = str(jax.default_backend())
+    if not args.allow_cpu and backend != "gpu":
+        raise RuntimeError(f"GPU required for 3-seed SCZ run unless --allow-cpu passed (got backend={backend!r})")
 
     t0 = time.perf_counter()
     seeds = [SEEDS[0]] if args.smoke else list(SEEDS)
-    print(f"[SCZ-H0-H3] Starting ({'SMOKE 1-seed' if args.smoke else 'FULL 3-seed'}) | jax backend={jax.default_backend()}", flush=True)
+    print(
+        f"[SCZ-H0-H3] Starting ({'SMOKE 1-seed' if args.smoke else 'FULL 3-seed'}) | "
+        f"jax backend={backend} | jaxfne={jaxfne.__version__} | jomission={jomission_path}",
+        flush=True,
+    )
 
     print("[SCZ-H0-H3] Calibrating rate-matched drive (5,000 neurons)...", flush=True)
     sp_base, x_pos, y_pos, z_pos = build_p6_spec(sigma_xy_mm=0.20, intralaminar_pv=True, delay_mode="3d", seed=1)
@@ -510,6 +588,9 @@ def main() -> None:
                 "sup_gamma_self": fine["sup_gamma_self"],
                 "sup_gamma_cross": fine["sup_gamma_cross"],
                 "sup_f_cross_gamma": fine["sup_f_cross_gamma"],
+                "deep_gamma_raw": fine["deep_gamma_raw"],
+                "sup_deep_gamma_ratio": fine["sup_deep_gamma_ratio"],
+                "sup_gamma_components": fine["sup_gamma_components"],
                 "sup_chi_aper": fine["fit_sup"]["chi_exponent"],
                 "mid_gamma_peak_db": fine["fit_mid"]["peak_db"],
                 "mid_gamma_peak_hz": fine["fit_mid"]["peak_hz"],
@@ -523,16 +604,26 @@ def main() -> None:
             print(
                 f"  [{name} s{s}] S_E={rates['S_E']:.2f} M_E={rates['M_E']:.2f} S_PV={rates['S_PV']:.2f} | "
                 f"sup_pk={fine['fit_sup']['peak_db']:.2f}dB@{fine['fit_sup']['peak_hz']:.0f}Hz "
-                f"FWHM={fine['fit_sup']['fwhm_hz']:.0f}Hz f_cross={fine['sup_f_cross_gamma']:.3f} ssim={rex['scores_exact']['ssim_100']:.3f}",
+                f"S/D_gm={fine['sup_deep_gamma_ratio']:.3f} r_gm40={rex['scores_exact']['r_gm40']:.3f} "
+                f"f_cross={fine['sup_f_cross_gamma']:.3f} ssim={rex['scores_exact']['ssim_100']:.3f}",
                 flush=True,
             )
 
         agg_keys = (
             "ssim_100", "r_ab", "r_gm40", "sup_gamma_peak_db", "sup_gamma_peak_hz", "sup_gamma_fwhm_hz",
-            "sup_gamma_raw", "sup_gamma_self", "sup_gamma_cross", "sup_f_cross_gamma", "sup_chi_aper",
+            "sup_gamma_raw", "sup_gamma_self", "sup_gamma_cross", "sup_f_cross_gamma",
+            "deep_gamma_raw", "sup_deep_gamma_ratio", "sup_chi_aper",
             "mid_gamma_peak_db", "deep_ab_mean", "S_epv_xcorr_lag_ms", "S_epv_gamma_coh", "M_epv_gamma_coh",
         )
         summary: dict[str, Any] = {k: {"mean": _mean_sem([r[k] for r in seed_rows])[0], "sem": _mean_sem([r[k] for r in seed_rows])[1]} for k in agg_keys}
+        comp_names = ("AMPA_local", "AMPA_S2D", "PV", "SST_VIP", "cross_component")
+        summary["sup_gamma_components"] = {
+            cn: {
+                "mean": _mean_sem([r["sup_gamma_components"][cn] for r in seed_rows])[0],
+                "sem": _mean_sem([r["sup_gamma_components"][cn] for r in seed_rows])[1],
+            }
+            for cn in comp_names
+        }
         summary["rates_mean_hz"] = {pn: float(np.mean([r["rates_hz"][pn] for r in seed_rows])) for pn in seed_rows[0]["rates_hz"]}
         summary["input_audit"] = seed_rows[0]["input_audit"]
         summary["narrowband_count"] = sum(1 for r in seed_rows if r["sup_gamma_narrowband"])
@@ -552,39 +643,72 @@ def main() -> None:
     h0 = _eval_arm("H0_Spontaneous", sp_base, ext_base, "H0_Spontaneous", run_circ_shift=True)
     h1_dc = _eval_arm("H1_DC_Step", sp_base, ext_base, "H1_DC_Step", run_circ_shift=True)
     h1_pois = _eval_arm("H1_Poisson_Shot", sp_base, ext_base, "H1_Poisson_Shot", run_circ_shift=True)
+    h1_pois_indep = _eval_arm("H1_Poisson_Shot_Indep", sp_base, ext_base, "H1_Poisson_Shot_Indep", run_circ_shift=True)
     h1_slow = _eval_arm("H1_SlowEnv_1Hz", sp_base, ext_base, "H1_SlowEnv_1Hz", run_circ_shift=False)
 
     # Matched-rate Poisson background control matching mean E rate boost of H1_DC_Step
     # Increase uniform ext_hz proportionally across S_E, M_E, M_PV to match DC rate without M/S step
     ext_matched = copy.deepcopy(ext_base)
-    # Empirically calibrate uniform Poisson multiplier via 1 fast step on seed[0]
     ratio_s = max(h1_dc["rates_mean_hz"]["S_E"] / max(h0["rates_mean_hz"]["S_E"], 0.1), 1.0)
     ratio_m = max(h1_dc["rates_mean_hz"]["M_E"] / max(h0["rates_mean_hz"]["M_E"], 0.1), 1.0)
-    # Moderate scale factor to approximately match column-mean firing rate via global Poisson rate
     ext_matched["M_E"] *= (1.0 + 0.35 * (ratio_m - 1.0))
     ext_matched["S_E"] *= (1.0 + 0.35 * (ratio_s - 1.0))
     ext_matched["M_PV"] *= (1.0 + 0.25 * (ratio_m - 1.0))
     h1_matched = _eval_arm("H1_MatchedRate_Bg", sp_base, ext_matched, "H0_Spontaneous", run_circ_shift=True)
 
-    # Contrasts H1 - H0
-    stim_arms = {"H0_Spontaneous": h0, "H1_DC_Step": h1_dc, "H1_Poisson_Shot": h1_pois, "H1_SlowEnv_1Hz": h1_slow, "H1_MatchedRate_Bg": h1_matched}
+    contrast_metrics = (
+        "sup_gamma_raw", "sup_gamma_peak_db", "sup_gamma_self", "sup_gamma_cross",
+        "sup_f_cross_gamma", "sup_deep_gamma_ratio", "r_gm40", "S_epv_gamma_coh", "ssim_100",
+    )
+    stim_arms = {
+        "H0_Spontaneous": h0,
+        "H1_DC_Step": h1_dc,
+        "H1_Poisson_Shot": h1_pois,
+        "H1_Poisson_Shot_Indep": h1_pois_indep,
+        "H1_SlowEnv_1Hz": h1_slow,
+        "H1_MatchedRate_Bg": h1_matched,
+    }
     for aname, ares in stim_arms.items():
         if aname == "H0_Spontaneous":
             continue
         ares["contrast_vs_h0"] = {
             k: _paired_ci([r[k] for r in ares["_seed_rows"]], [r[k] for r in h0["_seed_rows"]])
-            for k in ("sup_gamma_raw", "sup_gamma_peak_db", "sup_gamma_self", "sup_gamma_cross", "S_epv_gamma_coh", "ssim_100")
+            for k in contrast_metrics
         }
 
-    # Stage H3: Circuit perturbations (spontaneous & H1_DC_Step)
-    print("[SCZ-H3] Running superficial PV/SST & tau perturbations...", flush=True)
-    h3_variants = ["H3_Healthy", "H3_Red_S_PV_50", "H3_Red_S_SST_50", "H3_Red_S_PV_SST_50", "H3_PV_Tau_8ms"]
+    contrast_shared_vs_indep = {
+        k: _paired_ci([r[k] for r in h1_pois["_seed_rows"]], [r[k] for r in h1_pois_indep["_seed_rows"]])
+        for k in contrast_metrics
+    }
+    h1_pois_indep["contrast_vs_shared"] = contrast_shared_vs_indep
+
+    # Stage H3: Circuit perturbations (spontaneous & H1_DC_Step); reuse h0/h1_dc as H3_Healthy
+    print("[SCZ-H3] Running superficial PV/SST, RateMatched, & tau perturbations...", flush=True)
+    h3_variants = [
+        "H3_Healthy",
+        "H3_Red_S_PV_50",
+        "H3_Red_S_PV_50_RateMatched",
+        "H3_Red_S_SST_50",
+        "H3_Red_S_SST_50_RateMatched",
+        "H3_Red_S_PV_SST_50",
+        "H3_PV_Tau_8ms",
+    ]
     h3_res: dict[str, Any] = {}
     for vname in h3_variants:
+        if vname == "H3_Healthy":
+            h3_res[vname] = {"spontaneous": copy.deepcopy(h0), "stim_dc": copy.deepcopy(h1_dc)}
+            continue
         sp_v = _perturb_spec(sp_base, vname)
-        r_spont = _eval_arm(f"{vname}_Spont", sp_v, ext_base, "H0_Spontaneous", run_circ_shift=False)
-        r_stim = _eval_arm(f"{vname}_StimDC", sp_v, ext_base, "H1_DC_Step", run_circ_shift=False)
+        if vname.endswith("_RateMatched"):
+            print(f"  [SCZ-H3] Calibrating rate-matched drive for {vname} (n_iters=6)...", flush=True)
+            ext_v = calibrate_rate_matched_drive(sp_v, n_iters=6)
+        else:
+            ext_v = ext_base
+        r_spont = _eval_arm(f"{vname}_Spont", sp_v, ext_v, "H0_Spontaneous", run_circ_shift=False)
+        r_stim = _eval_arm(f"{vname}_StimDC", sp_v, ext_v, "H1_DC_Step", run_circ_shift=False)
         h3_res[vname] = {"spontaneous": r_spont, "stim_dc": r_stim}
+        if vname.endswith("_RateMatched"):
+            h3_res[vname]["ext_drive_hz"] = {k: float(ext_v[k]) for k in ("S_E", "S_PV", "S_SST", "M_E", "M_PV", "D_E", "D_PV")}
 
     h3_ref_spont = h3_res["H3_Healthy"]["spontaneous"]["_seed_rows"]
     h3_ref_stim = h3_res["H3_Healthy"]["stim_dc"]["_seed_rows"]
@@ -595,7 +719,7 @@ def main() -> None:
             cur_rows = h3_res[vname][state_key]["_seed_rows"]
             h3_res[vname][state_key]["contrast_vs_healthy"] = {
                 k: _paired_ci([r[k] for r in cur_rows], [r[k] for r in ref_rows])
-                for k in ("sup_gamma_raw", "sup_gamma_peak_db", "sup_gamma_self", "sup_gamma_cross", "S_epv_gamma_coh")
+                for k in contrast_metrics
             }
         # Dissociation: stimulus-induced gamma shift Delta_stim = (Stim - Spont) perturbed minus healthy
         h3_res[vname]["stimulus_evoked_delta_vs_healthy"] = {
@@ -611,16 +735,34 @@ def main() -> None:
             ),
         }
 
+    contrast_rm_vs_unmatched: dict[str, Any] = {}
+    for rm_name, un_name in (
+        ("H3_Red_S_PV_50_RateMatched", "H3_Red_S_PV_50"),
+        ("H3_Red_S_SST_50_RateMatched", "H3_Red_S_SST_50"),
+    ):
+        pair_dict: dict[str, Any] = {}
+        for state_key in ("spontaneous", "stim_dc"):
+            rm_rows = h3_res[rm_name][state_key]["_seed_rows"]
+            un_rows = h3_res[un_name][state_key]["_seed_rows"]
+            c_dict = {
+                k: _paired_ci([r[k] for r in rm_rows], [r[k] for r in un_rows])
+                for k in contrast_metrics
+            }
+            h3_res[rm_name][state_key]["contrast_rate_matched_vs_unmatched"] = c_dict
+            pair_dict[state_key] = c_dict
+        contrast_rm_vs_unmatched[f"{rm_name}_vs_{un_name}"] = pair_dict
+
     # Strip private curves before JSON dump
     curves_for_fig: dict[str, Any] = {
         k: {"p_sup": v.pop("_p_sup_mean"), "resid_db": v.pop("_resid_db_mean")} for k, v in stim_arms.items()
     }
     for v in stim_arms.values():
         v.pop("_seed_rows", None)
-    h3_curves = {}
     for vname, vd in h3_res.items():
-        h3_curves[vname] = {"spont_p": vd["spontaneous"].pop("_p_sup_mean"), "stim_p": vd["stim_dc"].pop("_p_sup_mean"),
-                            "spont_resid": vd["spontaneous"].pop("_resid_db_mean"), "stim_resid": vd["stim_dc"].pop("_resid_db_mean")}
+        vd["spontaneous"].pop("_p_sup_mean", None)
+        vd["stim_dc"].pop("_p_sup_mean", None)
+        vd["spontaneous"].pop("_resid_db_mean", None)
+        vd["stim_dc"].pop("_resid_db_mean", None)
         vd["spontaneous"].pop("_seed_rows", None)
         vd["stim_dc"].pop("_seed_rows", None)
 
@@ -628,64 +770,134 @@ def main() -> None:
         "schema_version": "lansa_scz.h0_h3_healthy_gamma.v1",
         "smoke_mode": bool(args.smoke),
         "seeds": seeds,
+        "jax_backend": backend,
+        "jaxfne_version": str(jaxfne.__version__),
+        "jomission_path": str(jomission_path),
         "operator": "O1_LSA_excl0.030",
         "kirchhoff_err": float(kcl_p),
         "stages_h0_h2": stim_arms,
+        "contrast_shared_vs_indep": contrast_shared_vs_indep,
         "stage_h3_perturbations": h3_res,
+        "contrast_rate_matched_vs_unmatched": contrast_rm_vs_unmatched,
         "freqs_fine_hz": FREQS_FINE.tolist(),
         "runtime_s": round(time.perf_counter() - t0, 2),
     }
     OUT_JSON.parent.mkdir(parents=True, exist_ok=True)
     OUT_JSON.write_text(json.dumps(out, indent=2), encoding="utf-8")
 
-    # 3-panel scientific figure
-    fig, axes = plt.subplots(1, 3, figsize=(14.4, 4.5), constrained_layout=True)
+    # 2x2 scientific figure
+    fig, axes = plt.subplots(2, 2, figsize=(13.5, 8.2), constrained_layout=True)
 
     # Panel A: Superficial 1/f-subtracted spectra under H0 vs H1 nonoscillatory drives
-    ax = axes[0]
+    ax = axes[0, 0]
     cols_h = {
-        "H0_Spontaneous": ("black", "H0 Spont"),
-        "H1_DC_Step": ("#1f77b4", "H1 DC Step"),
-        "H1_Poisson_Shot": ("#2ca02c", "H1 Poisson"),
-        "H1_SlowEnv_1Hz": ("#ff7f0e", "H1 Slow 1Hz"),
-        "H1_MatchedRate_Bg": ("#9467bd", "H1 MatchedRate"),
+        "H0_Spontaneous": ("black", "H0 Spont", "-"),
+        "H1_DC_Step": ("#1f77b4", "H1 DC Step", "-"),
+        "H1_Poisson_Shot": ("#2ca02c", "H1 Pois Shared", "-"),
+        "H1_Poisson_Shot_Indep": ("#17becf", "H1 Pois Indep", "--"),
+        "H1_SlowEnv_1Hz": ("#ff7f0e", "H1 Slow 1Hz", "-"),
+        "H1_MatchedRate_Bg": ("#9467bd", "H1 MatchedRate", "-"),
     }
-    for k, (col, lbl) in cols_h.items():
-        ax.plot(FREQS_FINE, curves_for_fig[k]["resid_db"], color=col, lw=1.4, label=lbl)
+    for k, (col, lbl, ls) in cols_h.items():
+        ax.plot(FREQS_FINE, curves_for_fig[k]["resid_db"], color=col, lw=1.4, ls=ls, label=lbl)
     ax.axvspan(30.0, 90.0, color="#d62728", alpha=0.07)
-    ax.axhline(3.0, color="#d62728", ls="--", lw=1.0, label="3 dB Narrowband Ref")
+    ax.axhline(3.0, color="#d62728", ls="--", lw=1.0, label="3 dB Ref")
     ax.set_xlim(4.0, 120.0)
     ax.set_xlabel("Frequency (Hz)")
     ax.set_ylabel("Aperiodic-subtracted LFP power (dB)")
     ax.set_title("A. H0-H2 Superficial Residual Spectrum")
-    ax.legend(frameon=False, fontsize=7.0)
+    ax.legend(frameon=False, fontsize=7.2, ncol=2)
 
     # Panel B: Self vs Cross Gamma Power & Circular-Shift Control
-    ax = axes[1]
-    arms_b = ["H0_Spontaneous", "H1_DC_Step", "H1_Poisson_Shot", "H1_MatchedRate_Bg"]
-    lbls_b = ["H0 Spont", "H1 DC", "H1 Pois", "H1 MatchR"]
+    ax = axes[0, 1]
+    arms_b = ["H0_Spontaneous", "H1_DC_Step", "H1_Poisson_Shot", "H1_Poisson_Shot_Indep", "H1_MatchedRate_Bg"]
+    lbls_b = ["H0 Spont", "H1 DC", "H1 Pois\nShared", "H1 Pois\nIndep", "H1 Match\nRate"]
     xb = np.arange(len(arms_b))
     w = 0.25
-    ax.bar(xb - w, [stim_arms[a]["sup_gamma_self"]["mean"] for a in arms_b], width=w, color="#1f77b4", label="P_self")
-    ax.bar(xb, [stim_arms[a]["sup_gamma_cross"]["mean"] for a in arms_b], width=w, color="#d62728", label="P_cross")
-    ax.bar(xb + w, [stim_arms[a]["circular_shift_mean"]["sup_gamma_raw"] for a in arms_b], width=w, color="#7f7f7f", label="CircShift (null)")
+    ax.bar(
+        xb - w,
+        [stim_arms[a]["sup_gamma_self"]["mean"] for a in arms_b],
+        yerr=[stim_arms[a]["sup_gamma_self"]["sem"] for a in arms_b],
+        width=w, color="#1f77b4", capsize=2.5, label="P_self",
+    )
+    ax.bar(
+        xb,
+        [stim_arms[a]["sup_gamma_cross"]["mean"] for a in arms_b],
+        yerr=[stim_arms[a]["sup_gamma_cross"]["sem"] for a in arms_b],
+        width=w, color="#d62728", capsize=2.5, label="P_cross",
+    )
+    ax.bar(
+        xb + w,
+        [stim_arms[a]["circular_shift_mean"]["sup_gamma_raw"] for a in arms_b],
+        width=w, color="#7f7f7f", label="CircShift (null)",
+    )
     ax.set_xticks(xb)
-    ax.set_xticklabels(lbls_b, fontsize=8)
+    ax.set_xticklabels(lbls_b, fontsize=7.8)
     ax.set_ylabel("Superficial [30-90 Hz] mean power")
-    ax.set_title("B. Self vs. Cross Covariance Decomposition")
+    ax.set_title("B. Self vs. Cross Covariance & Shared-Input Control")
+    ax.margins(y=0.12)
     ax.legend(frameon=False, fontsize=7.5)
 
-    # Panel C: H3 PV/SST perturbations (Spontaneous vs Stimulus-Driven gamma power & peak dB)
-    ax = axes[2]
+    # Panel C: H3 PV/SST perturbations (including RateMatched)
+    ax = axes[1, 0]
     xh = np.arange(len(h3_variants))
-    lbls_h = ["Healthy", "-50% S_PV", "-50% S_SST", "-50% Both", "PV tau 8ms"]
-    ax.bar(xh - 0.18, [h3_res[v]["spontaneous"]["sup_gamma_raw"]["mean"] for v in h3_variants], width=0.36, color="#7f7f7f", label="Spontaneous")
-    ax.bar(xh + 0.18, [h3_res[v]["stim_dc"]["sup_gamma_raw"]["mean"] for v in h3_variants], width=0.36, color="#1f77b4", label="H1 DC Stim")
+    lbls_h = ["Healthy", "-50% PV", "-50% PV\n(RateM)", "-50% SST", "-50% SST\n(RateM)", "-50% Both", "PV tau 8ms"]
+    ax.bar(
+        xh - 0.18,
+        [h3_res[v]["spontaneous"]["sup_gamma_raw"]["mean"] for v in h3_variants],
+        yerr=[h3_res[v]["spontaneous"]["sup_gamma_raw"]["sem"] for v in h3_variants],
+        width=0.36, color="#7f7f7f", capsize=2.5, label="Spontaneous",
+    )
+    ax.bar(
+        xh + 0.18,
+        [h3_res[v]["stim_dc"]["sup_gamma_raw"]["mean"] for v in h3_variants],
+        yerr=[h3_res[v]["stim_dc"]["sup_gamma_raw"]["sem"] for v in h3_variants],
+        width=0.36, color="#1f77b4", capsize=2.5, label="H1 DC Stim",
+    )
     ax.set_xticks(xh)
-    ax.set_xticklabels(lbls_h, rotation=22, ha="right", fontsize=7.8)
+    ax.set_xticklabels(lbls_h, rotation=18, ha="right", fontsize=7.6)
     ax.set_ylabel("Superficial [30-90 Hz] LFP power")
-    ax.set_title("C. H3 E-PV / E-SST Perturbation Response")
+    ax.set_title("C. H3 PV / SST & Rate-Matched Perturbations")
+    ax.margins(y=0.12)
     ax.legend(frameon=False, fontsize=7.5)
+
+    # Panel D: Superficial gamma synaptic current component decomposition
+    ax = axes[1, 1]
+    arms_d = [
+        ("H0 Spont", h3_res["H3_Healthy"]["spontaneous"]),
+        ("H1 DC", h3_res["H3_Healthy"]["stim_dc"]),
+        ("-50% PV\nStim", h3_res["H3_Red_S_PV_50"]["stim_dc"]),
+        ("-50% PV\nRM Stim", h3_res["H3_Red_S_PV_50_RateMatched"]["stim_dc"]),
+        ("-50% SST\nRM Stim", h3_res["H3_Red_S_SST_50_RateMatched"]["stim_dc"]),
+    ]
+    xd = np.arange(len(arms_d))
+    comp_specs = [
+        ("AMPA_local", "#1f77b4", "AMPA local"),
+        ("AMPA_S2D", "#17becf", "AMPA S->D"),
+        ("PV", "#d62728", "PV"),
+        ("SST_VIP", "#2ca02c", "SST+VIP"),
+        ("cross_component", "#9467bd", "Cross-comp"),
+    ]
+    wd = 0.15
+    for ci, (cname, ccol, clbl) in enumerate(comp_specs):
+        offs = (ci - 2.0) * wd
+        vals_c = [arm_d["sup_gamma_components"][cname]["mean"] for _, arm_d in arms_d]
+        ax.bar(xd + offs, vals_c, width=wd, color=ccol, label=clbl)
+    ax.axhline(0.0, color="black", lw=0.8)
+    for xi, (_, arm_d) in enumerate(arms_d):
+        ym = max(arm_d["sup_gamma_components"][c]["mean"] for c, _, _ in comp_specs)
+        ax.text(
+            xi,
+            ym * 1.04,
+            f"S/D={arm_d['sup_deep_gamma_ratio']['mean']:.2f}\nr_gm={arm_d['r_gm40']['mean']:.2f}",
+            ha="center", va="bottom", fontsize=6.8,
+        )
+    ax.set_xticks(xd)
+    ax.set_xticklabels([lbl for lbl, _ in arms_d], fontsize=7.6)
+    ax.set_ylabel("Component [30-90 Hz] LFP power")
+    ax.set_title("D. Current Component Attribution & S/D Ratio")
+    ax.margins(y=0.22)
+    ax.legend(frameon=False, fontsize=7.0, ncol=2, loc="lower left")
 
     fig.suptitle(f"SCZ-H0-H3: Healthy 5,000-Neuron LANSA Column Under Nonoscillatory Visual Drive (n={len(seeds)})")
     fig.savefig(OUT_FIG, dpi=180)

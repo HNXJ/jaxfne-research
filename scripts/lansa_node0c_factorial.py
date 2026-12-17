@@ -25,9 +25,6 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
-JAXFNE_REPO = Path("/mnt/d/repos/jaxfne")
-if str(JAXFNE_REPO) not in sys.path:
-    sys.path.insert(0, str(JAXFNE_REPO))
 if str(ROOT / "scripts") not in sys.path:
     sys.path.insert(0, str(ROOT / "scripts"))
 

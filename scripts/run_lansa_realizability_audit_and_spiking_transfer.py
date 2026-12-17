@@ -19,10 +19,8 @@ import numpy as np
 from scipy import signal
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-JAXFNE_REPO = pathlib.Path("/mnt/d/repos/jaxfne")
-for _p in (str(ROOT), str(JAXFNE_REPO)):
-    if _p not in sys.path:
-        sys.path.insert(0, _p)
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 from jomission.harness import gates as _harness_gates  # noqa: F401,E402
 from jomission.laminar import emergence_adex as em  # noqa: E402

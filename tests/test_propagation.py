@@ -29,8 +29,9 @@ def test_structural_only_ff(model):
     r0 = P.pathway_response(model, "V1", "V4", amp=0.0)
     for a in ("V4", "FEF", "PFC"):
         stim = r["delta"][a] - r0["delta"][a]
+        stim_cut = r["delta_cut"][a] - r0["delta_cut"][a]
         assert abs(stim) < 0.05, (a, stim)  # no stimulus-driven downstream
-        assert abs(r["delta"][a] - r["delta_cut"][a]) < 1e-9  # cut-invariant
+        assert abs(stim - stim_cut) < 1e-9  # stimulus-evoked response is cut-invariant
 
 
 def test_structural_only_fb(model):

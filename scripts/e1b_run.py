@@ -93,8 +93,8 @@ def main():
             rec["peak_e1b"] = peak(e, BAND_E1B)
             rec["peak_e1_sealed_band_reference"] = peak(e, BAND_E1)
             rec["rates_Hz"] = {k: float(v) for k, v in
-                               ca.population_rates(counts, dt=DT, sizes=r["sizes"], pops=ca.POPS,
-                                                   discard_s=ca.DISCARD_S).items()}
+                               ca.population_rates(counts, dt_ms=DT * 1000.0, sizes=r["sizes"], pops=ca.POPS,
+                                                   discard_ms=ca.DISCARD_S * 1000.0).items()}
         rec["outcome"] = "SMOKE complete (cost probe, not scored)" if a.smoke_T_s else "complete"
         code = 0
     rec["finished_utc"] = now()

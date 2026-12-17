@@ -29,10 +29,10 @@ import numpy as np  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 CANONICAL_JAXFNE = Path("/mnt/e/repos/jaxfne")
-_jf_site = os.environ.get("JAXFNE_SITE") or str(CANONICAL_JAXFNE)
-for _k in [k for k in sys.modules if k == "jaxfne" or k.startswith("jaxfne.")]:
-    del sys.modules[_k]
-sys.path[:] = [_jf_site] + [p for p in sys.path if p != _jf_site]
+if os.environ.get("JAXFNE_SITE"):
+    _jf_site = os.environ["JAXFNE_SITE"]
+    if _jf_site not in sys.path:
+        sys.path.insert(0, _jf_site)
 
 for _p in (str(ROOT), str(ROOT / "scripts")):
     if _p not in sys.path:
@@ -46,7 +46,7 @@ import lansa_cl1_tier2_run as t2r  # noqa: E402
 import lansa_node0_replay as n0r  # noqa: E402
 
 jax = s1q.jax
-jtfne, ca, _, _, ea2 = s1q._swap_jaxfne(CANONICAL_JAXFNE, need_ca2=True)
+jtfne, ca, ea2 = s1q.jtfne, s1q.ca, s1q.ea2
 c0 = s1q.c0
 cs = s1q.cs
 

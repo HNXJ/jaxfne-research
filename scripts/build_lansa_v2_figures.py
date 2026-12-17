@@ -14,10 +14,8 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
-_jf_site = os.environ.get("JAXFNE_SITE") or "/mnt/e/repos/jaxfne"
-for _k in [k for k in sys.modules if k == "jaxfne" or k.startswith("jaxfne.")]:
-    del sys.modules[_k]
-sys.path[:] = [_jf_site] + [p for p in sys.path if p != _jf_site]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 if str(ROOT / "scripts") not in sys.path:
     sys.path.insert(0, str(ROOT / "scripts"))
 

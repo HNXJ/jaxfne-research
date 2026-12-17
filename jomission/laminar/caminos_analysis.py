@@ -101,9 +101,8 @@ def analyze_run(counts, dt, sizes, pe_threshold=PE_THRESHOLD):
     arr = _as_float_counts(counts)
     keep = arr[kept_slice(arr.shape[0], dt)]
     spikes = {p: int(keep[:, i].sum()) for i, p in enumerate(POPS)}
-    # Seconds form: accepted by JaxFNE 0.5.8 (the pinned authority) and by 0.5.9,
-    # where it is deprecated. Same quantity as the ms form, equal up to rounding.
-    rates = population_rates(arr, dt=dt, sizes=sizes, pops=POPS, discard_s=DISCARD_S)
+    # Milliseconds form (required by JaxFNE >= 0.5.10; seconds form dt/discard_s removed in 0.5.10).
+    rates = population_rates(arr, dt_ms=dt * 1000.0, sizes=sizes, pops=POPS, discard_ms=DISCARD_S * 1000.0)
     out = {
         "rates_Hz": rates,
         "spikes_kept": spikes,

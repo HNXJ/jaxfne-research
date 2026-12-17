@@ -35,11 +35,8 @@ PY_058 = "/home/hamm/.venvs/jomission058/bin/python"
 
 if os.environ.get("JAXFNE_SITE"):
     _jf_site = os.environ["JAXFNE_SITE"]
-else:
-    _jf_site = str(CANONICAL_JAXFNE)
-for _k in [k for k in sys.modules if k == "jaxfne" or k.startswith("jaxfne.")]:
-    del sys.modules[_k]
-sys.path[:] = [_jf_site] + [p for p in sys.path if p != _jf_site]
+    if _jf_site not in sys.path:
+        sys.path.insert(0, _jf_site)
 
 for _p in (str(ROOT), str(ROOT / "scripts")):
     if _p not in sys.path:

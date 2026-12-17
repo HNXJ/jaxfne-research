@@ -11,11 +11,11 @@ requires-python = ">=3.11"
 license = { text = "MIT" }
 authors = [{ name = "H N" }]
 dependencies = [
-    "jax>=0.4.25,<0.11",
-    "jaxlib>=0.4.25,<0.11",
+    "jax>=0.4.25",
+    "jaxlib>=0.4.25",
     "numpy>=1.24",
     "scipy>=1.10",
-    "jaxfne==0.5.8",
+    "jaxfne==0.5.17",
 ]
 keywords = ["neuroscience", "omission", "laminar", "jaxfne", "predictive coding"]
 

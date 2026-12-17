@@ -15,11 +15,13 @@ from jomission.dynamics.plasticity_trajectory import (
 def test_plasticity_partition_exhaustive():
     model = build_jomission_model(n_per_area=100, seed=0)
     part = EdgePartition.from_model(model)
-    assert part.n_edges == 10666
+    # jaxfne 0.5.17 vectorized within-area sampling (results/jaxfne_0517_migration.json):
+    # 0.5.8 had 10666 (recurrent 10076, FF 287, FB 303); 0.5.17 has 10836 (recurrent 10246, FF 287, FB 303).
+    assert part.n_edges == 10836
 
     pt_counts = {pt: sum(1 for p in part.projection_types if p == pt) for pt in ('recurrent', 'FF', 'FB')}
     assert sum(pt_counts.values()) == part.n_edges
-    assert pt_counts['recurrent'] == 10076
+    assert pt_counts['recurrent'] == 10246
     assert pt_counts['FF'] == 287
     assert pt_counts['FB'] == 303
 

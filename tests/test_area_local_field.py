@@ -40,7 +40,9 @@ def test_jaxfne_api_has_no_area_selector():
     assert "area" not in sig_proj.parameters, (
         f"project_laminar_sources unexpectedly has area param: {sig_proj}"
     )
-    assert set(sig_proj.parameters) == {"sources", "positions", "n_contacts", "width", "mode", "dtype"}
+    assert set(sig_proj.parameters) == {
+        "sources", "positions", "n_contacts", "width", "mode", "dtype", "column_height_mm"
+    }
 
     sig_probe = inspect.signature(probe_laminar_modes)
     assert "area" not in sig_probe.parameters, f"probe_laminar_modes unexpectedly has area: {sig_probe}"

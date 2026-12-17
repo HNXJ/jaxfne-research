@@ -25,8 +25,7 @@ import numpy as np
 from scipy import signal, stats
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-JAXFNE_REPO = pathlib.Path("/mnt/d/repos/jaxfne")
-for _p in (str(ROOT), str(ROOT / "scripts"), str(JAXFNE_REPO)):
+for _p in (str(ROOT), str(ROOT / "scripts")):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 

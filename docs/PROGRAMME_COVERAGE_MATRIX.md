@@ -1,6 +1,6 @@
 # Programme Reference Coverage Matrix (`JaxFNE-Research`: `G-LANSA`, `G-LANSA-SCZ`, `G-FIXATION-GLO`, `G-FIXATION-OGLO`, `G-AGSDR`)
 
-Generated: 2026-12-12 (updated through Phase 7: 2026-12-13, `8ed4488`). Reconciles the three-goal progressive programme with primary literature, canonical paradigm code (`jomission/paradigm/`), and existing sealed holds.
+Generated: 2026-12-12 (updated through Phase 7: 2026-12-13, `8ed4488`). Reconciles the five-programme research portfolio with primary literature, canonical paradigm code (`jomission/paradigm/`), and existing sealed holds.
 
 ---
 
