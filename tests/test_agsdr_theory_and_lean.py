@@ -61,6 +61,10 @@ def test_agsdr_lean_formalization_integrity() -> None:
         "AgsdrLean.gradient_only_impossibility_regret",
         "AgsdrLean.stale_mixGrad_error_bound",
         "AgsdrLean.stale_mse_error_bound",
+        "AgsdrLean.augmented_state_distinguishes_zero_regret",
+        "AgsdrLean.state_insufficiency_reverts_to_impossibility",
+        "AgsdrLean.adaptive_recompute_budget_invariant",
+        "AgsdrLean.budget_enforced_mse_staleness_bound",
     ):
         assert f"'{thm}' depends on axioms: [propext, Classical.choice, Quot.sound]" in receipt
 

@@ -477,6 +477,68 @@ theorem stale_mse_error_bound (α : ℝ) (S R δ g : E) (Δ : ℝ)
 
 end Staleness
 
+section StateResolutionAndAdaptiveCompute
+
+/-- T17a: State-augmented sufficiency (resolving T15 impossibility). When gradient
+observables match (`O_A = O_B`) yet augmented state observables separate environments
+(`σ_A ≠ σ_B`), there exists a controller `ctrlPlus : Obs → State → ℝ` achieving zero
+minimax regret across both environments (`regretA αA = 0` and `regretB αB = 0`). -/
+theorem augmented_state_distinguishes_zero_regret {Obs State : Type*} [DecidableEq State]
+    (O_A O_B : Obs) (σ_A σ_B : State) (hsep : σ_A ≠ σ_B)
+    (regretA regretB : ℝ → ℝ) (αA αB : ℝ)
+    (hzeroA : regretA αA = 0) (hzeroB : regretB αB = 0) :
+    ∃ ctrlPlus : Obs → State → ℝ,
+      max (regretA (ctrlPlus O_A σ_A)) (regretB (ctrlPlus O_B σ_B)) = 0 := by
+  refine ⟨fun _ s => if s = σ_A then αA else αB, ?_⟩
+  have hne : σ_B ≠ σ_A := hsep.symm
+  simp [hne, hzeroA, hzeroB]
+
+/-- T17b: Necessary separation boundary. If an augmented state proxy fails to separate
+environments (`σ_A = σ_B` alongside `O_A = O_B`), then any state-augmented controller still
+incurs the T15 minimax regret lower bound `min cA cB * ((αA - αB)^2 / 4) > 0`. -/
+theorem state_insufficiency_reverts_to_impossibility {Obs State : Type*}
+    (ctrlPlus : Obs → State → ℝ) (O_A O_B : Obs) (σ_A σ_B : State)
+    (hobs : O_A = O_B) (hσ : σ_A = σ_B)
+    (regretA regretB : ℝ → ℝ) (αA αB cA cB : ℝ)
+    (hcA : 0 < cA) (hcB : 0 < cB) (hne : αA ≠ αB)
+    (hquadA : ∀ a, cA * (a - αA) ^ 2 ≤ regretA a)
+    (hquadB : ∀ a, cB * (a - αB) ^ 2 ≤ regretB a) :
+    0 < min cA cB * ((αA - αB) ^ 2 / 4) ∧
+      min cA cB * ((αA - αB) ^ 2 / 4) ≤
+        max (regretA (ctrlPlus O_A σ_A)) (regretB (ctrlPlus O_B σ_B)) := by
+  let ctrlPair : (Obs × State) → ℝ := fun p => ctrlPlus p.1 p.2
+  have hpair : (O_A, σ_A) = (O_B, σ_B) := Prod.ext hobs hσ
+  exact gradient_only_impossibility_regret ctrlPair (O_A, σ_A) (O_B, σ_B) hpair
+    regretA regretB αA αB cA cB hcA hcB hne hquadA hquadB
+
+/-- T18: Adaptive `K_R(t)` budget invariant. Whenever the `α`-weighted drift proxy satisfies
+`(1 - α) * Δ ≤ ε` (recomputation budget `ε`), cached auxiliary perturbation is uniformly
+bounded by `ε` regardless of the recomputation interval `K_R`. -/
+theorem adaptive_recompute_budget_invariant {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E]
+    (α : ℝ) (S R δ : E) (Δ ε : ℝ)
+    (hα1 : α ≤ 1) (hδ : ‖δ‖ ≤ Δ) (hbudget : (1 - α) * Δ ≤ ε) :
+    ‖mixGrad α S (R - δ) - mixGrad α S R‖ ≤ ε :=
+  (stale_mixGrad_error_bound α S R δ Δ hα1 hδ).trans hbudget
+
+/-- T19: Explicit `L`-smooth MSE staleness overhead bound linking T16b to budget `ε`.
+Whenever `(1 - α) * Δ ≤ ε` (e.g., enforced by an adaptive `K_R(t)` trigger), the extra
+staleness term `2 * ((1 - α) * Δ)^2` in `stale_mse_error_bound` is bounded by `2 * ε^2`. -/
+theorem budget_enforced_mse_staleness_bound {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E]
+    (α : ℝ) (S R δ g : E) (Δ ε : ℝ)
+    (hα0 : 0 ≤ 1 - α) (hα1 : α ≤ 1) (hδ : ‖δ‖ ≤ Δ)
+    (hΔ0 : 0 ≤ ‖δ‖) (hbudget : (1 - α) * Δ ≤ ε) :
+    ‖mixGrad α S (R - δ) - g‖ ^ 2 ≤ 2 * ‖mixGrad α S R - g‖ ^ 2 + 2 * ε ^ 2 := by
+  have h0Δ : 0 ≤ Δ := hΔ0.trans hδ
+  have hprod0 : 0 ≤ (1 - α) * Δ := mul_nonneg hα0 h0Δ
+  have hε0 : 0 ≤ ε := hprod0.trans hbudget
+  have hsq : ((1 - α) * Δ) ^ 2 ≤ ε ^ 2 := by nlinarith
+  have hbase := stale_mse_error_bound α S R δ g Δ hα1 hδ
+  linarith
+
+end StateResolutionAndAdaptiveCompute
+
 end InformationAndStaleness
 
 end

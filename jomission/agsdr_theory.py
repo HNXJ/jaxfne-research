@@ -211,6 +211,113 @@ class MultiscaleAdaptiveController:
         return self.cached_alpha
 
 
+class AdaptiveComputeGSDRController:
+    """T16/T18-guided adaptive auxiliary-gradient recomputation controller K_R(t).
+
+    Uses ONLY inexpensive observables (zero auxiliary backward pass needed to decide):
+      - accumulated parameter drift `d_W(t) = sum_{s=tau}^{t-1} ||W_{s+1} - W_s||_2`
+      - normalized supervised-gradient shift `delta_S(t) = ||S_t - S_tau||_2 / max(||S_tau||_2, eps)`
+      - alpha-weighted budget trigger `(1 - alpha_t) * drift_scale * (d_W + delta_S) > eps_budget`
+        plus abrupt transition override when `delta_S > transition_thresh` or `age >= k_max`.
+    """
+
+    def __init__(
+        self,
+        eps_budget: float = 0.25,
+        drift_scale: float = 1.0,
+        transition_thresh: float = 1.25,
+        k_min: int = 1,
+        k_max: int = 12,
+        ema_decay: float = 0.88,
+        alpha_ema_decay: float = 0.82,
+    ) -> None:
+        if k_min < 1 or k_max < k_min:
+            raise ValueError(f"Invalid bounds k_min={k_min}, k_max={k_max}")
+        self.eps_budget = float(eps_budget)
+        self.drift_scale = float(drift_scale)
+        self.transition_thresh = float(transition_thresh)
+        self.k_min = int(k_min)
+        self.k_max = int(k_max)
+        self.stats = AdaptiveRuleStats(ema_decay=ema_decay, alpha_ema_decay=alpha_ema_decay)
+        self.layer_stats: LayerwiseAdaptiveStats | None = None
+        self.step_count = 0
+        self.aux_evals = 0
+        self.alpha_updates = 0
+        self.steps_since_aux = 0
+        self.accum_w_drift = 0.0
+        self.s_anchor_vec: np.ndarray | None = None
+        self.w_prev_vec: np.ndarray | None = None
+        self.cached_r: Any = None
+        self.cached_alpha: Any = 0.5
+        self.intervals_history: list[int] = []
+
+    def observe_weight_step(self, w_curr_vec: np.ndarray) -> None:
+        """Update cumulative parameter displacement since last auxiliary recomputation."""
+        w_arr = np.asarray(w_curr_vec, dtype=np.float64)
+        if self.w_prev_vec is not None:
+            self.accum_w_drift += float(np.linalg.norm(w_arr - self.w_prev_vec))
+        self.w_prev_vec = w_arr.copy()
+
+    def should_recompute(self, s_vec: np.ndarray, alpha_mean: float) -> bool:
+        """Decide without evaluating R_t whether to recompute R_t on the current step."""
+        if self.cached_r is None or self.steps_since_aux >= self.k_max:
+            return True
+        if self.steps_since_aux < self.k_min:
+            return False
+        s_arr = np.asarray(s_vec, dtype=np.float64)
+        if self.s_anchor_vec is None:
+            return True
+        delta_s = float(np.linalg.norm(s_arr - self.s_anchor_vec)) / max(
+            float(np.linalg.norm(self.s_anchor_vec)), 1e-8
+        )
+        # Abrupt regime transition in supervised signal S_t -> immediate recompute if R active
+        if (1.0 - alpha_mean) > 0.05 and delta_s > self.transition_thresh:
+            return True
+        weighted_err = (1.0 - float(np.clip(alpha_mean, 0.0, 1.0))) * self.drift_scale * (
+            self.accum_w_drift + 0.35 * delta_s
+        )
+        return weighted_err > self.eps_budget
+
+    def step_layerwise(
+        self,
+        s_groups: dict[str, np.ndarray],
+        r_fn: Any,
+        w_curr_vec: np.ndarray,
+    ) -> tuple[dict[str, float], dict[str, np.ndarray]]:
+        """Run one layer-wise AGSDR-B step with T18 adaptive auxiliary recomputation K_R(t)."""
+        s_flat = {k: np.asarray(v, dtype=np.float64).ravel() for k, v in s_groups.items()}
+        if self.layer_stats is None:
+            self.layer_stats = LayerwiseAdaptiveStats(
+                list(s_flat.keys()),
+                ema_decay=self.stats.ema_decay,
+                alpha_ema_decay=self.stats.alpha_ema_decay,
+            )
+        self.observe_weight_step(w_curr_vec)
+        s_vec = np.concatenate([s_flat[k] for k in s_flat])
+        alpha_mean = (
+            float(np.mean(list(self.cached_alpha.values())))
+            if isinstance(self.cached_alpha, dict)
+            else float(self.cached_alpha)
+        )
+        recomp = self.should_recompute(s_vec, alpha_mean)
+        if recomp:
+            if self.cached_r is not None and self.steps_since_aux > 0:
+                self.intervals_history.append(self.steps_since_aux)
+            self.cached_r = r_fn()
+            self.aux_evals += 1
+            self.steps_since_aux = 0
+            self.accum_w_drift = 0.0
+            self.s_anchor_vec = s_vec.copy()
+            r_flat = {k: np.asarray(v, dtype=np.float64).ravel() for k, v in self.cached_r.items()}
+            lst = self.layer_stats.update(s_flat, r_flat)
+            self.cached_alpha = self.layer_stats.compute_alphas("AGSDR-B", lst)
+            self.alpha_updates += 1
+        self.steps_since_aux += 1
+        self.step_count += 1
+        assert isinstance(self.cached_alpha, dict) and isinstance(self.cached_r, dict)
+        return self.cached_alpha, self.cached_r
+
+
 def compute_candidate_alpha(mode: str, stats: dict[str, float], static_alpha: float = 0.5) -> float:
     """Evaluate alpha_t for supervised, static GSDR, or candidate AGSDR families."""
     if mode == "supervised":

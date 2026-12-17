@@ -6,7 +6,7 @@
 - **Result:** `Build completed successfully (3104 jobs).`
 - **Forbidden constructs (`sorry`, `admit`, `axiom`):** `0`
 
-## Verified Theorems (27 theorems covering T1–T16)
+## Verified Theorems (31 theorems covering T1–T19)
 
 ```text
 'AgsdrLean.supervised_equivalence' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -36,4 +36,8 @@
 'AgsdrLean.gradient_only_impossibility_regret' depends on axioms: [propext, Classical.choice, Quot.sound]
 'AgsdrLean.stale_mixGrad_error_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
 'AgsdrLean.stale_mse_error_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AgsdrLean.augmented_state_distinguishes_zero_regret' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AgsdrLean.state_insufficiency_reverts_to_impossibility' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AgsdrLean.adaptive_recompute_budget_invariant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AgsdrLean.budget_enforced_mse_staleness_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```

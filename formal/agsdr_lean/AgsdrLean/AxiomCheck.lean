@@ -27,3 +27,7 @@ import AgsdrLean.AdaptiveMixing
 #print axioms AgsdrLean.gradient_only_impossibility_regret
 #print axioms AgsdrLean.stale_mixGrad_error_bound
 #print axioms AgsdrLean.stale_mse_error_bound
+#print axioms AgsdrLean.augmented_state_distinguishes_zero_regret
+#print axioms AgsdrLean.state_insufficiency_reverts_to_impossibility
+#print axioms AgsdrLean.adaptive_recompute_budget_invariant
+#print axioms AgsdrLean.budget_enforced_mse_staleness_bound
