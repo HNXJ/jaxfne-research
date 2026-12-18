@@ -242,15 +242,8 @@ def assign_polarity(
             # large effect but not significant -> UNRESOLVED (underpowered)
             return "UNRESOLVED"
     else:
-        # effect below threshold
-        if p_value is not None and p_value >= alpha:
-            return "NEGATIVE"
-        elif p_value is None:
-            return "NEGATIVE"
-        else:
-            # effect small but p significant? Could be tiny but significant -> still NEGATIVE per threshold
-            # Keep NEGATIVE as effect size dominates
-            return "NEGATIVE"
+        # effect below threshold (effect size dominates even if p is significant)
+        return "NEGATIVE"
 
 
 # ---------------------------------------------------------------------------

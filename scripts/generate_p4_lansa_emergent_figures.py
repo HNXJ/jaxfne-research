@@ -6,7 +6,6 @@ from __future__ import annotations
 
 import json
 import pathlib
-import sys
 
 import matplotlib
 
@@ -135,7 +134,7 @@ def make_v0_architecture(p4: dict) -> None:
     for name, zmm, y0, ntot, pop_line, note in boxes:
         rect = FancyBboxPatch((0.6, y0), 8.8, 2.25, boxstyle="round,pad=0.1,rounding_size=0.15", fc="#F8F9FA", ec="#2C3E50", lw=1.2)
         ax.add_patch(rect)
-        ax.text(0.85, y0 + 1.9, f"{name}   depth {zmm:+.1f} mm   {tot if False else ntot}", fontsize=10, fontweight="bold", color="#1A252F")
+        ax.text(0.85, y0 + 1.9, f"{name}   depth {zmm:+.1f} mm   {ntot}", fontsize=10, fontweight="bold", color="#1A252F")
         ax.text(0.85, y0 + 1.45, pop_line, fontsize=8.8, color="#2C3E50")
         ax.text(0.85, y0 + 0.55, note, fontsize=8.0, color="#444444")
 

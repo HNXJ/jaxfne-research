@@ -1,6 +1,6 @@
 # LANSA-P12 Specification: Endogenous Two-Area Interareal Loop & Superficial Theta Emergence
 
-**Status:** `AUTHORIZED — SEALED FOR EXECUTION (Owner Hamm 2026-12-17)`  
+**Status:** `CLOSED — BOUNDED NEGATIVE ON INVERSION; POSITIVE ON INTERAREAL COHERENCE (Owner Ruling 2026-12-17; see §6)`  
 **Date:** `2026-12-17`  
 **Execution Authority:** `jaxfne 0.5.17` (`manifests/current_state.json`, wheel digest `c0a21104...`)  
 **Analytical Pre-Qualification Receipt:** `results/lansa_divergence/lansa_p12_loop_theory_v1.json`, `results/lansa_divergence/fig_lansa_p12_loop_theory.png` (verified by `tests/test_lansa_p12_loop_theory.py`)

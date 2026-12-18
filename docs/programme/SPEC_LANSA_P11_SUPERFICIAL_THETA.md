@@ -1,7 +1,7 @@
 # SPEC_LANSA_P11_SUPERFICIAL_THETA — Endogenous Superficial Theta Emergence
 
 **Programme:** LANSA (`jaxfne-research`)  
-**Status:** Preregistered execution specification (3-seed GPU, `JaxFNE v0.5.8`, `O1_LSA_excl0.030`)  
+**Status:** `EXECUTED — BOUNDED NEGATIVE (FAILURE TO REPRODUCE)` (3-seed GPU, `JaxFNE v0.5.8`, `O1_LSA_excl0.030`; see §5)  
 **Outputs (to be generated):**
 - `results/lansa_divergence/lansa_p11_superficial_theta_v1.json`
 - `results/lansa_divergence/fig_lansa_p11_superficial_theta.png`

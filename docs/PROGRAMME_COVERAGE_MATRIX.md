@@ -147,7 +147,7 @@ Primary references: Westerberg, Xiong, Bastos et al. (local–global oddball / G
 
 ---
 
-## 3. Post-Phase-7 Diagnostic & Pre-Sealed Control Audits (2026-12-14)
+### 3.1 Post-Phase-7 Diagnostic & Pre-Sealed Control Audits (2026-12-14)
 - **LANSA P0 Negative `d'` Diagnostic (`results/lansa_divergence/lansa_phase7_negative_dprime_diagnostic_v1.json`, `tests/test_lansa_phase7_negative_dprime_diagnostic.py`):** Exact SE reproduction (`max_se_err = 0.000e+00`), deterministic LGN drive across tested seeds (0 and 59) by construction of `_build_lgn_cortical_drive`, integer-cycle DC cancellation (`5.7e-9 pA`), and non-integer-cycle linear DC bias (`-0.3349 pA` at `[200, 800] ms` `1.2` cycles vs. `-0.1521 pA` at `[200, 1000] ms` `1.6` cycles) that flips sign across spatial phase and opposes the positive rectified DC (`+0.563 pA`) and signed F1 (`+2.402 pA`) components. Decoder signs preserved without post-hoc flipping.
 - **Fixation-GLO Phase 3 `NameError` Repair & Part A Audit (`results/fixation_boat/fixation_glo_phase3_repro_audit_v1.json`, `tests/test_fixation_glo_phase3_repro_audit.py`):** `scripts/run_fixation_glo_phase3_demand_and_hierarchy.py` repaired with `globals().update(pa)`, `--out-json`, and seal-overwrite guard protecting sealed `fixation_glo_phase3_2025_v1.json`.
 - **LANSA Phase 7B Pre-Sealed Matched-Kinetics (`12/8 ms`) AMPA Control (`docs/laminar_motif/SPEC_PHASE7B_MATCHED_KINETICS_AMPA_2026-12-14.md`, `results/lansa_divergence/lansa_phase7b_matched_kinetics_ampa_v1.json`, `tests/test_lansa_phase7b_matched_kinetics_ampa.py`):** Under matched `(\tau_PV, \tau_SST, \tau_VIP) = (5, 12, 8) ms` (`n=8` seeds), `A10_Matched12_8` (`2.903x` conductance, `tau_AMPA=2 ms`) outperforms `A01_Matched12_8` (`0.3445x`, `tau_AMPA=6 ms`) on `rate_norm D/S_ab` (`1.129` vs. `0.898`, `p_sf = 0.03125`, nominal uncorrected) and `band_specificity_crossover_poisson` (`1.659` vs. `1.091`, `p_sf = 0.00781`, `0/8` positive), whereas `25 ms`-jitter-normalized `D/S_ab` (`0.972` vs. `0.893`, `p_sf = 0.172`, `3/8` positive) and `rate_norm M/D_gm` (`1.645` vs. `1.358`, `p_sf = 0.0781`, `2/8` positive) do not differ significantly.
@@ -224,3 +224,11 @@ Primary references: Westerberg, Xiong, Bastos et al. (local–global oddball / G
 - **LANSA-SCZ (`paper/jomission_scz/main.pdf`):** Prospective interneuron pathology pipeline (`SPEC_LANSA_SCZ_P0_P3.md`, `SCZ-P0–P2` blocked on `media-2.xlsx`) + unblocked healthy stimulus-gamma `SCZ-H0–H3` track.
 - **Fixation-GLO v2 (`paper/jomission_fixation_glo_v2_wx/main.pdf`):** Active (`83/100`, `dt=0.25 ms` refinement & M1/M2 decomposition integrated; `seed 2026` & `OGLO` holds preserved).
 - **AGSDR (`paper/jomission_agsdr/main.pdf`):** Active (`80/100`, `P0–P5a` & Lean `T1–T25` 41 theorems verified; `P5b–P5d` prospective).
+
+---
+
+## 10. Progress Update Through `d0eb836` (2026-12-18)
+- **LANSA (`P11–P15`, `jaxfne 0.5.17`):** `P11` (11 local-column arms, 3-seed GPU) closed as `BOUNDED NEGATIVE — FAILURE TO REPRODUCE`; `P12` (two-area `V1 <-> V4` loop) closed as `BOUNDED NEGATIVE ON INVERSION; POSITIVE ON INTERAREAL COHERENCE` (`15/15` `NO_THETA_RESONANCE`); `P13` (2×2 `Factor K × Factor R` factorial) executed as `INCONCLUSIVE` (`main_K` positive on net $\Delta_{\theta-\alpha\beta}$ and $\Gamma$, CI on $\Delta_{\mathrm{coh},S}$ spans zero); `P14–P15` follow-on mechanistic tracks advanced under `jaxfne 0.5.17`.
+- **LANSA-SCZ (`SCZ-H0–H3`, `M1–M4`, `M3b`):** Healthy stimulus-gamma baseline (`SCZ-H0–H3`) and mechanistic interneuron-pathology ladder (`M1–M4`, `M3b`) executed on `jaxfne 0.5.17`; `SCZ-P0–P2` empirical comparison remains blocked on `media-2.xlsx`.
+- **Fixation-GLO (`P2–P3`):** 3-area laminar spiking hierarchy (`V1 -> V4 -> PFC`), dual `500/531 ms` protocols, and `Fixation-GLO v2` manuscript (`paper/jomission_fixation_glo_v2_wx/main.pdf`) updated with `dt = 0.25 ms` refinement and `M1/M2` decomposition; `seed 2026` and `G-FIXATION-OGLO` holds strictly preserved.
+- **AGSDR (`Optax`):** Differentiable Optax calibration pipeline integrated alongside `P0–P5a` and Lean `T1–T25` verification.

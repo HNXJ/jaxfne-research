@@ -1,6 +1,6 @@
 # LANSA-P13 Specification: 2×2 Factorial Dissection of Superficial Alpha/Beta Covariance Bias
 
-**Status:** `AUTHORIZED — SEALED FOR EXECUTION (Owner Standing Authorization 2026-12-17)`  
+**Status:** `EXECUTED — INCONCLUSIVE (3-seed GPU, jaxfne 0.5.17; see §6)`  
 **Date:** `2026-12-17`  
 **Analytical Closure Receipt (Accepted):** `results/lansa_divergence/lansa_p13_ocma_triad_v1.json`, `results/lansa_divergence/fig_lansa_p13_ocma_triad.png` (verified by `tests/test_lansa_p13_ocma_triad.py`)  
 **Execution Authority:** `jaxfne 0.5.17` (`manifests/current_state.json`, wheel digest `c0a211045f95`)

@@ -85,14 +85,6 @@
      "scope": "commits"
     },
     {
-     "id": "L11-STALE-SYSTEM-JAXFNE",
-     "trigger": "`project_check.py` FAIL \"jaxfne identity: installed 0.4.25, execution authority 0.5.8\" and \"editable install\" on vwin-pc",
-     "cause": "the shared `C:\\Python314\\Lib\\site-packages` holds a stale jaxfne 0.4.25 (pre-0.5.8 leftover), not a project defect; the authority is `manifests/current_state.json`",
-     "repair": "run every jomission command with `D:\\venvs\\jomission\\Scripts\\python.exe` (venv, system site-packages visible, editable jaxfne `v0.5.8` worktree `D:\\repos\\_work\\jaxfne_v058` and editable jomission; rebuild: `python -m venv --system-site-packages D:\\venvs\\jomission`, `pip install --no-deps --no-build-isolation -e <jaxfne@v0.5.8>` then `-e <jomission>`); never pip-install into the shared Python; do not investigate 0.4.25 further",
-     "evidence": "`project_check.py --offline --no-tests` ends PROJECT_CHECK_PASS in the venv, FAIL in the shared Python, identical FAIL on clean dev 0366d2b",
-     "scope": "vwin-pc"
-    },
-    {
      "id": "L12-VERIFIER-PREMISE-AND-FULL-REVERIFY",
      "trigger": "a verifier lens FAILed on its own premise (empty examined set, absent word, assumed \"only\"), 4 times in one manuscript session",
      "cause": "lens prompts did not state the examined set or quote the checked sentence; each false FAIL cost a round, and one-sentence edits re-ran full verification",
