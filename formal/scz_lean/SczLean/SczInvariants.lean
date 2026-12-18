@@ -213,15 +213,22 @@ theorem compensated_loss_increases_shot_power
   linarith
 
 /-- T12: At matched reduced mean conductance (`0.5 * N₀ * g₀`), uncompensated structural
-cell loss (`0.5 * N₀, g₀`) has exactly `2×` the single-cell shot power of uniform
-synaptic efficacy loss (`N₀, 0.5 * g₀`), and strictly exceeds it for positive parameters. -/
+cell loss (`0.5 * N₀, g₀`) exceeds uniform synaptic efficacy loss (`N₀, 0.5 * g₀`) in
+total population current power by exactly `(1 / 4) * N₀ * g₀ ^ 2 * (ν - c) > 0` for
+imperfect pairwise correlation (`c < ν`). -/
 theorem uncomp_loss_exceeds_efficacy_loss_at_matched_mean
-    (N₀ g₀ ν : ℝ) (hN₀ : 0 < N₀) (hg₀ : 0 < g₀) (hν : 0 < ν) :
-    (N₀ / 2) * g₀ ^ 2 * ν = 2 * (N₀ * (g₀ / 2) ^ 2 * ν) ∧
-    N₀ * (g₀ / 2) ^ 2 * ν < (N₀ / 2) * g₀ ^ 2 * ν := by
-  have heq : (N₀ / 2) * g₀ ^ 2 * ν = 2 * (N₀ * (g₀ / 2) ^ 2 * ν) := by ring
+    (N₀ g₀ ν c : ℝ) (hN₀ : 0 < N₀) (hg₀ : 0 < g₀) (hνc : c < ν) :
+    popCurrentPower (N₀ / 2) g₀ ν c - popCurrentPower N₀ (g₀ / 2) ν c =
+      (1 / 4) * N₀ * g₀ ^ 2 * (ν - c) ∧
+    popCurrentPower N₀ (g₀ / 2) ν c < popCurrentPower (N₀ / 2) g₀ ν c := by
+  have heq :
+      popCurrentPower (N₀ / 2) g₀ ν c - popCurrentPower N₀ (g₀ / 2) ν c =
+        (1 / 4) * N₀ * g₀ ^ 2 * (ν - c) := by
+    unfold popCurrentPower
+    ring
   refine ⟨heq, ?_⟩
-  have hpos : 0 < N₀ * (g₀ / 2) ^ 2 * ν := by positivity
+  have hdiff : 0 < ν - c := sub_pos.mpr hνc
+  have hpos : 0 < (1 / 4) * N₀ * g₀ ^ 2 * (ν - c) := by positivity
   linarith
 
 /-- T13: Finite-sampling coherence attenuation: for `N ≥ 1` imperfectly correlated neurons
