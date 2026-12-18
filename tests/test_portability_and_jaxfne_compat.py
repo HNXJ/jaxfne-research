@@ -40,6 +40,7 @@ REPAIRED_SCRIPTS = (
     "scripts/run_fixation_glo_p1_drive_confound_closure.py",
     "scripts/run_fixation_glo_p2_multiscale_rf.py",
     "scripts/run_fixation_glo_p2_mechanistic_analysis.py",
+    "scripts/run_fixation_glo_p3_bottleneck_dissection.py",
     "scripts/run_fixation_acquisition_vs_retention.py",
     "scripts/run_fixation_diagnostic_oracle_and_5factor_audit.py",
     "scripts/run_fixation_dual_consolidation_and_freeze.py",
