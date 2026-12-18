@@ -1,6 +1,6 @@
 # SPEC_AGSDR_P5C_MECHANISTIC_IDENTIFICATION — Prospective Mechanistic Identification Protocol (v2)
 
-- **Status:** `AUTHORIZED AT 493aaf76 — EXECUTED ONCE ON 2026-12-18 (jaxfne==0.5.17, optax==0.2.9, mechanistic_verdict=INCONCLUSIVE on both tasks)`
+- **Status:** `CLOSED AT 946888ae — AUTHORIZED AT 493aaf76, EXECUTED ONCE ON 2026-12-18 (jaxfne==0.5.17, optax==0.2.9, mechanistic_verdict=INCONCLUSIVE on both tasks; negative & inconclusive results preserved verbatim)`
 - **Date:** `2026-12-18`
 - **Programme:** `AGSDR` (`HNXJ/jaxfne-research`)
 - **Pinned execution authority:** `jaxfne==0.5.17` + `optax==0.2.9` (`/home/hamm/.venvs/jaxfne/bin/python`)
