@@ -165,7 +165,7 @@
      "tests/test_lansa_phase8_p1_ampa_2x2.py",
      "tests/test_programme_phase8_p2_spectral_function_bridge.py"
     ],
-    "AGSDR Optax, theory/Lean, and P4-P5b benchmarks (unit/receipt, no heavy simulation)": [
+    "AGSDR Optax, theory/Lean, and P4-P5c benchmarks (unit/receipt, no heavy simulation)": [
      "tests/test_agsdr_optax.py",
      "tests/test_agsdr_p4_benchmarks.py",
      "tests/test_agsdr_p4b_continual.py",
@@ -176,6 +176,7 @@
      "tests/test_agsdr_p4g_p5a_stochastic_oscillatory.py",
      "tests/test_agsdr_p5_snn.py",
      "tests/test_agsdr_p5b_endogenous_ei.py",
+     "tests/test_agsdr_p5c_mechanistic_identification.py",
      "tests/test_agsdr_theory_and_lean.py"
     ],
     "Fixation and Fixation-GLO (unit/spec/receipt, no heavy simulation)": [

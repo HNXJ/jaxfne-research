@@ -1,12 +1,12 @@
 # SPEC_AGSDR_P5C_MECHANISTIC_IDENTIFICATION — Prospective Mechanistic Identification Protocol (v2)
 
-- **Status:** `PROPOSED (v2) — UNSIGNED, AWAITING OWNER AUTHORIZATION (NOT EXECUTED)`
+- **Status:** `AUTHORIZED AT 493aaf76 — EXECUTED ONCE ON 2026-12-18 (jaxfne==0.5.17, optax==0.2.9, mechanistic_verdict=INCONCLUSIVE on both tasks)`
 - **Date:** `2026-12-18`
 - **Programme:** `AGSDR` (`HNXJ/jaxfne-research`)
 - **Pinned execution authority:** `jaxfne==0.5.17` + `optax==0.2.9` (`/home/hamm/.venvs/jaxfne/bin/python`)
 - **Frozen evidence preserved unchanged:** `results/agsdr/agsdr_p5b_endogenous_ei_v1.json` (`c1ccae51`), `a10820fc` interpretation revision, `results/agsdr/agsdr_p5a_oscillatory_controls_v1.json`, `results/agsdr/agsdr_p5_snn_benchmarks_v1.json`, `results/agsdr/agsdr_p4f_adaptive_compute_and_snn_v1.json`, `results/agsdr/agsdr_p4g_stochasticity_dissection_v1.json`, and `formal/agsdr_lean/` (`T1–T27`, 46 verified theorems).
 - **Hard holds preserved:** `seed 2026` strictly locked, `OGLO` omission firewall, `JaxFNE` in `maintenance_only`, zero retrospective preregistration, zero arXiv/PyPI/`main` actions.
-- **Execution state:** `p5c_executed: false` (zero P5c runs or held seeds consumed).
+- **Execution state:** `p5c_executed: true` (single-pass execution completed on 2026-12-18; receipt `results/agsdr/agsdr_p5c_mechanistic_identification_v1.json`, `runtime_s: 174.62`).
 
 ---
 
@@ -112,7 +112,20 @@ For `M5` and `M6`, `P5c` logs:
 
 ---
 
-## 7. Authorization Sign-Off
+## 7. Authorization Sign-Off & Single-Pass Execution Receipt (2026-12-18)
 
-- **Owner authorization required before execution:** Hamm (`[ ] APPROVED` / `[ ] REVISE` / `[ ] DEFER`).
-- **Execution state:** `p5c_executed: false`.
+- **Owner authorization:** Hamm `APPROVED` at protocol revision `493aaf765909fdea213223ff06bd2d5dc122aeda` (2026-12-18).
+- **Execution state:** `p5c_executed: true` (`results/agsdr/agsdr_p5c_mechanistic_identification_v1.json`, `results/agsdr/fig_agsdr_p5c_mechanistic_identification.png`, `jaxfne==0.5.17`, `optax==0.2.9`, `n=12` seeds `[7101..7112]`, `runtime_s=174.62`).
+- **Pre-execution smoke (throwaway seed `9999`):** `step_vs_simulate_adex_spike_mismatches = 0` (bit-exact parity between live `M6` `adex_step` and `M5` `simulate_adex`); `0.0` future leakage verified on `CausalEIPhaseTracker`.
+- **Pillar 1 — Mechanistic Identification (`Family A`, IUT `{M5 - M2, M5 - M4}`):**
+  - **LIF SNN (`delta_min=+2.0 pp`, `delta_eq=±1.5 pp`):** **`INCONCLUSIVE`** — `M5 - M2 = -1.67 pp` (95% CI `[-4.16, +0.82]`, 90% CI `[-3.70, +0.37]`, `p=0.169`, `p_holm=0.286`), `M5 - M4 = -1.56 pp` (95% CI `[-3.73, +0.62]`, 90% CI `[-3.33, +0.22]`, `p=0.143`, `p_holm=0.286`). All 3 superiority tiers `False`; TOST `False`.
+  - **Optax MLP (`delta_min=+1.5 pp`, `delta_eq=±1.0 pp`):** **`INCONCLUSIVE`** — `M5 - M2 = -0.57 pp` (95% CI `[-1.65, +0.50]`, 90% CI `[-1.45, +0.31]`, `p=0.266`, `p_holm=0.533`), `M5 - M4 = +0.36 pp` (95% CI `[-1.24, +1.97]`, 90% CI `[-0.94, +1.67]`, `p=0.626`, `p_holm=0.626`). All 3 superiority tiers `False`; TOST `False`.
+- **Pillar 2 — Reciprocal Adaptation (`M6` vs `M7` under `P1`/`P2`, `Family B` Holm–Bonferroni `m=5`):**
+  - **P1 ($+\pi/2$ phase jump):** MLP `M6 - M7 = +1.15 pp` (95% CI `[+0.29, +2.01]`, unadjusted `p=0.0137`, **`p_holm=0.0684`** — unadjusted statistical superiority only, fails Holm–Bonferroni and `< +1.5 pp`); SNN `M6 - M7 = +3.39 pp` (95% CI `[-0.03, +6.80]`, `p=0.0515`, `p_holm=0.1546`).
+  - **P2 ($2.5\times$ noise burst) & Nominal (`M6 - M5`):** All CIs span zero (`p_holm >= 0.240`).
+- **Pillar 3 — Competitive Performance (`M5` vs `M0a`/`M0b`, `Family B` Holm–Bonferroni `m=5`):**
+  - **LIF SNN:** `M5` (`0.6928`) is **statistically significantly worse** than BOTH `M0a-Supervised-AdamW` (`0.7356`, `-4.28 pp [-6.83, -1.72]`, `p_holm=0.0180`) and `M0b-Static-GSDR-0.90` (`0.7228`, `-3.00 pp [-5.11, -0.89]`, `p_holm=0.0382`).
+  - **Optax MLP:** `M5` (`0.7203`) vs `M0a` (`0.7156`, `+0.47 pp`, `p_holm=0.925`) and `M0b` (`0.7219`, `-0.16 pp`, `p_holm=0.925`) are null.
+- **Pillar 4 — Total-Cost Efficiency (including `jaxfne==0.5.17` AdEx overhead):**
+  - **LIF SNN:** `M0a` `0.219 s` (`3.36 acc/s`) vs `M5` `0.484 s` (`+121.4%`, `38.3%` AdEx, `1.43 acc/s`) vs `M6` `0.878 s` (`+301.2%`, `84.7%` live AdEx, `0.80 acc/s`).
+  - **Optax MLP:** `M0a` `0.498 s` (`1.44 acc/s`) vs `M5` `0.836 s` (`+67.7%`, `22.2%` AdEx, `0.86 acc/s`) vs `M6` `1.022 s` (`+105.0%`, `45.4%` live AdEx, `0.70 acc/s`).
