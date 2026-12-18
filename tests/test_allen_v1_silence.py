@@ -81,3 +81,18 @@ def test_silenced_pv_l5_l6_spike_zero_and_other_populations_still_spike():
         assert int(spikes_sil[:, slices[p]].sum()) == 0, f"{p} must not spike when silenced"
     others = [p for p in pl["pops"] if p not in silenced]
     assert sum(int(spikes_sil[:, slices[p]].sum()) for p in others) > 0, "other populations must still spike"
+
+
+def test_simulate_chunks_matches_monolithic_and_preserves_spike_indices():
+    """av.simulate_chunks matches monolithic model.simulate bit-for-bit across non-divisible chunks."""
+    import jaxfne as jtfne
+
+    _, _, base = _build(None)
+    sim = jtfne.Simulation(duration_ms=100.0, dt_ms=c0.DT_MS, poisson_drive=c0.drive_spec(0.07, SEED))
+    ref = np.asarray(base.simulate(sim).spikes, dtype=bool)
+    assert int(ref.sum()) > 0, "fixture must spike"
+    chunks = list(av.simulate_chunks(base, sim, chunk_steps=333))
+    assert [c.shape[0] for c in chunks] == [333, 333, 333, 1]
+    cat = np.concatenate(chunks, axis=0)
+    np.testing.assert_array_equal(cat, ref)
+

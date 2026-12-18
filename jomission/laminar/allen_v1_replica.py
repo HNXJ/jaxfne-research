@@ -198,11 +198,20 @@ def construct(seed: int, pl: dict, silenced: list[str] = ()):
 def simulate_chunks(model, sim, chunk_steps: int):
     """Yield host spike blocks [steps, N] of run `sim`, chunk_steps at a time.
 
-    model.simulate records V for every step (53 GB for 66552 cells over 20 s); this route runs the resumable AdEx
-    kernel (simulate_adex_hdp_registered) with the identity rule synthetic_presyn_gain and no plastic edge, carrying
-    the full state between chunks. Weights must lie in the rule's w_bounds (1e-3, 50) nS; W1 spans 1.3-28.6 nS.
+    model.simulate records V for every step (53 GB for 66552 cells over 20 s).
+    On JaxFNE >= 0.5.18, delegates to the public ``jaxfne.emitters_adex.simulate_adex_chunks``
+    helper (zero private ``_construct_adex`` imports, zero dummy HDP rule or ``w_bounds``).
+    On pinned JaxFNE 0.5.17 (and earlier 0.5.x), preserves the ``simulate_adex_hdp_registered``
+    fallback bit-for-bit so sealed 0.5.17 runs are unchanged.
     """
     import inspect
+
+    from jaxfne import emitters_adex as _ea
+
+    if hasattr(_ea, "simulate_adex_chunks"):
+        for chunk in _ea.simulate_adex_chunks(model, sim, chunk_steps=chunk_steps, record_v=False):
+            yield chunk["spikes"]
+        return
 
     from jaxfne._construct_adex import adex_external_drive_kwargs, adex_kernel_args
     from jaxfne.emitters_adex import simulate_adex_hdp_registered
