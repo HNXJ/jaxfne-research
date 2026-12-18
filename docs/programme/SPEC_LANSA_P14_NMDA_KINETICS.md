@@ -53,5 +53,30 @@ For a charge-conserving (`Q = w * tau = 6.0 nS*ms`) feedback kernel $|H(f)|^2$, 
 
 ---
 
-## 4. Observed `n = 8` Results (`PENDING EXECUTION`)
-*(To be populated verbatim from `results/lansa_divergence/lansa_p14_nmda_kinetics_v1.json` after GPU execution and independent referee audit.)*
+## 4. Observed `n = 8` Results (`NULL_OR_INCONCLUSIVE`, `jaxfne==0.5.17`)
+
+- **Receipt:** `results/lansa_divergence/lansa_p14_nmda_kinetics_v1.json` (`fig_lansa_p14_nmda_kinetics.png`, `jaxfne==0.5.17`, `envbind` digest `c0a211045f95`, `seeds = [1001..1008]`, `p13_parity_max_abs_err = 0.0`, `max_theorem_p13_m1_closure_err = 1.94e-16`, `kirchhoff_err = 1.67e-16`, `max_seed_peak_rss_mib = 5769.4 MiB`, `external_theta_drive = false`).
+- **Frozen Decision Verdict:** **`NULL_OR_INCONCLUSIVE`** — the `n = 3` apparent lift in `LANSA-P13` (`F10_K1_R0`) did **not** replicate at `n = 8` (`df = 7`).
+
+### 4.1 `n = 8` Per-Arm Summary (`mean` across `[1001..1008]`)
+
+| Arm | Analyt. FB (dB) | Realized FB (dB) | $\Delta_0$ | $\Delta_{\mathrm{coh},S}$ | $-\Delta_{\mathrm{coh},D}$ | Net $\Delta_{\theta-\alpha\beta}$ (± SEM) | $\Gamma$ | `r_gm40` | `ssim_100` | `V1_S_E` / `V1_S_SST` (Hz) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `K0_AMPA50_NMDA50` | `+2.02` | `-2.64` | `+0.0204` | `-0.1368` | `+0.1330` | `+0.0167 ± 0.0200` | `1.000` | `0.338` | `0.337` | `1.59 / 5.87` |
+| `K1_NMDA50` | `+8.60` | `+6.00` | `+0.0116` | `-0.1214` | `+0.0669` | `-0.0429 ± 0.0442` | `0.919` | `0.370` | `0.344` | `1.60 / 5.72` |
+| `K2_NMDA100` | `+9.40` | `+8.45` | `+0.0137` | `-0.1134` | `+0.0603` | `-0.0394 ± 0.0662` | `0.944` | `0.329` | `0.324` | `1.60 / 5.71` |
+| `K3_NMDA150` | `+9.58` | `+9.52` | `+0.0111` | `-0.1698` | `+0.1386` | `-0.0201 ± 0.0534` | `0.980` | `0.310` | `0.322` | `1.61 / 5.71` |
+
+### 4.2 Pre-Specified Paired Contrasts (`n = 8`, `df = 7`, 95% $t$-CI, Cohen's $d_z$)
+
+| Contrast | Net $\Delta_{\theta-\alpha\beta}$ (95% CI, $d_z$) | $\Delta_{\mathrm{coh},S}$ (95% CI, $d_z$) | $-\Delta_{\mathrm{coh},D}$ (95% CI, $d_z$) | FB $\theta/\alpha\beta$ dB (95% CI, $d_z$) |
+|---|---|---|---|---|
+| `C1 (K2 - K0)` | `-0.0561 [-0.2535, +0.1413]` ($-0.24$) | `+0.0234 [-0.1394, +0.1863]` ($+0.12$) | **`-0.0728 [-0.1371, -0.0084]`** ($-0.95$) | **`+11.09 [+9.82, +12.35]`** ($+7.32$) |
+| `C2 (K1 - K0)` | `-0.0595 [-0.1816, +0.0626]` ($-0.41$) | `+0.0154 [-0.0787, +0.1095]` ($+0.14$) | `-0.0662 [-0.1389, +0.0066]` ($-0.76$) | **`+8.64 [+6.92, +10.36]`** ($+4.20$) |
+| `C3 (K2 - K1)` | `+0.0034 [-0.1932, +0.2001]` ($+0.01$) | `+0.0080 [-0.1151, +0.1311]` ($+0.05$) | `-0.0066 [-0.1093, +0.0961]` ($-0.05$) | **`+2.45 [+1.58, +3.33]`** ($+2.34$) |
+| `C4 (K3 - K2)` | `+0.0193 [-0.1987, +0.2374]` ($+0.07$) | `-0.0564 [-0.2048, +0.0919]` ($-0.32$) | `+0.0783 [-0.0393, +0.1960]` ($+0.56$) | **`+1.07 [+0.37, +1.77]`** ($+1.27$) |
+
+### 4.3 Mechanistic Interpretation
+
+- **Feedback filtering succeeded, but laminar inversion did not:** Replacing `50%` AMPA feedback with `100%` NMDA (`50–150 ms`) monotonically increased realized feedback $\theta/\alpha\beta$ selectivity from `-2.64 dB` (`K0`) to `+9.52 dB` (`K3`), matching the analytical curve.
+- **Why the `n = 3` signal failed at `n = 8`:** Across `n = 8` seeds, removing fast AMPA feedback (`K1`, `K2`) failed to significantly reduce superficial $\alpha/\beta$ covariance bias ($\Delta_{\mathrm{coh},S}$ CI `[-0.1394, +0.1863]`) while **significantly reducing the favorable deep coherence contribution** ($-\Delta_{\mathrm{coh},D}$ dropped from `+0.1330` to `+0.0603`, `C1 = -0.0728 [-0.1371, -0.0084]`, $d_z = -0.95$). Thus, tuning interareal `V4_D_E -> V1_S_SST` receptor kinetics alone is **insufficient** to produce robust superficial theta-over-alpha/beta inversion.

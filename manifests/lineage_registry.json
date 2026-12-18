@@ -5245,6 +5245,10 @@
  {
   "path": "results/lansa_scz/scz_m1_m4_discrimination_v1.json",
   "first_tracked_commit": "HEAD"
+ },
+ {
+  "path": "results/lansa_divergence/lansa_p14_nmda_kinetics_v1.json",
+  "first_tracked_commit": "HEAD"
  }
 ]
 }
