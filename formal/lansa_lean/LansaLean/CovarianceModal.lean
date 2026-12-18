@@ -397,4 +397,81 @@ theorem sampleCov_dimensionality_bound {N R k : ℕ}
   have hrankR : ((Q * Q.conjTranspose).rank : ℝ) ≤ (min N R : ℝ) := by exact_mod_cast hrank
   refine ⟨hpr.1, hpr.2.1, hsuppR, hrank, le_trans hpr.2.1 (le_trans hsuppR hrankR)⟩
 
+/-! ### Dipolar Two-Channel Phase-Interference Law (Theorems T9–T12) -/
+
+/-- Cross-component extracellular power between two synaptic channels with real spatial
+transfer weights `k₁, k₂`, cross-spectral magnitude `r`, and phase cosine `cφ = cos(φ)`. -/
+def twoChannelCross (k₁ k₂ r cφ : ℝ) : ℝ :=
+  2 * k₁ * k₂ * r * cφ
+
+/-- Total extracellular power of two synaptic channels with self-powers `s₁, s₂`. -/
+def twoChannelPower (k₁ k₂ s₁ s₂ r cφ : ℝ) : ℝ :=
+  k₁ ^ 2 * s₁ + k₂ ^ 2 * s₂ + twoChannelCross k₁ k₂ r cφ
+
+/-- **Theorem T9 (Opposite-dipole constructive interference iff anti-phase):**
+When two compartments form an opposite extracellular dipole (`k₁ * k₂ < 0`, e.g.,
+perisomatic PV vs apical SST) with nonzero coherence (`0 < r`), cross-component
+interference is strictly constructive (`0 < twoChannelCross`) iff the currents are
+anti-phase (`cφ < 0`). -/
+theorem opposite_dipole_constructive_iff_antiphase
+    (k₁ k₂ r cφ : ℝ) (hdip : k₁ * k₂ < 0) (hr : 0 < r) :
+    0 < twoChannelCross k₁ k₂ r cφ ↔ cφ < 0 := by
+  unfold twoChannelCross
+  have hneg : 2 * k₁ * k₂ * r < 0 := by nlinarith
+  constructor
+  · intro hpos
+    nlinarith
+  · intro hlt
+    nlinarith
+
+/-- **Theorem T10 (Opposite-dipole destructive interference iff in-phase):**
+Under an opposite extracellular dipole (`k₁ * k₂ < 0`) with nonzero coherence (`0 < r`),
+cross-component interference is strictly destructive (`twoChannelCross < 0`) iff the
+currents are in-phase (`0 < cφ`). -/
+theorem opposite_dipole_destructive_iff_inphase
+    (k₁ k₂ r cφ : ℝ) (hdip : k₁ * k₂ < 0) (hr : 0 < r) :
+    twoChannelCross k₁ k₂ r cφ < 0 ↔ 0 < cφ := by
+  unfold twoChannelCross
+  have hneg : 2 * k₁ * k₂ * r < 0 := by nlinarith
+  constructor
+  · intro hlt
+    nlinarith
+  · intro hpos
+    nlinarith
+
+/-- **Theorem T11 (Same-sign dipole constructive interference iff in-phase):**
+When two compartments share the same extracellular dipole polarity (`0 < k₁ * k₂`)
+with nonzero coherence (`0 < r`), cross-component interference is strictly constructive
+iff the currents are in-phase (`0 < cφ`). -/
+theorem same_dipole_constructive_iff_inphase
+    (k₁ k₂ r cφ : ℝ) (hdip : 0 < k₁ * k₂) (hr : 0 < r) :
+    0 < twoChannelCross k₁ k₂ r cφ ↔ 0 < cφ := by
+  unfold twoChannelCross
+  have hpos : 0 < 2 * k₁ * k₂ * r := by nlinarith
+  constructor
+  · intro hlt
+    nlinarith
+  · intro hc
+    nlinarith
+
+/-- **Theorem T12 (Dipolar band-contrast amplification):**
+If an opposite-dipole pair (`k₁ * k₂ < 0`) is anti-phase in θ (`cφ_θ < 0`) and in-phase
+in α/β (`0 < cφ_ab`), then cross-component interference strictly amplifies the θ/(α/β)
+power ratio above the independent-channel baseline `P_ind_θ / P_ind_ab`. -/
+theorem dipolar_band_contrast_amplification
+    (k₁ k₂ r_θ r_ab cφ_θ cφ_ab P_ind_θ P_ind_ab : ℝ)
+    (hdip : k₁ * k₂ < 0) (hrθ : 0 < r_θ) (hrab : 0 < r_ab)
+    (hcθ : cφ_θ < 0) (hcab : 0 < cφ_ab)
+    (hPθ : 0 < P_ind_θ) (hPab : 0 < P_ind_ab)
+    (hPab_tot : 0 < P_ind_ab + twoChannelCross k₁ k₂ r_ab cφ_ab) :
+    P_ind_θ / P_ind_ab <
+      (P_ind_θ + twoChannelCross k₁ k₂ r_θ cφ_θ) /
+      (P_ind_ab + twoChannelCross k₁ k₂ r_ab cφ_ab) := by
+  have hcross_θ : 0 < twoChannelCross k₁ k₂ r_θ cφ_θ :=
+    (opposite_dipole_constructive_iff_antiphase k₁ k₂ r_θ cφ_θ hdip hrθ).mpr hcθ
+  have hcross_ab : twoChannelCross k₁ k₂ r_ab cφ_ab < 0 :=
+    (opposite_dipole_destructive_iff_inphase k₁ k₂ r_ab cφ_ab hdip hrab).mpr hcab
+  rw [div_lt_div_iff₀ hPab hPab_tot]
+  nlinarith
+
 end LansaLean

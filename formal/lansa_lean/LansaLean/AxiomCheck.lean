@@ -23,3 +23,7 @@ import LansaLean.CovarianceModal
 #print axioms LansaLean.participationRatio_bounds
 #print axioms LansaLean.sampleCov_rank_le_min
 #print axioms LansaLean.sampleCov_dimensionality_bound
+#print axioms LansaLean.opposite_dipole_constructive_iff_antiphase
+#print axioms LansaLean.opposite_dipole_destructive_iff_inphase
+#print axioms LansaLean.same_dipole_constructive_iff_inphase
+#print axioms LansaLean.dipolar_band_contrast_amplification
