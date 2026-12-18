@@ -1,68 +1,118 @@
-# SPEC_AGSDR_P5C_MECHANISTIC_IDENTIFICATION — Prospective Mechanistic Identification Protocol
+# SPEC_AGSDR_P5C_MECHANISTIC_IDENTIFICATION — Prospective Mechanistic Identification Protocol (v2)
 
-- **Status:** `PROPOSED — UNSIGNED, AWAITING OWNER AUTHORIZATION (NOT EXECUTED)`
+- **Status:** `PROPOSED (v2) — UNSIGNED, AWAITING OWNER AUTHORIZATION (NOT EXECUTED)`
 - **Date:** `2026-12-18`
 - **Programme:** `AGSDR` (`HNXJ/jaxfne-research`)
 - **Pinned execution authority:** `jaxfne==0.5.17` + `optax==0.2.9` (`/home/hamm/.venvs/jaxfne/bin/python`)
-- **Baseline preserved unchanged:** `results/agsdr/agsdr_p5b_endogenous_ei_v1.json` (`c1ccae51`), `formal/agsdr_lean/` (`T1–T27`, 46 theorems).
-- **Hard holds preserved:** `seed 2026` locked, `OGLO` omission firewall, `JaxFNE` in `maintenance_only`, zero retrospective preregistration, zero arXiv/PyPI/main actions.
+- **Frozen evidence preserved unchanged:** `results/agsdr/agsdr_p5b_endogenous_ei_v1.json` (`c1ccae51`), `a10820fc` interpretation revision, `results/agsdr/agsdr_p5a_oscillatory_controls_v1.json`, `results/agsdr/agsdr_p5_snn_benchmarks_v1.json`, `results/agsdr/agsdr_p4f_adaptive_compute_and_snn_v1.json`, `results/agsdr/agsdr_p4g_stochasticity_dissection_v1.json`, and `formal/agsdr_lean/` (`T1–T27`, 46 verified theorems).
+- **Hard holds preserved:** `seed 2026` strictly locked, `OGLO` omission firewall, `JaxFNE` in `maintenance_only`, zero retrospective preregistration, zero arXiv/PyPI/`main` actions.
+- **Execution state:** `p5c_executed: false` (zero P5c runs or held seeds consumed).
 
 ---
 
-## 1. Scientific Question & Motivation
+## 1. Scientific Motivation, Adaptive-$\alpha$ Formal Gap & Prior Baseline Omissions
 
 For an oscillatory mixing update $G_t = \alpha_t S_t + (1 - \alpha_t) R_t$, the expected update decomposes exactly as:
 $$\mathbb{E}[G_t] = \bar{\alpha}\,\mathbb{E}[S_t] + (1 - \bar{\alpha})\,\mathbb{E}[R_t] + \operatorname{Cov}(\alpha_t, S_t - R_t).$$
 
-`AGSDR-P5b` (`c1ccae51`) established endogenous PING oscillation generation in `jaxfne==0.5.17`, open-loop optimizer modulation, and quadratic-surrogate feedback stability, but left two mechanistic questions confounded:
-1. **Static DC mixing vs. temporal coordination:** Non-sinusoidal spiking duty cycles shifted realized $\bar{\alpha}$ from `0.650` to `0.566` (`C4`/`C2`) and `0.725`/`0.771` (`C6`). On the only mean-matched aligned-vs-shuffled pair (`C4` vs `C2`), 95% CIs spanned zero on both tasks.
-2. **Open-loop modulation vs. live reciprocal computation:** `P5b` did not test whether live bidirectional coupling between optimizer updates and the recurrent AdEx E–I circuit yields computational gains over open-loop modulation.
+`AGSDR-P5b` (`c1ccae51`, revised interpretation `a10820fc`) established endogenous PING oscillation generation in `jaxfne==0.5.17`, open-loop optimizer modulation, and quadratic-surrogate feedback stability, while leaving two methodological gaps that `AGSDR-P5c` addresses without modifying any frozen proof or prior receipt:
 
-`AGSDR-P5c` isolates these mechanisms with zero additional theorem counts and zero hyperparameter retuning across arms.
-
----
-
-## 2. Six Matched Conditions (`M1–M6`)
-
-All arms share identical task splits, initial weights, optimizer hyperparameters (`optax.adamw`), step budgets, and paired seeds (`SEEDS_P5C = [7001..7008]`, `n = 8`, or owner-specified seed schedule). Every arm has `is_oracle: false`.
-
-| Condition | Definition of $\alpha_t$ | Mechanism Isolated |
-| --- | --- | --- |
-| `M1-Constant-Nominal` | $\alpha_t \equiv \alpha_0 = 0.65$ | Original constant baseline |
-| `M2-Constant-RealizedMean` | $\alpha_t \equiv \bar{\alpha}_{\mathrm{M5}}$ (exact per-seed realized mean of `M5`) | Pure DC mixing contribution ($\operatorname{Cov}(\alpha_t, S_t - R_t) = 0$) |
-| `M3-Shuffled-Endog` | Random permutation of `M5`'s $\alpha_t$ sequence | Exact marginal distribution ($\bar{\alpha}, \mathrm{std}(\alpha)$, skew) without temporal autocorrelation or alignment |
-| `M4-CircularShift-Endog` | Circular time shift of `M5`'s $\alpha_t$ by half-period / random non-zero lag $\tau \in [T/4, 3T/4]$ | Exact marginal distribution, duty cycle, and temporal autocorrelation without instantaneous phase alignment |
-| `M5-Endog-OpenLoop` | Strictly causal PING phase $\hat{\theta}_{\mathrm{endog}}(t)$ from `jaxfne==0.5.17` `simulate_adex` driving `oscillatory_agsdr_optax_transform` (no feedback to AdEx) | Open-loop endogenous oscillatory coordination |
-| `M6-Endog-ClosedLoop` | Live reciprocal coupling: optimizer step updates AdEx E–I drive/conductance online inside the coupled simulation loop within the `T27b` margin | Level 4 reciprocal endogenous computation |
+1. **Adaptive-$\alpha$ formal gap (preserved frozen proofs `formal/agsdr_lean/`):**
+   - `T20a` (`fixed_alpha_covariance_decomposition`) proves the variance decomposition for **fixed** $\alpha$.
+   - `T20b` (`adaptive_alpha_expectation_covariance_shift`) proves the **first-moment** expectation shift $\mathbb{E}[\alpha_t d_t] = \bar{\alpha}\bar{d} + \operatorname{Cov}(\alpha_t, d_t)$, explicitly warning that fixed-coefficient expectations cannot be reused unconditionally when $\alpha_t$ depends on state or instantaneous signals.
+   - `T21a`, `T24`, and `T26a–T26c` treat $\alpha_t$ as independent/exogenous of instantaneous gradients or take the alignment margin $\langle g_t, \mu_{G,t}\rangle \ge c_1\|g_t\|^2 - c_2$ and second moment $\mathbb{E}\|G_t\|^2 \le M_1\|g_t\|^2 + M_2$ as assumed hypotheses rather than deriving stateful adaptive-$\alpha$ covariance and higher-order $\operatorname{Cov}(\alpha_t^2, \|S_t - R_t\|^2)$ / curvature couplings.
+   - Frozen `T1–T27` Lean files are **not** modified; `P5c` tests these unproved adaptive-$\alpha$ conditions empirically (Section 6).
+2. **Strongest previously established static baseline omissions (preserved prior receipts):**
+   - `P5a` (`agsdr_p5a_oscillatory_controls_v1.json`) and `P5b` (`agsdr_p5b_endogenous_ei_v1.json`) compared oscillatory controllers against nominal $\alpha_0 = 0.65$ while omitting the stronger static baselines previously established in `P5`, `P4f`, and `P4g`:
+     - **`Supervised-AdamW` ($\alpha_t \equiv 1.0$):** `0.7667 ± 0.0179` (`P5`), `0.7442 ± 0.0237` (`P4f`), `0.7329` (`P4g`) on 10% sparse LIF SNN.
+     - **`Static-GSDR-0.90` ($\alpha_t \equiv 0.90$):** `0.7454 ± 0.0221` (`AUAC = 0.7416`, highest static GSDR in `P4f`) on 10% sparse LIF SNN.
+   - `P5a` and `P5b` receipts are preserved verbatim; `P5c` closes the omission prospectively via arms `M0a` and `M0b` selected strictly from prior receipts without any `P5c` outcomes.
 
 ---
 
-## 3. Prospective Primary Estimands, Multiplicity & Falsifiers
+## 2. Nine Frozen Arms (`M0a, M0b, M1–M7`) & Causal Availability Audit
 
-- **Primary Estimand 1 (Open-Loop Temporal Coordination):**
-  $$\Delta_{\mathrm{mech}} = \text{Acc}(M5) - \max\!\bigl(\text{Acc}(M2),\ \text{Acc}(M4)\bigr)$$
-  evaluated separately on the 10% sparse LIF SNN and the Optax JIT MLP (paired across seeds, `df = n - 1`).
-- **Primary Estimand 2 (Level 4 Reciprocal Computation):**
-  $$\Delta_{\mathrm{recip}} = \text{Acc}(M6) - \text{Acc}(M5).$$
-- **Multiplicity Control:** Report both unadjusted paired 95% $t$-CIs and **Holm–Bonferroni** familywise-adjusted $p$-values across the planned contrast family (`{M5 vs M2, M5 vs M4, M5 vs M3, M6 vs M5}` per task). Never claim superiority from unadjusted CIs that fail Holm–Bonferroni or from non-significant contrasts.
-- **Explicit Falsifiers (pre-registered before execution):**
-  1. **DC-mixing falsifier:** If `M2-Constant-RealizedMean` matches or exceeds `M5` (i.e., `M5 - M2` Holm-adjusted CI covers zero or is negative), static DC mixing explains the effect and oscillatory coordination is **not** necessary.
-  2. **Temporal-alignment falsifier:** If `M4-CircularShift-Endog` matches or exceeds `M5`, marginal/autocorrelated $\alpha_t$ fluctuations—not instantaneous phase alignment—explain the effect.
-  3. **Reciprocal-computation falsifier:** If `M6 - M5` fails to exceed zero after Holm–Bonferroni correction (or degrades phase alignment), Level 4 reciprocal computation is **not** established.
+All 9 arms have `is_oracle: false` and share identical task splits, initial weights, optimizer hyperparameters (`optax.adamw`), step budgets, and paired seeds.
 
----
+| Arm | Definition of $\alpha_t$ | Mechanism Isolated | Causal Availability Class |
+| --- | --- | --- | --- |
+| `M0a-Supervised-AdamW` | $\alpha_t \equiv 1.0$ (`0` aux, `0` AdEx) | Strongest prior pure-supervised static baseline (`P5`/`P4f`/`P4g`) | `ONLINE_CAUSAL` (`causally_deployable: true`) |
+| `M0b-Static-GSDR-0.90` | $\alpha_t \equiv 0.90$ (`0` AdEx) | Strongest prior static mixed baseline (`P4f`) | `ONLINE_CAUSAL` (`causally_deployable: true`) |
+| `M1-Constant-Nominal` | $\alpha_t \equiv \alpha_0 = 0.65$ | Original `P5b` constant baseline | `ONLINE_CAUSAL` (`causally_deployable: true`) |
+| `M2-Constant-RealizedMean` | $\alpha_t \equiv \bar{\alpha}_{\mathrm{M5}}$ (exact per-seed realized mean of `M5`) | Pure DC mixing contribution ($\operatorname{Cov}(\alpha_t, S_t - R_t) = 0$) | `EX_POST_MECHANISTIC_CONTROL` (`causally_deployable: false`) |
+| `M3-Shuffled-Endog` | Random permutation of `M5`'s $\alpha_t$ sequence | Exact marginal distribution without temporal autocorrelation or alignment | `EX_POST_MECHANISTIC_CONTROL` (`causally_deployable: false`) |
+| `M4-CircularShift-Endog` | Circular time shift of `M5`'s $\alpha_t$ by frozen lag $\tau \in [T/4, 3T/4]$ | Exact marginal distribution, duty cycle & autocorrelation without instantaneous alignment | `EX_POST_MECHANISTIC_CONTROL` (`causally_deployable: false`) |
+| `M5-Endog-OpenLoop` | Strictly causal PING phase $\hat{\theta}_{\mathrm{endog}}(t)$ from `jaxfne==0.5.17` `simulate_adex` driving `oscillatory_agsdr_optax_transform` (no feedback to AdEx) | Open-loop endogenous oscillatory coordination | `ONLINE_CAUSAL` (`causally_deployable: true`; `0.0` future-leakage verified) |
+| `M6-Endog-ClosedLoop` | Live reciprocal coupling: optimizer step updates AdEx E–I drive/conductance online inside the coupled simulation loop within the `T27b` margin | Level 4 live reciprocal endogenous adaptation | `ONLINE_CAUSAL` (`causally_deployable: true`; `0.0` future-leakage verified) |
+| `M7-ClosedLoop-Replay` | Records `M6`'s nominal $\alpha_t^{(M6,\text{nom})}$ sequence and replays it open-loop (zero live feedback) under perturbations `P1` & `P2` | Isolates live reciprocal adaptation (`M6 - M7`) from static closed-loop trajectory shift | `EX_POST_MECHANISTIC_CONTROL` (`causally_deployable: false`) |
 
-## 4. Empirical Audit of Lean `T26b–T27b` Assumptions
-
-Alongside task metrics, `P5c` logs direct empirical diagnostics testing whether the AdEx–optimizer system satisfies the hypotheses encoded in Lean `T26b–T27b`:
-1. **Update decomposition:** Empirical $\bar{\alpha}$, $\operatorname{std}(\alpha_t)$, skewness, lag-1 autocorrelation, and realized $\operatorname{Cov}(\alpha_t, S_t - R_t)$ vs. DC term $\bar{\alpha}\mathbb{E}[S_t] + (1-\bar{\alpha})\mathbb{E}[R_t]$.
-2. **Smoothness & descent alignment (`T26b`):** Empirical $\langle g_t, \mu_{G,t} \rangle$, $\mathbb{E}\|G_t\|^2$, and local finite-difference smoothness proxy $L_{\mathrm{emp}}$.
-3. **Live AdEx phase sensitivity (`T27b`):** Empirical $|\varphi_{t+1} - \varphi_t| / (\eta \|G_t\|)$ measured directly on the live coupled AdEx E–I circuit in `M6` (replacing `P5b`'s quadratic surrogate), plus in-basin fraction $|\varphi_t - \psi| < \pi/2$ and realized PLV $r$.
-4. **Full resource & convergence accounting:** Final held-out accuracy/loss, convergence speed (AUAC and steps to threshold), gradient evaluations, and wall-clock/compute cost.
+**Causal availability audit rule:** `M2`, `M3`, `M4`, and `M7` are strictly retrospective mechanistic controls (`causally_deployable: false`) and are never reported as deployable online optimizers. Both `M5` and live-coupled `M6` phase extractors must pass an automated `0.0`-future-leakage unit test before any result is accepted.
 
 ---
 
-## 5. Authorization Sign-Off
+## 3. Frozen Design Parameters, Perturbations & Computational Budgets
+
+- **Inferential unit:** Independent paired training run indexed by seed $s$ (identical dataset split, initial weights, minibatch sequence, and AdEx connectivity/noise realization across all 9 arms for seed $s$).
+- **Seed count & schedule:** Fixed single-pass **$n = 12$ paired seeds**, `SEEDS_P5C = [7101..7112]` (`df = 11`, two-sided $t_{0.975,11} = 2.2010$, one-sided TOST $t_{0.95,11} = 1.7959$), strictly disjoint from `P5a`/`P5b` seeds `[7001..7008]` and strictly disjoint from locked `seed 2026`.
+- **Stopping rule:** Strict **single-pass execution** of all 12 seeds across all 9 arms and perturbation regimes; zero interim peeking, zero adaptive seed extension, zero mid-run hyperparameter retuning.
+- **Tasks (non-saturated regimes frozen pre-execution):**
+  1. **10% sparse LIF SNN** (`24 -> 48(LIF, T=12) -> 6`, `batch_size = 48`, `180` steps; `M0a` prior baseline ~`74–77%`).
+  2. **Optax JIT MLP** (`16 -> 24 -> 4`, `batch_size = 24`, `180` steps), with fixed pre-execution task noise calibrated once on a throwaway smoke seed (not in `[7101..7112]`) so `M0a-Supervised-AdamW` sits in a non-saturated **`75–88%`** regime (avoiding `P5b`'s `98.6%` ceiling).
+- **Independently specified perturbations (frozen pre-execution, zero tuning to `M6`):**
+  - `Nominal`: Unperturbed baseline trajectory.
+  - `P1` (**Phase jump**): Sudden $+\pi/2$ sensory excitability phase step at step $t = 90$.
+  - `P2` (**Noise burst**): $2.5\times$ transient sensory gradient noise spike across steps $t \in [60, 120]$.
+  - Both `M6` and `M7` execute under `Nominal`, `P1`, and `P2` on matched seeds `[7101..7112]`.
+- **Computational budget:** Fixed `180` optimization steps/run; `1` supervised gradient evaluation/step across all 9 arms; `1` auxiliary evaluation/step for mixed arms (`0` for `M0a`); AdEx network `N_E = 80, N_I = 20 PV`, `dt = 0.2 ms`, `2.5 s` (`500 ms` burn-in, `12,500` steps), executed under `suite_lock.py --ram-gb 12 --cpus 4`.
+
+---
+
+## 4. Operationalized Contrasts, Multiplicity Families & Three-Outcome Decision Rule
+
+### 4.1 Multiplicity Families (Per Task)
+- **Family A — Co-Primary Mechanistic Identification (Intersection–Union Test, IUT; Holm–Bonferroni also reported):**
+  - Co-primary 1 (DC-controlled): $\Delta_{\mathrm{DC}} = \text{Acc}(M5) - \text{Acc}(M2)$
+  - Co-primary 2 (Temporal-alignment-controlled): $\Delta_{\mathrm{align}} = \text{Acc}(M5) - \text{Acc}(M4)$
+- **Family B — Reciprocal Adaptation & Practical Utility (Holm–Bonferroni FWER $\alpha = 0.05$, $m = 5$ per task):**
+  - `M6 - M7` under `P1` (phase-jump live reciprocal adaptation)
+  - `M6 - M7` under `P2` (noise-burst live reciprocal adaptation)
+  - `M6 - M5` under `Nominal`
+  - `M5 - M0a` (vs. strongest prior pure-supervised static baseline)
+  - `M5 - M0b` (vs. strongest prior static mixed baseline)
+
+### 4.2 Frozen Meaningful-Effect ($\delta_{\mathrm{min}}$) & Equivalence ($\pm\Delta_{\mathrm{eq}}$) Margins
+- **10% sparse LIF SNN:** $\delta_{\mathrm{min}} = +2.0\text{ pp}$ (`+0.020`), TOST equivalence margin $\Delta_{\mathrm{eq}} = \pm 1.5\text{ pp}$ (`[-0.015, +0.015]`).
+- **Optax JIT MLP (non-saturated):** $\delta_{\mathrm{min}} = +1.5\text{ pp}$ (`+0.015`), TOST equivalence margin $\Delta_{\mathrm{eq}} = \pm 1.0\text{ pp}$ (`[-0.010, +0.010]`).
+
+### 4.3 Strict Three-Outcome Decision Rule (Mechanistic Identification)
+1. **`MECHANISTIC_SUPERIORITY`:** **BOTH** `M5 - M2` and `M5 - M4` paired 95% CIs lie strictly above `0` **AND** both point estimates satisfy $\ge +\delta_{\mathrm{min}}$.
+2. **`MECHANISTIC_EQUIVALENCE_OR_FALSIFIED`:** At least one of `M5 - M2` or `M5 - M4` has its **entire paired 90% CI contained inside** $[-\Delta_{\mathrm{eq}}, +\Delta_{\mathrm{eq}}]$ (formal TOST equivalence at $\alpha = 0.05$) **OR** its paired 95% CI lies strictly below `0` (harm).
+3. **`INCONCLUSIVE`:** Neither superiority nor TOST equivalence/harm holds (CI spans `0` and extends outside $\pm\Delta_{\mathrm{eq}}$). **Nonsignificance alone is explicitly classified `INCONCLUSIVE`, never mechanistic falsification.**
+
+The same three-outcome structure (with Holm–Bonferroni-adjusted CIs) applies to `M6 - M7` under `P1`/`P2` for Level 4 reciprocal adaptation.
+
+---
+
+## 5. End-to-End Efficiency Accounting (Including AdEx Simulation Overhead)
+
+Every arm reports both optimizer-only and **total end-to-end** compute cost:
+- `t_opt_s`: optimizer + task forward/backward wall time.
+- `t_adex_s`: `jaxfne==0.5.17` `simulate_adex` wall time (`0.0` for `M0a`, `M0b`, `M1`; amortized trace cost logged separately from per-run cost for `M5`; full live step-coupled simulation cost for `M6`).
+- `t_total_s = t_opt_s + t_adex_s`, `adex_overhead_fraction = t_adex_s / t_total_s`, `overhead_vs_m0a_pct`, accuracy-per-second, and AUAC-per-second relative to `M0a-Supervised-AdamW`.
+
+---
+
+## 6. Empirical Audit of Lean `T26b–T27b` & Adaptive-$\alpha$ Assumptions
+
+For `M5` and `M6`, `P5c` logs:
+1. Realized mixing moments: $\bar{\alpha}$, $\operatorname{std}(\alpha_t)$, skewness, lag-1 autocorrelation, and empirical $\operatorname{Cov}(\alpha_t, S_t - R_t)$ vs. DC term $\bar{\alpha}\mathbb{E}[S_t] + (1-\bar{\alpha})\mathbb{E}[R_t]$.
+2. Adaptive-$\alpha$ second-moment coupling: empirical $\operatorname{Cov}(\alpha_t^2, \|S_t - R_t\|^2)$, $\langle g_t, \mu_{G,t}\rangle$, $\mathbb{E}\|G_t\|^2$, and finite-difference local smoothness proxy $L_{\mathrm{emp}}$.
+3. Live AdEx phase sensitivity (`M6`): empirical $|\varphi_{t+1} - \varphi_t| / (\eta\|G_t\|)$ measured directly on the live coupled AdEx circuit (replacing `P5b`'s quadratic surrogate), plus in-basin fraction $|\varphi_t - \psi| < \pi/2$ and causal PLV $r$.
+4. Task metrics: held-out accuracy/loss, convergence speed (AUAC & steps-to-threshold), gradient evaluations, and end-to-end wall-clock cost.
+
+---
+
+## 7. Authorization Sign-Off
 
 - **Owner authorization required before execution:** Hamm (`[ ] APPROVED` / `[ ] REVISE` / `[ ] DEFER`).
 - **Execution state:** `p5c_executed: false`.
