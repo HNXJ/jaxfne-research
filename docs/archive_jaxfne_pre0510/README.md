@@ -57,3 +57,18 @@ suites, and release snapshots with full byte-for-byte provenance.
 | `docs/reference/releases/v0.2.18.md` | `releases/v0.2.18.md` | 5654 | `b8b2e11df2e06dd5790235554c1afe467cafa3b1ab6cb55b06de5e1df3b2441b` |
 | `docs/reference/releases/v0.2.3.md` | `releases/v0.2.3.md` | 651 | `832ac5716422ca4bc54a673a4f7114b5ba7bb13bd553c8c4f927cdb7c51cab93` |
 | `docs/reference/releases/v0.3.4.md` | `releases/v0.3.4.md` | 3817 | `56216541c58cb993351de16ef2b41a0953479873a34430e4397cf74469df335d` |
+
+## Relocated Dead/Obsolete Scripts (2026-12-18, from `HNXJ/jaxfne@dev@e02c717e`)
+
+- **source_sha:** `e02c717e91fad09b7b1513f1986a24445e0e8ea1`
+- **file_count:** `7` (`O2-02` broken `benchmark_050_baseline` scripts, `O2-03` zero-caller scripts, legacy `v0.1.0` PyPI shell scripts)
+
+| Source path (`HNXJ/jaxfne`) | Destination path (`docs/archive_jaxfne_pre0510/`) | Bytes | SHA-256 |
+|---|---|---:|---|
+| `scripts/benchmark_051_matrix.py` | `scripts/benchmark_051_matrix.py` | 29555 | `3b323da3569965d0489fba6f954635e64b450efa19fc207b082c532f33bfc482` |
+| `scripts/benchmark_055_matrix.py` | `scripts/benchmark_055_matrix.py` | 31629 | `b8f8d394b9378210fd5fb432db4f46daddd3cf69383200da8a817956d23d8d0a` |
+| `scripts/major_sanity_test.py` | `scripts/major_sanity_test.py` | 21109 | `1035e3f5f6bb09921f265704434a5d0d5d5cea61e44c066284f8555c4d963501` |
+| `scripts/profile_050_phases.py` | `scripts/profile_050_phases.py` | 5957 | `fcf523c9bf842d7560dda144ecb6fd256293f0aa8300b462ccb7c4f33ceb1ed6` |
+| `scripts/upload_pypi.sh` | `scripts/upload_pypi.sh` | 1341 | `2c80d946040de8f1923fda687fc9951ebc3a4e855902568528dec3702d52e30f` |
+| `scripts/upload_testpypi.sh` | `scripts/upload_testpypi.sh` | 1321 | `501e09262359dbd988760dc7efafade2ba1a574472a9aeb7c540971cb799be23` |
+| `scripts/verify_5hz_traces.py` | `scripts/verify_5hz_traces.py` | 3342 | `781f7c1abf79deb9d02cccf2b846bc9ee10b76689c5af647c61890ca17fe7b32` |
