@@ -27,3 +27,5 @@ import LansaLean.CovarianceModal
 #print axioms LansaLean.opposite_dipole_destructive_iff_inphase
 #print axioms LansaLean.same_dipole_constructive_iff_inphase
 #print axioms LansaLean.dipolar_band_contrast_amplification
+#print axioms LansaLean.operator_two_channel_hermitian_expansion
+#print axioms LansaLean.operator_cross_interference_cauchy_schwarz

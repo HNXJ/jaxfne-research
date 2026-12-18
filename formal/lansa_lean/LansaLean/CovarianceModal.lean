@@ -474,4 +474,51 @@ theorem dipolar_band_contrast_amplification
   rw [div_lt_div_iff₀ hPab hPab_tot]
   nlinarith
 
+/-! ### Complex Hermitian Observation-Operator Generalization (Theorems T13–T14) -/
+
+/-- **Theorem T13 (Exact complex Hermitian two-channel operator expansion):**
+For any two complex projected channel fields `φ₁ φ₂ : Fin R → ℂ` (e.g.,
+`φ_a r = (K_a† q_a(r))` across `R` spectral realizations), total extracellular power
+expands exactly into the two diagonal powers plus `2 * Re(∑ r, φ₁ r * star (φ₂ r))`. -/
+theorem operator_two_channel_hermitian_expansion {R : ℕ} (φ₁ φ₂ : Fin R → ℂ) :
+    (∑ r : Fin R, ‖φ₁ r + φ₂ r‖ ^ 2) =
+      (∑ r : Fin R, ‖φ₁ r‖ ^ 2) +
+      (∑ r : Fin R, ‖φ₂ r‖ ^ 2) +
+      2 * (∑ r : Fin R, (φ₁ r * star (φ₂ r)).re) := by
+  have hterm : ∀ r : Fin R,
+      ‖φ₁ r + φ₂ r‖ ^ 2 =
+        ‖φ₁ r‖ ^ 2 + ‖φ₂ r‖ ^ 2 + 2 * (φ₁ r * star (φ₂ r)).re := by
+    intro r
+    rw [Complex.sq_norm, Complex.sq_norm, Complex.sq_norm]
+    simp only [Complex.normSq_apply, Complex.add_re, Complex.add_im,
+      Complex.mul_re, Complex.star_def, Complex.conj_re, Complex.conj_im]
+    ring
+  simp_rw [hterm, Finset.sum_add_distrib, Finset.mul_sum]
+
+/-- **Theorem T14 (Operator cross-interference Cauchy–Schwarz bound):**
+For any two complex projected channel fields `φ₁ φ₂ : Fin R → ℂ`, the squared real
+cross-power `(∑ r, (φ₁ r * star (φ₂ r)).re)^2` is bounded above by the product of the
+two diagonal channel powers `(∑ r, ‖φ₁ r‖^2) * (∑ r, ‖φ₂ r‖^2)`. -/
+theorem operator_cross_interference_cauchy_schwarz {R : ℕ} (φ₁ φ₂ : Fin R → ℂ) :
+    (∑ r : Fin R, (φ₁ r * star (φ₂ r)).re) ^ 2 ≤
+      (∑ r : Fin R, ‖φ₁ r‖ ^ 2) * (∑ r : Fin R, ‖φ₂ r‖ ^ 2) := by
+  have hcs := Finset.sum_mul_sq_le_sq_mul_sq (Finset.univ : Finset (Fin R))
+    (fun r => ‖φ₁ r‖) (fun r => ‖φ₂ r‖)
+  have hle : |∑ r : Fin R, (φ₁ r * star (φ₂ r)).re| ≤
+      ∑ r : Fin R, ‖φ₁ r‖ * ‖φ₂ r‖ := by
+    calc |∑ r : Fin R, (φ₁ r * star (φ₂ r)).re|
+        ≤ ∑ r : Fin R, |(φ₁ r * star (φ₂ r)).re| := Finset.abs_sum_le_sum_abs _ _
+      _ ≤ ∑ r : Fin R, ‖φ₁ r * star (φ₂ r)‖ :=
+          Finset.sum_le_sum (fun r _ => Complex.abs_re_le_norm _)
+      _ = ∑ r : Fin R, ‖φ₁ r‖ * ‖φ₂ r‖ := by
+          refine Finset.sum_congr rfl (fun r _ => ?_)
+          rw [norm_mul, norm_star]
+  have hnonneg : 0 ≤ ∑ r : Fin R, ‖φ₁ r‖ * ‖φ₂ r‖ :=
+    Finset.sum_nonneg (fun r _ => mul_nonneg (norm_nonneg _) (norm_nonneg _))
+  have hsq : (∑ r : Fin R, (φ₁ r * star (φ₂ r)).re) ^ 2 ≤
+      (∑ r : Fin R, ‖φ₁ r‖ * ‖φ₂ r‖) ^ 2 := by
+    rw [← sq_abs (∑ r : Fin R, (φ₁ r * star (φ₂ r)).re)]
+    exact sq_le_sq' (by linarith [abs_nonneg (∑ r : Fin R, (φ₁ r * star (φ₂ r)).re)]) hle
+  exact le_trans hsq hcs
+
 end LansaLean
