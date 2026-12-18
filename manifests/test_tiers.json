@@ -307,6 +307,7 @@
      "tests/test_lansa_v2_4_candidate.py",
      "tests/test_lansa_v2_5_candidate.py",
      "tests/test_lansa_v2_6_candidate.py",
+     "tests/test_lansa_p16_ih_resonance.py",
      "tests/test_lansa_v2_7_candidate.py",
      "tests/test_lansa_v2_8_candidate.py",
      "tests/test_lansa_v2_9_candidate.py",
