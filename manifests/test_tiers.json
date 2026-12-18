@@ -309,6 +309,7 @@
      "tests/test_lansa_v2_6_candidate.py",
      "tests/test_lansa_p16_ih_resonance.py",
      "tests/test_lansa_p17a_pairwise_phase_dipole.py",
+     "tests/test_lansa_p17b_phase_dipole_n5.py",
      "tests/test_lansa_v2_7_candidate.py",
      "tests/test_lansa_v2_8_candidate.py",
      "tests/test_lansa_v2_9_candidate.py",

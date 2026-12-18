@@ -47,5 +47,33 @@ Using the exact realized `build_p6_spec` connectivity (`seed 1001`) and synaptic
 
 ---
 
-## 4. Observed `n = 5` Results (`PENDING EXECUTION`)
-*(To be populated verbatim from `results/lansa_divergence/lansa_p17b_phase_dipole_n5_v1.json` after GPU execution and independent referee audit.)*
+## 4. Observed `n = 5` Results (`COMPLETED`, `5/5` Seeds Replicated Across All 3 Geometries)
+
+- **Receipt:** `results/lansa_divergence/lansa_p17b_phase_dipole_n5_v1.json`
+- **Figure:** `results/lansa_divergence/fig_lansa_p17b_phase_dipole_n5.png`
+- **Provenance & Bounds:** `jaxfne==0.5.17` (`gpu`, digest `c0a211045f95`), `n = 5` paired seeds `[1001..1005]`, `max_closure_rel_err = 4.63e-16`, `max_kcl_err = 1.18e-16`, `max_peak_rss_mib = 5423.0 MiB`.
+
+### Observation-Geometry Invariance (`R0_Baseline`, `n = 5`, `df = 4`, 95% $t$-CI)
+
+| Geometry | $\cos K_{\mathrm{PV,SST}}(\theta)$ | $\theta$ (`4–8 Hz`) `PV–SST` Frac | $\theta$ `PV–SST` Abs Cross | $\alpha/\beta$ (`10–30 Hz`) `PV–SST` Frac | $\alpha/\beta$ `PV–SST` Abs Cross |
+|---|---:|---:|---:|---:|---:|
+| `LSA_Pia` | `-0.724` | **`+0.3806 [+0.3632, +0.3980]`** | `+5.05e7 [+3.81e7, +6.28e7]` | **`-0.6072 [-0.8435, -0.3709]`** | `-6.32e7 [-9.52e7, -3.12e7]` |
+| `LSA_Unipolar` | `-0.734` | **`+0.3455 [+0.3226, +0.3685]`** | `+1.55e7 [+1.28e7, +1.82e7]` | **`-0.1319 [-0.2329, -0.0308]`** | `-5.22e6 [-9.00e6, -1.43e6]` |
+| `Point_Pia` | `-0.737` | **`+0.3832 [+0.3635, +0.4029]`** | `+4.71e13 [+3.55e13, +5.86e13]` | **`-0.6203 [-0.8640, -0.3766]`** | `-6.01e13 [-9.03e13, -2.99e13]` |
+
+### Exact SST vs VIP Separation & Phase-Origin Budget (`R0_Baseline`, `n = 5` mean)
+
+| Band | `GABA_SST` Share (`rec 2`) | `GABA_VIP` Share (`rec 3`) | Spiking `S_PV–S_SST` $\cos\phi$ | Spiking `S_PV–S_SST` Coh | Reconstructed `I_PV–I_SST` $\cos\phi$ |
+|---|---:|---:|---:|---:|---:|
+| $\theta$ (`4–8 Hz`) | **`85.8%`** | `14.2%` | **`-0.110`** (anti-phase) | `0.351` | **`-0.433`** (anti-phase) |
+| $\alpha/\beta$ (`10–30 Hz`) | **`91.0%`** | `9.0%` | **`+0.428`** (in-phase) | `0.531` | **`+0.279`** (in-phase) |
+| High $\beta$ (`22–30 Hz`) | **`92.3%`** | `7.7%` | **`+0.545`** (in-phase) | `0.621` | **`+0.574`** (in-phase) |
+
+### Oscillation vs Interference Control (`R0_Baseline`, `n = 5` mean)
+- `sup_theta_peak_db = +0.54 dB`, `sup_ab_peak_db = +3.33 dB` -> confirms **subcritical broadband collective coordination + dipolar spectral interference**, NOT a narrowband self-sustained theta oscillator.
+
+### Mechanistic Synthesis & Next Discriminating Causal Test (`LANSA-P17c`)
+1. **Geometry invariance:** All three observation geometries (`LSA_Pia`, `LSA_Unipolar`, `Point_Pia`) exhibit strictly positive $\theta$ and strictly negative $\alpha/\beta$ `PV–SST` cross-power (every 95% CI excluding zero), proving the sign flip is intrinsic to the opposite cable dipole ($\cos K \approx -0.73$) × circuit phase crossover, while Pia referencing amplifies $\alpha/\beta$ cancellation (`-0.132 -> -0.607`).
+2. **SST dominance:** `GABA_SST` (`rec 2`, $\tau = 15\text{ ms}$) carries `85.8%–92.3%` of channel-4 power onto `S_E`.
+3. **Circuit origin:** Both spiking `S_PV–S_SST` and reconstructed `I_PV–I_SST` flip from anti-phase in $\theta$ (`-0.110 / -0.433`) to strongly in-phase in $\alpha/\beta$ (`+0.428 / +0.279`) and high-$\beta$ (`+0.545 / +0.574`), directly matching the linearized $4\times 4$ resolvent prediction (`lansa_p17_circuit_phase_theory_v1.json`) that **reciprocal `S_PV <-> S_SST` mutual inhibition** drives the anti-phase $\theta$ state.
+4. **Proposed causal test (`LANSA-P17c`):** Rate-matched `n = 5` causal ablation comparing `I0_Baseline`, `I1_Uniform_PV_SST_Kinetics` (charge-matched $\tau_{\mathrm{PV}}=\tau_{\mathrm{SST}}=8\text{ ms}$), `I2_No_SST_PV_Mutual` (`S_SST <-> S_PV` zeroed), and `I3_No_VIP_Disinhib` (`S_VIP -> S_SST, S_PV` zeroed).
