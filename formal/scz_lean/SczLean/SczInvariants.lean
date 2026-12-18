@@ -170,4 +170,75 @@ theorem hksj_se_ge_dl_se (q_re df w_re_sum : ℝ) (hw : 0 < w_re_sum) :
 theorem lrr_exp_pos (θ : ℝ) : 0 < Real.exp θ :=
   Real.exp_pos θ
 
+/-!
+## 4. Exact Density–Efficacy Variance Separation (`SCZ-M1..M4` & `SCZ-M3b`, Theorems T10–T13)
+
+Formalization of the exact biophysical law separating mean inhibitory conductance (`M = N * g`)
+from structural interneuron density (`N`) and finite-sampling population coherence (`SNR(N)`).
+-/
+
+/-- Total extracellular current power for `N` neurons with synaptic weight `g`,
+single-cell power `ν`, and pairwise coherent power `c`. -/
+noncomputable def popCurrentPower (N g ν c : ℝ) : ℝ :=
+  N * g ^ 2 * ν + N * (N - 1) * g ^ 2 * c
+
+/-- T10: Exact decomposition of population current power into `1/N` shot-noise
+excess `(M^2 / N) * (ν - c)` plus density-invariant coherent power `M^2 * c`,
+where `M = N * g` is total mean conductance. -/
+theorem shot_vs_coherent_decomposition
+    (N g ν c : ℝ) (hN : N ≠ 0) :
+    popCurrentPower N g ν c = ((N * g) ^ 2 / N) * (ν - c) + (N * g) ^ 2 * c := by
+  unfold popCurrentPower
+  field_simp [hN]
+  ring
+
+/-- T11: Under exact homeostatic mean-conductance compensation (`N₂ * g₂ = N₁ * g₁ = M > 0`)
+with strictly lower cell density (`0 < N₂ < N₁`) and `ν > c`, structural cell loss
+strictly increases total current power via the `1/N` shot-noise term. -/
+theorem compensated_loss_increases_shot_power
+    (N₁ g₁ N₂ g₂ ν c : ℝ)
+    (hN₁ : 0 < N₁) (hN₂ : 0 < N₂) (hN_lt : N₂ < N₁)
+    (hM_eq : N₂ * g₂ = N₁ * g₁) (hM_pos : 0 < N₁ * g₁)
+    (hνc : c < ν) :
+    popCurrentPower N₁ g₁ ν c < popCurrentPower N₂ g₂ ν c := by
+  rw [shot_vs_coherent_decomposition N₁ g₁ ν c hN₁.ne',
+      shot_vs_coherent_decomposition N₂ g₂ ν c hN₂.ne',
+      hM_eq]
+  have hM2 : 0 < (N₁ * g₁) ^ 2 := sq_pos_of_pos hM_pos
+  have hdiff : 0 < ν - c := sub_pos.mpr hνc
+  have hinv : (N₁ * g₁) ^ 2 / N₁ < (N₁ * g₁) ^ 2 / N₂ :=
+    div_lt_div_of_pos_left hM2 hN₂ hN_lt
+  have hmul : ((N₁ * g₁) ^ 2 / N₁) * (ν - c) < ((N₁ * g₁) ^ 2 / N₂) * (ν - c) :=
+    mul_lt_mul_of_pos_right hinv hdiff
+  linarith
+
+/-- T12: At matched reduced mean conductance (`0.5 * N₀ * g₀`), uncompensated structural
+cell loss (`0.5 * N₀, g₀`) has exactly `2×` the single-cell shot power of uniform
+synaptic efficacy loss (`N₀, 0.5 * g₀`), and strictly exceeds it for positive parameters. -/
+theorem uncomp_loss_exceeds_efficacy_loss_at_matched_mean
+    (N₀ g₀ ν : ℝ) (hN₀ : 0 < N₀) (hg₀ : 0 < g₀) (hν : 0 < ν) :
+    (N₀ / 2) * g₀ ^ 2 * ν = 2 * (N₀ * (g₀ / 2) ^ 2 * ν) ∧
+    N₀ * (g₀ / 2) ^ 2 * ν < (N₀ / 2) * g₀ ^ 2 * ν := by
+  have heq : (N₀ / 2) * g₀ ^ 2 * ν = 2 * (N₀ * (g₀ / 2) ^ 2 * ν) := by ring
+  refine ⟨heq, ?_⟩
+  have hpos : 0 < N₀ * (g₀ / 2) ^ 2 * ν := by positivity
+  linarith
+
+/-- T13: Finite-sampling coherence attenuation: for `N ≥ 1` imperfectly correlated neurons
+with single-cell variance `v > c > 0`, the population-averaged signal-to-noise ratio
+`N * c / (v + (N - 1) * c)` is strictly decreasing as `N` decreases (`1 ≤ N₂ < N₁`),
+independent of synaptic weight scaling `g`. -/
+theorem finite_sampling_coherence_attenuation
+    (N₁ N₂ v c : ℝ)
+    (hN₂ : 1 ≤ N₂) (hN_lt : N₂ < N₁) (hc : 0 < c) (hcv : c < v) :
+    (N₂ * c) / (v + (N₂ - 1) * c) < (N₁ * c) / (v + (N₁ - 1) * c) := by
+  have hd₂ : 0 < v + (N₂ - 1) * c := by nlinarith
+  have hd₁ : 0 < v + (N₁ - 1) * c := by nlinarith
+  rw [div_lt_div_iff₀ hd₂ hd₁]
+  have hdiff : 0 < (N₁ - N₂) * c * (v - c) := by
+    have h1 : 0 < N₁ - N₂ := sub_pos.mpr hN_lt
+    have h2 : 0 < v - c := sub_pos.mpr hcv
+    positivity
+  linarith
+
 end SczLean

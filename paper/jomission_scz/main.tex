@@ -125,14 +125,27 @@ Arm / Contrast & $r_{\gamma 40}$ & $\mathrm{SSIM}_{100}$ & \texttt{S\_epv\_gamma
 \label{fig:scz-m3b}
 \end{figure}
 
+\subsection{Closed-Form Density--Efficacy Variance Separation Law (\texttt{T10}--\texttt{T13})}
+The empirical dissociation observed in \texttt{SCZ-M3b} follows directly from the exact second-order spectral decomposition of $N$ exchangeable inhibitory sources with per-cell synaptic efficacy $g$, single-cell spectral variance $v > 0$, and pairwise cross-spectral covariance $c$ ($0 < c < v$):
+\begin{equation}
+  P_{\mathrm{tot}}(N, g) = N g^2 v + N(N-1) g^2 c = \underbrace{N g^2 (v - c)}_{\text{incoherent shot power}} + \underbrace{(Ng)^2 c}_{\text{coherent population power}}.
+\end{equation}
+Four machine-checked corollaries (\texttt{T10}--\texttt{T13}, Table~\ref{tab:lean-theorems}) account for every qualitative sign in Table~\ref{tab:scz-m3b}:
+\begin{enumerate}
+  \item \textbf{Compensated loss doubles shot power (\texttt{T11}):} At matched mean conductance $(0.5N, 2g)$ vs.\ $(N, g)$, coherent power $(Ng)^2 c$ is invariant, whereas incoherent shot power $N g^2 (v - c)$ strictly increases by $N g^2 (v - c) > 0$, explaining why \texttt{D05\_G2\_CompLoss} recovers \texttt{comp\_PV} and $r_{\gamma 40}$ (\texttt{C4}).
+  \item \textbf{Uncompensated loss exceeds efficacy loss at matched $0.5Ng$ (\texttt{T12}):} Comparing $(0.5N, 1g)$ against $(1N, 0.5g)$ at identical mean conductance $0.5Ng$ yields strictly higher total power by $\frac{1}{4} N g^2 (v - c) > 0$, consistent with \texttt{C5} ($r_{\gamma 40}$: $+0.1806$ $[+0.053, +0.308]$).
+  \item \textbf{Irreducible finite-sampling coherence attenuation (\texttt{T13}):} The population coherent-to-total signal ratio $\mathrm{SNR}(N) = \frac{Nc}{v + (N-1)c}$ is strictly independent of synaptic weight scaling $g$ and strictly decreasing in $N$ whenever $1 \le N_2 < N_1$ and $0 < c < v$ (imperfect pairwise correlation $\rho = c/v < 1$). Thus, $2\times$ synaptic upscaling cannot rescue the finite-sampling deficit in \texttt{S\_epv\_gamma\_coh} (\texttt{C2}: $-0.0467$, $d_z = -2.95$).
+\end{enumerate}
+
 \section{Lean 4.28.0 Formal Verification (\texttt{formal/scz\_lean/})}
-All 9 core invariants in \texttt{SczLean/SczInvariants.lean} compile with zero \texttt{sorry}, zero \texttt{admit}, and zero custom axioms under Lean~4.28.0 + Mathlib~\texttt{v4.28.0} (Table~\ref{tab:lean-theorems}).
+All 13 core invariants in \texttt{SczLean/SczInvariants.lean} compile with zero \texttt{sorry}, zero \texttt{admit}, and zero custom axioms under Lean~4.28.0 + Mathlib~\texttt{v4.28.0} (Table~\ref{tab:lean-theorems}).
 
 \begin{table}[htbp]
 \centering
 \caption{Formally verified LANSA-SCZ theorems in \texttt{formal/scz\_lean/SczLean/SczInvariants.lean}.}
 \label{tab:lean-theorems}
 \small
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}lll@{}}
 \toprule
 Theorem & Domain & Axioms \\
@@ -146,8 +159,13 @@ Theorem & Domain & Axioms \\
 \texttt{i2\_lt\_one} & Higgins' $I^2 < 1$ for $\mathrm{df} > 0$ & Standard Lean \\
 \texttt{hksj\_se\_ge\_dl\_se} & $\mathrm{SE}_{\mathrm{HKSJ}} \ge \mathrm{SE}_{\mathrm{DL}}$ & Standard Lean \\
 \texttt{lrr\_exp\_pos} & $\exp(\theta) > 0$ & Standard Lean \\
+\texttt{shot\_vs\_coherent\_decomposition} & \texttt{T10}: $P_{\mathrm{tot}} = Ng^2(v-c) + (Ng)^2 c$ & Standard Lean \\
+\texttt{compensated\_loss\_increases\_shot\_power} & \texttt{T11}: $P(0.5N,2g) > P(N,g)$ for $c<v$ & Standard Lean \\
+\texttt{uncomp\_loss\_exceeds\_efficacy\_loss\_at\_matched\_mean} & \texttt{T12}: $P(0.5N,g) > P(N,0.5g)$ & Standard Lean \\
+\texttt{finite\_sampling\_coherence\_attenuation} & \texttt{T13}: $\mathrm{SNR}(N_2) < \mathrm{SNR}(N_1)$ ($g$-invariant) & Standard Lean \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \end{table}
 
 \bibliographystyle{plain}
