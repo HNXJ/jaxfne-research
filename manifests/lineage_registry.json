@@ -5309,6 +5309,14 @@
   {
    "path": "results/lansa_divergence/lansa_p17a_pairwise_phase_dipole_v1.json",
    "first_tracked_commit": "08b652e"
+  },
+  {
+   "path": "results/lansa_divergence/lansa_p17_circuit_phase_theory_v1.json",
+   "first_tracked_commit": "884903b"
+  },
+  {
+   "path": "results/lansa_divergence/lansa_p17b_phase_dipole_n5_v1.json",
+   "first_tracked_commit": "4828fde"
   }
  ]
 }
