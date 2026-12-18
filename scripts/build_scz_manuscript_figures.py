@@ -81,7 +81,7 @@ def _build_fig1() -> None:
 def _build_fig2() -> None:
     d = json.loads((RES / "scz_m1_m4_discrimination_v1.json").read_text())
     arms = ["M0_Healthy", "M1_PV_Output_Loss", "M2_NMDAR_on_PV", "M3_PV_Density_Loss", "M4_SST_Disinhibition"]
-    short = ["Healthy\n(M0)", "PV Out\n(M1)", "E->PV\n(M2)", "PV Comp\n(M3)", "SST Dis\n(M4)"]
+    short = ["Healthy\n(M0)", "PV Out\n(M1)", "E→PV\n(M2)", "PV Comp\n(M3)", "SST Dis\n(M4)"]
     sm = d["summary"]
     ct = d["contrasts"]
 
@@ -108,9 +108,12 @@ def _build_fig2() -> None:
     # Panel B: E-PV Gamma Coherence vs Perisomatic PV Current Power
     ax = axes[1]
     coh = [sm[a]["StimDC"]["S_epv_gamma_coh"]["mean"] for a in arms]
+    coh_se = [sm[a]["StimDC"]["S_epv_gamma_coh"]["sem"] for a in arms]
     pv_p = [sm[a]["StimDC"]["comp_PV"]["mean"] / 1e7 for a in arms]
+    pv_se = [sm[a]["StimDC"]["comp_PV"]["sem"] / 1e7 for a in arms]
     colors = ["#2ca02c", "#d62728", "#9467bd", "#1f77b4", "#ff7f0e"]
     for i in range(len(arms)):
+        ax.errorbar(pv_p[i], coh[i], xerr=pv_se[i], yerr=coh_se[i], fmt="none", ecolor=colors[i], capsize=3, lw=1.2, alpha=0.85, zorder=2)
         ax.scatter(pv_p[i], coh[i], s=95, color=colors[i], edgecolor="black", lw=0.8, zorder=3)
         dx = -1.35 if i in (0, 3) else (0.15 if i != 4 else -0.45)
         dy = -0.004 if i == 0 else (0.005 if i != 4 else -0.012)
@@ -166,7 +169,7 @@ def _build_fig3() -> None:
     ax.set_xticks(x)
     ax.set_xticklabels(short, fontsize=8.5)
     ax.set_ylabel("Laminar Similarity (mean ± SEM)")
-    ax.set_title("A. 2x2 Density x Efficacy Factorial (n=5)")
+    ax.set_title("A. 2×2 Density × Efficacy Factorial (n=5)")
     ax.legend(fontsize=8.5, frameon=False, loc="best")
     ax.grid(axis="y", alpha=0.25)
 
@@ -185,7 +188,7 @@ def _build_fig3() -> None:
     ax.set_xticks([0.5, 1.0])
     ax.set_xticklabels(["0.5 Ng\n(Reduced)", "1.0 Ng\n(Matched)"], fontsize=9)
     ax.set_ylabel("Superficial E–PV Gamma Coherence")
-    ax.set_title("B. Closed-Loop N x g Coherence Interaction")
+    ax.set_title("B. Closed-Loop N × g Coherence Interaction")
     ax.legend(fontsize=8.5, frameon=False, loc="best")
     ax.grid(alpha=0.25)
 

@@ -18,8 +18,8 @@ from scripts import verify_lansa_v2_9 as v29  # noqa: E402
 
 FROZEN_21_PDFS = {
     **v29.FROZEN_SHA256,
-    "paper/jomission_lansa_v2_9/main.pdf": "01df46f0cf1cd897031c0ce80ee71a66caf81460e9ceebf91afef0fe17a73a9a",
-    "paper/jomission_lansa_v2_9/supplement.pdf": "3ca0919efccae144dacd4a544a12fd0499e86016524c268f164d73d7cc23e9e3",
+    "paper/_archive/jomission_lansa_v2_9/main.pdf": "01df46f0cf1cd897031c0ce80ee71a66caf81460e9ceebf91afef0fe17a73a9a",
+    "paper/_archive/jomission_lansa_v2_9/supplement.pdf": "3ca0919efccae144dacd4a544a12fd0499e86016524c268f164d73d7cc23e9e3",
 }
 
 
@@ -106,6 +106,8 @@ def test_audit_receipt_and_21_frozen_pdfs() -> None:
     assert len(FROZEN_21_PDFS) == 21
     for rel, expected in FROZEN_21_PDFS.items():
         p = ROOT / rel
+        if not p.is_file() and rel.startswith("paper/"):
+            p = ROOT / rel.replace("paper/", "paper/_archive/", 1)
         assert p.is_file(), f"Missing frozen PDF: {rel}"
         got = hashlib.sha256(p.read_bytes()).hexdigest()
         assert got == expected, f"Hash mismatch for {rel}: expected {expected}, got {got}"

@@ -8,8 +8,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts/verify_lansa_v2_m3.py"
-TEX = ROOT / "paper/jomission_lansa_v2/main.tex"
-BIB = ROOT / "paper/jomission_lansa_v2/refs.bib"
+TEX = ROOT / "paper/_archive/jomission_lansa_v2/main.tex"
+BIB = ROOT / "paper/_archive/jomission_lansa_v2/refs.bib"
 
 
 def _run_verifier(tex_path: Path) -> subprocess.CompletedProcess[str]:

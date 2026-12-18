@@ -11,7 +11,11 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-FROZEN_PDF = ROOT / "paper/jomission_lansa/main.pdf"
+FROZEN_PDF = (
+    ROOT / "paper/jomission_lansa/main.pdf"
+    if (ROOT / "paper/jomission_lansa/main.pdf").exists()
+    else ROOT / "paper/_archive/jomission_lansa/main.pdf"
+)
 FROZEN_SHA256 = "abb150e591655215baf69b32583e7332a62866cc5933d0305bbcc488a841d8f4"
 
 
@@ -53,7 +57,11 @@ def verify(tex_path: Path, bib_path: Path) -> list[str]:
             errors.append(f"Frozen PDF sha256 mismatch: {actual_sha} != {FROZEN_SHA256}")
 
     # 2. Artifacts existence
-    v2_dir = ROOT / "paper/jomission_lansa_v2"
+    v2_dir = (
+        ROOT / "paper/jomission_lansa_v2"
+        if (ROOT / "paper/jomission_lansa_v2").exists()
+        else ROOT / "paper/_archive/jomission_lansa_v2"
+    )
     for rel in [
         "main.pdf",
         "supplement.pdf",

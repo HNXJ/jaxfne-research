@@ -41,7 +41,11 @@ def verify(tex_path: Path, bib_path: Path) -> list[str]:
     bib_text = bib_path.read_text(encoding="utf-8")
 
     # 1. Artifacts existence
-    v1_dir = ROOT / "paper/jomission_fixation_v1"
+    v1_dir = (
+        ROOT / "paper/jomission_fixation_v1"
+        if (ROOT / "paper/jomission_fixation_v1").exists()
+        else ROOT / "paper/_archive/jomission_fixation_v1"
+    )
     for rel in [
         "main.pdf",
         "figures/fig_fixation_v1_foundations.png",

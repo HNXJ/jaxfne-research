@@ -6,8 +6,8 @@ import pathlib
 import re
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-V5_DIR = ROOT / "paper/jomission_lansa_v5"
-V4_DIR = ROOT / "paper/jomission_lansa_v4_herrera"
+V5_DIR = ROOT / "paper/_archive/jomission_lansa_v5"
+V4_DIR = ROOT / "paper/_archive/jomission_lansa_v4_herrera"
 
 
 def test_lansa_v5_assets_and_parity() -> None:

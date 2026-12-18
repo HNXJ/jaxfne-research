@@ -168,7 +168,7 @@ def test_p8_block4_contrasts_and_maps(p8_data: dict) -> None:
 
 
 def test_p8_figure8_and_lansa_v4_tex_parity() -> None:
-    paper_dir = ROOT / "paper/jomission_lansa_v4_herrera"
+    paper_dir = ROOT / "paper/_archive/jomission_lansa_v4_herrera"
     fig8 = paper_dir / "figures/fig8_p8_nearfield_modes_and_ablations.png"
     pdf = paper_dir / "main.pdf"
     tex_path = paper_dir / "main.tex"

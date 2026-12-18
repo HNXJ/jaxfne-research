@@ -21,9 +21,9 @@
 \renewcommand{\thetable}{S\arabic{table}}
 \renewcommand{\theequation}{S\arabic{equation}}
 
-\title{\textbf{Supplementary Information: Emergence of Cortical Spectrolaminar Organization from Cortical Architecture and Collective Dynamics}}
-\author{Anonymous Author(s) --- Internal Scientific Review Draft}
-\date{\today}
+\title{\textbf{Supplementary Information: Emergence of Cortical Spectrolaminar Organization from Cortical Architecture, Collective Covariance, and Inhibitory Phase-Dipole Interference}}
+\author{}
+\date{}
 
 \begin{document}
 \maketitle
@@ -145,7 +145,14 @@ For any stacked spectral current matrix $\mathbf{Q}_f \in \mathbb{C}^{N \times R
 \begin{equation}
 1 \le \mathrm{PR}(\widehat{\mathbf{S}}_I) = \frac{(\sum_i \lambda_i)^2}{\sum_i \lambda_i^2} \le \#\{i : \lambda_i \neq 0\} \le \operatorname{rank}(\widehat{\mathbf{S}}_I) \le \min(N, R).
 \end{equation}
-We can consider that $\mathrm{PR} \le 12$ in the 12-realization multitaper estimator reflects this exact algebraic ceiling rather than an intrinsic biological bound on network dimensionality.
+We can consider that $\mathrm{PR} \le 12$ in the 12-realization multitaper estimator reflects this exact algebraic ceiling rather than an intrinsic biological bound on network dimensionality. Figure~\ref{fig:figS12} summarizes the three-layer verification architecture separating deductive Lean~4 proofs (Table~\ref{tab:supp_lean}, 28 declarations across \texttt{T1}--\texttt{T14}), biophysical realization, and macaque biology.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{supplement_figures/figS12_lean4_proof_architecture_and_3layer_map.png}
+\caption{\textbf{Three-layer verification architecture separating deductive Lean 4 proofs (\texttt{T1}--\texttt{T14}), biophysical realization, and macaque biology.}}
+\label{fig:figS12}
+\end{figure}
 
 \subsection*{Note S4: Analytical Infinite Cortical-Sheet Expansion (Experiments A \& B)}
 Consider that the 5,000-neuron LANSA column samples a cortical disk of radius $R_0 = 0.80\text{ mm}$. To test whether finite spatial extent limits spectrolaminar correspondence without simulating $10^6$ recurrent neurons, we evaluated the exact piecewise Gauss--Legendre radial Campbell integral $P_R(z,\omega) = \sum_l \int_0^R 2\pi r \rho_{\mathrm{2D},l} \langle |K_l(z,r,\omega)|^2 \rangle S_l(\omega)\,dr$ from $R=0.20\text{ mm}$ to $R=100\text{ mm}$ ($>7.8\times 10^7$ equivalent neurons) and extrapolated $R \to \infty$ (Figure~\ref{fig:figS13}). Under constant neuronal density (\textbf{Experiment~A}), \texttt{O1\_LSA\_pia} already captures $98.18\%$ of infinite-sheet power at $R=0.80\text{ mm}$ (omitted fraction $0.0182$, falling below $2\times 10^{-6}$ by $R=11.31\text{ mm}$ / $1\text{M}$ equivalent neurons) with far-field decay exponent $\alpha \approx 3.96$. Crucially, this $R^{-4}$-like tail reflects vertical-dipole alignment, azimuthal symmetry, and differential referencing cancellation, and does not generalize to generic unreferenced 3D dipoles (whose independent-sheet tail scales as $R^{-2}$); moreover, independent-source spatial convergence does not establish convergence of recurrent collective dynamics or endogenous ephaptic fields. Crucially, $\mathrm{SSIM}_{100}$ saturates and slightly decreases from $R=0.80\text{ mm}$ to $R\to\infty$ (\texttt{O1\_LSA\_pia}: $0.4166 \to 0.4120$; \texttt{O3\_Point\_pia}: $0.2242 \to 0.2116$; \texttt{O1\_LSA\_gt}: $0.4526 \to 0.4475$), falsifying the hypothesis that finite disk radius explains LANSA's residual error. Under constant radius $R=0.80\text{ mm}$ (\textbf{Experiment~B}), scaling neuronal density $1\times\text{--}200\times$ scales absolute power linearly ($200\times$ at fixed $k_{\mathrm{in}}$) or quadratically ($40{,}000\times$ at $k_{\mathrm{in}}\propto\rho$) while leaving normalized $\mathrm{SSIM}_{100} = 0.4166$ identically invariant (Theorem~T5).
@@ -158,42 +165,18 @@ Consider that the 5,000-neuron LANSA column samples a cortical disk of radius $R
 \end{figure}
 
 \subsection*{Note S5: Dendritic Arborization, Spatial Expression, and Lineage Reconciliation}
-Complementing the somatic-density analyses of Part~II, we also considered how dendritic arborization controls extracellular expression within the 5,000-neuron v5 Rall-cable lineage (Figure~\ref{fig:figS14}): somatic density determines the spatial distribution of sources, dendritic morphology determines their electrical expression, and connectivity determines interactions between sources. Note that Figure~\ref{fig:figS14} tests unbranched passive cable extent, axial resistivity $R_a$, and compartment targeting rather than realistic 3D branched dendritic arborization. Sweeping inhibitory synaptic placement ($x_{\mathrm{syn}} \in [0.025, 0.90]$) shifts $\mathrm{SSIM}_{100}$ from $0.3832$ (perisomatic PV) to $0.2579$ (proximal PV, $x=0.20$), while SST peaks at mid-apical placement ($0.4009$ at $x=0.40$). Extending deep pyramidal length ($0.5\times\text{--}1.5\times$ of $0.85\text{ mm}$) at $R_a = 150\;\Omega\cdot\mathrm{cm}$ increases $\mathrm{SSIM}_{100}$ from $0.3371$ to $0.4453$, demonstrating how electrotonic length and Kirchhoff-conserving apical return currents ($\max |\sum I_m| = 1.67\times 10^{-16}$) mediate laminar spectral contrast and motivate area-specific dendritic morphology for future cross-area refinement. Table~\ref{tab:lineage_reconcile} reconciles the historical 14,251-neuron December~10 supplement (\texttt{v2\_12}, preserved untouched) against the current 5,000-neuron v5 supplement.
+Complementing the somatic-density analyses of Part~II, we also considered how dendritic arborization controls extracellular expression within the 5,000-neuron v5 Rall-cable lineage (Figure~\ref{fig:figS14}): somatic density determines the spatial distribution of sources, dendritic morphology determines their electrical expression, and connectivity determines interactions between sources. Note that Figure~\ref{fig:figS14} tests unbranched passive cable extent, axial resistivity $R_a$, and compartment targeting rather than realistic 3D branched dendritic arborization. Sweeping inhibitory synaptic placement ($x_{\mathrm{syn}} \in [0.025, 0.90]$) shifts $\mathrm{SSIM}_{100}$ from $0.3832$ (perisomatic PV) to $0.2579$ (proximal PV, $x=0.20$), while SST peaks at mid-apical placement ($0.4009$ at $x=0.40$). Extending deep pyramidal length ($0.5\times\text{--}1.5\times$ of $0.85\text{ mm}$) at $R_a = 150\;\Omega\cdot\mathrm{cm}$ increases $\mathrm{SSIM}_{100}$ from $0.3371$ to $0.4453$, demonstrating how electrotonic length and Kirchhoff-conserving apical return currents ($\max |\sum I_m| = 1.67\times 10^{-16}$) mediate laminar spectral contrast and motivate area-specific dendritic morphology for future cross-area refinement.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{supplement_figures/figS14_dendritic_arborization_and_expression.png}
-\caption{\textbf{Dendritic arborization and extracellular expression on the 5,000-neuron v5 lineage.} (\textbf{A}) Inhibitory compartment targeting sweeps. (\textbf{B}) Deep pyramidal length $\times$ axial resistivity $R_a$. (\textbf{C}) Kirchhoff-conserving 32-segment return-current profiles ($15\text{ Hz}$ vs.\ $70\text{ Hz}$). (\textbf{D}) Somatic density vs.\ dendritic morphology attribution.}
+\caption{\textbf{Dendritic arborization and extracellular expression on the 5,000-neuron column.} (\textbf{A}) Inhibitory compartment targeting sweeps. (\textbf{B}) Deep pyramidal length $\times$ axial resistivity $R_a$. (\textbf{C}) Kirchhoff-conserving 32-segment return-current profiles ($15\text{ Hz}$ vs.\ $70\text{ Hz}$). (\textbf{D}) Somatic density vs.\ dendritic morphology attribution.}
 \label{fig:figS14}
 \end{figure}
 
 \begin{table}[H]
 \centering
-\caption{\textbf{Lineage reconciliation between historical \texttt{v2\_12} supplement (preserved) and LANSA v5 supplement.}}
-\label{tab:lineage_reconcile}
-\scriptsize
-\begin{tabular}{lll}
-\toprule
-Property & Historical \texttt{v2\_12} Supplement (Dec.\ 10) & Current LANSA v5 Supplement \\
-\midrule
-Column size & $14{,}251$ neurons (earlier Allen-style column) & $5{,}000$ neurons (Chen 2023 + Allen V1) \\
-Primary baseline & Recurrent circuit sweeps (Figs.\ S1--S32) & Uncoupled Campbell baseline + finite LSA (Figs.\ S1--S14) \\
-Firing-rate histograms & Linear $0\text{--}60\text{ Hz}$ (visual pileup near $0$) & Logarithmic per-population axes (Fig.\ S4) \\
-Arborization evidence & Historical Figs.\ S13, S14, S22, S30 (preserved) & Re-evaluated natively on 5k v5 cables (Fig.\ S14, Note~S5) \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=\textwidth]{supplement_figures/figS12_lean4_proof_architecture_and_3layer_map.png}
-\caption{\textbf{Three-layer verification architecture separating deductive Lean 4 proofs (T1--T8), biophysical realization, and macaque biology.}}
-\label{fig:figS12}
-\end{figure}
-
-\begin{table}[H]
-\centering
-\caption{\textbf{Lean 4.28.0 machine-checked theorem catalog (\texttt{formal/lansa\_lean/}).} All 22 theorems depend exclusively on \texttt{[propext, Classical.choice, Quot.sound]} with zero \texttt{sorry}, \texttt{admit}, or custom axioms.}
+\caption{\textbf{Lean 4.28.0 machine-checked theorem catalog (\texttt{formal/lansa\_lean/}).} All 28 theorems (\texttt{T1}--\texttt{T14}) depend exclusively on \texttt{[propext, Classical.choice, Quot.sound]} with zero \texttt{sorry}, \texttt{admit}, or custom axioms.}
 \label{tab:supp_lean}
 \scriptsize
 \resizebox{\textwidth}{!}{%
@@ -210,6 +193,10 @@ T5b (Coherence) & \texttt{uniform\_correlation\_scaling} & Uniform $\rho_{\mathr
 T6 (Crossover) & \texttt{nonoscillatory\_spectral\_crossover}, \texttt{\_formula} & Unique $\omega_* > 0$ reversal under $\tau_S^2/\tau_D^2 < A_S/A_D < 1$ \\
 T7 (Openness) & \texttt{admissibleSLRegion\_isOpen}, \texttt{\_robust}, \texttt{bandSLRegion\_isOpen} & $\Omega_{\mathrm{SL}}$ and $\Omega_{\mathrm{SL}}(\omega_{\alpha\beta},\omega_\gamma)$ nonempty and open \\
 T8 (Rank bound) & \texttt{participationRatio\_bounds}, \texttt{sampleCov\_rank\_le\_min}, \texttt{\_dimensionality\_bound} & $1 \le \mathrm{PR} \le \operatorname{rank}(\mathbf{Q}\mathbf{Q}^\dagger) \le \min(N,R)$ \\
+T9--T11 (Dipole) & \texttt{opposite\_dipole\_constructive\_iff\_antiphase} & $k_1 k_2 < 0, r > 0 \implies (P_{\mathrm{cross}} > 0 \iff \cos\phi < 0)$ \\
+T12 (Contrast) & \texttt{dipolar\_band\_contrast\_amplification} & Opposite-dipole anti-phase ($\theta$) + in-phase ($\alpha/\beta$) amplifies $\theta/\alpha\beta$ \\
+T13 (Hermitian) & \texttt{operator\_two\_channel\_hermitian\_expansion} & $\sum_r \|\varphi_1+\varphi_2\|^2 = \sum_r \|\varphi_1\|^2 + \sum_r \|\varphi_2\|^2 + 2\operatorname{Re}\sum_r \varphi_1\varphi_2^*$ \\
+T14 (CS bound) & \texttt{operator\_cross\_interference\_cauchy\_schwarz} & $(\operatorname{Re}\sum_r \varphi_1\varphi_2^*)^2 \le (\sum_r \|\varphi_1\|^2)(\sum_r \|\varphi_2\|^2)$ \\
 \bottomrule
 \end{tabular}%
 }
