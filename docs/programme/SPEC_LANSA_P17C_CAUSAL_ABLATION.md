@@ -42,5 +42,30 @@
 
 ---
 
-## 4. Observed `n = 5` Results (`PENDING EXECUTION`)
-*(To be populated verbatim from `results/lansa_divergence/lansa_p17c_causal_ablation_v1.json` after GPU execution and independent referee audit.)*
+## 4. Observed `n = 5` Results (`COMPLETED`, `verdict = NULL_OR_INCONCLUSIVE`)
+
+- **Receipt:** `results/lansa_divergence/lansa_p17c_causal_ablation_v1.json`
+- **Figure:** `results/lansa_divergence/fig_lansa_p17c_causal_ablation.png`
+- **Provenance & Exactness:** `jaxfne==0.5.17` (`gpu`, digest `c0a211045f95`), `n = 5` paired seeds `[1001..1005]`, `p17b_parity_max_err = 0.0` (exact bit-for-bit parity on `I0_Baseline`), `max_closure_rel_err = 5.84e-16`, `max_kcl_err = 1.18e-16`, `max_peak_rss_mib = 5689.0 MiB`.
+
+### Arm Summary (`n = 5`, mean ± SD)
+
+| Arm | `PV–SST` $\theta$ Frac | `PV–SST` $\alpha/\beta$ Frac | Spiking `S_PV–S_SST` $\cos\phi(\theta)$ | Net $\Delta_{\theta-\alpha\beta}$ | `S_E` (Hz) |
+|---|---:|---:|---:|---:|---:|
+| `I0_Baseline` | `+0.3806 ± 0.0140` | `-0.6072 ± 0.1903` | `-0.1098 ± 0.1741` | `+0.0394 ± 0.1061` | `1.77` |
+| `I1_Uniform_PV_SST_Kinetics` | `+0.3381 ± 0.0322` | `-1.0134 ± 0.2535` | `-0.2798 ± 0.0678` | `-0.2758 ± 0.1439` | `1.86` |
+| `I2_No_SST_PV_Mutual` | **`+0.2282 ± 0.1178`** | `-0.6497 ± 0.2661` | **`+0.2157 ± 0.2098`** | `-0.0785 ± 0.0893` | `1.77` |
+| `I3_No_VIP_Disinhib` | `+0.3841 ± 0.0293` | `-0.8858 ± 0.3031` | `-0.2714 ± 0.1246` | `+0.0593 ± 0.1299` | `1.77` |
+
+### Pre-Specified Paired Contrasts (`n = 5`, `df = 4`, 95% $t$-CI)
+
+| Contrast | $\Delta(\text{PV–SST }\theta\text{ Frac})$ | $\Delta(\text{PV–SST }\alpha/\beta\text{ Frac})$ | $\Delta(\text{Spk }\cos\phi_\theta)$ | $\Delta(\Delta_{\theta-\alpha\beta})$ |
+|---|---:|---:|---:|---:|
+| `C1_Kin_vs_Base` (`I1 - I0`) | `-0.0425 [-0.0920, +0.0071]` ($d_z=-1.06$) | **`-0.4062 [-0.6926, -0.1198]`** ($d_z=-1.76$) | `-0.1701 [-0.4173, +0.0771]` | **`-0.3152 [-0.5343, -0.0960]`** ($d_z=-1.79$) |
+| `C2_NoMutInh_vs_Base` (`I2 - I0`) | **`-0.1524 [-0.2956, -0.0092]`** ($d_z=-1.32$) | `-0.0425 [-0.4655, +0.3805]` | `+0.3254 [-0.0722, +0.7230]` ($d_z=+1.02$) | `-0.1179 [-0.3142, +0.0784]` |
+| `C3_NoVIP_vs_Base` (`I3 - I0`) | `+0.0035 [-0.0344, +0.0414]` ($d_z=+0.11$) | `-0.2786 [-0.5976, +0.0404]` | `-0.1616 [-0.3899, +0.0666]` | `+0.0199 [-0.1707, +0.2106]` |
+| `C4_NoMutInh_vs_Kin` (`I2 - I1`) | `-0.1099 [-0.2933, +0.0734]` | `+0.3636 [-0.2642, +0.9915]` | **`+0.4955 [+0.2450, +0.7459]`** ($d_z=+2.46$) | `+0.1973 [-0.0605, +0.4550]` |
+
+### Mechanistic Interpretation
+1. **Reciprocal `S_PV <-> S_SST` mutual inhibition (`I2`) is the ONLY ablation that significantly reduces constructive $\theta$ `PV–SST` interference** (`C2`: `-0.1524 [-0.2956, -0.0092]`, $d_z = -1.32$, decreasing on 5/5 seeds) and is the ONLY arm that flips spiking `S_PV–S_SST` $\theta$ coordination from anti-phase (`-0.110`) to in-phase (`+0.216`; `C4` vs `I1`: `+0.4955 [+0.2450, +0.7459]`, $d_z = +2.46$). Because `C2` on `spk_cos_PV_SST_theta` spans zero at `n = 5` (`[-0.0722, +0.7230]`), the strict frozen joint verdict remains `NULL_OR_INCONCLUSIVE`.
+2. **Synaptic kinetics (`I1`) and `VIP` disinhibition (`I3`) are cleanly falsified as drivers of anti-phase $\theta$ spiking:** Both `I1` (`-0.280`) and `I3` (`-0.271`) make `S_PV–S_SST` spiking *more* anti-phase in $\theta$, and neither significantly reduces constructive $\theta$ `PV–SST` interference. Instead, equalizing $\tau_{\mathrm{PV}}=\tau_{\mathrm{SST}}=8\text{ ms}$ (`I1`) deepens destructive $\alpha/\beta$ cancellation (`-0.4062`, $d_z = -1.76$) and degrades net $\Delta_{\theta-\alpha\beta}$ (`-0.3152`, $d_z = -1.79$).
