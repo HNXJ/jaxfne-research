@@ -72,3 +72,7 @@ suites, and release snapshots with full byte-for-byte provenance.
 | `scripts/upload_pypi.sh` | `scripts/upload_pypi.sh` | 1341 | `2c80d946040de8f1923fda687fc9951ebc3a4e855902568528dec3702d52e30f` |
 | `scripts/upload_testpypi.sh` | `scripts/upload_testpypi.sh` | 1321 | `501e09262359dbd988760dc7efafade2ba1a574472a9aeb7c540971cb799be23` |
 | `scripts/verify_5hz_traces.py` | `scripts/verify_5hz_traces.py` | 3342 | `781f7c1abf79deb9d02cccf2b846bc9ee10b76689c5af647c61890ca17fe7b32` |
+
+## Related Relocated Archives
+
+- `../archive_jaxfne_b2_0510/README.md`: `297` unpinned `b2_0510` benchmark receipts relocated from `HNXJ/jaxfne@dev@48672a59` (`SHA256SUMS.txt` verified, `dev@853dd254`; pinned `M1_DIAGNOSTICS_2026-12-02.md` retained in `HNXJ/jaxfne`).
