@@ -3,10 +3,10 @@
 - **Lean toolchain:** `leanprover/lean4:v4.28.0`
 - **Mathlib:** `v4.28.0`
 - **Build command:** `lake build && lake env lean AgsdrLean/AxiomCheck.lean`
-- **Result:** `Build completed successfully (3129 jobs).`
+- **Result:** `Build completed successfully (3130 jobs).`
 - **Forbidden constructs (`sorry`, `admit`, `axiom`):** `0`
 
-## Verified Theorems (41 theorems covering T1–T25)
+## Verified Theorems (46 theorems covering T1–T27)
 
 ```text
 'AgsdrLean.supervised_equivalence' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -50,4 +50,9 @@
 'AgsdrLean.oscillatory_alpha_admissible' depends on axioms: [propext, Classical.choice, Quot.sound]
 'AgsdrLean.cycle_averaged_oscillatory_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
 'AgsdrLean.phase_dependent_learning_advantage' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AgsdrLean.endogenous_coherence_attenuates_coupling' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AgsdrLean.coupled_oscillatory_step_contraction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AgsdrLean.coupled_ergodic_convergence_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AgsdrLean.endogenous_phase_slip_degradation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AgsdrLean.closed_loop_feedback_phase_margin' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```

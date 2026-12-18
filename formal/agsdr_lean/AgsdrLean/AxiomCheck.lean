@@ -1,5 +1,6 @@
 import AgsdrLean.AdaptiveMixing
 import AgsdrLean.StochasticOscillatory
+import AgsdrLean.CoupledOscillatoryStability
 
 #print axioms AgsdrLean.supervised_equivalence
 #print axioms AgsdrLean.unsupervised_equivalence
@@ -42,3 +43,8 @@ import AgsdrLean.StochasticOscillatory
 #print axioms AgsdrLean.oscillatory_alpha_admissible
 #print axioms AgsdrLean.cycle_averaged_oscillatory_identity
 #print axioms AgsdrLean.phase_dependent_learning_advantage
+#print axioms AgsdrLean.endogenous_coherence_attenuates_coupling
+#print axioms AgsdrLean.coupled_oscillatory_step_contraction
+#print axioms AgsdrLean.coupled_ergodic_convergence_rate
+#print axioms AgsdrLean.endogenous_phase_slip_degradation
+#print axioms AgsdrLean.closed_loop_feedback_phase_margin

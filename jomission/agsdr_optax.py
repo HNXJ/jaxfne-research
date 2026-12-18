@@ -334,3 +334,150 @@ def agsdr_optax_transform(
         return inner_updates, next_state
 
     return optax.GradientTransformationExtraArgs(init_fn, update_fn)
+
+
+class AGSDROscState(NamedTuple):
+    """Pure-JAX pytree state for endogenous/oscillatory Optax AGSDR."""
+
+    step: jax.Array
+    inner_state: Any
+    ref_vec: Any
+    has_ref: jax.Array
+    cos_proj: jax.Array
+    sin_proj: jax.Array
+    mag_proj: jax.Array
+    phi: jax.Array
+    amp: jax.Array
+    last_alpha: jax.Array
+
+
+def oscillatory_agsdr_optax_transform(
+    inner_optimizer: optax.GradientTransformation | None = None,
+    *,
+    alpha_0: float = 0.5,
+    max_amp: float = 0.35,
+    ema_decay: float = 0.88,
+    coherence_floor: float = 0.15,
+    coherence_span: float = 0.55,
+) -> optax.GradientTransformationExtraArgs:
+    """Pure-JAX Optax transform for endogenous/oscillatory AGSDR (T23–T27).
+
+    Tracks causal quadrature correlation between the directional gradient
+    difference ``<S_t - R_t, e_ref>`` and the endogenous oscillator phasor
+    ``exp(i * osc_phase)`` to adapt ``(phi, amp)`` online with zero oracle
+    knowledge of target phase ``psi``.
+
+    Invariants:
+    - Admissible bounds: ``0 <= alpha_0 - |max_amp|`` and ``alpha_0 + |max_amp| <= 1``.
+    - Exact supervised identity: when ``alpha_0 == 1.0`` and ``max_amp == 0.0``
+      (or ``aux_updates is None``), ``inner_optimizer`` receives ``updates``
+      bit-for-bit unmodified.
+    - Full ``jax.jit`` and ``jax.lax.scan`` compatibility.
+    """
+    a0 = float(alpha_0)
+    m_amp = float(abs(max_amp))
+    if a0 - m_amp < -1e-12 or a0 + m_amp > 1.0 + 1e-12:
+        raise ValueError(
+            f"Inadmissible oscillatory bounds for [0, 1]: alpha_0={alpha_0}, max_amp={max_amp}"
+        )
+    if not (0.0 <= float(ema_decay) < 1.0):
+        raise ValueError(f"ema_decay must be in [0, 1), got {ema_decay}")
+
+    inner = optax.adam(1e-3) if inner_optimizer is None else inner_optimizer
+    d = float(ema_decay)
+    c_floor = float(coherence_floor)
+    c_span = max(float(coherence_span), 1e-6)
+
+    def init_fn(params: Any) -> AGSDROscState:
+        zeros = jax.tree_util.tree_map(jnp.zeros_like, params)
+        f0 = jnp.asarray(0.0, dtype=jnp.float32)
+        return AGSDROscState(
+            step=jnp.asarray(0, dtype=jnp.int32),
+            inner_state=inner.init(params),
+            ref_vec=zeros,
+            has_ref=jnp.asarray(False),
+            cos_proj=f0,
+            sin_proj=f0,
+            mag_proj=jnp.asarray(1e-8, dtype=jnp.float32),
+            phi=f0,
+            amp=f0,
+            last_alpha=jnp.asarray(a0, dtype=jnp.float32),
+        )
+
+    def update_fn(
+        updates: Any,
+        state: AGSDROscState,
+        params: Any = None,
+        *,
+        aux_updates: Any = None,
+        osc_phase: jax.Array | float | None = None,
+        alpha_override: jax.Array | float | None = None,
+        **extra_args: Any,
+    ) -> tuple[Any, AGSDROscState]:
+        # Exact identity short-circuit when aux_updates is absent or fixed alpha=1
+        if aux_updates is None or (alpha_override is None and a0 == 1.0 and m_amp == 0.0):
+            inner_updates, next_inner = inner.update(updates, state.inner_state, params)
+            return inner_updates, state._replace(
+                step=state.step + 1,
+                inner_state=next_inner,
+                last_alpha=jnp.asarray(1.0, dtype=jnp.float32),
+            )
+
+        if alpha_override is not None:
+            alpha_t = jnp.clip(jnp.asarray(alpha_override, dtype=jnp.float32), 0.0, 1.0)
+            mixed_grad = jax.tree_util.tree_map(
+                lambda s, r: alpha_t.astype(s.dtype) * s + (1.0 - alpha_t.astype(s.dtype)) * r,
+                updates,
+                aux_updates,
+            )
+            inner_updates, next_inner = inner.update(mixed_grad, state.inner_state, params)
+            return inner_updates, state._replace(
+                step=state.step + 1,
+                inner_state=next_inner,
+                last_alpha=alpha_t,
+            )
+
+        theta = jnp.asarray(0.0 if osc_phase is None else osc_phase, dtype=jnp.float32)
+        s_norm = jnp.maximum(_tree_l2_norm(updates), 1e-8)
+        s_unit = jax.tree_util.tree_map(lambda x: x / s_norm.astype(x.dtype), updates)
+        ref_raw = jax.tree_util.tree_map(
+            lambda su, rv: jnp.where(state.has_ref, 0.95 * rv + 0.05 * su, su),
+            s_unit,
+            state.ref_vec,
+        )
+        ref_norm = jnp.maximum(_tree_l2_norm(ref_raw), 1e-8)
+        ref_next = jax.tree_util.tree_map(lambda x: x / ref_norm.astype(x.dtype), ref_raw)
+
+        diff = jax.tree_util.tree_map(lambda s, r: s - r, updates, aux_updates)
+        scalar_d = _tree_dot(diff, ref_next)
+
+        cos_next = d * state.cos_proj + (1.0 - d) * scalar_d * jnp.cos(theta)
+        sin_next = d * state.sin_proj + (1.0 - d) * scalar_d * jnp.sin(theta)
+        mag_next = d * state.mag_proj + (1.0 - d) * jnp.abs(scalar_d)
+        phasor_norm = jnp.hypot(cos_next, sin_next)
+        coherence = jnp.clip(phasor_norm / jnp.maximum(mag_next, 1e-8), 0.0, 1.0)
+        phi_next = jnp.where(phasor_norm > 1e-9, jnp.arctan2(-sin_next, cos_next), state.phi)
+        amp_next = jnp.asarray(m_amp, dtype=jnp.float32) * jnp.clip((coherence - c_floor) / c_span, 0.0, 1.0)
+        alpha_t = jnp.clip(jnp.asarray(a0, dtype=jnp.float32) + amp_next * jnp.cos(theta + phi_next), 0.0, 1.0)
+
+        mixed_grad = jax.tree_util.tree_map(
+            lambda s, r: alpha_t.astype(s.dtype) * s + (1.0 - alpha_t.astype(s.dtype)) * r,
+            updates,
+            aux_updates,
+        )
+        inner_updates, next_inner = inner.update(mixed_grad, state.inner_state, params)
+        next_state = AGSDROscState(
+            step=state.step + 1,
+            inner_state=next_inner,
+            ref_vec=ref_next,
+            has_ref=jnp.asarray(True),
+            cos_proj=cos_next,
+            sin_proj=sin_next,
+            mag_proj=mag_next,
+            phi=phi_next,
+            amp=amp_next,
+            last_alpha=alpha_t,
+        )
+        return inner_updates, next_state
+
+    return optax.GradientTransformationExtraArgs(init_fn, update_fn)

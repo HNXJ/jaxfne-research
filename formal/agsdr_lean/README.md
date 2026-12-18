@@ -1,8 +1,8 @@
 # AGSDR Lean 4 Formalization (`formal/agsdr_lean/`)
 
-Machine-checked Lean 4.28.0 + Mathlib v4.28.0 formalization of Theorems **T1–T13** for Adaptive GSDR (`G_t = α_t S_t + (1 - α_t) R_t`), as specified in `docs/programme/SPEC_AGSDR_P0_P6.md`.
+Machine-checked Lean 4.28.0 + Mathlib v4.28.0 formalization of Theorems **T1–T27** (46 theorems across `AdaptiveMixing.lean`, `StochasticOscillatory.lean`, and `CoupledOscillatoryStability.lean`) for Adaptive GSDR (`G_t = α_t S_t + (1 - α_t) R_t`), as specified in `docs/programme/SPEC_AGSDR_P0_P6.md`.
 
-## Theorem Mapping (T1–T13)
+## Theorem Mapping (T1–T27)
 
 | Theorem | Lean Identifier(s) | Statement |
 | --- | --- | --- |
@@ -19,3 +19,7 @@ Machine-checked Lean 4.28.0 + Mathlib v4.28.0 formalization of Theorems **T1–T
 | T11 (Dual-bias MSE) | `biased_s_mse_identity`, `optimal_dual_bias_weighting` | Dual-bias (`B_S2 ≠ 0`) MSE identity & optimal `[0, 1]` weight |
 | T12 (Layerwise MSE) | `layerwise_mse_le_global` | Sum of layer-wise minimized MSEs `≤` global minimized MSE |
 | T13 (Progress rate) | `lsmooth_descent_from_norm`, `avg_progress_rate` | `L`-smooth norm descent & `O(1/T)` average progress rate |
+| T14–T19 (Conflict, T15, K_R) | `AdaptiveMixing.lean` (11 theorems) | Conflict separation, gradient-only minimax regret, state resolution, adaptive `K_R(t)` budget |
+| T20–T25 (Stochastic & osc.) | `StochasticOscillatory.lean` (10 theorems) | Second-order `tr(H Σ_G)`, autocovariance persistence, cycle-averaged oscillatory identity |
+| T26 (Coupled coherence & stability) | `endogenous_coherence_attenuates_coupling`, `coupled_oscillatory_step_contraction`, `coupled_ergodic_convergence_rate` | Endogenous PLV `r` attenuation, one-step Lyapunov contraction, `O(1/T)` ergodic rate |
+| T27 (Phase slip & feedback margin) | `endogenous_phase_slip_degradation`, `closed_loop_feedback_phase_margin` | Phase-slip degradation falsifier (`cos < 0`) & closed-loop Lipschitz phase-basin margin |

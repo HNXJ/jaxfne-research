@@ -2,7 +2,7 @@
 
 **Programme:** AGSDR (Fifth scientific programme in `jaxfne-research`)  
 **Title:** *Adaptive GSDR: Statistical, Stochastic and Oscillatory Principles of Supervised–Unsupervised Learning*  
-**Status:** `AGSDR-P0` through `AGSDR-P5a` complete and verified; `T1–T25` (41 theorems) verified in Lean 4.28.0; `AGSDR-P5b`–`P5d` prospective.
+**Status:** `AGSDR-P0` through `AGSDR-P5b` complete and verified; `T1–T27` (46 theorems) verified in Lean 4.28.0; `AGSDR-P5c`–`P5d` prospective.
 
 ---
 
@@ -59,7 +59,7 @@ All 31 theorems (`T1`–`T19`) proved in `AgsdrLean/AdaptiveMixing.lean` under s
 | --- | --- | --- |
 | `AGSDR-P0` | Recover canonical GSDR definitions | Complete |
 | `AGSDR-P1` | Derive statistical weighting and descent conditions | Complete |
-| `AGSDR-P2` | Lean 4 formalization of T1–T25 (41 theorems across `AdaptiveMixing.lean` & `StochasticOscillatory.lean`) | Complete (verified) |
+| `AGSDR-P2` | Lean 4 formalization of T1–T27 (46 theorems across `AdaptiveMixing.lean`, `StochasticOscillatory.lean`, & `CoupledOscillatoryStability.lean`) | Complete (verified) |
 | `AGSDR-P3` | Analytical & synthetic stochastic-gradient validation | Complete (verified) |
 | `AGSDR-P4` | Controlled ANN learning benchmarks (Oracle vs. Practical, non-saturated, matched budgets) | Complete (`results/agsdr/agsdr_p4_ann_benchmarks_v1.json`) |
 | `AGSDR-P4b` | Sequential 2-task continual learning with `AGSDR-W` (weight-drift) and `AGSDR-X` (activity) rules | Complete (`results/agsdr/agsdr_p4b_continual_v1.json`) |
@@ -70,7 +70,8 @@ All 31 theorems (`T1`–`T19`) proved in `AgsdrLean/AdaptiveMixing.lean` under s
 | `AGSDR-P4g` | Lean **T20–T22** ($\operatorname{tr}(H\Sigma_G)$, covariance shift, autocovariance lags); Experiment A (`A1–A8`) stochasticity & persistence dissection | Complete (`results/agsdr/agsdr_p4g_stochasticity_dissection_v1.json`) |
 | `AGSDR-P5` | SNN and biologically motivated learning (LIF + surrogate BPTT + local Oja/BCM) | Complete (`results/agsdr/agsdr_p5_snn_benchmarks_v1.json`) |
 | `AGSDR-P5a` | Lean **T23–T25** (cycle-averaged oscillatory identity, phase advantage); Experiment B (`B1–B7`) & LIF SNN frequency sweep | Complete (`results/agsdr/agsdr_p5a_oscillatory_controls_v1.json`) |
-| `AGSDR-P6` | Mechanistic interpretation and manuscript (`P0–P5a` verified; `P5b–P5d` endogenous E–I / JaxFNE oscillatory networks & `T26–T27` prospective) | Updated (`paper/jomission_agsdr/main.pdf`) |
+| `AGSDR-P5b` | Lean **T26–T27** (endogenous coherence attenuation, Lyapunov contraction, ergodic rate, phase-slip falsifier, closed-loop feedback margin); endogenous JaxFNE `0.5.17` recurrent E–I PING vs AI AdEx circuit + Optax `oscillatory_agsdr_optax_transform` (`C1–C7`, `n=8`) | Complete (`results/agsdr/agsdr_p5b_endogenous_ei_v1.json`) |
+| `AGSDR-P6` | Mechanistic interpretation and manuscript (`P0–P5b` & `T1–T27` verified; `P5c–P5d` prospective) | Updated (`paper/jomission_agsdr/main.pdf`) |
 
 ---
 
@@ -95,3 +96,16 @@ All 31 theorems (`T1`–`T19`) proved in `AgsdrLean/AdaptiveMixing.lean` under s
 - **Stage `AGSDR-P5a` (Experiment B `B1--B7`, Seeds `[7001..7005]` ANNs / `[7001..7008]` LIF SNN):**
   - Validate analytical cycle-averaging identity `T24` across relative phases $\varphi - \psi \in [0, 2\pi]$.
   - Evaluate matched-mean ($\alpha_0 = 0.50$) and matched-amplitude/variance controllers `B1` (`Constant`), `B2` (`Random-Fluctuating`), `B3` (`Periodic-Cosine`), `B4` (`Phase-Shuffled` control), `B5` (`Neural-Phase-Locked`), `B6` (`Activity-Dependent AGSDR-X`), and `B7` (`Adaptive-PhaseAmp-AGSDR`) across (i) phase-coupled nonstationary stream ($d_1 > 0$), (ii) non-oscillatory stationary control ($d_1 = 0$, negative control where phase modulation cannot improve direction), and (iii) feedforward LIF SNN across frequency bands `{DC, 4 Hz, 10 Hz, 20 Hz, 50 Hz}` without pre-assuming any optimal band.
+
+## 7. Stage `AGSDR-P5b` — Endogenous Recurrent E–I Oscillatory Circuits & Coupled Stability (`T26–T27`, Complete)
+- **Lean 4 Proofs (`AgsdrLean/CoupledOscillatoryStability.lean`, 5 theorems, 46 total):**
+  - `T26a` (`endogenous_coherence_attenuates_coupling`): Endogenous PLV $r \in [0, 1]$ linearly scales the cycle-averaged phase-coupling gain between constant mixing ($r=0$) and exogenous locking ($r=1$).
+  - `T26b` (`coupled_oscillatory_step_contraction`) & `T26c` (`coupled_ergodic_convergence_rate`): One-step Lyapunov contraction for $\eta < 2c_1/(LM_1)$ and $O(1/T)$ ergodic convergence rate over arbitrary bounded endogenous trajectories.
+  - `T27a` (`endogenous_phase_slip_degradation`): Formal falsifier — phase slip with $\cos(\bar{\varphi}-\psi) < 0$ strictly underperforms constant $\alpha_0$.
+  - `T27b` (`closed_loop_feedback_phase_margin`): Closed-loop Lipschitz phase-feedback margin $\kappa_W \eta \|G_t\| < \pi/2 - |\varphi_t - \psi|$ preserving the positive-alignment basin.
+- **Empirical Verification (`results/agsdr/agsdr_p5b_endogenous_ei_v1.json`, `jaxfne==0.5.17`, `optax==0.2.9`, `n=8` seeds `[7001..7008]`):**
+  - Recurrent E–I AdEx network (`N_E=80, N_I=20 PV`, `dt=0.2 ms`, `tau_AMPA=2 ms`, `tau_GABA=8 ms`, delay `1.6 ms`) via `jaxfne.emitters_adex.simulate_adex`: `REGIME_PING` (`rate_E=10.16 Hz, rate_I=20.25 Hz, dom_freq=25.1 Hz, peak/median PSD=253.7, causal PLV r=0.424 ± 0.014`) vs `REGIME_AI` (`rate_E=7.27 Hz, rate_I=35.70 Hz, peak/median PSD=2.46, causal PLV r=0.151 ± 0.005`).
+  - Strictly causal phase extractor `extract_causal_ei_phase` (`atan2(x_I, x_E)` from causal EMA-filtered E/I rates; zero future leakage verified by unit test).
+  - `T26a` coherence sweep (`g_ei_scale in [0.0..1.25]`): `Pearson r = 0.7430` (`max_abs_err = 0.0357`), with non-sinusoidal spiking duty cycle shifting DC $\bar{\alpha}$ downward (`0.566` vs `0.650`) while preserving positive PLV scaling.
+  - `C1–C7` benchmark: on 10% sparse LIF SNN, `C6-Adaptive-Endog-AGSDR-Optax` (`0.7096 ± 0.0172`) beats `C2-PhaseShuffled-PING` (`0.6658 ± 0.0187`, paired 95% CI `[+0.0027, +0.0848]`); on Optax JIT MLP, `C4-PING-Endog-PhaseLocked` (`0.9898 ± 0.0029`) beats `C1-Constant` (`0.9859 ± 0.0033`, paired 95% CI `[+0.00002, +0.00779]`).
+  - `T27b` closed-loop sweep (`kappa_W in [0.0..4.0]`): in-basin fraction stays `1.000` for `kappa_W <= 0.6` and drops to `0.449 ± 0.016` at `kappa_W = 4.0`.

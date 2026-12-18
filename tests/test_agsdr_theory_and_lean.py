@@ -76,6 +76,11 @@ def test_agsdr_lean_formalization_integrity() -> None:
         "AgsdrLean.oscillatory_alpha_admissible",
         "AgsdrLean.cycle_averaged_oscillatory_identity",
         "AgsdrLean.phase_dependent_learning_advantage",
+        "AgsdrLean.endogenous_coherence_attenuates_coupling",
+        "AgsdrLean.coupled_oscillatory_step_contraction",
+        "AgsdrLean.coupled_ergodic_convergence_rate",
+        "AgsdrLean.endogenous_phase_slip_degradation",
+        "AgsdrLean.closed_loop_feedback_phase_margin",
     ):
         assert f"'{thm}' depends on axioms: [propext, Classical.choice, Quot.sound]" in receipt
 
