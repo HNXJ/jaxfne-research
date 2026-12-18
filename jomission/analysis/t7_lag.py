@@ -1256,7 +1256,7 @@ def run_controls_validation(
     n_time: int = 2000,
     fs_hz: float = 1000.0,
     dt_ms: float | None = None,
-    true_lag_ms_list: List[float] = [15.0, 30.0, 50.0, -20.0],
+    true_lag_ms_list: List[float] | None = None,
     max_lag_ms: float = DEFAULT_MAX_LAG_MS,
     noise_std: float = 0.3,
     out_dir: str | pathlib.Path | None = None,
@@ -1267,6 +1267,8 @@ def run_controls_validation(
 
     Returns dict with per-lag positive results, nolag, null, and aggregated metrics.
     """
+    if true_lag_ms_list is None:
+        true_lag_ms_list = [15.0, 30.0, 50.0, -20.0]
     if dt_ms is None:
         dt_ms = 1000.0 / fs_hz
     results: Dict[str, Any] = {}

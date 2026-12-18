@@ -10,7 +10,6 @@ from typing import Any
 import numpy as np
 from scipy.stats import pearsonr
 
-from jomission.anatomy.macaque_tensor import CANONICAL_MACAQUE_18_AREAS
 from jomission.fixation_boat.env import encode_observation
 
 ROOT = Path(__file__).resolve().parents[2]

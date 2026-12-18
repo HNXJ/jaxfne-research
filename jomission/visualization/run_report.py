@@ -1082,7 +1082,7 @@ def _render_html(
             n_tot, n_rend, filt = len(provenance_rows), len(provenance_rows), "every panel linked config/run/artifact/estimator/EvidenceRef"
         else:
             src_arr, ahash, est, est_ver, units, proxy = "spikes", h_spike_tmp, "unknown", "v0", "a.u.", False
-            n_tot, n_rend, filt = n_total if 'n_total' in locals() else 0, 0, ""
+            n_tot, n_rend, filt = n_neurons, 0, ""
         # Build footer dict
         footer = _figure_provenance_footer(
             figure_id=tid,

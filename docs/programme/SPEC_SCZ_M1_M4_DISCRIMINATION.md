@@ -1,6 +1,6 @@
 # SPEC_SCZ_M1_M4_DISCRIMINATION — Mechanistic Discrimination of Four Schizophrenia Interneuron-Dysfunction Hypotheses
 
-**Status:** SEALED PRE-EXECUTION SPECIFICATION (`dev`, `2026-12-17`)  
+**Status:** CLOSED (`DISCRIMINATED_4WAY`, `n = 3`, `origin/dev @ da4c5c6`; sealed pre-execution `f13ba23`)  
 **Programme:** `SCZ` / `LANSA-SCZ` (unblocked mechanistic circuit discrimination; independent of data-blocked `data/external/mulvey2025/media-2.xlsx` and held `SCZ-P3`)  
 **Execution Authority:** `jaxfne==0.5.17` (`/home/hamm/.venvs/jomission0517gpu`, `envbind.PROBE` digest `c0a211045f9587e5f55e6c69542c14a976d650482286310f01ddde72547e508f`), 5,000-neuron LANSA column, finite LSA `O1_LSA_excl0.030`, `JAX_DEFAULT_MATMUL_PRECISION=highest`.  
 **Scope & Firewall:** Strictly separate from frozen LANSA manuscripts (`paper/jomission_lansa_v4_herrera/`, `paper/jomission_lansa_v5/`), `manifests/sealed_artifacts.json`, `Fixation-GLO`, `Fixation-OGLO`, `AGSDR`, and `seed 2026`. Zero fitting to empirical schizophrenia outcomes; zero imposed 30–90 Hz oscillatory input.

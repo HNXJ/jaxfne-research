@@ -1,6 +1,6 @@
 # SPEC_LANSA_P14_NMDA_KINETICS — Confirmatory `n = 8` Interareal NMDA Kinetics & AMPA-Suppression Mechanism Study
 
-**Status:** SEALED PRE-EXECUTION SPECIFICATION (`dev`, `2026-12-17`)  
+**Status:** CLOSED (`NULL_OR_INCONCLUSIVE`, `n = 8`, `origin/dev @ b74c457`; sealed pre-execution `6ea9e6b`)  
 **Programme:** `LANSA` (Follow-up to `LANSA-P13` `origin/dev @ 0e8fc61`)  
 **Execution Authority:** `jaxfne==0.5.17` (`/home/hamm/.venvs/jomission0517gpu`, `envbind` digest `c0a211045f9587e5f55e6c69542c14a976d650482286310f01ddde72547e508f`), 2-area (`V1 <-> V4`, 10,000 neurons, `D_rt = 30 ms`), finite LSA `O1_LSA_excl0.030`, `JAX_DEFAULT_MATMUL_PRECISION=highest`.  
 **Memory Safety Contract:** Subprocess-per-seed isolation (`--seed <S>` checkpoints to `~/.cache/claude-tmp/jomission_p14/seed_<S>.json` and exits to return 100% of JAX/XLA/numpy memory to the OS; peak RSS logged per seed; abort if system available RAM `< 25 GiB`).  

@@ -628,7 +628,7 @@ def _fig_transfer_stage(
                 fig.add_trace(go.Scatter(x=np.concatenate([t, t[::-1]]), y=np.concatenate([sta["sta_b"] + sta["sem_b"], (sta["sta_b"] - sta["sem_b"])[::-1]]), fill="toself", fillcolor="rgba(255,127,14,0.12)", line=dict(width=0), showlegend=False, hoverinfo="skip"), row=1, col=1)
                 fig.add_trace(go.Scatter(x=t, y=sta["diff"], mode="lines", name="A−B diff", line=dict(color="#d62728", width=1.5), hovertemplate="diff t %{x:.0f} ms %{y:.1f} Hz<extra></extra>"), row=2, col=1)
                 fig.add_trace(go.Scatter(x=t, y=sta["d"], mode="lines", name="Cohen's d", line=dict(color="#9467bd", width=1, dash="dot"), yaxis="y4", hovertemplate="d t %{x:.0f} ms %{y:.2f}<extra></extra>"), row=2, col=1)
-                fig.add_annotation(x=sta["latency_ms"], y=sta["peak_diff"], xref="x2", yref="y3", text=f"latency {sta['latency_ms']:.0f} ms<br>Δ {sta['peak_diff']:.1f} Hz d {sta['peak_d']:.2f} nA{A}B{sta['n_b']}", showarrow=True, arrowhead=2, font=dict(size=8, color="#d62728"), bgcolor="rgba(255,255,255,0.9)", bordercolor="#d62728", row=2, col=1)
+                fig.add_annotation(x=sta["latency_ms"], y=sta["peak_diff"], xref="x2", yref="y3", text=f"latency {sta['latency_ms']:.0f} ms<br>Δ {sta['peak_diff']:.1f} Hz d {sta['peak_d']:.2f} nA{sta['n_a']}B{sta['n_b']}", showarrow=True, arrowhead=2, font=dict(size=8, color="#d62728"), bgcolor="rgba(255,255,255,0.9)", bordercolor="#d62728", row=2, col=1)
                 title = f"{defd.get('title')} — A/B Δ {sta['peak_diff']:.1f} Hz d {sta['peak_d']:.2f} latency {sta['latency_ms']:.0f} ms (nA {sta['n_a']} B {sta['n_b']}, {units}, {semantic}, measured)"
                 effect = sta["peak_d"]
                 latency = sta["latency_ms"]

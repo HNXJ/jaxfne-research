@@ -3239,7 +3239,13 @@
     "status": "COUNT-VALIDATED RECONSTRUCTION",
     "protocol": "docs/laminar_motif/OPEN51_RERUN_PROTOCOL_2026-11-17.md@5d586da with amendment A1 (docs/laminar_motif/OPEN51_RERUN_PROTOCOL_AMENDMENT_A1_2026-11-18.md)",
     "original_execution": "JaxFNE 0.5.9 side install, dense delivery, at ea249f1, configuration as in frozen and docs/laminar_motif/E0_SEAL.md; jax/jaxlib version not recorded in the run records; INFERRED 0.10.2 or a build sharing its compiler markers (docs/laminar_motif/OPEN51_DIAGNOSIS_2026-11-18.md)",
-    "seeds": [1, 2, 3, 4, 5],
+    "seeds": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
     "jax_dependence": "per-step trajectories depend on the compiled executable: under jax 0.10.1 seed 1 matched the original counts to step 8087 and then diverged (f_pk 33.0 against 34.0 Hz; docs/laminar_motif/OPEN51_RERUN_RESULT_2026-11-18.md); under the A1 environment (jax/jaxlib 0.10.2) seeds 1-5 reproduced the original per-step population counts exactly and the original result values",
     "outputs": "per-cell rasters and edge tables kept outside the repository; hashes in docs/laminar_motif/open51_a1/output_files.sha256",
     "verification": "independent recompute ACCEPT 2026-11-19; docs/laminar_motif/OPEN51_A1_RESULT_2026-11-19.md",
@@ -3365,8 +3371,18 @@
     "status": "COUNT-VALIDATED RECONSTRUCTION",
     "protocol": "docs/laminar_motif/OPEN51_RERUN_PROTOCOL_2026-11-17.md@5d586da with amendment A1 (docs/laminar_motif/OPEN51_RERUN_PROTOCOL_AMENDMENT_A1_2026-11-18.md)",
     "original_execution": "JaxFNE 0.5.9 side install, dense delivery, at 8200fac, configuration as in frozen and docs/laminar_motif/E1_SEAL.md; jax/jaxlib version not recorded in the run records",
-    "seeds": [1, 2, 3],
-    "rho": [0.25, 0.5, 1, 2, 4],
+    "seeds": [
+     1,
+     2,
+     3
+    ],
+    "rho": [
+     0.25,
+     0.5,
+     1,
+     2,
+     4
+    ],
     "jax_dependence": "under the A1 environment (jax/jaxlib 0.10.2) the 12 runs at rho 0.25, 0.5, 2 and 4 reproduced the original per-step population counts exactly and the original result values; rho 1 seeds 1-3 are inherited from SCI-LAMINAR-MOTIF-1 seeds 1-3, whose original counts are byte-identical; the trajectories depend on the compiled executable (see SCI-LAMINAR-MOTIF-1 reproduction)",
     "outputs": "per-cell rasters and edge tables kept outside the repository; hashes in docs/laminar_motif/open51_a1/output_files.sha256",
     "verification": "independent recompute ACCEPT 2026-11-19; docs/laminar_motif/OPEN51_A1_RESULT_2026-11-19.md",
@@ -4206,1053 +4222,1085 @@
  ],
  "records_note": "Result files named by path so that results_coverage passes. These are records, not lineages: no pre-execution spec, verdict or acceptance fields. Added 2026-11-28 with the LANSA draft-v1 record set. first_tracked_commit is the commit on this branch that first added the file. 2026-12-01: the 24 LANSA T1 control and rerun JSON files added as records. Both directories are described in results/laminar_e2_confirm_rerun_01891ac/PROVENANCE.md, which cites docs/laminar_motif/SEAL_T1.md (committed 2026-11-10, before the first T1 run) as the protocol. This registry does not link that protocol and does not register these files as sealed outputs. The registry records carry no verdict, spec or acceptance fields; the six verdict files contain their own pass fields.",
  "records": [
- {
-  "path": "results/laminar_e2/depth_placement.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/e2x_weeM1p2_kd1p41_n4000_s1_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/e2x_weeM1p41_kd1p41_n4000_s1_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/e2x_weeM1p41_wesS0p5_wesD1p5_kd1p41_n4000_s1_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/e2x_weeM1p68_kd1p41_n4000_s1_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/e2x_weeM1p68_wesS0p5_kd1p41_n4000_s1_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/e2x_weeM1p68_wesS0p5_wesD1p5_kd1p41_n4000_s1_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/e2x_weeM1p68_wesS0p5_wesM0p5_kd1p41_n4000_s1_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/e2x_weeM1p68_wesS0p5_wesM0p5_wpeM1p5_kd1p41_n4000_s1_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/e2x_weeM1p68_wesS0p5_wpeM1p25_kd1p41_n4000_s1_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/e2x_weeM1p68_wesS0p5_wpeM1p5_kd1p41_n4000_s1_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/e2x_weeM1p68_wesS0p5_wpeM1p5_wepM1p5_kd1p41_n4000_s1_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/e2x_weeM2_wesS0p5_wpeM1p5_kd1p41_n4000_s1_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/lfs_n1000_s1_T8.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/lfs_n1000_s1_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/lfs_n1000_s2_T8.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/lfs_n1000_s2_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/lfs_n1000_s3_T8.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/lfs_n1000_s3_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/lfs_n2000_s1_T8.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/lfs_n2000_s1_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/lfs_n2000_s2_T8.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/lfs_n2000_s2_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/lfs_n2000_s3_T8.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/lfs_n2000_s3_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/lfs_n4000_s2_T8.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/lfs_n4000_s2_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/lfs_n4000_s3_T8.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/lfs_n4000_s3_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/lfs_rule.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/readout_ceiling.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/sw_n4000_dens_k1_kd1_sst15_s1_T8.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/sw_n4000_dens_k1_kd1_sst15_s1_T8_verdict.json",
-  "first_tracked_commit": "20e2742"
- },
- {
-  "path": "results/laminar_e2/t1_confirm_kd1p41_sst15_sstd21_n4000_s4_T12.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_confirm_kd1p41_sst15_sstd21_n4000_s4_T12_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_confirm_kd1p41_sst15_sstd21_n4000_s5_T12.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_confirm_kd1p41_sst15_sstd21_n4000_s5_T12_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_confirm_kd1p41_sst15_sstd21_n4000_s6_T12.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_confirm_kd1p41_sst15_sstd21_n4000_s6_T12_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_kd0p25_n4000_s1_T8.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_kd0p25_n4000_s1_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_kd0p25_n4000_s2_T8.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_kd0p25_n4000_s2_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_kd0p25_n4000_s3_T8.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_kd0p25_n4000_s3_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_kd0p35_n4000_s1_T8.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_kd0p35_n4000_s1_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_kd0p35_n4000_s2_T8.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_kd0p35_n4000_s2_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_kd0p35_n4000_s3_T8.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_kd0p35_n4000_s3_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_kd0p5_n4000_s1_T8.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_kd0p5_n4000_s1_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_kd0p5_n4000_s2_T8.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_kd0p5_n4000_s2_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_kd0p5_n4000_s3_T8.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_kd0p5_n4000_s3_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_kd0p71_n4000_s1_T8.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_kd0p71_n4000_s1_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_kd0p71_n4000_s2_T8.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_kd0p71_n4000_s2_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_kd0p71_n4000_s3_T8.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_kd0p71_n4000_s3_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_kd1_n4000_s1_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_kd1_n4000_s2_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_kd1_n4000_s3_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_kd1p41_n4000_s1_T8.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_kd1p41_n4000_s1_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_kd1p41_n4000_s2_T8.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_kd1p41_n4000_s2_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_kd1p41_n4000_s3_T8.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_kd1p41_n4000_s3_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_kd2_n4000_s1_T8.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_kd2_n4000_s1_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_kd2_n4000_s2_T8.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_kd2_n4000_s2_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_kd2_n4000_s3_T8.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_kd2_n4000_s3_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_kd_n4000_selection.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_kd_n4000_unit_power.json",
-  "first_tracked_commit": "20e2742"
- },
- {
-  "path": "results/laminar_e2/t1_sst10p6_n4000_s1_T8.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sst10p6_n4000_s1_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sst10p6_n4000_s2_T8.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sst10p6_n4000_s2_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sst10p6_n4000_s3_T8.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sst10p6_n4000_s3_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sst15_n4000_s1_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sst15_n4000_s2_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sst15_n4000_s3_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sst21_n4000_s1_T8.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sst21_n4000_s1_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sst21_n4000_s2_T8.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sst21_n4000_s2_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sst21_n4000_s3_T8.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sst21_n4000_s3_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sst30_n4000_s1_T8.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sst30_n4000_s1_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sst30_n4000_s2_T8.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sst30_n4000_s2_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sst30_n4000_s3_T8.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sst30_n4000_s3_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sst42_n4000_s1_T8.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sst42_n4000_s1_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sst42_n4000_s2_T8.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sst42_n4000_s2_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sst42_n4000_s3_T8.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sst42_n4000_s3_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sst5p3_n4000_s1_T8.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sst5p3_n4000_s1_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sst5p3_n4000_s2_T8.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sst5p3_n4000_s2_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sst5p3_n4000_s3_T8.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sst5p3_n4000_s3_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sst7p5_n4000_s1_T8.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sst7p5_n4000_s1_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sst7p5_n4000_s2_T8.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sst7p5_n4000_s2_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sst7p5_n4000_s3_T8.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sst7p5_n4000_s3_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sst_n4000_selection.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sstd10p6_n4000_s1_T8.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sstd10p6_n4000_s1_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sstd10p6_n4000_s2_T8.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sstd10p6_n4000_s2_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sstd10p6_n4000_s3_T8.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sstd10p6_n4000_s3_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sstd15_n4000_s1_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sstd15_n4000_s2_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sstd15_n4000_s3_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sstd21_n4000_s1_T8.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sstd21_n4000_s1_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sstd21_n4000_s2_T8.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sstd21_n4000_s2_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sstd21_n4000_s3_T8.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sstd21_n4000_s3_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sstd30_n4000_s1_T8.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sstd30_n4000_s1_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sstd30_n4000_s2_T8.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sstd30_n4000_s2_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sstd30_n4000_s3_T8.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sstd30_n4000_s3_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sstd42_n4000_s1_T8.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sstd42_n4000_s1_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sstd42_n4000_s2_T8.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sstd42_n4000_s2_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sstd42_n4000_s3_T8.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sstd42_n4000_s3_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sstd60_n4000_s1_T8.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sstd60_n4000_s1_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sstd60_n4000_s2_T8.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sstd60_n4000_s2_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sstd60_n4000_s3_T8.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sstd60_n4000_s3_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sstd7p5_n4000_s1_T8.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sstd7p5_n4000_s1_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sstd7p5_n4000_s2_T8.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sstd7p5_n4000_s2_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sstd7p5_n4000_s3_T8.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sstd7p5_n4000_s3_T8_verdict.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t1_sstd_n4000_selection.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t8_dflat_n4000_s1_T8_verdict.json",
-  "first_tracked_commit": "20e2742"
- },
- {
-  "path": "results/laminar_e2/t8_dflat_n4000_s2_T8_verdict.json",
-  "first_tracked_commit": "20e2742"
- },
- {
-  "path": "results/laminar_e2/t8_dflat_n4000_s3_T8_verdict.json",
-  "first_tracked_commit": "20e2742"
- },
- {
-  "path": "results/laminar_e2/t8_drev_n4000_s1_T8_verdict.json",
-  "first_tracked_commit": "20e2742"
- },
- {
-  "path": "results/laminar_e2/t8_drev_n4000_s2_T8_verdict.json",
-  "first_tracked_commit": "20e2742"
- },
- {
-  "path": "results/laminar_e2/t8_drev_n4000_s3_T8_verdict.json",
-  "first_tracked_commit": "20e2742"
- },
- {
-  "path": "results/laminar_e2/t8_ref_n4000_s1_T8_verdict.json",
-  "first_tracked_commit": "20e2742"
- },
- {
-  "path": "results/laminar_e2/t8_ref_n4000_s2_T8_verdict.json",
-  "first_tracked_commit": "20e2742"
- },
- {
-  "path": "results/laminar_e2/t8_ref_n4000_s3_T8_verdict.json",
-  "first_tracked_commit": "20e2742"
- },
- {
-  "path": "results/laminar_e2/t8_rflat_n4000_s1_T8_verdict.json",
-  "first_tracked_commit": "20e2742"
- },
- {
-  "path": "results/laminar_e2/t8_rflat_n4000_s2_T8_verdict.json",
-  "first_tracked_commit": "20e2742"
- },
- {
-  "path": "results/laminar_e2/t8_rflat_n4000_s3_T8_verdict.json",
-  "first_tracked_commit": "20e2742"
- },
- {
-  "path": "results/laminar_e2/t8_rrev_n4000_s1_T8_verdict.json",
-  "first_tracked_commit": "20e2742"
- },
- {
-  "path": "results/laminar_e2/t8_rrev_n4000_s2_T8_verdict.json",
-  "first_tracked_commit": "20e2742"
- },
- {
-  "path": "results/laminar_e2/t8_rrev_n4000_s3_T8_verdict.json",
-  "first_tracked_commit": "20e2742"
- },
- {
-  "path": "results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/viz/paper_w5/lfs_n1000_s1_T8_probe_geometry.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/viz/paper_w5/lfs_n1000_s2_T8_probe_geometry.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/viz/paper_w5/lfs_n1000_s3_T8_probe_geometry.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/viz/paper_w5/lfs_n2000_s1_T8_probe_geometry.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/viz/paper_w5/lfs_n2000_s2_T8_probe_geometry.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/viz/paper_w5/lfs_n2000_s3_T8_probe_geometry.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/viz/paper_w5/lfs_n4000_s2_T8_probe_geometry.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/viz/paper_w5/lfs_n4000_s3_T8_probe_geometry.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/viz/paper_w5/probe_summary.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/viz/paper_w5/sw_n4000_dens_k1_kd1_sst15_s1_T8_probe_geometry.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/viz/paper_w6/seed_diff.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/viz/paper_w7/band_scatter.json",
-  "first_tracked_commit": "12fc805"
- },
- {
-  "path": "results/viz/t8/t8_dflat_n4000_s1_T8_details.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/viz/t8/t8_dflat_n4000_s3_T8_details.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/viz/t8/t8_drev_n4000_s1_T8_details.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/viz/t8/t8_drev_n4000_s3_T8_details.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/viz/t8/t8_ref_n4000_s1_T8_details.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/viz/t8/t8_ref_n4000_s3_T8_details.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/viz/t8/t8_rflat_n4000_s1_T8_details.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/viz/t8/t8_rflat_n4000_s3_T8_details.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/viz/t8/t8_rrev_n4000_s1_T8_details.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/viz/t8/t8_rrev_n4000_s3_T8_details.json",
-  "first_tracked_commit": "e98a96d"
- },
- {
-  "path": "results/laminar_e2/t8_ref_n4000_s1_T8.json",
-  "first_tracked_commit": "465149d"
- },
- {
-  "path": "results/laminar_e2/t8_ref_n4000_s2_T8.json",
-  "first_tracked_commit": "465149d"
- },
- {
-  "path": "results/laminar_e2/t8_ref_n4000_s3_T8.json",
-  "first_tracked_commit": "465149d"
- },
- {
-  "path": "results/laminar_e2_confirm_control_b0b7fb8/t1_confirm_kd1p41_sst15_sstd21_n4000_s4_T12.json",
-  "first_tracked_commit": "ba6a084"
- },
- {
-  "path": "results/laminar_e2_confirm_control_b0b7fb8/t1_confirm_kd1p41_sst15_sstd21_n4000_s4_T12_motif.json",
-  "first_tracked_commit": "ba6a084"
- },
- {
-  "path": "results/laminar_e2_confirm_control_b0b7fb8/t1_confirm_kd1p41_sst15_sstd21_n4000_s4_T12_similarity.json",
-  "first_tracked_commit": "ba6a084"
- },
- {
-  "path": "results/laminar_e2_confirm_control_b0b7fb8/t1_confirm_kd1p41_sst15_sstd21_n4000_s4_T12_verdict.json",
-  "first_tracked_commit": "ba6a084"
- },
- {
-  "path": "results/laminar_e2_confirm_control_b0b7fb8/t1_confirm_kd1p41_sst15_sstd21_n4000_s5_T12.json",
-  "first_tracked_commit": "ba6a084"
- },
- {
-  "path": "results/laminar_e2_confirm_control_b0b7fb8/t1_confirm_kd1p41_sst15_sstd21_n4000_s5_T12_motif.json",
-  "first_tracked_commit": "ba6a084"
- },
- {
-  "path": "results/laminar_e2_confirm_control_b0b7fb8/t1_confirm_kd1p41_sst15_sstd21_n4000_s5_T12_similarity.json",
-  "first_tracked_commit": "ba6a084"
- },
- {
-  "path": "results/laminar_e2_confirm_control_b0b7fb8/t1_confirm_kd1p41_sst15_sstd21_n4000_s5_T12_verdict.json",
-  "first_tracked_commit": "ba6a084"
- },
- {
-  "path": "results/laminar_e2_confirm_control_b0b7fb8/t1_confirm_kd1p41_sst15_sstd21_n4000_s6_T12.json",
-  "first_tracked_commit": "ba6a084"
- },
- {
-  "path": "results/laminar_e2_confirm_control_b0b7fb8/t1_confirm_kd1p41_sst15_sstd21_n4000_s6_T12_motif.json",
-  "first_tracked_commit": "ba6a084"
- },
- {
-  "path": "results/laminar_e2_confirm_control_b0b7fb8/t1_confirm_kd1p41_sst15_sstd21_n4000_s6_T12_similarity.json",
-  "first_tracked_commit": "ba6a084"
- },
- {
-  "path": "results/laminar_e2_confirm_control_b0b7fb8/t1_confirm_kd1p41_sst15_sstd21_n4000_s6_T12_verdict.json",
-  "first_tracked_commit": "ba6a084"
- },
- {
-  "path": "results/laminar_e2_confirm_rerun_01891ac/t1_confirm_kd1p41_sst15_sstd21_n4000_s4_T12.json",
-  "first_tracked_commit": "ba6a084"
- },
- {
-  "path": "results/laminar_e2_confirm_rerun_01891ac/t1_confirm_kd1p41_sst15_sstd21_n4000_s4_T12_motif.json",
-  "first_tracked_commit": "ba6a084"
- },
- {
-  "path": "results/laminar_e2_confirm_rerun_01891ac/t1_confirm_kd1p41_sst15_sstd21_n4000_s4_T12_similarity.json",
-  "first_tracked_commit": "ba6a084"
- },
- {
-  "path": "results/laminar_e2_confirm_rerun_01891ac/t1_confirm_kd1p41_sst15_sstd21_n4000_s4_T12_verdict.json",
-  "first_tracked_commit": "ba6a084"
- },
- {
-  "path": "results/laminar_e2_confirm_rerun_01891ac/t1_confirm_kd1p41_sst15_sstd21_n4000_s5_T12.json",
-  "first_tracked_commit": "ba6a084"
- },
- {
-  "path": "results/laminar_e2_confirm_rerun_01891ac/t1_confirm_kd1p41_sst15_sstd21_n4000_s5_T12_motif.json",
-  "first_tracked_commit": "ba6a084"
- },
- {
-  "path": "results/laminar_e2_confirm_rerun_01891ac/t1_confirm_kd1p41_sst15_sstd21_n4000_s5_T12_similarity.json",
-  "first_tracked_commit": "ba6a084"
- },
- {
-  "path": "results/laminar_e2_confirm_rerun_01891ac/t1_confirm_kd1p41_sst15_sstd21_n4000_s5_T12_verdict.json",
-  "first_tracked_commit": "ba6a084"
- },
- {
-  "path": "results/laminar_e2_confirm_rerun_01891ac/t1_confirm_kd1p41_sst15_sstd21_n4000_s6_T12.json",
-  "first_tracked_commit": "ba6a084"
- },
- {
-  "path": "results/laminar_e2_confirm_rerun_01891ac/t1_confirm_kd1p41_sst15_sstd21_n4000_s6_T12_motif.json",
-  "first_tracked_commit": "ba6a084"
- },
- {
-  "path": "results/laminar_e2_confirm_rerun_01891ac/t1_confirm_kd1p41_sst15_sstd21_n4000_s6_T12_similarity.json",
-  "first_tracked_commit": "ba6a084"
- },
- {
-  "path": "results/laminar_e2_confirm_rerun_01891ac/t1_confirm_kd1p41_sst15_sstd21_n4000_s6_T12_verdict.json",
-  "first_tracked_commit": "ba6a084"
- },
- {
-  "path": "results/lansa_divergence/lansa_p4_natural_emergent_motif_v1.json",
-  "first_tracked_commit": "f51506c"
- },
- {
-  "path": "results/lansa_divergence/lansa_p5_seven_figure_programme_v1.json",
-  "first_tracked_commit": "d8521b3"
- },
- {
-  "path": "results/lansa_divergence/lansa_p6_exact_spatial_and_ablation_v1.json",
-  "first_tracked_commit": "7952fea"
- },
- {
-  "path": "results/lansa_divergence/lansa_p7_mechanistic_dissection_v1.json",
-  "first_tracked_commit": "4ba753a"
- },
- {
-  "path": "results/lansa_divergence/lansa_p8_scientific_closure_v1.json",
-  "first_tracked_commit": "ac293b1"
- },
- {
-  "path": "results/lansa_divergence/lansa_campbell_anatomy_robustness_v1.json",
-  "first_tracked_commit": "f5496d8"
- },
- {
-  "path": "results/lansa_divergence/lansa_p10_sheet_expansion_v1.json",
-  "first_tracked_commit": "27e9d72"
- },
- {
-  "path": "results/lansa_divergence/lansa_v5_arborization_expression_v1.json",
-  "first_tracked_commit": "27e9d72"
- },
- {
-  "path": "results/agsdr/agsdr_p3_synthetic_validation_v1.json",
-  "first_tracked_commit": "27e9d72"
- },
- {
-  "path": "results/lansa_divergence/lansa_p9_e0_sheet_geometry_v1.json",
-  "first_tracked_commit": "32ef508"
- },
- {
-  "path": "results/lansa_divergence/jaxfne_0517_compatibility_audit_v1.json",
-  "first_tracked_commit": "580f63b"
- },
- {
-  "path": "results/agsdr/agsdr_p4_ann_benchmarks_v1.json",
-  "first_tracked_commit": "dbe0d14"
- },
- {
-  "path": "results/fixation_boat/fixation_glo_p2_numerical_and_mechanistic_audit_v1.json",
-  "first_tracked_commit": "9271a73"
- },
- {
-  "path": "results/lansa_divergence/lansa_p9_e0_pre_e1_closure_v1.json",
-  "first_tracked_commit": "9271a73"
- },
- {
-  "path": "results/agsdr/agsdr_p5_snn_benchmarks_v1.json",
-  "first_tracked_commit": "1e887d6"
- },
- {
-  "path": "results/agsdr/agsdr_p4b_continual_v1.json",
-  "first_tracked_commit": "HEAD"
- },
- {
-  "path": "results/fixation_boat/fixation_glo_p2b_closure_v1.json",
-  "first_tracked_commit": "HEAD"
- },
- {
-  "path": "results/fixation_boat/fixation_glo_p2_spiking_v4m_readout_v1.json",
-  "first_tracked_commit": "c42bdf7"
- },
- {
-  "path": "results/agsdr/agsdr_p4c_nonstationary_v1.json",
-  "first_tracked_commit": "7ff63c9"
- },
- {
-  "path": "results/fixation_boat/fixation_glo_dt_provenance_controls_v1.json",
-  "first_tracked_commit": "HEAD"
- },
- {
-  "path": "results/agsdr/agsdr_p4d_multiscale_and_ann_v1.json",
-  "first_tracked_commit": "6a6ed05"
- },
- {
-  "path": "results/fixation_boat/fixation_glo_dt025_and_asymmetry_v1.json",
-  "first_tracked_commit": "HEAD"
- },
- {
-  "path": "results/agsdr/agsdr_p4e_two_timescale_and_trajectories_v1.json",
-  "first_tracked_commit": "HEAD"
- },
- {
-  "path": "results/agsdr/agsdr_p4f_adaptive_compute_and_snn_v1.json",
-  "first_tracked_commit": "HEAD"
- },
- {
-  "path": "results/agsdr/agsdr_p4g_stochasticity_dissection_v1.json",
-  "first_tracked_commit": "HEAD"
- },
- {
-  "path": "results/agsdr/agsdr_p5a_oscillatory_controls_v1.json",
-  "first_tracked_commit": "HEAD"
- },
- {
-  "path": "results/lansa_scz/scz_h0_h3_healthy_gamma_v1.json",
-  "first_tracked_commit": "HEAD"
- },
- {
-  "path": "results/jaxfne_0517_migration.json",
-  "first_tracked_commit": "17a1159"
- },
- {
-  "path": "results/lansa_divergence/lansa_p11_superficial_theta_v1.json",
-  "first_tracked_commit": "17a1159"
- },
- {
-  "path": "results/lansa_divergence/lansa_p12_loop_theory_v1.json",
-  "first_tracked_commit": "HEAD"
- },
- {
-  "path": "results/lansa_scz/scz_h3_pv_vs_sst_ratematched_contrasts_v1.json",
-  "first_tracked_commit": "HEAD"
- },
- {
-  "path": "results/lansa_divergence/lansa_p12_interareal_theta_v1.json",
-  "first_tracked_commit": "HEAD"
- },
- {
-  "path": "results/lansa_divergence/lansa_p13_ocma_triad_v1.json",
-  "first_tracked_commit": "HEAD"
- },
- {
-  "path": "results/lansa_divergence/lansa_p13_factorial_v1.json",
-  "first_tracked_commit": "HEAD"
- },
- {
-  "path": "results/lansa_scz/scz_m1_m4_discrimination_v1.json",
-  "first_tracked_commit": "HEAD"
- },
- {
-  "path": "results/lansa_divergence/lansa_p14_nmda_kinetics_v1.json",
-  "first_tracked_commit": "HEAD"
- },
- {
-  "path": "results/lansa_scz/scz_m3b_density_factorial_v1.json",
-  "first_tracked_commit": "HEAD"
- }
-]
+  {
+   "path": "results/laminar_e2/depth_placement.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/e2x_weeM1p2_kd1p41_n4000_s1_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/e2x_weeM1p41_kd1p41_n4000_s1_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/e2x_weeM1p41_wesS0p5_wesD1p5_kd1p41_n4000_s1_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/e2x_weeM1p68_kd1p41_n4000_s1_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/e2x_weeM1p68_wesS0p5_kd1p41_n4000_s1_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/e2x_weeM1p68_wesS0p5_wesD1p5_kd1p41_n4000_s1_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/e2x_weeM1p68_wesS0p5_wesM0p5_kd1p41_n4000_s1_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/e2x_weeM1p68_wesS0p5_wesM0p5_wpeM1p5_kd1p41_n4000_s1_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/e2x_weeM1p68_wesS0p5_wpeM1p25_kd1p41_n4000_s1_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/e2x_weeM1p68_wesS0p5_wpeM1p5_kd1p41_n4000_s1_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/e2x_weeM1p68_wesS0p5_wpeM1p5_wepM1p5_kd1p41_n4000_s1_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/e2x_weeM2_wesS0p5_wpeM1p5_kd1p41_n4000_s1_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/lfs_n1000_s1_T8.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/lfs_n1000_s1_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/lfs_n1000_s2_T8.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/lfs_n1000_s2_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/lfs_n1000_s3_T8.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/lfs_n1000_s3_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/lfs_n2000_s1_T8.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/lfs_n2000_s1_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/lfs_n2000_s2_T8.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/lfs_n2000_s2_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/lfs_n2000_s3_T8.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/lfs_n2000_s3_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/lfs_n4000_s2_T8.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/lfs_n4000_s2_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/lfs_n4000_s3_T8.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/lfs_n4000_s3_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/lfs_rule.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/readout_ceiling.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/sw_n4000_dens_k1_kd1_sst15_s1_T8.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/sw_n4000_dens_k1_kd1_sst15_s1_T8_verdict.json",
+   "first_tracked_commit": "20e2742"
+  },
+  {
+   "path": "results/laminar_e2/t1_confirm_kd1p41_sst15_sstd21_n4000_s4_T12.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_confirm_kd1p41_sst15_sstd21_n4000_s4_T12_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_confirm_kd1p41_sst15_sstd21_n4000_s5_T12.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_confirm_kd1p41_sst15_sstd21_n4000_s5_T12_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_confirm_kd1p41_sst15_sstd21_n4000_s6_T12.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_confirm_kd1p41_sst15_sstd21_n4000_s6_T12_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_kd0p25_n4000_s1_T8.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_kd0p25_n4000_s1_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_kd0p25_n4000_s2_T8.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_kd0p25_n4000_s2_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_kd0p25_n4000_s3_T8.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_kd0p25_n4000_s3_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_kd0p35_n4000_s1_T8.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_kd0p35_n4000_s1_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_kd0p35_n4000_s2_T8.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_kd0p35_n4000_s2_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_kd0p35_n4000_s3_T8.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_kd0p35_n4000_s3_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_kd0p5_n4000_s1_T8.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_kd0p5_n4000_s1_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_kd0p5_n4000_s2_T8.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_kd0p5_n4000_s2_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_kd0p5_n4000_s3_T8.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_kd0p5_n4000_s3_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_kd0p71_n4000_s1_T8.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_kd0p71_n4000_s1_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_kd0p71_n4000_s2_T8.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_kd0p71_n4000_s2_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_kd0p71_n4000_s3_T8.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_kd0p71_n4000_s3_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_kd1_n4000_s1_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_kd1_n4000_s2_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_kd1_n4000_s3_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_kd1p41_n4000_s1_T8.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_kd1p41_n4000_s1_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_kd1p41_n4000_s2_T8.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_kd1p41_n4000_s2_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_kd1p41_n4000_s3_T8.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_kd1p41_n4000_s3_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_kd2_n4000_s1_T8.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_kd2_n4000_s1_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_kd2_n4000_s2_T8.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_kd2_n4000_s2_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_kd2_n4000_s3_T8.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_kd2_n4000_s3_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_kd_n4000_selection.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_kd_n4000_unit_power.json",
+   "first_tracked_commit": "20e2742"
+  },
+  {
+   "path": "results/laminar_e2/t1_sst10p6_n4000_s1_T8.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sst10p6_n4000_s1_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sst10p6_n4000_s2_T8.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sst10p6_n4000_s2_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sst10p6_n4000_s3_T8.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sst10p6_n4000_s3_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sst15_n4000_s1_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sst15_n4000_s2_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sst15_n4000_s3_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sst21_n4000_s1_T8.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sst21_n4000_s1_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sst21_n4000_s2_T8.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sst21_n4000_s2_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sst21_n4000_s3_T8.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sst21_n4000_s3_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sst30_n4000_s1_T8.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sst30_n4000_s1_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sst30_n4000_s2_T8.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sst30_n4000_s2_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sst30_n4000_s3_T8.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sst30_n4000_s3_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sst42_n4000_s1_T8.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sst42_n4000_s1_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sst42_n4000_s2_T8.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sst42_n4000_s2_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sst42_n4000_s3_T8.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sst42_n4000_s3_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sst5p3_n4000_s1_T8.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sst5p3_n4000_s1_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sst5p3_n4000_s2_T8.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sst5p3_n4000_s2_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sst5p3_n4000_s3_T8.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sst5p3_n4000_s3_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sst7p5_n4000_s1_T8.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sst7p5_n4000_s1_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sst7p5_n4000_s2_T8.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sst7p5_n4000_s2_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sst7p5_n4000_s3_T8.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sst7p5_n4000_s3_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sst_n4000_selection.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sstd10p6_n4000_s1_T8.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sstd10p6_n4000_s1_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sstd10p6_n4000_s2_T8.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sstd10p6_n4000_s2_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sstd10p6_n4000_s3_T8.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sstd10p6_n4000_s3_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sstd15_n4000_s1_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sstd15_n4000_s2_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sstd15_n4000_s3_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sstd21_n4000_s1_T8.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sstd21_n4000_s1_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sstd21_n4000_s2_T8.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sstd21_n4000_s2_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sstd21_n4000_s3_T8.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sstd21_n4000_s3_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sstd30_n4000_s1_T8.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sstd30_n4000_s1_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sstd30_n4000_s2_T8.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sstd30_n4000_s2_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sstd30_n4000_s3_T8.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sstd30_n4000_s3_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sstd42_n4000_s1_T8.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sstd42_n4000_s1_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sstd42_n4000_s2_T8.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sstd42_n4000_s2_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sstd42_n4000_s3_T8.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sstd42_n4000_s3_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sstd60_n4000_s1_T8.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sstd60_n4000_s1_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sstd60_n4000_s2_T8.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sstd60_n4000_s2_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sstd60_n4000_s3_T8.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sstd60_n4000_s3_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sstd7p5_n4000_s1_T8.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sstd7p5_n4000_s1_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sstd7p5_n4000_s2_T8.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sstd7p5_n4000_s2_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sstd7p5_n4000_s3_T8.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sstd7p5_n4000_s3_T8_verdict.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t1_sstd_n4000_selection.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t8_dflat_n4000_s1_T8_verdict.json",
+   "first_tracked_commit": "20e2742"
+  },
+  {
+   "path": "results/laminar_e2/t8_dflat_n4000_s2_T8_verdict.json",
+   "first_tracked_commit": "20e2742"
+  },
+  {
+   "path": "results/laminar_e2/t8_dflat_n4000_s3_T8_verdict.json",
+   "first_tracked_commit": "20e2742"
+  },
+  {
+   "path": "results/laminar_e2/t8_drev_n4000_s1_T8_verdict.json",
+   "first_tracked_commit": "20e2742"
+  },
+  {
+   "path": "results/laminar_e2/t8_drev_n4000_s2_T8_verdict.json",
+   "first_tracked_commit": "20e2742"
+  },
+  {
+   "path": "results/laminar_e2/t8_drev_n4000_s3_T8_verdict.json",
+   "first_tracked_commit": "20e2742"
+  },
+  {
+   "path": "results/laminar_e2/t8_ref_n4000_s1_T8_verdict.json",
+   "first_tracked_commit": "20e2742"
+  },
+  {
+   "path": "results/laminar_e2/t8_ref_n4000_s2_T8_verdict.json",
+   "first_tracked_commit": "20e2742"
+  },
+  {
+   "path": "results/laminar_e2/t8_ref_n4000_s3_T8_verdict.json",
+   "first_tracked_commit": "20e2742"
+  },
+  {
+   "path": "results/laminar_e2/t8_rflat_n4000_s1_T8_verdict.json",
+   "first_tracked_commit": "20e2742"
+  },
+  {
+   "path": "results/laminar_e2/t8_rflat_n4000_s2_T8_verdict.json",
+   "first_tracked_commit": "20e2742"
+  },
+  {
+   "path": "results/laminar_e2/t8_rflat_n4000_s3_T8_verdict.json",
+   "first_tracked_commit": "20e2742"
+  },
+  {
+   "path": "results/laminar_e2/t8_rrev_n4000_s1_T8_verdict.json",
+   "first_tracked_commit": "20e2742"
+  },
+  {
+   "path": "results/laminar_e2/t8_rrev_n4000_s2_T8_verdict.json",
+   "first_tracked_commit": "20e2742"
+  },
+  {
+   "path": "results/laminar_e2/t8_rrev_n4000_s3_T8_verdict.json",
+   "first_tracked_commit": "20e2742"
+  },
+  {
+   "path": "results/viz/paper_w3/sw_n4000_dens_k1_kd1_sst15_s1_T8_details.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/viz/paper_w5/lfs_n1000_s1_T8_probe_geometry.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/viz/paper_w5/lfs_n1000_s2_T8_probe_geometry.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/viz/paper_w5/lfs_n1000_s3_T8_probe_geometry.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/viz/paper_w5/lfs_n2000_s1_T8_probe_geometry.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/viz/paper_w5/lfs_n2000_s2_T8_probe_geometry.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/viz/paper_w5/lfs_n2000_s3_T8_probe_geometry.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/viz/paper_w5/lfs_n4000_s2_T8_probe_geometry.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/viz/paper_w5/lfs_n4000_s3_T8_probe_geometry.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/viz/paper_w5/probe_summary.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/viz/paper_w5/sw_n4000_dens_k1_kd1_sst15_s1_T8_probe_geometry.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/viz/paper_w6/seed_diff.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/viz/paper_w7/band_scatter.json",
+   "first_tracked_commit": "12fc805"
+  },
+  {
+   "path": "results/viz/t8/t8_dflat_n4000_s1_T8_details.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/viz/t8/t8_dflat_n4000_s3_T8_details.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/viz/t8/t8_drev_n4000_s1_T8_details.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/viz/t8/t8_drev_n4000_s3_T8_details.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/viz/t8/t8_ref_n4000_s1_T8_details.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/viz/t8/t8_ref_n4000_s3_T8_details.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/viz/t8/t8_rflat_n4000_s1_T8_details.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/viz/t8/t8_rflat_n4000_s3_T8_details.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/viz/t8/t8_rrev_n4000_s1_T8_details.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/viz/t8/t8_rrev_n4000_s3_T8_details.json",
+   "first_tracked_commit": "e98a96d"
+  },
+  {
+   "path": "results/laminar_e2/t8_ref_n4000_s1_T8.json",
+   "first_tracked_commit": "465149d"
+  },
+  {
+   "path": "results/laminar_e2/t8_ref_n4000_s2_T8.json",
+   "first_tracked_commit": "465149d"
+  },
+  {
+   "path": "results/laminar_e2/t8_ref_n4000_s3_T8.json",
+   "first_tracked_commit": "465149d"
+  },
+  {
+   "path": "results/laminar_e2_confirm_control_b0b7fb8/t1_confirm_kd1p41_sst15_sstd21_n4000_s4_T12.json",
+   "first_tracked_commit": "ba6a084"
+  },
+  {
+   "path": "results/laminar_e2_confirm_control_b0b7fb8/t1_confirm_kd1p41_sst15_sstd21_n4000_s4_T12_motif.json",
+   "first_tracked_commit": "ba6a084"
+  },
+  {
+   "path": "results/laminar_e2_confirm_control_b0b7fb8/t1_confirm_kd1p41_sst15_sstd21_n4000_s4_T12_similarity.json",
+   "first_tracked_commit": "ba6a084"
+  },
+  {
+   "path": "results/laminar_e2_confirm_control_b0b7fb8/t1_confirm_kd1p41_sst15_sstd21_n4000_s4_T12_verdict.json",
+   "first_tracked_commit": "ba6a084"
+  },
+  {
+   "path": "results/laminar_e2_confirm_control_b0b7fb8/t1_confirm_kd1p41_sst15_sstd21_n4000_s5_T12.json",
+   "first_tracked_commit": "ba6a084"
+  },
+  {
+   "path": "results/laminar_e2_confirm_control_b0b7fb8/t1_confirm_kd1p41_sst15_sstd21_n4000_s5_T12_motif.json",
+   "first_tracked_commit": "ba6a084"
+  },
+  {
+   "path": "results/laminar_e2_confirm_control_b0b7fb8/t1_confirm_kd1p41_sst15_sstd21_n4000_s5_T12_similarity.json",
+   "first_tracked_commit": "ba6a084"
+  },
+  {
+   "path": "results/laminar_e2_confirm_control_b0b7fb8/t1_confirm_kd1p41_sst15_sstd21_n4000_s5_T12_verdict.json",
+   "first_tracked_commit": "ba6a084"
+  },
+  {
+   "path": "results/laminar_e2_confirm_control_b0b7fb8/t1_confirm_kd1p41_sst15_sstd21_n4000_s6_T12.json",
+   "first_tracked_commit": "ba6a084"
+  },
+  {
+   "path": "results/laminar_e2_confirm_control_b0b7fb8/t1_confirm_kd1p41_sst15_sstd21_n4000_s6_T12_motif.json",
+   "first_tracked_commit": "ba6a084"
+  },
+  {
+   "path": "results/laminar_e2_confirm_control_b0b7fb8/t1_confirm_kd1p41_sst15_sstd21_n4000_s6_T12_similarity.json",
+   "first_tracked_commit": "ba6a084"
+  },
+  {
+   "path": "results/laminar_e2_confirm_control_b0b7fb8/t1_confirm_kd1p41_sst15_sstd21_n4000_s6_T12_verdict.json",
+   "first_tracked_commit": "ba6a084"
+  },
+  {
+   "path": "results/laminar_e2_confirm_rerun_01891ac/t1_confirm_kd1p41_sst15_sstd21_n4000_s4_T12.json",
+   "first_tracked_commit": "ba6a084"
+  },
+  {
+   "path": "results/laminar_e2_confirm_rerun_01891ac/t1_confirm_kd1p41_sst15_sstd21_n4000_s4_T12_motif.json",
+   "first_tracked_commit": "ba6a084"
+  },
+  {
+   "path": "results/laminar_e2_confirm_rerun_01891ac/t1_confirm_kd1p41_sst15_sstd21_n4000_s4_T12_similarity.json",
+   "first_tracked_commit": "ba6a084"
+  },
+  {
+   "path": "results/laminar_e2_confirm_rerun_01891ac/t1_confirm_kd1p41_sst15_sstd21_n4000_s4_T12_verdict.json",
+   "first_tracked_commit": "ba6a084"
+  },
+  {
+   "path": "results/laminar_e2_confirm_rerun_01891ac/t1_confirm_kd1p41_sst15_sstd21_n4000_s5_T12.json",
+   "first_tracked_commit": "ba6a084"
+  },
+  {
+   "path": "results/laminar_e2_confirm_rerun_01891ac/t1_confirm_kd1p41_sst15_sstd21_n4000_s5_T12_motif.json",
+   "first_tracked_commit": "ba6a084"
+  },
+  {
+   "path": "results/laminar_e2_confirm_rerun_01891ac/t1_confirm_kd1p41_sst15_sstd21_n4000_s5_T12_similarity.json",
+   "first_tracked_commit": "ba6a084"
+  },
+  {
+   "path": "results/laminar_e2_confirm_rerun_01891ac/t1_confirm_kd1p41_sst15_sstd21_n4000_s5_T12_verdict.json",
+   "first_tracked_commit": "ba6a084"
+  },
+  {
+   "path": "results/laminar_e2_confirm_rerun_01891ac/t1_confirm_kd1p41_sst15_sstd21_n4000_s6_T12.json",
+   "first_tracked_commit": "ba6a084"
+  },
+  {
+   "path": "results/laminar_e2_confirm_rerun_01891ac/t1_confirm_kd1p41_sst15_sstd21_n4000_s6_T12_motif.json",
+   "first_tracked_commit": "ba6a084"
+  },
+  {
+   "path": "results/laminar_e2_confirm_rerun_01891ac/t1_confirm_kd1p41_sst15_sstd21_n4000_s6_T12_similarity.json",
+   "first_tracked_commit": "ba6a084"
+  },
+  {
+   "path": "results/laminar_e2_confirm_rerun_01891ac/t1_confirm_kd1p41_sst15_sstd21_n4000_s6_T12_verdict.json",
+   "first_tracked_commit": "ba6a084"
+  },
+  {
+   "path": "results/lansa_divergence/lansa_p4_natural_emergent_motif_v1.json",
+   "first_tracked_commit": "f51506c"
+  },
+  {
+   "path": "results/lansa_divergence/lansa_p5_seven_figure_programme_v1.json",
+   "first_tracked_commit": "d8521b3"
+  },
+  {
+   "path": "results/lansa_divergence/lansa_p6_exact_spatial_and_ablation_v1.json",
+   "first_tracked_commit": "7952fea"
+  },
+  {
+   "path": "results/lansa_divergence/lansa_p7_mechanistic_dissection_v1.json",
+   "first_tracked_commit": "4ba753a"
+  },
+  {
+   "path": "results/lansa_divergence/lansa_p8_scientific_closure_v1.json",
+   "first_tracked_commit": "ac293b1"
+  },
+  {
+   "path": "results/lansa_divergence/lansa_campbell_anatomy_robustness_v1.json",
+   "first_tracked_commit": "f5496d8"
+  },
+  {
+   "path": "results/lansa_divergence/lansa_p10_sheet_expansion_v1.json",
+   "first_tracked_commit": "27e9d72"
+  },
+  {
+   "path": "results/lansa_divergence/lansa_v5_arborization_expression_v1.json",
+   "first_tracked_commit": "27e9d72"
+  },
+  {
+   "path": "results/agsdr/agsdr_p3_synthetic_validation_v1.json",
+   "first_tracked_commit": "27e9d72"
+  },
+  {
+   "path": "results/lansa_divergence/lansa_p9_e0_sheet_geometry_v1.json",
+   "first_tracked_commit": "32ef508"
+  },
+  {
+   "path": "results/lansa_divergence/jaxfne_0517_compatibility_audit_v1.json",
+   "first_tracked_commit": "580f63b"
+  },
+  {
+   "path": "results/agsdr/agsdr_p4_ann_benchmarks_v1.json",
+   "first_tracked_commit": "dbe0d14"
+  },
+  {
+   "path": "results/fixation_boat/fixation_glo_p2_numerical_and_mechanistic_audit_v1.json",
+   "first_tracked_commit": "9271a73"
+  },
+  {
+   "path": "results/lansa_divergence/lansa_p9_e0_pre_e1_closure_v1.json",
+   "first_tracked_commit": "9271a73"
+  },
+  {
+   "path": "results/agsdr/agsdr_p5_snn_benchmarks_v1.json",
+   "first_tracked_commit": "1e887d6"
+  },
+  {
+   "path": "results/agsdr/agsdr_p4b_continual_v1.json",
+   "first_tracked_commit": "914596a"
+  },
+  {
+   "path": "results/fixation_boat/fixation_glo_p2b_closure_v1.json",
+   "first_tracked_commit": "914596a"
+  },
+  {
+   "path": "results/fixation_boat/fixation_glo_p2_spiking_v4m_readout_v1.json",
+   "first_tracked_commit": "c42bdf7"
+  },
+  {
+   "path": "results/agsdr/agsdr_p4c_nonstationary_v1.json",
+   "first_tracked_commit": "7ff63c9"
+  },
+  {
+   "path": "results/fixation_boat/fixation_glo_dt_provenance_controls_v1.json",
+   "first_tracked_commit": "f2a98bb"
+  },
+  {
+   "path": "results/agsdr/agsdr_p4d_multiscale_and_ann_v1.json",
+   "first_tracked_commit": "6a6ed05"
+  },
+  {
+   "path": "results/fixation_boat/fixation_glo_dt025_and_asymmetry_v1.json",
+   "first_tracked_commit": "17579cf"
+  },
+  {
+   "path": "results/agsdr/agsdr_p4e_two_timescale_and_trajectories_v1.json",
+   "first_tracked_commit": "a2a46e7"
+  },
+  {
+   "path": "results/agsdr/agsdr_p4f_adaptive_compute_and_snn_v1.json",
+   "first_tracked_commit": "2e259d8"
+  },
+  {
+   "path": "results/agsdr/agsdr_p4g_stochasticity_dissection_v1.json",
+   "first_tracked_commit": "2e259d8"
+  },
+  {
+   "path": "results/agsdr/agsdr_p5a_oscillatory_controls_v1.json",
+   "first_tracked_commit": "2e259d8"
+  },
+  {
+   "path": "results/lansa_scz/scz_h0_h3_healthy_gamma_v1.json",
+   "first_tracked_commit": "f3cf240"
+  },
+  {
+   "path": "results/jaxfne_0517_migration.json",
+   "first_tracked_commit": "17a1159"
+  },
+  {
+   "path": "results/lansa_divergence/lansa_p11_superficial_theta_v1.json",
+   "first_tracked_commit": "17a1159"
+  },
+  {
+   "path": "results/lansa_divergence/lansa_p12_loop_theory_v1.json",
+   "first_tracked_commit": "ed4ba0e"
+  },
+  {
+   "path": "results/lansa_scz/scz_h3_pv_vs_sst_ratematched_contrasts_v1.json",
+   "first_tracked_commit": "ed4ba0e"
+  },
+  {
+   "path": "results/lansa_divergence/lansa_p12_interareal_theta_v1.json",
+   "first_tracked_commit": "aa6d6be"
+  },
+  {
+   "path": "results/lansa_divergence/lansa_p13_ocma_triad_v1.json",
+   "first_tracked_commit": "d481d9c"
+  },
+  {
+   "path": "results/lansa_divergence/lansa_p13_factorial_v1.json",
+   "first_tracked_commit": "0e8fc61"
+  },
+  {
+   "path": "results/lansa_scz/scz_m1_m4_discrimination_v1.json",
+   "first_tracked_commit": "da4c5c6"
+  },
+  {
+   "path": "results/lansa_divergence/lansa_p14_nmda_kinetics_v1.json",
+   "first_tracked_commit": "b74c457"
+  },
+  {
+   "path": "results/lansa_scz/scz_m3b_density_factorial_v1.json",
+   "first_tracked_commit": "2047318"
+  },
+  {
+   "path": "results/agsdr/agsdr_optax_verification_v1.json",
+   "first_tracked_commit": "4004574"
+  },
+  {
+   "path": "results/fixation_boat/fixation_glo_p0_rf_analysis_v1.json",
+   "first_tracked_commit": "46810f0"
+  },
+  {
+   "path": "results/fixation_boat/fixation_glo_p1_drive_confound_closure_v1.json",
+   "first_tracked_commit": "9966a87"
+  },
+  {
+   "path": "results/fixation_boat/fixation_glo_p1_norm_and_decoding_v1.json",
+   "first_tracked_commit": "6341157"
+  },
+  {
+   "path": "results/fixation_boat/fixation_glo_p2_mechanistic_analysis_v1.json",
+   "first_tracked_commit": "513a0a7"
+  },
+  {
+   "path": "results/fixation_boat/fixation_glo_p2_multiscale_rf_v1.json",
+   "first_tracked_commit": "8898dba"
+  },
+  {
+   "path": "results/fixation_boat/fixation_glo_p3_bottleneck_dissection_v1.json",
+   "first_tracked_commit": "b3273ec"
+  },
+  {
+   "path": "results/fixation_boat/fixation_glo_uncertainty_and_rf_tradeoff_v1.json",
+   "first_tracked_commit": "8682e43"
+  }
+ ]
 }

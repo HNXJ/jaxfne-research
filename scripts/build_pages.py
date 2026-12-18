@@ -530,11 +530,12 @@ def build(out_dir, commit=None):
 
         frag2, n = re.subn(r'<div class="panel-slot" data-panel="([\w\-]+)"></div>', slot, frag)
         nav_groups = manifest.get("nav")
+        active_attr = ' class="active"'
         if nav_groups:
             parts = []
             for g in nav_groups:
                 links = "".join(
-                    f'<a href="{q}.html"{">" if q != p else ' class="active">'}{esc(titles[q])}</a>'
+                    f'<a href="{q}.html"{active_attr if q == p else ""}>{esc(titles[q])}</a>'
                     for q in g["pages"]
                 )
                 parts.append(
@@ -543,7 +544,7 @@ def build(out_dir, commit=None):
             page_nav = "".join(parts)
         else:
             page_nav = "".join(
-                f'<a href="{q}.html"{">" if q != p else ' class="active">'}{esc(titles[q])}</a> '
+                f'<a href="{q}.html"{active_attr if q == p else ""}>{esc(titles[q])}</a> '
                 for q in pages
             )
         page = (

@@ -12,7 +12,6 @@ receptor kinetics, morphology/dipole geometry, and compartment targeting via
 from __future__ import annotations
 
 import csv
-import math
 import re
 from collections import defaultdict
 from dataclasses import dataclass, field

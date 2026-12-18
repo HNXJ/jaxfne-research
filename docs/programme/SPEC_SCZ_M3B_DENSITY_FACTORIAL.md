@@ -1,6 +1,6 @@
 # SPEC_SCZ_M3B_DENSITY_FACTORIAL — Complete 2×2 Density × Efficacy Factorial Separating Mean Conductance, Shot Variance, and Structural PV Cell Loss
 
-**Status:** SEALED PRE-EXECUTION SPECIFICATION (`dev`, `2026-12-17`)  
+**Status:** CLOSED (`MEAN_CONDUCTANCE_DOMINANT_WITH_DENSITY_SIGNATURE`, `n = 5`, `origin/dev @ 2047318`; sealed pre-execution `5e3ccf5`)  
 **Programme:** `SCZ` / `LANSA-SCZ` (Follow-up to `SCZ-M1–M4` `origin/dev @ da4c5c6`; unblocked by `media-2.xlsx`)  
 **Execution Authority:** `jaxfne==0.5.17` (`/home/hamm/.venvs/jomission0517gpu`, `envbind` digest `c0a211045f9587e5f55e6c69542c14a976d650482286310f01ddde72547e508f`), 5,000-neuron LANSA column, finite LSA `O1_LSA_excl0.030`, `JAX_DEFAULT_MATMUL_PRECISION=highest`.  
 **Memory Safety Contract:** Subprocess-per-seed isolation (`--seed <S>` checkpoints to `~/.cache/claude-tmp/jomission_scz_m3b/seed_<S>.json` and exits; abort if `MemAvailable < 25 GiB`; per-arm cache clear).  

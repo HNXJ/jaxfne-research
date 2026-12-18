@@ -14,7 +14,7 @@ A single HTML page, `references/lif_laminar_lab.html`. Everything runs in the vi
 From the repo root:
 
 ```bash
-cd references && python3 -m http.server 8000
+cd .claude/skills/fixation-boat-jaxfne/references && python3 -m http.server 8000
 ```
 
 Then open `http://localhost:8000/lif_laminar_lab.html`. Or open the file directly in a browser. For other lab members on the same network, bind to `--bind 0.0.0.0` and share the machine's address. Serve only this folder.

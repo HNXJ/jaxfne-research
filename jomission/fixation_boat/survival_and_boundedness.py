@@ -6,7 +6,6 @@ from typing import Any
 
 import numpy as np
 
-from jomission.fixation_boat.inference_qualification import clopper_pearson_ci
 
 
 def kaplan_meier_rmst(

@@ -11,7 +11,6 @@ from jomission.fixation_boat.env import (
     FixationBoatEnv,
     TrialState,
     dev_starts_2025,
-    encode_observation,
 )
 
 

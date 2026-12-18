@@ -10,10 +10,8 @@ import jax.numpy as jnp
 import numpy as np
 
 from jomission.fixation_boat.glo_dt_invariant_qualification import (
-    AREAS,
     DEV_SEEDS_4,
     _summarize_seed_deltas,
-    eval_wx_invariant_arm,
     phi_step_avg,
 )
 from jomission.fixation_boat.glo_hierarchy_audit import build_lgn_drive_dt, guard_seed

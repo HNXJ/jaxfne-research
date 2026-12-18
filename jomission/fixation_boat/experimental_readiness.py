@@ -9,7 +9,6 @@ import numpy as np
 from jomission.fixation_boat.env import (
     FixationBoatConfig,
     FixationBoatEnv,
-    TrialState,
     dev_starts_2025,
 )
 from jomission.fixation_boat.plasticity_learning import _evaluate_learned_policy

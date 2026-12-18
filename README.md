@@ -1,6 +1,6 @@
 # JaxFNE-Research (Internal Package: `jomission`)
 
-Mechanistic computational neuroscience research, cortical circuit models, formal proofs, simulations, and manuscripts built upon the frozen **JaxFNE** modeling library (`jaxfne==0.5.8` execution authority).
+Mechanistic computational neuroscience research, cortical circuit models, formal proofs, simulations, and manuscripts built upon the frozen **JaxFNE** modeling library (`jaxfne==0.5.17` execution authority).
 
 - **Repository:** `https://github.com/HNXJ/jaxfne-research` (formerly `HNXJ/jomission`)
 - **Scientific Atlas & Dashboard:** `https://hnxj.github.io/jaxfne-research/`
@@ -17,7 +17,7 @@ Mechanistic computational neuroscience research, cortical circuit models, formal
 ## Scientific Programmes
 
 1. **LANSA** (*Laminar Spectrolaminar Architecture*) — Investigates how cortical cytoarchitecture (density, cell-type composition, apical morphology, compartment targeting) and collective current covariance generate and modulate extracellular spectrolaminar organization relative to Mendoza-Halliday et al. (2024) and Herrera et al. (2026), anchored by finite Line-Source Approximation (`O1_LSA_excl0.030`) and machine-checked Lean 4 theorems (`formal/lansa_lean/`).
-2. **LANSA-SCZ** (*Schizophrenia Interneuron Neuropathology*) — Separates marker-positive cell-density scaling from synaptic/functional scaling under Mulvey et al. (2025) cortical constraints (`SPEC_LANSA_SCZ_P0_P3.md`, `SCZ-P0–P2` data-blocked on human-downloaded `media-2.xlsx`) alongside the unblocked healthy stimulus-induced narrowband gamma investigation (`SCZ-H0–H3`).
+2. **LANSA-SCZ** (*Schizophrenia Interneuron Neuropathology*) — Separates marker-positive cell-density scaling from synaptic/functional scaling under Mulvey et al. (2025) cortical constraints (`SPEC_LANSA_SCZ_P0_P3.md`, `SCZ-P0–P2` data-blocked on human-downloaded `media-2.xlsx`), backed by Lean 4.28.0 invariants (`formal/scz_lean/`) and completed spiking GPU mechanistic studies (`SCZ-H0–H3`, `SCZ-M1–M4` `DISCRIMINATED_4WAY`, `SCZ-M3b` `MEAN_CONDUCTANCE_DOMINANT_WITH_DENSITY_SIGNATURE`).
 3. **Fixation-GLO** (*Closed-Loop Visual Fixation & Local–Global Oddball*) — Evaluates hierarchical sequence-context sensitivity, extragranular feedback, and visuomotor fixation control across a three-area spiking cortical network (`V1 → V4 → FEF/PFC`) aligned to Westerberg–Xiong et al. (2025). Held-out `seed 2026` remains locked.
 4. **Fixation-OGLO** (*Omission Paradigm Extension*) — Prospective extension of `Fixation-GLO` to stimulus-omission dynamics (`AXAB`/`AAXB`/`AAAX` etc.). Remains locked behind explicit owner acceptance of `Fixation-GLO` and the omission firewall.
 5. **AGSDR** (*Adaptive GSDR*) — Statistical, stochastic ($\operatorname{tr}(H\Sigma_G)$, temporal autocovariance), computational (two-timescale $K_R(t)$ allocation), and oscillatory-neurodynamic theory for integrating supervised and label-free auxiliary learning signals, backed by 41 machine-checked Lean 4.28.0 theorems (**T1–T25**, `formal/agsdr_lean/`) and ANN/LIF SNN experiments (`P0–P5a`).
@@ -32,7 +32,7 @@ Full catalog and archive index: [`paper/README.md`](paper/README.md)
 | --- | --- | --- | --- |
 | **LANSA** | [`paper/jomission_lansa_v5/`](paper/jomission_lansa_v5/) | *Emergence of Cortical Spectrolaminar Organization from Cortical Architecture and Collective Dynamics* | **Frozen (`94/100`)** |
 | **LANSA** (Ref.) | [`paper/jomission_lansa_v4_herrera/`](paper/jomission_lansa_v4_herrera/) | *Spectrolaminar Emergence in Rate-Matched 3D Macaque--Allen V1 Circuitry: Geometry-Weighted Transmembrane Current Covariance and Collective Modes* | **Frozen reference** |
-| **LANSA-SCZ** | [`paper/jomission_scz/`](paper/jomission_scz/) | *LANSA-SCZ: Prospective Laminar-Spectral Dissection of Density vs. Functional Interneuron Deficits in Schizophrenia* | **Prospective (`15/100`, `SCZ-H0–H3` active)** |
+| **LANSA-SCZ** | [`paper/jomission_scz/`](paper/jomission_scz/) | *LANSA-SCZ: Laminar-Spectral Dissection of Interneuron Density, Synaptic Efficacy, and NMDAR Mechanisms in Schizophrenia* | **Active (`SCZ-H0–H3`, `M1–M4`, `M3b` integrated; `P0–P3` data-blocked on `media-2.xlsx`)** |
 | **Fixation-GLO** | [`paper/jomission_fixation_glo_v2_wx/`](paper/jomission_fixation_glo_v2_wx/) | *Emergent Hierarchical Sequence Context, Extragranular Feedback, and Closed-Loop Active Fixation in a Three-Area Spiking Cortical Network* | **Active (`83/100`)** |
 | **AGSDR** | [`paper/jomission_agsdr/`](paper/jomission_agsdr/) | *Adaptive GSDR: Statistical, Stochastic and Oscillatory Principles of Supervised–Unsupervised Learning* | **Active (`80/100`, `P0–P5a` verified)** |
 
@@ -53,7 +53,7 @@ jaxfne-research/
     lansa_scz.py    Mulvey et al. (2025) meta-analysis & 7-arm PFC SCZ pipeline
     harness/        Manifest, gate, lineage, and sealed-artifact verification
     visual/         LGN quadrature DoG front-end
-  formal/           Machine-checked Lean 4.28.0 + Mathlib proofs (`lansa_lean/`, `agsdr_lean/`)
+  formal/           Machine-checked Lean 4.28.0 + Mathlib proofs (`lansa_lean/`, `agsdr_lean/`, `fixation_glo_lean/`, `scz_lean/`)
   docs/             Programme specifications (`docs/programme/`), `PROGRAMME_COVERAGE_MATRIX.md`, `OPEN.md`
   manifests/        `current_state.json`, `todo.json`, `sealed_artifacts.json`, `lineage_registry.json`
   paper/            Manuscript LaTeX/PDF directories & canonical paper index (`paper/README.md`)
