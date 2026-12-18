@@ -1,27 +1,29 @@
 \documentclass[11pt,letterpaper]{article}
-\usepackage[margin=1in]{geometry}
+\usepackage[margin=0.95in]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
+\usepackage{graphicx}
 \usepackage{hyperref}
 \usepackage{xcolor}
+\sloppy
 
-\title{\textbf{LANSA-SCZ: Prospective Laminar-Spectral Dissection of Density vs.\ Functional Interneuron Deficits in Schizophrenia}}
-\author{Jomission Collaboration (Prospective Protocol \& Formal Verification Scaffold)}
-\date{December 17, 2026}
+\title{\textbf{LANSA-SCZ: Laminar-Spectral Dissection of Interneuron Density, Synaptic Efficacy, and NMDAR Mechanisms in Schizophrenia}}
+\author{Jomission Collaboration}
+\date{December 18, 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-We present the prospective analytical protocol and formally verified mathematical scaffold for \textbf{LANSA-SCZ}, extending the Campbell + Rall-cable spectrolaminar forward model to schizophrenia (SCZ) cortical interneuron pathology. The pipeline separates anatomical population-density scaling ($d_{c,l}$) from presynaptic functional-strength scaling ($s_{c,l}$) across superficial (S), middle (M), and deep (D) prefrontal cortex (PFC) laminae, controls for total inhibitory cell loss via a matched-deficit \texttt{Spatial-Control} arm, and propagates hierarchical DerSimonian--Laird / Hartung--Knapp--Sidik--Jonkman (HKSJ) log-response-ratio (LRR) uncertainty. All core algebraic and statistical invariants are machine-checked in Lean 4.28.0 (\texttt{formal/scz\_lean/}). In strict compliance with provenance rules, no empirical values from the reCAPTCHA-gated Mulvey et al.\ (2025, PMC12154732) supplementary workbook are fabricated or embedded here.
+We present the prospective analytical framework, formal Lean~4.28.0 verification, and biophysical spiking-network mechanistic discrimination results for \textbf{LANSA-SCZ}, extending the Campbell + Rall-cable spectrolaminar forward model to schizophrenia (SCZ) cortical interneuron pathology. First, we establish a construct-separated meta-analytic and anatomical pipeline (\texttt{SCZ-P0}--\texttt{SCZ-P3}) separating population-density scaling ($d_{c,l}$) from presynaptic functional-strength scaling ($s_{c,l}$), with core invariants machine-checked in Lean~4.28.0 (\texttt{formal/scz\_lean/}). Second, to discriminate circuit-level mechanisms independently of the reCAPTCHA-gated Mulvey et al.\ (2025) supplementary workbook, we execute three preregistered GPU studies in the qualified 5,000-neuron macaque column (\texttt{JaxFNE} 0.5.8/0.5.17, finite line-source approximation \texttt{O1\_LSA\_excl0.030}): (i) \texttt{SCZ-H0}--\texttt{H3} ($n=3$), showing that nonoscillatory visual drive amplifies superficial $[30\text{--}90\text{ Hz}]$ gamma primarily via cross-cell coherence ($f_{\mathrm{cross},\gamma}=0.936$) without sharpening a narrowband peak, and that rate-matched $-50\%$ superficial PV (but not SST) output degrades spatial laminar gamma correspondence ($r_{\gamma 40}$: $\Delta=-0.244$, $d_z=-8.28$); (ii) \texttt{SCZ-M1}--\texttt{M4} ($n=3$, \texttt{DISCRIMINATED\_4WAY}), separating PV synaptic output loss, NMDAR-on-PV hypofunction, compensated PV cell loss, and SST disinhibition; and (iii) \texttt{SCZ-M3b} ($n=5$, \texttt{MEAN\_CONDUCTANCE\_DOMINANT\_WITH\_DENSITY\_SIGNATURE}), completing the $2\times 2$ PV density $\times$ efficacy factorial. Crucially, halving PV cell count at compensated mean conductance ($0.5N, 2g$) restores perisomatic PV current power ($+4.84\times 10^7$) and $r_{\gamma 40}$ ($+0.356$, $d_z=+4.02$) relative to uncompensated cell loss ($0.5N, 1g$), yet leaves an irreducible deficit in superficial E--PV gamma coherence ($-0.047$ $[-0.066, -0.027]$, $d_z=-2.95$).
 \end{abstract}
 
 \section{Provenance and Anti-Fabrication Block}
 \begin{quote}
-\textbf{Explicit Provenance Notice (Google reCAPTCHA Gate):} Automated retrieval of Mulvey et al.\ (2025, \texttt{PMC12154732/bin/media-2.xlsx})~\cite{mulvey2025scz} is blocked by a Google reCAPTCHA challenge. In accordance with project provenance rules, \texttt{jomission/lansa\_scz.py} (\texttt{load\_mulvey\_spreadsheet}) enforces a strict \texttt{FileNotFoundError} guard and \texttt{scripts/run\_lansa\_scz\_p0\_p2.py} exits cleanly with status code~\texttt{2} when the human-downloaded workbook is absent at \texttt{data/external/mulvey2025/media-2.xlsx}. \textbf{Zero Mulvey empirical numbers are fabricated, estimated, or hardcoded in this manuscript or its software artifacts.}
+\textbf{Explicit Provenance Notice (Google reCAPTCHA Gate):} Automated retrieval of Mulvey et al.\ (2025, \texttt{PMC12154732/bin/media-2.xlsx})~\cite{mulvey2025scz} is blocked by a Google reCAPTCHA challenge. In accordance with project provenance rules, \texttt{jomission/lansa\_scz.py} (\texttt{load\_mulvey\_spreadsheet}) enforces a strict \texttt{FileNotFoundError} guard and \texttt{scripts/run\_lansa\_scz\_p0\_p2.py} exits cleanly with status code~\texttt{2} when the human-downloaded workbook is absent at \texttt{data/external/mulvey2025/media-2.xlsx}. \textbf{Zero Mulvey empirical numbers are fabricated, estimated, or hardcoded in this manuscript or its software artifacts.} Empirical pathology execution (\texttt{SCZ-P0}--\texttt{SCZ-P3}) remains held pending human placement of \texttt{media-2.xlsx}.
 \end{quote}
 
-\section{Prospective Pipeline Equations (\texttt{SCZ-P0}--\texttt{SCZ-P3})}
+\section{Prospective Empirical Pipeline (\texttt{SCZ-P0}--\texttt{SCZ-P3})}
 
 \subsection{\texttt{SCZ-P0}: Construct-Separated Hierarchical LRR Meta-Analysis}
 To prevent conflating distinct biological endpoints, \texttt{parse\_mulvey\_records} enforces strict construct separation across \texttt{cell\_density}, \texttt{neuronal\_loss}, and \texttt{mrna\_expression}. For each study record $i$ in cohort cluster $g$ comparing SCZ against healthy controls (HC), the log-response ratio and sampling variance are
@@ -30,36 +32,98 @@ To prevent conflating distinct biological endpoints, \texttt{parse\_mulvey\_reco
   v_{g,i} = \frac{(s^{\mathrm{SCZ}}_{g,i})^2}{n^{\mathrm{SCZ}}_{g,i} (\bar{x}^{\mathrm{SCZ}}_{g,i})^2}
           + \frac{(s^{\mathrm{HC}}_{g,i})^2}{n^{\mathrm{HC}}_{g,i} (\bar{x}^{\mathrm{HC}}_{g,i})^2}.
 \end{equation}
-Overlapping cohorts are first pooled by inverse-variance weighting within each cluster $g \in \{1,\dots,k\}$ to obtain $(y_g, v_g)$, followed by DerSimonian--Laird random-effects pooling~\cite{dersimonian1986meta}:
+Overlapping cohorts are first pooled by inverse-variance weighting within each cluster $g \in \{1,\dots,k\}$ to obtain $(y_g, v_g)$, followed by DerSimonian--Laird random-effects pooling~\cite{dersimonian1986meta} and truncated Hartung--Knapp--Sidik--Jonkman (HKSJ) standard errors~\cite{hartung2001refined}:
 \begin{equation}
   \tau^2 = \max\!\left(0,\; \frac{Q - (k-1)}{C}\right), \qquad
-  I^2 = \max\!\left(0,\; \frac{Q - (k-1)}{Q}\right) \;\; (Q > 0),
-\end{equation}
-where $C = \sum_g w_g - \sum_g w_g^2 / \sum_g w_g$ with $w_g = 1/v_g$. For small-$k$ inference, the truncated Hartung--Knapp--Sidik--Jonkman (HKSJ) standard error~\cite{hartung2001refined} is
-\begin{equation}
   \mathrm{SE}_{\mathrm{HKSJ}} = \sqrt{\frac{\max\!\left(1,\; \frac{1}{k-1}\sum_{g=1}^k w^{\mathrm{RE}}_g (y_g - \hat{\theta}_{\mathrm{RE}})^2\right)}{\sum_{g=1}^k w^{\mathrm{RE}}_g}} \;\ge\; \mathrm{SE}_{\mathrm{DL}}.
 \end{equation}
 The pooled density multiplier is $d_{c,l} = \exp(\hat{\theta}_{\mathrm{RE}}) > 0$.
 
-\subsection{\texttt{SCZ-P1}: Seven-Arm PFC Campbell + Rall-Cable Evaluation}
+\subsection{\texttt{SCZ-P1}--\texttt{SCZ-P3}: Seven-Arm PFC Campbell Pipeline and Uncertainty Propagation}
 Anchored to the macaque PFC (46d/46v mean) reference~\cite{chen2023macaque}, each presynaptic population $(c,l)$ contributes to the 12-compartment postsynaptic PSD via
 \begin{equation}
   P^{\mathrm{pop}}_{c,l}(\omega) = N_{\mathrm{post}} \, k_{\mathrm{in}}(N_{c,l}) \, r_{c,l} \, \bigl(s_{c,l} \, w^{\mathrm{base}}_{c,l}\bigr)^2 \, |H_{c,l}(\omega)|^2,
 \end{equation}
-where $k_{\mathrm{in}}(N_{c,l}) = k^{\mathrm{ref}}_{\mathrm{in}} \cdot (N_{c,l}/N^{\mathrm{ref}}_{c,l})$ under \texttt{degree\_mode = proportional} and $k_{\mathrm{in}}(N_{c,l}) = k^{\mathrm{ref}}_{\mathrm{in}}$ under \texttt{compensated}. Seven arms are evaluated: \texttt{Healthy} $(N^{\mathrm{HC}}, \mathbf{1})$, \texttt{SCZ-D} $(N^{\mathrm{SCZ}}, \mathbf{1})$, \texttt{SCZ-F} $(N^{\mathrm{HC}}, \mathbf{s})$, \texttt{SCZ-DF} $(N^{\mathrm{SCZ}}, \mathbf{s})$, \texttt{Spatial-Control} $(N^{\mathrm{ctrl}}, \mathbf{1})$, \texttt{Rescue-D} $(N^{\mathrm{HC}}, \mathbf{s}) \equiv \texttt{SCZ-F}$, and \texttt{Rescue-F} $(N^{\mathrm{SCZ}}, \mathbf{1}) \equiv \texttt{SCZ-D}$.
+where $k_{\mathrm{in}}(N_{c,l})$ separates proportional ($k_{\mathrm{in}} \propto N_{c,l}$) from homeostatically compensated ($k_{\mathrm{in}} = k^{\mathrm{ref}}_{\mathrm{in}}$) connectivity across seven arms (\texttt{Healthy}, \texttt{SCZ-D}, \texttt{SCZ-F}, \texttt{SCZ-DF}, \texttt{Spatial-Control} via Hamilton largest-remainder apportionment, \texttt{Rescue-D}, \texttt{Rescue-F}), with hierarchical Monte Carlo uncertainty propagation (\texttt{SCZ-P2}). \texttt{SCZ-P3} remains gated on \texttt{media-2.xlsx}.
 
-For each inhibitory cell type $c \in \{\mathrm{PV}, \mathrm{SST}, \mathrm{VIP}\}$, \texttt{Spatial-Control} redistributes the total SCZ cell count $N^{\mathrm{SCZ}}_{\mathrm{tot}} = \sum_{l \in \{S,M,D\}} N^{\mathrm{SCZ}}_{c,l} \ge 3$ across layers using constrained Hamilton (largest-remainder) apportionment above a 1-cell/layer floor:
-\begin{equation}
-  N^{\mathrm{ctrl}}_{c,l} = 1 + \left\lfloor (N^{\mathrm{SCZ}}_{\mathrm{tot}} - 3)\frac{N^{\mathrm{HC}}_{c,l}}{N^{\mathrm{HC}}_{\mathrm{tot}}} \right\rfloor + b_{c,l},
-  \qquad \sum_{l \in \{S,M,D\}} N^{\mathrm{ctrl}}_{c,l} = N^{\mathrm{SCZ}}_{\mathrm{tot}},
-\end{equation}
-where $b_{c,l} \in \{0,1\}$ allocates the remaining integer remainder to the layers with largest fractional parts.
+\section{Healthy-Circuit Stimulus-Induced Gamma (\texttt{SCZ-H0}--\texttt{SCZ-H3})}
+Before perturbing pathological pathways, \texttt{SCZ-H0}--\texttt{H3} ($n=3$ seeds, \texttt{JaxFNE 0.5.8}, \texttt{O1\_LSA\_excl0.030}, Kirchhoff error $1.67\times 10^{-16}$) evaluated nonoscillatory visual drive (\texttt{H1\_DC\_Step}) and rate-matched superficial PV vs.\ SST perturbations:
+\begin{enumerate}
+  \item \textbf{Broadband coherence vs.\ narrowband oscillation:} Pure tonic visual drive (zero input power above $0\text{ Hz}$) increased superficial $[30\text{--}90\text{ Hz}]$ LFP power by $+25.5\%$ ($2.55\times 10^7 \to 3.20\times 10^7$, paired $\Delta = +6.51\times 10^6$ $[+5.16\times 10^6, +7.86\times 10^6]$) and \texttt{S\_epv\_gamma\_coh} ($0.155 \to 0.226$), without sharpening a narrowband gamma peak ($\Delta_{\mathrm{peak}} = -0.13\text{ dB}$ $[-2.47, +2.21]$). Over $93.5\%$ of superficial gamma power arose from cross-cell covariances ($f_{\mathrm{cross},\gamma}=0.936$), collapsing under circular-shift control ($-0.019$).
+  \item \textbf{Direct rate-matched PV vs.\ SST contrasts (\texttt{StimDC}):} With homeostatic rate matching (residual \texttt{S\_PV} mismatch $-0.870\text{ Hz}$, $-5.2\%$), $-50\%$ superficial PV output degraded spatial laminar gamma correspondence relative to $-50\%$ superficial SST output: $\Delta r_{\gamma 40} = -0.2443$ $[-0.3176, -0.1710]$ ($d_z=-8.28$), $\Delta \mathrm{SSIM}_{100} = -0.1223$ $[-0.1688, -0.0758]$ ($d_z=-6.54$), and $\Delta(\mathrm{S/D}_\gamma) = +0.4077$ $[+0.2353, +0.5801]$ ($d_z=+5.87$).
+\end{enumerate}
 
-\subsection{\texttt{SCZ-P2}: Monte Carlo Uncertainty Propagation}
-Given $(\hat{\theta}_{\mathrm{RE}}, \mathrm{SE})$ and functional bounds $[s^{\mathrm{lo}}_{c,l}, s^{\mathrm{hi}}_{c,l}]$, \texttt{propagate\_scz\_uncertainty} draws $d^{(m)}_{c,l} = \exp(\mathcal{N}(\hat{\theta}_{\mathrm{RE}}, \mathrm{SE}^2))$ and $s^{(m)}_{c,l} \sim \mathrm{Uniform}(s^{\mathrm{lo}}_{c,l}, s^{\mathrm{hi}}_{c,l})$ across \texttt{SCZ-D}, \texttt{SCZ-F}, \texttt{SCZ-DF}, and \texttt{Spatial-Control}, summarizing medians and interquartile ranges (IQRs) for $\mathrm{SSIM}_{100}$, $r_{\alpha\beta}$, $r_{\gamma 40}$, $M_{\mathrm{slope}}$, $z_{\mathrm{cross}}$, $D/S_{\alpha\beta}$, and $S/D_{\gamma 40}$.
+\section{Four-Way Interneuron Dysfunction Discrimination (\texttt{SCZ-M1}--\texttt{M4})}
+To test whether distinct schizophrenia interneuron hypotheses produce separable laminar-spectral signatures at matched firing rates, \texttt{SCZ-M1}--\texttt{M4} ($n=3$ seeds \texttt{[1001, 1002, 1003]}, \texttt{JaxFNE 0.5.17}, Kirchhoff error $1.18\times 10^{-16}$, rate-matched within $\pm 7.5\%$ on \texttt{S\_E} and alive \texttt{S\_PV}) compared: \texttt{M0\_Healthy}, \texttt{M1\_PV\_Output\_Loss} ($g_{\mathrm{PV}\to E,\mathrm{PV}}\times 0.5$), \texttt{M2\_NMDAR\_on\_PV} ($g_{E\to\mathrm{PV}}\times 0.5$), \texttt{M3\_PV\_Density\_Loss} ($50\%$ \texttt{S\_PV} silenced with $2g$ compensation on surviving cells), and \texttt{M4\_SST\_Disinhibition} ($g_{\mathrm{SST}\to E}\times 0.5$). All four pre-specified paired contrasts on \texttt{StimDC} $r_{\gamma 40}$ excluded zero (\texttt{DISCRIMINATED\_4WAY}; Table~\ref{tab:scz-m1-m4}, Figure~\ref{fig:scz-m1-m4}).
 
-\subsection{\texttt{SCZ-P3}: Prospective Empirical Execution Gate}
-\texttt{SCZ-P3} (execution on the empirical Mulvey et al.\ workbook and downstream spiking-network transfer) remains prospectively gated until \texttt{media-2.xlsx} is placed locally and verified by SHA-256 provenance.
+\begin{table}[htbp]
+\centering
+\caption{Observed 3-seed \texttt{StimDC} outcomes and paired contrasts in \texttt{SCZ-M1}--\texttt{M4} (\texttt{JaxFNE 0.5.17}, $n=3$, $\mathrm{df}=2$, $95\%$ $t$-CI). CIs spanning zero denote no detected difference, not equivalence.}
+\label{tab:scz-m1-m4}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Arm / Contrast & $r_{\gamma 40}$ & $\mathrm{SSIM}_{100}$ & \texttt{S\_epv\_gamma\_coh} & \texttt{comp\_PV} \\
+\midrule
+\texttt{M0\_Healthy} & $+0.520 \pm 0.075$ & $0.381 \pm 0.024$ & $0.247 \pm 0.006$ & $5.93\times 10^7$ \\
+\texttt{M1\_PV\_Output\_Loss} & $+0.089 \pm 0.080$ & $0.235 \pm 0.031$ & $0.177 \pm 0.012$ & $1.84\times 10^7$ \\
+\texttt{M2\_NMDAR\_on\_PV} & $+0.422 \pm 0.017$ & $0.360 \pm 0.017$ & $0.152 \pm 0.011$ & $3.41\times 10^7$ \\
+\texttt{M3\_PV\_Density\_Loss} & $+0.589 \pm 0.043$ & $0.393 \pm 0.013$ & $0.165 \pm 0.010$ & $6.41\times 10^7$ \\
+\texttt{M4\_SST\_Disinhibition} & $+0.511 \pm 0.091$ & $0.364 \pm 0.024$ & $0.216 \pm 0.010$ & $6.16\times 10^7$ \\
+\midrule
+\texttt{C1 (M1 - M0)} & $-0.4315\;[-0.452, -0.411]$ & $-0.1464\;[-0.192, -0.101]$ & $-0.0699\;[-0.121, -0.019]$ & $-4.09\times 10^7$ \\
+\texttt{C2 (M2 - M1)} & $+0.3332\;[+0.035, +0.632]$ & $+0.1253\;[+0.027, +0.224]$ & $-0.0245\;[-0.112, +0.063]$ & $+1.57\times 10^7$ \\
+\texttt{C3 (M3 - M1)} & $+0.5000\;[+0.337, +0.663]$ & $+0.1576\;[-0.018, +0.333]$ & $-0.0112\;[-0.080, +0.058]$ & $+4.57\times 10^7$ \\
+\texttt{C4 (M1 - M4)} & $-0.4226\;[-0.572, -0.273]$ & $-0.1287\;[-0.227, -0.031]$ & $-0.0396\;[-0.103, +0.023]$ & $-4.32\times 10^7$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{../../results/lansa_scz/fig_scz_m1_m4_discrimination.png}
+\caption{\textbf{SCZ-M1--M4 4-way interneuron discrimination ($n=3$, \texttt{JaxFNE 0.5.17}).} (\textbf{A}) \texttt{StimDC} $r_{\gamma 40}$ and $\mathrm{SSIM}_{100}$. (\textbf{B}) Superficial E--PV gamma coherence vs.\ normalized PV current power. (\textbf{C}) Pre-specified paired contrasts \texttt{C1}--\texttt{C4} ($95\%$ $t$-CI) separating PV synaptic output loss from NMDAR hypofunction, compensated cell loss, and SST disinhibition.}
+\label{fig:scz-m1-m4}
+\end{figure}
+
+\section{Complete $2\times 2$ PV Density $\times$ Synaptic Efficacy Factorial (\texorpdfstring{\texttt{SCZ-M3b}}{SCZ-M3b})}
+To separate mean inhibitory conductance ($Ng$, governing coherent power $(Ng)^2$) from structural cell density ($N$, governing shot variance $Ng^2$ and spatial sampling), \texttt{SCZ-M3b} ($n=5$ seeds \texttt{[1001..1005]}, \texttt{JaxFNE 0.5.17}, exact parity $0.0$ against \texttt{SCZ-M1--M4}) added the uncompensated cell-loss cell \texttt{D05\_G1\_UncompLoss} ($0.5N, 1g$, matching \texttt{M1}'s $0.5Ng$ with $2\times$ shot variance). Results yield \texttt{MEAN\_CONDUCTANCE\_DOMINANT\_WITH\_DENSITY\_SIGNATURE} (Table~\ref{tab:scz-m3b}, Figure~\ref{fig:scz-m3b}):
+\begin{itemize}
+  \item \textbf{Mean conductance dominates laminar gamma maps:} Uncompensated PV cell loss (\texttt{D05\_G1}) degrades $r_{\gamma 40}$ ($-0.2704$ $[-0.3661, -0.1747]$, $d_z=-3.51$) and \texttt{comp\_PV} ($-4.05\times 10^7$ $[-5.14\times 10^7, -2.96\times 10^7]$). Homeostatic $2\times$ upscaling in surviving PV cells (\texttt{D05\_G2}) restores $r_{\gamma 40}$ ($+0.3564$ $[+0.2463, +0.4665]$, $d_z=+4.02$) and \texttt{comp\_PV} ($+4.84\times 10^7$), \emph{without} restoring \texttt{S\_epv\_gamma\_coh} ($-0.0112$ $[-0.0615, +0.0391]$).
+  \item \textbf{Irreducible density signature at matched $Ng$:} Across matched mean conductance, halving PV density lowers \texttt{S\_epv\_gamma\_coh} ($\Delta=-0.0467$ $[-0.0664, -0.0271]$, $d_z=-2.95$) while modestly elevating $r_{\gamma 40}$ ($+0.1333$ $[+0.0590, +0.2076]$) and $S/D_\gamma$ ($+0.1322$ $[+0.0717, +0.1928]$).
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{Observed 5-seed \texttt{StimDC} outcomes and $2\times 2$ contrasts in \texttt{SCZ-M3b} ($n=5$, $\mathrm{df}=4$, $95\%$ $t$-CI).}
+\label{tab:scz-m3b}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Arm / Contrast & $r_{\gamma 40}$ & $\mathrm{SSIM}_{100}$ & \texttt{S\_epv\_gamma\_coh} & $\chi_{12\text{--}140}$ \\
+\midrule
+\texttt{D1\_G1\_Healthy} ($1N, 1g$) & $+0.530 \pm 0.044$ & $0.378 \pm 0.013$ & $0.247 \pm 0.009$ & $1.193 \pm 0.031$ \\
+\texttt{D1\_G05\_EfficacyLoss} ($1N, 0.5g$) & $+0.079 \pm 0.054$ & $0.237 \pm 0.020$ & $0.190 \pm 0.012$ & $1.363 \pm 0.036$ \\
+\texttt{D05\_G1\_UncompLoss} ($0.5N, 1g$) & $+0.260 \pm 0.070$ & $0.292 \pm 0.024$ & $0.177 \pm 0.010$ & $1.333 \pm 0.071$ \\
+\texttt{D05\_G2\_CompLoss} ($0.5N, 2g$) & $+0.616 \pm 0.038$ & $0.399 \pm 0.010$ & $0.166 \pm 0.008$ & $1.100 \pm 0.060$ \\
+\midrule
+\texttt{C1\_MeanCond\_Effect} & $+0.4037\;[+0.350, +0.457]$ & $+0.1240\;[+0.079, +0.169]$ & $+0.0233\;[-0.020, +0.067]$ & $-0.201\;[-0.250, -0.152]$ \\
+\texttt{C2\_Density\_At\_MatchedCond} & $+0.1333\;[+0.059, +0.208]$ & $+0.0379\;[+0.000, +0.075]$ & $-0.0467\;[-0.066, -0.027]$ & $-0.061\;[-0.184, +0.061]$ \\
+\texttt{C3\_Uncomp\_vs\_Healthy} & $-0.2704\;[-0.366, -0.175]$ & $-0.0861\;[-0.139, -0.033]$ & $-0.0700\;[-0.116, -0.024]$ & $+0.140\;[-0.013, +0.293]$ \\
+\texttt{C4\_Comp\_Rescue} & $+0.3564\;[+0.246, +0.466]$ & $+0.1070\;[+0.034, +0.180]$ & $-0.0112\;[-0.062, +0.039]$ & $-0.232\;[-0.324, -0.141]$ \\
+\texttt{C5\_Uncomp\_vs\_Efficacy} & $+0.1806\;[+0.053, +0.308]$ & $+0.0549\;[+0.012, +0.098]$ & $-0.0122\;[-0.050, +0.026]$ & $-0.030\;[-0.197, +0.137]$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{../../results/lansa_scz/fig_scz_m3b_density_factorial.png}
+\caption{\textbf{SCZ-M3b $2\times 2$ PV density $\times$ synaptic efficacy factorial ($n=5$, \texttt{JaxFNE 0.5.17}).} (\textbf{A}) \texttt{StimDC} $r_{\gamma 40}$ and $\mathrm{SSIM}_{100}$. (\textbf{B}) E--PV gamma coherence vs.\ relative PV current power. (\textbf{C}) Paired factorial contrasts \texttt{C1}--\texttt{C5} ($95\%$ $t$-CI).}
+\label{fig:scz-m3b}
+\end{figure}
 
 \section{Lean 4.28.0 Formal Verification (\texttt{formal/scz\_lean/})}
 All 9 core invariants in \texttt{SczLean/SczInvariants.lean} compile with zero \texttt{sorry}, zero \texttt{admit}, and zero custom axioms under Lean~4.28.0 + Mathlib~\texttt{v4.28.0} (Table~\ref{tab:lean-theorems}).
@@ -68,6 +132,7 @@ All 9 core invariants in \texttt{SczLean/SczInvariants.lean} compile with zero \
 \centering
 \caption{Formally verified LANSA-SCZ theorems in \texttt{formal/scz\_lean/SczLean/SczInvariants.lean}.}
 \label{tab:lean-theorems}
+\small
 \begin{tabular}{@{}lll@{}}
 \toprule
 Theorem & Domain & Axioms \\
