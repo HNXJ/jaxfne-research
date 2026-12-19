@@ -779,15 +779,25 @@ def curvature_safe_agsdr_optax_transform(
             vr_inst = jnp.where(has_diff2, _tree_dot(d2_r, d2_r) / 6.0, 0.0)
             csr_inst = jnp.where(has_diff2, _tree_dot(d2_s, d2_r) / 6.0, 0.0)
 
-            v_fast_n = jnp.where(has_diff2 | (split_diff_s is not None), d_fast * state.v_s_fast + (1.0 - d_fast) * vs_inst, state.v_s_fast)
-            log_ratio = jnp.log((v_fast_n + 1e-8) / (state.v_s_slow + 1e-8))
-            c_pos = jnp.maximum(0.0, state.cusum_pos + log_ratio - 0.35)
-            c_neg = jnp.maximum(0.0, state.cusum_neg - log_ratio - 0.35)
-            trig = (c_pos > c_thr) | (c_neg > c_thr)
+            is_first_d2 = state.step == 2
+            cusum_ready = state.step >= 6
+            v_fast_n = jnp.where(
+                is_first_d2,
+                vs_inst,
+                jnp.where(has_diff2 | (split_diff_s is not None), d_fast * state.v_s_fast + (1.0 - d_fast) * vs_inst, state.v_s_fast),
+            )
+            log_ratio = jnp.where(cusum_ready, jnp.log((v_fast_n + 1e-8) / (state.v_s_slow + 1e-8)), 0.0)
+            c_pos = jnp.where(cusum_ready, jnp.maximum(0.0, state.cusum_pos + log_ratio - 0.35), 0.0)
+            c_neg = jnp.where(cusum_ready, jnp.maximum(0.0, state.cusum_neg - log_ratio - 0.35), 0.0)
+            trig = cusum_ready & ((c_pos > c_thr) | (c_neg > c_thr))
             v_slow_base = jnp.where(trig, v_fast_n, state.v_s_slow)
-            v_slow_n = jnp.where(has_diff2 | (split_diff_s is not None), d_slow * v_slow_base + (1.0 - d_slow) * vs_inst, state.v_s_slow)
-            v_r_n = jnp.where(has_diff2, d_slow * state.v_r_slow + (1.0 - d_slow) * vr_inst, state.v_r_slow)
-            c_sr_n = jnp.where(has_diff2, d_slow * state.c_sr_slow + (1.0 - d_slow) * csr_inst, state.c_sr_slow)
+            v_slow_n = jnp.where(
+                is_first_d2,
+                vs_inst,
+                jnp.where(has_diff2 | (split_diff_s is not None), d_slow * v_slow_base + (1.0 - d_slow) * vs_inst, state.v_s_slow),
+            )
+            v_r_n = jnp.where(is_first_d2, vr_inst, jnp.where(has_diff2, d_slow * state.v_r_slow + (1.0 - d_slow) * vr_inst, state.v_r_slow))
+            c_sr_n = jnp.where(is_first_d2, csr_inst, jnp.where(has_diff2, d_slow * state.c_sr_slow + (1.0 - d_slow) * csr_inst, state.c_sr_slow))
             c_pos_out = jnp.where(trig, 0.0, c_pos)
             c_neg_out = jnp.where(trig, 0.0, c_neg)
 
@@ -823,15 +833,25 @@ def curvature_safe_agsdr_optax_transform(
             vr_inst = jnp.where(has_diff2, jnp.stack([jnp.sum(d2r_arr[idx] ** 2) / 6.0 for idx in group_indices]), 0.0)
             csr_inst = jnp.where(has_diff2, jnp.stack([jnp.sum(d2s_arr[idx] * d2r_arr[idx]) / 6.0 for idx in group_indices]), 0.0)
 
-            v_fast_n = jnp.where(has_diff2 | (split_diff_s is not None), d_fast * state.v_s_fast + (1.0 - d_fast) * vs_inst, state.v_s_fast)
-            log_ratio = jnp.log((v_fast_n + 1e-8) / (state.v_s_slow + 1e-8))
-            c_pos = jnp.maximum(0.0, state.cusum_pos + log_ratio - 0.35)
-            c_neg = jnp.maximum(0.0, state.cusum_neg - log_ratio - 0.35)
-            trig = (c_pos > c_thr) | (c_neg > c_thr)
+            is_first_d2 = state.step == 2
+            cusum_ready = state.step >= 6
+            v_fast_n = jnp.where(
+                is_first_d2,
+                vs_inst,
+                jnp.where(has_diff2 | (split_diff_s is not None), d_fast * state.v_s_fast + (1.0 - d_fast) * vs_inst, state.v_s_fast),
+            )
+            log_ratio = jnp.where(cusum_ready, jnp.log((v_fast_n + 1e-8) / (state.v_s_slow + 1e-8)), 0.0)
+            c_pos = jnp.where(cusum_ready, jnp.maximum(0.0, state.cusum_pos + log_ratio - 0.35), 0.0)
+            c_neg = jnp.where(cusum_ready, jnp.maximum(0.0, state.cusum_neg - log_ratio - 0.35), 0.0)
+            trig = cusum_ready & ((c_pos > c_thr) | (c_neg > c_thr))
             v_slow_base = jnp.where(trig, v_fast_n, state.v_s_slow)
-            v_slow_n = jnp.where(has_diff2 | (split_diff_s is not None), d_slow * v_slow_base + (1.0 - d_slow) * vs_inst, state.v_s_slow)
-            v_r_n = jnp.where(has_diff2, d_slow * state.v_r_slow + (1.0 - d_slow) * vr_inst, state.v_r_slow)
-            c_sr_n = jnp.where(has_diff2, d_slow * state.c_sr_slow + (1.0 - d_slow) * csr_inst, state.c_sr_slow)
+            v_slow_n = jnp.where(
+                is_first_d2,
+                vs_inst,
+                jnp.where(has_diff2 | (split_diff_s is not None), d_slow * v_slow_base + (1.0 - d_slow) * vs_inst, state.v_s_slow),
+            )
+            v_r_n = jnp.where(is_first_d2, vr_inst, jnp.where(has_diff2, d_slow * state.v_r_slow + (1.0 - d_slow) * vr_inst, state.v_r_slow))
+            c_sr_n = jnp.where(is_first_d2, csr_inst, jnp.where(has_diff2, d_slow * state.c_sr_slow + (1.0 - d_slow) * csr_inst, state.c_sr_slow))
             c_pos_out = jnp.where(trig, 0.0, c_pos)
             c_neg_out = jnp.where(trig, 0.0, c_neg)
 
@@ -1243,15 +1263,25 @@ def envelope_agsdr_optax_transform(
         vr_inst = jnp.where(has_diff2, _tree_dot(d2_r_w, d2_r_w) / 6.0, 0.0)
         csr_inst = jnp.where(has_diff2, _tree_dot(d2_s_for_cov, d2_r_w) / 6.0, 0.0)
 
-        v_fast_n = jnp.where(has_diff2 | (split_diff_s is not None), d_fast * state.v_s_fast + (1.0 - d_fast) * vs_inst, state.v_s_fast)
-        log_ratio = jnp.log((v_fast_n + 1e-8) / (state.v_s_w + 1e-8))
-        c_pos = jnp.maximum(0.0, state.cusum_pos + log_ratio - 0.35)
-        c_neg = jnp.maximum(0.0, state.cusum_neg - log_ratio - 0.35)
-        trig = (c_pos > c_thr) | (c_neg > c_thr)
+        is_first_d2 = state.step == 2
+        cusum_ready = state.step >= 6
+        v_fast_n = jnp.where(
+            is_first_d2,
+            vs_inst,
+            jnp.where(has_diff2 | (split_diff_s is not None), d_fast * state.v_s_fast + (1.0 - d_fast) * vs_inst, state.v_s_fast),
+        )
+        log_ratio = jnp.where(cusum_ready, jnp.log((v_fast_n + 1e-8) / (state.v_s_w + 1e-8)), 0.0)
+        c_pos = jnp.where(cusum_ready, jnp.maximum(0.0, state.cusum_pos + log_ratio - 0.35), 0.0)
+        c_neg = jnp.where(cusum_ready, jnp.maximum(0.0, state.cusum_neg - log_ratio - 0.35), 0.0)
+        trig = cusum_ready & ((c_pos > c_thr) | (c_neg > c_thr))
         v_slow_base = jnp.where(trig, v_fast_n, state.v_s_w)
-        v_s_n = jnp.where(has_diff2 | (split_diff_s is not None), d_slow * v_slow_base + (1.0 - d_slow) * vs_inst, state.v_s_w)
-        v_r_n = jnp.where(has_diff2, d_slow * state.v_r_w + (1.0 - d_slow) * vr_inst, state.v_r_w)
-        c_sr_n = jnp.where(has_diff2, d_slow * state.c_sr_w + (1.0 - d_slow) * csr_inst, state.c_sr_w)
+        v_s_n = jnp.where(
+            is_first_d2,
+            vs_inst,
+            jnp.where(has_diff2 | (split_diff_s is not None), d_slow * v_slow_base + (1.0 - d_slow) * vs_inst, state.v_s_w),
+        )
+        v_r_n = jnp.where(is_first_d2, vr_inst, jnp.where(has_diff2, d_slow * state.v_r_w + (1.0 - d_slow) * vr_inst, state.v_r_w))
+        c_sr_n = jnp.where(is_first_d2, csr_inst, jnp.where(has_diff2, d_slow * state.c_sr_w + (1.0 - d_slow) * csr_inst, state.c_sr_w))
         c_pos_out = jnp.where(trig, 0.0, c_pos)
         c_neg_out = jnp.where(trig, 0.0, c_neg)
 
