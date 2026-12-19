@@ -403,11 +403,11 @@ def _plot_p19(payload: dict[str, Any]) -> None:
     # Panel A: Macaque Chen 2023 vs Mouse Allen V1 laminar composition
     ax = axes[0, 0]
     layers = ["Superficial\n(L2/3)", "Middle\n(L4)", "Deep\n(L5/6)"]
-    mac_pct = [34.8, 39.7, 24.6]
-    mou_pct = [28.3, 29.7, 42.1]
+    mac_pct = [34.66, 40.38, 24.96]
+    mou_pct = [28.28, 29.66, 42.06]
     x = np.arange(3)
     w = 0.35
-    ax.bar(x - w / 2, mac_pct, w, label="Macaque V1 (Chen 2023, S/D=1.42×)", color="#4c78a8")
+    ax.bar(x - w / 2, mac_pct, w, label="Macaque V1 (Chen 2023, S/D=1.39×)", color="#4c78a8")
     ax.bar(x + w / 2, mou_pct, w, label="Mouse V1 (Allen/Billeh 2020, S/D=0.67×)", color="#e45756")
     ax.set_xticks(x)
     ax.set_xticklabels(layers, fontsize=9)
