@@ -481,3 +481,176 @@ def oscillatory_agsdr_optax_transform(
         return inner_updates, next_state
 
     return optax.GradientTransformationExtraArgs(init_fn, update_fn)
+
+
+class StateDependentAGSDRState(NamedTuple):
+    """Pure-JAX pytree state for minimal nonoscillatory state-dependent AGSDR (P5d)."""
+
+    step: jax.Array
+    inner_state: Any
+    mu_s: Any
+    mu_r: Any
+    v_s_slow_raw: jax.Array
+    v_s_fast_raw: jax.Array
+    v_r_raw: jax.Array
+    c_sr_raw: jax.Array
+    cached_alpha: jax.Array
+
+
+def state_dependent_agsdr_optax_transform(
+    inner_optimizer: optax.GradientTransformation | None = None,
+    *,
+    ema_slow: float = 0.90,
+    ema_fast: float = 0.50,
+    group_spec: tuple[tuple[int, ...], ...] | None = None,
+) -> optax.GradientTransformationExtraArgs:
+    """Minimal nonoscillatory state-dependent AGSDR reference transform (P5d).
+
+    Implements the conditional MSE-optimal mixing rule (T3, T5, T10, T12, T14, T20b):
+    - Debiased slow EMA (``ema_slow``) for ``mu_s, mu_r, V_S_slow, V_R, C_SR``
+      and fast EMA (``ema_fast``) for ``V_S_fast``; effective variance
+      ``V_S_eff = max(V_S_slow, V_S_fast)``.
+    - Smooth cosine alignment safety gate: when ``cos(mu_s, mu_r) < 0``,
+      ``alpha_t = alpha_mse + (1 - alpha_mse) * (-cos)``.
+    - When ``group_spec`` is provided (tuple of index tuples for a 1D parameter
+      vector, e.g. ``((0, 1), (2, 5), (3, 4))``), computes ``alpha_g(t)``
+      independently per group (T12 ``N3-AGSDR-B-Layer``).
+    - Exact identity pass-through when ``aux_updates is None``.
+    """
+    inner = optax.adam(1e-3) if inner_optimizer is None else inner_optimizer
+    d_slow = float(ema_slow)
+    d_fast = float(ema_fast)
+    n_groups = 1 if group_spec is None else len(group_spec)
+    group_indices = (
+        None
+        if group_spec is None
+        else tuple(jnp.asarray(g, dtype=jnp.int32) for g in group_spec)
+    )
+
+    def init_fn(params: Any) -> StateDependentAGSDRState:
+        zeros = jax.tree_util.tree_map(jnp.zeros_like, params)
+        shape = () if group_indices is None else (n_groups,)
+        z_arr = jnp.zeros(shape, dtype=jnp.float32)
+        return StateDependentAGSDRState(
+            step=jnp.asarray(0, dtype=jnp.int32),
+            inner_state=inner.init(params),
+            mu_s=zeros,
+            mu_r=zeros,
+            v_s_slow_raw=z_arr,
+            v_s_fast_raw=z_arr,
+            v_r_raw=z_arr,
+            c_sr_raw=z_arr,
+            cached_alpha=jnp.ones(shape, dtype=jnp.float32),
+        )
+
+    def update_fn(
+        updates: Any,
+        state: StateDependentAGSDRState,
+        params: Any = None,
+        *,
+        aux_updates: Any = None,
+        **extra_args: Any,
+    ) -> tuple[Any, StateDependentAGSDRState]:
+        if aux_updates is None:
+            inner_updates, next_inner = inner.update(updates, state.inner_state, params)
+            shape = () if group_indices is None else (n_groups,)
+            return inner_updates, state._replace(
+                step=state.step + 1,
+                inner_state=next_inner,
+                cached_alpha=jnp.ones(shape, dtype=jnp.float32),
+            )
+
+        is_first = state.step == 0
+        mu_s_next = jax.tree_util.tree_map(
+            lambda s, m: jnp.where(is_first, s, d_slow * m + (1.0 - d_slow) * s),
+            updates,
+            state.mu_s,
+        )
+        mu_r_next = jax.tree_util.tree_map(
+            lambda r, m: jnp.where(is_first, r, d_slow * m + (1.0 - d_slow) * r),
+            aux_updates,
+            state.mu_r,
+        )
+        ds = jax.tree_util.tree_map(lambda s, m: s - m, updates, state.mu_s)
+        dr = jax.tree_util.tree_map(lambda r, m: r - m, aux_updates, state.mu_r)
+
+        debias_slow = jnp.maximum(1.0 - jnp.power(d_slow, jnp.maximum(state.step, 1)), 1e-12)
+        debias_fast = jnp.maximum(1.0 - jnp.power(d_fast, jnp.maximum(state.step, 1)), 1e-12)
+
+        if group_indices is None:
+            ds_sq = _tree_dot(ds, ds)
+            dr_sq = _tree_dot(dr, dr)
+            ds_dr = _tree_dot(ds, dr)
+            v_s_slow_raw = jnp.where(is_first, 0.0, d_slow * state.v_s_slow_raw + (1.0 - d_slow) * ds_sq)
+            v_s_fast_raw = jnp.where(is_first, 0.0, d_fast * state.v_s_fast_raw + (1.0 - d_fast) * ds_sq)
+            v_r_raw = jnp.where(is_first, 0.0, d_slow * state.v_r_raw + (1.0 - d_slow) * dr_sq)
+            c_sr_raw = jnp.where(is_first, 0.0, d_slow * state.c_sr_raw + (1.0 - d_slow) * ds_dr)
+
+            v_s_eff = jnp.where(is_first, 0.0, jnp.maximum(v_s_slow_raw / debias_slow, v_s_fast_raw / debias_fast))
+            v_r = jnp.where(is_first, 0.0, v_r_raw / debias_slow)
+            c_sr = jnp.where(is_first, 0.0, c_sr_raw / debias_slow)
+
+            bias_vec = jax.tree_util.tree_map(lambda mr, ms: mr - ms, mu_r_next, mu_s_next)
+            bias_sq = _tree_dot(bias_vec, bias_vec)
+            norm_prod = jnp.maximum(_tree_l2_norm(mu_s_next) * _tree_l2_norm(mu_r_next), 1e-12)
+            cos_align = _tree_dot(mu_s_next, mu_r_next) / norm_prod
+
+            a_mse = _alpha_mse_opt_jax(v_s_eff, v_r, bias_sq, c_sr)
+            neg_cos = jnp.maximum(-cos_align, 0.0)
+            alpha_t = jnp.clip(a_mse + (1.0 - a_mse) * neg_cos, 0.0, 1.0)
+            mixed_grad = jax.tree_util.tree_map(
+                lambda s, r: alpha_t.astype(s.dtype) * s + (1.0 - alpha_t.astype(s.dtype)) * r,
+                updates,
+                aux_updates,
+            )
+        else:
+            # Per-channel-group independent alpha_g(t) (T12) on 1D parameter vector
+            ds_arr = jnp.asarray(ds, dtype=jnp.float32)
+            dr_arr = jnp.asarray(dr, dtype=jnp.float32)
+            ms_arr = jnp.asarray(mu_s_next, dtype=jnp.float32)
+            mr_arr = jnp.asarray(mu_r_next, dtype=jnp.float32)
+
+            ds_sq_g = jnp.stack([jnp.sum(ds_arr[idx] ** 2) for idx in group_indices])
+            dr_sq_g = jnp.stack([jnp.sum(dr_arr[idx] ** 2) for idx in group_indices])
+            ds_dr_g = jnp.stack([jnp.sum(ds_arr[idx] * dr_arr[idx]) for idx in group_indices])
+
+            v_s_slow_raw = jnp.where(is_first, 0.0, d_slow * state.v_s_slow_raw + (1.0 - d_slow) * ds_sq_g)
+            v_s_fast_raw = jnp.where(is_first, 0.0, d_fast * state.v_s_fast_raw + (1.0 - d_fast) * ds_sq_g)
+            v_r_raw = jnp.where(is_first, 0.0, d_slow * state.v_r_raw + (1.0 - d_slow) * dr_sq_g)
+            c_sr_raw = jnp.where(is_first, 0.0, d_slow * state.c_sr_raw + (1.0 - d_slow) * ds_dr_g)
+
+            v_s_eff = jnp.where(is_first, 0.0, jnp.maximum(v_s_slow_raw / debias_slow, v_s_fast_raw / debias_fast))
+            v_r = jnp.where(is_first, 0.0, v_r_raw / debias_slow)
+            c_sr = jnp.where(is_first, 0.0, c_sr_raw / debias_slow)
+
+            bias_sq_g = jnp.stack([jnp.sum((mr_arr[idx] - ms_arr[idx]) ** 2) for idx in group_indices])
+            cos_g = jnp.stack([
+                jnp.sum(ms_arr[idx] * mr_arr[idx])
+                / jnp.maximum(jnp.linalg.norm(ms_arr[idx]) * jnp.linalg.norm(mr_arr[idx]), 1e-12)
+                for idx in group_indices
+            ])
+            a_mse = _alpha_mse_opt_jax(v_s_eff, v_r, bias_sq_g, c_sr)
+            neg_cos = jnp.maximum(-cos_g, 0.0)
+            alpha_t = jnp.clip(a_mse + (1.0 - a_mse) * neg_cos, 0.0, 1.0)
+
+            alpha_vec = jnp.ones_like(updates, dtype=jnp.float32)
+            for g_i, idx in enumerate(group_indices):
+                alpha_vec = alpha_vec.at[idx].set(alpha_t[g_i])
+            alpha_vec = alpha_vec.astype(updates.dtype)
+            mixed_grad = alpha_vec * updates + (1.0 - alpha_vec) * aux_updates
+
+        inner_updates, next_inner = inner.update(mixed_grad, state.inner_state, params)
+        next_state = StateDependentAGSDRState(
+            step=state.step + 1,
+            inner_state=next_inner,
+            mu_s=mu_s_next,
+            mu_r=mu_r_next,
+            v_s_slow_raw=v_s_slow_raw,
+            v_s_fast_raw=v_s_fast_raw,
+            v_r_raw=v_r_raw,
+            c_sr_raw=c_sr_raw,
+            cached_alpha=alpha_t,
+        )
+        return inner_updates, next_state
+
+    return optax.GradientTransformationExtraArgs(init_fn, update_fn)

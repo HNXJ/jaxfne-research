@@ -1,6 +1,6 @@
 # SPEC_AGSDR_P5D_STATE_DEPENDENT_REFERENCE — State-Dependent Nonoscillatory Reference & Complex Biophysical Circuit Optimization Protocol (`v2`)
 
-- **Status:** `PROPOSED (v2) — UNSIGNED, AWAITING OWNER AUTHORIZATION (NOT EXECUTED)`
+- **Status:** `EXECUTED & VERIFIED (v2)` (authorized at exact protocol SHA `890a455af2b784654b859094a5c70c466c071a07`)
 - **Date:** `2026-12-18`
 - **Programme:** `AGSDR` (`HNXJ/jaxfne-research`)
 - **Pinned execution environment:** `jaxfne==0.5.17`, `optax==0.2.9` (`/home/hamm/.venvs/jaxfne/bin/python`)
@@ -8,7 +8,7 @@
   1. Zero-simulation GDSS dissection of closed `AGSDR-P5c` (`946888ae`, `docs/programme/ANALYSIS_AGSDR_P5C_GDSS_RECEIPT_DISSECTION.md`) showed that static DC $\bar{\alpha}$ dominates accuracy on both `P5c` tasks, endogenous oscillatory covariance is negative (`-1.67 pp` SNN, `-0.57 pp` MLP), `M5` incurs statistically significant harm vs. `M0a`/`M0b` on SNN (`-4.28 pp` / `-3.00 pp`), and AdEx simulation adds `+67.7%` to `+301.2%` wall-time overhead.
   2. Before adopting any manuscript title claiming that AGSDR outperforms static GSDR or standard optimizers in **complex biophysical neural circuits**, that hypothesis must be tested prospectively on a genuinely stiff, conductance-based, multicompartment biophysical circuit in pinned `jaxfne==0.5.17` under matched wall-clock budgets and frozen statistical controls.
 - **Hard holds preserved:** Frozen Lean `T1–T27` (46 theorems in `formal/agsdr_lean/`), `P5b` (`c1ccae5`), `P5c` (`946888ae`), `seed 2026`, `OGLO` firewall, `JaxFNE` `maintenance_only`, and all publication/release/title holds remain untouched.
-- **Execution state:** `p5d_executed: false` (do **NOT** execute without exact-SHA owner authorization).
+- **Execution state:** `p5d_executed: true` (single-pass executed on `SEEDS_P5D = [7201..7212]`; receipt: `results/agsdr/agsdr_p5d_state_dependent_and_biophys_v1.json`; figure: `results/agsdr/fig_agsdr_p5d_state_dependent_and_biophys.png`).
 
 ---
 
@@ -111,7 +111,15 @@ If Track 2 fails to satisfy (1) and (2), the negative/mixed biophysical result i
 
 ---
 
-## 6. Authorization Sign-Off
+## 6. Authorization Sign-Off & Execution Outcome
 
-- **Owner authorization required before execution:** Hamm (`[ ] APPROVED` / `[ ] REVISE` / `[ ] DEFER`) for exact protocol SHA.
-- **Execution state:** `p5d_executed: false`.
+- **Owner authorization:** `[x] APPROVED` by Hamm for exact protocol SHA `890a455af2b784654b859094a5c70c466c071a07` (`2026-12-18`).
+- **Execution state:** `p5d_executed: true` (`wall_time_s = 4150.1 s`, `jaxfne==0.5.17`, `optax==0.2.9`).
+- **Preflight (throwaway seed `9999`):** `max_abs_monopole = 4.55e-13 < 1e-11`, `simulate_hh_parity = 0.00e+00 mV`, `group_stiffness_ratio = 27.45x`, all 6 HH data/aux gradients finite and nonzero.
+- **Track 1 outcome (`Nominal`, $n=12$):**
+  - *Optax JIT MLP:* `N1-StateDependent-MSE-Safe` (`82.40%`, $\bar{\alpha}=0.362$, `0.429 s`) is Holm–Bonferroni **`SUPERIOR`** to `M0a` (`+12.34 pp`, $p_{\mathrm{holm}}=1.5\times 10^{-5}$), `M0b` (`+12.03 pp`, $p_{\mathrm{holm}}=1.6\times 10^{-5}$), `M5` (`+12.45 pp`, $p_{\mathrm{holm}}=3.9\times 10^{-5}$), and `M6` (`+10.99 pp`, $p_{\mathrm{holm}}=2.7\times 10^{-5}$) at zero AdEx overhead, matching `N2` (`82.40%`).
+  - *10% sparse LIF SNN:* `N1-StateDependent-MSE-Safe` (`73.83%`, $\bar{\alpha}=0.985$, `0.270 s`) is Holm–Bonferroni **`SUPERIOR`** to `M6` (`+2.47 pp`, $p_{\mathrm{holm}}=0.0426$) at `3.13x` higher accuracy-per-second, and avoids `M5`'s DC drag (`70.33%`).
+- **Track 2 outcome (complex 4-comp HH biophysics, $n=12$):**
+  - `N1-StateDependent-MSE-Safe` achieves Holm–Bonferroni **`SUPERIOR`** parameter recovery over `M0c-WallMatched-SGD` on `B3-Nonstat-BiophysShift` (`+56.5%` relative error reduction, $p_{\mathrm{holm}}=0.0082$), with `b1_no_harm = true` on `B1-Clean-FullObs`, and a `+27.4%` point estimate over `M0a-WallMatched-AdamW` on `B3` (`p_holm=0.464`, `INCONCLUSIVE`).
+  - However, `N1` does not beat static `M0b-Static-GSDR-0.90` or `M1-Static-GSDR-0.50` on `B2` or `B3` after Holm–Bonferroni (on `B1`/`B2`, deterministic trajectory curvature inflates $\hat{V}_S$ in `N1`, lowering $\bar{\alpha}$ to `0.26`–`0.29`, whereas `M1-Static-GSDR-0.50` and `N2` achieve the lowest recovery errors), and 2-parameter per-group `N3-AGSDR-B-Layer` underperforms global `N1` (`theta_err = 1.100, 1.250, 1.299` across `B1–B3`).
+- **Title Gating Verdict:** **`FAILED` (`title_gating_passed: false`)** — current manuscript title (*Adaptive GSDR Outperforms Static GSDR When Supervision Is Sparse or Nonstationary*) is preserved verbatim.
