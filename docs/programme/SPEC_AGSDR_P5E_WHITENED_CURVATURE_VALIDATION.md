@@ -1,8 +1,9 @@
 # SPEC_AGSDR_P5E_WHITENED_CURVATURE_VALIDATION — Unconfounded Validation of Curvature-Cancelled, Whitened, Empirical-Bayes, and Orthogonal AGSDR
 
-- **Status:** `PROPOSED — UNSIGNED, AWAITING OWNER AUTHORIZATION (NOT EXECUTED)`
+- **Status:** `PROPOSED (v2) — UNSIGNED, AWAITING OWNER AUTHORIZATION (NOT EXECUTED)`
 - **Date:** `2026-12-19`
 - **Programme:** `AGSDR` (`HNXJ/jaxfne-research`)
+- **Primary Competitive Objective ("Outperform ALL"):** Because AGSDR strictly nests `AdamW`/`SGD` ($\alpha \equiv 1$, `T1`) and `Static-GSDR` ($\alpha \equiv c$, `T2`) as degenerate special cases, the goal of `AGSDR-P5e` is to **outperform ALL baselines simultaneously** (`M0a-WallMatched-AdamW-WD`, `M0c-WallMatched-SGD-Cos`, `M0b-Static-GSDR-0.90`, `M1-Static-GSDR-0.50`, `N1-Legacy-P5d`, and `M5`/`M6` on Track 1) under matched wall-clock budgets while never degrading clean stationary tasks (`B1` non-inferiority). Static GSDR is treated as a nested boundary check, not the primary opponent.
 - **Pinned execution environment:** `jaxfne==0.5.17`, `optax==0.2.9` (`/home/hamm/.venvs/jaxfne/bin/python`)
 - **Motivation:** Independent post-execution review (`fc52af30`, Gemini Helium High) of closed `AGSDR-P5d` (`2cc7d033`) identified three validation defects (Track 1 MLP cross-loop mismatch, Track 2 zero-centered prior / `weight_decay=0.0` confound, and Holm-masked `B1` safety gate) plus the primary mechanistic bottleneck (`N2-MatchedMean` beat `N1` on `31/36` Track 2 runs due to lagged-EMA curvature inflation, `753x` Euclidean stiffness domination, and unsmoothed $\alpha_t$ jitter). `AGSDR-P5e` repairs all validation defects (**V1–V5**) and tests the newly implemented Rank 1–5 controllers (`jomission/agsdr_optax.py`) prospectively.
 - **Hard holds preserved:** Frozen Lean `T1–T27`, `P5b` (`c1ccae5`), `P5c` (`946888ae`), `P5d` (`2cc7d033`), `seed 2026`, `OGLO` firewall, `JaxFNE` `maintenance_only`, and all publication/release/title holds remain untouched.
@@ -34,6 +35,7 @@
 | `E2-Whitened-AdamAGSDR` | `whitened_agsdr_optax_transform` (Ranks 1 + 2 + 3) | `ONLINE_CAUSAL` |
 | `E3-Whitened-EB-Group` | `curvature_safe_agsdr_optax_transform(..., group_spec=HH_GROUP_SPEC, eb_kappa=4.0)` (Ranks 1 + 3 + 4) | `ONLINE_CAUSAL` |
 | `E4-Orthogonal-NullSpace` | `orthogonal_agsdr_optax_transform` (Ranks 1 + 3 + 5) | `ONLINE_CAUSAL` |
+| `E5-AGSDR-Envelope` | `envelope_agsdr_optax_transform` (Ranks 1 + 2 + 3 + 5 + 6: whitened + curvature-safe + CUSUM + rate-limited + orthogonal null-space + scale-invariant) | `ONLINE_CAUSAL` |
 
 ---
 
@@ -42,7 +44,7 @@
 - **Seeds:** Single-pass $n = 12$ fresh paired seeds `SEEDS_P5E = [7301..7312]` (`df = 11`), strictly disjoint from `P5b` (`[7001..7008]`), `P5c` (`[7101..7112]`), `P5d` (`[7201..7212]`), and locked `seed 2026`.
 - **Resource discipline:** `~/.claude/bin/suite_lock.py --ram-gb 12 --cpus 4` with `OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 XLA_PYTHON_CLIENT_PREALLOCATE=false`.
 - **Multiplicity & 3-outcome rule:** Per-track Holm–Bonferroni FWER $\alpha = 0.05$ across confirmatory contrasts; strict `SUPERIOR` / `EQUIVALENT_OR_HARMFUL` (90% TOST CI within $\pm \Delta_{\mathrm{eq}}$ or significant harm) / `INCONCLUSIVE`.
-- **Explicit Title Gating Rule:** Current manuscript title (*Adaptive GSDR Outperforms Static GSDR When Supervision Is Sparse or Nonstationary*) remains verbatim unless an `ONLINE_CAUSAL` candidate (`E1–E4`) passes the unmasked `B1` non-inferiority gate + zero-info/wrong-prior falsifiers **and** achieves Holm–Bonferroni `SUPERIOR` over all four of `M0a-WallMatched-AdamW-WD`, `M0c-WallMatched-SGD-Cos`, `M0b-Static-GSDR-0.90`, and `M1-Static-GSDR-0.50` on `B2`, `B3a`, or `B3b` (on both `theta_err` and `heldout_lfp_rmse`).
+- **Explicit Beat-All Title Gating Rule:** Current manuscript title (*Adaptive GSDR Outperforms Static GSDR When Supervision Is Sparse or Nonstationary*) remains verbatim unless an `ONLINE_CAUSAL` candidate (`E1–E5`) passes the unmasked `B1` non-inferiority gate + zero-info/wrong-prior falsifiers **and** achieves Holm–Bonferroni `SUPERIOR` over **all** baselines (`M0a-WallMatched-AdamW-WD`, `M0c-WallMatched-SGD-Cos`, `M0b-Static-GSDR-0.90`, `M1-Static-GSDR-0.50`) on `B2`, `B3a`, or `B3b` (on both `theta_err` and `heldout_lfp_rmse`). If passed, the manuscript title upgrades to a beat-all biophysical title (e.g., *Adaptive GSDR Outperforms Standard Optimizers in Noisy and Nonstationary Biophysical Circuits*), without framing nested static GSDR as a separate rival.
 
 ---
 

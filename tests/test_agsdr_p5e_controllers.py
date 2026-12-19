@@ -11,6 +11,7 @@ optax = pytest.importorskip("optax")
 from jomission.agsdr_optax import (
     agsdr_optax_transform,
     curvature_safe_agsdr_optax_transform,
+    envelope_agsdr_optax_transform,
     orthogonal_agsdr_optax_transform,
     state_dependent_agsdr_optax_transform,
     whitened_agsdr_optax_transform,
@@ -175,3 +176,63 @@ def test_p5e_transforms_jit_and_lax_scan_compatible() -> None:
         (p_f, _), alphas = _run(p0, st0)
         assert jnp.all(jnp.isfinite(p_f))
         assert jnp.all(jnp.isfinite(alphas))
+
+
+def test_e5_envelope_t1_identity_scale_stiffness_and_drift() -> None:
+    """E5-AGSDR-Envelope falsifiers: exact T1 AdamW identity, 10x/0.1x scale invariance, 27.45x stiffness, linear drift."""
+    p = jnp.array([1.0, -0.5, 0.2, 0.8, -0.3, 0.4], dtype=jnp.float32)
+    ref_tx = optax.adamw(learning_rate=0.02, weight_decay=1e-3)
+    env_tx = envelope_agsdr_optax_transform(learning_rate=0.02, weight_decay=1e-3, delta_max=0.10)
+    g = jnp.array([0.3, -0.4, 0.1, 0.2, -0.5, 0.6], dtype=jnp.float32)
+
+    # 1. Exact T1 bit-for-bit optax.adamw identity
+    u_ref, _ = ref_tx.update(g, ref_tx.init(p), p)
+    u_env, st_env = env_tx.update(g, env_tx.init(p), p, aux_updates=None)
+    assert float(st_env.cached_alpha) == 1.0
+    assert jnp.array_equal(u_ref, u_env)
+
+    # 2. Scale invariance under 10x and 0.1x rescaling of aux_updates (Rank 6)
+    rng = np.random.default_rng(321)
+    st_1 = env_tx.init(p)
+    st_10 = env_tx.init(p)
+    st_01 = env_tx.init(p)
+    for _ in range(25):
+        s_b = jnp.asarray(1.0 + rng.normal(0.0, 1.2, size=(6,)), dtype=jnp.float32)
+        r_b = jnp.asarray(1.3 + rng.normal(0.0, 0.1, size=(6,)), dtype=jnp.float32)
+        _, st_1 = env_tx.update(s_b, st_1, p, aux_updates=r_b)
+        _, st_10 = env_tx.update(s_b, st_10, p, aux_updates=r_b * 10.0)
+        _, st_01 = env_tx.update(s_b, st_01, p, aux_updates=r_b * 0.1)
+    assert abs(float(st_1.cached_alpha) - float(st_10.cached_alpha)) < 0.02
+    assert abs(float(st_1.cached_alpha) - float(st_01.cached_alpha)) < 0.02
+
+    # 3. 27.45x coordinate stiffness invariance (Rank 2)
+    scale = jnp.array([27.45, 27.45, 1.0, 1.0, 1.0, 1.0], dtype=jnp.float32)
+    st_a = env_tx.init(p)
+    st_b = env_tx.init(p)
+    for _ in range(25):
+        s_b = jnp.asarray(1.0 + rng.normal(0.0, 1.2, size=(6,)), dtype=jnp.float32)
+        r_b = jnp.asarray(1.3 + rng.normal(0.0, 0.1, size=(6,)), dtype=jnp.float32)
+        _, st_a = env_tx.update(s_b, st_a, p, aux_updates=r_b)
+        _, st_b = env_tx.update(s_b * scale, st_b, p, aux_updates=r_b * scale)
+    assert abs(float(st_a.cached_alpha) - float(st_b.cached_alpha)) < 0.05
+
+    # 4. Deterministic linear drift cancellation (Rank 1)
+    st_d = env_tx.init(p)
+    r_fix = jnp.array([2.0, -2.0, 2.0, -2.0, 2.0, -2.0], dtype=jnp.float32)
+    for t in range(25):
+        s_t = jnp.array([1.0 + 0.4 * t, 1.0 + 0.4 * t, 1.0, 1.0, 1.0, 1.0], dtype=jnp.float32)
+        _, st_d = env_tx.update(s_t, st_d, p, aux_updates=r_fix)
+    assert float(st_d.v_s_w) < 1e-5
+    assert float(st_d.cached_alpha) > 0.90
+
+    # 5. jax.jit + jax.lax.scan compatibility
+    @jax.jit
+    def _scan_env(w0, st0):
+        def _body(carry, _):
+            w, st = carry
+            u, st_n = env_tx.update(0.1 * w, st, w, aux_updates=0.05 * w)
+            return (optax.apply_updates(w, u), st_n), st_n.cached_alpha
+        return jax.lax.scan(_body, (w0, st0), jnp.arange(6))
+
+    (pf, _), al = _scan_env(p, env_tx.init(p))
+    assert jnp.all(jnp.isfinite(pf)) and jnp.all(jnp.isfinite(al))

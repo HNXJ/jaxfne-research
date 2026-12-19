@@ -1121,3 +1121,176 @@ def orthogonal_agsdr_optax_transform(
         )
 
     return optax.GradientTransformationExtraArgs(init_fn, update_fn)
+
+
+class EnvelopeAGSDRState(NamedTuple):
+    """Pure-JAX pytree state for E5-AGSDR-Envelope (Ranks 1+2+3+5+6)."""
+
+    step: jax.Array
+    s_opt_state: Any
+    r_opt_state: Any
+    s_prev1: Any
+    s_prev2: Any
+    r_prev1: Any
+    r_prev2: Any
+    v_s_w: jax.Array
+    v_s_fast: jax.Array
+    v_r_w: jax.Array
+    c_sr_w: jax.Array
+    cusum_pos: jax.Array
+    cusum_neg: jax.Array
+    cached_alpha: jax.Array
+
+
+def envelope_agsdr_optax_transform(
+    learning_rate: float = 1e-2,
+    *,
+    b1: float = 0.9,
+    b2: float = 0.999,
+    eps: float = 1e-8,
+    weight_decay: float = 0.0,
+    ema_slow: float = 0.90,
+    ema_fast: float = 0.50,
+    delta_max: float = 0.03,
+    cusum_thresh: float = 3.0,
+    beta_perp: float = 0.20,
+    scale_invariant: bool = True,
+) -> optax.GradientTransformationExtraArgs:
+    """E5-AGSDR-Envelope combining Ranks 1, 2, 3, 5, and 6 for nested dominance.
+
+    - Rank 1: second-difference quadratic variation (or exact ``split_diff_s``) + symmetric CUSUM.
+    - Rank 2: dual-stream whitened AdamW metric (bit-for-bit ``optax.adamw`` when ``aux_updates is None``).
+    - Rank 3: rate-limited ``|alpha_t - alpha_{t-1}| <= delta_max`` + smoothstep deadzone cosine gate.
+    - Rank 5: orthogonal decomposition of whitened auxiliary update ``u_R = u_R_par + u_R_perp``.
+    - Rank 6: scale-invariant norm decoupling rescaling ``R`` by ``||mu_S^(D)|| / ||mu_R^(D)||``.
+    """
+    tx_s = optax.adamw(learning_rate=learning_rate, b1=b1, b2=b2, eps=eps, weight_decay=weight_decay)
+    tx_r = optax.adamw(learning_rate=learning_rate, b1=b1, b2=b2, eps=eps, weight_decay=0.0)
+    d_slow = float(ema_slow)
+    d_fast = float(ema_fast)
+    d_max = float(delta_max)
+    c_thr = float(cusum_thresh)
+    b_perp = float(beta_perp)
+
+    def init_fn(params: Any) -> EnvelopeAGSDRState:
+        zeros = jax.tree_util.tree_map(jnp.zeros_like, params)
+        f0 = jnp.asarray(0.0, dtype=jnp.float32)
+        return EnvelopeAGSDRState(
+            step=jnp.asarray(0, dtype=jnp.int32),
+            s_opt_state=tx_s.init(params),
+            r_opt_state=tx_r.init(params),
+            s_prev1=zeros,
+            s_prev2=zeros,
+            r_prev1=zeros,
+            r_prev2=zeros,
+            v_s_w=f0,
+            v_s_fast=f0,
+            v_r_w=f0,
+            c_sr_w=f0,
+            cusum_pos=f0,
+            cusum_neg=f0,
+            cached_alpha=jnp.asarray(1.0, dtype=jnp.float32),
+        )
+
+    def update_fn(
+        updates: Any,
+        state: EnvelopeAGSDRState,
+        params: Any = None,
+        *,
+        aux_updates: Any = None,
+        split_diff_s: Any = None,
+        **extra_args: Any,
+    ) -> tuple[Any, EnvelopeAGSDRState]:
+        u_s, next_s_state = tx_s.update(updates, state.s_opt_state, params)
+        if aux_updates is None:
+            return u_s, state._replace(
+                step=state.step + 1,
+                s_opt_state=next_s_state,
+                cached_alpha=jnp.asarray(1.0, dtype=jnp.float32),
+            )
+
+        u_r, next_r_state = tx_r.update(aux_updates, state.r_opt_state, params)
+        nu_s = next_s_state[0].nu
+        step_f = jnp.maximum(state.step + 1, 1).astype(jnp.float32)
+        bc2 = jnp.maximum(1.0 - jnp.power(float(b2), step_f), 1e-12)
+        inv_std = jax.tree_util.tree_map(lambda v: 1.0 / (jnp.sqrt(jnp.maximum(v / bc2, 0.0)) + float(eps)), nu_s)
+
+        mu_s_w = jax.tree_util.tree_map(lambda m, w: m * w, next_s_state[0].mu, inv_std)
+        mu_r_w_raw = jax.tree_util.tree_map(lambda m, w: m * w, next_r_state[0].mu, inv_std)
+
+        if scale_invariant:
+            r_scale = _tree_l2_norm(mu_s_w) / jnp.maximum(_tree_l2_norm(mu_r_w_raw), 1e-12)
+        else:
+            r_scale = jnp.asarray(1.0, dtype=jnp.float32)
+        mu_r_w = jax.tree_util.tree_map(lambda m: m * r_scale.astype(m.dtype), mu_r_w_raw)
+
+        has_diff2 = state.step >= 2
+        if split_diff_s is not None:
+            sd_w = jax.tree_util.tree_map(lambda d, w: d * w, split_diff_s, inv_std)
+            vs_inst = 0.25 * _tree_dot(sd_w, sd_w)
+        else:
+            d2_s_w = jax.tree_util.tree_map(lambda s, s1, s2, w: (s - 2.0 * s1 + s2) * w, updates, state.s_prev1, state.s_prev2, inv_std)
+            vs_inst = jnp.where(has_diff2, _tree_dot(d2_s_w, d2_s_w) / 6.0, 0.0)
+
+        d2_r_w = jax.tree_util.tree_map(
+            lambda r, r1, r2, w: (r - 2.0 * r1 + r2) * w * r_scale.astype(w.dtype),
+            aux_updates,
+            state.r_prev1,
+            state.r_prev2,
+            inv_std,
+        )
+        d2_s_for_cov = jax.tree_util.tree_map(lambda s, s1, s2, w: (s - 2.0 * s1 + s2) * w, updates, state.s_prev1, state.s_prev2, inv_std)
+        vr_inst = jnp.where(has_diff2, _tree_dot(d2_r_w, d2_r_w) / 6.0, 0.0)
+        csr_inst = jnp.where(has_diff2, _tree_dot(d2_s_for_cov, d2_r_w) / 6.0, 0.0)
+
+        v_fast_n = jnp.where(has_diff2 | (split_diff_s is not None), d_fast * state.v_s_fast + (1.0 - d_fast) * vs_inst, state.v_s_fast)
+        log_ratio = jnp.log((v_fast_n + 1e-8) / (state.v_s_w + 1e-8))
+        c_pos = jnp.maximum(0.0, state.cusum_pos + log_ratio - 0.35)
+        c_neg = jnp.maximum(0.0, state.cusum_neg - log_ratio - 0.35)
+        trig = (c_pos > c_thr) | (c_neg > c_thr)
+        v_slow_base = jnp.where(trig, v_fast_n, state.v_s_w)
+        v_s_n = jnp.where(has_diff2 | (split_diff_s is not None), d_slow * v_slow_base + (1.0 - d_slow) * vs_inst, state.v_s_w)
+        v_r_n = jnp.where(has_diff2, d_slow * state.v_r_w + (1.0 - d_slow) * vr_inst, state.v_r_w)
+        c_sr_n = jnp.where(has_diff2, d_slow * state.c_sr_w + (1.0 - d_slow) * csr_inst, state.c_sr_w)
+        c_pos_out = jnp.where(trig, 0.0, c_pos)
+        c_neg_out = jnp.where(trig, 0.0, c_neg)
+
+        bias_w = jax.tree_util.tree_map(lambda mr, ms: mr - ms, mu_r_w, mu_s_w)
+        bias_sq = _tree_dot(bias_w, bias_w)
+        cos_align = _tree_dot(mu_s_w, mu_r_w) / jnp.maximum(_tree_l2_norm(mu_s_w) * _tree_l2_norm(mu_r_w), 1e-12)
+        a_mse = _alpha_mse_opt_jax(v_s_n, v_r_n, bias_sq, c_sr_n)
+        gate = _smoothstep_deadzone(-cos_align, 0.2, 0.6)
+        a_target = jnp.clip(a_mse + (1.0 - a_mse) * gate, 0.0, 1.0)
+        alpha_t = jnp.clip(state.cached_alpha + jnp.clip(a_target - state.cached_alpha, -d_max, d_max), 0.0, 1.0)
+
+        # Orthogonal decomposition in preconditioned update space (Rank 5)
+        us_norm_sq = jnp.maximum(_tree_dot(u_s, u_s), 1e-12)
+        proj = _tree_dot(u_r, u_s) / us_norm_sq
+        ur_par = jax.tree_util.tree_map(lambda x: proj.astype(x.dtype) * x, u_s)
+        ur_perp = jax.tree_util.tree_map(lambda ur, urp: ur - urp, u_r, ur_par)
+        eff_beta = jnp.asarray(b_perp, dtype=jnp.float32) * (1.0 - gate)
+
+        mixed_updates = jax.tree_util.tree_map(
+            lambda us, urp, uro: alpha_t.astype(us.dtype) * us + (1.0 - alpha_t.astype(us.dtype)) * urp + eff_beta.astype(us.dtype) * uro,
+            u_s,
+            ur_par,
+            ur_perp,
+        )
+        return mixed_updates, EnvelopeAGSDRState(
+            step=state.step + 1,
+            s_opt_state=next_s_state,
+            r_opt_state=next_r_state,
+            s_prev1=updates,
+            s_prev2=state.s_prev1,
+            r_prev1=aux_updates,
+            r_prev2=state.r_prev1,
+            v_s_w=v_s_n,
+            v_s_fast=v_fast_n,
+            v_r_w=v_r_n,
+            c_sr_w=c_sr_n,
+            cusum_pos=c_pos_out,
+            cusum_neg=c_neg_out,
+            cached_alpha=alpha_t,
+        )
+
+    return optax.GradientTransformationExtraArgs(init_fn, update_fn)
