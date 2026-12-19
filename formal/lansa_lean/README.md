@@ -76,3 +76,11 @@ lake env lean LansaLean/AxiomCheck.lean
 - **Assumptions & units:** $N, R \in \mathbb{N}$; $\lambda_i \ge 0$ with $\sum_i \lambda_i > 0$ ($\mathrm{pA}^2/\mathrm{Hz}$); $\#\{i:\lambda_i \ne 0\} \le \operatorname{rank}(\mathbf{Q}\mathbf{Q}^\dagger)$.
 - **Proof:** Cauchy–Schwarz on active eigenvalue support (`sq_sum_le_card_mul_sum_sq`) combined with `Matrix.rank_mul_le_left`, `Submodule.finrank_le`, and `LinearMap.finrank_range_le`.
 - **Biological boundary:** Proves that a $12$-realization multitaper estimator caps $\widehat{\mathrm{PR}} \le 12$ regardless of network size $N_E = 4{,}490$; mode condensation ($\widehat{\mathrm{PR}} \ll 12$) remains informative, whereas near-ceiling values ($\approx 10\text{--}11$) reflect estimator rank saturation rather than full-circuit dimensionality.
+
+### 9. Dipolar Phase-Crossover Interference & Contrast Amplification (T9–T12 — `opposite_dipole_constructive_iff_antiphase`, `opposite_dipole_destructive_iff_inphase`, `same_dipole_constructive_iff_inphase`, `dipolar_band_contrast_amplification`)
+- **Symbolic:** For $k_1 k_2 < 0$ and $r > 0$, $P_{\mathrm{cross}} = 2 k_1 k_2 r \cos\phi > 0 \iff \cos\phi < 0$ (and $< 0 \iff \cos\phi > 0$); opposite-dipole anti-phase ($\theta$) paired with in-phase ($\alpha/\beta$) strictly amplifies the $\theta/\alpha\beta$ band power ratio relative to uncoupled auto-power.
+- **Worded:** Opposite extracellular current dipoles interfere constructively when anti-phase and destructively when in-phase, amplifying low-to-mid band contrast whenever cross-channel phase flips across frequency.
+
+### 10. Hermitian Operator Two-Channel Expansion & Cauchy–Schwarz Bound (T13–T14 — `operator_two_channel_hermitian_expansion`, `operator_cross_interference_cauchy_schwarz`)
+- **Symbolic:** $\sum_r \|\varphi_1(r) + \varphi_2(r)\|^2 = \sum_r \|\varphi_1(r)\|^2 + \sum_r \|\varphi_2(r)\|^2 + 2\operatorname{Re}\sum_r \varphi_1(r)\varphi_2(r)^*$ and $(\operatorname{Re}\sum_r \varphi_1(r)\varphi_2(r)^*)^2 \le (\sum_r \|\varphi_1(r)\|^2)(\sum_r \|\varphi_2(r)\|^2)$.
+- **Worded:** Exact multitaper two-channel LFP interference generalizes the scalar dipole law to arbitrary complex observation operators and obeys the Cauchy–Schwarz cross-power bound.

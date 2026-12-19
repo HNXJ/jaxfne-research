@@ -1,6 +1,6 @@
 # LANSA Lean 4 Verification Receipt
 
-- **Date:** 2026-12-16
+- **Date:** 2026-12-18
 - **Lean toolchain:** `leanprover/lean4:v4.28.0` (`Lean (version 4.28.0, x86_64-unknown-linux-gnu, commit 7e01a1bf5c70fc6167d49c345d3bf80596e9a79b, Release)`)
 - **Lake:** `Lake version 5.0.0-src+7e01a1b`
 - **Mathlib4 pinned tag:** `v4.28.0` (commit `8f9d9cff6bd728b17a24e163c9402775d9e6a365`, recorded in `lake-manifest.json`)
@@ -34,4 +34,10 @@ Every theorem depends exclusively on Lean's three standard foundational axioms `
 'LansaLean.participationRatio_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
 'LansaLean.sampleCov_rank_le_min' depends on axioms: [propext, Classical.choice, Quot.sound]
 'LansaLean.sampleCov_dimensionality_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LansaLean.opposite_dipole_constructive_iff_antiphase' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LansaLean.opposite_dipole_destructive_iff_inphase' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LansaLean.same_dipole_constructive_iff_inphase' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LansaLean.dipolar_band_contrast_amplification' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LansaLean.operator_two_channel_hermitian_expansion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LansaLean.operator_cross_interference_cauchy_schwarz' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
