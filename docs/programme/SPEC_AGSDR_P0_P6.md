@@ -1,7 +1,7 @@
 # SPEC_AGSDR_P0_P6 — Adaptive GSDR (AGSDR) Programme Specification
 
 **Programme:** AGSDR (Fifth scientific programme in `jaxfne-research`)  
-**Title:** *Adaptive GSDR: Statistical, Stochastic and Oscillatory Principles of Supervised–Unsupervised Learning*  
+**Title:** *Adaptive Gradient Mixing in Nonstationary and Spiking Networks Depends on State-Aware Weighting Rather Than Endogenous Oscillatory Phase*  
 **Status:** `AGSDR-P0` through `AGSDR-P5c` complete and verified (`P5c` closed at `946888ae`, negative & inconclusive results preserved); `T1–T27` (46 theorems) verified in Lean 4.28.0; `AGSDR-P5d` (minimal nonoscillatory state-dependent reference) proposed and unsigned.
 
 ---
