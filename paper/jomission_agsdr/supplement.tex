@@ -1,0 +1,147 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{lmodern}
+\usepackage{microtype}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!60!black,
+    citecolor=blue!60!black,
+    urlcolor=blue!60!black
+}
+
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\theequation}{S\arabic{equation}}
+
+\title{\textbf{Supplementary Information: Adaptive GSDR --- Formal Verification Inventory, Reproducibility Provenance, and Extended Diagnostics}}
+\author{HN}
+\date{\today}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\clearpage
+
+\section*{Supplementary Note S1: Formal Verification Inventory and Adaptive-$\alpha$ Scope}
+\addcontentsline{toc}{section}{Supplementary Note S1: Formal Verification Inventory and Adaptive-$\alpha$ Scope}
+
+All 27 theorem groups (\textbf{T1--T27}, 46 declarations) are machine-checked in Lean~4.28.0 with Mathlib~v4.28.0 under \texttt{formal/agsdr\_lean/} with zero \texttt{sorry}, \texttt{admit}, or custom \texttt{axiom} declarations. Running \texttt{lake build \&\& lake env lean AgsdrLean/AxiomCheck.lean} confirms that all 46 theorems depend exclusively on the standard axioms \texttt{[propext, Classical.choice, Quot.sound]} (logged in \texttt{formal/agsdr\_lean/VERIFICATION\_RECEIPT.md}). Table~\ref{tab:s1_lean} maps each theorem group to its Lean module and identifiers.
+
+\begin{table}[H]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Complete Lean~4.28.0 formalization inventory (\textbf{T1--T27}, 46 declarations) in \texttt{formal/agsdr\_lean/AgsdrLean/}.}
+\label{tab:s1_lean}
+\begin{tabular}{@{}llp{9.2cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Module} & \textbf{Lean Identifiers} \\
+\midrule
+T1 & \texttt{AdaptiveMixing.lean} & \texttt{supervised\_equivalence} \\
+T2 & \texttt{AdaptiveMixing.lean} & \texttt{unsupervised\_equivalence}, \texttt{static\_gsdr\_equivalence} \\
+T3 & \texttt{AdaptiveMixing.lean} & \texttt{combined\_variance\_identity}, \texttt{combined\_mse\_identity} \\
+T4 & \texttt{AdaptiveMixing.lean} & \texttt{optimal\_variance\_weighting} \\
+T5 & \texttt{AdaptiveMixing.lean} & \texttt{optimal\_mse\_weighting}, \texttt{mse\_reduction\_uncorrelated} \\
+T6 & \texttt{AdaptiveMixing.lean} & \texttt{descent\_preservation} \\
+T7 & \texttt{AdaptiveMixing.lean} & \texttt{adaptive\_update\_boundedness} \\
+T8 & \texttt{AdaptiveMixing.lean} & \texttt{smooth\_expected\_step\_bound}, \texttt{telescoping\_convergence\_bound} \\
+T9 & \texttt{AdaptiveMixing.lean} & \texttt{conditional\_superiority\_mse}, \texttt{conditional\_superiority\_step} \\
+T10 & \texttt{AdaptiveMixing.lean} & \texttt{agsdr\_c\_cosine\_safety} \\
+T11 & \texttt{AdaptiveMixing.lean} & \texttt{biased\_s\_mse\_identity}, \texttt{optimal\_dual\_bias\_weighting} \\
+T12 & \texttt{AdaptiveMixing.lean} & \texttt{layerwise\_mse\_le\_global} \\
+T13 & \texttt{AdaptiveMixing.lean} & \texttt{lsmooth\_descent\_from\_norm}, \texttt{avg\_progress\_rate} \\
+T14 & \texttt{AdaptiveMixing.lean} & \texttt{cosine\_gate\_violates\_retention\_on\_conflict}, \texttt{joint\_descent\_on\_preserving\_conflict}, \texttt{harmful\_vs\_preserving\_conflict\_separation} \\
+T15 & \texttt{AdaptiveMixing.lean} & \texttt{deterministic\_rule\_indistinguishable}, \texttt{gradient\_only\_impossibility\_regret} \\
+T16 & \texttt{AdaptiveMixing.lean} & \texttt{stale\_mixGrad\_error\_bound}, \texttt{stale\_mse\_error\_bound} \\
+T17 & \texttt{AdaptiveMixing.lean} & \texttt{augmented\_state\_distinguishes\_zero\_regret}, \texttt{state\_insufficiency\_reverts\_to\_impossibility} \\
+T18 & \texttt{AdaptiveMixing.lean} & \texttt{adaptive\_recompute\_budget\_invariant} \\
+T19 & \texttt{AdaptiveMixing.lean} & \texttt{budget\_enforced\_mse\_staleness\_bound} \\
+T20 & \texttt{StochasticOscillatory.lean} & \texttt{fixed\_alpha\_covariance\_decomposition}, \texttt{adaptive\_alpha\_expectation\_covariance\_shift} \\
+T21 & \texttt{StochasticOscillatory.lean} & \texttt{quadratic\_curvature\_noise\_expansion}, \texttt{positive\_curvature\_increases\_expected\_loss}, \texttt{negative\_curvature\_noise\_facilitates\_escape} \\
+T22 & \texttt{StochasticOscillatory.lean} & \texttt{accumulated\_fluctuation\_autocovariance}, \texttt{persistent\_updates\_amplify\_displacement} \\
+T23 & \texttt{StochasticOscillatory.lean} & \texttt{oscillatory\_alpha\_admissible} \\
+T24 & \texttt{StochasticOscillatory.lean} & \texttt{cycle\_averaged\_oscillatory\_identity} \\
+T25 & \texttt{StochasticOscillatory.lean} & \texttt{phase\_dependent\_learning\_advantage} \\
+T26 & \texttt{CoupledOscillatoryStability.lean} & \texttt{endogenous\_coherence\_attenuates\_coupling}, \texttt{coupled\_oscillatory\_step\_contraction}, \texttt{coupled\_ergodic\_convergence\_rate} \\
+T27 & \texttt{CoupledOscillatoryStability.lean} & \texttt{endogenous\_phase\_slip\_degradation}, \texttt{closed\_loop\_feedback\_phase\_margin} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Adaptive-$\alpha$ formal scope.}
+Theorem~\textbf{T20a} proves the variance decomposition for fixed $\alpha$, and \textbf{T20b} proves the first-moment shift $\mathbb{E}[\alpha_t d_t] = \bar{\alpha}\bar{d} + \operatorname{Cov}(\alpha_t, d_t)$, warning that fixed-coefficient expectations do not transfer unconditionally to state-dependent mixing. Theorems~\textbf{T21a}, \textbf{T24}, and \textbf{T26a--c} either treat $\alpha_t$ as an exogenous phase function or take alignment and second-moment bounds as assumed hypotheses rather than deriving stateful $\operatorname{Cov}(\alpha_t^2, \|S_t - R_t\|^2)$ and curvature couplings. Those unproved adaptive-$\alpha$ couplings are audited empirically in Supplementary Note~S3.
+
+\clearpage
+\section*{Supplementary Note S2: Software, Artifact, and Reproducibility Provenance}
+\addcontentsline{toc}{section}{Supplementary Note S2: Software, Artifact, and Reproducibility Provenance}
+
+Table~\ref{tab:s2_prov} maps each main-text experiment to its archived JSON receipt, executable runner, protocol specification, seed schedule, and pinned software environment. The canonical static GSDR reference corresponds to \texttt{jaxfne.optim.gsdr.gsdr\_mcdp\_transform}; pure-JAX Optax integration lives in \texttt{jomission/agsdr\_optax.py} (\texttt{agsdr\_optax\_transform} and \texttt{oscillatory\_agsdr\_optax\_transform}); layerwise statistics use \texttt{LayerwiseAdaptiveStats} in \texttt{jomission/agsdr\_theory.py}. Endogenous AdEx simulations were executed under pinned \texttt{jaxfne==0.5.17} and \texttt{optax==0.2.9}.
+
+\begin{table}[H]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\caption{Reproducibility provenance mapping main-text sections to archived receipts, scripts, seeds, and registered commits.}
+\label{tab:s2_prov}
+\begin{tabular}{@{}lp{4.7cm}p{4.3cm}p{3.0cm}@{}}
+\toprule
+\textbf{Main Section} & \textbf{Archived Receipt (\texttt{results/agsdr/})} & \textbf{Runner (\texttt{scripts/})} & \textbf{Seeds / Provenance} \\
+\midrule
+Synthetic validation & \texttt{agsdr\_p3\_synthetic\_validation\_v1.json} & \texttt{run\_agsdr\_p3\_synthetic\_landscapes.py} & Analytical + 3 regimes \\
+Feedforward ANN & \texttt{agsdr\_p4\_ann\_benchmarks\_v1.json} & \texttt{run\_agsdr\_p4\_ann\_benchmarks.py} & $n=5$; \texttt{is\_oracle} flagged \\
+2-task continual & \texttt{agsdr\_p4b\_continual\_v1.json} & \texttt{run\_agsdr\_p4b\_continual.py} & $n=5$ \\
+Nonstationary \& 5-task & \texttt{agsdr\_p4c\_nonstationary\_v1.json} & \texttt{run\_agsdr\_p4c\_nonstationary.py} & $n=5$ \\
+Compute-matched & \texttt{agsdr\_p4d\_multiscale\_and\_ann\_v1.json} & \texttt{run\_agsdr\_p4d\_multiscale\_and\_ann.py} & \texttt{5001..5005} ($n=5$) \\
+Two-timescale & \texttt{agsdr\_p4e\_two\_timescale\_and\_trajectories\_v1.json} & \texttt{run\_agsdr\_p4e\_two\_timescale\_and\_trajectories.py} & \texttt{6001..6005} ($n=5$) \\
+State \& adaptive $K_R$ & \texttt{agsdr\_p4f\_adaptive\_compute\_and\_snn\_v1.json} & \texttt{run\_agsdr\_p4f\_adaptive\_compute\_and\_snn.py} & \texttt{7001..7005} ANN; \texttt{..7008} SNN \\
+Stochasticity (Exp.\ A) & \texttt{agsdr\_p4g\_stochasticity\_dissection\_v1.json} & \texttt{run\_agsdr\_p4g\_stochasticity\_dissection.py} & \texttt{7001..7005} ANN; \texttt{..7008} SNN \\
+Prescribed osc.\ (Exp.\ B) & \texttt{agsdr\_p5a\_oscillatory\_controls\_v1.json} & \texttt{run\_agsdr\_p5a\_oscillatory\_controls.py} & \texttt{7001..7005} ANN; \texttt{..7008} SNN \\
+LIF SNN baseline & \texttt{agsdr\_p5\_snn\_benchmarks\_v1.json} & \texttt{run\_agsdr\_p5\_snn\_benchmarks.py} & $n=5$ \\
+Endogenous E--I & \texttt{agsdr\_p5b\_endogenous\_ei\_v1.json} & \texttt{run\_agsdr\_p5b\_endogenous\_ei.py} & \texttt{7001..7008}; commit \texttt{c1ccae5} \\
+Mechanistic ID & \texttt{agsdr\_p5c\_mechanistic\_identification\_v1.json} & \texttt{run\_agsdr\_p5c\_mechanistic\_identification.py} & \texttt{7101..7112}; spec \texttt{493aaf76}, exec \texttt{946888a} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In the mechanistic identification campaign (\texttt{docs/programme/SPEC\_AGSDR\_P5C\_MECHANISTIC\_IDENTIFICATION.md}, closed at \texttt{946888ae}), arms \texttt{M0a}, \texttt{M0b}, \texttt{M1}, \texttt{M5}, and \texttt{M6} carry \texttt{causal\_class = ONLINE\_CAUSAL} (\texttt{causally\_deployable = true}), whereas retrospective controls \texttt{M2}, \texttt{M3}, \texttt{M4}, and \texttt{M7} carry \texttt{EX\_POST\_MECHANISTIC\_CONTROL} (\texttt{causally\_deployable = false}). Both \texttt{P5b} and \texttt{P5c} receipts are registered in \texttt{manifests/lineage\_registry.json}.
+
+\section*{Supplementary Note S3: DC vs.\ Covariance Dissection and Adaptive-$\alpha$ Diagnostics}
+\addcontentsline{toc}{section}{Supplementary Note S3: DC vs.\ Covariance Dissection and Adaptive-$\alpha$ Diagnostics}
+
+Table~\ref{tab:s3_diag} summarizes the empirical adaptive-$\alpha$ diagnostics from \texttt{agsdr\_p5c\_mechanistic\_identification\_v1.json} (detailed in \texttt{docs/programme/ANALYSIS\_AGSDR\_P5C\_GDSS\_RECEIPT\_DISSECTION.md}).
+
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{Empirical mixing moments and adaptive-$\alpha$ covariance diagnostics for \texttt{M5} and \texttt{M6} ($n=12$ seeds).}
+\label{tab:s3_diag}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+\textbf{Task / Arm} & $\bar{\alpha}$ & $\mathrm{SD}(\alpha)$ & \textbf{Skew} & \textbf{Lag-1} & $\operatorname{Cov}(\alpha, S{-}R)$ & $\operatorname{Cov}(\alpha^2, \|S{-}R\|^2)$ & \textbf{PLV $r$} \\
+\midrule
+SNN \texttt{M5-OpenLoop} & $0.7204$ & $0.0871$ & $+0.033$ & $0.587$ & $-0.0069$ & $-0.0102$ & $0.490$ \\
+SNN \texttt{M6-ClosedLoop} & $0.7178$ & $0.0859$ & $+0.173$ & $0.592$ & $-0.0064$ & $-0.0084$ & $0.520$ \\
+MLP \texttt{M5-OpenLoop} & $0.7658$ & $0.1714$ & $-1.029$ & $0.530$ & $+34.89$ & $+47.15$ & $0.490$ \\
+MLP \texttt{M6-ClosedLoop} & $0.7657$ & $0.1742$ & $-1.027$ & $0.524$ & $+35.53$ & $+47.96$ & $0.421$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Protocol-level TOST equivalence failed because 90\% CI lower bounds extended past $-\Delta_{\mathrm{eq}}$ on the negative tail (SNN \texttt{M5-M2}: $[-3.70, +0.37]\text{ pp}$, \texttt{M5-M4}: $[-3.33, +0.22]\text{ pp}$ vs.\ $\pm 1.50\text{ pp}$; MLP \texttt{M5-M2}: $[-1.45, +0.31]\text{ pp}$ vs.\ $\pm 1.00\text{ pp}$). Simultaneously, nominal 95\% CI upper bounds excluded meaningful positive superiority ($+\delta_{\min}$) on both SNN contrasts ($+0.82, +0.62 < +2.0\text{ pp}$) and on MLP \texttt{M5-M2} ($+0.50 < +1.5\text{ pp}$).
+
+\section*{Supplementary Note S4: Prospective Minimal State-Dependent Reference Design}
+\addcontentsline{toc}{section}{Supplementary Note S4: Prospective Minimal State-Dependent Reference Design}
+
+From Theorems~\textbf{T3}, \textbf{T5}, \textbf{T10}, \textbf{T14}, and \textbf{T20b}, minimizing conditional MSE given observable state $z_t$ yields the nonoscillatory reference
+\begin{equation}
+\alpha^*_{\mathrm{state}}(t) = \operatorname{clip}_{[0, 1]}\!\left(\frac{\hat{V}_R(t) + \|\hat{b}_t\|^2 - \hat{C}_{SR}(t)}{\hat{V}_S(t) + \hat{V}_R(t) + \|\hat{b}_t\|^2 - 2\hat{C}_{SR}(t)}\right),
+\end{equation}
+paired with smooth cosine-alignment safety gating and a fast variance-ratio tracker at $O(1)$ scalar overhead (zero AdEx simulation). The prospective unexecuted comparison against \texttt{M0a}, \texttt{M0b}, \texttt{M5}, and \texttt{M6} is archived in \texttt{docs/programme/SPEC\_AGSDR\_P5D\_STATE\_DEPENDENT\_REFERENCE.md} (\texttt{p5d\_executed: false}).
+
+\end{document}
