@@ -8,7 +8,7 @@
 \sloppy
 
 \title{\textbf{Superficial Parvalbumin Deficits Dissociate Laminar Gamma from Coherence in a Cortical Schizophrenia Model}}
-\author{}
+\author{HN}
 \date{}
 
 \begin{document}
@@ -78,7 +78,7 @@ To dissociate mean inhibitory conductance ($Ng$) from structural cell density ($
 \begin{itemize}
   \item \textbf{Mean conductance ($Ng$) dominates laminar gamma maps:} Uncompensated PV loss (\texttt{0.5N, 1g}) degrades $r_{\gamma 40}$ ($-0.2704$ $[-0.366, -0.175]$, $d_z=-3.51$) and $P_{\mathrm{PV}}$ ($-4.05\times 10^7$ $[-5.14\times 10^7, -2.96\times 10^7]\text{ a.u.}$). Homeostatic $2g$ upscaling (\texttt{0.5N, 2g}) restores $r_{\gamma 40}$ ($+0.3564$ $[+0.246, +0.466]$, $d_z=+4.02$) and $P_{\mathrm{PV}}$ ($+4.84\times 10^7\text{ a.u.}$), slightly exceeding baseline $r_{\gamma 40}$ ($+0.616$ vs.\ $+0.530$).
   \item \textbf{Density effect at matched $Ng$:} Averaging across matched mean-conductance pairs (\texttt{C2}), halving PV density lowers superficial E--PV gamma coherence ($\Delta=-0.0467$ $[-0.066, -0.027]$, $d_z=-2.95$) while modestly elevating $r_{\gamma 40}$ ($+0.1333$ $[+0.059, +0.208]$) and $S/D_\gamma$ ($+0.1322$ $[+0.072, +0.193]$).
-  \item \textbf{Closed-loop $N\times g$ interaction on E--PV coherence:} Crucially, E--PV gamma coherence is \emph{not} invariant to $g$ in the closed-loop network (Figure~\ref{fig:scz-m3b}B): halving $g$ at full density ($1N, 1g \to 1N, 0.5g$) reduces coherence by $-0.058$ ($0.247 \to 0.190$), whereas doubling $g$ at half density ($0.5N, 1g \to 0.5N, 2g$) shifts coherence by $-0.0112$ $[-0.062, +0.039]$. A dedicated symmetric edge-scope control (\texttt{SCZ-M3c}, $n=3$) yields a small point-estimate difference between all-outgoing and \texttt{S\_PV}$\to$\{\texttt{S\_E}, \texttt{S\_PV}\} scaling ($\Delta r_{\gamma 40} = +0.0299$ $[-0.085, +0.145]$, inconclusive because the CI spans zero rather than establishing equivalence), while symmetric $\{$\texttt{S\_E}, \texttt{S\_PV}$\}$ upscaling under $(0.5N, 2g)$ shows a near-zero spectral-map contrast ($+0.0298$ $[-0.083, +0.143]$) alongside a negative E--PV coherence point estimate whose CI spans zero ($-0.0864$ $[-0.180, +0.007]$, $d_z=-2.29$; promising but unresolved at $n=3$).
+  \item \textbf{Closed-loop $N\times g$ interaction on E--PV coherence:} E--PV gamma coherence is \emph{not} invariant to $g$ in the closed-loop network (Figure~\ref{fig:scz-m3b}B). Halving $g$ at full density ($1N, 1g \to 1N, 0.5g$) reduces coherence by $-0.058$ ($0.247 \to 0.190$), whereas doubling $g$ at half density ($0.5N, 1g \to 0.5N, 2g$) shifts coherence by $-0.0112$ $[-0.062, +0.039]$. A dedicated symmetric edge-scope control (\texttt{SCZ-M3c}, $n=3$) yields a small point-estimate difference between all-outgoing and \texttt{S\_PV}$\to$\{\texttt{S\_E}, \texttt{S\_PV}\} scaling ($\Delta r_{\gamma 40} = +0.0299$ $[-0.085, +0.145]$), which is inconclusive because the CI spans zero rather than establishing equivalence. Under $(0.5N, 2g)$, symmetric $\{$\texttt{S\_E}, \texttt{S\_PV}$\}$ upscaling shows a near-zero spectral-map contrast ($+0.0298$ $[-0.083, +0.143]$) alongside a negative E--PV coherence point estimate whose CI spans zero ($-0.0864$ $[-0.180, +0.007]$, $d_z=-2.29$; unresolved at $n=3$).
 \end{itemize}
 
 \begin{table}[htbp]
@@ -112,6 +112,46 @@ Comp.\ Loss ($0.5N, 2g$) & $+0.616 \pm 0.038$ & $0.399 \pm 0.010$ & $0.166 \pm 0
 \label{fig:scz-m3b}
 \end{figure}
 
+\subsection{Dual-Component AMPA+NMDA Excitatory-to-PV Kinetic Discrimination (\texttt{SCZ-M2b})}
+To separate slow voltage-dependent $\mathrm{Mg}^{2+}$-blocked NMDAR kinetics from fast AMPA kinetics and nonspecific excitatory gain reduction, we extended the 5,000-neuron column with a ninth receptor slot ($\tau_N = 80.0\text{ ms}$, Jahr--Stevens block $B(V) = [1 + (1.0/3.57)\exp(-0.062\,V)]^{-1}$, bit-for-bit identical to the baseline column at $g_N = 0$) calibrated to match total effective excitatory charge onto \texttt{S\_PV} at $V_{\mathrm{ref}} = -60.0\text{ mV}$ ($Q_{\mathrm{eff}} = 6.0\text{ nS}\cdot\text{ms}$; $n=5$ paired seeds \texttt{[1001..1005]}, \texttt{JaxFNE~0.5.17}, Kirchhoff error $1.18\times 10^{-16}$; Table~\ref{tab:scz-m2b}, Figure~\ref{fig:scz-m2b}). Three findings emerge:
+\begin{itemize}
+  \item \textbf{Slow NMDA kinetics lower baseline E--PV gamma coherence (\texttt{C0}):} Replacing $50\%$ of fast AMPA charge with slow NMDA (\texttt{N0b} vs.\ \texttt{N0a}) significantly reduces superficial E--PV gamma coherence ($\Delta = -0.0610$ $[-0.096, -0.026]$, $d_z = -2.14$) while leaving laminar gamma map correspondence unchanged ($\Delta r_{\gamma 40} = -0.055$ $[-0.192, +0.082]$).
+  \item \textbf{Phase-lag sensitivity vs.\ inconclusive joint specificity (\texttt{C1}--\texttt{C4}):} Halving NMDAR conductance (\texttt{N1} vs.\ \texttt{N0b}) shifts the $30\text{--}90\text{ Hz}$ E--PV cross-spectral phase lag ($\Delta\phi = -0.121\text{ rad}$ $[-0.240, -0.002]$, $d_z = -1.26$) and separates from charge-matched AMPA reduction (\texttt{C3 = N1 - N2}: $\Delta\phi = -0.215\text{ rad}$ $[-0.425, -0.004]$, $d_z = -1.26$; replicated in the physiological $75/25$ AMPA/NMDA sensitivity check, $\Delta\phi = -0.189\text{ rad}$ $[-0.256, -0.123]$, $d_z = -3.53$). However, because \texttt{C4} (\texttt{N1 - N3}, nonspecific $0.75\times$ gain) narrowly spans zero ($\Delta\phi = -0.086\text{ rad}$ $[-0.189, +0.016]$) and $r_{\gamma 40}$/coherence contrasts span zero, the pre-registered joint verdict is \texttt{NULL\_OR\_INCONCLUSIVE}.
+  \item \textbf{Separation from PV output loss (\texttt{C5}):} Selective NMDAR-on-PV hypofunction (\texttt{N1}, $r_{\gamma 40}=+0.394$) remains strongly separated from perisomatic PV output loss (\texttt{N4}, $r_{\gamma 40}=+0.029$; $\Delta r_{\gamma 40} = +0.365$ $[+0.207, +0.522]$, $d_z = +2.87$; $\Delta\phi = -0.300\text{ rad}$ $[-0.517, -0.083]$).
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{Dual-component AMPA+NMDA discrimination (\texttt{SCZ-M2b}, $n=5$, $\mathrm{df}=4$, \texttt{JaxFNE~0.5.17}, \texttt{StimDC}). Realized rates are matched within $2.45\text{--}2.63\text{ Hz}$ (\texttt{S\_E}) and $14.11\text{--}16.04\text{ Hz}$ (\texttt{S\_PV}).}
+\label{tab:scz-m2b}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Arm / Contrast & $r_{\gamma 40}$ & $\mathrm{SSIM}_{100}$ & E--PV $\gamma$ Coherence & $\Delta\phi_{E\to\mathrm{PV}}(\gamma)$ (rad) \\
+\midrule
+\texttt{N0a\_AMPA\_Only} & $+0.483 \pm 0.051$ & $0.359 \pm 0.019$ & $0.222 \pm 0.011$ & $-0.219 \pm 0.044$ \\
+\texttt{N0b\_Dual\_AMPA\_NMDA} & $+0.429 \pm 0.083$ & $0.348 \pm 0.023$ & $0.161 \pm 0.005$ & $-0.075 \pm 0.053$ \\
+\texttt{N1\_NMDA\_50pct} & $+0.394 \pm 0.050$ & $0.331 \pm 0.012$ & $0.163 \pm 0.008$ & $-0.196 \pm 0.031$ \\
+\texttt{N2\_AMPA\_50pct} & $+0.454 \pm 0.025$ & $0.348 \pm 0.013$ & $0.164 \pm 0.005$ & $+0.018 \pm 0.076$ \\
+\texttt{N3\_Nonspecific\_Gain\_75pct} & $+0.395 \pm 0.043$ & $0.341 \pm 0.011$ & $0.171 \pm 0.009$ & $-0.110 \pm 0.055$ \\
+\texttt{N4\_PV\_Output\_50pct} & $+0.029 \pm 0.070$ & $0.214 \pm 0.021$ & $0.166 \pm 0.009$ & $+0.104 \pm 0.070$ \\
+\midrule
+\texttt{C0 (N0b - N0a)} & $-0.055\;[-0.192, +0.082]$ & $-0.011\;[-0.068, +0.047]$ & $-0.061\;[-0.096, -0.026]$ & $+0.144\;[-0.059, +0.347]$ \\
+\texttt{C3 (N1 - N2)} & $-0.060\;[-0.168, +0.047]$ & $-0.017\;[-0.052, +0.018]$ & $-0.001\;[-0.030, +0.029]$ & $-0.215\;[-0.425, -0.004]$ \\
+\texttt{C4 (N1 - N3)} & $-0.001\;[-0.082, +0.081]$ & $-0.010\;[-0.038, +0.018]$ & $-0.008\;[-0.053, +0.037]$ & $-0.086\;[-0.189, +0.016]$ \\
+\texttt{C5 (N1 - N4)} & $+0.365\;[+0.207, +0.522]$ & $+0.117\;[+0.034, +0.200]$ & $-0.003\;[-0.042, +0.035]$ & $-0.300\;[-0.517, -0.083]$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4_scz_m2b_dual_ampa_nmda.png}
+\caption{\textbf{Dual-component AMPA+NMDA excitatory-to-PV discrimination (\texttt{SCZ-M2b}, $n=5$, \texttt{JaxFNE~0.5.17}).} (\textbf{A}) Laminar gamma correspondence ($r_{\gamma 40}$) and map similarity ($\mathrm{SSIM}_{100}$). (\textbf{B}) Superficial E--PV gamma coherence showing baseline drop under slow NMDA (\texttt{C0}). (\textbf{C}) Paired receptor-specificity contrasts ($95\%$ $t$-CI, $\mathrm{df}=4$).}
+\label{fig:scz-m2b}
+\end{figure}
+
 \subsection{Open-Loop Variance Separation Law and Lean 4.28.0 Verification}
 To establish an exact analytical baseline for density-versus-efficacy separation, consider $N$ exchangeable inhibitory sources with per-cell efficacy $g$, fixed single-cell variance $v > 0$, and pairwise covariance $c$ ($0 < c < v$). Total population current power decomposes into incoherent shot power and coherent population power:
 \begin{equation}
@@ -121,7 +161,7 @@ All 13 core invariants in the companion Lean~4.28.0 + Mathlib~\texttt{v4.28.0} p
 \begin{enumerate}
   \item \textbf{Compensated loss increases shot power (\texttt{T11}):} At matched mean conductance $(0.5N, 2g)$ vs.\ $(N, g)$, coherent power $(Ng)^2 c$ is invariant while shot power strictly increases by $Ng^2(v-c) > 0$, consistent with \texttt{C4}.
   \item \textbf{Uncompensated loss exceeds efficacy loss at matched $0.5Ng$ (\texttt{T12}):} Comparing $(0.5N, g)$ against $(N, 0.5g)$ yields strictly higher total power by $\frac{1}{4}Ng^2(v-c) > 0$, consistent with \texttt{C5} ($r_{\gamma 40}$: $+0.1806$ $[+0.053, +0.308]$).
-  \item \textbf{Open-loop finite-sampling coherent fraction (\texttt{T13}):} Under fixed $(v, c)$, the within-population coherent power fraction $f_{\mathrm{coh}}(N) = \frac{Nc}{v + (N-1)c} \in (0,1)$ (where $(Ng)^2 c$ includes the latent shared-factor diagonal $Ng^2 c$, so $f_{\mathrm{coh}}(1)=c/v > 0$, distinct from the cross-cell fraction $f_{\mathrm{cross},\gamma}$ of \S2.1) is independent of $g$ and \emph{strictly increasing} in $N$ (hence strictly decreases when $N$ drops from $N_1$ to $N_2 \ge 1$). In the closed-loop spiking network, however, $(v,c)$ depend on recurrent E--PV gain, producing the observed $N\times g$ interaction in Figure~\ref{fig:scz-m3b}B; thus \texttt{T13} serves as an open-loop baseline rather than a complete closed-loop model of E--PV cross-coherence.
+  \item \textbf{Open-loop finite-sampling coherent fraction (\texttt{T13}):} Under fixed $(v, c)$, the within-population coherent power fraction $f_{\mathrm{coh}}(N) = \frac{Nc}{v + (N-1)c} \in (0,1)$ is independent of $g$ and \emph{strictly increasing} in $N$, so it strictly decreases when $N$ drops from $N_1$ to $N_2 \ge 1$. Here $(Ng)^2 c$ includes the latent shared-factor diagonal $Ng^2 c$, so $f_{\mathrm{coh}}(1)=c/v > 0$, distinct from the cross-cell fraction $f_{\mathrm{cross},\gamma}$ of \S2.1. In the closed-loop spiking network, $(v,c)$ depend on recurrent E--PV gain, producing the observed $N\times g$ interaction in Figure~\ref{fig:scz-m3b}B. Accordingly, \texttt{T13} provides an open-loop baseline rather than a complete closed-loop model of E--PV cross-coherence.
 \end{enumerate}
 
 \begin{table}[htbp]
@@ -156,7 +196,7 @@ Theorem & Mathematical Statement & Scope \\
 These results address a central mechanistic identifiability question: \emph{can distinct circuit pathologies produce similar extracellular spectral signatures while retaining distinguishable population dynamics?} Specifically, extracellular laminar gamma maps and E--PV coherence jointly separate structural PV density loss from uniform synaptic efficacy loss, whereas scalar power or map correlation alone conflates them because homeostatic $2g$ upscaling recovers laminar spectral correspondence while leaving collective E--PV coherence reduced. Five limitations bound our conclusions:
 \begin{enumerate}
   \item \textbf{Absence of narrowband gamma resonance and V1-vs-PFC anatomical scope:} Tonic stimulation amplifies broadband $30\text{--}90\text{ Hz}$ cross-cell coherence without generating a narrowband PING peak ($\Delta_{\mathrm{peak}}=-0.13\text{ dB}$). Moreover, while schizophrenia interneuron pathology is frequently characterized in prefrontal cortex, the present column uses macaque V1 laminar densities and mouse V1 connectivity; transferring these perturbations to agranular/granular PFC cytoarchitecture remains for future work.
-  \item \textbf{AMPA-only excitatory-drive proxy (\texttt{M2}):} The baseline column lacks slow voltage-dependent $\mathrm{Mg}^{2+}$-blocked NMDAR conductances; \texttt{M2} scales fast $2\text{ ms}$ AMPA $g_{E\to\mathrm{PV}}\times 0.5$ and should be interpreted as an excitatory-drive-onto-PV proxy rather than a full kinetic NMDAR-hypofunction model. A pre-execution dual-component AMPA+NMDA protocol (\texttt{SCZ-M2b}, with explicit Jahr--Stevens $\mathrm{Mg}^{2+}$ block and charge-matched AMPA-only, AMPA+NMDA, receptor-specific, and nonspecific gain controls) is prepared for subsequent kinetic testing.
+  \item \textbf{AMPA-only proxy (\texttt{M2}) vs.\ dual-component AMPA+NMDA kinetics (\texttt{SCZ-M2b}):} The initial four-way study (\texttt{M2}) scaled fast $2\text{ ms}$ AMPA $g_{E\to\mathrm{PV}}\times 0.5$. The follow-up dual-component study (\texttt{SCZ-M2b}, \S2.4) incorporating slow $\mathrm{Mg}^{2+}$-blocked NMDARs ($\tau_N=80\text{ ms}$) confirms that baseline slow NMDA kinetics lower E--PV gamma coherence (\texttt{C0}) and that selective NMDAR hypofunction remains strongly separated from PV output loss (\texttt{C5}) and phase-separated from AMPA reduction (\texttt{C3}), while the joint specificity contrast against nonspecific gain reduction (\texttt{C4}) remains \texttt{NULL\_OR\_INCONCLUSIVE} at $n=5$.
   \item \textbf{Asymmetric edge scope and finite-cell rounding in the $2\times 2$ factorial:} Halving efficacy ($1N, 0.5g$) scaled \texttt{S\_PV}$\to$\{\texttt{S\_E}, \texttt{S\_PV}\}, whereas compensated loss ($0.5N, 2g$) silenced $32/63$ superficial PV cells ($31/63 = 0.492N$ surviving) and doubled all outgoing surviving PV edges. Realized 5-seed firing rates for all four arms (Methods Table~\ref{tab:scz-m3b-rates}) are matched within $1.0\%$ ($+0.94\%$) on \texttt{S\_E} and $4.1\%$ ($+4.01\%$) on surviving \texttt{S\_PV} under \texttt{StimDC} (spontaneous \texttt{S\_E} within $3.8\%$), and the symmetric edge-scope control (\texttt{SCZ-M3c}, $n=3$) yields an inconclusive contrast ($\Delta r_{\gamma 40}=+0.0299$ $[-0.085, +0.145]$, CI spanning zero, not establishing equivalence).
   \item \textbf{Cross-version and sample-size bounds:} Healthy-circuit \texttt{H0}--\texttt{H3} originally ran on \texttt{JaxFNE~0.5.8} ($n=3$, with a $-0.87\text{ Hz}$ residual \texttt{S\_PV} rate difference), while \texttt{M1}--\texttt{M4} ($n=3$) and \texttt{M3b} ($n=5$) ran on \texttt{0.5.17}. The \texttt{SCZ-M3c} version bridge ($n=3$ on \texttt{0.5.17}) confirms both tonic broadband gamma amplification ($+60.9\%$) and PV-versus-SST specificity ($\Delta r_{\gamma 40} = -0.4226$ $[-0.572, -0.273]$, $d_z=-7.01$; $\Delta\mathrm{SSIM}_{100}=-0.1287$ $[-0.227, -0.031]$) in the same direction. Nominal $95\%$ CIs are unadjusted for multiplicity.
   \item \textbf{Separation of mechanistic identification from external validation:} The main study establishes circuit-level mechanistic identifiability; the construct-separated human postmortem meta-analytic protocol (Appendix~\ref{app:meta-protocol}, \texttt{T1}--\texttt{T9}) remains held pending licensed placement of Mulvey et al.\ (2025)~\cite{mulvey2025scz} supplementary tables, and zero empirical postmortem values are estimated or fabricated here.

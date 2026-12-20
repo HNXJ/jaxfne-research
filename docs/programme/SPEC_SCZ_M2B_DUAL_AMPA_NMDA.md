@@ -1,6 +1,6 @@
 # SPEC_SCZ_M2B_DUAL_AMPA_NMDA — Dual-Component AMPA+NMDA Excitatory-to-PV Hypofunction Discrimination (Pre-Execution Specification)
 
-**Status:** PREPARED PRE-EXECUTION SPECIFICATION — AWAITING OWNER AUTHORIZATION (`dev`, `2026-12-18`; NOT EXECUTED)  
+**Status:** EXECUTED (`dev`, `2026-12-20`; receipt `results/lansa_scz/scz_m2b_dual_ampa_nmda_v1.json`, SHA-256 `1c0afff4f8502286d4f224a91baf3393bf3dd78a00424d7a8de8be949f2b067a`, `wall_clock_s = 2644.8`, `kirchhoff_err = 1.18e-16`, frozen verdict: `NULL_OR_INCONCLUSIVE`)  
 **Programme:** `LANSA-SCZ` (Follow-up to `SCZ-M1–M4`, `SCZ-M3b`, and `SCZ-M3c`)  
 **Execution Authority:** `jaxfne==0.5.17` (`gpu`, digest `c0a211045f95`), single 5,000-neuron macaque `V1` column, finite LSA `O1_LSA_excl0.030`, isolated per-seed via `/home/hamm/.cache/claude-tmp/gpu_queue_run.py` (`~/.claude/suite.lock` + `MemAvailable >= 60 GiB` + `12 GiB` cgroup).
 
