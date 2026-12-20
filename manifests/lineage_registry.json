@@ -5352,11 +5352,11 @@
   },
   {
    "path": "results/agsdr/agsdr_p5e_beat_all_validation_v1.json",
-   "first_tracked_commit": "ffae244"
+   "first_tracked_commit": "ca40680"
   },
   {
    "path": "results/lansa_scz/scz_m2b_dual_ampa_nmda_v1.json",
-   "first_tracked_commit": "502615a"
+   "first_tracked_commit": "e2689a0"
   }
  ]
 }

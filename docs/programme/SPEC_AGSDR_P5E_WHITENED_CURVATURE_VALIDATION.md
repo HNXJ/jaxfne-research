@@ -52,3 +52,4 @@
 
 - **Owner authorization:** Approved by HN (`2026-12-19`, exact protocol SHA `ffae2443077ed32277689430dba93c0f5bc0ed34`).
 - **Execution state:** `p5e_executed: true` (`title_gating.passed = false`; `v3_planted_harm_failed_b1_as_required = true`).
+- **Lineage closure:** Concluded without retuning or another Beat-All sweep; informational-utility derivation and distinct mechanism proposal (`ASPB-SCP`) archived in `docs/programme/NOTE_AGSDR_P5E_CLOSURE_AND_INFORMATIONAL_UTILITY.md`.
