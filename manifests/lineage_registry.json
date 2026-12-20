@@ -5380,6 +5380,18 @@
   },
   {
    "path": "results/fixation_boat/fixation_glo_null_audit_recomp_v1.json",
+   "first_tracked_commit": "babea75f"
+  },
+  {
+   "path": "results/fixation_boat/fixation_glo_h2_control_dissection_v1.json",
+   "first_tracked_commit": "HEAD"
+  },
+  {
+   "path": "results/fixation_boat/fixation_glo_h2_full288_stabilization_v1.json",
+   "first_tracked_commit": "HEAD"
+  },
+  {
+   "path": "results/fixation_boat/fixation_glo_h2_contextual_computation_v1.json",
    "first_tracked_commit": "HEAD"
   }
  ]
