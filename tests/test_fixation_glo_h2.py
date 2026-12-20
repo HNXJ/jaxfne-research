@@ -158,3 +158,38 @@ def test_block_d_contextual_computation_receipt() -> None:
         for aname, adata in data["tasks"][tname]["arms"].items():
             assert adata["roc_auc_ep12"]["null_value"] == 0.5
             assert adata["roc_auc_ep2"]["null_value"] == 0.5
+
+
+def test_p11_cov_decomp_identities_and_correlations() -> None:
+    path = RESULTS / "fixation_glo_h2_cov_decomp_v1.json"
+    assert path.exists()
+    data = json.loads(path.read_text(encoding="utf-8"))
+    assert data["seed_2026_executed"] is False
+    assert data["k_v_neural_arms"] == 0.0
+    for rname in ("beta0.50_m1.0_d0ms", "beta0.15_m1.0_d200ms"):
+        for cname, cdata in data["regimes"][rname].items():
+            for mode in ("pooled", "within_trial_demeaned"):
+                m = cdata[mode]
+                # Exact variance identities within float32 accumulation tolerance
+                assert m["pool0_identity_abs_err"]["max"] < 1e-4
+                assert m["torque_identity_abs_err"]["max"] < 1e-4
+                assert m["pool0_var_mean_formula_err"]["max"] < 1e-4
+                rho = m["pool0_rho_corr_mean"]["mean"]
+                assert -1.0 - 1e-6 <= rho <= 1.0 + 1e-6
+        ind = data["regimes"][rname]["C4_LT_Pop20_IndepNoise"]["pooled"]
+        sh = data["regimes"][rname]["C4_LT_Pop20_SharedNoise"]["pooled"]
+        assert ind["pool0_rho_corr_mean"]["mean"] < sh["pool0_rho_corr_mean"]["mean"]
+        assert ind["pool0_cov_frac"]["mean"] < sh["pool0_cov_frac"]["mean"]
+
+
+def test_p12_contrasts_summary_integrity() -> None:
+    path = RESULTS / "fixation_glo_h2_contrasts_summary_v1.json"
+    assert path.exists()
+    data = json.loads(path.read_text(encoding="utf-8"))
+    assert data["seed_2026_executed"] is False
+    d2 = data["contextual_paired_contrasts"]["2nd_order_p1p3_xor_det"]
+    assert d2["M5a_Additive_288_minus_M2_Cond_1Step_Tracker"]["roc_auc_ep12"]["mean"] > 0.15
+    assert d2["M5a_Additive_288_minus_M2_MinRNN"]["roc_auc_ep12"]["mean"] > 0.10
+    assert d2["M5a_Additive_288_minus_M2_Cond_1Step_Tracker"]["roc_auc_ep12"]["null_value"] == 0.0
+    dint_d2 = data["behavioral_dint_paired_contrasts"]["2nd_order_p1p3_xor_80_20"]
+    assert dint_d2["M5b_minus_M5_OnlineReplay_288"]["peak_r_mean"]["sig_both_p05"] is False
