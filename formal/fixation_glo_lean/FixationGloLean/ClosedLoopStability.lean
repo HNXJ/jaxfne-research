@@ -241,4 +241,56 @@ theorem euler_step_le_exact_exp (dt tau : ℝ) (_htau : 0 < tau) :
   have h2 : 1 - dt / tau = -dt / tau + 1 := by ring
   linarith
 
+/-! ## 5. Homogeneous Motor-Pool Covariance–Variance Floor -/
+
+/-- Population-mean variance for `N` homogeneous units with marginal variance `σ²`
+and pairwise correlation `ρ`: `Var(X̄) = (σ² / N) * (1 + (N - 1) * ρ)`. -/
+noncomputable def homogPoolVar (N sigmaSq rho : ℝ) : ℝ :=
+  (sigmaSq / N) * (1 + (N - 1) * rho)
+
+/-- Exact additive split into marginal (`σ² / N`) and pairwise covariance (`((N - 1)/N) σ² ρ`). -/
+theorem homogPoolVar_decomp {N : ℝ} (hN : N ≠ 0) (sigmaSq rho : ℝ) :
+    homogPoolVar N sigmaSq rho = sigmaSq / N + ((N - 1) / N) * (sigmaSq * rho) := by
+  unfold homogPoolVar
+  field_simp [hN]
+
+/-- Irreducible covariance floor: for `N ≥ 1`, `σ² ≥ 0`, `ρ ≤ 1`,
+increasing pool size `N` can never reduce `Var(X̄)` below `σ² * ρ`. -/
+theorem homogPoolVar_ge_cov_floor {N sigmaSq rho : ℝ}
+    (hN : 1 ≤ N) (hσ : 0 ≤ sigmaSq) (hρ : rho ≤ 1) :
+    sigmaSq * rho ≤ homogPoolVar N sigmaSq rho := by
+  unfold homogPoolVar
+  have hNpos : 0 < N := by linarith
+  have hdiff : (sigmaSq / N) * (1 + (N - 1) * rho) - sigmaSq * rho =
+      (sigmaSq / N) * (1 - rho) := by
+    field_simp [hNpos.ne']
+    ring
+  have hnonneg : 0 ≤ (sigmaSq / N) * (1 - rho) := by
+    apply mul_nonneg (div_nonneg hσ hNpos.le) (by linarith)
+  linarith
+
+/-- Lockstep invariance: when `ρ = 1`, population-mean variance equals `σ²` for every `N > 0`. -/
+theorem homogPoolVar_lockstep_invariant {N : ℝ} (hN : N ≠ 0) (sigmaSq : ℝ) :
+    homogPoolVar N sigmaSq 1 = sigmaSq := by
+  unfold homogPoolVar
+  field_simp [hN]
+  ring
+
+/-- Desynchronization strictly reduces variance for any multi-neuron pool (`N > 1`, `σ² > 0`). -/
+theorem homogPoolVar_strictly_monotone_rho {N sigmaSq rho₁ rho₂ : ℝ}
+    (hN : 1 < N) (hσ : 0 < sigmaSq) (hρ : rho₁ < rho₂) :
+    homogPoolVar N sigmaSq rho₁ < homogPoolVar N sigmaSq rho₂ := by
+  unfold homogPoolVar
+  have hNpos : 0 < N := by linarith
+  have hcoef : 0 < (sigmaSq / N) * (N - 1) := by
+    apply mul_pos (div_pos hσ hNpos) (by linarith)
+  nlinarith
+
+/-- Under deterministic lockstep (`ρ = 1`), pairwise covariance accounts for exactly `(N - 1) / N`
+of population-mean variance (`4/5 = 0.80` at `N = 5`, `19/20 = 0.95` at `N = 20`). -/
+theorem homogPoolVar_cov_share {N sigmaSq : ℝ} (hN : N ≠ 0) (hσ : sigmaSq ≠ 0) :
+    (((N - 1) / N) * (sigmaSq * 1)) / homogPoolVar N sigmaSq 1 = (N - 1) / N := by
+  rw [homogPoolVar_lockstep_invariant hN sigmaSq]
+  field_simp [hN, hσ]
+
 end FixationGloLean

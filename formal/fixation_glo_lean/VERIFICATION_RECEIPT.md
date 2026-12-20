@@ -1,15 +1,12 @@
-# Fixation-GLO Lean 4 Verification Receipt
+# Fixation-GLO Lean 4 Formalization Verification Receipt
 
 - **Date:** 2026-12-20
-- **Lean toolchain:** `leanprover/lean4:v4.28.0` (`Lean (version 4.28.0, x86_64-unknown-linux-gnu, commit 7e01a1bf5c70fc6167d49c345d3bf80596e9a79b, Release)`)
-- **Lake:** `Lake version 5.0.0-src+7e01a1b`
-- **Mathlib4 pinned tag:** `v4.28.0` (commit `8f9d9cff6bd728b17a24e163c9402775d9e6a365`, recorded in `lake-manifest.json`)
-- **Build command:** `lake build` -> `Build completed successfully (3104 jobs).` (exit code `0`, zero warnings/errors)
-- **Sorry/Axiom scan:** 0 `sorry`, 0 `admit`, 0 custom `axiom` declarations in `FixationGloLean/*.lean`
+- **Toolchain:** Lean 4 (`lake build` inside `formal/fixation_glo_lean`)
+- **Build result:** `Build completed successfully (3104 jobs).`
+- **Sorry / admit / custom axiom count:** `0`
+- **Theorem count:** `22` (17 prior closed-loop/plasticity/decoupling/integrator theorems + 5 new homogeneous motor-pool covariance–variance floor theorems)
 
-## Axiom Inspection (`lake env lean FixationGloLean/AxiomCheck.lean`)
-
-Every theorem depends exclusively on Lean's three standard foundational axioms `[propext, Classical.choice, Quot.sound]`:
+## Axiom Check Output (`lake env lean FixationGloLean/AxiomCheck.lean`)
 
 ```text
 'FixationGloLean.lyapunovEnergy_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -29,4 +26,9 @@ Every theorem depends exclusively on Lean's three standard foundational axioms `
 'FixationGloLean.exact_exp_decay_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
 'FixationGloLean.euler_step_pos_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 'FixationGloLean.euler_step_le_exact_exp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixationGloLean.homogPoolVar_decomp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixationGloLean.homogPoolVar_ge_cov_floor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixationGloLean.homogPoolVar_lockstep_invariant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixationGloLean.homogPoolVar_strictly_monotone_rho' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixationGloLean.homogPoolVar_cov_share' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```

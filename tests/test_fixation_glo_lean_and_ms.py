@@ -29,7 +29,7 @@ def test_lean_verification_receipt_integrity() -> None:
         for line in receipt.splitlines()
         if "depends on axioms:" in line
     ]
-    assert len(axiom_lines) == 15
+    assert len(axiom_lines) == 22
     for line in axiom_lines:
         assert "[propext, Classical.choice, Quot.sound]" in line
 

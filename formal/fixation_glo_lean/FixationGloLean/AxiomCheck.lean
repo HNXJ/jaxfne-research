@@ -17,3 +17,8 @@ import FixationGloLean.ClosedLoopStability
 #print axioms FixationGloLean.exact_exp_decay_strict
 #print axioms FixationGloLean.euler_step_pos_iff
 #print axioms FixationGloLean.euler_step_le_exact_exp
+#print axioms FixationGloLean.homogPoolVar_decomp
+#print axioms FixationGloLean.homogPoolVar_ge_cov_floor
+#print axioms FixationGloLean.homogPoolVar_lockstep_invariant
+#print axioms FixationGloLean.homogPoolVar_strictly_monotone_rho
+#print axioms FixationGloLean.homogPoolVar_cov_share
