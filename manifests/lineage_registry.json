@@ -5368,7 +5368,7 @@
   },
   {
    "path": "results/fixation_boat/fixation_glo_preconf_qualification_v1.json",
-   "first_tracked_commit": "HEAD"
+   "first_tracked_commit": "5bc172eb"
   },
   {
    "path": "results/agsdr/aspb_scp_synthetic_qualification_v1.json",
@@ -5377,6 +5377,10 @@
   {
    "path": "results/fixation_boat/fixation_glo_p4_carrier_and_competence_v1.json",
    "first_tracked_commit": "8a905ca6"
+  },
+  {
+   "path": "results/fixation_boat/fixation_glo_null_audit_recomp_v1.json",
+   "first_tracked_commit": "HEAD"
   }
  ]
 }
