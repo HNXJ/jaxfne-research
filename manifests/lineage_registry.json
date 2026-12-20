@@ -5360,6 +5360,10 @@
   },
   {
    "path": "results/fixation_boat/fixation_glo_stageA_discrimination_v1.json",
+   "first_tracked_commit": "ec1677b9"
+  },
+  {
+   "path": "results/fixation_boat/fixation_glo_stageB_mechanistic_repair_v1.json",
    "first_tracked_commit": "HEAD"
   }
  ]
