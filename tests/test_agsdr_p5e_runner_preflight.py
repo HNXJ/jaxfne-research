@@ -51,3 +51,19 @@ def test_p5e_throwaway_seed_9999_v1_v5_falsifiers() -> None:
     assert pf["v3_planted_harm_ratio_vs_m0a"] > 1.20
     # Hoisted JIT speed check: projected 12-seed Track 2 < 15 minutes (900 s)
     assert pf["projected_12seed_track2_s"] < 900.0
+
+
+def test_p5e_executed_receipt_integrity() -> None:
+    import json
+
+    assert p5e.OUT_JSON.exists(), f"Missing executed P5e receipt: {p5e.OUT_JSON}"
+    rec = json.loads(p5e.OUT_JSON.read_text(encoding="utf-8"))
+    assert rec["protocol_id"] == "AGSDR-P5e-v2"
+    assert rec["protocol_sha"] == p5e.PROTOCOL_SHA
+    assert rec["n_seeds"] == 12
+    assert rec["seeds"] == p5e.SEEDS_P5E
+    assert rec["title_gating"]["v3_planted_harm_failed_b1_as_required"] is True
+    assert rec["title_gating"]["passed"] is False
+    # Curvature-safe / whitened controllers fix N1's wrong-prior alpha collapse
+    assert rec["v2_wrong_prior_falsifier"]["E5-AGSDR-Envelope"]["alpha_mean"]["mean"] > 0.85
+    assert rec["v2_wrong_prior_falsifier"]["N1-Legacy-P5d"]["alpha_mean"]["mean"] < 0.35

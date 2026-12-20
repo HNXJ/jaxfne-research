@@ -1,13 +1,13 @@
 # SPEC_AGSDR_P5E_WHITENED_CURVATURE_VALIDATION — Unconfounded Validation of Curvature-Cancelled, Whitened, Empirical-Bayes, and Orthogonal AGSDR
 
-- **Status:** `PROPOSED (v2) — UNSIGNED, AWAITING OWNER AUTHORIZATION (NOT EXECUTED)`
+- **Status:** `EXECUTED (v2) — SINGLE-PASS COMPLETE (2026-12-20); TITLE GATING: FAILED (CURRENT TITLE PRESERVED)`
 - **Date:** `2026-12-19`
 - **Programme:** `AGSDR` (`HNXJ/jaxfne-research`)
 - **Primary Competitive Objective ("Outperform ALL"):** Because AGSDR strictly nests `AdamW`/`SGD` ($\alpha \equiv 1$, `T1`) and `Static-GSDR` ($\alpha \equiv c$, `T2`) as degenerate special cases, the goal of `AGSDR-P5e` is to **outperform ALL baselines simultaneously** (`M0a-WallMatched-AdamW-WD`, `M0c-WallMatched-SGD-Cos`, `M0b-Static-GSDR-0.90`, `M1-Static-GSDR-0.50`, `N1-Legacy-P5d`, and `M5`/`M6` on Track 1) under matched wall-clock budgets while never degrading clean stationary tasks (`B1` non-inferiority). Static GSDR is treated as a nested boundary check, not the primary opponent.
 - **Pinned execution environment:** `jaxfne==0.5.17`, `optax==0.2.9` (`/home/hamm/.venvs/jaxfne/bin/python`)
 - **Motivation:** Independent post-execution review (`fc52af30`, Gemini Helium High) of closed `AGSDR-P5d` (`2cc7d033`) identified three validation defects (Track 1 MLP cross-loop mismatch, Track 2 zero-centered prior / `weight_decay=0.0` confound, and Holm-masked `B1` safety gate) plus the primary mechanistic bottleneck (`N2-MatchedMean` beat `N1` on `31/36` Track 2 runs due to lagged-EMA curvature inflation, `753x` Euclidean stiffness domination, and unsmoothed $\alpha_t$ jitter). `AGSDR-P5e` repairs all validation defects (**V1–V5**) and tests the newly implemented Rank 1–5 controllers (`jomission/agsdr_optax.py`) prospectively.
 - **Hard holds preserved:** Frozen Lean `T1–T27`, `P5b` (`c1ccae5`), `P5c` (`946888ae`), `P5d` (`2cc7d033`), `seed 2026`, `OGLO` firewall, `JaxFNE` `maintenance_only`, and all publication/release/title holds remain untouched.
-- **Execution state:** `p5e_executed: false` (do **NOT** execute without exact-SHA owner authorization).
+- **Execution state:** `p5e_executed: true` (`results/agsdr/agsdr_p5e_beat_all_validation_v1.json`, SHA-256 `4e9b06968a7858d8a80b4efb27f13b2319897ac6b3d96bf7bb06141b1d381654`, `wall_clock_s = 1191.7`, `title_gating.passed = false`).
 
 ---
 
@@ -50,5 +50,5 @@
 
 ## 4. Authorization Sign-Off
 
-- **Owner authorization required before execution:** Hamm (`[ ] APPROVED` / `[ ] REVISE` / `[ ] DEFER`) for exact protocol SHA.
-- **Execution state:** `p5e_executed: false`.
+- **Owner authorization:** Approved by HN (`2026-12-19`, exact protocol SHA `ffae2443077ed32277689430dba93c0f5bc0ed34`).
+- **Execution state:** `p5e_executed: true` (`title_gating.passed = false`; `v3_planted_harm_failed_b1_as_required = true`).
