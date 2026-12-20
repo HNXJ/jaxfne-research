@@ -9,6 +9,8 @@ import FixationGloLean.ClosedLoopStability
 #print axioms FixationGloLean.clip_nonexpansive
 #print axioms FixationGloLean.wPredStep_mem_box
 #print axioms FixationGloLean.wPredStep_contraction
+#print axioms FixationGloLean.wPredDeltaStep_mem_box
+#print axioms FixationGloLean.wPredDeltaStep_contraction
 #print axioms FixationGloLean.neuralInput_decoupled
 #print axioms FixationGloLean.trajectory_decoupled
 #print axioms FixationGloLean.exact_exp_decay_bounds

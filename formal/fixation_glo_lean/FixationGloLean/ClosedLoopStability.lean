@@ -146,6 +146,44 @@ theorem wPredStep_contraction {W_max γ : ℝ} (hW : 0 ≤ W_max) (_hγ0 : 0 ≤
   rw [hdiff, abs_mul, h1g] at hne
   exact hne
 
+/-- Per-slot gated delta-rule `W_pred` update matching `scripts/run_fixation_glo_p2b_closure.py`:
+`dw = η * (r_slot - pred_ab) * h_pre - γ * W * h_pre` (with `η = 0.30`, `γ = 0.01`, `W_max = 2.5`),
+applied and clipped to `[0, W_max]` when `gate` holds (`plastic_f > 0.5 ∧ is_stim_f > 0.5`),
+and leaving `W` unchanged otherwise. -/
+def wPredDeltaStep (gate : Bool) (η γ W_max h_pre r_slot pred_ab W : ℝ) : ℝ :=
+  if gate then
+    clip (W + (η * (r_slot - pred_ab) * h_pre - γ * W * h_pre)) 0 W_max
+  else
+    W
+
+theorem wPredDeltaStep_mem_box {W_max : ℝ} (hW_max : 0 ≤ W_max)
+    (gate : Bool) (η γ h_pre r_slot pred_ab W : ℝ)
+    (hW_mem : 0 ≤ W ∧ W ≤ W_max) :
+    0 ≤ wPredDeltaStep gate η γ W_max h_pre r_slot pred_ab W ∧
+      wPredDeltaStep gate η γ W_max h_pre r_slot pred_ab W ≤ W_max := by
+  cases gate
+  · simpa [wPredDeltaStep] using hW_mem
+  · simpa [wPredDeltaStep] using clip_mem_box hW_max _
+
+theorem wPredDeltaStep_contraction {W_max γ h_pre : ℝ}
+    (hW : 0 ≤ W_max) (_hγh0 : 0 ≤ γ * h_pre) (hγh1 : γ * h_pre ≤ 1)
+    (η r_slot pred_ab W₁ W₂ : ℝ) :
+    |wPredDeltaStep true η γ W_max h_pre r_slot pred_ab W₁ -
+      wPredDeltaStep true η γ W_max h_pre r_slot pred_ab W₂| ≤
+      (1 - γ * h_pre) * |W₁ - W₂| := by
+  unfold wPredDeltaStep
+  simp only [↓reduceIte]
+  have hne := clip_nonexpansive hW
+    (W₁ + (η * (r_slot - pred_ab) * h_pre - γ * W₁ * h_pre))
+    (W₂ + (η * (r_slot - pred_ab) * h_pre - γ * W₂ * h_pre))
+  have hdiff :
+      (W₁ + (η * (r_slot - pred_ab) * h_pre - γ * W₁ * h_pre)) -
+      (W₂ + (η * (r_slot - pred_ab) * h_pre - γ * W₂ * h_pre)) =
+      (1 - γ * h_pre) * (W₁ - W₂) := by ring
+  have h1gh : |1 - γ * h_pre| = 1 - γ * h_pre := abs_of_nonneg (by linarith)
+  rw [hdiff, abs_mul, h1gh] at hne
+  exact hne
+
 /-! ## 3. Visual–Mechanical Decoupling Invariant (`k_v = 0`) -/
 
 /-- Total afferent/background/feedback input to a cortical unit under visual-mechanical coupling `k_v`. -/

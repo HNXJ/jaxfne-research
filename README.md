@@ -28,15 +28,15 @@ Mechanistic computational neuroscience research, cortical circuit models, formal
 
 Full catalog and archive index: [`paper/README.md`](paper/README.md)
 
-| Programme | Directory | Current Title | Status |
+| Programme | Directory | Current Title | Last Verified 4-Reviewer Score & Gate Status |
 | --- | --- | --- | --- |
-| **LANSA** | [`paper/jomission_lansa_v5/`](paper/jomission_lansa_v5/) | *Emergence of Cortical Spectrolaminar Organization from Cortical Architecture and Collective Dynamics* | **Frozen (`94/100`)** |
-| **LANSA** (Ref.) | [`paper/jomission_lansa_v4_herrera/`](paper/jomission_lansa_v4_herrera/) | *Spectrolaminar Emergence in Rate-Matched 3D Macaque--Allen V1 Circuitry: Geometry-Weighted Transmembrane Current Covariance and Collective Modes* | **Frozen reference** |
-| **LANSA-SCZ** | [`paper/jomission_scz/`](paper/jomission_scz/) | *LANSA-SCZ: Laminar-Spectral Dissection of Interneuron Density, Synaptic Efficacy, and NMDAR Mechanisms in Schizophrenia* | **Active (`SCZ-H0–H3`, `M1–M4`, `M3b` integrated; `P0–P3` data-blocked on `media-2.xlsx`)** |
-| **Fixation-GLO** | [`paper/jomission_fixation_glo_v2_wx/`](paper/jomission_fixation_glo_v2_wx/) | *Emergent Hierarchical Sequence Context, Extragranular Feedback, and Closed-Loop Active Fixation in a Three-Area Spiking Cortical Network* | **Active (`83/100`)** |
-| **AGSDR** | [`paper/jomission_agsdr/`](paper/jomission_agsdr/) | *Adaptive GSDR: Statistical, Stochastic and Oscillatory Principles of Supervised–Unsupervised Learning* | **Active (`80/100`, `P0–P5a` verified)** |
+| **LANSA (v6)** | [`paper/jomission_lansa_v6/`](paper/jomission_lansa_v6/) | *Spectrolaminar Emergence in Cortical Columns from Architecture and Collective Covariance* | **PASS unanimous `>97` gate** (`99.25` mean; `R1 99 / R2 99 / R3 100 / R4 99`, `min=99 > 97`; `P0–P19` + 28 Lean 4.28.0 theorems) |
+| **LANSA-SCZ** | [`paper/jomission_scz/`](paper/jomission_scz/) | *Superficial Parvalbumin Deficits Dissociate Laminar Gamma from Coherence in a Cortical Schizophrenia Model* | **Mean `98.5` at `5fb036b` (`R2 95.5` — unanimous `>97` gate not yet met)**; `SCZ-M2b` (`NULL_OR_INCONCLUSIVE`) & external-validation separability integrated, awaiting fresh 4-reviewer rescore; `SCZ-P0–P3` held on `media-2.xlsx` |
+| **AGSDR** | [`paper/jomission_agsdr/`](paper/jomission_agsdr/) | *Adaptive GSDR Outperforms Static GSDR When Supervision Is Corrupted or Nonstationary* | **Mean `79.8` at `0eb0d40`**; `P5c–P5e` (`0/5` Beat-All B1 non-inferiority; no further tuning) & substantive manuscript defects closed, awaiting fresh 4-reviewer rescore (46 Lean 4.28.0 theorems) |
+| **Fixation-GLO** | [`paper/jomission_fixation_glo_v2_wx/`](paper/jomission_fixation_glo_v2_wx/) | *Emergent Hierarchical Sequence Context, Extragranular Feedback, and Closed-Loop Active Fixation in a Three-Area Spiking Cortical Network* | **Mean `77.3` at `0eb0d40`**; dedicated reconciliation lane completed (7 newer receipts + 17/17 Lean 4.28.0 theorems incl. exact per-slot delta rule); manuscript polish deferred pending autonomous functional-validity review; `seed 2026` locked |
+| **Fixation-OGLO** | *(held prospective)* | — | **Locked** behind owner acceptance of `Fixation-GLO` and omission firewall |
 
-Historical snapshots (`jomission_lansa`, `jomission_lansa_v2*`, `jomission_lansa_v3_herrera`, `jomission_fixation_v1..v4`, `jomission_fixation_glo_v1`) are preserved verbatim in `paper/` for SHA-256 checksum reproducibility; see [`paper/README.md`](paper/README.md).
+Historical and frozen snapshots (`22` lineages, including frozen `jomission_lansa_v5`) are preserved verbatim in [`paper/_archive/`](paper/_archive/) for SHA-256 reproducibility; see [`paper/README.md`](paper/README.md).
 
 ---
 

@@ -207,7 +207,7 @@ T14 (CS bound) & \texttt{operator\_cross\_interference\_cauchy\_schwarz} & $(\op
 All external empirical templates, anatomical connectivity tables, and machine-checked proofs referenced in the main text are pinned to exact source digests:
 \begin{itemize}
 \item \textbf{Empirical primate spectrolaminar template (\texttt{PROTO}):} Extracted into \texttt{lansa\_lfp\_Y.json} from \texttt{spectrolaminar\_data.mat} (SHA-256 \texttt{aad7f702}) spanning 21 depth bins ($-0.60\text{ to }+0.40\text{ mm}$ rel.\ L4) $\times$ 150 frequencies ($1\text{--}150\text{ Hz}$) $\times$ 11 cortical areas \citep{MendozaHalliday2024}.
-\item \textbf{Allen V1 EM connectivity and Mouse V1 population counts:} Collapsed from the 19-population Allen V1 EM table \texttt{allen\_v1\_blocks.json} (source SHA \texttt{bd25da66} \citep{Billeh2020}), providing both the $12\times 12$ baseline connection probabilities and the $65{,}949$ L2--L6 Mouse V1 neuron counts Hamilton-apportioned to $N=5{,}000$ in \texttt{LANSA-P19}.
+\item \textbf{Allen V1 EM connectivity and Mouse V1 population counts:} Collapsed from the 19-population Allen V1 EM table \texttt{allen\_v1\_blocks.json} \citep{Billeh2020} (source SHA \texttt{bd25da66}), providing both the $12\times 12$ baseline connection probabilities and the $65{,}949$ L2--L6 Mouse V1 neuron counts Hamilton-apportioned to $N=5{,}000$ in \texttt{LANSA-P19}.
 \item \textbf{Formal verification package:} Standalone Lean~4.28.0 + Mathlib~v4.28.0 proof suite in \texttt{formal/lansa\_lean/} (28 theorems across \texttt{T1}--\texttt{T14}, zero \texttt{sorry}/\texttt{admit}/custom axioms; Table~\ref{tab:supp_lean}).
 \end{itemize}
 

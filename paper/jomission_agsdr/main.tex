@@ -8,6 +8,7 @@
 \usepackage{float}
 \usepackage{lmodern}
 \usepackage{microtype}
+\usepackage[numbers,sort&compress]{natbib}
 
 \hypersetup{
     colorlinks=true,
@@ -16,9 +17,9 @@
     urlcolor=blue!60!black
 }
 
-\title{\textbf{Adaptive GSDR Outperforms Static GSDR When Supervision Is Sparse or Nonstationary}}
+\title{\textbf{Adaptive GSDR Outperforms Static GSDR When Supervision Is Corrupted or Nonstationary}}
 \author{HN}
-\date{\today}
+\date{}
 
 \begin{document}
 \maketitle
@@ -29,7 +30,7 @@ Hybrid learning rules combine supervised gradients with label-free auxiliary or 
 
 \section{Introduction and Canonical GSDR Formulation}
 \label{sec:intro}
-Hybrid learning systems combine a task-driven supervised gradient $S_t$ with a label-free auxiliary or local-plasticity signal $R_t$. In the canonical GSDR formulation, the combined parameter update takes the convex form
+Hybrid learning systems combine a task-driven supervised gradient $S_t$ with a label-free auxiliary or local-plasticity signal $R_t$ \citep{Robbins1951,Bottou2018,Laine2017,Kirkpatrick2017}. In the canonical GSDR formulation, the combined parameter update takes the convex form
 \begin{equation}
 \label{eq:static_gsdr}
 \Delta W_t = \eta_t \bigl[\alpha S_t + (1 - \alpha) R_t\bigr],
@@ -325,7 +326,7 @@ Three targeted dissections (Figure~\ref{fig:p4f}, Table~\ref{tab:p4f}) tested Th
 \label{fig:p4f}
 \end{figure}
 
-To separate structured mixing from noise and persistence (\textbf{T21--T22}), Experiment~A (\texttt{A1--A8}, Figure~\ref{fig:p4g}) evaluated positive-curvature valleys, saddle escape, corrupted Two-Moons, sparse Digits ($n=5$), and sparse LIF SNNs ($n=8$). In a positive-curvature valley ($H \succ 0$), temporally correlated AR(1) noise (\texttt{A4}) amplifies cumulative displacement variance to $6.14\times$ (vs.\ $0.44\times$ isotropic \texttt{A2}) and worsens final loss ($0.0187$ vs.\ $0.00025$ supervised \texttt{A1}), tracking $\operatorname{tr}(H\Sigma_G)$ ($0.309$ vs.\ $0.024$). On corrupted Two-Moons, \texttt{A8-TwoTimescale-55} ($0.6040$) and \texttt{A7-AGSDR-B-Layer} ($0.5940$) exceed \texttt{A1} ($0.5315$) and noise controls \texttt{A2--A4} ($0.5450$--$0.5560$), though $n=5$ CIs span zero. On LIF SNNs, holding fixed $\alpha = 0.5$ with cached $K_R=5$ (\texttt{A8}) degrades accuracy to $0.6492$ ($-8.38\text{ pp}$ vs.\ \texttt{A1} $0.7329$, $95\%$ CI $[-12.64, -4.11]$), demonstrating that SNN persistence benefits require concurrent adaptive attenuation ($\alpha_t > 0.5$).
+To separate structured mixing from noise and persistence (\textbf{T21--T22}), Experiment~A (\texttt{A1--A8}, Figure~\ref{fig:p4g}) evaluated positive-curvature valleys, saddle escape, corrupted Two-Moons, sparse Digits ($n=5$), and sparse LIF SNNs ($n=8$). In a positive-curvature valley ($H \succ 0$), temporally correlated AR(1) noise (\texttt{A4}) amplifies cumulative displacement variance to $6.14\times$ (vs.\ $0.44\times$ isotropic \texttt{A2}) and worsens final loss ($0.0187$ vs.\ $0.00025$ supervised \texttt{A1}), tracking $\operatorname{tr}(H\Sigma_G)$ ($0.309$ vs.\ $0.021$ for \texttt{A1}). On corrupted Two-Moons, \texttt{A8-TwoTimescale-55} ($0.6040$) and \texttt{A7-AGSDR-B-Layer} ($0.5940$) exceed \texttt{A1} ($0.5315$) and noise controls \texttt{A2--A4} ($0.5450$--$0.5560$), though $n=5$ CIs span zero. On LIF SNNs, holding fixed $\alpha = 0.5$ with cached $K_R=5$ (\texttt{A8}) degrades accuracy to $0.6492$ ($-8.38\text{ pp}$ vs.\ \texttt{A1} $0.7329$, $95\%$ CI $[-12.64, -4.11]$), demonstrating that SNN persistence benefits require concurrent adaptive attenuation ($\alpha_t > 0.5$).
 
 \begin{figure}[H]
 \centering
@@ -457,7 +458,7 @@ Table~\ref{tab:p5c} and Figure~\ref{fig:p5c} separate four empirical outcomes:
 \item \emph{Mechanistic identification (Family~A):} Protocol verdicts are \textbf{inconclusive} on both tasks because 90\% CIs extend past $-\Delta_{\mathrm{eq}}$ on the negative tail (SNN, $\delta_{\min}=+2.0\text{ pp}, \Delta_{\mathrm{eq}}=\pm 1.5\text{ pp}$: $\texttt{M5}-\texttt{M2}=-1.67\text{ pp}$, 95\% CI $[-4.16, +0.82]$, $p_{\mathrm{Holm}}=0.286$; $\texttt{M5}-\texttt{M4}=-1.56\text{ pp}$, $[-3.73, +0.62]$, $p_{\mathrm{Holm}}=0.286$; MLP, $\delta_{\min}=+1.5\text{ pp}, \Delta_{\mathrm{eq}}=\pm 1.0\text{ pp}$: $\texttt{M5}-\texttt{M2}=-0.57\text{ pp}$, $[-1.65, +0.50]$, $p_{\mathrm{Holm}}=0.533$; $\texttt{M5}-\texttt{M4}=+0.36\text{ pp}$, $[-1.24, +1.97]$, $p_{\mathrm{Holm}}=0.626$). While TOST equivalence remains inconclusive between neutral and mildly harmful, nominal 95\% CI upper bounds already exclude meaningful positive superiority ($+\delta_{\min}$) on both SNN contrasts ($+0.82, +0.62 < +2.0\text{ pp}$) and on MLP $\texttt{M5}-\texttt{M2}$ ($+0.50 < +1.5\text{ pp}$).
 \item \emph{Reciprocal adaptation (Family~B):} Under a $+\pi/2$ phase-jump perturbation (\texttt{P1}), live \texttt{M6} shows positive point estimates over open-loop replay \texttt{M7} on both tasks (MLP $+1.15\text{ pp}$ $[+0.29, +2.01]$, unadjusted $p=0.0137$, $p_{\mathrm{Holm}}=0.0684$; SNN $+3.39\text{ pp}$ $[-0.03, +6.80]$, $p_{\mathrm{Holm}}=0.1546$), but neither survives Holm--Bonferroni ($\alpha=0.05$) or meaningful-effect thresholds. Noise-burst (\texttt{P2}) and nominal contrasts are null ($p_{\mathrm{Holm}}\ge 0.240$).
 \item \emph{Competitive performance (Family~B):} On sparse LIF SNNs, \texttt{M5} is statistically significantly worse than both strongest prior static baselines (\texttt{M0a-Supervised-AdamW}: $-4.28\text{ pp}$ $[-6.83, -1.72]$, $p_{\mathrm{Holm}}=0.0180$; \texttt{M0b-Static-GSDR-0.90}: $-3.00\text{ pp}$ $[-5.11, -0.89]$, $p_{\mathrm{Holm}}=0.0382$). On the non-saturated MLP, \texttt{M5} is indistinguishable from \texttt{M0a} and \texttt{M0b} ($p_{\mathrm{Holm}}=0.925$).
-\item \emph{Total-cost efficiency and DC dissection:} Including AdEx simulation, \texttt{M5} and \texttt{M6} add $+121.4\%$ and $+301.2\%$ wall-time overhead over \texttt{M0a} on SNNs ($2.35\times$--$4.20\times$ lower accuracy per second) and $+67.7\%$ to $+105.0\%$ on MLPs. Across constant arms, static DC $\bar{\alpha}$ dominates accuracy (monotone upward on SNNs, monotone downward on noisy MLPs), whereas oscillatory covariance is negative on both tasks (Supplementary Note~S3, Table~S3).
+\item \emph{Total-cost efficiency and DC dissection:} Including AdEx simulation, \texttt{M5} and \texttt{M6} add $+121.4\%$ and $+301.2\%$ wall-time overhead over \texttt{M0a} on SNNs ($2.35\times$--$4.20\times$ lower accuracy per second) and $+67.7\%$ to $+105.0\%$ on MLPs. Across constant arms, static DC $\bar{\alpha}$ dominates accuracy (monotone upward on SNNs, monotone downward on noisy MLPs), whereas oscillatory covariance $\operatorname{Cov}(\alpha, S{-}R)$ is negative on SNNs ($-0.0069$ \texttt{M5}, $-0.0064$ \texttt{M6}) and positive on MLPs ($+34.89$ \texttt{M5}, $+35.53$ \texttt{M6}; Supplementary Note~S3, Table~S3).
 \end{enumerate}
 
 \begin{figure}[H]
@@ -539,8 +540,16 @@ Table~\ref{tab:p5e} and Figure~\ref{fig:p5e} establish three clear empirical out
 \label{fig:p5e}
 \end{figure}
 
+\section{Methods}
+\label{sec:methods}
+All artificial neural network (ANN), leaky integrate-and-fire (LIF), adaptive exponential integrate-and-fire (AdEx \citep{Brette2005}), and four-compartment Hodgkin--Huxley \citep{Hodgkin1952} experiments ran in \texttt{JaxFNE~0.5.17} \citep{JaxFNE} and Optax using decoupled weight decay (\texttt{AdamW} \citep{Loshchilov2019}) or cosine-decayed SGD baselines on paired random seeds ($n=5$ for \texttt{P4b}--\texttt{P4g} ANN benchmarks, $n=8$ for \texttt{P4g}--\texttt{P5a} LIF SNN benchmarks, and $n=12$ for confirmatory \texttt{P5c}--\texttt{P5e} studies). All paired contrasts report mean differences, nominal $95\%$ $t$-intervals ($\mathrm{df}=n-1$), and Holm--Bonferroni adjusted $p$-values where multiple arms are compared; pre-registered non-inferiority gates in \texttt{P5e} use one-sided $95\%$ upper confidence bounds on paired symmetric log-ratios validated against a planted-harm control (\texttt{Static-0.05}). Oscillatory mixing studies (\texttt{P5a}--\texttt{P5c}) evaluate whether biological rhythm phase \citep{Buzsaki2004} confers coordination advantages beyond DC mean matching. Machine-checked proofs (\textbf{T1--T27}, 46 declarations) are verified in Lean~4.28.0 + Mathlib~v4.28.0 under \texttt{formal/agsdr\_lean/} with zero \texttt{sorry}, zero \texttt{admit}, and standard axioms only.
+
 \section{Discussion and Outlook}
 \label{sec:discussion}
 Across Theorems~\textbf{T1--T27} and the empirical studies in Sections~\ref{sec:synthetic}--\ref{sec:p5e}, eight bounded conclusions emerge. First, label-free mixing offers conditional gains under corrupted supervision, sparse deeper $16\times 16$ MLPs, and continual consolidation, whereas tuned static GSDR and compute-matched \texttt{AdamW} remain competitive on benign stationary tasks. Second, augmenting gradients with parameter and activity state resolves the \textbf{T15} minimax regret barrier (\textbf{T17}), while SNN persistence benefits require pairing $K_R=5$ with adaptive attenuation ($\alpha_t > 0.5$). Third, second-order stochastic geometry ($\operatorname{tr}(H\Sigma_G)$ and lag autocovariance, \textbf{T20--T22}) governs when auxiliary variability aids saddle escape vs.\ slows valley convergence. Fourth, prescribed oscillatory alignment shifts cycle-averaged learning independently of mean $\alpha_0$ (\textbf{T23--T25}) and improves sparse LIF SNNs across $4$--$20\text{ Hz}$. Fifth, genuine recurrent E--I spiking networks generate coherent rhythms that scale coupling with causal PLV $r$ (\textbf{T26a}), but non-sinusoidal duty cycles shift realized $\bar{\alpha}$. Sixth, in our confirmatory nine-arm mechanistic identification study (Section~\ref{sec:mech_id}), endogenous oscillatory mixing did not establish temporal-coordination superiority over mean-matched or circularly shifted controls, underperformed strong static baselines on sparse SNNs, yielded no Holm-significant live reciprocal gain, and incurred $+67.7\%$--$+301.2\%$ total simulation overhead. Seventh, the minimal nonoscillatory state-dependent reference (Section~\ref{sec:p5d}) beats closed-loop oscillatory mixing on sparse SNNs ($3.13\times$ higher efficiency at zero oscillator cost), while revealing that unsmoothed online mixing destabilizes \texttt{AdamW} on stiff Hodgkin--Huxley landscapes. Eighth, in our unconfounded Beat-All validation (Section~\ref{sec:p5e}), curvature-safe and whitened controllers (\texttt{E1}--\texttt{E5}) reduced legacy \texttt{N1} mixing collapse on clean and wrong-prior regimes and achieved the highest point estimates (within $1\text{ SEM}$, untested) on unified MLP and SNN accuracy, but \texttt{E2} trailed its mean-matched control \texttt{N2} across all four biophysical regimes and $0/5$ candidates cleared the unmasked clean-\texttt{B1} non-inferiority gate against $2\times$-step cosine-decayed \texttt{AdamW-WD}; testing whether sparse auxiliary recomputation ($K_R > 1$) with schedule-matched baselines closes this gap remains open.
 
+\paragraph{Synthesis of Confirmatory Studies (\texttt{P5c}--\texttt{P5e}).} Taken together, \texttt{P5c}, \texttt{P5d}, and \texttt{P5e} delineate a clear mechanistic and computational boundary for adaptive mixing: (i) endogenous E--I oscillatory mixing (\texttt{P5c}) showed no temporal-coordination advantage over mean-matched or circularly shifted controls while adding $+67.7\%$--$+301.2\%$ overhead; (ii) a minimal nonoscillatory state-dependent reference (\texttt{P5d}) outperformed closed-loop oscillatory mixing on sparse SNNs at $3.13\times$ higher efficiency and zero oscillator cost while exposing mixing-jitter destabilization on stiff four-compartment Hodgkin--Huxley circuits; and (iii) curvature-safe, whitened, and orthogonal repairs (\texttt{P5e}) eliminated legacy mixing collapse on clean and wrong-prior regimes, yet $0/5$ candidates cleared the unmasked clean-\texttt{B1} non-inferiority gate against $2\times$-step cosine-decayed \texttt{AdamW-WD} and \texttt{E2} trailed its own mean-matched control \texttt{N2} across all four biophysical regimes. No further Beat-All tuning is warranted on this benchmark; adaptive mixing is best understood as a regime-specific tool for corrupted or nonstationary supervision rather than a universal replacement for well-tuned supervised optimizers.
+
+\bibliographystyle{unsrtnat}
+\bibliography{refs}
 \end{document}
