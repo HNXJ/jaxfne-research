@@ -254,7 +254,7 @@ def main() -> None:
                 std_m = _exact_with_map_metrics(i5, K_std, n_e_layers, idx_f_proto)
                 fine = _compute_fine_lfp_decomposition(i5, K_fine, n_e_layers, idx_f_fine)
                 epv = _compute_epv_lag_and_coherence(spk, sp_arm["pop_slices"], DT_MS)
-                # Exact 30-90 Hz cross-spectral phase lag (radians, positive => PV lags E)
+                # Exact 30-90 Hz cross-spectral phase lag (radians, negative => PV lags E under rfft)
                 bin_s = int(round(1.0 / DT_MS))
                 n_ms_ev = spk.shape[0] // bin_s
                 sp_1ms = spk[: n_ms_ev * bin_s].reshape(n_ms_ev, bin_s, spk.shape[1]).sum(axis=1)
