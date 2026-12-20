@@ -5409,6 +5409,10 @@
   {
    "path": "results/fixation_boat/fixation_glo_h3_distractor_memory_v1.json",
    "first_tracked_commit": "HEAD"
+  },
+  {
+   "path": "results/fixation_boat/fixation_glo_spectral_ripple_bridge_v1.json",
+   "first_tracked_commit": "HEAD"
   }
  ]
 }
