@@ -444,3 +444,26 @@ def test_block8_receipt_invariants() -> None:
     assert fac["PFC_GO"]["cells_mean"]["STD+_Ctx-"] < 0.1
     assert fac["PFC_GO"]["cells_mean"]["STD-_Ctx+"] > 2.0
     assert fac["PFC_GO"]["cells_mean"]["STD-_Ctx-"] < 0.1
+
+
+def test_prospective_confirm_script_guards_and_spec_alignment() -> None:
+    """Verify frozen confirmation script interlocks & seed isolation without running GPU/seeds."""
+    import sys
+
+    import pytest
+
+    scripts_dir = str(ROOT / "scripts")
+    if scripts_dir not in sys.path:
+        sys.path.insert(0, scripts_dir)
+    import run_fixation_glo_prospective_confirm_v1 as conf  # noqa: E402
+
+    assert conf.CONF_SEEDS_8 == [2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034]
+    assert 2026 not in conf.CONF_SEEDS_8
+    assert set(conf.CONF_SEEDS_8).isdisjoint(set(conf.DEV_SEEDS_8))
+    assert conf.FROZEN_CONF_R["use_cascade"] is True
+    assert conf.FROZEN_CONF_R["use_dual_sign_pe"] is True
+    assert conf.FROZEN_CONF_R["err_pfc_gain"] == 0.70
+    assert conf.FROZEN_CONF_W == {}
+    assert not conf.OUT_JSON.exists(), "Confirmation receipt must not exist before owner authorization"
+    with pytest.raises(RuntimeError, match="REFUSED"):
+        conf._check_owner_gate(False, conf.OUT_JSON)
