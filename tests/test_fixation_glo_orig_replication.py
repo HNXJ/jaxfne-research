@@ -551,3 +551,105 @@ def test_blocks9_10_11_receipt_invariants() -> None:
     n_id_d0 = sum(1 for v in b11["profile_loss_D0"].values() if v["identifiable_95"])
     n_id_d3 = sum(1 for v in b11["profile_loss_D3"].values() if v["identifiable_95"])
     assert n_id_d0 == 0 and n_id_d3 >= 2
+
+
+def test_prediction_battery_helpers_and_interlocks(tmp_path: Path) -> None:
+    """Verify stratified generator, Holm/BH, seed-aware U-1, OOS U-2, and fail-closed runner."""
+    import sys
+    import pytest
+
+    scripts_dir = str(ROOT / "scripts")
+    if scripts_dir not in sys.path:
+        sys.path.insert(0, scripts_dir)
+
+    from jomission.fixation_boat.glo_prediction_battery import (
+        benjamini_hochberg_fdr,
+        evaluate_unseen_generalization,
+        generate_stratified_nrep_seqs,
+        holm_bonferroni_adjust,
+        seed_aware_overlap_law,
+    )
+    import run_fixation_glo_block10_predictions_confirm_v1 as pconf
+
+    # Exact stratified 80/20 main and 50/50 ctrl counts, zero omissions (tokens in {0, 1})
+    seeds = [2018, 2019, 2020, 2021]
+    main_s = generate_stratified_nrep_seqs(seeds, "main", 100, 4, 123, lo_prob=0.80)
+    ctrl_s = generate_stratified_nrep_seqs(seeds, "ctrl", 80, 4, 456)
+    assert set(np.unique(main_s)).issubset({0, 1})
+    assert set(np.unique(ctrl_s)).issubset({0, 1})
+    for si in range(len(seeds)):
+        dev_tok = 1 if si % 2 == 0 else 0
+        assert int(np.sum(main_s[:, si, -1] == dev_tok)) == 80
+        assert int(np.sum(ctrl_s[:, si, -1] == dev_tok)) == 40
+
+    # Holm-Bonferroni & Benjamini-Hochberg exact values
+    pvals = {"a": 0.0078125, "b": 0.015625, "c": 0.25}
+    h = holm_bonferroni_adjust(pvals)
+    q = benjamini_hochberg_fdr(pvals)
+    assert abs(h["a"] - 3 * 0.0078125) < 1e-12
+    assert abs(h["b"] - 2 * 0.015625) < 1e-12
+    assert abs(h["c"] - 0.25) < 1e-12
+    assert abs(q["a"] - 0.0234375) < 1e-12
+    assert abs(q["b"] - 0.0234375) < 1e-12
+    assert abs(q["c"] - 0.25) < 1e-12
+
+    # Seed-aware U-1 & unseen OOS U-2 on synthetic linear data
+    rep_c = ["C1", "C2", "C3", "C4", "C5"]
+    uns_c = ["U1", "U2"]
+    cos_vals = {"C1": 0.2, "C2": 0.4, "C3": 0.6, "C4": 0.8, "C5": 0.9, "U1": 0.3, "U2": 0.7}
+    synth: dict = {}
+    for nm, cv in cos_vals.items():
+        cs = [cv + 0.01 * (s - 3.5) for s in range(8)]
+        gs = [3.0 - 3.0 * x for x in cs]
+        synth[nm] = {
+            "cos_h_pen_fin": {"per_seed": cs, "mean": float(np.mean(cs))},
+            "GO_hz": {"PFC": {"per_seed": gs, "mean": float(np.mean(gs)), "exact_sign_flip_p_two_sided": 0.0078125}},
+            "LO_hz": {"V1": {"per_seed": [1.0] * 8, "mean": 1.0}},
+        }
+    u1 = seed_aware_overlap_law(synth, rep_c)
+    assert u1["seed_level_pearson_r"]["mean"] < -0.99
+    assert u1["loco_sensitivity"]["loco_r2"] > 0.99
+    u2 = evaluate_unseen_generalization(synth, rep_c, uns_c)
+    assert u2["oos_rmse_hz"] < 1e-6
+
+    # Fail-closed interlocks
+    assert pconf.PRED_CONF_SEEDS_8 == [2035, 2036, 2037, 2038, 2039, 2040, 2041, 2042]
+    pconf.validate_seed_disjointness(pconf.PRED_CONF_SEEDS_8)
+    for bad in ([2026], [2018], [2027], [2034]):
+        with pytest.raises(ValueError, match="Forbidden"):
+            pconf.validate_seed_disjointness(bad)
+    with pytest.raises(SystemExit):
+        pconf.validate_single_shot_interlocks(authorized=False, tier="2", out_path=tmp_path / "new.json")
+    existing = tmp_path / "exists.json"
+    existing.write_text("{}", encoding="utf-8")
+    with pytest.raises(SystemExit):
+        pconf.validate_single_shot_interlocks(authorized=True, tier="2", out_path=existing)
+    assert not pconf.OUT_JSON.exists(), "PRED_CONF_SEEDS_8 must NOT be executed without explicit owner authorization"
+
+
+def test_block10_seedaware_qual_receipt_invariants() -> None:
+    """Verify DEV_SEEDS_8 seed-aware qualification receipt and hard boundaries."""
+    d = json.loads((RESULTS / "fixation_glo_block10_seedaware_qual_v1.json").read_text(encoding="utf-8"))
+    assert d["dev_seeds_8"] == [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025]
+    assert d["seed_2026_executed"] is False
+    assert d["conf_seeds_executed"] is False
+    assert d["pred_conf_seeds_executed"] is False
+    assert d["unseen_perturbations_executed"] is False
+    assert d["zero_omissions_verified"] is True
+    assert d["zero_u_ab_oracle_in_pfc"] is True
+    assert d["v4_direct_bypass"] == 0.0
+    assert d["use_is_stim_flag"] is False
+    assert d["k_v_neural_arms"] == 0.0
+    assert d["admissibility"]["all_pass"] is True
+    assert len(d["conditions"]) == 9
+    u1 = d["seed_aware_overlap_law_U1"]
+    assert u1["seed_level_pearson_r"]["exact_sign_flip_p_two_sided"] < 0.05
+    assert u1["seed_level_spearman_rho"]["exact_sign_flip_p_two_sided"] < 0.05
+    assert u1["seed_level_spearman_rho"]["mean"] < -0.60
+    assert u1["loco_sensitivity"]["loco_r2"] > 0.50
+    for fam, pmap in d["multiplicity"]["within_family_holm_p_sf"].items():
+        if fam == "P_A":
+            assert pmap["FastSOA_minus_Nom_V1_LO"] < 0.05
+            assert pmap["Nom_minus_SlowSOA_PFC_GO"] < 0.05
+        else:
+            assert all(v < 0.05 for v in pmap.values())
