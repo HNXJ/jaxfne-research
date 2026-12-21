@@ -36,6 +36,8 @@ class CRNBestIterateTracker:
         if len(crn_seeds) == 0:
             raise ValueError("crn_seeds must be non-empty")
         self.crn_seeds = tuple(int(s) for s in crn_seeds)
+        if len(set(self.crn_seeds)) != len(self.crn_seeds):
+            raise ValueError("crn_seeds must contain distinct integer seeds")
         self.crn_seed_set = frozenset(self.crn_seeds)
         self.best_score: float = float("inf")
         self.best_params: Any = None
@@ -77,14 +79,18 @@ class CRNBestIterateTracker:
         ind_seeds = tuple(int(s) for s in reeval_seeds)
         if len(ind_seeds) == 0:
             raise ValueError("reeval_seeds must be non-empty")
+        if len(set(ind_seeds)) != len(ind_seeds):
+            raise ValueError("reeval_seeds must contain distinct integer seeds")
         overlap = self.crn_seed_set.intersection(ind_seeds)
         if overlap:
             raise ValueError(f"reeval_seeds must be disjoint from crn_seeds; overlap={sorted(overlap)}")
         reeval_scores = [float(eval_seed_fn(self.best_params, s)) for s in ind_seeds]
-        arr = np.asarray(reeval_scores, dtype=np.float64)
-        mu = float(np.mean(arr))
+        finite_scores = [x for x in reeval_scores if math.isfinite(x)]
+        arr = np.asarray(finite_scores, dtype=np.float64)
+        mu = float(np.mean(arr)) if arr.size else float("inf")
         sd = float(np.std(arr, ddof=1)) if arr.size > 1 else 0.0
-        sem = sd / math.sqrt(max(arr.size, 1))
+        sem = sd / math.sqrt(max(arr.size, 1)) if arr.size else float("inf")
+        gap = (mu - self.best_score) if math.isfinite(mu) else float("inf")
         return CRNBestIterateResult(
             best_params=self.best_params,
             best_crn_score=self.best_score,
@@ -92,7 +98,7 @@ class CRNBestIterateTracker:
             reevaluated_scores=reeval_scores,
             reevaluated_mean=mu,
             reevaluated_sem=sem,
-            selection_optimism_gap=mu - self.best_score,
+            selection_optimism_gap=gap,
             n_candidates_evaluated=len(self.history),
             n_reeval_seeds=len(ind_seeds),
             history=list(self.history),

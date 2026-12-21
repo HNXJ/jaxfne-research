@@ -63,14 +63,17 @@ Architecture: authentic recurrent E–I AdEx PING circuit (`N_E=40, N_I=10, dt_m
 
 - **Reference-gradient uncertainty convergence (`M ∈ {4, 8, 16, 32}` CRN seeds, `t ∈ {0, 15, 50}`, dev seeds `[9101, 9102]`):**
 
-| `M` (CRN seeds) | Mean split-half `cos` | Mean rel. SE `‖SE‖ / ‖ĝ_ref‖` | Mean `soft_ste` `cos` | Mean `stop_reset` `cos` |
+| `M` (CRN seeds) | Mean split-half `cos` | Mean rel. SE `‖SE‖ / ‖ĝ_ref‖` | Mean `soft_ste` `cos` | Mean `stop_reset` `cos` (all 6 / finite 5) |
 | --- | --- | --- | --- | --- |
-| `4` | `0.827` | `0.396` | `-0.053` | `NaN` |
-| `8` | `0.726` | `0.391` | `-0.010` | `NaN` |
-| `16` | `0.922` | `0.267` | `-0.050` | `NaN` |
-| `32` | **`0.955`** | **`0.198`** | **`-0.038`** | `NaN` |
+| `4` | `0.827` | `0.396` | `-0.053` | `NaN` (`5/6` finite) |
+| `8` | `0.726` | `0.391` | `-0.010` | `NaN` (`5/6` finite) |
+| `16` | `0.922` | `0.267` | `-0.050` | `NaN` (`5/6` finite) |
+| `32` | **`0.955`** | **`0.198`** | **`-0.038`** | `NaN` (`+0.256` over finite `5/6`) |
 
-  Relative SE shrinks cleanly as `1/√M` (`0.396 → 0.198` over an `8×` increase in `M`), confirming that simulation noise does **not** explain away surrogate misalignment. Under hard `stop_reset` (`jnp.where(spk_b, Vreset, v_cand)`), reverse-mode AD through `jax.lax.scan` produced `NaN` gradients (while `soft_ste` stayed finite but near-orthogonal/anti-aligned, `cos = -0.038`). Both modes yield the same qualitative closure verdict.
+  Relative SE drops monotonically (`0.396 → 0.198`, a `2.0×` reduction over an `8×` increase in `M`, compared to `√8 ≈ 2.83×` i.i.d. scaling), while split-half self-consistency rises to `0.955` at `M=32`, confirming that Monte Carlo reference noise does **not** explain the surrogate gradient failures. At `M=32`, **both** surrogate reset modes exhibit severe checkpoint-to-checkpoint sign instability rather than smooth near-orthogonality:
+  - `soft_ste_cos` across the 6 checkpoints: `-0.970` (`9101/0`), `-0.703` (`9101/15`), `+0.408` (`9101/50`), `+0.964` (`9102/0`), `+0.838` (`9102/15`), `-0.767` (`9102/50`) (mean `-0.038`).
+  - `stop_reset_cos` across the 6 checkpoints: `+0.980` (`9101/0`), `-0.762` (`9101/15`), `-0.846` (`9101/50`), `+0.988` (`9102/0`), **`NaN`** (`9102/15` only — poisoned the aggregate mean), `+0.921` (`9102/50`) (finite-5 mean `+0.256`).
+  Both modes yield the same qualitative closure verdict: surrogate gradients flip sign violently across the AdEx trajectory and (for `stop_reset`) can emit `NaN`.
 - **Forward spike correspondence:** Both `soft_ste` and `stop_reset` match `simulate_adex` with `max_spike_diff = 0.0` across all 87,500 neuron-steps; `max_v_diff_mV = 24.96` remains a reset-step voltage-trace comparison artifact and does not affect spike-driven observables.
 - **Practical consolidation:** Reusable downstream tracker added at `jomission/crn_best_iterate.py` (`CRNBestIterateTracker`) with unit tests in `tests/test_crn_best_iterate.py` (`4/4` PASS). Defensive guards added to `jomission/jacobian_fusion_gn.py` (`lam <= 0` guard, variance floor `>= 0`).
 - **Status:** **Optimizer investigation CLOSED.** Keep `JF-GN` strictly downstream; do **not** execute `SPEC_ASPB_SCP_P1_CONFIRMATORY.md` unchanged.
