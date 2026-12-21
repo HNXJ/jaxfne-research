@@ -8,8 +8,10 @@ import numpy as np
 
 from jomission.fixation_boat.glo_replication_eval import (
     bivariate_granger_var,
+    calibrated_null_prevalence,
     cluster_perm_1d_minlen,
     evaluate_glo_replication_battery,
+    grade_p1_to_p10,
     linear_hierarchy_slope,
     moving_mean_last,
     unit_prevalence_and_latency,
@@ -156,3 +158,51 @@ def test_block1_block2_block3_receipt_invariants() -> None:
     assert af["k_v"] == 0.0
     assert af["visual_mechanical_leakage_abs_dr"] == 0.0
     assert af["dev_seeds_8_valid_rate_mean"] >= 0.90
+
+
+def test_calibrated_null_prevalence_fpr_and_shape() -> None:
+    rng = np.random.default_rng(2024)
+    ctrl_d = moving_mean_last(rng.normal(0.0, 1.0, size=(32, 36, 50)), k=5)
+    out = calibrated_null_prevalence(ctrl_d, alpha=0.05, min_bins=3, n_splits=5, n_perm=80, rng_seed=5)
+    assert out["n_splits"] == 5
+    assert len(out["pct_any_splits"]) == 5
+    assert 0.0 <= out["pct_any_mean"] <= 15.0
+
+
+def test_hardened_grader_blocks_p6_p7_p9_when_p5_fails() -> None:
+    """P6 MUST NOT be REPRODUCED, and P7/P9 MUST be INCONCLUSIVE when P5 == FAILED."""
+    rng = np.random.default_rng(321)
+    S, Tm, Tc = 4, 20, 16
+    mp3 = rng.normal(5.0, 1.0, size=(S, Tm, 288, 50))
+    mp4 = rng.normal(5.0, 1.0, size=(S, Tm, 288, 50))
+    mpre = rng.normal(5.0, 1.0, size=(S, Tm, 288, 10))
+    cp3 = rng.normal(5.0, 1.0, size=(S, Tc, 288, 50))
+    cp4 = rng.normal(5.0, 1.0, size=(S, Tc, 288, 50))
+    main_lo = np.tile(np.array([True] * 14 + [False] * 6), (S, 1))
+    ctrl_lo = np.tile(np.array([True] * 8 + [False] * 8), (S, 1))
+    plo = {a: {"100": [1.0] * S, "80": [1.0] * S, "12.5": [1.0] * S} for a in ("V1", "V4", "PFC")}
+    res = evaluate_glo_replication_battery(
+        main_p3=mp3,
+        main_p4=mp4,
+        main_pre4=mpre,
+        main_is_lo=main_lo,
+        ctrl_p3=cp3,
+        ctrl_p4=cp4,
+        ctrl_is_lo_ctrl=ctrl_lo,
+        plo_means_hz=plo,
+        n_perm=80,
+    )
+    # Inject synthetic 5% GO prevalence (which previously would have fooled P6 into REPRODUCED)
+    for a in ("V1", "V4", "PFC"):
+        res["areas"][a]["E"]["GO"]["unit_prev_20ms"]["pct_any"]["mean"] = 5.0
+        res["areas"][a]["E"]["LO"]["unit_prev_20ms"]["pct_any"]["mean"] = 70.0
+    res["areas"]["PFC"]["E"]["GO"]["pop_cluster_perm"]["sig"] = False
+    res["areas"]["PFC"]["E"]["GO"]["raw_hz"]["mean"] = -0.10
+    grades = grade_p1_to_p10(res)
+    assert grades["P5"]["grade"] == "FAILED"
+    assert grades["P6"]["grade"] == "FAILED"
+    assert grades["P6"]["note"] == "unestablished_population_go"
+    assert grades["P7"]["grade"] == "INCONCLUSIVE"
+    assert grades["P7"]["note"] == "unestablished_population_go"
+    assert grades["P9"]["grade"] == "INCONCLUSIVE"
+    assert grades["P9"]["note"] == "unestablished_pfc_e_go"

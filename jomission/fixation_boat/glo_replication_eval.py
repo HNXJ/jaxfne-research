@@ -342,6 +342,61 @@ def bivariate_granger_var(x_nt: np.ndarray, y_nt: np.ndarray, order: int = 3) ->
     return float(max(0.0, math.log(var_r / var_f)))
 
 
+def calibrated_null_prevalence(
+    ctrl_d: np.ndarray,
+    *,
+    alpha: float = 0.05,
+    min_bins: int = 3,
+    n_splits: int = 10,
+    n_perm: int = 100,
+    rng_seed: int = 0,
+) -> dict[str, Any]:
+    """Area-specific empirical null prevalence via random disjoint split-halves of ctrl trials.
+
+    Splits physically matched control trials `(n_c, n_u, n_t)` into two equal disjoint
+    halves across `n_splits` draws and runs `unit_prevalence_and_latency`. This measures
+    the actual false-positive prevalence under the exact single-unit firing-rate,
+    autocorrelation, and sparsity structure of each cortical area.
+    """
+    n_c = ctrl_d.shape[0]
+    half = n_c // 2
+    if half < 3:
+        return {
+            "n_splits": 0,
+            "pct_any_mean": 0.0,
+            "pct_pos_mean": 0.0,
+            "pct_neg_mean": 0.0,
+            "pct_any_splits": [],
+            "pct_pos_splits": [],
+            "pct_neg_splits": [],
+        }
+    rng = np.random.default_rng(int(rng_seed))
+    any_s, pos_s, neg_s = [], [], []
+    for sp in range(int(n_splits)):
+        perm = rng.permutation(n_c)
+        a_idx, b_idx = perm[:half], perm[half : 2 * half]
+        r = unit_prevalence_and_latency(
+            ctrl_d[a_idx],
+            ctrl_d[b_idx],
+            alpha=alpha,
+            min_bins=min_bins,
+            n_perm=n_perm,
+            rng_seed=int(rng_seed) + 1000 + sp * 17,
+        )
+        any_s.append(float(r["pct_any"]))
+        pos_s.append(float(r["pct_pos"]))
+        neg_s.append(float(r["pct_neg"]))
+    return {
+        "n_splits": int(n_splits),
+        "pct_any_mean": float(np.mean(any_s)),
+        "pct_pos_mean": float(np.mean(pos_s)),
+        "pct_neg_mean": float(np.mean(neg_s)),
+        "pct_any_splits": any_s,
+        "pct_pos_splits": pos_s,
+        "pct_neg_splits": neg_s,
+    }
+
+
 def granger_asymmetry(area_ts: dict[str, np.ndarray], *, order: int = 3) -> dict[str, float]:
     """Compute FF - FB Granger asymmetry across V1->V4, V4->PFC, V1->PFC."""
     pairs = (("V1", "V4"), ("V4", "PFC"), ("V1", "PFC"))
@@ -640,6 +695,35 @@ def evaluate_glo_replication_battery(
     if hab_p4_minus_p3_first_vs_last is not None:
         results["habituation_adaptation"] = hab_p4_minus_p3_first_vs_last
 
+    # Area-specific calibrated null GO prevalence (split-half control)
+    results["calibrated_null_go_prev"] = {}
+    for area in AREAS:
+        idxs = area_group_indices(area, "E")
+        null_any_s, null_pos_s, null_neg_s = [], [], []
+        for si in range(S):
+            cm_go = ~ctrl_is_lo_ctrl[si]
+            c_sub = cd[si, cm_go][:, idxs, :]
+            cn = calibrated_null_prevalence(
+                c_sub,
+                alpha=0.05,
+                min_bins=3,
+                n_splits=10,
+                n_perm=100,
+                rng_seed=rng_seed + 9000 + si * 53 + hash(area) % 1000,
+            )
+            null_any_s.append(cn["pct_any_mean"])
+            null_pos_s.append(cn["pct_pos_mean"])
+            null_neg_s.append(cn["pct_neg_mean"])
+        obs_any_s = results["areas"][area]["E"]["GO"]["unit_prev_20ms"]["pct_any"]["per_seed"]
+        obs_pos_s = results["areas"][area]["E"]["GO"]["unit_prev_20ms"]["pct_pos"]["per_seed"]
+        results["calibrated_null_go_prev"][area] = {
+            "null_pct_any": seed_inference(null_any_s, metric_kind="descriptive"),
+            "null_pct_pos": seed_inference(null_pos_s, metric_kind="descriptive"),
+            "null_pct_neg": seed_inference(null_neg_s, metric_kind="descriptive"),
+            "excess_over_null_pct_any": paired_contrast(obs_any_s, null_any_s, label=f"{area}_GO_prev_excess_any"),
+            "excess_over_null_pct_pos": paired_contrast(obs_pos_s, null_pos_s, label=f"{area}_GO_prev_excess_pos"),
+        }
+
     results["proposition_grades"] = grade_p1_to_p10(results)
     return results
 
@@ -717,22 +801,36 @@ def grade_p1_to_p10(res: dict[str, Any]) -> dict[str, dict[str, Any]]:
     grades["P5"] = {"grade": g5, "PFC_GO_hz": pfc_go, "V1_GO_hz": v1_go, "V1_sig": v1_sig, "ratio_V1_to_PFC": ratio_v1_pfc}
 
     # P6: GO single-unit sparsity (median 2-20% and <= 0.35 * LO_prev)
+    # Hardened: NEVER grade REPRODUCED while population GO (P5) is unestablished.
     go_prevs = [ar[a]["E"]["GO"]["unit_prev_20ms"]["pct_any"]["mean"] for a in AREAS]
     med_go_prev = float(np.median(go_prevs))
     prev_ratio = med_go_prev / max(med_lo_prev, 1e-6)
-    if 2.0 <= med_go_prev <= 20.0 and prev_ratio <= 0.35:
+    p6_note = None
+    if g5 == "FAILED":
+        g6 = "FAILED"
+        p6_note = "unestablished_population_go"
+    elif 2.0 <= med_go_prev <= 20.0 and prev_ratio <= 0.35:
         g6 = "REPRODUCED"
     elif (20.0 < med_go_prev <= 35.0) or (0.0 < med_go_prev < 2.0 and pfc_go > 0):
         g6 = "PARTIAL"
     else:
         g6 = "FAILED"
-    grades["P6"] = {"grade": g6, "median_go_prev_pct": med_go_prev, "go_over_lo_prev_ratio": prev_ratio}
+    grades["P6"] = {
+        "grade": g6,
+        "median_go_prev_pct": med_go_prev,
+        "go_over_lo_prev_ratio": prev_ratio,
+        **({"note": p6_note} if p6_note else {}),
+    }
 
     # P7: GO non-FF / feedback timing & interaction
     inter = ht["interaction_LO_minus_GO_slope"]
     go_sl = ht["GO_slope_seed_inf"]
     xg_m_pfc = ar["PFC"]["laminar_contrasts"]["GO_XG_minus_M"]["mean"]
-    if (
+    p7_note = None
+    if g5 == "FAILED":
+        g7 = "INCONCLUSIVE"
+        p7_note = "unestablished_population_go"
+    elif (
         inter is not None and inter["mean"] > 0 and inter["exact_sign_flip_p_two_sided"] < 0.05
         and go_sl is not None and go_sl["mean"] <= 0.0
         and xg_m_pfc > 0.0
@@ -749,6 +847,7 @@ def grade_p1_to_p10(res: dict[str, Any]) -> dict[str, dict[str, Any]]:
         "GO_slope": go_sl["mean"] if go_sl else None,
         "interaction_LO_minus_GO": inter["mean"] if inter else None,
         "PFC_XG_minus_M_GO_hz": xg_m_pfc,
+        **({"note": p7_note} if p7_note else {}),
     }
 
     # P8: Granger causality dissociation
@@ -779,25 +878,42 @@ def grade_p1_to_p10(res: dict[str, Any]) -> dict[str, dict[str, Any]]:
     }
 
     # P9: E vs I cell-type recruitment dissociation
-    pv_lo_pos = all(ar[a]["PV"]["LO"]["raw_hz"]["mean"] > 0 for a in AREAS)
-    sst_lo_pos = all(ar[a]["SST"]["LO"]["raw_hz"]["mean"] > 0 for a in AREAS)
-    pfc_e_go = max(abs(ar["PFC"]["E"]["GO"]["raw_hz"]["mean"]), 1e-6)
-    pv_ratio = abs(ar["PFC"]["PV"]["GO"]["raw_hz"]["mean"]) / pfc_e_go
-    sst_ratio = abs(ar["PFC"]["SST"]["GO"]["raw_hz"]["mean"]) / pfc_e_go
+    # Hardened: require positive significant LO in PV/SST AND established PFC E GO before ratio grading.
+    pv_lo_sig = all(ar[a]["PV"]["LO"]["raw_hz"]["mean"] > 0 and ar[a]["PV"]["LO"]["pop_cluster_perm"]["sig"] for a in AREAS)
+    sst_lo_sig = all(ar[a]["SST"]["LO"]["raw_hz"]["mean"] > 0 and ar[a]["SST"]["LO"]["pop_cluster_perm"]["sig"] for a in AREAS)
+    pfc_e_go_raw = float(ar["PFC"]["E"]["GO"]["raw_hz"]["mean"])
+    pfc_pv_go_raw = float(ar["PFC"]["PV"]["GO"]["raw_hz"]["mean"])
+    pfc_sst_go_raw = float(ar["PFC"]["SST"]["GO"]["raw_hz"]["mean"])
+    pfc_e_go = max(abs(pfc_e_go_raw), 1e-6)
+    pv_ratio = abs(pfc_pv_go_raw) / pfc_e_go
+    sst_ratio = abs(pfc_sst_go_raw) / pfc_e_go
     pv_go_sig = ar["PFC"]["PV"]["GO"]["pop_cluster_perm"]["sig"]
     sst_go_sig = ar["PFC"]["SST"]["GO"]["pop_cluster_perm"]["sig"]
-    if pv_lo_pos and sst_lo_pos and (not pv_go_sig) and (not sst_go_sig) and pv_ratio < 0.25 and sst_ratio < 0.25:
+    p9_note = None
+    if g5 == "FAILED":
+        g9 = "INCONCLUSIVE"
+        p9_note = "unestablished_pfc_e_go"
+    elif not (pv_lo_sig and sst_lo_sig):
+        g9 = "INCONCLUSIVE"
+        p9_note = "unestablished_interneuron_lo"
+    elif (not pv_go_sig) and (not sst_go_sig) and pv_ratio < 0.25 and sst_ratio < 0.25:
         g9 = "REPRODUCED"
-    elif pv_lo_pos and sst_lo_pos and max(pv_ratio, sst_ratio) < 0.50:
+    elif max(pv_ratio, sst_ratio) < 0.50:
         g9 = "PARTIAL"
     else:
         g9 = "FAILED"
     grades["P9"] = {
         "grade": g9,
+        "PFC_E_GO_raw_hz": pfc_e_go_raw,
+        "PFC_PV_GO_raw_hz": pfc_pv_go_raw,
+        "PFC_SST_GO_raw_hz": pfc_sst_go_raw,
         "PFC_PV_GO_over_E_GO": pv_ratio,
         "PFC_SST_GO_over_E_GO": sst_ratio,
         "PFC_PV_GO_sig": pv_go_sig,
         "PFC_SST_GO_sig": sst_go_sig,
+        "PV_LO_sig_all_areas": pv_lo_sig,
+        "SST_LO_sig_all_areas": sst_lo_sig,
+        **({"note": p9_note} if p9_note else {}),
     }
 
     # P10: Early-vs-late GO adaptation (descriptive / inconclusive unless localized)
