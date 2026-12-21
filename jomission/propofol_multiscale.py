@@ -780,3 +780,334 @@ def default_macaque_params() -> dict[str, float]:
         "tau_i0_ms": 32.0,
         "tau_slow_gain": 1.15,
     }
+
+
+# ---------------------------------------------------------------------------
+# 5. True Closed-Loop Biophysical TC-RE <-> 4-Region NMM & Surrogates
+# ---------------------------------------------------------------------------
+
+def phase_shuffle_surrogate(x: np.ndarray, seed: int = 0) -> np.ndarray:
+    """Exact FFT phase-randomized surrogate preserving mean, variance, and amplitude spectrum.
+
+    Keeps DC (k=0) and even-N Nyquist strictly real and assigns uniform random phases
+    on [0, 2*pi) to all interior frequencies with Hermitian symmetry.
+    """
+    arr = np.asarray(x, dtype=np.float64)
+    n = int(arr.size)
+    if n < 3:
+        return arr.copy()
+    rng = np.random.default_rng(seed)
+    spec = np.fft.rfft(arr)
+    amps = np.abs(spec)
+    phases = np.angle(spec).copy()
+    n_interior = amps.size - 2 if (n % 2 == 0) else amps.size - 1
+    if n_interior > 0:
+        phases[1 : 1 + n_interior] = rng.uniform(0.0, 2.0 * np.pi, size=n_interior)
+    spec_shuf = amps * np.exp(1j * phases)
+    spec_shuf[0] = spec[0]
+    if n % 2 == 0:
+        spec_shuf[-1] = spec[-1]
+    return np.asarray(np.fft.irfft(spec_shuf, n=n), dtype=np.float64)
+
+
+def iaaft_spectrum_matched_surrogate(
+    x: np.ndarray,
+    seed: int = 0,
+    *,
+    n_iter: int = 25,
+) -> np.ndarray:
+    """Iterative Amplitude Adjusted Fourier Transform (IAAFT) surrogate.
+
+    Simultaneously matches the exact empirical marginal distribution (including
+    non-negativity) and closely matches the power spectral density of ``x``.
+    """
+    arr = np.asarray(x, dtype=np.float64)
+    n = int(arr.size)
+    if n < 3:
+        return arr.copy()
+    rng = np.random.default_rng(seed)
+    sorted_vals = np.sort(arr)
+    target_amps = np.abs(np.fft.rfft(arr))
+    y = rng.permutation(arr)
+    for _ in range(max(1, int(n_iter))):
+        spec = np.fft.rfft(y)
+        phases = np.angle(spec)
+        spec_adj = target_amps * np.exp(1j * phases)
+        spec_adj[0] = target_amps[0] if np.mean(arr) >= 0.0 else -target_amps[0]
+        if n % 2 == 0:
+            spec_adj[-1] = np.real(spec[-1])
+            if np.abs(spec_adj[-1]) > 0.0:
+                spec_adj[-1] = np.sign(spec_adj[-1]) * target_amps[-1]
+        y_spec = np.fft.irfft(spec_adj, n=n)
+        order = np.argsort(y_spec, kind="mergesort")
+        y = np.empty_like(arr)
+        y[order] = sorted_vals
+    return np.asarray(y, dtype=np.float64)
+
+
+def make_open_loop_nmm_runner(
+    cal_p: dict[str, float],
+    *,
+    dt_nmm_ms: float = 0.5,
+    delay_ms: int = 8,
+):
+    """Return a hoisted-JIT 4-region macaque cortical NMM runner with explicit CRN noise.
+
+    Matches the exact delay buffer (8 ms initialized to 0.05) and substep integration
+    used by ``make_closed_loop_tc_nmm_runner`` so replaying ``M5``'s recorded ``s_ampa``
+    trace reproduces ``he_ms`` to machine precision.
+    """
+    inner_nmm = max(1, int(round(1.0 / dt_nmm_ms)))
+    delay_steps = max(1, int(delay_ms))
+    w_cort = jnp.asarray(W_CORT_BASE, dtype=jnp.float64)
+    h_base = jnp.asarray([-47.0, -47.6, -48.4, -49.0], dtype=jnp.float64)
+    w_tc_reg = jnp.asarray([1.3, 1.1, 0.85, 0.70], dtype=jnp.float64)
+
+    q_max_e = float(cal_p["q_max_e"])
+    q_max_i = float(cal_p["q_max_i"])
+    sig_e = float(cal_p["sig_slope_e"])
+    sig_i = float(cal_p["sig_slope_i"])
+    v0_e = float(cal_p["v0_e"])
+    v0_i = float(cal_p["v0_i"])
+    w_ee = float(cal_p["w_ee"])
+    w_ei = float(cal_p["w_ei"])
+    w_ie = float(cal_p["w_ie"])
+    w_ii = float(cal_p["w_ii"])
+    w_cg = float(cal_p["w_cort_gain"])
+    tc_gain = float(cal_p["tc_to_cort_gain"])
+    i_dc = float(cal_p["i_drive_cort"])
+    tau_e0 = float(cal_p["tau_e0_ms"])
+    tau_i0 = float(cal_p["tau_i0_ms"])
+    tau_sg = float(cal_p["tau_slow_gain"])
+
+    @jax.jit
+    def _run(tc_s_ampa_ms: jax.Array, lam_val: float, nmm_eps: jax.Array):
+        lam = jnp.asarray(lam_val, dtype=jnp.float64)
+        tau_e = tau_e0 * (1.0 + tau_sg * jnp.maximum(0.0, lam - 1.0))
+        tau_i = tau_i0 * (1.0 + tau_sg * jnp.maximum(0.0, lam - 1.0))
+
+        def _outer(carry, inp):
+            he, hi, sa_buf = carry
+            sa_cur, eps_ms = inp
+            sa_del = sa_buf[0]
+
+            def _sub_local(c, eps):
+                h_e, h_i = c
+                q_e = q_max_e / (1.0 + jnp.exp(-sig_e * (h_e - v0_e)))
+                q_i = q_max_i / (1.0 + jnp.exp(-sig_i * (h_i - v0_i)))
+                cort_in = w_cg * jnp.matmul(w_cort, q_e)
+                drive_e = w_ee * q_e + cort_in + tc_gain * w_tc_reg * sa_del + i_dc - w_ei * lam * q_i
+                drive_i = w_ie * q_e + 0.3 * cort_in - w_ii * lam * q_i
+                he_n = jnp.clip(h_e + dt_nmm_ms * ((h_base - h_e) + drive_e) / tau_e + 0.22 * jnp.sqrt(dt_nmm_ms) * eps, -85.0, 10.0)
+                hi_n = jnp.clip(h_i + dt_nmm_ms * ((-50.0 - h_i) + drive_i) / tau_i, -85.0, 10.0)
+                return (he_n, hi_n), (he_n, q_e)
+
+            (he_n, hi_n), (he_sub, qe_sub) = jax.lax.scan(_sub_local, (he, hi), eps_ms)
+            sa_buf_n = jnp.concatenate([sa_buf[1:], jnp.atleast_1d(sa_cur)])
+            return (he_n, hi_n, sa_buf_n), (he_sub[0], qe_sub[0])
+
+        init_carry = (
+            h_base,
+            jnp.full((4,), -50.0, dtype=jnp.float64),
+            jnp.full((delay_steps,), 0.05, dtype=jnp.float64),
+        )
+        _, (he_tr, qe_tr) = jax.lax.scan(_outer, init_carry, (tc_s_ampa_ms, nmm_eps))
+        return he_tr, qe_tr
+
+    return _run
+
+
+def make_closed_loop_tc_nmm_runner(
+    cal_p: dict[str, float],
+    *,
+    n_tc: int = 10,
+    n_re: int = 10,
+    dt_tc_ms: float = 0.01,
+    dt_nmm_ms: float = 0.5,
+    delay_ms: int = 8,
+    cort_to_tc_gain: float = 0.06,
+    q_e_ref: float = 1.0,
+):
+    """Return a hoisted-JIT runner for genuine closed-loop Soplata TC-RE <-> 4-region NMM.
+
+    Advances 1.0 ms macro steps with ring-buffer delays of ``delay_ms`` in both directions:
+      - ``cort -> TC``: ``i_cort_fb = clip(cort_to_tc_gain * (qe_del - q_e_ref), -0.2, 0.4)``
+      - ``TC -> cort``: ``sa_del`` (macro-averaged ``s_ampa`` from ``delay_ms`` earlier).
+    """
+    f_const = 96485.3
+    re_mask = jnp.asarray((1.0 - np.eye(n_re)) / max(n_re - 1, 1), dtype=jnp.float64)
+    inner_tc = max(1, int(round(1.0 / dt_tc_ms)))
+    delay_steps = max(1, int(delay_ms))
+
+    w_cort = jnp.asarray(W_CORT_BASE, dtype=jnp.float64)
+    h_base = jnp.asarray([-47.0, -47.6, -48.4, -49.0], dtype=jnp.float64)
+    w_tc_reg = jnp.asarray([1.3, 1.1, 0.85, 0.70], dtype=jnp.float64)
+
+    q_max_e = float(cal_p["q_max_e"])
+    q_max_i = float(cal_p["q_max_i"])
+    sig_e = float(cal_p["sig_slope_e"])
+    sig_i = float(cal_p["sig_slope_i"])
+    v0_e = float(cal_p["v0_e"])
+    v0_i = float(cal_p["v0_i"])
+    w_ee = float(cal_p["w_ee"])
+    w_ei = float(cal_p["w_ei"])
+    w_ie = float(cal_p["w_ie"])
+    w_ii = float(cal_p["w_ii"])
+    w_cg = float(cal_p["w_cort_gain"])
+    tc_gain = float(cal_p["tc_to_cort_gain"])
+    i_dc = float(cal_p["i_drive_cort"])
+    tau_e0 = float(cal_p["tau_e0_ms"])
+    tau_i0 = float(cal_p["tau_i0_ms"])
+    tau_sg = float(cal_p["tau_slow_gain"])
+
+    def _tc_substep(st: dict[str, jax.Array], inp: tuple[jax.Array, jax.Array, jax.Array, jax.Array]):
+        spm, g_h, i_tc_app, i_re_app = inp
+        v_tc = st["v_tc"]
+        v_re = st["v_re"]
+
+        am_tc, bm_tc, ah_tc, bh_tc = _na_rates(v_tc + 35.0)
+        an_tc, bn_tc = _k_rates(v_tc + 25.0)
+        i_na_tc = 90.0 * (st["m_na_tc"] ** 3) * st["h_na_tc"] * (v_tc - 50.0)
+        i_k_tc = 10.0 * (st["n_k_tc"] ** 4) * (v_tc + 100.0)
+
+        ca_safe = jnp.maximum(st["ca_tc"], 1e-12)
+        e_t_tc = 1000.0 * (8.31441 * 309.15) / (2.0 * f_const) * jnp.log(2.0 / ca_safe)
+        v_t_tc = v_tc + 2.0
+        m_t_inf_tc = 1.0 / (1.0 + jnp.exp(-(v_t_tc + 57.0) / 6.2))
+        h_t_inf_tc = 1.0 / (1.0 + jnp.exp((v_t_tc + 81.0) / 4.0))
+        tau_h_tc = (30.8 + (211.4 + jnp.exp((v_t_tc + 113.2) / 5.0)) / (1.0 + jnp.exp((v_t_tc + 84.0) / 3.2))) / 3.73
+        i_t_tc = 2.0 * (m_t_inf_tc ** 2) * st["h_t_tc"] * (v_tc - e_t_tc)
+
+        tau_s_h = 20.0 + 1000.0 / (jnp.exp((v_tc + 71.5) / 14.2) + jnp.exp(-(v_tc + 89.0) / 11.6))
+        h_inf_h = 1.0 / (1.0 + jnp.exp((v_tc + 75.0) / 5.5))
+        alpha_h = h_inf_h / tau_s_h
+        beta_h = (1.0 - h_inf_h) / tau_s_h
+        i_h_tc = g_h * (st["o1_h"] + 2.0 * (1.0 - st["c1_h"] - st["o1_h"])) * (v_tc + 43.0)
+
+        i_leak_tc = 0.01 * (v_tc + 70.0) + 0.0172 * (v_tc + 100.0)
+
+        am_re, bm_re, ah_re, bh_re = _na_rates(v_re + 55.0)
+        an_re, bn_re = _k_rates(v_re + 55.0)
+        i_na_re = 200.0 * (st["m_na_re"] ** 3) * st["h_na_re"] * (v_re - 50.0)
+        i_k_re = 20.0 * (st["n_k_re"] ** 4) * (v_re + 100.0)
+
+        v_t_re = v_re + 4.0
+        m_t_inf_re = 1.0 / (1.0 + jnp.exp(-(v_t_re + 50.0) / 7.4))
+        tau_m_re = (3.0 + 1.0 / (jnp.exp((v_t_re + 25.0) / 10.0) + jnp.exp(-(v_t_re + 100.0) / 15.0))) / 6.81
+        h_t_inf_re = 1.0 / (1.0 + jnp.exp((v_t_re + 78.0) / 5.0))
+        tau_h_re = (85.0 + 1.0 / (jnp.exp((v_t_re + 46.0) / 4.0) + jnp.exp(-(v_t_re + 405.0) / 50.0))) / 3.73
+        i_t_re = 3.0 * (st["m_t_re"] ** 2) * st["h_t_re"] * (v_re - 120.0)
+        i_leak_re = 0.05 * (v_re + 90.0)
+
+        s_gabaa_mean = jnp.mean(st["s_gabaa"])
+        s_gabaa_re = st["s_gabaa"] @ re_mask
+        s_ampa_mean = jnp.mean(st["s_ampa"])
+        g4 = st["g_gabab"] ** 4
+        gabab_mean = jnp.mean(g4 / (g4 + 100.0))
+
+        i_gabaa_tc = 0.069 * spm * s_gabaa_mean * (v_tc + 80.0)
+        i_gabab_tc = 0.001 * gabab_mean * (v_tc + 95.0)
+        i_ampa_re = 0.08 * s_ampa_mean * (v_re - 0.0)
+        i_gabaa_re = 0.069 * spm * s_gabaa_re * (v_re + 80.0)
+
+        dv_tc = i_tc_app - i_na_tc - i_k_tc - i_t_tc - i_h_tc - i_leak_tc - i_gabaa_tc - i_gabab_tc
+        dv_re = i_re_app - i_na_re - i_k_re - i_t_re - i_leak_re - i_ampa_re - i_gabaa_re
+
+        dca_tc = jnp.maximum(-10.0 * i_t_tc / (2.0 * f_const), 0.0) + (0.00024 - st["ca_tc"]) / 5.0
+        dc1 = beta_h * st["o1_h"] - alpha_h * st["c1_h"]
+        dp0 = 0.0004 * (1.0 - st["p0_h"]) - 0.0004 * ((st["ca_tc"] / 0.002) ** 4) * st["p0_h"]
+        p_term = 1.0 - st["p0_h"]
+        do1 = 0.001 * (1.0 - st["c1_h"] - st["o1_h"]) - 0.001 * (p_term / 0.01) * st["o1_h"]
+
+        trans_tc = 1.0 + jnp.tanh(v_tc / 4.0)
+        trans_re = 1.0 + jnp.tanh(v_re / 4.0)
+        ds_ampa = 5.0 * trans_tc * (1.0 - st["s_ampa"]) - st["s_ampa"] / 2.0
+        ds_gabaa = 2.0 * trans_re * (1.0 - st["s_gabaa"]) - st["s_gabaa"] / (5.0 * spm)
+        dr_gabab = 0.5 * (2.0 / (1.0 + jnp.exp(-v_re / 2.0))) * (1.0 - st["r_gabab"]) - 0.0012 * st["r_gabab"]
+        dg_gabab = 0.18 * st["r_gabab"] - 0.034 * st["g_gabab"]
+
+        v_tc_n = jnp.clip(v_tc + dt_tc_ms * dv_tc, -120.0, 80.0)
+        v_re_n = jnp.clip(v_re + dt_tc_ms * dv_re, -120.0, 80.0)
+        spk_tc = jnp.mean((v_tc_n >= 0.0) & (v_tc < 0.0))
+
+        nxt = {
+            "v_tc": v_tc_n,
+            "m_na_tc": jnp.clip(st["m_na_tc"] + dt_tc_ms * (am_tc * (1.0 - st["m_na_tc"]) - bm_tc * st["m_na_tc"]), 0.0, 1.0),
+            "h_na_tc": jnp.clip(st["h_na_tc"] + dt_tc_ms * (ah_tc * (1.0 - st["h_na_tc"]) - bh_tc * st["h_na_tc"]), 0.0, 1.0),
+            "n_k_tc": jnp.clip(st["n_k_tc"] + dt_tc_ms * (an_tc * (1.0 - st["n_k_tc"]) - bn_tc * st["n_k_tc"]), 0.0, 1.0),
+            "h_t_tc": jnp.clip(st["h_t_tc"] + dt_tc_ms * (h_t_inf_tc - st["h_t_tc"]) / tau_h_tc, 0.0, 1.0),
+            "ca_tc": jnp.maximum(1e-7, st["ca_tc"] + dt_tc_ms * dca_tc),
+            "c1_h": jnp.clip(st["c1_h"] + dt_tc_ms * dc1, 0.0, 1.0),
+            "p0_h": jnp.clip(st["p0_h"] + dt_tc_ms * dp0, 0.0, 1.0),
+            "o1_h": jnp.clip(st["o1_h"] + dt_tc_ms * do1, 0.0, 1.0),
+            "v_re": v_re_n,
+            "m_na_re": jnp.clip(st["m_na_re"] + dt_tc_ms * (am_re * (1.0 - st["m_na_re"]) - bm_re * st["m_na_re"]), 0.0, 1.0),
+            "h_na_re": jnp.clip(st["h_na_re"] + dt_tc_ms * (ah_re * (1.0 - st["h_na_re"]) - bh_re * st["h_na_re"]), 0.0, 1.0),
+            "n_k_re": jnp.clip(st["n_k_re"] + dt_tc_ms * (an_re * (1.0 - st["n_k_re"]) - bn_re * st["n_k_re"]), 0.0, 1.0),
+            "m_t_re": jnp.clip(st["m_t_re"] + dt_tc_ms * (m_t_inf_re - st["m_t_re"]) / tau_m_re, 0.0, 1.0),
+            "h_t_re": jnp.clip(st["h_t_re"] + dt_tc_ms * (h_t_inf_re - st["h_t_re"]) / tau_h_re, 0.0, 1.0),
+            "s_ampa": jnp.clip(st["s_ampa"] + dt_tc_ms * ds_ampa, 0.0, 1.0),
+            "s_gabaa": jnp.clip(st["s_gabaa"] + dt_tc_ms * ds_gabaa, 0.0, 1.0),
+            "r_gabab": jnp.clip(st["r_gabab"] + dt_tc_ms * dr_gabab, 0.0, 1.0),
+            "g_gabab": jnp.maximum(0.0, st["g_gabab"] + dt_tc_ms * dg_gabab),
+        }
+        return nxt, (jnp.mean(v_tc_n), spk_tc * (1000.0 / dt_tc_ms), jnp.mean(nxt["s_ampa"]))
+
+    @jax.jit
+    def _run(init_tc_st, spm_val: float, gh_val: float, lam_val: float, nmm_eps: jax.Array):
+        spm = jnp.asarray(spm_val, dtype=jnp.float64)
+        g_h = jnp.asarray(gh_val, dtype=jnp.float64)
+        lam = jnp.asarray(lam_val, dtype=jnp.float64)
+        tau_e = tau_e0 * (1.0 + tau_sg * jnp.maximum(0.0, lam - 1.0))
+        tau_i = tau_i0 * (1.0 + tau_sg * jnp.maximum(0.0, lam - 1.0))
+        i_re_app = jnp.asarray(0.25, dtype=jnp.float64)
+
+        def _outer(carry, eps_ms):
+            tc_st, he, hi, qe_buf, sa_buf = carry
+            qe_del = qe_buf[0]
+            sa_del = sa_buf[0]
+            i_cort_fb = jnp.clip(cort_to_tc_gain * (qe_del - q_e_ref), -0.2, 0.4)
+            i_tc_app = jnp.asarray(0.30, dtype=jnp.float64) + i_cort_fb
+
+            tc_st_n, (vm, sr, sa) = jax.lax.scan(
+                _tc_substep,
+                tc_st,
+                (
+                    jnp.full((inner_tc,), spm),
+                    jnp.full((inner_tc,), g_h),
+                    jnp.full((inner_tc,), i_tc_app),
+                    jnp.full((inner_tc,), i_re_app),
+                ),
+            )
+            vm_m = jnp.mean(vm)
+            sr_m = jnp.mean(sr)
+            sa_m = jnp.mean(sa)
+
+            def _nmm_sub(c, eps):
+                h_e, h_i = c
+                q_e = q_max_e / (1.0 + jnp.exp(-sig_e * (h_e - v0_e)))
+                q_i = q_max_i / (1.0 + jnp.exp(-sig_i * (h_i - v0_i)))
+                cort_in = w_cg * jnp.matmul(w_cort, q_e)
+                drive_e = w_ee * q_e + cort_in + tc_gain * w_tc_reg * sa_del + i_dc - w_ei * lam * q_i
+                drive_i = w_ie * q_e + 0.3 * cort_in - w_ii * lam * q_i
+                he_n = jnp.clip(h_e + dt_nmm_ms * ((h_base - h_e) + drive_e) / tau_e + 0.22 * jnp.sqrt(dt_nmm_ms) * eps, -85.0, 10.0)
+                hi_n = jnp.clip(h_i + dt_nmm_ms * ((-50.0 - h_i) + drive_i) / tau_i, -85.0, 10.0)
+                return (he_n, hi_n), (he_n, q_e)
+
+            (he_n, hi_n), (he_sub, qe_sub) = jax.lax.scan(_nmm_sub, (he, hi), eps_ms)
+            qe_out = qe_sub[0]
+            qe_buf_n = jnp.concatenate([qe_buf[1:], jnp.atleast_1d(jnp.mean(qe_out))])
+            sa_buf_n = jnp.concatenate([sa_buf[1:], jnp.atleast_1d(sa_m)])
+            return (tc_st_n, he_n, hi_n, qe_buf_n, sa_buf_n), (he_sub[0], qe_out, vm_m, sr_m, sa_m, i_cort_fb)
+
+        init_carry = (
+            init_tc_st,
+            h_base,
+            jnp.full((4,), -50.0, dtype=jnp.float64),
+            jnp.full((delay_steps,), q_e_ref, dtype=jnp.float64),
+            jnp.full((delay_steps,), 0.05, dtype=jnp.float64),
+        )
+        _, outs = jax.lax.scan(_outer, init_carry, nmm_eps)
+        return outs  # (he_ms, qe_ms, v_tc_ms, tc_rate_ms, s_ampa_ms, i_cort_fb_ms)
+
+    return _run

@@ -1,23 +1,28 @@
 #!/usr/bin/env python3
-"""Verify notebooks/propofol_multiscale_workflow.ipynb executes end-to-end cleanly.
+"""Verify propofol workflow notebooks execute end-to-end cleanly.
 
 Runs every code cell sequentially inside a SINGLE shared namespace from an isolated
 temporary working directory (clean-CWD test) to prove zero hidden state dependencies.
+
+Usage:
+    python scripts/verify_propofol_notebook.py          # rapid receipt-inspection notebook
+    python scripts/verify_propofol_notebook.py --full   # BOTH rapid and full reproduction notebooks
 """
 
 from __future__ import annotations
 
+import argparse
 import json
 import os
-import sys
 import tempfile
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-NB_PATH = REPO_ROOT / "notebooks" / "propofol_multiscale_workflow.ipynb"
+RAPID_NB_PATH = REPO_ROOT / "notebooks" / "propofol_multiscale_workflow.ipynb"
+FULL_NB_PATH = REPO_ROOT / "notebooks" / "propofol_full_reproduction.ipynb"
 
 
-def verify_notebook(nb_path: Path = NB_PATH, repo_root: Path = REPO_ROOT) -> int:
+def verify_notebook(nb_path: Path = RAPID_NB_PATH, repo_root: Path = REPO_ROOT) -> int:
     nb = json.loads(nb_path.read_text())
     code_cells = [c for c in nb.get("cells", []) if c.get("cell_type") == "code"]
     if not code_cells:
@@ -36,8 +41,14 @@ def verify_notebook(nb_path: Path = NB_PATH, repo_root: Path = REPO_ROOT) -> int
 
 
 def main() -> int:
-    n = verify_notebook()
-    print(f"NOTEBOOK_CLEAN_CWD_OK cells={n}")
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--full", action="store_true", help="Verify both rapid and full reproduction notebooks.")
+    args = ap.parse_args()
+    n_rapid = verify_notebook(RAPID_NB_PATH, REPO_ROOT)
+    print(f"NOTEBOOK_CLEAN_CWD_OK notebook=rapid cells={n_rapid}")
+    if args.full:
+        n_full = verify_notebook(FULL_NB_PATH, REPO_ROOT)
+        print(f"NOTEBOOK_CLEAN_CWD_OK notebook=full cells={n_full}")
     return 0
 
 

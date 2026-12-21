@@ -1,0 +1,111 @@
+{
+  "schema_version": "fresh_agent_propofol_repro.summary.v2",
+  "workflow_guide": "/home/hamm/.cache/claude-tmp/_jaxfne_research_math_work/docs/programme/WORKFLOW_GUIDE_AGENT_NATIVE_PROPOFOL.md",
+  "repro_receipt_path": "/home/hamm/.cache/claude-tmp/fresh_agent_propofol_repro/repro_receipt.json",
+  "tracked_files_modified": false,
+  "overall_status": "PASS",
+  "initial_catch_and_fix": {
+    "initial_overall_status": "FAIL",
+    "defect_caught": "pk_rk4_vs_exp_lt_1e7 failed in both run_propofol_full_reproduction.py (exit 1, script total_s=17.567 s, wall-clock 19.495 s) and propofol_full_reproduction.ipynb#cell2 line 13 (exit 1, wall-clock 1.965 s) because dt=30.0 s was passed to the rk4 vs exp PK comparison, yielding rk4_vs_exp_max_abs_ce_ug_ml=0.003533393837544141 (~3.53e-3, ~35,334x above 1e-7 threshold). Also noted missing repo-root CWD context in workflow guide.",
+    "fix_applied_by_caller": "Updated scripts/run_propofol_full_reproduction.py, notebooks/propofol_full_reproduction.ipynb, and docs/programme/WORKFLOW_GUIDE_AGENT_NATIVE_PROPOFOL.md to use dt=1.0 s for rk4 vs exp comparison and clarify CWD context."
+  },
+  "steps": [
+    {
+      "step": 1,
+      "name": "rapid_notebook_verification",
+      "run": "initial (unchanged)",
+      "command": "python3 /home/hamm/.claude/bin/suite_lock.py --ram-gb 8 --cpus 4 -- env JAX_PLATFORMS=cpu JAX_ENABLE_X64=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONPATH=/home/hamm/.cache/claude-tmp/_jaxfne_math_work:/home/hamm/.cache/claude-tmp/_jaxfne_research_math_work /home/hamm/.venvs/jaxfne/bin/python /home/hamm/.cache/claude-tmp/_jaxfne_research_math_work/scripts/verify_propofol_notebook.py",
+      "cwd": "/mnt/d/cowork",
+      "exit_code": 0,
+      "status": "PASS",
+      "wall_clock_s": 0.148,
+      "note": "NOTEBOOK_CLEAN_CWD_OK notebook=rapid cells=4"
+    },
+    {
+      "step": 2,
+      "name": "full_reproduction_script",
+      "run": "re-run_after_fix",
+      "command": "python3 /home/hamm/.claude/bin/suite_lock.py --ram-gb 8 --cpus 4 -- env JAX_PLATFORMS=cpu JAX_ENABLE_X64=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONPATH=/home/hamm/.cache/claude-tmp/_jaxfne_math_work:/home/hamm/.cache/claude-tmp/_jaxfne_research_math_work /home/hamm/.venvs/jaxfne/bin/python /home/hamm/.cache/claude-tmp/_jaxfne_research_math_work/scripts/run_propofol_full_reproduction.py --out-json /home/hamm/.cache/claude-tmp/fresh_agent_propofol_repro/repro_receipt.json",
+      "cwd": "/mnt/d/cowork",
+      "exit_code": 0,
+      "status": "PASS",
+      "wall_clock_s": 12.402,
+      "script_internal_total_s": 10.537,
+      "note": "FULL_REPRO_PASS; all 12/12 invariants passed"
+    },
+    {
+      "step": 3,
+      "name": "full_notebook_verification",
+      "run": "re-run_after_fix",
+      "command": "python3 /home/hamm/.claude/bin/suite_lock.py --ram-gb 8 --cpus 4 -- env JAX_PLATFORMS=cpu JAX_ENABLE_X64=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONPATH=/home/hamm/.cache/claude-tmp/_jaxfne_math_work:/home/hamm/.cache/claude-tmp/_jaxfne_research_math_work /home/hamm/.venvs/jaxfne/bin/python /home/hamm/.cache/claude-tmp/_jaxfne_research_math_work/scripts/verify_propofol_notebook.py --full",
+      "cwd": "/mnt/d/cowork",
+      "exit_code": 0,
+      "status": "PASS",
+      "wall_clock_s": 10.777,
+      "note": "NOTEBOOK_CLEAN_CWD_OK notebook=rapid cells=4; NOTEBOOK_CLEAN_CWD_OK notebook=full cells=6"
+    }
+  ],
+  "human_dependencies_encountered": {
+    "count": 0,
+    "list": [],
+    "documented_external_dependency_for_primary_empirical_calibration": "Authorized session-level macaque data transfer (docs/programme/DATA_REQUEST_ANDRE_PROPOFOL_V1.md), not required for computational reproduction."
+  },
+  "documentation_ambiguities_and_friction": [
+    "Resolved: pk_rk4_vs_exp_lt_1e7 failed at dt=30.0 s; now passes at dt=1.0 s (rk4_vs_exp=2.65e-9 ug/mL).",
+    "Resolved/noted: guide omitted repo-root CWD context for relative script commands.",
+    "Minor note: guide states runtime '~25-45 s' for full reproduction; observed script total_s=10.537 s (wrapper wall-clock 12.402 s)."
+  ],
+  "key_numerical_outputs_from_repro_receipt": {
+    "jaxfne_sha": "c9d1c144e0b57539167d85e09bbaae2ac9e8a372",
+    "research_sha": "02a5072489ca9be520b20111fa1a6f3951ff8b60",
+    "all_invariants_passed": true,
+    "invariants_passed": "12/12",
+    "timings_s": {
+      "stage1_pk_pd_s": 0.5493652820587158,
+      "stage2_soplata_liang_s": 3.0891432762145996,
+      "stage3_closed_loop_eeg_s": 2.284013509750366,
+      "stage4_calibration_firewall_s": 3.4708094596862793,
+      "stage5_iv_predictions_s": 1.1434292793273926,
+      "total_s": 10.536768436431885
+    },
+    "stage1_pk_pd": {
+      "exact_non_conservation_norm_L_s": 3.2324169340909257e-19,
+      "legacy_non_conservation_norm_L_s": 0.00202849893656821,
+      "rk4_vs_exp_max_abs_ce_ug_ml": 2.6538539144027595e-09,
+      "hill_grad_err_at_ec50": 5.551115123125783e-17
+    },
+    "stage2_soplata_liang": {
+      "soplata_awake_rate_hz": 0.0,
+      "soplata_spm2_rate_hz": 11.733333587646484,
+      "soplata_spm2_alpha_peak_hz": 10.0,
+      "liang_adiabatic_pe_awake": 0.9318394486688067,
+      "liang_adiabatic_pe_loc": 0.9367063641023866
+    },
+    "stage3_closed_loop_eeg": {
+      "closed_loop_replay_max_abs_err": 0.0,
+      "phase_shuffle_max_amp_spec_err": 2.842170943040401e-14,
+      "m5_var1_tau_ms": 35.0650743282743,
+      "dc_var1_tau_ms": 35.1480246377996,
+      "kirchhoff_max_abs_net_current_nA": 0.0,
+      "eeg_parseval_rel_err": 2.4339786575664467e-16
+    },
+    "stage4_calibration_firewall": {
+      "literature_summary_rejected": true,
+      "ready_for_empirical_fit": false,
+      "train_loss": 0.4400141424618778,
+      "fisher_rank": 4,
+      "heldout_rmse_whitened_REPRO_HO_01": 0.9311827746945912,
+      "x_hat": {
+        "ec50_ug_ml": 2.083376213864908,
+        "nmm_lambda_max_add": 0.6056931915290839,
+        "tau_slow_gain": 1.1571251191547018,
+        "k_e0_per_min": 0.4964633719873703
+      }
+    },
+    "stage5_iv_predictions": {
+      "P1_single_bolus_peak_ce_ug_ml_med": 8.174609957317504,
+      "P2_slow_infusion_peak_ce_ug_ml_med": 5.027654273495294,
+      "P6_steady_state_plus_recovery_peak_ce_ug_ml_med": 9.100533260265255
+    }
+  }
+}

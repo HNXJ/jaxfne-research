@@ -11,6 +11,7 @@ Top-level `paper/` keeps **one active folder per drafted programme**; all 22 old
 | 3 | **Fixation-GLO** | [`paper/jomission_fixation_glo_v2_wx/`](./jomission_fixation_glo_v2_wx/) | [`main.pdf`](./jomission_fixation_glo_v2_wx/main.pdf) | **Active** (`main-jaxfne` peer lane); `seed 2026` & `Fixation-OGLO` locked |
 | 4 | **AGSDR** | [`paper/jomission_agsdr/`](./jomission_agsdr/) | [`main.pdf`](./jomission_agsdr/main.pdf) | **Active** (`main-jaxfne` peer lane); `P0–P5b` & Lean `T1–T27` |
 | 5 | **Fixation-OGLO** | *(held prospective)* | — | **Locked** behind owner acceptance of `Fixation-GLO` and omission firewall |
+| 6 | **Multiscale Propofol** | [`paper/jomission_propofol_multiscale/`](./jomission_propofol_multiscale/) | [`main.pdf`](./jomission_propofol_multiscale/main.pdf) | **Exploratory Draft (`BLOCKED_ON_PRIMARY_DATA`)**; literature-constrained macaque model, non-clinical; `J8`/`J7` empirical unclosed |
 
 ## Archived Historical & Frozen Lineages (`paper/_archive/`)
 

@@ -293,3 +293,70 @@ def run_staged_primary_calibration(
             else "Authorized primary macaque session calibration."
         ),
     }
+
+
+def validate_essential_vs_optional_coverage(
+    train_sessions: Sequence[PrimaryMacaqueSession],
+    heldout_sessions: Sequence[PrimaryMacaqueSession],
+    *,
+    has_laminar_depth_coords: bool = False,
+    has_thalamic_recordings: bool = False,
+    has_ei_cell_types: bool = False,
+    has_scalp_eeg: bool = False,
+) -> dict[str, Any]:
+    """Audit essential (Tier 1) vs optional (Tier 2) measurement coverage.
+
+    ``ready_for_empirical_fit`` is ``True`` ONLY when every Tier 1 requirement
+    passes AND all sessions carry ``data_source_class == 'authorized_primary'``.
+    Guaranteed ``False`` for ``'synthetic_schema_test'``.
+    """
+    all_sessions = (*train_sessions, *heldout_sessions)
+    schema_ok = bool(train_sessions)
+    if schema_ok:
+        try:
+            for s in all_sessions:
+                validate_primary_session(s)
+        except ValueError:
+            schema_ok = False
+
+    train_sids = {s.session_id for s in train_sessions}
+    ho_sids = {s.session_id for s in heldout_sessions}
+    train_aids = {s.animal_id for s in train_sessions}
+    ho_aids = {s.animal_id for s in heldout_sessions}
+    disjoint_ok = bool(heldout_sessions) and not (train_sids & ho_sids) and not (train_aids & ho_aids)
+    classes = sorted({s.data_source_class for s in all_sessions}) if all_sessions else []
+    auth_primary = bool(all_sessions) and classes == ["authorized_primary"]
+    loc_roc_ok = bool(all_sessions) and all(
+        (s.t_loc_s is not None and np.isfinite(s.t_loc_s) and s.t_roc_s is not None and np.isfinite(s.t_roc_s))
+        for s in all_sessions
+    )
+    unc_ok = bool(all_sessions) and all(
+        (np.isfinite(s.obs_rate_sd_hz) and s.obs_rate_sd_hz > 0.0 and np.isfinite(s.obs_tau_sd_ms) and s.obs_tau_sd_ms > 0.0)
+        for s in all_sessions
+    )
+
+    essential = {
+        "infusion_log": schema_ok,
+        "animal_metadata": schema_ok,
+        "multi_area_lfp_or_mua": schema_ok,
+        "tau_dom_ms": schema_ok,
+        "loc_roc_markers": loc_roc_ok,
+        "positive_observation_uncertainty": unc_ok,
+        "disjoint_holdout_split": disjoint_ok,
+        "authorized_primary_source_class": auth_primary,
+    }
+    optional = {
+        "blood_propofol_assays": bool(all_sessions) and any(s.plasma_conc_ug_ml is not None for s in all_sessions),
+        "laminar_depth_coords": bool(has_laminar_depth_coords),
+        "thalamic_recordings": bool(has_thalamic_recordings),
+        "ei_cell_types": bool(has_ei_cell_types),
+        "scalp_eeg": bool(has_scalp_eeg),
+    }
+    return {
+        "data_source_classes": classes,
+        "essential_coverage": essential,
+        "optional_coverage": optional,
+        "missing_essential": [k for k, v in essential.items() if not v],
+        "present_optional": [k for k, v in optional.items() if v],
+        "ready_for_empirical_fit": all(essential.values()),
+    }

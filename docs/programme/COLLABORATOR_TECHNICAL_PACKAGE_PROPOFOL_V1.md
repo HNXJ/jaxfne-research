@@ -34,4 +34,12 @@
 | **Evidential strength** | **Moderate (literature-constrained)** | No primary macaque recordings yet; cross-paper summary pairing flagged explicitly. |
 | **Established contribution** | **High diagnostic & engineering value** | Repaired 97.6% PK bug, awake TC bug, PE dissection, reusable OED & EEG provenance. |
 | **Communication** | **Ready for owner review** | 5 clean figures, verified clean-CWD notebook, LaTeX update package, traceability matrix. |
-| **Request coverage** | **Noncompensatory: 9 fulfilled (with `J7` exploratory-only), 1 preserved negative, 1 blocked on primary data (`J8` + empirical `J7`)** | See `TRACEABILITY_JASON_PROPOFOL_REQUESTS.md`. |
+| **Request coverage** | **Noncompensatory: Complete Fulfillment NOT CLOSED — `J8` & `J7` (empirical) remain `BLOCKED_ON_PRIMARY_DATA`; `J4` & `J6` preserve negative results** | See `TRACEABILITY_JASON_PROPOFOL_REQUESTS.md`. |
+
+## 5. Final Closure Controls & Reproducibility Update
+- **5-seed closed-loop TC–NMM vs surrogates (`propofol_final_closure_controls_v1.json`):** Exact bit-for-bit open-loop replay (`0.0`), FFT phase-shuffle (`5.68e-14`), IAAFT (`0.086` PSD err), matched-DC, and NMM-only. **Honest negative revision:** the earlier single-seed `1.73x` open-loop PAC difference does **not** hold across 5 independent seeds (`0/4` paired 95% CIs exclude zero at either `gain=0.06` or `0.25`). Thalamic peak shifts cleanly (`10.67 -> 11.07 Hz` at `0.06`; `12.00 Hz` at `0.25`).
+- **Population size (`N_TC = N_RE in {10, 20, 50}`, 5 seeds):** Stable (`TC rate 22.45–22.80 Hz`, `peak 11.0–11.1 Hz`, `alpha coh 0.172–0.175`, `PAC 0.0102–0.0117`).
+- **EEG exact factorization:** Raw `8.33e8 = 3.21e5 (dipole scale) x 2.60e3 (depth 7 vs 2 cm)` (`rel_err = 4.29e-16`), `V * sigma` spread `1.91e-16`, `P * sigma^2` spread `9.23e-16`; `4.79e3` coherent / `2.30e6` incoherent thalamic cells needed for `1%` of cortical proxy RMS.
+- **Full reproduction & fresh independent agent:** `scripts/run_propofol_full_reproduction.py` + `notebooks/propofol_full_reproduction.ipynb` verified by fresh executor (`12/12` invariants PASS in `10.5s`, `0` human dependencies; caught & fixed `dt=30 s -> 1 s` PK RK4 bug).
+- **Compiled manuscript & supplement:** `paper/jomission_propofol_multiscale/{main.pdf,supplement.pdf}` (`8p` + `2p`, 0 errors/warnings/overfull, non-clinical draft banner).
+- **Primary-data spec:** `docs/programme/SPEC_PROPOFOL_PRIMARY_CALIBRATION_V1.md` + `validate_essential_vs_optional_coverage` (`ready_for_empirical_fit == False` for synthetic).

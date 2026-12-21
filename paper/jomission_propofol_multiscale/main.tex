@@ -1,0 +1,386 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{microtype}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!50!black,
+  citecolor=blue!50!black,
+  urlcolor=blue!50!black
+}
+
+\title{Mass-Conserving Multiscale Propofol Modeling Separates\\
+Cortical Slowing from Unestablished Closed-Loop Thalamic PAC}
+\author{HN}
+\date{Exploratory Draft --- December 2026}
+
+\begin{document}
+\maketitle
+
+\noindent\fbox{\parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}{%
+\small\textbf{Status Notice.} Exploratory, literature-constrained macaque modeling
+draft; \textbf{not ready for submission}. Primary session-level macaque
+calibration and empirically constrained intravenous dosing predictions remain
+blocked on authorized primary recordings (see Section~\ref{sec:primary_spec}).
+No human clinical dosing claims or monkey-to-human translations are made.}}
+
+\begin{abstract}
+Propofol anesthesia produces coordinated changes across pharmacokinetics,
+pharmacodynamics, thalamocortical bursting, and cortical network stability, yet
+multiscale models frequently conflate unit defects, uncalibrated observation
+proxies, and single-seed dynamical fluctuations with genuine circuit
+mechanisms. We construct and audit a modular, differentiable multiscale
+macaque model linking a weight-scaled three-compartment Schnider
+pharmacokinetic and effect-site system, a Hill pharmacodynamic mapping, a
+reconciled biophysical thalamocortical--reticular circuit, and a four-region
+cortical neural mass model (PFC, FEF, PPC, STG) with physically typed dipolar
+forward operators. Source-grounded auditing repaired two defects in an earlier
+prototype: omitted volume ratios produced a 97.6\% mass-balance error
+(reduced to $3.23\times 10^{-19}\,\mathrm{L\,s^{-1}}$), and shifted channel
+gating produced spurious awake thalamic firing ($1.16$ vs.\ $0.00\,\mathrm{Hz}$).
+By contrast, the reported permutation-entropy drop in a published neural mass
+model did not reproduce across five controls, including non-adiabatic
+second-order synaptic filtering, and is preserved as a negative result. Under
+five-seed matched comparisons with exact bit-for-bit open-loop replay and
+amplitude-preserving phase-shuffled and IAAFT surrogates, genuine closed-loop
+thalamocortical feedback shifts thalamic peak frequency ($10.67\to 11.07\,\mathrm{Hz}$
+at gain $0.06$, and $12.00\,\mathrm{Hz}$ at gain $0.25$) but does \emph{not}
+establish a statistically robust cortical phase-amplitude coupling advantage
+over simpler controls (all paired 95\% confidence intervals include zero).
+Population scaling from 10 to 50 cells per thalamic population leaves circuit
+metrics stable. Spherical-leadfield auditing factorizes the raw $8.33\times
+10^{8}$ proxy-to-physical alpha power ratio into a $3.21\times 10^{5}$
+dipole-moment scale mismatch times a $2.60\times 10^{3}$ radial depth gain.
+Finally, we qualify covariance-derived Fisher information with a split-half
+unbiased estimator that eliminates $O(1/R)$ Wishart bias and establish a
+fail-closed primary-data calibration specification.
+\end{abstract}
+
+\section{Introduction}
+Multiscale models of general anesthesia must link macroscopic drug infusion
+schedules to cellular ion channels, inter-areal cortical dynamics, and
+extracranial field potentials without introducing silent conservation errors or
+untested mechanistic claims. Recent empirical and modeling studies motivate
+coupling a three-compartment pharmacokinetic (PK) and effect-site model
+\cite{schnider1998}, a biophysical thalamocortical--reticular (TC--RE) circuit
+\cite{soplata2017}, and cortical neural mass dynamics \cite{liang2015} to
+macaque propofol recordings \cite{bastos2021,eisen2024,xiong2024}.
+
+Here we evaluate four scientific questions within a strictly noncompensatory
+qualification framework: (1) whether each component satisfies exact physical
+conservation and reproduces its reference dynamics; (2) whether genuine
+closed-loop TC--RE feedback produces a robust cortical phase-amplitude coupling
+(PAC) advantage beyond open-loop, phase-shuffled, spectrum-matched, and
+constant-drive controls across independent seeds; (3) how physical dipolar
+sources and phenomenological neural-mass proxies compare in scalp EEG forward
+projection; and (4) how covariance-derived Fisher information and staged
+optimal experimental design behave under finite-ensemble stochasticity and
+structural parameter symmetries.
+
+\section{Model Architecture and Component Qualification}
+\label{sec:components}
+
+\subsection{Exact Mass-Conserving Pharmacokinetics and Pharmacodynamics}
+We model weight-scaled three-compartment propofol kinetics in concentration
+coordinates $(C_1, C_2, C_3)$ with effect-site concentration $C_e$ and Hill
+receptor occupancy $\theta(C_e) = C_e^n / (\mathrm{EC}_{50}^n + C_e^n)$
+\cite{schnider1998}. Exact mass conservation requires
+\begin{equation}
+  \frac{d}{dt}\sum_{i=1}^{3} V_i C_i = u(t) - \mathrm{CL}_1 C_1(t),
+  \qquad
+  \bigl(\mathbf{V}^{\top}\mathbf{A}\bigr)_{1:} = \mathbf{0},
+  \label{eq:pk_mass}
+\end{equation}
+where $V_i$ are compartment volumes and $\mathbf{A}$ is the concentration-basis
+transfer matrix. An earlier exploratory prototype omitted the volume-ratio
+factors $V_j/V_i$, yielding a $97.6\%$ peak mass-balance error
+($1677.2\,\mathrm{mg}$ phantom mass vs.\ $42.6\,\mathrm{mg}$ true peak) while
+leaving $C_e(t)$ unchanged via a mass-basis similarity transform. Restoring
+$V_j/V_i$ reduces the non-conservation norm from $2.03\times 10^{-3}$ to
+$3.23\times 10^{-19}\,\mathrm{L\,s^{-1}}$; fourth-order Runge--Kutta and exact
+matrix-exponential integration agree to $2.65\times 10^{-9}\,\mu\mathrm{g\,mL^{-1}}$
+at $\Delta t = 1\,\mathrm{s}$, and automatic differentiation of the Hill
+function at $\mathrm{EC}_{50}$ matches the analytical derivative to
+$5.55\times 10^{-17}$ (Table~\ref{tab:stage1}; Figure~\ref{fig:stage1}).
+
+\subsection{Thalamocortical Reconciliation and Preserved Entropy Discrepancy}
+Reconciling the Soplata et~al.\ \cite{soplata2017} TC--RE circuit against its
+canonical reference removed two prototype discrepancies ($I_H$ gating and a
+$2\,\mathrm{mV}$ shift in reticular $I_T$ activation), restoring the silent
+awake baseline ($0.00\,\mathrm{Hz}$, $v_{\mathrm{sd}}=0.12\,\mathrm{mV}$ vs.\
+spurious $1.16\,\mathrm{Hz}$, $v_{\mathrm{sd}}=6.87\,\mathrm{mV}$) and preserving
+the propofol ($\mathrm{spm}=2$) alpha peak at $10.5\,\mathrm{Hz}$
+(alpha fraction $0.781$).
+
+In contrast, the permutation-entropy (PE) drop reported by Liang et~al.\
+\cite{liang2015} ($0.93/0.80/0.89$ across awake, loss-of-consciousness [LOC],
+and recovery epochs) did not reproduce under any of five controls: literal
+adiabatic stochastic differential equations remain flat ($0.967/0.971/0.967$
+epoch; $\sim 0.93$ cohort), and restoring non-adiabatic second-order
+alpha-function synaptic filtering likewise remains flat
+($0.939/0.945/0.932$ raw). We preserve this discrepancy without parameter
+tuning (Supplement Table~S1).
+
+\begin{table}[t]
+\centering
+\small
+\caption{Component-level verification and preserved negative results.}
+\label{tab:stage1}
+\begin{tabular}{lll}
+\toprule
+Audit & Legacy Prototype & Reconciled / Verified \\
+\midrule
+PK non-conservation norm ($\mathrm{L\,s^{-1}}$) & $2.03\times 10^{-3}$ (97.6\% err.) & $3.23\times 10^{-19}$ \\
+PK RK4 vs.\ exact $\exp$ max $|\Delta C_e|$ ($\mu\mathrm{g\,mL^{-1}}$) & --- & $2.65\times 10^{-9}$ ($\Delta t=1\,\mathrm{s}$) \\
+Hill gradient error at $\mathrm{EC}_{50}$ & --- & $5.55\times 10^{-17}$ \\
+Soplata awake TC rate (Hz) & $1.16$ ($v_{\mathrm{sd}}=6.87\,\mathrm{mV}$) & $0.00$ ($v_{\mathrm{sd}}=0.12\,\mathrm{mV}$) \\
+Soplata propofol ($\mathrm{spm}=2$) alpha peak & $10.5\,\mathrm{Hz}$ & $10.5\,\mathrm{Hz}$ ($\alpha$-frac $0.781$) \\
+Liang adiabatic PE (Aw / LOC / Rec) & flat ($\sim 0.93$ cohort) & $0.967 / 0.971 / 0.967$ \\
+Liang 2nd-order PSP PE (Aw / LOC / Rec) & --- & $0.939 / 0.945 / 0.932$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_component_qual_and_pe_dissection.png}
+\caption{Component qualification and preserved permutation-entropy dissection
+across pharmacokinetic mass conservation, Soplata TC--RE reconciliation, and
+Liang neural mass controls.}
+\label{fig:stage1}
+\end{figure}
+
+\section{Exploratory Literature-Constrained Calibration and Ablations}
+\label{sec:calibration}
+
+Calibrating strictly to published summary targets from macaque NHP1 (Eisen
+et~al.\ \cite{eisen2024} dosing and DeLASE targets paired with Xiong et~al.\
+\cite{xiong2024} firing-rate summaries) produces a dev-seed $\mathrm{VAR}(1)$
+timescale ratio of $1.998\times$ (8-seed mean $2.755\pm 0.538\times$) and
+predicts $2.33\pm 0.52\times$ on strictly held-out NHP2 in the 4-seed coupled
+ablation (8-seed held-out mean $2.393\pm 0.481\times$;
+Figure~\ref{fig:stage2}). This cross-paper pairing is explicitly labeled
+\emph{exploratory literature calibration}, not single-dataset primary fitting.
+
+Linearized Jacobian analysis and seven-mechanism ablations confirm that
+cortical $\mathrm{GABA_A}$ prolongation drives timescale slowing
+($30.57 \to 69.16\,\mathrm{ms}$), whereas mean firing rate and coarse slowing
+alone cannot distinguish dynamic thalamocortical feedback from a matched
+constant input ($\Delta\mathrm{rate}=+0.022\,\mathrm{Hz}$,
+$\Delta\tau=+0.001$; Figure~\ref{fig:stage3}). Exploratory intravenous dosing
+simulations across six protocols (\texttt{P1}--\texttt{P6}) propagate PK/PD
+uncertainty (Figure~\ref{fig:stage4}) and serve solely as macaque model
+hypotheses pending empirical parameter fitting.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_calibration_and_nhp2_heldout.png}
+\caption{Exploratory literature-summary calibration on NHP1 and strictly
+held-out prediction on NHP2. Cross-paper summary pairing is not primary
+experimental-data fitting.}
+\label{fig:stage2}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_mechanistic_discrimination_7mech.png}
+\caption{Linearized Jacobian sensitivity and seven-mechanism ablation matrix
+showing dominant cortical $\mathrm{GABA_A}$ slowing.}
+\label{fig:stage3}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4_dosing_predictions_uncertainty.png}
+\caption{Exploratory macaque intravenous dosing scenarios (\texttt{P1}--\texttt{P6})
+with propagated PK/PD uncertainty. Non-clinical; no human translation claimed.}
+\label{fig:stage4}
+\end{figure}
+
+\section{Closed-Loop Controls, Population Scaling, and EEG Forward Audit}
+\label{sec:closure_controls}
+
+\subsection{Closed-Loop TC--RE Coupling vs.\ Matched Controls}
+To test whether an earlier single-seed PAC increase ($1.73\times$ in open-loop
+projection; Figure~\ref{fig:fig5}) reflects genuine closed-loop biophysical
+dynamics, we implemented bidirectional $8\,\mathrm{ms}$-delayed coupling
+between the reconciled Soplata TC--RE population and the four-region cortical
+NMM inside a single compiled scan with common random numbers (CRN) for cortical
+noise. Across five independent seeds ($T=4000\,\mathrm{ms}$, burn-in
+$1000\,\mathrm{ms}$), replaying the recorded closed-loop TC trace into an
+open-loop NMM reproduces cortical membrane trajectories bit-for-bit
+($\max|\Delta h_e| = 0.0$). Exact FFT phase randomization preserves the
+one-sided amplitude spectrum to $5.68\times 10^{-14}$, while iterative
+amplitude-adjusted Fourier transform (IAAFT) surrogates match the non-negative
+marginal distribution with mean PSD relative error $0.086$ (at gain $0.06$).
+
+Table~\ref{tab:closed_loop} and Figure~\ref{fig:fig6}A summarize the honest
+outcome: at nominal cortical-to-thalamic feedback gain ($0.06$), closed-loop
+coupling raises thalamic firing ($22.40\pm 0.37\,\mathrm{Hz}$ vs.\ autonomous
+$21.33\,\mathrm{Hz}$) and shifts the thalamic peak ($11.07\pm 0.15$ vs.\
+$10.67\,\mathrm{Hz}$), and increases cortical rate relative to NMM-only
+($+0.105\,\mathrm{Hz}$, 95\% CI $[+0.100, +0.110]$, 5/5 positive) and alpha
+power relative to NMM-only ($+2.75$, 95\% CI $[+0.29, +5.22]$). However, on
+Tort PAC modulation index \cite{tort2010}, \textbf{none} of the paired 95\%
+confidence intervals exclude zero against open-loop TC
+($+0.00206$, $[-0.00354, +0.00766]$), phase-shuffled TC
+($+0.00265$, $[-0.00186, +0.00716]$), IAAFT surrogate
+($+0.00146$, $[-0.00536, +0.00829]$), or matched DC
+($+0.00226$, $[-0.00290, +0.00742]$). Increasing feedback gain to $0.25$
+further raises the thalamic peak to $12.00\pm 0.00\,\mathrm{Hz}$
+($\alpha$-fraction $0.624\pm 0.013$), yet again yields zero paired 95\% CIs
+excluding zero on cortical PAC MI (Supplement Table~S2). We therefore conclude
+that a biophysical closed-loop PAC advantage is \emph{not established} under
+these parameters and seed counts.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Five-seed closed-loop vs.\ matched-control cortical observables
+($\text{gain}=0.06$, $N_{\mathrm{TC}}=N_{\mathrm{RE}}=10$,
+$T=4000\,\mathrm{ms}$, burn-in $1000\,\mathrm{ms}$). Values are mean $\pm$ SD.}
+\label{tab:closed_loop}
+\begin{tabular}{lcccc}
+\toprule
+Arm & Tort PAC MI & Alpha Power & Alpha Coh. & Mean Rate (Hz) \\
+\midrule
+M5 closed-loop & $0.00597\pm 0.00357$ & $25.03\pm 7.91$ & $0.110\pm 0.036$ & $1.645\pm 0.056$ \\
+M4 open-loop replay & $0.00597\pm 0.00357$ & $25.03\pm 7.91$ & $0.110\pm 0.036$ & $1.645\pm 0.056$ \\
+M4 open-loop biophys.\ TC & $0.00391\pm 0.00206$ & $21.72\pm 6.75$ & $0.104\pm 0.037$ & $1.641\pm 0.055$ \\
+M4 phase-shuffled TC & $0.00332\pm 0.00174$ & $23.69\pm 7.19$ & $0.107\pm 0.035$ & $1.647\pm 0.055$ \\
+M4 IAAFT surrogate & $0.00451\pm 0.00247$ & $25.48\pm 7.66$ & $0.105\pm 0.036$ & $1.652\pm 0.057$ \\
+M4 matched DC & $0.00371\pm 0.00153$ & $22.38\pm 6.94$ & $0.102\pm 0.037$ & $1.646\pm 0.055$ \\
+M2 NMM only & $0.00372\pm 0.00157$ & $22.28\pm 6.90$ & $0.102\pm 0.037$ & $1.540\pm 0.052$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Population-Size Sensitivity}
+Scaling the closed-loop thalamic circuit across
+$N_{\mathrm{TC}} = N_{\mathrm{RE}} \in \{10, 20, 50\}$ (5 seeds,
+$T=3000\,\mathrm{ms}$, burn-in $1000\,\mathrm{ms}$; Figure~\ref{fig:fig6}B)
+yields tightly consistent macroscopic dynamics: thalamic firing rate
+$22.80\pm 0.45$, $22.45\pm 0.51$, and $22.80\pm 0.45\,\mathrm{Hz}$; thalamic
+peak $11.00\pm 0.00$, $11.10\pm 0.22$, and $11.00\pm 0.00\,\mathrm{Hz}$;
+cortical alpha coherence $0.173\pm 0.029$, $0.175\pm 0.028$, and
+$0.172\pm 0.026$; and cortical Tort PAC MI $0.01025\pm 0.00367$,
+$0.01165\pm 0.00317$, and $0.01112\pm 0.00300$. The higher absolute PAC MI on
+$2\,\mathrm{s}$ windows versus $3\,\mathrm{s}$ windows ($0.011$ vs.\ $0.006$)
+reflects positive finite-window estimation bias of Tort MI.
+
+\subsection{Physical Dipole vs.\ Cortical Proxy EEG Forward Audit}
+Using Kirchhoff-conserved thalamic dipoles ($\max|I_{\mathrm{net}}|=0.0\,\mathrm{nA}$)
+and volumetric laminar Poisson solutions (units $\mathrm{A/m^3}$, $\mathrm{V}$,
+$\mathrm{V/m}$) with Parseval-exact one-sided spectra (relative error
+$1.44\times 10^{-16}$), we decomposed the raw uncalibrated
+proxy-to-physical scalp EEG alpha power ratio ($8.33\times 10^{8}$ for closed-loop
+seed 9211) into exact algebraic factors (relative error $4.29\times 10^{-16}$;
+Figure~\ref{fig:fig6}C):
+\begin{equation}
+  \frac{P_{\mathrm{proxy}}^{\alpha}}{P_{\mathrm{phys}}^{\alpha}}
+  = \underbrace{3.21\times 10^{5}}_{\text{dipole-moment scale}}
+    \times
+    \underbrace{2.60\times 10^{3}}_{\text{radial depth } (7\text{ vs.\ }2\,\mathrm{cm})}.
+  \label{eq:eeg_factor}
+\end{equation}
+Most of the discrepancy arises from the uncalibrated cortical-proxy scale
+($10^{-9}\,\mathrm{A\cdot m/mV}$) relative to a 10-cell thalamic dipole,
+rather than spherical head-geometry attenuation alone. Across conductivity
+$\sigma\in\{0.20, 0.33, 0.45\}\,\mathrm{S/m}$, scalp potential satisfies
+$V\sigma=\mathrm{const}$ to $1.91\times 10^{-16}$ and power satisfies
+$P\sigma^2=\mathrm{const}$ to $9.23\times 10^{-16}$. Reaching $1\%$ of the
+uncalibrated proxy RMS amplitude would require $4.79\times 10^{3}$ coherent
+thalamic cells or $2.30\times 10^{6}$ incoherent cells
+($4.79\times 10^{4}$ / $2.30\times 10^{8}$ for $10\%$).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig5_dynamic_tc_eeg_and_oed.png}
+\caption{Baseline open-loop biophysical TC--NMM comparison, EEG source-class
+separation, and reduced-proxy OED protocol ranking (\texttt{P1}--\texttt{P6}).}
+\label{fig:fig5}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig6_closed_loop_pac_popsize_eeg_audit.png}
+\caption{Final closure controls and covariance convergence: (A) five-seed
+closed-loop vs.\ surrogate Tort PAC MI ($\text{gain}=0.06$); (B) thalamic
+population-size sensitivity ($N=10,20,50$); (C) exact EEG alpha power ratio
+factorization; (D) OED covariance-Fisher plug-in vs.\ split-half unbiased
+estimator and CRN sign-flip permutation null across ensemble size $R$.}
+\label{fig:fig6}
+\end{figure}
+
+\section{Identifiability, CRN-Matched Wishart Convergence, and Reproduction}
+\label{sec:oed_repro}
+
+\subsection{Structural Symmetry and Unbiased Covariance-Fisher Estimation}
+In the adaptive E--I circuit framework, the exact Lie scaling symmetry
+$(g_a, b_a, a(t)) \mapsto (\alpha g_a, b_a/\alpha, a(t)/\alpha)$ yields
+invariance to machine precision ($\le 4.44\times 10^{-16}$ across
+$\alpha\in\{0.25, 0.5, 2.0, 4.0\}$; $\|\mathbf{J}\mathbf{v}_{\mathrm{null}}\|_2
+= 1.58\times 10^{-14}$), and reparameterizing by $\kappa_a = g_a b_a$ restores
+full rank $7/7$ on all 12 protocol--observation cells. The previously failed
+custom experimental-design criterion remains permanently retired
+($w_e = w_c = 0$), and prospective confirmation seeds 9901--9930 remain
+locked and unexecuted.
+
+To separate genuine covariance-derivative Fisher information from
+finite-sample Wishart upward bias, we used three disjoint Ornstein--Uhlenbeck
+realization pools ($R_{\max}=512$ each) to compute both the plug-in CRN trace
+and the split-half unbiased cross-product estimator
+\begin{equation}
+  \bigl[\mathbf{F}_{\mathrm{cov}}^{\mathrm{unb}}\bigr]_{ab}
+  = \frac{1}{4}\!\left[
+      \operatorname{tr}\!\bigl(\mathbf{S}_0^{-1}\partial_a\mathbf{S}_A\mathbf{S}_0^{-1}\partial_b\mathbf{S}_B\bigr)
+    + \operatorname{tr}\!\bigl(\mathbf{S}_0^{-1}\partial_a\mathbf{S}_B\mathbf{S}_0^{-1}\partial_b\mathbf{S}_A\bigr)
+    \right],
+  \label{eq:fcov_unb}
+\end{equation}
+benchmarked against an 80-permutation CRN-matched sign-flip null
+(Figure~\ref{fig:fig6}D). The zero-perturbation null is identically $0.0$, and
+the deterministic $\sigma_{\mathrm{OU}}=0$ control has exact zero covariance
+($\max|\mathbf{S}_{ij}|=3.92\times 10^{-25}$). Plug-in bias decays cleanly as
+$O(1/R)$ (log--log slope $-1.084$ at $\sigma_{\mathrm{OU}}=30\,\mathrm{pA}$,
+fixed shrinkage $0.15$; CRN null slope $-0.971$). At $R=512$ and
+$\sigma_{\mathrm{OU}}=30\,\mathrm{pA}$, the unbiased trace
+$\operatorname{tr}(\mathbf{F}_{\mathrm{cov}}^{\mathrm{unb}})=421.6$ exceeds
+the CRN null 95th percentile ($27.9$) by $15\times$
+($\text{cov fraction}=0.631$, vs.\ inflated plug-in $578.7$ at $R=512$ and
+$3101.6$ at $R=32$). At $\sigma_{\mathrm{OU}}=10\,\mathrm{pA}$ ($R=512$),
+$\operatorname{tr}(\mathbf{F}_{\mathrm{cov}}^{\mathrm{unb}})=4233.6$ exceeds
+the null 95th percentile ($92.2$) by $46\times$.
+
+\subsection{Agent-Native Reproducibility}
+We provide both a rapid receipt-inspection notebook ($<1\,\mathrm{s}$) and a
+full from-scratch computational reproduction pipeline (reads zero archived
+result files; runs in $\approx 11\,\mathrm{s}$ CPU \texttt{float64}). A fresh
+independent agent executing solely from documented public interfaces verified
+all invariants after diagnosing and prompting a fix for a step-size mismatch
+($\Delta t = 30\,\mathrm{s}$ vs.\ $1\,\mathrm{s}$) in the PK integrator check,
+with zero human dependencies for computational reproduction (Supplement
+Section~S3).
+
+\section{Primary-Data Calibration Specification and Open Blockers}
+\label{sec:primary_spec}
+
+Complete fulfillment remains explicitly \textbf{blocked} on authorized
+session-level macaque recordings (essential Tier~1 inputs: continuous pump
+infusion logs, animal metadata/weight, multi-area cortical firing rates,
+DeLASE/VAR(1) timescales, behavioral LOC/ROC timestamps, positive observation
+uncertainties, disjoint animal holdouts, and authorized primary provenance;
+optional Tier~2 inputs: blood propofol assays, laminar depth coordinates,
+thalamic recordings, putative E/I cell types, and simultaneous scalp EEG). The
+automated ingestion firewall hard-rejects literature summaries and guarantees
+that synthetic schema-validation sessions never report readiness for empirical
+fitting.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

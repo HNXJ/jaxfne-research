@@ -62,3 +62,12 @@ Canonical equations, units, parameter ranges, empirical targets, species/PK assu
 | **Contribution** | **High engineering & diagnostic value** | Caught 97.6% prototype PK bug + spurious awake TC firing + ruled out 5 explanations for Liang PE failure. |
 | **Communication** | **Ready for collaborator review** | 4 clean figures, collaborator summary, exact 7-item André data request, reproducible notebook. |
 | **Cost** | **Very low (`~6.9 min` CPU total)** | Hoisted `@jax.jit` + `jax.vmap` kept Stage 5 to `23.3s` and entire suite under `7 min`. |
+
+---
+
+## 4. Final Closure Controls Addendum (`propofol_final_closure_controls_v1.json`, `92.6s`)
+- **Closed-loop vs surrogates (`n=5` seeds, `T=4000 ms`, burn `1000 ms`):** Exact replay `0.0`, phase-shuffle amplitude error `5.68e-14`, IAAFT PSD error `0.086` (`gain=0.06`). On Tort PAC MI, **0/4 paired 95% CIs exclude zero** against open-loop TC (`+0.00206 [-0.00354, +0.00766]`), phase-shuffled (`+0.00265 [-0.00186, +0.00716]`), IAAFT (`+0.00146 [-0.00536, +0.00829]`), or matched-DC (`+0.00226 [-0.00290, +0.00742]`). Same null outcome at `gain=0.25`. Earlier single-seed `1.73x` PAC difference is **not** statistically robust and is preserved honestly as unestablished.
+- **Population scaling (`N=10, 20, 50`, `n=5` seeds, `T=3000 ms`):** Closely invariant (`TC rate 22.80/22.45/22.80 Hz`, `peak 11.00/11.10/11.00 Hz`, `alpha coh 0.173/0.175/0.172`, `PAC 0.01025/0.01165/0.01112`).
+- **EEG audit:** Raw `8.33e8 = 3.21e5 x 2.60e3` (`rel_err=4.29e-16`), `V*sigma` spread `1.91e-16`, `P*sigma^2` spread `9.23e-16`; `N_TC` for 1% cortical RMS: `4.79e3` coherent / `2.30e6` incoherent.
+- **Fresh independent agent reproduction (`propofol_fresh_agent_reproduction_receipt_v1.json`):** `fresh_repro_executor` caught `dt=30 s` vs `1 s` PK RK4 bug; after repair, **12/12 invariants PASS** (`10.5s`, `0` human dependencies) and both rapid & full clean-CWD notebooks exit 0.
+- **Compiled manuscript & primary-data gate:** `paper/jomission_propofol_multiscale/{main.pdf,supplement.pdf}` (`8p` + `2p`, 0 errors/warnings); `SPEC_PROPOFOL_PRIMARY_CALIBRATION_V1.md` keeps `J8` & `J7` (empirical) explicitly `BLOCKED_ON_PRIMARY_DATA`.
