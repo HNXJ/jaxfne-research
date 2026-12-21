@@ -399,3 +399,48 @@ def test_block7_receipt_invariants() -> None:
         "B5_C_Intact_minus_Ablate_PFC_to_V4",
         "B5_C_Intact_minus_Ablate_V4_to_V1",
     }
+
+
+def test_block8_receipt_invariants() -> None:
+    """Verify Block 8 selection, admissibility, double dissociation, and confirm-seed lock."""
+    scr = json.loads((RESULTS / "fixation_glo_block8_screen_v1.json").read_text(encoding="utf-8"))
+    qual = json.loads((RESULTS / "fixation_glo_block8_qualification_v1.json").read_text(encoding="utf-8"))
+
+    for d in (scr, qual):
+        assert d["seed_2026_executed"] is False
+        assert d["zero_omissions_verified"] is True
+        assert d["zero_u_ab_oracle_in_pfc"] is True
+        assert d["v4_direct_bypass"] == 0.0
+        assert d["use_is_stim_flag"] is False
+        assert d["k_v_neural_arms"] == 0.0
+
+    assert qual["fresh_confirmation_executed"] is False
+    assert qual["dev_seeds_8"] == [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025]
+    assert scr["selected_winner"] == "B8_A_GainMatched_DualSign"
+    assert qual["selected_winner"] == "B8_A_GainMatched_DualSign"
+
+    mc = qual["master_comparison_p1_to_p10"]
+    assert set(mc.keys()) == {
+        "B5_B_Cascade_Only",
+        "M_Block8_Selected",
+        "B5_C_Cascade_DualSign_PE",
+        "B5_D_Cascade_DualSign_V1Laminar",
+    }
+    assert mc["M_Block8_Selected"]["physiological_admissible"] is True
+    assert mc["M_Block8_Selected"]["grade_counts"]["REPRODUCED"] == 6
+    assert mc["M_Block8_Selected"]["PFC_tgt_dP4_hz"] < 30.0
+    assert mc["M_Block8_Selected"]["V1_GO_obs_pct"] <= 2.0
+    assert mc["B5_C_Cascade_DualSign_PE"]["physiological_admissible"] is False
+    assert mc["B5_D_Cascade_DualSign_V1Laminar"]["physiological_admissible"] is False
+
+    # 2x2 factorial double dissociation at physiological operating points
+    op = qual["operating_points_2x2"]
+    assert op["STD-_Ctx+"]["V4"]["E"] < 10.0
+    assert op["STD-_Ctx+"]["PFC"]["E"] < 15.0
+    fac = qual["factorial_std_x_context"]
+    assert fac["V1_LO"]["cells_mean"]["STD+_Ctx+"] > 1.0
+    assert fac["V1_LO"]["cells_mean"]["STD-_Ctx+"] < 0.0
+    assert fac["PFC_GO"]["cells_mean"]["STD+_Ctx+"] > 1.0
+    assert fac["PFC_GO"]["cells_mean"]["STD+_Ctx-"] < 0.1
+    assert fac["PFC_GO"]["cells_mean"]["STD-_Ctx+"] > 2.0
+    assert fac["PFC_GO"]["cells_mean"]["STD-_Ctx-"] < 0.1
