@@ -130,3 +130,28 @@ def test_lane_b_symmetry_and_cov_audit_receipt() -> None:
     assert b2["m_features"] == 20
     assert "R_64" in b2["sweep_R_and_estimator"]
     assert "wishart_null_control" in b2["sweep_R_and_estimator"]["R_64"]
+
+
+def test_split_half_unbiased_cov_fisher_oracle() -> None:
+    """Synthetic Gaussian oracle: split-half cross-product removes Wishart upward bias."""
+    rng = np.random.default_rng(9888)
+    m, r_val, n_trials = 6, 40, 200
+    eps = 0.05
+    # Pure null: identical true covariance at +eps and -eps (true F_cov == 0)
+    s0_inv = np.eye(m, dtype=np.float64)
+    plug_vals = []
+    unb_vals = []
+    for _ in range(n_trials):
+        x_pa = rng.standard_normal((r_val, m))
+        x_ma = rng.standard_normal((r_val, m))
+        x_pb = rng.standard_normal((r_val, m))
+        x_mb = rng.standard_normal((r_val, m))
+        dsa = (np.cov(x_pa, rowvar=False) - np.cov(x_ma, rowvar=False)) / (2.0 * eps)
+        dsb = (np.cov(x_pb, rowvar=False) - np.cov(x_mb, rowvar=False)) / (2.0 * eps)
+        plug_vals.append(0.5 * float(np.trace(s0_inv @ dsa @ s0_inv @ dsa)))
+        unb_vals.append(0.5 * float(np.trace(s0_inv @ dsa @ s0_inv @ dsb)))
+    mean_plug = float(np.mean(plug_vals))
+    mean_unb = float(np.mean(unb_vals))
+    se_unb = float(np.std(unb_vals, ddof=1) / np.sqrt(n_trials))
+    assert mean_plug > 10.0 * se_unb, f"Plug-in should show strong positive Wishart bias, got {mean_plug}"
+    assert abs(mean_unb) < 3.5 * se_unb, f"Split-half unbiased should center at 0, got {mean_unb} (se={se_unb})"

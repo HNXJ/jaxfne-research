@@ -1,0 +1,80 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\title{Supplementary Material:\\
+Mass-Conserving Multiscale Propofol Modeling and Controls}
+\author{HN}
+\date{Exploratory Draft --- December 2026}
+
+\begin{document}
+\maketitle
+
+\section*{S1. Extended Component and Closed-Loop Gain Sensitivity}
+
+Table~\ref{tab:s_cl_gain025} reports the secondary five-seed closed-loop
+comparison at elevated cortical-to-thalamic feedback gain ($0.25$). Stronger
+feedback increases thalamic firing ($23.13\pm 0.26\,\mathrm{Hz}$ vs.\
+autonomous $21.33\,\mathrm{Hz}$) and shifts the thalamic peak from
+$10.67\,\mathrm{Hz}$ to $12.00\pm 0.00\,\mathrm{Hz}$ ($\alpha$-fraction
+$0.624\pm 0.013$), yet none of the paired 95\% confidence intervals on cortical
+Tort PAC MI exclude zero.
+
+\begin{table}[h]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4.5pt}
+\caption{Paired 95\% confidence intervals for $\text{M5 closed-loop} - \text{control}$
+on cortical Tort PAC MI ($n=5$ seeds, $T=4000\,\mathrm{ms}$, burn-in $1000\,\mathrm{ms}$).}
+\label{tab:s_cl_gain025}
+\begin{tabular}{lcccc}
+\toprule
+Control Arm & $g=0.06$ $\Delta$ & $g=0.06$ 95\% CI & $g=0.25$ $\Delta$ & $g=0.25$ 95\% CI \\
+\midrule
+M4 open-loop biophys.\ TC & $+0.00206$ & $[-0.00354, +0.00766]$ & $+0.00032$ & $[-0.00099, +0.00163]$ \\
+M4 phase-shuffled TC & $+0.00265$ & $[-0.00186, +0.00716]$ & $+0.00060$ & $[-0.00146, +0.00265]$ \\
+M4 IAAFT surrogate & $+0.00146$ & $[-0.00536, +0.00829]$ & $-0.00011$ & $[-0.00098, +0.00076]$ \\
+M4 matched DC & $+0.00226$ & $[-0.00290, +0.00742]$ & $+0.00052$ & $[-0.00012, +0.00115]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section*{S2. CRN-Matched Wishart Convergence Summary}
+
+\begin{table}[h]
+\centering
+\small
+\caption{Split-half unbiased covariance-Fisher trace vs.\ plug-in CRN trace and
+CRN sign-flip permutation null (fixed shrinkage $0.15$, isotropic $0.5\,\mathrm{mV}$
+observation noise, $m=20$ features).}
+\label{tab:s_wishart}
+\begin{tabular}{lrrrrr}
+\toprule
+Condition & $R$ & $\mathrm{tr}(F_{\mathrm{cov}}^{\mathrm{plug}})$ & $\mathrm{tr}(F_{\mathrm{cov}}^{\mathrm{unb}})$ & Null q95 (unb.) & Bias Slope \\
+\midrule
+$\sigma_{\mathrm{OU}}=10\,\mathrm{pA}$ & 32 & 13704.5 & 5617.2 & 2334.1 & $-1.080$ \\
+$\sigma_{\mathrm{OU}}=10\,\mathrm{pA}$ & 512 & 4766.7 & 4233.6 & 92.2 & --- \\
+$\sigma_{\mathrm{OU}}=30\,\mathrm{pA}$ & 32 & 3101.6 & 327.8 & 628.1 & $-1.084$ \\
+$\sigma_{\mathrm{OU}}=30\,\mathrm{pA}$ & 128 & 1054.0 & 388.6 & 117.0 & --- \\
+$\sigma_{\mathrm{OU}}=30\,\mathrm{pA}$ & 256 & 797.3 & 536.4 & 89.1 & --- \\
+$\sigma_{\mathrm{OU}}=30\,\mathrm{pA}$ & 512 & 578.7 & 421.6 & 27.9 & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section*{S3. Fresh Independent Agent Reproduction Summary}
+
+A fresh independent executor invoked with only the public workflow guide and
+read-only engine pin executed both the rapid receipt-inspection notebook and
+the full from-scratch reproduction script and notebook from clean isolated
+working directories. On the first pass it caught a step-size mismatch
+($\Delta t=30\,\mathrm{s}$ instead of $1\,\mathrm{s}$) in the RK4-versus-exponential
+PK integrator assertion; following repair to $\Delta t=1\,\mathrm{s}$, the full
+reproduction completed in under $20\,\mathrm{s}$ on CPU (\texttt{float64}) with
+zero human dependencies for computational execution. One external dependency
+remains for primary empirical calibration: authorized session-level macaque
+recordings.
+
+\end{document}

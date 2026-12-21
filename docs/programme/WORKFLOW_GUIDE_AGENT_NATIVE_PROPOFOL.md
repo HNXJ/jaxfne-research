@@ -2,45 +2,75 @@
 
 **Programme:** `SCI-PROPOFOL-MULTISCALE`
 **Engine:** Read-only `HNXJ/jaxfne@dev@c9d1c144`
-**Research Repo:** `HNXJ/jaxfne-research` (`_temp_propofol_oed_closure` off `dev@8b1a0afd`)
+**Research Repo:** `HNXJ/jaxfne-research` (`dev`)
 
-This guide allows any fresh researcher or agent — with zero hidden implementation context — to reproduce the complete multiscale propofol workflow using only public interfaces and documented receipts.
+This guide allows any fresh researcher or agent — with zero hidden implementation context — to inspect archived evidence **or** execute full computational reproduction from scratch using only public interfaces and documented commands.
 
-**Environment:** Python `>= 3.11` with `jax`, `numpy`, `scipy`, `matplotlib`, and `pytest`. Set `JAX_ENABLE_X64=1 JAX_PLATFORMS=cpu` and `PYTHONPATH=<jaxfne_root>:<research_root>` for **every** command below.
+**Environment:** Python `>= 3.11` with `jax`, `numpy`, `scipy`, `matplotlib`, and `pytest`. Set `JAX_ENABLE_X64=1 JAX_PLATFORMS=cpu OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1` and `PYTHONPATH=<jaxfne_root>:<research_root>` for **every** command below.
 
 ---
 
-## Step-by-Step Reproducible Pipeline
+## Two Reproducibility Entry Points
 
-1. **Source Reconciliation & Canonical Reference:**
-   - Read `docs/programme/REF_PROPOFOL_MULTISCALE_CANONICAL.md` (equations, units, parameter bounds, prototype bug audit, 7 competing hypotheses) and `docs/programme/TRACEABILITY_JASON_PROPOFOL_REQUESTS.md` (noncompensatory request matrix & dataset inventory).
+| Mode | Entry Point | Reads Archived JSON? | Runtime | Purpose |
+|---|---|---|---|---|
+| **Rapid Evidence Inspection** | `notebooks/propofol_multiscale_workflow.ipynb` | Yes | `< 5 s` | Fast review of archived Stage 1–5 & Lane A/C receipts |
+| **Full Computational Reproduction** | `scripts/run_propofol_full_reproduction.py` or `notebooks/propofol_full_reproduction.ipynb` | **No** (from scratch) | `~11–18 s` | Constructs models, simulates PK/TC/NMM/closed-loop/EEG, tests firewall & synthetic calibration, predicts IV protocols |
+
+### Quick Commands (run from repository root)
+
+1. **Rapid inspection notebook (isolated clean CWD):**
+   ```bash
+   python scripts/verify_propofol_notebook.py
+   ```
+2. **Full from-scratch reproduction script:**
+   ```bash
+   python scripts/run_propofol_full_reproduction.py --out-json /tmp/propofol_repro_receipt.json
+   ```
+3. **Both rapid and full notebooks from isolated clean CWD:**
+   ```bash
+   python scripts/verify_propofol_notebook.py --full
+   ```
+
+---
+
+## Full Research Pipeline (Stages 1–5 + Final Closure Controls)
+
+1. **Canonical Reference & Noncompensatory Matrix:**
+   - Read `docs/programme/REF_PROPOFOL_MULTISCALE_CANONICAL.md` and `docs/programme/TRACEABILITY_JASON_PROPOFOL_REQUESTS.md`.
 2. **Component Qualification (PK/PD, Soplata TC–RE, Liang PE Dissection):**
    - Module: `jomission/propofol_multiscale.py` (reuses `jaxfne.multiscale.pkpd.{CompartmentPKParams, step_compartment_pk, hill_occupancy}`).
-   - Command:
-     ```bash
-     PYTHONPATH=<jaxfne_root>:<research_root> python scripts/run_propofol_stage1_component_qual.py
-     ```
-   - Outputs: `results/propofol/propofol_stage1_component_qual_v1.json` (`~24s` CPU).
-3. **Literature Targets & Primary-Data Firewall:**
-   - Run `scripts/run_propofol_stage2_empirical_prep.py` -> `results/propofol/propofol_stage2_empirical_targets_v1.json`.
-   - When authorized primary macaque data arrive (`docs/programme/DATA_REQUEST_ANDRE_PROPOFOL_V1.md`), pass validated `PrimaryMacaqueSession` bundles into `jomission/propofol_primary_data.py:run_staged_primary_calibration` (strictly rejects `"literature_summary"`).
+   - Script: `scripts/run_propofol_stage1_component_qual.py` -> `results/propofol/propofol_stage1_component_qual_v1.json`.
+3. **Empirical Target Prep & Primary-Data Firewall:**
+   - Script: `scripts/run_propofol_stage2_empirical_prep.py` -> `results/propofol/propofol_stage2_empirical_targets_v1.json`.
+   - Primary-data spec: `docs/programme/SPEC_PROPOFOL_PRIMARY_CALIBRATION_V1.md`.
+   - Ingress: `jomission/propofol_primary_data.py` (`validate_primary_session`, `validate_essential_vs_optional_coverage`, `run_staged_primary_calibration`). Strictly rejects `"literature_summary"` and marks `"synthetic_schema_test"` as `ready_for_empirical_fit == False`.
 4. **Staged Calibration, Held-Out Evaluation & 7-Mechanism Discrimination:**
-   - `scripts/run_propofol_stage3_multiscale_calibration.py` (`~350s` CPU, `NHP1` fit / `NHP2` strictly held out).
-   - `scripts/run_propofol_stage4_mechanistic_discrimination.py` (`~14s` CPU, linearized Jacobian + 7-mechanism ablations).
-5. **Dynamic Biophysical TC–NMM, EEG Provenance & Propofol OED:**
-   - `scripts/run_propofol_lane_a_audit_and_dynamic_tc.py` (compares coupled biophysical `10 TC + 10 RE` vs `matched_dc`/`static`/`NMM-only` on PAC, spectra, transients, coherence; qualifies `jaxfne.multiscale.observation` EEG vs LFP/CSD; ranks IV protocols `P1..P6` by D/E/A-optimality).
-6. **IV Dosing Predictions, Figures & Clean-Room Notebook Verification:**
-   - `scripts/run_propofol_stage5_dosing_predictions.py` (`~23s` CPU, hoisted `@jax.jit`+`vmap`).
-   - `scripts/build_propofol_figures.py` and `scripts/build_propofol_fig5_lane_ac.py` -> `results/propofol/figures/fig1..fig5.png`.
-   - `scripts/verify_propofol_notebook.py` (verifies read-only receipt inspection in `notebooks/propofol_multiscale_workflow.ipynb` from an isolated temp CWD; injects `REPO_ROOT_OVERRIDE`).
+   - `scripts/run_propofol_stage3_multiscale_calibration.py` (`NHP1` fit / `NHP2` strictly held out).
+   - `scripts/run_propofol_stage4_mechanistic_discrimination.py` (linearized Jacobian + 7-mechanism ablations).
+5. **Final Closure Controls (Closed-Loop, Surrogates, Pop-Size, EEG Audit) & OED:**
+   - `scripts/run_propofol_lane_a_audit_and_dynamic_tc.py` (open-loop baseline & IV protocol OED ranking `P1..P6`).
+   - `scripts/run_propofol_final_closure_controls.py` (5-seed true closed-loop `TC <-> NMM` vs exact replay, autonomous open-loop, FFT phase-shuffled, IAAFT, matched-DC, and NMM-only; `N_TC = N_RE in {10, 20, 50}`; exact EEG scale/depth/orientation/conductivity audit).
+6. **IV Dosing Predictions & Figures:**
+   - `scripts/run_propofol_stage5_dosing_predictions.py`.
+   - `scripts/build_propofol_figures.py`, `scripts/build_propofol_fig5_lane_ac.py`, and `scripts/build_propofol_final_closure_figures.py`.
 
 ---
 
-## Reusable Gaps Found Through Actual Execution (No Premature Core Edits)
-1. **Concentration-coordinate PK builder helper:** Research prototypes easily omit $V_j/V_i$ factors when assembling `CompartmentPKParams.rate_matrix_per_s`; `make_macaque_pk_params_exact` in `jomission` solves this cleanly without altering core `jaxfne`.
-2. **CWD-independent notebook harness:** `scripts/verify_propofol_notebook.py` enforces isolated-CWD execution in a shared namespace.
-3. **Split-half Wishart null control for stochastic Fisher traces:** Implemented in `scripts/run_biophys_lane_b_symmetry_and_cov_audit.py` to separate real covariance-derivative information from finite-sample upward bias.
+## Expected Invariants (Verified by Full Reproduction)
 
-## Measured Resource & Intervention Summary
-- **Total Propofol Stage 1–5 compute:** `~412s` CPU (`float64`, capped at 4 CPUs / 8 GiB via host resource-board wrapper `suite_lock.py`).
-- **Human interventions required to unlock primary-data calibration (`J8`):** Authorized primary-data transfer from André Bastos / Earl Miller lab (`DATA_REQUEST_ANDRE_PROPOFOL_V1.md`).
+- `pk_exact_mass_conservation_lt_1e12`: exact PK `||(V^T A)_{1:}||_2 < 1e-12 L/s` (legacy matrix `> 1e-4`).
+- `pk_rk4_vs_exp_lt_1e7`: max `|Delta C_e| < 1e-7 ug/mL`.
+- `hill_grad_err_lt_1e14`: autodiff gradient error at `EC50` `< 1e-14`.
+- `soplata_awake_silent`: `L1_clean` awake TC rate `< 1e-6 Hz` (`spm=2` peak in `8–14 Hz`).
+- `closed_loop_replay_err_lt_1e12`: open-loop replay of closed-loop `s_ampa` matches `he` to `< 1e-12`.
+- `phase_shuffle_amp_err_lt_1e12`: FFT phase-shuffled surrogate preserves exact amplitude spectrum to `< 1e-12`.
+- `eeg_kirchhoff_exact_zero` & `eeg_parseval_err_lt_1e12`: conserved dipolar currents and Parseval-exact PSD.
+- `firewall_rejects_literature_summary` & `synthetic_not_ready_for_empirical_fit`.
+
+---
+
+## Human Dependencies
+
+- **Computational reproduction (Stages 1–5 + final controls):** **0 human dependencies** (fully automated, CPU `float64`).
+- **Primary empirical calibration (`J8`, `J7` empirical):** **1 external dependency** — authorized session-level macaque data transfer (`docs/programme/DATA_REQUEST_ANDRE_PROPOFOL_V1.md`).

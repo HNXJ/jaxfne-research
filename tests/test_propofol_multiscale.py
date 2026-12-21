@@ -129,3 +129,69 @@ def test_lane_a_dynamic_tc_eeg_and_oed_receipt() -> None:
     assert eeg["kirchhoff_max_abs_net_current_nA"] < 1e-12
     assert eeg["eeg_parseval_rel_err"] < 1e-12
     assert len(d["part_c1_propofol_oed_ranking"]["single_protocols"]) == 6
+
+
+def test_closed_loop_replay_parity_and_surrogates() -> None:
+    from jomission.propofol_multiscale import (
+        default_macaque_params,
+        iaaft_spectrum_matched_surrogate,
+        init_soplata_state,
+        make_closed_loop_tc_nmm_runner,
+        make_open_loop_nmm_runner,
+        phase_shuffle_surrogate,
+    )
+
+    p = default_macaque_params()
+    st0 = init_soplata_state(n_tc=4, n_re=4, seed=9209)
+    n_ms = 200
+    nmm_eps = jax.random.normal(jax.random.PRNGKey(9209), (n_ms, 2, 4), dtype=jnp.float64)
+    cl_runner = make_closed_loop_tc_nmm_runner(p, n_tc=4, n_re=4, dt_tc_ms=0.02, dt_nmm_ms=0.5, delay_ms=8, cort_to_tc_gain=0.06)
+    ol_runner = make_open_loop_nmm_runner(p, dt_nmm_ms=0.5, delay_ms=8)
+    he_m5, _, _, _, sa_m5, _ = cl_runner(st0, 2.5, 0.0032, 1.35, nmm_eps)
+    he_rep, _ = ol_runner(sa_m5, 1.35, nmm_eps)
+    assert float(jnp.max(jnp.abs(he_rep - he_m5))) < 1e-12
+
+    sa_np = np.asarray(sa_m5, dtype=np.float64)
+    sa_ps = phase_shuffle_surrogate(sa_np, seed=17)
+    amp_err = float(np.max(np.abs(np.abs(np.fft.rfft(sa_ps)) - np.abs(np.fft.rfft(sa_np)))))
+    assert amp_err < 1e-12
+    assert float(np.max(np.abs(sa_ps - sa_np))) > 1e-4
+
+    sa_ia = iaaft_spectrum_matched_surrogate(sa_np, seed=23, n_iter=25)
+    assert np.allclose(np.sort(sa_ia), np.sort(sa_np), atol=1e-12)
+    assert np.all(sa_ia >= np.min(sa_np) - 1e-12)
+
+
+def test_eeg_conductivity_exact_scaling() -> None:
+    from jaxfne.multiscale.observation import combine_multiscale_eeg
+
+    dip = jnp.full((8,), 1e-9, dtype=jnp.float64)
+    pos = jnp.array([[0.0, 0.0, 0.07]], dtype=jnp.float64)
+    ori = jnp.array([[0.0, 0.0, 1.0]], dtype=jnp.float64)
+    z_off = float(np.sqrt(1.0 - 0.4 ** 2))
+    sens = 0.09 * jnp.array([[0.0, 0.0, 1.0], [0.4, 0.0, z_off], [-0.4, 0.0, z_off]], dtype=jnp.float64)
+    prods = []
+    for sig in (0.20, 0.33, 0.45):
+        v, _ = combine_multiscale_eeg([dip], pos, ori, sens, ["physical_dipolar"], sigma_S_m=sig)
+        prods.append(float(v[0, 0]) * sig)
+    assert max(prods) - min(prods) < 1e-13 * max(abs(p) for p in prods)
+
+
+def test_essential_vs_optional_coverage_firewall() -> None:
+    from jomission.propofol_primary_data import (
+        make_synthetic_schema_session,
+        validate_essential_vs_optional_coverage,
+    )
+
+    syn_tr = make_synthetic_schema_session(session_id="COV_TR", animal_id="SYN_1", seed=9201)
+    syn_ho = make_synthetic_schema_session(session_id="COV_HO", animal_id="SYN_2", seed=9202)
+    res_syn = validate_essential_vs_optional_coverage([syn_tr], [syn_ho])
+    assert res_syn["ready_for_empirical_fit"] is False
+    assert "authorized_primary_source_class" in res_syn["missing_essential"]
+
+    # Mock object tagged authorized_primary passes only when every essential field holds
+    auth_tr = syn_tr.__class__(**{**syn_tr.__dict__, "data_source_class": "authorized_primary"})
+    auth_ho = syn_ho.__class__(**{**syn_ho.__dict__, "data_source_class": "authorized_primary"})
+    res_ok = validate_essential_vs_optional_coverage([auth_tr], [auth_ho])
+    assert res_ok["ready_for_empirical_fit"] is True
+    assert res_ok["missing_essential"] == []
