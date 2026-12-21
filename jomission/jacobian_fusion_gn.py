@@ -53,14 +53,16 @@ def compute_fusion_gain(
     delta_sq = (J_zo_mean - J_ad) ** 2
     if row_wise:
         # Pool across parameter columns per residual row for lower estimator variance
+        v_safe = np.maximum(0.0, J_zo_var_of_mean)
         d2 = np.mean(delta_sq, axis=1, keepdims=True)
-        v_eta = np.mean(J_zo_var_of_mean, axis=1, keepdims=True)
+        v_eta = np.mean(v_safe, axis=1, keepdims=True)
         s_e_sq = np.maximum(0.0, d2 - v_eta)
         K_row = s_e_sq / (s_e_sq + v_eta + eps)
         K = np.broadcast_to(K_row, J_zo_mean.shape).copy()
     else:
-        s_e_sq = np.maximum(0.0, delta_sq - J_zo_var_of_mean)
-        K = s_e_sq / (s_e_sq + J_zo_var_of_mean + eps)
+        v_safe = np.maximum(0.0, J_zo_var_of_mean)
+        s_e_sq = np.maximum(0.0, delta_sq - v_safe)
+        K = s_e_sq / (s_e_sq + v_safe + eps)
     J_hat = J_ad + K * (J_zo_mean - J_ad)
     return K, J_hat
 
@@ -72,6 +74,8 @@ def rockafellar_al_value_and_grad(
     lam: float,
 ) -> tuple[float, np.ndarray, np.ndarray]:
     """Smooth Rockafellar-Wets AL value, gradient wrt theta, and diagonal Gauss-Newton Hessian approximation."""
+    if lam <= 0.0:
+        raise ValueError(f"Rockafellar AL requires lam > 0, got {lam!r}")
     u = np.maximum(0.0, mu + lam * h_vals)
     val = float(np.sum((u * u - mu * mu) / (2.0 * lam)))
     grad = J_h.T @ u

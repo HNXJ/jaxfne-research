@@ -42,7 +42,7 @@ $$
 ## 4. Levenberg–Marquardt Trust Region & Dual Update
 Solve the damped normal equations in the subspace:
 $$
-\delta = -U \big(\hat{J}^\top W \hat{J} + \mu_{\mathrm{lm}} I_k + \mathrm{AL\ curvature}\big)^{-1} \big(\hat{J}^\top W \bar{\rho}_0 + g_{\mathrm{AL}}\big),
+\delta = -U \big(\hat{J}^\top W \hat{J} + \mu_{\mathrm{lm}} \max(\mathrm{mean}(\mathrm{diag}(H)), 10^{-4}) I_k + \mathrm{AL\ curvature}\big)^{-1} \big(\hat{J}^\top W \bar{\rho}_0 + g_{\mathrm{AL}}\big),
 $$
 clamped to trust-region radius $\|\delta\|_2 \le \Delta_{\max}$. Evaluate the gain ratio
 $$

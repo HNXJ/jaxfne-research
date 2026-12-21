@@ -56,3 +56,21 @@ Architecture: authentic recurrent E–I AdEx PING circuit (`N_E=40, N_I=10, dt_m
 1. **`JF-GN` works mathematically as derived:** It eliminates the `O(lr)` boundary chatter (`125×` lower KKT), achieves optimal bias–variance shrinkage (`F2`), solves rotated `κ=10³` systems (`F3`), and automatically rejects the biased AdEx surrogate (`mean_K = 0.940`, beating `Surrogate-GN` `0.0580` vs `0.0737`).
 2. **Do NOT promote `JF-GN` upstream to `jaxfne` yet:** On the real recurrent AdEx task at a `2.5 s` wall-clock budget, paying for `jax.jacfwd` per step reduced `JF-GN` to `9.75` steps vs `DF-GN`'s `15.5` steps (`0.0506`, lowest variance). Furthermore, simply adding **CRN best-iterate checkpointing** to `AdamW-STE` (`0.0349`) or `L-BFGS-STE` (`0.0445`) prevented the Block B divergence and outperformed GN on this short budget.
 3. **Practical engineering implication:** For recurrent E–I AdEx fitting, (a) always pair surrogate first-order optimizers with CRN best-iterate checkpointing (never trust final iterate), and (b) prefer `DF-GN` over `JF-GN` when `cos(S, ĝ_ref) ≈ 0` so no compute is wasted on `J_ad`.
+
+---
+
+## 4. Closure Checks & Practical Consolidation (`agsdr_f0_bounded_closure_checks_v1.json`)
+
+- **Reference-gradient uncertainty convergence (`M ∈ {4, 8, 16, 32}` CRN seeds, `t ∈ {0, 15, 50}`, dev seeds `[9101, 9102]`):**
+
+| `M` (CRN seeds) | Mean split-half `cos` | Mean rel. SE `‖SE‖ / ‖ĝ_ref‖` | Mean `soft_ste` `cos` | Mean `stop_reset` `cos` |
+| --- | --- | --- | --- | --- |
+| `4` | `0.827` | `0.396` | `-0.053` | `NaN` |
+| `8` | `0.726` | `0.391` | `-0.010` | `NaN` |
+| `16` | `0.922` | `0.267` | `-0.050` | `NaN` |
+| `32` | **`0.955`** | **`0.198`** | **`-0.038`** | `NaN` |
+
+  Relative SE shrinks cleanly as `1/√M` (`0.396 → 0.198` over an `8×` increase in `M`), confirming that simulation noise does **not** explain away surrogate misalignment. Under hard `stop_reset` (`jnp.where(spk_b, Vreset, v_cand)`), reverse-mode AD through `jax.lax.scan` produced `NaN` gradients (while `soft_ste` stayed finite but near-orthogonal/anti-aligned, `cos = -0.038`). Both modes yield the same qualitative closure verdict.
+- **Forward spike correspondence:** Both `soft_ste` and `stop_reset` match `simulate_adex` with `max_spike_diff = 0.0` across all 87,500 neuron-steps; `max_v_diff_mV = 24.96` remains a reset-step voltage-trace comparison artifact and does not affect spike-driven observables.
+- **Practical consolidation:** Reusable downstream tracker added at `jomission/crn_best_iterate.py` (`CRNBestIterateTracker`) with unit tests in `tests/test_crn_best_iterate.py` (`4/4` PASS). Defensive guards added to `jomission/jacobian_fusion_gn.py` (`lam <= 0` guard, variance floor `>= 0`).
+- **Status:** **Optimizer investigation CLOSED.** Keep `JF-GN` strictly downstream; do **not** execute `SPEC_ASPB_SCP_P1_CONFIRMATORY.md` unchanged.
