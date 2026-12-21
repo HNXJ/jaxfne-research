@@ -286,3 +286,42 @@ def test_v2_receipts_integrity_and_honesty_invariants() -> None:
         assert arm["llm_token_cost"] == "unknown"
         assert arm["monetary_cost_usd"] == "unknown"
     assert len(w["defect_ledger"]) == 9
+
+
+def test_v3_roc_align_identity_and_shift() -> None:
+    from jomission.propofol_public_loaders import roc_align_series
+
+    t = np.linspace(-100.0, 100.0, 21)
+    ramp = 2.0 * t + 5.0
+    out_id = roc_align_series(t, ramp, 0.0, t)
+    assert np.allclose(out_id, ramp, atol=1e-12)
+    out_sh = roc_align_series(t, ramp, 20.0, np.array([0.0, 10.0]))
+    assert np.allclose(out_sh, np.array([45.0, 65.0]), atol=1e-12)
+
+
+def test_v3_slowwave_and_identifiability_receipt() -> None:
+    p = RES_DIR / "propofol_v3_slowwave_and_identifiability_v1.json"
+    assert p.exists(), f"Missing v3 receipt: {p}"
+    d = json.loads(p.read_text())
+    assert d["schema_version"] == "jaxfne_research.propofol_v3_slowwave_and_identifiability.v1"
+    assert d["data_source_class"] == "public_preprocessed_empirical"
+    assert d["dosing_schedule_provenance"] == "session_metadata_schedule"
+
+    b2 = d["block2_42bin_spectrum_and_tetrads"]
+    assert len(b2["freqs_hz"]) == 42
+    assert b2["freq_shuffle_null"]["perm_level"] == "within_session_before_grand_mean"
+    assert np.isfinite(b2["freq_shuffle_null"]["p_value"])
+    assert b2["tetrad_loc_slow"]["tetrad_ratio_max_min"] > 1.0
+
+    b3 = d["block3_per_unit_sua_and_roc"]
+    assert 0.0 <= b3["awake_silence_frac"] <= 1.0
+    assert 0.0 <= b3["loc_silence_frac"] <= 1.0
+    assert b3["loc_silence_frac"] > b3["awake_silence_frac"]
+    # Time-shuffled null must NOT show large silencing jump
+    assert abs(b3["silence_time_shuffle_control"]["mean"]) < 0.05
+
+    b5 = d["block5_soplata_g4_slow_wave_gate"]
+    assert b5["n_configs"] == 36
+
+    b6 = d["block6_statistical_hygiene_audit"]
+    assert b6["bugfixed_p6_peak_dsw_param_var"] > 0.0

@@ -271,3 +271,198 @@ def make_stepped_infusion_from_session(
         np.where((t_rel_loc_s >= drug_start2_s) & (t_rel_loc_s < drug_end_s), r_maint, 0.0),
     )
     return (rate * float(weight_kg)) / 60.0
+
+
+# ---------------------------------------------------------------------------
+# v3 Append-Only Helpers (unit-level SUA, 42-bin spectra, disjoint DBS, ROC)
+# ---------------------------------------------------------------------------
+
+def _decode_matlab_str_cell(hf: h5py.File, dset: Any) -> list[str]:
+    """Best-effort decode of a MATLAB v7.3 cell array of UTF-16 char vectors."""
+    out: list[str] = []
+    try:
+        arr = np.asarray(dset)
+        for ref in arr.ravel():
+            try:
+                raw = np.asarray(hf[ref]).ravel()
+                chars = "".join(chr(int(c)) for c in raw if int(c) > 0)
+                out.append(chars.strip())
+            except Exception:
+                out.append("")
+    except Exception:
+        pass
+    return out
+
+
+def load_bastos_sua_unit_level(
+    data_dir: Path = DEFAULT_ABASTOS_DIR,
+    *,
+    silence_thresh_hz: float = 0.1,
+) -> list[dict[str, Any]]:
+    """Load per-unit SUA distributions, silence fractions, CV, ROC, and metadata checks.
+
+    Append-only helper leaving ``load_bastos_sua_sessions`` untouched.
+    """
+    files = sorted(Path(data_dir).glob("*_SUA_*.mat"))
+    sessions: list[dict[str, Any]] = []
+    for p in files:
+        sid = p.name.split("_SUA_")[0]
+        animal = sid.split("-Anesthesia-")[0]
+        date_str = sid.split("-Anesthesia-")[1].split("-")[0]
+        with h5py.File(str(p), "r") as hf:
+            si = hf["sessionInfo"]
+            tv = np.asarray(hf["timevec_seconds"], dtype=np.float64).ravel()
+            sr_ref = hf["spike_rates"]
+            n_areas = sr_ref.shape[1]
+            area_means = np.full((tv.size, 4), np.nan, dtype=np.float64)
+            area_stds = np.full((tv.size, 4), np.nan, dtype=np.float64)
+            area_cvs = np.full((tv.size, 4), np.nan, dtype=np.float64)
+            area_silence = np.full((tv.size, 4), np.nan, dtype=np.float64)
+            area_medians = np.full((tv.size, 4), np.nan, dtype=np.float64)
+            n_units: list[int] = []
+            for a_idx in range(min(4, n_areas)):
+                mat = np.asarray(hf[sr_ref[0, a_idx]], dtype=np.float64)  # (421, n_units)
+                n_u = int(mat.shape[1]) if mat.ndim == 2 else 0
+                n_units.append(n_u)
+                if n_u > 0:
+                    with np.errstate(all="ignore"):
+                        mu = np.nanmean(mat, axis=1)
+                        sd = np.nanstd(mat, axis=1, ddof=1) if n_u > 1 else np.zeros_like(mu)
+                        area_means[:, a_idx] = mu
+                        area_stds[:, a_idx] = sd
+                        area_cvs[:, a_idx] = np.where(mu > 1e-6, sd / mu, np.nan)
+                        fin = np.isfinite(mat)
+                        sil = np.sum((mat < silence_thresh_hz) & fin, axis=1)
+                        cnt = np.sum(fin, axis=1)
+                        area_silence[:, a_idx] = np.where(cnt > 0, sil / np.maximum(cnt, 1), np.nan)
+                        area_medians[:, a_idx] = np.nanmedian(mat, axis=1)
+            area_labels = _decode_matlab_str_cell(hf, si["areas"]) if "areas" in si else []
+            dose = [float(x) for x in np.asarray(si["drugDose"], dtype=np.float64).ravel()]
+            dur = [float(x) for x in np.asarray(si["drugDuration"], dtype=np.float64).ravel()]
+            eyes_close = float(np.asarray(si["eyesClose"]).flat[0]) if "eyesClose" in si else float("nan")
+            eyes_open = float(np.asarray(si["eyesOpen"]).flat[0]) if "eyesOpen" in si else float("nan")
+            sessions.append(
+                {
+                    "session_id": sid,
+                    "animal_id": animal,
+                    "date_str": date_str,
+                    "weight_kg": float(ABASTOS_WEIGHT_KG.get(animal, 8.0)),
+                    "timevec_s": tv,
+                    "drug_start_s": float(np.asarray(hf["drugStart"]).flat[0]),
+                    "drug_start2_s": float(np.asarray(hf["drugStart2"]).flat[0]),
+                    "drug_end_s": float(np.asarray(hf["drugEnd"]).flat[0]),
+                    "loc_raw_s": float(np.asarray(hf["LOC"]).flat[0]),
+                    "roc_s": float(np.asarray(hf["ROC"]).flat[0]),
+                    "eyes_close_s": eyes_close,
+                    "eyes_open_s": eyes_open,
+                    "drug_dose_mg_kg_min": dose,
+                    "drug_duration_min": dur,
+                    "area_labels_raw": area_labels,
+                    "n_units_per_area": n_units,
+                    "area_rates_hz": area_means,
+                    "area_stds_hz": area_stds,
+                    "area_cvs": area_cvs,
+                    "area_silence_frac": area_silence,
+                    "area_medians_hz": area_medians,
+                    "silence_thresh_hz": float(silence_thresh_hz),
+                }
+            )
+    return sessions
+
+
+def load_bastos_coherence_spectra(data_dir: Path = DEFAULT_ABASTOS_DIR) -> list[dict[str, Any]]:
+    """Load full 42-bin coherence spectra (79, 42, 6) + disjoint pre-DBS vs post-DBS audit.
+
+    Append-only helper leaving ``load_bastos_coherence_sessions`` untouched.
+    """
+    files = sorted(Path(data_dir).glob("*_CxCxCoherence_*.mat"))
+    sessions: list[dict[str, Any]] = []
+    for p in files:
+        sid = p.name.split("_CxCxCoherence_")[0]
+        animal = sid.split("-Anesthesia-")[0]
+        date_str = sid.split("-Anesthesia-")[1].split("-")[0]
+        with h5py.File(str(p), "r") as hf:
+            si = hf["sessionInfo"]
+            toi = np.asarray(hf["toi_coherence"], dtype=np.float64).ravel()
+            freqs = np.asarray(hf["freqaxis"], dtype=np.float64).ravel()
+            coh = np.asarray(hf["cx_coh_matrix"], dtype=np.float64)  # (79, 42, 4, 4)
+
+            coh_pair_tf = np.full((coh.shape[0], coh.shape[1], len(PAIR_INDICES_6)), np.nan, dtype=np.float64)
+            tri_upper_finite = 0
+            tri_lower_finite = 0
+            for k, (i, j, _) in enumerate(PAIR_INDICES_6):
+                # Lower triangle (j > i) vs upper triangle (i < j)
+                lo = coh[:, :, j, i]
+                hi = coh[:, :, i, j]
+                tri_lower_finite += int(np.sum(np.isfinite(lo)))
+                tri_upper_finite += int(np.sum(np.isfinite(hi)))
+                with np.errstate(all="ignore"):
+                    coh_pair_tf[:, :, k] = np.nanmean(np.stack([lo, hi], axis=0), axis=0)
+
+            eyes_close_s = float(np.asarray(si["eyesClose"]).flat[0]) if "eyesClose" in si else float("nan")
+            first_post_loc_dbs_s: float | None = None
+            n_dbs_in_loc = 0
+            if "trialInfo" in hf and "dbs_amplitude" in hf["trialInfo"] and "dbs_stimOn" in hf["trialInfo"]:
+                ti = hf["trialInfo"]
+                amp = np.asarray(ti["dbs_amplitude"], dtype=np.float64).ravel()
+                son = np.asarray(ti["dbs_stimOn"], dtype=np.float64).ravel()
+                nz = np.isfinite(amp) & (amp > 0.0) & np.isfinite(son)
+                if np.any(nz) and np.isfinite(eyes_close_s):
+                    t_rel = son[nz] - eyes_close_s
+                    n_dbs_in_loc = int(np.sum((t_rel >= 120.0) & (t_rel <= 900.0)))
+                    post = t_rel[t_rel >= 0.0]
+                    if post.size > 0:
+                        first_post_loc_dbs_s = float(np.min(post))
+
+            awake_mask = (toi >= -900.0) & (toi <= -300.0)
+            pre_end = min(900.0, first_post_loc_dbs_s - 30.0) if first_post_loc_dbs_s is not None else 900.0
+            pre_dbs_mask = (toi >= 120.0) & (toi <= pre_end)
+            post_dbs_mask = (
+                (toi >= first_post_loc_dbs_s) & (toi <= min(1170.0, first_post_loc_dbs_s + 300.0))
+                if first_post_loc_dbs_s is not None
+                else np.zeros_like(awake_mask)
+            )
+            area_labels = _decode_matlab_str_cell(hf, si["areas"]) if "areas" in si else []
+            sessions.append(
+                {
+                    "session_id": sid,
+                    "animal_id": animal,
+                    "date_str": date_str,
+                    "weight_kg": float(ABASTOS_WEIGHT_KG.get(animal, 8.0)),
+                    "toi_s": toi,
+                    "freqs_hz": freqs,
+                    "coh_pair_tf": coh_pair_tf,
+                    "area_labels_raw": area_labels,
+                    "tri_lower_finite": tri_lower_finite,
+                    "tri_upper_finite": tri_upper_finite,
+                    "eyes_close_s": eyes_close_s,
+                    "first_post_loc_dbs_rel_loc_s": first_post_loc_dbs_s,
+                    "n_dbs_in_loc_window_120_900": n_dbs_in_loc,
+                    "awake_mask": awake_mask,
+                    "pre_dbs_mask": pre_dbs_mask,
+                    "post_dbs_mask": post_dbs_mask,
+                }
+            )
+    return sessions
+
+
+def roc_align_series(
+    t_rel_loc_s: np.ndarray,
+    series: np.ndarray,
+    roc_s: float,
+    out_grid_s: np.ndarray,
+) -> np.ndarray:
+    """Linearly interpolate a LOC-locked series onto a ROC-locked grid ``t - roc_s``."""
+    t_roc = np.asarray(t_rel_loc_s, dtype=np.float64) - float(roc_s)
+    arr = np.asarray(series, dtype=np.float64)
+    if arr.ndim == 1:
+        fin = np.isfinite(arr)
+        if np.sum(fin) < 2:
+            return np.full(out_grid_s.shape, np.nan, dtype=np.float64)
+        return np.interp(out_grid_s, t_roc[fin], arr[fin], left=np.nan, right=np.nan)
+    out = np.full((out_grid_s.size, arr.shape[1]), np.nan, dtype=np.float64)
+    for col in range(arr.shape[1]):
+        fin = np.isfinite(arr[:, col])
+        if np.sum(fin) >= 2:
+            out[:, col] = np.interp(out_grid_s, t_roc[fin], arr[fin, col], left=np.nan, right=np.nan)
+    return out

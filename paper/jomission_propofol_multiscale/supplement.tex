@@ -105,7 +105,9 @@ M4 Closed-loop TC & 613.60 & 1.010 & $-0.0017$ & 0.1113 & $-0.080$ \\
 \caption{Three-way uncertainty variance decomposition for peak firing-rate
 suppression (dB) across protocols \texttt{P1}--\texttt{P6} ($6.6\,\mathrm{kg}$
 macaque reference; non-clinical; integer-rounded shares may differ from
-100\% by 1\%, e.g.\ P3: $86.60+4.54+8.86=100.00\%$).}
+100\% by 1\%, e.g.\ P3: $86.60+4.54+8.86=100.00\%$). Note: \texttt{P1} bolus
+reaches LOC in $0/50$ bootstrap and $4/27$ PK members owing to the pinned
+$k_{e0}=0.08\,\mathrm{min}^{-1}$.}
 \label{tab:s_dosing_3way}
 \begin{tabular}{lrrrr}
 \toprule
@@ -117,6 +119,31 @@ P3 rapid infusion & $-20.26$ & 87\% & 5\% & 9\% \\
 P4 repeated pulsed & $-19.11$ & 35\% & 2\% & 63\% \\
 P5 matched fast & $-20.31$ & 91\% & 5\% & 4\% \\
 P6 steady + recovery & $-19.70$ & 61\% & 3\% & 36\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section*{S5. Extended v3 Diagnostics Summary}
+
+\begin{table}[h]
+\centering
+\small
+\caption{Key quantitative findings from the extended v3 diagnostic suite
+(\texttt{propofol\_v3\_slowwave\_and\_identifiability\_v1.json}).}
+\label{tab:s_v3_diag}
+\begin{tabular}{lc}
+\toprule
+Diagnostic & Verified Value \\
+\midrule
+Disjoint post-DBS $-$ pre-DBS slow coh.\ ($n=21$) & $+0.0012$ (SD $0.0083$, CI $[-0.0025,+0.0050]$) \\
+Between-animal 6-pair $r$ (slow / alpha) & $+0.057$ / $+0.698$ \\
+42-bin peak $\Delta\mathrm{coh}(f)$ (freq-shuffle $p$) & $+0.1155$ at $1.80\,\mathrm{Hz}$ ($p=0.0005$) \\
+LOC slow tetrad ratio / rank-1 ceiling $r$ & $2.324\times$ / $0.742$ \\
+Silence frac.\ ($<0.1\,\mathrm{Hz}$) Aw $\to$ LOC (shuf.) & $0.033 \to 0.377$ ($p=4.77\times 10^{-7}$; $-0.0068$) \\
+Across-unit CV Aw $\to$ LOC & $0.968 \to 1.338$ ($p=9.54\times 10^{-7}$) \\
+$k_{e0}$ widened-box min (consistent $W^{0.75}$) & $0.08\,\mathrm{min}^{-1}$ (interior) \\
+Soplata \texttt{G4} slow-wave gate pass & $4/36$ (best: $g_B=0.04$, $1.00\,\mathrm{Hz}$, $0.484$) \\
+Bugfixed \texttt{P6} $\Delta_{\mathrm{sw}}$ param.\ var. & $1.571\times 10^{-8}$ ($>0$) \\
 \bottomrule
 \end{tabular}
 \end{table}
