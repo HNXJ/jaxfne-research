@@ -27,6 +27,20 @@ C3_SIGMA = 0.045
 C3_GATE = 0.04
 
 
+def cascade_impulse_peak_time_s(tau1_s: np.ndarray | float, tau2_s: np.ndarray | float) -> np.ndarray:
+    """Exact impulse-response peak time for the 2-stage linear cascade.
+
+    Returns `tau1` smoothly in the equal-time-constant limit `tau2 -> tau1`,
+    and `ln(tau2 / tau1) / (1/tau1 - 1/tau2)` otherwise.
+    """
+    t1 = np.asarray(tau1_s, dtype=np.float64)
+    t2 = np.asarray(tau2_s, dtype=np.float64)
+    eq = np.abs(t2 - t1) < 1e-9
+    safe_t2 = np.where(eq, t1 * 1.2, t2)
+    t_gen = np.log(safe_t2 / t1) / ((1.0 / t1) - (1.0 / safe_t2))
+    return np.where(eq, t1, t_gen)
+
+
 def exact_cascade_trace_step_np(
     z1: np.ndarray,
     z2: np.ndarray,
@@ -41,6 +55,10 @@ def exact_cascade_trace_step_np(
 ) -> tuple[np.ndarray, np.ndarray]:
     """Exact closed-form step of the 2-stage linear cascade over interval `dt_s`.
 
+    Uses the smooth exact limit `phi(delta) = (1 - exp(-delta)) / delta` with
+    `delta = (a2 - a1) * dt` and Taylor expansion near `delta = 0`, so the formula
+    is continuous and exact for ALL `tau1, tau2 > 0`, including `tau2 == tau1`.
+
     Set `clip_bounds=None` when verifying exact algebraic timestep-subdivision
     invariance in the unclipped linear regime.
     """
@@ -54,12 +72,20 @@ def exact_cascade_trace_step_np(
     dt = float(dt_s)
     e1 = np.exp(-a1 * dt)
     e2 = np.exp(-a2 * dt)
-    diff_exp = np.expm1(-a1 * dt) - np.expm1(-a2 * dt)  # == e1 - e2, numerically stable
+
+    delta = (a2 - a1) * dt
+    small = np.abs(delta) < 1e-6
+    safe_delta = np.where(small, 1.0, delta)
+    phi = np.where(
+        small,
+        1.0 - 0.5 * delta + (delta ** 2) / 6.0,
+        -np.expm1(-safe_delta) / safe_delta,
+    )
 
     z1_inf = float(alpha) * drv * t1
     z2_inf = float(beta) * t2 * z1_inf
     z1_new = z1_inf + (z1a - z1_inf) * e1
-    z2_new = z2_inf + (z2a - z2_inf) * e2 + (float(beta) / (a2 - a1)) * (z1a - z1_inf) * diff_exp
+    z2_new = z2_inf + (z2a - z2_inf) * e2 + float(beta) * dt * e1 * phi * (z1a - z1_inf)
 
     if clip_bounds is not None:
         lo, hi = float(clip_bounds[0]), float(clip_bounds[1])

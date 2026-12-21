@@ -7,8 +7,11 @@ from pathlib import Path
 import numpy as np
 
 from jomission.fixation_boat.glo_cascade import (
+    C3_ALPHA,
+    C3_BETA,
     C3_TAU1_NP,
     C3_TAU2_NP,
+    cascade_impulse_peak_time_s,
     cascade_rbf_features_np,
     exact_cascade_trace_step_np,
 )
@@ -304,3 +307,51 @@ def test_block4_block5_block6_receipt_invariants() -> None:
     # LO preserved across both Static_W_pred and SingleStage_Trace_Control
     assert static["proposition_grades"]["P1"]["grade"] == "REPRODUCED"
     assert single["proposition_grades"]["P1"]["grade"] == "REPRODUCED"
+
+
+def test_cascade_equal_tau_limit_and_continuity() -> None:
+    """Verify exact alpha-function limit, continuity across tau2 == tau1, and dt invariance."""
+    z1_0 = np.full_like(C3_TAU1_NP, 0.45)
+    z2_0 = np.zeros_like(C3_TAU1_NP)
+    zeros = np.zeros_like(C3_TAU1_NP)
+
+    # 1) Exact analytical alpha-function match for drv=0, z2_0=0, tau2=tau1
+    for dt_s in (0.002, 0.35, 2.0):
+        z1, z2 = exact_cascade_trace_step_np(
+            z1_0, z2_0, zeros, dt_s, tau1_s=C3_TAU1_NP, tau2_s=C3_TAU1_NP, clip_bounds=None
+        )
+        z1_ref = z1_0 * np.exp(-dt_s / C3_TAU1_NP)
+        z2_ref = C3_BETA * dt_s * np.exp(-dt_s / C3_TAU1_NP) * z1_0
+        assert np.max(np.abs(z1 - z1_ref)) < 1e-12
+        assert np.max(np.abs(z2 - z2_ref)) < 1e-12
+
+    # 2) Continuity across tau2/tau1 in (1-1e-7, 1, 1+1e-7) under active drive
+    drv = np.full_like(C3_TAU1_NP, 0.70)
+    z1_eq, z2_eq = exact_cascade_trace_step_np(
+        z1_0, z2_0, drv, 0.50, tau1_s=C3_TAU1_NP, tau2_s=C3_TAU1_NP, clip_bounds=None
+    )
+    for mult in (1.0 - 1e-7, 1.0 + 1e-7):
+        z1_m, z2_m = exact_cascade_trace_step_np(
+            z1_0, z2_0, drv, 0.50, tau1_s=C3_TAU1_NP, tau2_s=C3_TAU1_NP * mult, clip_bounds=None
+        )
+        assert np.max(np.abs(z1_m - z1_eq)) < 1e-6
+        assert np.max(np.abs(z2_m - z2_eq)) < 1e-6
+
+    # 3) Timestep-subdivision invariance at tau2 == tau1 (dt = 2.0, 1.0, 0.5 ms)
+    for dt_ms in (2.0, 1.0, 0.5):
+        dt_s = dt_ms * 1e-3
+        z1, z2 = z1_0.copy(), z2_0.copy()
+        for _ in range(int(round(0.50 / dt_s))):
+            z1, z2 = exact_cascade_trace_step_np(
+                z1, z2, drv, dt_s, tau1_s=C3_TAU1_NP, tau2_s=C3_TAU1_NP, clip_bounds=None
+            )
+        assert np.max(np.abs(z1 - z1_eq)) < 1e-6
+        assert np.max(np.abs(z2 - z2_eq)) < 1e-6
+
+    # 4) Impulse peak time continuity at equal tau
+    tp_eq = cascade_impulse_peak_time_s(C3_TAU1_NP, C3_TAU1_NP)
+    tp_lo = cascade_impulse_peak_time_s(C3_TAU1_NP, C3_TAU1_NP * (1.0 - 1e-6))
+    tp_hi = cascade_impulse_peak_time_s(C3_TAU1_NP, C3_TAU1_NP * (1.0 + 1e-6))
+    assert np.allclose(tp_eq, C3_TAU1_NP)
+    assert np.max(np.abs(tp_lo - tp_eq)) < 1e-4
+    assert np.max(np.abs(tp_hi - tp_eq)) < 1e-4
