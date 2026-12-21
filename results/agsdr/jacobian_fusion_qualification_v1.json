@@ -1,0 +1,375 @@
+{
+  "schema_version": "jacobian_fusion_qualification_v1",
+  "held_seeds_untouched": true,
+  "F1_exact_ad": {
+    "max_K": 0.0,
+    "max_iterate_diff_vs_surrogate_gn": 0.0,
+    "final_loss": 5.238529448733282e-32,
+    "pass": true
+  },
+  "F2_shrinkage_curve": {
+    "curve": [
+      {
+        "bias_std": 0.0,
+        "noise_std": 0.2,
+        "mean_K": 0.11743129085933669,
+        "mse_ad_only": 0.0,
+        "mse_zo_only": 0.03935501955080343,
+        "mse_jf_adaptive": 0.0036295867794359942
+      },
+      {
+        "bias_std": 0.05,
+        "noise_std": 0.2,
+        "mean_K": 0.13583375182244833,
+        "mse_ad_only": 0.0025321642116186175,
+        "mse_zo_only": 0.039759016302297064,
+        "mse_jf_adaptive": 0.0059884406080318656
+      },
+      {
+        "bias_std": 0.2,
+        "noise_std": 0.2,
+        "mean_K": 0.3908272038210688,
+        "mse_ad_only": 0.04062045672145054,
+        "mse_zo_only": 0.039371971392428984,
+        "mse_jf_adaptive": 0.0242676281164664
+      },
+      {
+        "bias_std": 1.0,
+        "noise_std": 0.2,
+        "mean_K": 0.9400492877663897,
+        "mse_ad_only": 0.9898133295146597,
+        "mse_zo_only": 0.04203188347753157,
+        "mse_jf_adaptive": 0.04111538561578228
+      }
+    ]
+  },
+  "F3_rotated_ill_conditioned": {
+    "JF-GN": {
+      "mean_loss": 0.0,
+      "median_loss": 0.0
+    },
+    "Surrogate-GN": {
+      "mean_loss": 20.572827042629658,
+      "median_loss": 4.55546081734878
+    },
+    "DF-GN": {
+      "mean_loss": 0.0,
+      "median_loss": 0.0
+    },
+    "AdamW": {
+      "mean_loss": 202.97998322301436,
+      "median_loss": 6.177688865790087
+    },
+    "L-BFGS": {
+      "mean_loss": 9.571902399585579,
+      "median_loss": 3.694415782900283
+    },
+    "sep-CMA-ES": {
+      "mean_loss": 1.1443546688958233,
+      "median_loss": 0.7125708176040653
+    }
+  },
+  "F_AL_boundary_active": {
+    "Rockafellar-AL": {
+      "final_viol": 0.0,
+      "final_loss": 1.6467406560795805,
+      "tail_ptp_chatter": 0.0014969716106064679,
+      "final_kkt_norm": 0.01338444906038975
+    },
+    "Legacy-ASPB-Hinge": {
+      "final_viol": 0.0,
+      "final_loss": 1.6526919373542885,
+      "tail_ptp_chatter": 0.006710481796250223,
+      "final_kkt_norm": 1.6730846430377049
+    },
+    "Projected-AdamW": {
+      "final_viol": 0.5,
+      "final_loss": 1.25,
+      "tail_ptp_chatter": 0.0,
+      "final_kkt_norm": null
+    },
+    "AdamW-Unconstrained": {
+      "final_viol": 6.374957084655762,
+      "final_loss": 3.4084735034412006e-11,
+      "tail_ptp_chatter": 1.1920928955078125e-06,
+      "final_kkt_norm": null
+    }
+  },
+  "AdEx_equal_cost_benchmark": {
+    "budget_s_per_seed": 2.5,
+    "init_eval_loss_mean": 0.11694581247866154,
+    "arms": {
+      "JF-GN": {
+        "mean_eval_loss": 0.05798328202217817,
+        "sd_eval_loss": 0.018669796723784302,
+        "per_seed_eval_loss": [
+          0.04487215727567673,
+          0.08408927172422409,
+          0.058828409761190414,
+          0.04414328932762146
+        ],
+        "mean_steps": 9.75,
+        "mean_K": 0.9396250213842168
+      },
+      "DF-GN": {
+        "mean_eval_loss": 0.050618779845535755,
+        "sd_eval_loss": 0.006085760198216636,
+        "per_seed_eval_loss": [
+          0.04487215727567673,
+          0.05094064772129059,
+          0.05895557627081871,
+          0.047706738114356995
+        ],
+        "mean_steps": 15.5,
+        "mean_K": 1.0
+      },
+      "Surrogate-GN": {
+        "mean_eval_loss": 0.07374195475131273,
+        "sd_eval_loss": 0.047840490399343995,
+        "per_seed_eval_loss": [
+          0.04487215727567673,
+          0.13665083050727844,
+          0.029374506324529648,
+          0.08407032489776611
+        ],
+        "mean_steps": 12.25,
+        "mean_K": 0.0
+      },
+      "AdamW-STE": {
+        "mean_eval_loss": 0.03490787255577743,
+        "sd_eval_loss": 0.016930449166880246,
+        "per_seed_eval_loss": [
+          0.015180191956460476,
+          0.027601275593042374,
+          0.043329596519470215,
+          0.05352042615413666
+        ],
+        "mean_steps": 14.0,
+        "mean_K": null
+      },
+      "L-BFGS-STE": {
+        "mean_eval_loss": 0.04447005409747362,
+        "sd_eval_loss": 0.009428532964869736,
+        "per_seed_eval_loss": [
+          0.03552079200744629,
+          0.05742756277322769,
+          0.04477594792842865,
+          0.040155913680791855
+        ],
+        "mean_steps": 13.0,
+        "mean_K": null
+      },
+      "sep-CMA-ES": {
+        "mean_eval_loss": 0.11694581247866154,
+        "sd_eval_loss": 0.07183650886593972,
+        "per_seed_eval_loss": [
+          0.04487215727567673,
+          0.2102281153202057,
+          0.08026133477687836,
+          0.13242164254188538
+        ],
+        "mean_steps": 54.25,
+        "mean_K": null
+      }
+    },
+    "raw_per_arm": {
+      "JF-GN": [
+        {
+          "seed": 9101,
+          "eval_loss": 0.04487215727567673,
+          "steps": 9,
+          "acc": 0,
+          "rej": 9,
+          "mean_K": 0.9931691848643869,
+          "elapsed_s": 2.804438963008579
+        },
+        {
+          "seed": 9102,
+          "eval_loss": 0.08408927172422409,
+          "steps": 10,
+          "acc": 4,
+          "rej": 6,
+          "mean_K": 0.8481248049382317,
+          "elapsed_s": 2.759796953003388
+        },
+        {
+          "seed": 9103,
+          "eval_loss": 0.058828409761190414,
+          "steps": 10,
+          "acc": 1,
+          "rej": 9,
+          "mean_K": 0.9769971783230241,
+          "elapsed_s": 2.7578819350455888
+        },
+        {
+          "seed": 9104,
+          "eval_loss": 0.04414328932762146,
+          "steps": 10,
+          "acc": 3,
+          "rej": 7,
+          "mean_K": 0.9402089174112243,
+          "elapsed_s": 2.753294946043752
+        }
+      ],
+      "DF-GN": [
+        {
+          "seed": 9101,
+          "eval_loss": 0.04487215727567673,
+          "steps": 20,
+          "acc": 0,
+          "rej": 20,
+          "mean_K": 1.0,
+          "elapsed_s": 2.019662781036459
+        },
+        {
+          "seed": 9102,
+          "eval_loss": 0.05094064772129059,
+          "steps": 14,
+          "acc": 4,
+          "rej": 10,
+          "mean_K": 1.0,
+          "elapsed_s": 2.559200144954957
+        },
+        {
+          "seed": 9103,
+          "eval_loss": 0.05895557627081871,
+          "steps": 14,
+          "acc": 1,
+          "rej": 13,
+          "mean_K": 1.0,
+          "elapsed_s": 2.568637984979432
+        },
+        {
+          "seed": 9104,
+          "eval_loss": 0.047706738114356995,
+          "steps": 14,
+          "acc": 4,
+          "rej": 10,
+          "mean_K": 1.0,
+          "elapsed_s": 2.564918090996798
+        }
+      ],
+      "Surrogate-GN": [
+        {
+          "seed": 9101,
+          "eval_loss": 0.04487215727567673,
+          "steps": 19,
+          "acc": 0,
+          "rej": 19,
+          "mean_K": 0.0,
+          "elapsed_s": 2.529964915011078
+        },
+        {
+          "seed": 9102,
+          "eval_loss": 0.13665083050727844,
+          "steps": 10,
+          "acc": 1,
+          "rej": 9,
+          "mean_K": 0.0,
+          "elapsed_s": 2.747520744043868
+        },
+        {
+          "seed": 9103,
+          "eval_loss": 0.029374506324529648,
+          "steps": 10,
+          "acc": 2,
+          "rej": 8,
+          "mean_K": 0.0,
+          "elapsed_s": 2.755332525994163
+        },
+        {
+          "seed": 9104,
+          "eval_loss": 0.08407032489776611,
+          "steps": 10,
+          "acc": 3,
+          "rej": 7,
+          "mean_K": 0.0,
+          "elapsed_s": 2.7508179319556803
+        }
+      ],
+      "AdamW-STE": [
+        {
+          "seed": 9101,
+          "eval_loss": 0.015180191956460476,
+          "final_eval_loss": 0.026046276092529297,
+          "steps": 17,
+          "elapsed_s": 2.6418545370106585
+        },
+        {
+          "seed": 9102,
+          "eval_loss": 0.027601275593042374,
+          "final_eval_loss": 0.09413548558950424,
+          "steps": 13,
+          "elapsed_s": 2.7190971759846434
+        },
+        {
+          "seed": 9103,
+          "eval_loss": 0.043329596519470215,
+          "final_eval_loss": 0.23969455063343048,
+          "steps": 13,
+          "elapsed_s": 2.726057143008802
+        },
+        {
+          "seed": 9104,
+          "eval_loss": 0.05352042615413666,
+          "final_eval_loss": 0.26133885979652405,
+          "steps": 13,
+          "elapsed_s": 2.726034671009984
+        }
+      ],
+      "L-BFGS-STE": [
+        {
+          "seed": 9101,
+          "eval_loss": 0.03552079200744629,
+          "steps": 13,
+          "elapsed_s": 2.7053730610059574
+        },
+        {
+          "seed": 9102,
+          "eval_loss": 0.05742756277322769,
+          "steps": 13,
+          "elapsed_s": 2.68916743301088
+        },
+        {
+          "seed": 9103,
+          "eval_loss": 0.04477594792842865,
+          "steps": 13,
+          "elapsed_s": 2.693551475997083
+        },
+        {
+          "seed": 9104,
+          "eval_loss": 0.040155913680791855,
+          "steps": 13,
+          "elapsed_s": 2.7061133490060456
+        }
+      ],
+      "sep-CMA-ES": [
+        {
+          "seed": 9101,
+          "eval_loss": 0.04487215727567673,
+          "steps": 54,
+          "elapsed_s": 2.5548381989938207
+        },
+        {
+          "seed": 9102,
+          "eval_loss": 0.2102281153202057,
+          "steps": 55,
+          "elapsed_s": 2.592210309987422
+        },
+        {
+          "seed": 9103,
+          "eval_loss": 0.08026133477687836,
+          "steps": 54,
+          "elapsed_s": 2.5569345660042018
+        },
+        {
+          "seed": 9104,
+          "eval_loss": 0.13242164254188538,
+          "steps": 54,
+          "elapsed_s": 2.5661858419771306
+        }
+      ]
+    }
+  },
+  "elapsed_s": 75.41634213901125
+}
