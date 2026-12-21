@@ -509,3 +509,45 @@ def test_prospective_confirm_receipt_invariants() -> None:
     op = c["operating_points_2x2"]
     assert op["STD-_Ctx+"]["V4"]["E"] < 10.0
     assert op["STD-_Ctx+"]["PFC"]["E"] < 15.0
+
+
+def test_blocks9_10_11_receipt_invariants() -> None:
+    """Verify Blocks 9-11 causal mediation, predictions, and identifiability receipts."""
+    b9 = json.loads((RESULTS / "fixation_glo_block9_mediation_v1.json").read_text(encoding="utf-8"))
+    b10 = json.loads((RESULTS / "fixation_glo_block10_predictions_v1.json").read_text(encoding="utf-8"))
+    b11 = json.loads((RESULTS / "fixation_glo_block11_identifiability_v1.json").read_text(encoding="utf-8"))
+
+    for d in (b9, b10, b11):
+        assert d["seed_2026_executed"] is False
+        assert d["conf_seeds_executed"] is False
+    for d in (b9, b10):
+        assert d["dev_seeds_8"] == [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025]
+        assert d["zero_omissions_verified"] is True
+        assert d["zero_u_ab_oracle_in_pfc"] is True
+        assert d["v4_direct_bypass"] == 0.0
+        assert d["use_is_stim_flag"] is False
+        assert d["k_v_neural_arms"] == 0.0
+
+    # Block 9: exact parity & indirect mediation dominates direct operating-point effect
+    assert abs(b9["parity_C11_vs_Block8_PFC_GO_hz"]) < 1e-3
+    mg = b9["mediation_decomposition"]["PFC_GO_hz"]
+    assert mg["Total_STD_effect"]["mean"] < -1.0
+    assert mg["Indirect_drive_at_STD_circuit"]["mean"] < -1.0
+    assert abs(mg["Direct_op_point_at_STD_drive"]["mean"]) < 0.2
+
+    # Block 10: all 9 conditions present; P-D paradoxical inversion holds
+    sp = b10["part10b_spiking_conditions"]
+    assert len(sp) == 9
+    assert sp["P_D_FastSTD"]["LO_hz"]["V1"]["mean"] < 0.5
+    assert sp["P_D_SlowSTD"]["LO_hz"]["V1"]["mean"] > 3.0
+    assert sp["P_D_FastSTD"]["GO_hz"]["PFC"]["mean"] > sp["Nominal"]["GO_hz"]["PFC"]["mean"]
+    assert sp["P_D_SlowSTD"]["GO_hz"]["PFC"]["mean"] < 0.2
+
+    # Block 11: D3 strictly improves rank, condition number, logdet, and bounded params over D0
+    d0, d3 = b11["designs"]["D0_NominalOnly"], b11["designs"]["D3_Greedy_DOptimal_4Cond"]
+    assert d3["rank"] > d0["rank"]
+    assert d3["log_det_fim"] > d0["log_det_fim"] + 20.0
+    assert d3["condition_number"] < d0["condition_number"] * 1e-4
+    n_id_d0 = sum(1 for v in b11["profile_loss_D0"].values() if v["identifiable_95"])
+    n_id_d3 = sum(1 for v in b11["profile_loss_D3"].values() if v["identifiable_95"])
+    assert n_id_d0 == 0 and n_id_d3 >= 2
