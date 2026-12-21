@@ -549,6 +549,78 @@ flat $\lambda_{\max}^{\mathrm{add}}$; (B) three-way variance shares across
 \label{fig:fig10}
 \end{figure}
 
+\section{Extended Spectral, Population, and Thalamic Gate Diagnostics}
+\label{sec:v3_synthesis}
+
+Subsequent adversarial review identified three critical qualifications to
+Section~\ref{sec:v2_discovery} that we resolve directly using untapped
+dimensions of the same 42 public Bastos~(2021) \cite{bastos2021} files
+(Figure~\ref{fig:fig11}):
+
+\begin{enumerate}
+  \item \textbf{Statistical caveats on v2:} Treating $4{,}260$ serially
+  correlated $5\,\mathrm{s}$ bins as independent in the v2 profile likelihood
+  understates uncertainty (the Part~C $\mathrm{EC}_{50}$ and $n_H$ intervals
+  exclude Part~A point estimates); v2 Fisher conditioning ($2.37\times 10^{8}$)
+  is far stiffer than v1 ($2.58\times 10^{4}$); zero of eight paired five-seed
+  \texttt{M0}--\texttt{M4} contrasts exclude zero (short $4\,\mathrm{s}$
+  coherence windows); and the \texttt{P1} bolus reaches LOC in $0/50$ bootstrap
+  and $4/27$ PK members, reflecting the pinned $k_{e0}=0.08\,\mathrm{min}^{-1}$.
+  All point-winner and dosing statements are therefore qualified accordingly.
+  \item \textbf{Area-label ordering, disjoint DBS contrast, and between-animal
+  consistency:} Auditing session metadata reveals two distinct area orderings
+  across sessions (\texttt{[vlPFC, FEF, 7b, CPB]} and \texttt{[vlPFC, FEF, CPB, 7b]},
+  with \texttt{Thal} appended in coherence files), requiring per-session
+  harmonization in future spatial analyses. A strictly disjoint post-DBS minus
+  pre-DBS slow-wave contrast ($n=21$) is null ($+0.0012$, SD $0.0083$, 95\% CI
+  $[-0.0025, +0.0050]$). Between-animal six-pair consistency is high for alpha
+  ($r=+0.698$) but near zero for slow waves ($r=+0.057$).
+  \item \textbf{Full 42-bin spectrum and vanishing-tetrad test:} The pre-DBS
+  coherence spectrum exhibits a genuine narrowband peak at $1.80\,\mathrm{Hz}$
+  ($\Delta\mathrm{coh}=+0.1155$; within-session frequency-shuffle null
+  $p=0.0005$, $2{,}000$ permutations; Figure~\ref{fig:fig11}A). The LOC
+  slow-wave matrix has tetrad ratio $2.324\times$ (rank-1 ceiling $r=0.742$) and
+  is orthogonal to the alpha shift pattern ($r=+0.070$), demanding at least two
+  spatially distinct generators.
+  \item \textbf{Per-unit population distributions:} Moving beyond area means,
+  individual-unit rates reveal an $11.4\times$ rise in silence fraction
+  ($<0.1\,\mathrm{Hz}$: $0.033 \to 0.377$, Wilcoxon $p=4.77\times 10^{-7}$;
+  time-shuffled control $-0.0068$) alongside a $+38.2\%$ surge in across-unit
+  CV ($0.968 \to 1.338$, $p=9.54\times 10^{-7}$; Figure~\ref{fig:fig11}B).
+  Because pure multiplicative shunting preserves CV, the empirical CV increase
+  points toward threshold-crossing / additive inhibition or resting
+  excitability heterogeneity.
+  \item \textbf{Consistent allometry and $k_{e0}$ falsifier:} Refitting the
+  held-out animal's awake baseline with consistent $W^{0.75}$ scaling across
+  all clearances reduces Part~B suppression error from $-4.67$ to
+  $-1.37\,\mathrm{dB}$ (at exponent $0.25$; Part~A remains $+6.53\,\mathrm{dB}$),
+  and widening the $k_{e0}$ box to $[0.01,0.64]\,\mathrm{min}^{-1}$ confirms an
+  interior minimum at $0.08\,\mathrm{min}^{-1}$ rather than unbounded drift
+  (Figure~\ref{fig:fig11}C).
+  \item \textbf{Thalamic $\mathrm{GABA_B}$ slow-wave admissibility gate:}
+  Exposing Soplata's $\mathrm{GABA_B}$ conductance (previously hard-coded at
+  $0.001$, $\sim 40\times$ weaker than $\mathrm{GABA_A}$) yields $4/36$
+  configurations passing the \texttt{G4} slow-wave gate
+  (Figure~\ref{fig:fig11}D). The strongest configuration
+  ($g_{\mathrm{B}}=0.04$, $g_H=0.0008$, $I_{\mathrm{TC}}=0.10$) generates
+  intrinsic $1.00\,\mathrm{Hz}$ slow-wave bursting ($\mathrm{slow\_frac}=0.484$,
+  $\mathrm{alpha\_frac}=0.162$, mean TC rate $3.00\,\mathrm{Hz}$), establishing
+  a concrete biophysical candidate for follow-up cortical coupling once
+  area-order harmonization and longer coherence epochs are integrated.
+\end{enumerate}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig11_v3_slowwave_topography_and_joint_identifiability.png}
+\caption{Extended v3 diagnostics on untapped public data dimensions:
+(A) full 42-bin $\Delta\mathrm{coh}(f)$ spectrum showing the narrowband
+$1.80\,\mathrm{Hz}$ peak; (B) per-unit silence fraction ($<0.1\,\mathrm{Hz}$)
+and across-unit CV; (C) widened-box $k_{e0}$ falsifier under consistent
+$W^{0.75}$ PK scaling; (D) Soplata \texttt{G4} thalamic slow-wave gate
+($4/36$ passing configurations).}
+\label{fig:fig11}
+\end{figure}
+
 \bibliographystyle{plain}
 \bibliography{references}
 \end{document}

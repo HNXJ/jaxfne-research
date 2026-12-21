@@ -87,3 +87,9 @@ Canonical equations, units, parameter ranges, empirical targets, species/PK assu
 - **Actions 2–4 (DBS audit & `M0–M4`):** `0/21` awake DBS trials; slow-wave `Δ = +0.0948` full vs `+0.0947` pre-DBS. `M1` shared slow OU hits `+0.1078`; `M4` wins SSE (`613.60`), AIC & pair RMSE (`0.1113`); `M0` wins BIC (`643.38`).
 - **Actions 5–6 (`B=50` L-BFGS-B + 1D PL + 3-way dosing):** `50/50` converged (`median_pg=3.34e-7`); `EC50` identifiable (`PL95=[5.062, 5.552]`), `λ_max^add` flat (`[0.050, 3.000]`). PK/schedule dominates `P1/P2/P4` (`98%/92%/63%`), parameter dominates `P3/P5/P6` (`87%/91%/61%`), struct `0–5%` (`3–5%` on `P3/P5/P6`).
 - **Action 7 (3-arm benchmark):** Arm 1 (`2.925 Hz, R²=0.263, 0/9`) → Arm 2 (`2.160 Hz, 0.598, 3/9`) → Arm 3 (`1.681 Hz, 0.757, 9/9`); `llm_token_cost="unknown"`, `monetary_cost_usd="unknown"`.
+
+---
+
+## 7. v3 Opus 5.6 Synthesis Addendum (`propofol_v3_slowwave_and_identifiability_v1.json`)
+- **Referee caveats on v2:** PL `n_obs=4260` correlated bins understates session uncertainty; `v2 cond=2.37e8`; `0/8` paired 5-seed `M0–M4` contrasts exclude zero; `P1` bolus `0/50` bootstrap / `4/27` PK reach LOC.
+- **Untapped empirical breakthroughs:** `O9` area-label swap caught (`[vlPFC,FEF,7b,CPB]` vs `[vlPFC,FEF,CPB,7b]`); disjoint DBS slow contrast null (`+0.0012`, CI `[-0.0025,+0.0050]`); 42-bin narrowband peak at `1.80 Hz` (`+0.1155`, `p=0.0005`); tetrad `2.324×`; `r_slow=+0.057` vs `r_alpha=+0.698`; per-unit silence `0.033→0.377` / CV `0.968→1.338`; `k_e0` widened-box interior min `0.08 min^-1`; Soplata `G4` gate **`4/36 PASS`** (`g_B=0.04, 1.00 Hz, slow_frac=0.484`); bugfixed `P6 Δ_sw param_var = 1.571e-8`.
