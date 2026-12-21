@@ -110,3 +110,49 @@ def test_synthetic_end_to_end_evaluator_runs() -> None:
     assert set(out["proposition_grades"].keys()) == {f"P{i}" for i in range(1, 11)}
     for pid, gd in out["proposition_grades"].items():
         assert gd["grade"] in {"REPRODUCED", "PARTIAL", "FAILED", "INCONCLUSIVE", "UNASSESSABLE"}
+
+
+VALID_GRADES = {"REPRODUCED", "PARTIAL", "FAILED", "INCONCLUSIVE", "UNASSESSABLE"}
+
+
+def test_block1_block2_block3_receipt_invariants() -> None:
+    """Verify strict causal, firewall, seed-lock, and ablation invariants across Blocks 1-3."""
+    b1 = json.loads((RESULTS / "fixation_glo_orig_baseline_v1.json").read_text(encoding="utf-8"))
+    b2 = json.loads((RESULTS / "fixation_glo_orig_mechanistic_screen_v1.json").read_text(encoding="utf-8"))
+    b2b = json.loads((RESULTS / "fixation_glo_orig_mechanistic_screen_v2.json").read_text(encoding="utf-8"))
+    b3 = json.loads((RESULTS / "fixation_glo_orig_mechanistic_full288_v1.json").read_text(encoding="utf-8"))
+
+    for d in (b1, b2, b2b, b3):
+        assert d["seed_2026_executed"] is False
+        assert d["zero_omissions_verified"] is True
+        assert d["zero_u_ab_oracle_in_pfc"] is True
+        assert d["k_v_neural_arms"] == 0.0
+        seeds = d.get("dev_seeds_8") or d.get("dev_seeds_screen")
+        assert 2026 not in seeds
+
+    assert b1["dev_seeds_8"] == [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025]
+    assert b3["dev_seeds_8"] == [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025]
+    assert b3["v4_direct_bypass"] == 0.0
+    assert b3["use_is_stim_flag"] is False
+    assert b3["paired_plasticity_control"] is True
+
+    # Verify all arms carry valid P1-P10 grades
+    for aname, adata in b3["arms"].items():
+        grades = adata["evaluation"]["proposition_grades"]
+        assert set(grades.keys()) == {f"P{i}" for i in range(1, 11)}
+        for gd in grades.values():
+            assert gd["grade"] in VALID_GRADES
+
+    # Verify No_STD ablation decisively collapses V1 & V4 LO relative to Intact
+    intact_v1_lo = b3["arms"]["M_Mech_288_Intact"]["evaluation"]["areas"]["V1"]["E"]["LO"]["raw_hz"]["mean"]
+    nostd_v1_lo = b3["arms"]["No_STD"]["evaluation"]["areas"]["V1"]["E"]["LO"]["raw_hz"]["mean"]
+    assert intact_v1_lo > 1.0 and nostd_v1_lo < 0.0
+    intact_v4_lo = b3["arms"]["M_Mech_288_Intact"]["evaluation"]["areas"]["V4"]["E"]["LO"]["raw_hz"]["mean"]
+    nostd_v4_lo = b3["arms"]["No_STD"]["evaluation"]["areas"]["V4"]["E"]["LO"]["raw_hz"]["mean"]
+    assert intact_v4_lo > 2.0 and nostd_v4_lo < 0.0
+
+    # Autonomous fixation co-verification intact
+    af = b3["autonomous_fixation_coverification"]
+    assert af["k_v"] == 0.0
+    assert af["visual_mechanical_leakage_abs_dr"] == 0.0
+    assert af["dev_seeds_8_valid_rate_mean"] >= 0.90

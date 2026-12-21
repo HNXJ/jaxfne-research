@@ -465,12 +465,12 @@ def evaluate_glo_replication_battery(
                     # Mouse-style: % above control normalized by unit mean firing rate
                     per_seed_mouse_pct.append(float(np.mean(diff_ut / umr[:, None]) * 100.0))
 
-                    # Monkey-style: z-score relative to pooled trial SEM
+                    # Monkey-style: z-score relative to pooled trial SEM (floor 0.1 Hz avoids silent-unit blowup)
                     n_m, n_c = max(m_sub.shape[0], 1), max(c_sub.shape[0], 1)
                     sem_ut = np.sqrt(
                         np.maximum(
                             np.var(m_sub, axis=0, ddof=1) / n_m + np.var(c_sub, axis=0, ddof=1) / n_c,
-                            1e-12,
+                            0.01,
                         )
                     )
                     per_seed_monkey_z.append(float(np.mean(diff_ut / sem_ut)))
@@ -542,13 +542,15 @@ def evaluate_glo_replication_battery(
             paired_lo_s.append(ls)
             paired_go_s.append(gs)
 
+    lo_valid_s = [float(v) for v in lo_slopes if v is not None]
+    go_valid_s = [float(v) for v in go_slopes if v is not None]
     results["hierarchy_timing"] = {
         "LO_unit_median_onset_ms": {a: _safe_mean_seed(lo_lat_seed[a]) for a in AREAS},
         "GO_unit_median_onset_ms": {a: _safe_mean_seed(go_lat_seed[a]) for a in AREAS},
         "LO_hierarchy_slope_ms_per_step": _safe_mean_seed(lo_slopes),
         "GO_hierarchy_slope_ms_per_step": _safe_mean_seed(go_slopes),
-        "LO_slope_seed_inf": seed_inference(paired_lo_s, null_value=0.0) if len(paired_lo_s) >= 2 else None,
-        "GO_slope_seed_inf": seed_inference(paired_go_s, null_value=0.0) if len(paired_go_s) >= 2 else None,
+        "LO_slope_seed_inf": seed_inference(lo_valid_s, null_value=0.0) if len(lo_valid_s) >= 2 else None,
+        "GO_slope_seed_inf": seed_inference(go_valid_s, null_value=0.0) if len(go_valid_s) >= 2 else None,
         "interaction_LO_minus_GO_slope": (
             paired_contrast(paired_lo_s, paired_go_s, label="slope_LO_minus_GO") if len(paired_lo_s) >= 2 else None
         ),
