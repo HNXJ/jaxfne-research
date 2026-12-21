@@ -1,0 +1,186 @@
+{
+  "schema_version": "jaxfne_research.biophys_block6_stochastic_heterogeneous.v1",
+  "programme": "SCI-BIOPHYS-IDENT-OED-2",
+  "jaxfne_sha": "c9d1c144e0b57539167d85e09bbaae2ac9e8a372",
+  "research_sha": "6079d43eacdf8c1ba2196b0cc743c32d668a4d61",
+  "jaxfne_file": "/home/hamm/.cache/claude-tmp/_jaxfne_math_work/jaxfne/__init__.py",
+  "recovery_seeds": [
+    9865,
+    9866,
+    9867,
+    9868,
+    9869,
+    9870,
+    9871,
+    9872
+  ],
+  "elapsed_s": 23.762331008911133,
+  "part_6a_three_way_stochastic": {
+    "sigma_0pA": {
+      "R_realizations": 64,
+      "m_features": 20,
+      "known_injected_ou_fisher": {
+        "rank": 5,
+        "condition": 287133244.8326967,
+        "logdet": 30.64259542839305,
+        "lam_min": 0.09824291386941643
+      },
+      "unobserved_ou_shrunk_cov_fisher": {
+        "rank": 6,
+        "condition": 3658.639936867154,
+        "logdet": 50.854540624697634,
+        "lam_min": 102.67709072239761,
+        "mean_term_trace": 413383.3411308796,
+        "cov_term_trace": 6.899604577940866e-47
+      },
+      "unobserved_ou_diag_cov_fisher": {
+        "rank": 6,
+        "condition": 3658.6399368673324,
+        "logdet": 50.87885130733815,
+        "lam_min": 103.09395971072553,
+        "mean_term_trace": 415061.677495871,
+        "cov_term_trace": 4.9844317799283077e-48
+      },
+      "recovery_8seed": {
+        "known_mean_rel_err_pct": 39.00158197954856,
+        "unobs_crn_mean_rel_err_pct": 35.17959016613248,
+        "unobs_indep_feature_rmse": 2.5264973956959746
+      }
+    },
+    "sigma_10pA": {
+      "R_realizations": 64,
+      "m_features": 20,
+      "known_injected_ou_fisher": {
+        "rank": 6,
+        "condition": 9680067.248299144,
+        "logdet": 50.962550344034355,
+        "lam_min": 4.554946692951164
+      },
+      "unobserved_ou_shrunk_cov_fisher": {
+        "rank": 6,
+        "condition": 223.64530851837947,
+        "logdet": 34.483628768826776,
+        "lam_min": 41.22263857786091,
+        "mean_term_trace": 3023.308522292678,
+        "cov_term_trace": 7357.747535265653
+      },
+      "unobserved_ou_diag_cov_fisher": {
+        "rank": 6,
+        "condition": 2039.0052794875712,
+        "logdet": 30.352721594376927,
+        "lam_min": 6.4523705166599745,
+        "mean_term_trace": 7543.984824439505,
+        "cov_term_trace": 6387.892676143672
+      },
+      "recovery_8seed": {
+        "known_mean_rel_err_pct": 29.574535132615726,
+        "unobs_crn_mean_rel_err_pct": 51.07221668604714,
+        "unobs_indep_feature_rmse": 1.7156757274994225
+      }
+    },
+    "sigma_30pA": {
+      "R_realizations": 64,
+      "m_features": 20,
+      "known_injected_ou_fisher": {
+        "rank": 6,
+        "condition": 2357507.619977148,
+        "logdet": 46.42167341833243,
+        "lam_min": 1.469484278527695
+      },
+      "unobserved_ou_shrunk_cov_fisher": {
+        "rank": 6,
+        "condition": 46.84408721617223,
+        "logdet": 30.660076494485658,
+        "lam_min": 33.67439549409485,
+        "mean_term_trace": 514.0455233265849,
+        "cov_term_trace": 1683.5472575890635
+      },
+      "unobserved_ou_diag_cov_fisher": {
+        "rank": 6,
+        "condition": 440.68489675599375,
+        "logdet": 22.189367344498237,
+        "lam_min": 3.3586950816014864,
+        "mean_term_trace": 1064.288883872995,
+        "cov_term_trace": 573.1240831075926
+      },
+      "recovery_8seed": {
+        "known_mean_rel_err_pct": 36.087094731929604,
+        "unobs_crn_mean_rel_err_pct": 13.993750167772571,
+        "unobs_indep_feature_rmse": 0.3315662069200477
+      }
+    },
+    "sigma_60pA": {
+      "R_realizations": 64,
+      "m_features": 20,
+      "known_injected_ou_fisher": {
+        "rank": 6,
+        "condition": 441848.7359544962,
+        "logdet": 57.446429811114484,
+        "lam_min": 50.45969892807244
+      },
+      "unobserved_ou_shrunk_cov_fisher": {
+        "rank": 6,
+        "condition": 10.468103885866721,
+        "logdet": 32.303302597827475,
+        "lam_min": 93.06526319640625,
+        "mean_term_trace": 165.80219331614612,
+        "cov_term_trace": 1717.109746951735
+      },
+      "unobserved_ou_diag_cov_fisher": {
+        "rank": 6,
+        "condition": 137.70912078632043,
+        "logdet": 17.85770050437135,
+        "lam_min": 1.4226521684084523,
+        "mean_term_trace": 190.9492558350188,
+        "cov_term_trace": 111.30135546845393
+      },
+      "recovery_8seed": {
+        "known_mean_rel_err_pct": 33.79144446707713,
+        "unobs_crn_mean_rel_err_pct": 24.14374264401795,
+        "unobs_indep_feature_rmse": 0.46479553743399254
+      }
+    }
+  },
+  "part_6b_heterogeneity_identifiability": {
+    "CV_0.00": {
+      "homogeneous_mean_rmse": 9.997332853231792e-13,
+      "taylor2_mean_rmse": 9.997332853231792e-13,
+      "qmc8_mean_rmse": 2.788411144795095e-14,
+      "qmc8_var_rmse": 1.0664615262860123e-27,
+      "obs_mean_only_7param_rank": 7,
+      "obs_mean_only_cv_sval": 3.58810589019802,
+      "obs_mean_plus_var_7param_rank": 7,
+      "obs_mean_plus_var_cv_sval": 9.61739420353733
+    },
+    "CV_0.05": {
+      "homogeneous_mean_rmse": 1.820842111853995,
+      "taylor2_mean_rmse": 9.327327990433739,
+      "qmc8_mean_rmse": 0.23344850784192714,
+      "qmc8_var_rmse": 0.7505717680796914,
+      "obs_mean_only_7param_rank": 7,
+      "obs_mean_only_cv_sval": 1.0105608077735906,
+      "obs_mean_plus_var_7param_rank": 7,
+      "obs_mean_plus_var_cv_sval": 1.7870367510816845
+    },
+    "CV_0.15": {
+      "homogeneous_mean_rmse": 2.4254679920525106,
+      "taylor2_mean_rmse": 94.94409410247017,
+      "qmc8_mean_rmse": 0.30287055365407073,
+      "qmc8_var_rmse": 1.5750528047287338,
+      "obs_mean_only_7param_rank": 7,
+      "obs_mean_only_cv_sval": 1.5570082292281437,
+      "obs_mean_plus_var_7param_rank": 7,
+      "obs_mean_plus_var_cv_sval": 2.8009559633168144
+    },
+    "CV_0.25": {
+      "homogeneous_mean_rmse": 2.613642010521894,
+      "taylor2_mean_rmse": 261.6327060841262,
+      "qmc8_mean_rmse": 0.5299602527990823,
+      "qmc8_var_rmse": 1.766583671364328,
+      "obs_mean_only_7param_rank": 7,
+      "obs_mean_only_cv_sval": 1.5311333092377672,
+      "obs_mean_plus_var_7param_rank": 7,
+      "obs_mean_plus_var_cv_sval": 3.270694838454772
+    }
+  }
+}

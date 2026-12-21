@@ -547,3 +547,451 @@ def evaluate_protocol_admissibility(
         "energy_pA2_ms": energy,
         "charge_pA_ms": charge,
     }
+
+
+# ---------------------------------------------------------------------------
+# SCI-BIOPHYS-IDENT-OED-2 Extensions
+# ---------------------------------------------------------------------------
+
+def phase_aligned_voltage(
+    v_tr: np.ndarray,
+    spk_tr: np.ndarray,
+    delta_tr: np.ndarray,
+    *,
+    dt_ms: float = DT_MS,
+    n_phase_bins: int = 8,
+    v_cap: float = -46.0,
+    beta: float = 0.5,
+) -> np.ndarray:
+    """Compute clipped subthreshold/interspike phase-aligned voltage summary.
+
+    Maps each interspike interval onto ``n_phase_bins`` normalized phase points
+    ``phi in [0.1, 0.9]`` to separate waveform shape from discrete AP reset-cliff
+    misalignment. Falls back to uniformly sampled clipped voltage when < 2 spikes.
+    """
+    v_np = np.asarray(v_tr, dtype=np.float64)
+    # Soft upper clamp matching clipped_voltage in NumPy
+    z = beta * (v_cap - v_np)
+    vc = v_cap - np.where(z > 30.0, z, np.log1p(np.exp(np.clip(z, -50.0, 30.0)))) / beta
+    t_spk = actual_spike_times_ms(spk_tr, delta_tr, dt_ms=dt_ms)
+    t_grid = np.arange(v_np.size, dtype=np.float64) * dt_ms
+    if t_spk.size < 2:
+        idx = np.linspace(0, max(v_np.size - 1, 0), n_phase_bins).astype(int)
+        return vc[idx]
+    phis = np.linspace(0.12, 0.88, n_phase_bins)
+    isi_curves = []
+    for k in range(t_spk.size - 1):
+        t0 = t_spk[k] + TREF_MS
+        t1 = t_spk[k + 1] - 0.5
+        if t1 > t0 + dt_ms:
+            tq = t0 + phis * (t1 - t0)
+            isi_curves.append(np.interp(tq, t_grid, vc))
+    if not isi_curves:
+        idx = np.linspace(0, max(v_np.size - 1, 0), n_phase_bins).astype(int)
+        return vc[idx]
+    return np.mean(np.stack(isi_curves, axis=0), axis=0)
+
+
+def compute_event_transition_density(
+    theta_log: np.ndarray,
+    i_ext_list: Sequence[np.ndarray],
+    sim_count_fn: Callable[[jax.Array], Sequence[int]] | None = None,
+    *,
+    dt_ms: float = DT_MS,
+    rel_step: float = 0.05,
+    n_dirs: int = 12,
+    seed: int = 9700,
+) -> dict[str, Any]:
+    """Estimate spike-count transition density across local log-parameter perturbations.
+
+    Measures the fraction of orthogonal axis and random unit-sphere perturbations
+    of radius ``rel_step`` in log-parameter space that change the spike count on
+    at least one protocol, plus the mean absolute count change per perturbation.
+    """
+    eta0 = np.asarray(theta_log, dtype=np.float64)
+    p = int(eta0.size)
+
+    def _counts(eta_np: np.ndarray) -> np.ndarray:
+        if sim_count_fn is not None:
+            return np.asarray(sim_count_fn(jnp.asarray(eta_np, dtype=jnp.float64)), dtype=np.int32)
+        th = jnp.exp(jnp.asarray(eta_np, dtype=jnp.float64))
+        out = []
+        for i_ext in i_ext_list:
+            _, _, spk, _ = simulate_adex_exp(th, jnp.asarray(i_ext, dtype=jnp.float64), dt_ms=dt_ms)
+            out.append(int(np.sum(np.asarray(spk))))
+        return np.asarray(out, dtype=np.int32)
+
+    base_c = _counts(eta0)
+    rng = np.random.default_rng(seed)
+    dirs: list[np.ndarray] = []
+    for j in range(p):
+        e = np.zeros(p, dtype=np.float64)
+        e[j] = 1.0
+        dirs.append(e)
+        dirs.append(-e)
+    for _ in range(n_dirs):
+        v = rng.standard_normal(p)
+        v /= max(float(np.linalg.norm(v)), 1e-12)
+        dirs.append(v)
+
+    n_jump = 0
+    total_abs_delta = 0.0
+    max_delta = 0
+    for d in dirs:
+        c = _counts(eta0 + rel_step * d)
+        diff = int(np.sum(np.abs(c - base_c)))
+        if diff > 0:
+            n_jump += 1
+        total_abs_delta += float(diff)
+        if diff > max_delta:
+            max_delta = diff
+    n_tot = len(dirs)
+    return {
+        "base_counts": [int(x) for x in base_c.tolist()],
+        "rel_step": float(rel_step),
+        "n_perturbations": int(n_tot),
+        "jump_fraction": float(n_jump / max(n_tot, 1)),
+        "mean_abs_count_delta": float(total_abs_delta / max(n_tot, 1)),
+        "max_abs_count_delta": int(max_delta),
+    }
+
+
+def make_trial_battery_kernels(
+    i_ext_batch: np.ndarray,
+    *,
+    dt_ms: float = DT_MS,
+    v_stride: int = 5,
+    sigma_v: float = SIGMA_V_MV,
+    sigma_t: float = SIGMA_T_MS,
+    use_clipped: bool = False,
+    v_cap: float = -46.0,
+    beta: float = 0.5,
+) -> tuple[Callable[[jax.Array], tuple[jax.Array, jax.Array, jax.Array]], Callable[..., tuple[jax.Array, jax.Array]]]:
+    """Build hoisted JIT forward and ``jax.jacfwd`` residual kernels for a fixed-shape battery.
+
+    Compiles once per ``(dt_ms, n_trials, n_steps, use_clipped)`` regardless of which
+    protocol waveforms are supplied if waveforms are closed over per battery; here
+    ``i_ext_batch`` is passed as a JAX argument so a single compilation serves ALL
+    batteries of identical ``(n_trials, n_steps)``!
+    """
+    n_trials, n_steps = i_ext_batch.shape
+    v_idx = jnp.arange(0, n_steps, v_stride, dtype=jnp.int32)
+
+    @jax.jit
+    def _sim_batch(eta: jax.Array, i_batch: jax.Array):
+        theta = jnp.exp(eta)
+
+        def _one(i_ext):
+            v_tr, _, spk_tr, d_tr = simulate_adex_exp(theta, i_ext, dt_ms=dt_ms)
+            return v_tr, spk_tr, d_tr
+
+        return jax.vmap(_one)(i_batch)
+
+    @jax.jit
+    def _res_and_jac_raw(
+        eta: jax.Array,
+        i_batch: jax.Array,
+        v_tgt_batch: jax.Array,
+        t_tgt_batch: jax.Array,
+        t_mask_batch: jax.Array,
+        spk_idx_batch: jax.Array,
+    ):
+        def _res(e):
+            theta = jnp.exp(e)
+
+            def _one(i_ext, v_tgt, t_tgt, t_mask, s_idx):
+                v_tr, _, _, d_tr = simulate_adex_exp(theta, i_ext, dt_ms=dt_ms)
+                vv = clipped_voltage(v_tr, v_cap=v_cap, beta=beta) if use_clipped else v_tr
+                rv = (vv[v_idx] - v_tgt) / sigma_v
+                # Dynamic safe gathering over padded s_idx (inactive slots masked to 0)
+                s_safe = jnp.clip(s_idx, 0, n_steps - 1)
+                t_pred = s_safe.astype(jnp.float64) * dt_ms + d_tr[s_safe]
+                rt = ((t_pred - t_tgt) / sigma_t) * t_mask
+                return jnp.concatenate([rv, rt])
+
+            return jax.vmap(_one)(i_batch, v_tgt_batch, t_tgt_batch, t_mask_batch, spk_idx_batch).reshape(-1)
+
+        r = _res(eta)
+        j = jax.jacfwd(_res)(eta)
+        return r, j
+
+    return _sim_batch, _res_and_jac_raw
+
+
+def run_equal_budget_lm(
+    algorithm: str,
+    eta_init: np.ndarray,
+    bounds: Sequence[tuple[float, float]],
+    i_batch_jnp: jax.Array,
+    targets: Sequence[dict[str, Any]],
+    sim_batch_fn: Callable[[jax.Array, jax.Array], tuple[jax.Array, jax.Array, jax.Array]],
+    jac_res_fn: Callable[..., tuple[jax.Array, jax.Array]],
+    *,
+    dt_ms: float = DT_MS,
+    v_stride: int = 5,
+    max_fwd_equiv_evals: int = 700,
+    sigma_v: float = SIGMA_V_MV,
+    sigma_t: float = SIGMA_T_MS,
+    seed: int = 0,
+    use_clipped_target: bool = True,
+    max_spikes_pad: int = 32,
+) -> dict[str, Any]:
+    """Run one matched-budget inference algorithm counting exact forward-equivalent evaluations.
+
+    Cost model: 1 forward simulation of the full battery = 1 fwd-equiv eval;
+    1 ``jax.jacfwd`` residual+Jacobian over ``p`` parameters = ``p + 1`` fwd-equiv evals.
+    Supported algorithms:
+      - ``A1_raw_lm``: dynamic-index LM on raw voltage + timing.
+      - ``A2_clipped_lm``: dynamic-index LM on clipped voltage + timing.
+      - ``A3_subthresh_seq_clipped_lm``: subthreshold/clipped Stage-1 coordinate polish
+        on ``(gL, C, a)`` -> full 6-param clipped LM.
+      - ``A4_powell_clipped_lm``: bounded Powell warm start -> clipped LM.
+      - ``A5_multistart_clipped_lm``: 4-start LHS multistart clipped LM under the same total budget.
+    """
+    lo = np.array([b[0] for b in bounds], dtype=np.float64)
+    hi = np.array([b[1] for b in bounds], dtype=np.float64)
+    p = int(lo.size)
+    n_trials = int(i_batch_jnp.shape[0])
+    jac_cost = p + 1
+
+    target_counts = [int(t["n_spk"]) for t in targets]
+    max_k = max(max_spikes_pad, max(target_counts, default=1), 1)
+    v_key = "v_clip" if use_clipped_target else "v_raw"
+    v_tgt_mat = jnp.asarray(np.stack([t[v_key] for t in targets], axis=0), dtype=jnp.float64)
+    t_tgt_mat = np.zeros((n_trials, max_k), dtype=np.float64)
+    t_mask_mat = np.zeros((n_trials, max_k), dtype=np.float64)
+    for ti, t in enumerate(targets):
+        nk = int(t["n_spk"])
+        if nk > 0:
+            t_tgt_mat[ti, :nk] = t["t_spk"][:nk]
+            t_mask_mat[ti, :nk] = 1.0
+    t_tgt_jnp = jnp.asarray(t_tgt_mat, dtype=jnp.float64)
+    t_mask_jnp = jnp.asarray(t_mask_mat, dtype=jnp.float64)
+
+    budget_used = 0
+
+    def _sim_and_stage1_obj(eta_np: np.ndarray) -> tuple[float, list[int], np.ndarray]:
+        nonlocal budget_used
+        budget_used += 1
+        v_b, s_b, d_b = sim_batch_fn(jnp.asarray(eta_np, dtype=jnp.float64), i_batch_jnp)
+        v_np = np.asarray(v_b, dtype=np.float64)
+        s_np = np.asarray(s_b)
+        d_np = np.asarray(d_b, dtype=np.float64)
+        total = 0.0
+        cnts: list[int] = []
+        s_pad = np.zeros((n_trials, max_k), dtype=np.int32)
+        for ti, tgt in enumerate(targets):
+            si = np.flatnonzero(s_np[ti]).astype(np.int32)
+            nk = int(si.size)
+            cnts.append(nk)
+            if nk > 0:
+                s_pad[ti, : min(nk, max_k)] = si[:max_k]
+            vv = v_np[ti]
+            if use_clipped_target:
+                z = 0.5 * (-46.0 - vv)
+                vv = -46.0 - np.where(z > 30.0, z, np.log1p(np.exp(np.clip(z, -50.0, 30.0)))) / 0.5
+            total += float(np.mean(((vv[::v_stride] - tgt[v_key]) / sigma_v) ** 2))
+            if tgt["n_spk"] > 0 or nk > 0:
+                tp = actual_spike_times_ms(s_np[ti], d_np[ti], dt_ms=dt_ms)
+                td = matched_event_distance(tp, tgt["t_spk"])
+                total += float((td / max(sigma_t * 10.0, 1.0)) ** 2)
+        return 0.5 * total, cnts, s_pad
+
+    def _run_lm_from(eta_start: np.ndarray, local_cap: int) -> tuple[np.ndarray, float, bool, int, str]:
+        nonlocal budget_used
+        start_used = budget_used
+        eta_cur = np.clip(np.asarray(eta_start, dtype=np.float64), lo, hi)
+        s1_obj, cnts_cur, s_pad_cur = _sim_and_stage1_obj(eta_cur)
+        best_eta = eta_cur.copy()
+        best_s1 = s1_obj
+
+        if cnts_cur != target_counts:
+            # Quick bounded fallback? Caller handles warm start.
+            return best_eta, best_s1, False, 0, "init_count_mismatch"
+
+        if (budget_used - start_used) + jac_cost > local_cap:
+            return best_eta, best_s1, False, 0, "budget_exhausted_before_jac"
+
+        r_cur, j_cur = jac_res_fn(
+            jnp.asarray(eta_cur, dtype=jnp.float64),
+            i_batch_jnp,
+            v_tgt_mat,
+            t_tgt_jnp,
+            t_mask_jnp,
+            jnp.asarray(s_pad_cur, dtype=jnp.int32),
+        )
+        budget_used += jac_cost
+        r_np = np.asarray(r_cur, dtype=np.float64)
+        j_np = np.asarray(j_cur, dtype=np.float64)
+        loss_cur = 0.5 * float(np.sum(r_np * r_np))
+        lam = 1e-2
+        converged = False
+        nit = 0
+        msg = "budget_or_maxiter"
+
+        while (budget_used - start_used) + 1 + jac_cost <= local_cap and nit < 60:
+            nit += 1
+            jtj = j_np.T @ j_np
+            g = j_np.T @ r_np
+            diag_s = np.maximum(np.diag(jtj), 1e-6)
+            accepted = False
+            best_step = float("inf")
+            for _ in range(6):
+                if (budget_used - start_used) + 1 > local_cap:
+                    break
+                mat = jtj + lam * np.diag(diag_s)
+                try:
+                    step = -np.linalg.solve(mat, g)
+                except np.linalg.LinAlgError:
+                    lam = min(lam * 10.0, 1e8)
+                    continue
+                if not np.all(np.isfinite(step)):
+                    lam = min(lam * 10.0, 1e8)
+                    continue
+                eta_c = np.clip(eta_cur + step, lo, hi)
+                step_norm = float(np.linalg.norm(eta_c - eta_cur))
+                best_step = min(best_step, step_norm)
+                obj_c, cnts_c, s_pad_c = _sim_and_stage1_obj(eta_c)
+                if obj_c < best_s1:
+                    best_s1 = obj_c
+                    best_eta = eta_c.copy()
+                if cnts_c == target_counts and (budget_used - start_used) + jac_cost <= local_cap:
+                    rc, jc = jac_res_fn(
+                        jnp.asarray(eta_c, dtype=jnp.float64),
+                        i_batch_jnp,
+                        v_tgt_mat,
+                        t_tgt_jnp,
+                        t_mask_jnp,
+                        jnp.asarray(s_pad_c, dtype=jnp.int32),
+                    )
+                    budget_used += jac_cost
+                    rc_np = np.asarray(rc, dtype=np.float64)
+                    jc_np = np.asarray(jc, dtype=np.float64)
+                    loss_c = 0.5 * float(np.sum(rc_np * rc_np))
+                    if np.isfinite(loss_c) and np.all(np.isfinite(jc_np)) and loss_c < loss_cur:
+                        rel_dec = (loss_cur - loss_c) / max(loss_cur, 1e-12)
+                        eta_cur = eta_c
+                        best_eta = eta_c.copy()
+                        r_np = rc_np
+                        j_np = jc_np
+                        loss_cur = loss_c
+                        lam = max(lam / 3.0, 1e-7)
+                        accepted = True
+                        if step_norm < 1e-7 or (rel_dec < 1e-12 and step_norm < 1e-4):
+                            converged = True
+                            msg = "converged_step_or_loss"
+                        break
+                lam = min(lam * 5.0, 1e8)
+            if converged:
+                break
+            if not accepted:
+                if best_step < 1e-6:
+                    converged = True
+                    msg = "converged_min_step"
+                else:
+                    msg = "damping_exhausted"
+                break
+        return eta_cur, float(loss_cur / max(r_np.size, 1)), converged, nit, msg
+
+    def _run_powell_slice(eta_start: np.ndarray, eval_cap: int, active_idx: list[int] | None = None) -> tuple[np.ndarray, float]:
+        best_x = np.clip(np.asarray(eta_start, dtype=np.float64), lo, hi).copy()
+        best_f = float("inf")
+        start_b = budget_used
+
+        def _f_sub(sub_x: np.ndarray) -> float:
+            nonlocal best_f, best_x
+            if budget_used - start_b >= eval_cap:
+                return 1e9
+            full = best_x.copy()
+            if active_idx is None:
+                full[:] = np.clip(sub_x, lo, hi)
+            else:
+                for k, j in enumerate(active_idx):
+                    full[j] = np.clip(sub_x[k], lo[j], hi[j])
+            fv, _, _ = _sim_and_stage1_obj(full)
+            if fv < best_f:
+                best_f = fv
+                best_x = full.copy()
+            return fv
+
+        if active_idx is None:
+            x0 = best_x.copy()
+            bnds = list(bounds)
+        else:
+            x0 = np.array([best_x[j] for j in active_idx], dtype=np.float64)
+            bnds = [bounds[j] for j in active_idx]
+        minimize(_f_sub, x0, method="Powell", bounds=bnds, options={"maxfev": eval_cap, "ftol": 1e-5, "xtol": 1e-4})
+        return best_x, best_f
+
+    eta0 = np.clip(np.asarray(eta_init, dtype=np.float64), lo, hi)
+    in_basin = False
+    converged = False
+    nit = 0
+    msg = "unknown"
+    final_loss = float("nan")
+    eta_hat = eta0.copy()
+
+    if algorithm in ("A1_raw_lm", "A2_clipped_lm"):
+        # Direct LM if already in basin; otherwise tiny Powell scout (max 160 evals) -> LM
+        obj0, cnts0, _ = _sim_and_stage1_obj(eta0)
+        if cnts0 != target_counts:
+            eta_w, _ = _run_powell_slice(eta0, min(180, max_fwd_equiv_evals // 2))
+        else:
+            eta_w = eta0
+        rem = max(0, max_fwd_equiv_evals - budget_used)
+        eta_hat, final_loss, converged, nit, msg = _run_lm_from(eta_w, rem)
+        in_basin = msg not in ("init_count_mismatch",)
+    elif algorithm == "A3_subthresh_seq_clipped_lm":
+        # Stage 1: optimize (gL, C, a) = indices [0, 1, 2] on clipped/event objective first
+        eta_sub, _ = _run_powell_slice(eta0, min(180, max_fwd_equiv_evals // 3), active_idx=[0, 1, 2])
+        _, cnts_s, _ = _sim_and_stage1_obj(eta_sub)
+        if cnts_s != target_counts and budget_used + 40 < max_fwd_equiv_evals:
+            eta_sub, _ = _run_powell_slice(eta_sub, min(140, (max_fwd_equiv_evals - budget_used) // 2))
+        rem = max(0, max_fwd_equiv_evals - budget_used)
+        eta_hat, final_loss, converged, nit, msg = _run_lm_from(eta_sub, rem)
+        in_basin = msg not in ("init_count_mismatch",)
+    elif algorithm == "A4_powell_clipped_lm":
+        eta_w, _ = _run_powell_slice(eta0, min(260, max_fwd_equiv_evals // 2))
+        rem = max(0, max_fwd_equiv_evals - budget_used)
+        eta_hat, final_loss, converged, nit, msg = _run_lm_from(eta_w, rem)
+        in_basin = msg not in ("init_count_mismatch",)
+    elif algorithm == "A5_multistart_clipped_lm":
+        rng = np.random.default_rng(seed)
+        n_starts = 4
+        per_start = max(1, max_fwd_equiv_evals // n_starts)
+        starts = [eta0]
+        for _ in range(n_starts - 1):
+            jitter = rng.uniform(-0.35, 0.35, size=p)
+            starts.append(np.clip(eta0 + jitter, lo, hi))
+        best_score = float("inf")
+        for st in starts:
+            rem_total = max_fwd_equiv_evals - budget_used
+            if rem_total < 20:
+                break
+            cap = min(per_start, rem_total)
+            eta_w, _ = _run_powell_slice(st, min(cap // 2, 70))
+            rem_s = max(0, min(cap, max_fwd_equiv_evals - budget_used))
+            eh, fl, cv, nt, ms = _run_lm_from(eta_w, rem_s)
+            score = fl if np.isfinite(fl) and ms != "init_count_mismatch" else (1e6 + fl if np.isfinite(fl) else 1e9)
+            if score < best_score:
+                best_score = score
+                eta_hat = eh
+                final_loss = fl
+                converged = cv
+                nit = nt
+                msg = ms
+                in_basin = ms != "init_count_mismatch"
+    else:
+        raise ValueError(f"Unknown algorithm: {algorithm!r}")
+
+    return {
+        "algorithm": algorithm,
+        "eta_hat": eta_hat,
+        "theta_hat": np.exp(eta_hat),
+        "in_spike_basin": bool(in_basin),
+        "converged": bool(converged),
+        "nit": int(nit),
+        "message": str(msg),
+        "final_loss": float(final_loss) if np.isfinite(final_loss) else None,
+        "fwd_equiv_evals": int(budget_used),
+    }

@@ -454,6 +454,43 @@
     "downstream_unlock": [],
     "progress": "Blocks 1, 1b, 2, and 3 complete on dev seeds 9301..9699 (jaxfne@c9d1c144). Key findings: (1) L-BFGS-B Wolfe line-search failure on 17/20 CRLB seeds (emp_SD/CRLB 5.1x-37.6x); dynamic-index jacfwd LM lifts Stage-2 conv to 13/20 (5.2x faster) while exposing discrete reset-cliff local minima (10.5x-29.4x CRLB); (2) OED local-vs-global trade-off over C(8,3)=56 admissible 3-trial designs: D_per_energy_optimal (S1_sub, S2_hyper, S4_ramp) achieves 6.64% mean recovery error (10/10 s2, 5.0x better than D_optimal 33.01%), whereas D_optimal/T_optimal (S3_supra, S5_dp, S7_chirp) achieves 8.1x higher AdEx-vs-EIF T-separation (163,816 vs 20,274); (3) 12 spike times (M2) span all 6 AdEx params (rank 6/6, cond=311.8); OU noise (0->80 pA, R=16 CRN) improves conditioning 5598->343; CV=0.25 heterogeneity biases homogeneous fit by 104.7% at low loss (0.39); targeted E/I perturbation + rates reduces 2-pop circuit error 11.0x (50.91%->4.62%).",
     "retired_because": ""
+   },
+  {
+    "id": "SCI-BIOPHYS-IDENT-OED-2",
+    "status": "OPEN",
+    "trigger": "owner 2026-12-21: Global Recoverability and Mechanistic Experimental Design (Blocks 4-8)",
+    "goal": "Connect local Fisher information, hybrid dynamical geometry, experimental design, and practical global parameter recoverability across single-cell, stochastic/heterogeneous, and adaptive E-I circuit models",
+    "parent_authority": "owner 2026-12-21 SCI-BIOPHYS-IDENT-OED-2 directive; dev@6079d43e; JaxFNE dev@c9d1c144 (read-only)",
+    "principal_delta": "Blocks 4-8: timestep/objective recovery dissection, strict out-of-sample recoverability-aware OED, R>m 3-way stochastic & heterogeneity identifiability, 8-param adaptive E-I rate + spiking circuit discrimination, and unsigned prospective confirmation spec",
+    "required_inputs": [
+     "docs/programme/SPEC_BIOPHYS_IDENTIFIABILITY_AND_OED.md",
+     "docs/programme/NOTE_BIOPHYS_IDENTIFIABILITY_AND_OED_SYNTHESIS.md",
+     "jomission/biophysics_identifiability.py"
+    ],
+    "frozen": [
+     "docs/programme/SPEC_ASPB_SCP_P1_CONFIRMATORY.md",
+     "all SCI-BIOPHYS-IDENT-OED-1 receipts",
+     "held scientific seeds (2026, 7201..7212, 7301..7312, 8301..8312, and newly reserved 9901..9930)"
+    ],
+    "procedure": "Execute Blocks 4-7 on dev seeds 9701..9899 (never touching 9901..9930), write unsigned prospective spec and synthesis (Block 8), verify with unit tests and independent read-only critic before dev integration",
+    "acceptance": "All Block 4-7 receipts, unsigned Block 8 confirmation spec, synthesis note, unit tests, and independent critic ACCEPT verdict complete with preserved negative findings and zero held-seed execution",
+    "stop_condition": "Any violation of empirical firewalls, held-seed boundaries, out-of-sample split integrity, or core jaxfne read-only hold",
+    "artifacts_expected": [
+     "docs/programme/SPEC_BIOPHYS_OED2_PROSPECTIVE_CONFIRM_V1.md",
+     "docs/programme/NOTE_BIOPHYS_IDENTIFIABILITY_AND_OED2_SYNTHESIS.md",
+     "scripts/run_biophys_block4_recovery_dissection.py",
+     "scripts/run_biophys_block5_recoverability_oed.py",
+     "scripts/run_biophys_block6_stochastic_heterogeneous.py",
+     "scripts/run_biophys_block7_circuit_discrimination.py",
+     "tests/test_biophys_oed2.py",
+     "results/biophysics/biophys_block4_recovery_dissection_v1.json",
+     "results/biophysics/biophys_block5_recoverability_oed_v1.json",
+     "results/biophysics/biophys_block6_stochastic_heterogeneous_v1.json",
+     "results/biophysics/biophys_block7_circuit_discrimination_v1.json"
+    ],
+    "downstream_unlock": [],
+    "progress": "Blocks 4-8 complete on dev seeds 9701..9899 (held seeds 9901..9930 unexecuted, unsigned spec SPEC_BIOPHYS_OED2_PROSPECTIVE_CONFIRM_V1.md). Key findings: (4) gL bifurcation shift=0.0 on D_per_energy (physical boundary) vs 0.03 on D_optimal (numerical shift), clipped cuts Delta max_jump 6.4x, equal-budget 700-eval winner is A5_multistart_clipped_lm (10.37%/15.31% median); (5) honest null — in-sample grid selection froze w_e=w_c=0.0, strict OOS E/A/T beat D on FS (16.84% vs 21.26%) while D/A led median on RS_StrongAdapt (2.09%); (6) R=64>m=20 shrunk Fisher cond 3658.6->10.5 (cov-deriv dominated), 8-seed recovery peaks at 30 pA (13.99%), Taylor-2 blows up (261.6) vs K=8 QMC (0.53) at CV=0.25; (7) exact g_a*b_a gauge symmetry (rank 7/8, |cos|=1.000) across all 12 cells, P4xO2 lifts s_7 5.8x and breaks spiking AdEx degeneracy (cond 1.28e29->319.1, 2414x compile+run vs cached rate).",
+    "retired_because": ""
    }
      ]
 }

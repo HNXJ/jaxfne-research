@@ -1,0 +1,346 @@
+{
+  "schema_version": "jaxfne_research.biophys_block7_circuit_discrimination.v1",
+  "programme": "SCI-BIOPHYS-IDENT-OED-2",
+  "jaxfne_sha": "c9d1c144e0b57539167d85e09bbaae2ac9e8a372",
+  "research_sha": "6079d43eacdf8c1ba2196b0cc743c32d668a4d61",
+  "jaxfne_file": "/home/hamm/.cache/claude-tmp/_jaxfne_math_work/jaxfne/__init__.py",
+  "dev_seeds": [
+    9881,
+    9882,
+    9883,
+    9884,
+    9885
+  ],
+  "elapsed_s": 2.2113964557647705,
+  "part_7a_factorial_4x3": {
+    "P1_E_step": {
+      "O1_E_rate_only": {
+        "rank_of_8": 7,
+        "singular_values": [
+          586.9358976818907,
+          69.25986778143766,
+          33.170046640085154,
+          16.97191516833321,
+          10.593326091717005,
+          4.178282396155678,
+          1.540967929582032,
+          1.2744756659148513e-14
+        ],
+        "condition": null,
+        "logdet_F": null,
+        "lam_min_F": 1.6242882230091036e-28,
+        "worst_collinearity": {
+          "max_abs_fisher_cos": 1.0,
+          "pair": [
+            "g_a",
+            "b_a"
+          ]
+        }
+      },
+      "O2_E_and_I_rates": {
+        "rank_of_8": 7,
+        "singular_values": [
+          654.4836339617483,
+          168.4960462425621,
+          78.95217206041042,
+          38.25512755642239,
+          17.50602599988316,
+          9.481445427314117,
+          7.167935055291062,
+          1.7594514630393083e-14
+        ],
+        "condition": null,
+        "logdet_F": null,
+        "lam_min_F": 3.0956694507911626e-28,
+        "worst_collinearity": {
+          "max_abs_fisher_cos": 0.9999999999999997,
+          "pair": [
+            "g_a",
+            "b_a"
+          ]
+        }
+      },
+      "O3_E_I_rates_plus_LFP_proxy": {
+        "rank_of_8": 7,
+        "singular_values": [
+          972.488104337951,
+          183.96188231396943,
+          88.84242365938584,
+          62.752450377346356,
+          51.333293380274,
+          11.69104198382978,
+          9.718077800049086,
+          2.5058008328427216e-14
+        ],
+        "condition": null,
+        "logdet_F": null,
+        "lam_min_F": 6.279037813875278e-28,
+        "worst_collinearity": {
+          "max_abs_fisher_cos": 0.9999999999999997,
+          "pair": [
+            "g_a",
+            "b_a"
+          ]
+        }
+      }
+    },
+    "P2_I_opto_step": {
+      "O1_E_rate_only": {
+        "rank_of_8": 7,
+        "singular_values": [
+          390.2962918994429,
+          69.16465676015478,
+          63.29533290990322,
+          11.606799024358565,
+          6.05190530551515,
+          4.352973119349415,
+          2.31117061503879,
+          6.222779506611293e-15
+        ],
+        "condition": null,
+        "logdet_F": null,
+        "lam_min_F": 3.872298478790149e-29,
+        "worst_collinearity": {
+          "max_abs_fisher_cos": 1.0,
+          "pair": [
+            "g_a",
+            "b_a"
+          ]
+        }
+      },
+      "O2_E_and_I_rates": {
+        "rank_of_8": 7,
+        "singular_values": [
+          433.4585211225597,
+          121.3542005876404,
+          79.76499067374137,
+          61.80783654253371,
+          41.77313164912811,
+          12.803323332489581,
+          5.043003506047556,
+          1.2166970248420938e-14
+        ],
+        "condition": null,
+        "logdet_F": null,
+        "lam_min_F": 1.4803516502596027e-28,
+        "worst_collinearity": {
+          "max_abs_fisher_cos": 0.9999999999999999,
+          "pair": [
+            "g_a",
+            "b_a"
+          ]
+        }
+      },
+      "O3_E_I_rates_plus_LFP_proxy": {
+        "rank_of_8": 7,
+        "singular_values": [
+          696.6033315083071,
+          218.08346502390194,
+          126.94158675131746,
+          79.4784272721677,
+          42.98212836779397,
+          25.843564018734046,
+          6.500227919427149,
+          1.1434412699459292e-14
+        ],
+        "condition": null,
+        "logdet_F": null,
+        "lam_min_F": 1.3074579378155593e-28,
+        "worst_collinearity": {
+          "max_abs_fisher_cos": 1.0,
+          "pair": [
+            "g_a",
+            "b_a"
+          ]
+        }
+      }
+    },
+    "P3_E_chirp_osc": {
+      "O1_E_rate_only": {
+        "rank_of_8": 7,
+        "singular_values": [
+          444.6207811144934,
+          96.43667667830455,
+          41.77993052936532,
+          12.173751431645845,
+          7.738099274983668,
+          6.7930013422019435,
+          1.2035658887470202,
+          1.5337950634567706e-14
+        ],
+        "condition": null,
+        "logdet_F": null,
+        "lam_min_F": 2.3525272966843587e-28,
+        "worst_collinearity": {
+          "max_abs_fisher_cos": 0.9999999999999998,
+          "pair": [
+            "g_a",
+            "b_a"
+          ]
+        }
+      },
+      "O2_E_and_I_rates": {
+        "rank_of_8": 7,
+        "singular_values": [
+          491.98435434227355,
+          151.7921696044245,
+          100.35366616096157,
+          46.90019977708331,
+          13.029744546432273,
+          8.272599947793271,
+          7.976563334116889,
+          2.0690499617331078e-14
+        ],
+        "condition": null,
+        "logdet_F": null,
+        "lam_min_F": 4.280967744147775e-28,
+        "worst_collinearity": {
+          "max_abs_fisher_cos": 0.9999999999999999,
+          "pair": [
+            "g_a",
+            "b_a"
+          ]
+        }
+      },
+      "O3_E_I_rates_plus_LFP_proxy": {
+        "rank_of_8": 7,
+        "singular_values": [
+          792.1958245486937,
+          172.1217201121254,
+          112.0579383164129,
+          60.78020131710681,
+          45.52971961723547,
+          11.348630604059965,
+          10.593451364557668,
+          1.8591260643692083e-14
+        ],
+        "condition": null,
+        "logdet_F": null,
+        "lam_min_F": 3.4563497232169417e-28,
+        "worst_collinearity": {
+          "max_abs_fisher_cos": 0.9999999999999999,
+          "pair": [
+            "g_a",
+            "b_a"
+          ]
+        }
+      }
+    },
+    "P4_paired_E_I_protocol": {
+      "O1_E_rate_only": {
+        "rank_of_8": 7,
+        "singular_values": [
+          491.8905455109871,
+          107.28927865570364,
+          76.43752315420008,
+          12.609038932763077,
+          9.835723355868119,
+          4.796717914566647,
+          2.281266032500935,
+          7.119192522998745e-15
+        ],
+        "condition": null,
+        "logdet_F": null,
+        "lam_min_F": 5.068290217952124e-29,
+        "worst_collinearity": {
+          "max_abs_fisher_cos": 1.0000000000000002,
+          "pair": [
+            "g_a",
+            "b_a"
+          ]
+        }
+      },
+      "O2_E_and_I_rates": {
+        "rank_of_8": 7,
+        "singular_values": [
+          551.5619637507245,
+          148.93310372373196,
+          123.88298324465431,
+          76.18462614429166,
+          42.09668766481159,
+          12.407393894805237,
+          8.886821056057803,
+          9.492088641454576e-15
+        ],
+        "condition": null,
+        "logdet_F": null,
+        "lam_min_F": 9.009974677723098e-29,
+        "worst_collinearity": {
+          "max_abs_fisher_cos": 1.0,
+          "pair": [
+            "g_a",
+            "b_a"
+          ]
+        }
+      },
+      "O3_E_I_rates_plus_LFP_proxy": {
+        "rank_of_8": 7,
+        "singular_values": [
+          840.8879150036813,
+          231.93695218031874,
+          158.80316271749638,
+          105.53975575813489,
+          43.13884974234974,
+          36.32321832309655,
+          13.248228784409873,
+          1.2036543440527026e-14
+        ],
+        "condition": null,
+        "logdet_F": null,
+        "lam_min_F": 1.4487837799569417e-28,
+        "worst_collinearity": {
+          "max_abs_fisher_cos": 1.0000000000000002,
+          "pair": [
+            "g_a",
+            "b_a"
+          ]
+        }
+      }
+    }
+  },
+  "part_7a_mechanism_falsification_p4_o2": {
+    "M_full": {
+      "mean_rmse": 0.05320710065005687,
+      "sd_rmse": 0.00579132832850288,
+      "chi2_ratio_vs_sigma": 1.0641420130011374
+    },
+    "M_no_adapt": {
+      "mean_rmse": 0.08003665869137551,
+      "sd_rmse": 0.019040460012672726,
+      "chi2_ratio_vs_sigma": 1.6007331738275101
+    },
+    "M_no_I_rec": {
+      "mean_rmse": 0.37463217612729893,
+      "sd_rmse": 0.014158203527610574,
+      "chi2_ratio_vs_sigma": 7.492643522545978
+    },
+    "M_fast_E_fixed": {
+      "mean_rmse": 0.2849719042223894,
+      "sd_rmse": 0.01331114703589755,
+      "chi2_ratio_vs_sigma": 5.699438084447787
+    }
+  },
+  "part_7b_spiking_ei_transfer": {
+    "rate_eval_wall_s": 0.00014925003051757812,
+    "P1_E_step_O1_E_only": {
+      "n_e": 32,
+      "n_i": 8,
+      "r_crn": 8,
+      "wall_s": 0.4172220230102539,
+      "sval_min_2param": 0.0,
+      "cond_2param": 1.279010772705078e+29,
+      "abs_cos_adapt_vs_inh": 0.0
+    },
+    "P4_paired_O2_E_and_I": {
+      "n_e": 32,
+      "n_i": 8,
+      "r_crn": 8,
+      "wall_s": 0.36022114753723145,
+      "sval_min_2param": 11.224604688499445,
+      "cond_2param": 319.1225005384537,
+      "abs_cos_adapt_vs_inh": 0.9927364453391254
+    },
+    "spiking_to_rate_cost_ratio": 2413.541533546326,
+    "transfer_note": "Checks whether paired E/I perturbation + dual E/I readout improves adapt-vs-inh discriminability in compact spiking AdEx circuits."
+  }
+}
