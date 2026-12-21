@@ -624,7 +624,35 @@ def test_prediction_battery_helpers_and_interlocks(tmp_path: Path) -> None:
     existing.write_text("{}", encoding="utf-8")
     with pytest.raises(SystemExit):
         pconf.validate_single_shot_interlocks(authorized=True, tier="2", out_path=existing)
-    assert not pconf.OUT_JSON.exists(), "PRED_CONF_SEEDS_8 must NOT be executed without explicit owner authorization"
+    assert pconf.OUT_JSON.exists(), "Single-shot PRED_CONF_SEEDS_8 receipt must exist after owner-authorized run"
+    # Permanent retirement interlock: even WITH owner flag, re-execution MUST be refused
+    with pytest.raises(SystemExit):
+        pconf.validate_single_shot_interlocks(authorized=True, tier="2", out_path=pconf.OUT_JSON)
+
+
+def test_block10_predictions_confirm_receipt_invariants() -> None:
+    """Verify archived single-shot PRED_CONF_SEEDS_8 Tier 2 receipt metadata & retirement."""
+    d = json.loads((RESULTS / "fixation_glo_block10_predictions_confirm_v1.json").read_text(encoding="utf-8"))
+    assert d["baseline_sha"] == "6079d43eacdf8c1ba2196b0cc743c32d668a4d61"
+    assert d["selected_architecture"] == "B8_A_GainMatched_DualSign"
+    assert d["tier"] == "2"
+    assert d["pred_conf_seeds_8"] == [2035, 2036, 2037, 2038, 2039, 2040, 2041, 2042]
+    assert d["pred_conf_seeds_permanently_retired"] is True
+    assert d["seed_2026_executed"] is False
+    assert d["conf_seeds_executed"] is False
+    assert d["zero_omissions_verified"] is True
+    assert d["zero_u_ab_oracle_in_pfc"] is True
+    assert d["v4_direct_bypass"] == 0.0
+    assert d["use_is_stim_flag"] is False
+    assert d["k_v_neural_arms"] == 0.0
+    assert d["primary_inferential_unit"] == "independent_network_seed_n8"
+    assert d["admissibility"]["all_pass"] is True
+    assert len(d["replication_conditions"]) == 9
+    assert len(d["unseen_generalization_conditions"]) == 3
+    grades = d["prediction_grades"]
+    for key in ("P_A", "P_B", "P_C", "P_D", "U_1", "U_2"):
+        assert grades[key] in {"CONFIRMED", "UNCONFIRMED", "FALSIFIED"}
+    assert d["multiplicity"]["n_primary_contrasts"] == 13
 
 
 def test_block10_seedaware_qual_receipt_invariants() -> None:

@@ -395,74 +395,79 @@ def build_fig2() -> None:
 
 
 # ---------------------------------------------------------------------------
-# Figure 3: Block 10 Novel Predictive Surfaces & Geometric Overlap Law
+# Figure 3: Block 10 Novel Predictive Surfaces & Prospective PRED_CONF_SEEDS_8
 # ---------------------------------------------------------------------------
 def build_fig3() -> None:
     b10 = json.loads((RESULTS / "fixation_glo_block10_predictions_v1.json").read_text(encoding="utf-8"))
+    pconf = json.loads((RESULTS / "fixation_glo_block10_predictions_confirm_v1.json").read_text(encoding="utf-8"))
     spk = b10["part10b_spiking_conditions"]
+    rep = pconf["replication_conditions"]
+    uns = pconf["unseen_generalization_conditions"]
     surf = b10["part10a_analytical_surfaces"]
 
     fig = plt.figure(figsize=(11.6, 8.2))
     gs = gridspec.GridSpec(2, 2, figure=fig, hspace=0.44, wspace=0.30, left=0.07, right=0.97, top=0.90, bottom=0.08)
 
-    # Panel A: P-A SOA bandpass (PFC GO) vs monotonic V1 LO
+    # Panel A: P-A SOA bandpass (PFC GO) vs monotonic V1 LO — DEV & blind PRED_CONF_SEEDS_8
     ax = fig.add_subplot(gs[0, 0])
     soa_keys = [("P_A_FastSOA", 0.5), ("Nominal", 1.0), ("P_A_SlowSOA", 2.0)]
     xs = [s for _, s in soa_keys]
-    go_m = [spk[k]["GO_hz"]["PFC"]["mean"] for k, _ in soa_keys]
-    go_lo = [spk[k]["GO_hz"]["PFC"]["mean"] - spk[k]["GO_hz"]["PFC"]["ci95"][0] for k, _ in soa_keys]
-    go_hi = [spk[k]["GO_hz"]["PFC"]["ci95"][1] - spk[k]["GO_hz"]["PFC"]["mean"] for k, _ in soa_keys]
-    lo_m = [spk[k]["LO_hz"]["V1"]["mean"] for k, _ in soa_keys]
-    lo_lo = [spk[k]["LO_hz"]["V1"]["mean"] - spk[k]["LO_hz"]["V1"]["ci95"][0] for k, _ in soa_keys]
-    lo_hi = [spk[k]["LO_hz"]["V1"]["ci95"][1] - spk[k]["LO_hz"]["V1"]["mean"] for k, _ in soa_keys]
+    go_d = [spk[k]["GO_hz"]["PFC"]["mean"] for k, _ in soa_keys]
+    lo_d = [spk[k]["LO_hz"]["V1"]["mean"] for k, _ in soa_keys]
+    go_c = [rep[k]["GO_hz"]["PFC"]["mean"] for k, _ in soa_keys]
+    go_clo = [rep[k]["GO_hz"]["PFC"]["mean"] - rep[k]["GO_hz"]["PFC"]["ci95"][0] for k, _ in soa_keys]
+    go_chi = [rep[k]["GO_hz"]["PFC"]["ci95"][1] - rep[k]["GO_hz"]["PFC"]["mean"] for k, _ in soa_keys]
+    lo_c = [rep[k]["LO_hz"]["V1"]["mean"] for k, _ in soa_keys]
+    lo_clo = [rep[k]["LO_hz"]["V1"]["mean"] - rep[k]["LO_hz"]["V1"]["ci95"][0] for k, _ in soa_keys]
+    lo_chi = [rep[k]["LO_hz"]["V1"]["ci95"][1] - rep[k]["LO_hz"]["V1"]["mean"] for k, _ in soa_keys]
 
-    # Overlay scaled reduced model curves
-    soa_grid = np.asarray(surf["grids"]["SOA"], dtype=float)
-    c2_go = np.asarray([r["PFC_GO_ddP"] for r in surf["sweeps"]["SOA"]["STD_Cascade2"]], dtype=float)
-    c2_go_scaled = c2_go * (spk["Nominal"]["GO_hz"]["PFC"]["mean"] / c2_go[3])  # scale at SOA=1.0
-    ax.plot(soa_grid, c2_go_scaled, ":", color=C_ORANGE, linewidth=1.4, alpha=0.8, label="Reduced C2 (GO, scaled)")
-    l1 = ax.errorbar(xs, go_m, yerr=[go_lo, go_hi], fmt="-o", color=C_ORANGE, linewidth=2.0, markersize=6.5, capsize=3, label="Spiking PFC GO")
-    l2 = ax.errorbar(xs, lo_m, yerr=[lo_lo, lo_hi], fmt="--s", color=C_BLUE, linewidth=2.0, markersize=6.0, capsize=3, label="Spiking V1 LO")
+    ax.plot(xs, go_d, ":o", color=C_AMBER, linewidth=1.3, markersize=4.5, alpha=0.8, label="DEV PFC GO")
+    ax.plot(xs, lo_d, ":s", color=C_SKY, linewidth=1.3, markersize=4.2, alpha=0.8, label="DEV V1 LO")
+    ax.errorbar(xs, go_c, yerr=[go_clo, go_chi], fmt="-o", color=C_ORANGE, linewidth=2.0, markersize=6.2, capsize=3, label="CONF PFC GO")
+    ax.errorbar(xs, lo_c, yerr=[lo_clo, lo_chi], fmt="--s", color=C_BLUE, linewidth=2.0, markersize=5.8, capsize=3, label="CONF V1 LO")
+    # Unseen interpolated MidSOA point (0.75 s)
+    ax.scatter([0.75], [uns["U_MidSOA_0p75s"]["GO_hz"]["PFC"]["mean"]], marker="*", s=110, color=C_PURPLE, edgecolor=C_DARK, linewidth=0.5, zorder=6, label="Unseen 0.75s GO")
+    ax.scatter([0.75], [uns["U_MidSOA_0p75s"]["LO_hz"]["V1"]["mean"]], marker="*", s=110, color=C_GREEN, edgecolor=C_DARK, linewidth=0.5, zorder=6, label="Unseen 0.75s LO")
     ax.axhline(0, color=C_GRAY, linewidth=0.7)
     ax.set_xlabel("Stimulus onset asynchrony, SOA (s)")
     ax.set_ylabel("Double contrast Δ (Hz)")
-    ax.set_xlim(0.25, 2.35)
-    ax.set_ylim(-1.6, 4.4)
-    ax.legend(loc="upper right", fontsize=6.8)
+    ax.set_xlim(0.28, 2.25)
+    ax.set_ylim(-0.6, 5.2)
+    ax.legend(loc="upper right", ncol=2, fontsize=6.1, columnspacing=0.7, handletextpad=0.35)
     ax.grid(axis="y", color=C_LGRAY, linewidth=0.5, zorder=0)
-    _panel_label(ax, "A", "P-A: SOA Bandpass (GO) vs. Monotonic Decay (LO)")
+    _panel_label(ax, "A", "P-A [CONFIRMED]: SOA Bandpass vs. LO Decay")
 
-    # Panel B: P-B N_rep turnover & P-C ITI carryover
+    # Panel B: P-B N_rep turnover & P-C ITI carryover (blind PRED_CONF_SEEDS_8)
     ax = fig.add_subplot(gs[0, 1])
     lbls_b = ["N_rep=3", "N_rep=4\n(nom)", "N_rep=6", "ITI=0.5s", "ITI=2.0s\n(nom)", "ITI=6.0s"]
     keys_b = ["P_B_Rep3", "Nominal", "P_B_Rep6", "P_C_ShortITI", "Nominal", "P_C_LongITI"]
     cols_b = [C_PURPLE, C_DARK, C_SKY, C_AMBER, C_DARK, C_GREEN]
     xb = np.array([0, 1, 2, 3.6, 4.6, 5.6])
     for xi, k, col in zip(xb, keys_b, cols_b):
-        e = spk[k]["GO_hz"]["PFC"]
+        e = rep[k]["GO_hz"]["PFC"]
         m, lo_e, hi_e = _ci_err(e)
         ax.bar(xi, m, width=0.66, color=col, alpha=0.88, zorder=3)
         ax.errorbar(xi, m, yerr=[[lo_e], [hi_e]], fmt="none", ecolor=C_DARK, elinewidth=1.0, capsize=3.0, zorder=4)
         p_val = float(e["exact_sign_flip_p_two_sided"])
-        ax.text(xi, m + hi_e + 0.12, f"{m:+.2f}\n({_sig_star(p_val)})", ha="center", va="bottom", fontsize=6.5, fontweight="bold")
+        ax.text(xi, m + hi_e + 0.14, f"{m:+.2f}\n({_sig_star(p_val)})", ha="center", va="bottom", fontsize=6.5, fontweight="bold")
     ax.axvline(2.8, color=C_GRAY, linestyle=":", linewidth=0.9)
     ax.axhline(0, color=C_GRAY, linewidth=0.7)
-    ax.text(1.0, 4.48, "P-B: Repetition turnover", ha="center", fontsize=7.2, color=C_GRAY, fontweight="bold")
-    ax.text(4.6, 4.48, "P-C: ITI carryover", ha="center", fontsize=7.2, color=C_GRAY, fontweight="bold")
+    ax.text(1.0, 5.65, "P-B [CONFIRMED]", ha="center", fontsize=7.0, color=C_GREEN, fontweight="bold")
+    ax.text(4.6, 5.65, "P-C [CONFIRMED]", ha="center", fontsize=7.0, color=C_GREEN, fontweight="bold")
     ax.set_xticks(xb)
     ax.set_xticklabels(lbls_b, fontsize=6.9, fontweight="bold")
     ax.set_ylabel("PFC GO Δ (Hz)")
-    ax.set_ylim(-0.85, 4.85)
+    ax.set_ylim(-0.3, 6.15)
     ax.grid(axis="y", color=C_LGRAY, linewidth=0.5, zorder=0)
-    _panel_label(ax, "B", "P-B & P-C: Repetition Turnover & ITI Carryover")
+    _panel_label(ax, "B", "P-B & P-C: PRED_CONF_SEEDS_8 (n = 8)")
 
-    # Panel C: P-D Paradoxical opposite-sign tau_STD perturbation
+    # Panel C: P-D [UNCONFIRMED] opposite-sign tau_STD inversion (blind PRED_CONF_SEEDS_8)
     ax = fig.add_subplot(gs[1, 0])
     td_keys = [("P_D_FastSTD", 0.25), ("Nominal", 0.65), ("P_D_SlowSTD", 1.50)]
     xt = np.arange(3)
     w = 0.34
-    v1_e = [spk[k]["LO_hz"]["V1"] for k, _ in td_keys]
-    go_e = [spk[k]["GO_hz"]["PFC"] for k, _ in td_keys]
+    v1_e = [rep[k]["LO_hz"]["V1"] for k, _ in td_keys]
+    go_e = [rep[k]["GO_hz"]["PFC"] for k, _ in td_keys]
     for i, (ev, eg) in enumerate(zip(v1_e, go_e)):
         mv, lv, hv = _ci_err(ev)
         mg, lg, hg = _ci_err(eg)
@@ -470,22 +475,23 @@ def build_fig3() -> None:
         ax.errorbar(i - w / 2, mv, yerr=[[lv], [hv]], fmt="none", ecolor=C_DARK, elinewidth=1.0, capsize=2.8, zorder=4)
         ax.bar(i + w / 2, mg, width=w * 0.92, color=C_ORANGE, label="PFC GO" if i == 0 else None, zorder=3)
         ax.errorbar(i + w / 2, mg, yerr=[[lg], [hg]], fmt="none", ecolor=C_DARK, elinewidth=1.0, capsize=2.8, zorder=4)
-        ax.text(i - w / 2, max(mv + hv, 0.05) + 0.12, f"{mv:+.2f}", ha="center", va="bottom", fontsize=6.8, fontweight="bold", color=C_BLUE)
-        ypg = mg + hg + 0.12 if mg >= 0 else mg - lg - 0.14
-        va = "bottom" if mg >= 0 else "top"
-        ax.text(i + w / 2, ypg, f"{mg:+.2f}", ha="center", va=va, fontsize=6.8, fontweight="bold", color=C_ORANGE)
+        ax.text(i - w / 2, max(mv + hv, 0.05) + 0.12, f"{mv:+.2f}", ha="center", va="bottom", fontsize=6.7, fontweight="bold", color=C_BLUE)
+        ax.text(i + w / 2, mg + hg + 0.12, f"{mg:+.2f}", ha="center", va="bottom", fontsize=6.7, fontweight="bold", color=C_ORANGE)
     ax.axhline(0, color=C_GRAY, linewidth=0.7)
+    ax.text(0.50, 0.94, "FastSTD−Nom PFC GO: +1.01 Hz (p_Holm=0.0625 ns)", transform=ax.transAxes,
+            ha="center", va="top", fontsize=6.5, color=C_DARK,
+            bbox=dict(boxstyle="round,pad=0.25", facecolor="#FFF6EE", edgecolor=C_AMBER, linewidth=0.8))
     ax.set_xticks(xt)
     ax.set_xticklabels(["FastSTD\n(τ = 0.25 s)", "Nominal\n(τ = 0.65 s)", "SlowSTD\n(τ = 1.50 s)"], fontweight="bold")
     ax.set_ylabel("Double contrast Δ (Hz)")
-    ax.set_ylim(-0.95, 4.75)
-    ax.legend(loc="upper center", ncol=2, fontsize=7.2)
+    ax.set_ylim(-0.45, 5.75)
+    ax.legend(loc="upper left", ncol=1, fontsize=7.0)
     ax.grid(axis="y", color=C_LGRAY, linewidth=0.5, zorder=0)
-    _panel_label(ax, "C", "P-D: Opposite-Sign τ_STD Inversion")
+    _panel_label(ax, "C", "P-D [UNCONFIRMED]: τ_STD Inversion (PRED_CONF)")
 
-    # Panel D: Unifying geometric law cos(h_pen, h_fin) vs PFC GO across all 9 conditions
+    # Panel D: Unifying geometric law U-1 [CONFIRMED] & Unseen OOS U-2 [CONFIRMED]
     ax = fig.add_subplot(gs[1, 1])
-    short_names = {
+    short_rep = {
         "Nominal": "Nom",
         "P_A_FastSOA": "FastSOA",
         "P_A_SlowSOA": "SlowSOA",
@@ -496,52 +502,63 @@ def build_fig3() -> None:
         "P_D_FastSTD": "FastSTD",
         "P_D_SlowSTD": "SlowSTD",
     }
-    offsets = {
-        "Nominal":      (8, 2),
-        "P_A_FastSOA":  (8, -2),
-        "P_A_SlowSOA":  (-54, -9),
-        "P_B_Rep3":     (8, 2),
-        "P_B_Rep6":     (-34, 2),
-        "P_C_ShortITI": (-46, -2),
-        "P_C_LongITI":  (-46, 5),
-        "P_D_FastSTD":  (8, -3),
-        "P_D_SlowSTD":  (-22, -16),
+    off_rep = {
+        "Nominal":      (6, -11),
+        "P_A_FastSOA":  (-42, -10),
+        "P_A_SlowSOA":  (-44, -10),
+        "P_B_Rep3":     (6, 2),
+        "P_B_Rep6":     (-28, -11),
+        "P_C_ShortITI": (-46, -4),
+        "P_C_LongITI":  (-18, 9),
+        "P_D_FastSTD":  (6, -9),
+        "P_D_SlowSTD":  (-22, 6),
     }
-    cx = np.array([spk[k]["cos_h_pen_fin"] for k in short_names])
-    gy = np.array([spk[k]["GO_hz"]["PFC"]["mean"] for k in short_names])
-    r_p, p_p = stats.pearsonr(cx, gy)
-    rho_s, p_s = stats.spearmanr(cx, gy)
+    cx = np.array([rep[k]["cos_h_pen_fin"]["mean"] for k in short_rep])
+    gy = np.array([rep[k]["GO_hz"]["PFC"]["mean"] for k in short_rep])
+    u2 = pconf["unseen_generalization_U2"]
+    xx = np.linspace(0.10, 1.02, 100)
+    ax.plot(xx, u2["train_ols_slope"] * xx + u2["train_ols_intercept"], "--", color=C_GRAY, linewidth=1.3, zorder=2, label="Part I OLS fit")
+    ax.scatter(cx, gy, s=46, color=C_ORANGE, edgecolor=C_DARK, linewidth=0.6, zorder=4, label="Part I (9 rep)")
+    for k, sn in short_rep.items():
+        dx, dy = off_rep[k]
+        ax.annotate(sn, (rep[k]["cos_h_pen_fin"]["mean"], rep[k]["GO_hz"]["PFC"]["mean"]),
+                    xytext=(dx, dy), textcoords="offset points", fontsize=6.1, color=C_DARK)
 
-    slope, intercept = np.polyfit(cx, gy, 1)
-    xx = np.linspace(0.08, 1.02, 100)
-    ax.plot(xx, slope * xx + intercept, "--", color=C_GRAY, linewidth=1.3, zorder=2)
-    ax.scatter(cx, gy, s=55, color=C_ORANGE, edgecolor=C_DARK, linewidth=0.7, zorder=4)
-    for k, sn in short_names.items():
-        dx, dy = offsets[k]
-        ax.annotate(sn, (spk[k]["cos_h_pen_fin"], spk[k]["GO_hz"]["PFC"]["mean"]),
-                    xytext=(dx, dy), textcoords="offset points", fontsize=6.8, color=C_DARK)
+    # Highlight 3 strictly unseen perturbations (Part II)
+    uns_labels = {
+        "U_MidSOA_0p75s":       ("U: 0.75s", (-8, 8)),
+        "U_Rep5_MidITI":        ("U: R5/ITI1", (6, 4)),
+        "U_Joint_Rep3_FastSTD": ("U: R3+FastSTD", (8, -4)),
+    }
+    ux = [uns[k]["cos_h_pen_fin"]["mean"] for k in uns_labels]
+    uy = [uns[k]["GO_hz"]["PFC"]["mean"] for k in uns_labels]
+    ax.scatter(ux, uy, s=115, marker="*", color=C_PURPLE, edgecolor=C_DARK, linewidth=0.6, zorder=6, label="Part II (3 unseen)")
+    for k, (ul, (dx, dy)) in uns_labels.items():
+        ax.annotate(ul, (uns[k]["cos_h_pen_fin"]["mean"], uns[k]["GO_hz"]["PFC"]["mean"]),
+                    xytext=(dx, dy), textcoords="offset points", fontsize=6.4, fontweight="bold", color=C_PURPLE)
 
+    u1 = pconf["seed_aware_overlap_law_U1"]
     stat_box = (
-        f"Pearson r = {r_p:+.3f} (p = {p_p:.2e})\n"
-        f"Spearman ρ = {rho_s:+.3f} (p = {p_s:.2e})\n"
-        f"1-param collapse R²:\n"
-        f"  Π_LO = {surf['dimensionless_collapse']['Pi_LO_SOA_over_tauSTD']['r2_collapse']:.3f}, "
-        f"Π_GO = {surf['dimensionless_collapse']['Pi_GO_SOA_over_tpeak']['r2_collapse']:.3f}"
+        f"Seed-level U-1 (n=8): r={u1['seed_level_pearson_r']['mean']:+.3f}, "
+        f"ρ={u1['seed_level_spearman_rho']['mean']:+.3f} (p={u1['seed_level_spearman_rho']['exact_sign_flip_p_two_sided']:.4f})\n"
+        f"LOCO R²={u1['loco_sensitivity']['loco_r2']:.3f} | "
+        f"OOS RMSE={u2['oos_rmse_hz']:.2f} Hz (train {u2['train_rmse_hz']:.2f})"
     )
-    ax.text(0.03, 0.05, stat_box, transform=ax.transAxes, ha="left", va="bottom", fontsize=6.4,
-            bbox=dict(boxstyle="round,pad=0.35", facecolor="#F6F8FA", edgecolor=C_LGRAY, linewidth=0.8))
+    ax.text(0.03, 0.04, stat_box, transform=ax.transAxes, ha="left", va="bottom", fontsize=5.9,
+            bbox=dict(boxstyle="round,pad=0.30", facecolor="#F6F8FA", edgecolor=C_LGRAY, linewidth=0.8))
 
     ax.axhline(0, color=C_LGRAY, linewidth=0.7, zorder=1)
     ax.set_xlabel("Penultimate-to-final RBF overlap, cos(h_pen, h_fin)")
     ax.set_ylabel("PFC GO Δ (Hz)")
-    ax.set_xlim(0.08, 1.04)
-    ax.set_ylim(-0.65, 3.25)
+    ax.set_xlim(0.10, 1.03)
+    ax.set_ylim(-0.55, 8.25)
+    ax.legend(loc="upper right", fontsize=6.3, handletextpad=0.35)
     ax.grid(color=C_LGRAY, linewidth=0.5, zorder=0)
-    _panel_label(ax, "D", "Unifying Geometric Overlap Law (9 Spiking Conditions)")
+    _panel_label(ax, "D", "U-1 & U-2 [CONFIRMED]: Overlap Law & Unseen OOS")
 
     fig.suptitle(
-        "Novel Predictive Perturbations Unified by Cascade RBF Overlap (DEV_SEEDS_8; Pre-Registered for PRED_CONF_SEEDS_8)",
-        fontsize=11.0, fontweight="bold", y=0.965, color=C_DARK,
+        "Blind Single-Shot Confirmation on PRED_CONF_SEEDS_8 (Now Permanently Retired): 5/6 Confirmed, P-D Unconfirmed",
+        fontsize=10.6, fontweight="bold", y=0.965, color=C_DARK,
     )
     out = FIGDIR / "fig_glo_3_novel_predictions.png"
     fig.savefig(out)
