@@ -355,3 +355,47 @@ def test_cascade_equal_tau_limit_and_continuity() -> None:
     assert np.allclose(tp_eq, C3_TAU1_NP)
     assert np.max(np.abs(tp_lo - tp_eq)) < 1e-4
     assert np.max(np.abs(tp_hi - tp_eq)) < 1e-4
+
+
+def test_block7_receipt_invariants() -> None:
+    """Verify Block 7 causal, firewall, parity, rate-matched No-STD, and factorial invariants."""
+    ca = json.loads((RESULTS / "fixation_glo_block7_cascade_analysis_v1.json").read_text(encoding="utf-8"))
+    p1 = json.loads((RESULTS / "fixation_glo_block7_part1_mechanisms_v1.json").read_text(encoding="utf-8"))
+    p2 = json.loads((RESULTS / "fixation_glo_block7_part2_factorial_fb_v1.json").read_text(encoding="utf-8"))
+
+    assert len(ca["ratio_sweep_tau2_over_tau1"]) == 8
+    for d in (p1, p2):
+        assert d["seed_2026_executed"] is False
+        assert d["zero_omissions_verified"] is True
+        assert d["zero_u_ab_oracle_in_pfc"] is True
+        assert d["v4_direct_bypass"] == 0.0
+        assert d["use_is_stim_flag"] is False
+        assert d["k_v_neural_arms"] == 0.0
+        assert d["dev_seeds_8"] == [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025]
+
+    # Exact zero-drift parity vs Block 6
+    for k, v in p1["parity_B5_B_vs_Block6"].items():
+        assert abs(v) < 1e-6, f"Parity drift {k}={v}"
+
+    # B5_D has 0 FAILED grades across P1-P10 and positive V1 S-M
+    b5d_ev = p1["arms"]["B5_D_Cascade_DualSign_V1Laminar"]["evaluation"]
+    assert all(g["grade"] != "FAILED" for g in b5d_ev["proposition_grades"].values())
+    assert b5d_ev["areas"]["V1"]["laminar_contrasts"]["LO_S_minus_M"]["mean"] > 0.0
+
+    # Part 2 physiological operating-point check (fixes Block 6 P4-only rate confound)
+    op = p2["operating_points_2x2"]
+    assert op["STD-_Ctx+"]["V4"]["E"] < 10.0
+    assert op["STD-_Ctx+"]["PFC"]["E"] < 15.0
+    # 2x2 factorial double dissociation: STD drives V1/V4 LO, Context drives PFC GO
+    fac = p2["factorial_std_x_context"]
+    assert fac["V1_LO"]["cells_mean"]["STD+_Ctx+"] > 1.0
+    assert fac["V1_LO"]["cells_mean"]["STD-_Ctx+"] < 0.0
+    assert fac["PFC_GO"]["cells_mean"]["STD+_Ctx+"] > 0.5
+    assert fac["PFC_GO"]["cells_mean"]["STD-_Ctx+"] > 1.5
+    assert fac["PFC_GO"]["cells_mean"]["STD-_Ctx-"] < 0.2
+    assert set(p2["paired_feedback_ablations"].keys()) == {
+        "B5_B_Intact_minus_Ablate_PFC_to_V4",
+        "B5_B_Intact_minus_Ablate_V4_to_V1",
+        "B5_C_Intact_minus_Ablate_PFC_to_V4",
+        "B5_C_Intact_minus_Ablate_V4_to_V1",
+    }
