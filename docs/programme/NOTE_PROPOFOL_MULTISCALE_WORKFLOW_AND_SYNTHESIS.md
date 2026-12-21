@@ -71,3 +71,11 @@ Canonical equations, units, parameter ranges, empirical targets, species/PK assu
 - **EEG audit:** Raw `8.33e8 = 3.21e5 x 2.60e3` (`rel_err=4.29e-16`), `V*sigma` spread `1.91e-16`, `P*sigma^2` spread `9.23e-16`; `N_TC` for 1% cortical RMS: `4.79e3` coherent / `2.30e6` incoherent.
 - **Fresh independent agent reproduction (`propofol_fresh_agent_reproduction_receipt_v1.json`):** `fresh_repro_executor` caught `dt=30 s` vs `1 s` PK RK4 bug; after repair, **12/12 invariants PASS** (`10.5s`, `0` human dependencies) and both rapid & full clean-CWD notebooks exit 0.
 - **Compiled manuscript & primary-data gate:** `paper/jomission_propofol_multiscale/{main.pdf,supplement.pdf}` (`8p` + `2p`, 0 errors/warnings); `SPEC_PROPOFOL_PRIMARY_CALIBRATION_V1.md` keeps `J8` & `J7` (empirical) explicitly `BLOCKED_ON_PRIMARY_DATA`.
+
+---
+
+## 5. Public Empirical Calibration Addendum (`propofol_empirical_calibration_v1.json`, `2094.2s`)
+- **Dataset (`public_preprocessed_empirical` / `session_metadata_schedule`):** All 21 SUA + 21 DBS-cohort coherence HDF5 sessions from `ABastos/Propofol-unconscious-NHP@0f758828` (`Mary` `6.6 kg`, `MrJones` `13.0 kg`). NeuroTycho `PF` host timed out (HTTP:80/HTTPS:443); DANDI `001285` excluded (human EEG).
+- **3 strict partitions:** Part A (`Mary → MrJones` zero-shot: `RMSE=2.233 Hz, r=0.713, R²=0.425`), Part B (`MrJones → Mary` zero-shot: `RMSE=2.318 Hz, r=0.771, R²=0.468`), Part C (70/30 chronological: `RMSE=2.160 Hz, r=0.876, R²=0.598`, full Fisher rank `6/6`, `cond=25,764`).
+- **Honest model-deficiency diagnostics:** Sigmoid silencing floor (`-3.9 dB` pred vs `-9.7..-11.0 dB` obs; `hill_n` at `5.0`); slow-wave coherence surge (`+0.095±0.016` obs vs `+0.0007` NMM); `M2_nmm_only` (`LOC RMSE=1.489 Hz`) slightly beats `M5_closed_loop` (`1.570 Hz`) on cortical mean rates.
+- **Residual request (`RESIDUAL_DATA_REQUEST_ANDRE_PROPOFOL_V2.md`):** Reduced from 7 to 4 items (thalamic LFP/MUA, measured continuous pump-flow logs, raw continuous cortical LFP/laminar coords, optional plasma assays).

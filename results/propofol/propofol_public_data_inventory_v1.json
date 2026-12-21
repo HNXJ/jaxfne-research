@@ -1,0 +1,5592 @@
+{
+  "schema_version": "jaxfne_research.propofol_public_data_inventory.v1",
+  "programme": "SCI-PROPOFOL-MULTISCALE",
+  "abastos_elife60824": {
+    "repo": "https://github.com/ABastos/Propofol-unconscious-NHP",
+    "publication": "Bastos et al. (2021) eLife 10:e60824",
+    "license": "None declared in GitHub repo (paper eLife CC-BY-4.0)",
+    "data_source_class": "public_preprocessed_empirical",
+    "dosing_schedule_provenance": "session_metadata_schedule",
+    "n_sua_files": 21,
+    "n_coh_files": 21,
+    "animals": [
+      "Mary",
+      "MrJones"
+    ],
+    "sua_sample_file": "Mary-Anesthesia-20160809-01_SUA_LOC_Locked_NoPuffTones.mat",
+    "sua_sample_structure": {
+      "LOC": {
+        "shape": [
+          1,
+          1
+        ],
+        "dtype": "float64",
+        "values": [
+          2254.0127333333335
+        ]
+      },
+      "ROC": {
+        "shape": [
+          1,
+          1
+        ],
+        "dtype": "float64",
+        "values": [
+          3334.8016000000002
+        ]
+      },
+      "drugEnd": {
+        "shape": [
+          1,
+          1
+        ],
+        "dtype": "float64",
+        "values": [
+          3240.0504000000005
+        ]
+      },
+      "drugStart": {
+        "shape": [
+          1,
+          1
+        ],
+        "dtype": "float64",
+        "values": [
+          -378.6527666666668
+        ]
+      },
+      "drugStart2": {
+        "shape": [
+          1,
+          1
+        ],
+        "dtype": "float64",
+        "values": [
+          1421.3472333333334
+        ]
+      },
+      "sessionInfo": {
+        "NSPs": {
+          "shape": [
+            2,
+            1
+          ],
+          "dtype": "object"
+        },
+        "Properties": {
+          "Description": {
+            "shape": [
+              22,
+              1
+            ],
+            "dtype": "uint16"
+          },
+          "DimensionNames": {
+            "shape": [
+              2,
+              1
+            ],
+            "dtype": "object"
+          },
+          "RowNames": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "object"
+          },
+          "UserData": {
+            "history": {
+              "shape": [
+                3,
+                1
+              ],
+              "dtype": "object"
+            }
+          },
+          "VariableContinuity": {
+            "shape": [
+              2
+            ],
+            "dtype": "uint64",
+            "values": [
+              0.0,
+              0.0
+            ]
+          },
+          "VariableDescriptions": {
+            "shape": [
+              20,
+              1
+            ],
+            "dtype": "object"
+          },
+          "VariableNames": {
+            "shape": [
+              20,
+              1
+            ],
+            "dtype": "object"
+          },
+          "VariableUnits": {
+            "shape": [
+              20,
+              1
+            ],
+            "dtype": "object"
+          }
+        },
+        "areas": {
+          "shape": [
+            4,
+            1
+          ],
+          "dtype": "object"
+        },
+        "arrays": {
+          "shape": [
+            4,
+            1
+          ],
+          "dtype": "object"
+        },
+        "drug": {
+          "shape": [
+            1,
+            1
+          ],
+          "dtype": "object"
+        },
+        "drugDose": {
+          "shape": [
+            2,
+            1
+          ],
+          "dtype": "float64",
+          "values": [
+            0.58,
+            0.32
+          ]
+        },
+        "drugDuration": {
+          "shape": [
+            2,
+            1
+          ],
+          "dtype": "float64",
+          "values": [
+            30.0,
+            30.0
+          ]
+        },
+        "drugEnd": {
+          "shape": [
+            2,
+            1
+          ],
+          "dtype": "float64",
+          "values": [
+            3675.359966666667,
+            5494.063133333334
+          ]
+        },
+        "drugStart": {
+          "shape": [
+            2,
+            1
+          ],
+          "dtype": "float64",
+          "values": [
+            1875.3599666666667,
+            3675.359966666667
+          ]
+        },
+        "drugTask": {
+          "shape": [
+            2,
+            1
+          ],
+          "dtype": "object"
+        },
+        "eyesClose": {
+          "shape": [
+            2,
+            1
+          ],
+          "dtype": "float64",
+          "values": [
+            2254.0127333333335,
+            2315.672266666667
+          ]
+        },
+        "eyesOpen": {
+          "shape": [
+            2,
+            1
+          ],
+          "dtype": "float64",
+          "values": [
+            5588.814333333334,
+            5618.686233333334
+          ]
+        },
+        "hasDrug": {
+          "shape": [
+            1,
+            1
+          ],
+          "dtype": "uint8",
+          "values": [
+            1.0
+          ]
+        },
+        "hasWakeUpTest": {
+          "shape": [
+            1,
+            1
+          ],
+          "dtype": "uint8",
+          "values": [
+            0.0
+          ]
+        },
+        "numCorrect": {
+          "shape": [
+            1,
+            1
+          ],
+          "dtype": "float64",
+          "values": [
+            NaN
+          ]
+        },
+        "numTrials": {
+          "shape": [
+            1,
+            1
+          ],
+          "dtype": "float64",
+          "values": [
+            1176.0
+          ]
+        },
+        "pctBadTrials": {
+          "shape": [
+            1,
+            1
+          ],
+          "dtype": "float64",
+          "values": [
+            0.17064846416382254
+          ]
+        },
+        "pctCorrect": {
+          "shape": [
+            1,
+            1
+          ],
+          "dtype": "float64",
+          "values": [
+            NaN
+          ]
+        },
+        "session": {
+          "shape": [
+            27,
+            1
+          ],
+          "dtype": "uint16"
+        },
+        "subject": {
+          "shape": [
+            4,
+            1
+          ],
+          "dtype": "uint16",
+          "values": [
+            77.0,
+            97.0,
+            114.0,
+            121.0
+          ]
+        },
+        "tasks": {
+          "shape": [
+            1,
+            1
+          ],
+          "dtype": "object"
+        }
+      },
+      "spike_rates": {
+        "shape": [
+          1,
+          4
+        ],
+        "dtype": "object"
+      },
+      "timevec_seconds": {
+        "shape": [
+          421,
+          1
+        ],
+        "dtype": "float64"
+      }
+    },
+    "coh_sample_file": "Mary-Anesthesia-20161229-02_CxCxCoherence_sliding_2HzRez_60secInt.mat",
+    "coh_sample_structure": {
+      "TFRbinstart": {
+        "shape": [
+          1,
+          1
+        ],
+        "dtype": "float64",
+        "values": [
+          26.0
+        ]
+      },
+      "cx_coh_matrix": {
+        "shape": [
+          79,
+          42,
+          4,
+          4
+        ],
+        "dtype": "float64"
+      },
+      "freqaxis": {
+        "shape": [
+          42,
+          1
+        ],
+        "dtype": "float64"
+      },
+      "sessionInfo": {
+        "NSPs": {
+          "shape": [
+            3,
+            1
+          ],
+          "dtype": "object"
+        },
+        "Properties": {
+          "Description": {
+            "shape": [
+              22,
+              1
+            ],
+            "dtype": "uint16"
+          },
+          "DimensionNames": {
+            "shape": [
+              2,
+              1
+            ],
+            "dtype": "object"
+          },
+          "RowNames": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "object"
+          },
+          "UserData": {
+            "history": {
+              "shape": [
+                3,
+                1
+              ],
+              "dtype": "object"
+            }
+          },
+          "VariableContinuity": {
+            "shape": [
+              2
+            ],
+            "dtype": "uint64",
+            "values": [
+              0.0,
+              0.0
+            ]
+          },
+          "VariableDescriptions": {
+            "shape": [
+              20,
+              1
+            ],
+            "dtype": "object"
+          },
+          "VariableNames": {
+            "shape": [
+              20,
+              1
+            ],
+            "dtype": "object"
+          },
+          "VariableUnits": {
+            "shape": [
+              20,
+              1
+            ],
+            "dtype": "object"
+          }
+        },
+        "areas": {
+          "shape": [
+            5,
+            1
+          ],
+          "dtype": "object"
+        },
+        "arrays": {
+          "shape": [
+            6,
+            1
+          ],
+          "dtype": "object"
+        },
+        "drug": {
+          "shape": [
+            1,
+            1
+          ],
+          "dtype": "object"
+        },
+        "drugDose": {
+          "shape": [
+            2,
+            1
+          ],
+          "dtype": "float64",
+          "values": [
+            0.58,
+            0.34
+          ]
+        },
+        "drugDuration": {
+          "shape": [
+            2,
+            1
+          ],
+          "dtype": "float64",
+          "values": [
+            15.0,
+            81.0
+          ]
+        },
+        "drugEnd": {
+          "shape": [
+            2,
+            1
+          ],
+          "dtype": "float64",
+          "values": [
+            966.0475,
+            5825.139866666667
+          ]
+        },
+        "drugStart": {
+          "shape": [
+            2,
+            1
+          ],
+          "dtype": "float64",
+          "values": [
+            66.0475,
+            966.0475
+          ]
+        },
+        "drugTask": {
+          "shape": [
+            2,
+            1
+          ],
+          "dtype": "object"
+        },
+        "eyesClose": {
+          "shape": [
+            2,
+            1
+          ],
+          "dtype": "float64",
+          "values": [
+            486.63973333333337,
+            502.1596666666667
+          ]
+        },
+        "eyesOpen": {
+          "shape": [
+            1,
+            1
+          ],
+          "dtype": "float64",
+          "values": [
+            6178.1640333333335
+          ]
+        },
+        "hasDrug": {
+          "shape": [
+            1,
+            1
+          ],
+          "dtype": "uint8",
+          "values": [
+            1.0
+          ]
+        },
+        "hasWakeUpTest": {
+          "shape": [
+            1,
+            1
+          ],
+          "dtype": "uint8",
+          "values": [
+            1.0
+          ]
+        },
+        "numCorrect": {
+          "shape": [
+            1,
+            1
+          ],
+          "dtype": "float64",
+          "values": [
+            NaN
+          ]
+        },
+        "numTrials": {
+          "shape": [
+            1,
+            1
+          ],
+          "dtype": "float64",
+          "values": [
+            1715.0
+          ]
+        },
+        "pctBadTrials": {
+          "shape": [
+            1,
+            1
+          ],
+          "dtype": "float64",
+          "values": [
+            0.0
+          ]
+        },
+        "pctCorrect": {
+          "shape": [
+            1,
+            1
+          ],
+          "dtype": "float64",
+          "values": [
+            NaN
+          ]
+        },
+        "session": {
+          "shape": [
+            27,
+            1
+          ],
+          "dtype": "uint16"
+        },
+        "subject": {
+          "shape": [
+            4,
+            1
+          ],
+          "dtype": "uint16",
+          "values": [
+            77.0,
+            97.0,
+            114.0,
+            121.0
+          ]
+        },
+        "tasks": {
+          "shape": [
+            2,
+            1
+          ],
+          "dtype": "object"
+        }
+      },
+      "toi_coherence": {
+        "shape": [
+          79,
+          1
+        ],
+        "dtype": "float64"
+      },
+      "trialInfo": {
+        "Properties": {
+          "Description": {
+            "shape": [
+              20,
+              1
+            ],
+            "dtype": "uint16"
+          },
+          "DimensionNames": {
+            "shape": [
+              2,
+              1
+            ],
+            "dtype": "object"
+          },
+          "RowNames": {
+            "shape": [
+              2
+            ],
+            "dtype": "uint64",
+            "values": [
+              0.0,
+              0.0
+            ]
+          },
+          "UserData": {
+            "history": {
+              "shape": [
+                4,
+                1
+              ],
+              "dtype": "object"
+            },
+            "isTrialRefd": {
+              "shape": [
+                1,
+                1
+              ],
+              "dtype": "uint8",
+              "values": [
+                0.0
+              ]
+            }
+          },
+          "VariableContinuity": {
+            "shape": [
+              2
+            ],
+            "dtype": "uint64",
+            "values": [
+              0.0,
+              0.0
+            ]
+          },
+          "VariableDescriptions": {
+            "shape": [
+              35,
+              1
+            ],
+            "dtype": "object"
+          },
+          "VariableNames": {
+            "shape": [
+              35,
+              1
+            ],
+            "dtype": "object"
+          },
+          "VariableUnits": {
+            "shape": [
+              35,
+              1
+            ],
+            "dtype": "object"
+          }
+        },
+        "badTimingTrials": {
+          "shape": [
+            1741,
+            1
+          ],
+          "dtype": "uint8"
+        },
+        "badTrials": {
+          "shape": [
+            1741,
+            1
+          ],
+          "dtype": "uint8"
+        },
+        "cpt_puffOff": {
+          "shape": [
+            1713,
+            1
+          ],
+          "dtype": "float64"
+        },
+        "cpt_puffOn": {
+          "shape": [
+            1713,
+            1
+          ],
+          "dtype": "float64"
+        },
+        "cpt_refTime": {
+          "shape": [
+            1713,
+            1
+          ],
+          "dtype": "float64"
+        },
+        "cpt_toneOff": {
+          "shape": [
+            1713,
+            1
+          ],
+          "dtype": "float64"
+        },
+        "cpt_toneOn": {
+          "shape": [
+            1713,
+            1
+          ],
+          "dtype": "float64"
+        },
+        "cpt_trialType": {
+          "shape": [
+            1713,
+            1
+          ],
+          "dtype": "object"
+        },
+        "dbs_amplitude": {
+          "shape": [
+            28,
+            1
+          ],
+          "dtype": "float64"
+        },
+        "dbs_amplitude2": {
+          "shape": [
+            28,
+            1
+          ],
+          "dtype": "float64"
+        },
+        "dbs_anodes": {
+          "shape": [
+            28,
+            1
+          ],
+          "dtype": "object"
+        },
+        "dbs_bodyScore": {
+          "shape": [
+            28,
+            1
+          ],
+          "dtype": "float64"
+        },
+        "dbs_cathodes": {
+          "shape": [
+            28,
+            1
+          ],
+          "dtype": "object"
+        },
+        "dbs_drugPhase": {
+          "shape": [
+            28,
+            1
+          ],
+          "dtype": "float64"
+        },
+        "dbs_duration": {
+          "shape": [
+            28,
+            1
+          ],
+          "dtype": "float64"
+        },
+        "dbs_eyeScore": {
+          "shape": [
+            28,
+            1
+          ],
+          "dtype": "float64"
+        },
+        "dbs_frequency": {
+          "shape": [
+            28,
+            1
+          ],
+          "dtype": "float64"
+        },
+        "dbs_isStandard": {
+          "shape": [
+            28,
+            1
+          ],
+          "dtype": "uint8"
+        },
+        "dbs_isWakeUpTest": {
+          "shape": [
+            28,
+            1
+          ],
+          "dtype": "uint8"
+        },
+        "dbs_previousITI": {
+          "shape": [
+            28,
+            1
+          ],
+          "dtype": "float64"
+        },
+        "dbs_puffScore": {
+          "shape": [
+            28,
+            1
+          ],
+          "dtype": "float64"
+        },
+        "dbs_stimOff": {
+          "shape": [
+            28,
+            1
+          ],
+          "dtype": "float64"
+        },
+        "dbs_stimOn": {
+          "shape": [
+            28,
+            1
+          ],
+          "dtype": "float64"
+        },
+        "dbs_testType": {
+          "shape": [
+            28,
+            1
+          ],
+          "dtype": "object"
+        },
+        "dbs_timingType": {
+          "shape": [
+            28,
+            1
+          ],
+          "dtype": "object"
+        },
+        "dbs_wakeScore": {
+          "shape": [
+            28,
+            1
+          ],
+          "dtype": "float64"
+        },
+        "dbs_width1": {
+          "shape": [
+            28,
+            1
+          ],
+          "dtype": "float64"
+        },
+        "dbs_width2": {
+          "shape": [
+            28,
+            1
+          ],
+          "dtype": "float64"
+        },
+        "drugPhase": {
+          "shape": [
+            1741,
+            1
+          ],
+          "dtype": "float64"
+        },
+        "drugPhaseTime": {
+          "shape": [
+            1741,
+            1
+          ],
+          "dtype": "float64"
+        },
+        "refTime": {
+          "shape": [
+            1741,
+            1
+          ],
+          "dtype": "float64"
+        },
+        "session": {
+          "shape": [
+            27,
+            1
+          ],
+          "dtype": "uint16"
+        },
+        "task": {
+          "shape": [
+            1741,
+            1
+          ],
+          "dtype": "object"
+        },
+        "trial": {
+          "shape": [
+            1741,
+            1
+          ],
+          "dtype": "float64"
+        },
+        "trialStart": {
+          "shape": [
+            1741,
+            1
+          ],
+          "dtype": "float64"
+        }
+      }
+    },
+    "sua_files": [
+      {
+        "name": "Mary-Anesthesia-20160809-01_SUA_LOC_Locked_NoPuffTones.mat",
+        "size_bytes": 154458,
+        "sha256": "b6014c35b00df83b73ca59a51ff283920c7829278b7893741b33c644d90f2f18",
+        "format": "mat_v73_hdf5",
+        "variables": {
+          "#refs#": {
+            "hdf5_group_keys": [
+              "0",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "A",
+              "B",
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "H",
+              "I",
+              "J"
+            ]
+          },
+          "LOC": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "ROC": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "drugEnd": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "drugStart": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "drugStart2": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "sessionInfo": {
+            "hdf5_group_keys": [
+              "NSPs",
+              "Properties",
+              "areas",
+              "arrays",
+              "drug",
+              "drugDose",
+              "drugDuration",
+              "drugEnd",
+              "drugStart",
+              "drugTask",
+              "eyesClose",
+              "eyesOpen",
+              "hasDrug",
+              "hasWakeUpTest",
+              "numCorrect",
+              "numTrials",
+              "pctBadTrials",
+              "pctCorrect",
+              "session",
+              "subject"
+            ]
+          },
+          "spike_rates": {
+            "shape": [
+              1,
+              4
+            ],
+            "dtype": "object"
+          },
+          "timevec_seconds": {
+            "shape": [
+              421,
+              1
+            ],
+            "dtype": "float64"
+          }
+        }
+      },
+      {
+        "name": "Mary-Anesthesia-20160818-02_SUA_LOC_Locked_NoPuffTones.mat",
+        "size_bytes": 156731,
+        "sha256": "a1561593fe8352fcb0e2f4e03451664f802610b7f337f52cf0c2c1459015973b",
+        "format": "mat_v73_hdf5",
+        "variables": {
+          "#refs#": {
+            "hdf5_group_keys": [
+              "0",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "A",
+              "B",
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "H",
+              "I",
+              "J"
+            ]
+          },
+          "LOC": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "ROC": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "drugEnd": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "drugStart": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "drugStart2": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "sessionInfo": {
+            "hdf5_group_keys": [
+              "NSPs",
+              "Properties",
+              "areas",
+              "arrays",
+              "drug",
+              "drugDose",
+              "drugDuration",
+              "drugEnd",
+              "drugStart",
+              "drugTask",
+              "eyesClose",
+              "eyesOpen",
+              "hasDrug",
+              "hasWakeUpTest",
+              "numCorrect",
+              "numTrials",
+              "pctBadTrials",
+              "pctCorrect",
+              "session",
+              "subject"
+            ]
+          },
+          "spike_rates": {
+            "shape": [
+              1,
+              4
+            ],
+            "dtype": "object"
+          },
+          "timevec_seconds": {
+            "shape": [
+              421,
+              1
+            ],
+            "dtype": "float64"
+          }
+        }
+      },
+      {
+        "name": "Mary-Anesthesia-20160822-02_SUA_LOC_Locked_NoPuffTones.mat",
+        "size_bytes": 161609,
+        "sha256": "7d2d8f863e1af7bdd02753ec84f3130c075acc5805e047e5a064f11699df4df4",
+        "format": "mat_v73_hdf5",
+        "variables": {
+          "#refs#": {
+            "hdf5_group_keys": [
+              "0",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "A",
+              "B",
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "H",
+              "I",
+              "J"
+            ]
+          },
+          "LOC": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "ROC": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "drugEnd": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "drugStart": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "drugStart2": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "sessionInfo": {
+            "hdf5_group_keys": [
+              "NSPs",
+              "Properties",
+              "areas",
+              "arrays",
+              "drug",
+              "drugDose",
+              "drugDuration",
+              "drugEnd",
+              "drugStart",
+              "drugTask",
+              "eyesClose",
+              "eyesOpen",
+              "hasDrug",
+              "hasWakeUpTest",
+              "numCorrect",
+              "numTrials",
+              "pctBadTrials",
+              "pctCorrect",
+              "session",
+              "subject"
+            ]
+          },
+          "spike_rates": {
+            "shape": [
+              1,
+              4
+            ],
+            "dtype": "object"
+          },
+          "timevec_seconds": {
+            "shape": [
+              421,
+              1
+            ],
+            "dtype": "float64"
+          }
+        }
+      },
+      {
+        "name": "Mary-Anesthesia-20160826-02_SUA_LOC_Locked_NoPuffTones.mat",
+        "size_bytes": 154057,
+        "sha256": "759186cd48f6ad444c7b8b74b8af2460797ba27ec347c53fd923227a7591057e",
+        "format": "mat_v73_hdf5",
+        "variables": {
+          "#refs#": {
+            "hdf5_group_keys": [
+              "0",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "A",
+              "B",
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "H",
+              "I",
+              "J"
+            ]
+          },
+          "LOC": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "ROC": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "drugEnd": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "drugStart": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "drugStart2": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "sessionInfo": {
+            "hdf5_group_keys": [
+              "NSPs",
+              "Properties",
+              "areas",
+              "arrays",
+              "drug",
+              "drugDose",
+              "drugDuration",
+              "drugEnd",
+              "drugStart",
+              "drugTask",
+              "eyesClose",
+              "eyesOpen",
+              "hasDrug",
+              "hasWakeUpTest",
+              "numCorrect",
+              "numTrials",
+              "pctBadTrials",
+              "pctCorrect",
+              "session",
+              "subject"
+            ]
+          },
+          "spike_rates": {
+            "shape": [
+              1,
+              4
+            ],
+            "dtype": "object"
+          },
+          "timevec_seconds": {
+            "shape": [
+              421,
+              1
+            ],
+            "dtype": "float64"
+          }
+        }
+      },
+      {
+        "name": "Mary-Anesthesia-20160831-02_SUA_LOC_Locked_NoPuffTones.mat",
+        "size_bytes": 147504,
+        "sha256": "b7868547f8a2f42e790baa9804bcfe1c03da944519bca138ecf16c549979455d",
+        "format": "mat_v73_hdf5",
+        "variables": {
+          "#refs#": {
+            "hdf5_group_keys": [
+              "0",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "A",
+              "B",
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "H",
+              "I",
+              "J"
+            ]
+          },
+          "LOC": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "ROC": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "drugEnd": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "drugStart": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "drugStart2": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "sessionInfo": {
+            "hdf5_group_keys": [
+              "NSPs",
+              "Properties",
+              "areas",
+              "arrays",
+              "drug",
+              "drugDose",
+              "drugDuration",
+              "drugEnd",
+              "drugStart",
+              "drugTask",
+              "eyesClose",
+              "eyesOpen",
+              "hasDrug",
+              "hasWakeUpTest",
+              "numCorrect",
+              "numTrials",
+              "pctBadTrials",
+              "pctCorrect",
+              "session",
+              "subject"
+            ]
+          },
+          "spike_rates": {
+            "shape": [
+              1,
+              4
+            ],
+            "dtype": "object"
+          },
+          "timevec_seconds": {
+            "shape": [
+              421,
+              1
+            ],
+            "dtype": "float64"
+          }
+        }
+      },
+      {
+        "name": "Mary-Anesthesia-20160902-02_SUA_LOC_Locked_NoPuffTones.mat",
+        "size_bytes": 163983,
+        "sha256": "90aa82a2a72aaee72e0f87b4a391aef627c026ba6bf7f8aebc2fd7c229007b90",
+        "format": "mat_v73_hdf5",
+        "variables": {
+          "#refs#": {
+            "hdf5_group_keys": [
+              "0",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "A",
+              "B",
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "H",
+              "I",
+              "J"
+            ]
+          },
+          "LOC": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "ROC": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "drugEnd": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "drugStart": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "drugStart2": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "sessionInfo": {
+            "hdf5_group_keys": [
+              "NSPs",
+              "Properties",
+              "areas",
+              "arrays",
+              "drug",
+              "drugDose",
+              "drugDuration",
+              "drugEnd",
+              "drugStart",
+              "drugTask",
+              "eyesClose",
+              "eyesOpen",
+              "hasDrug",
+              "hasWakeUpTest",
+              "numCorrect",
+              "numTrials",
+              "pctBadTrials",
+              "pctCorrect",
+              "session",
+              "subject"
+            ]
+          },
+          "spike_rates": {
+            "shape": [
+              1,
+              4
+            ],
+            "dtype": "object"
+          },
+          "timevec_seconds": {
+            "shape": [
+              421,
+              1
+            ],
+            "dtype": "float64"
+          }
+        }
+      },
+      {
+        "name": "Mary-Anesthesia-20160908-02_SUA_LOC_Locked_NoPuffTones.mat",
+        "size_bytes": 148316,
+        "sha256": "24e8e38d56b34d987868b1e49247a33b48e5c5ae673adb32c9dec9e2487ec9a8",
+        "format": "mat_v73_hdf5",
+        "variables": {
+          "#refs#": {
+            "hdf5_group_keys": [
+              "0",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "A",
+              "B",
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "H",
+              "I",
+              "J"
+            ]
+          },
+          "LOC": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "ROC": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "drugEnd": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "drugStart": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "drugStart2": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "sessionInfo": {
+            "hdf5_group_keys": [
+              "NSPs",
+              "Properties",
+              "areas",
+              "arrays",
+              "drug",
+              "drugDose",
+              "drugDuration",
+              "drugEnd",
+              "drugStart",
+              "drugTask",
+              "eyesClose",
+              "eyesOpen",
+              "hasDrug",
+              "hasWakeUpTest",
+              "numCorrect",
+              "numTrials",
+              "pctBadTrials",
+              "pctCorrect",
+              "session",
+              "subject"
+            ]
+          },
+          "spike_rates": {
+            "shape": [
+              1,
+              4
+            ],
+            "dtype": "object"
+          },
+          "timevec_seconds": {
+            "shape": [
+              421,
+              1
+            ],
+            "dtype": "float64"
+          }
+        }
+      },
+      {
+        "name": "Mary-Anesthesia-20160912-02_SUA_LOC_Locked_NoPuffTones.mat",
+        "size_bytes": 159901,
+        "sha256": "3786a1accde2d1aee2353643a47868280d43f9af444a2da17dc09aa80d774799",
+        "format": "mat_v73_hdf5",
+        "variables": {
+          "#refs#": {
+            "hdf5_group_keys": [
+              "0",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "A",
+              "B",
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "H",
+              "I",
+              "J"
+            ]
+          },
+          "LOC": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "ROC": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "drugEnd": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "drugStart": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "drugStart2": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "sessionInfo": {
+            "hdf5_group_keys": [
+              "NSPs",
+              "Properties",
+              "areas",
+              "arrays",
+              "drug",
+              "drugDose",
+              "drugDuration",
+              "drugEnd",
+              "drugStart",
+              "drugTask",
+              "eyesClose",
+              "eyesOpen",
+              "hasDrug",
+              "hasWakeUpTest",
+              "numCorrect",
+              "numTrials",
+              "pctBadTrials",
+              "pctCorrect",
+              "session",
+              "subject"
+            ]
+          },
+          "spike_rates": {
+            "shape": [
+              1,
+              4
+            ],
+            "dtype": "object"
+          },
+          "timevec_seconds": {
+            "shape": [
+              421,
+              1
+            ],
+            "dtype": "float64"
+          }
+        }
+      },
+      {
+        "name": "Mary-Anesthesia-20160914-02_SUA_LOC_Locked_NoPuffTones.mat",
+        "size_bytes": 157522,
+        "sha256": "6e03857b7747b7bd792554dc89b214ca597ac605a6a617c3fcddb93cb8ada9ef",
+        "format": "mat_v73_hdf5",
+        "variables": {
+          "#refs#": {
+            "hdf5_group_keys": [
+              "0",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "A",
+              "B",
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "H",
+              "I",
+              "J"
+            ]
+          },
+          "LOC": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "ROC": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "drugEnd": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "drugStart": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "drugStart2": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "sessionInfo": {
+            "hdf5_group_keys": [
+              "NSPs",
+              "Properties",
+              "areas",
+              "arrays",
+              "drug",
+              "drugDose",
+              "drugDuration",
+              "drugEnd",
+              "drugStart",
+              "drugTask",
+              "eyesClose",
+              "eyesOpen",
+              "hasDrug",
+              "hasWakeUpTest",
+              "numCorrect",
+              "numTrials",
+              "pctBadTrials",
+              "pctCorrect",
+              "session",
+              "subject"
+            ]
+          },
+          "spike_rates": {
+            "shape": [
+              1,
+              4
+            ],
+            "dtype": "object"
+          },
+          "timevec_seconds": {
+            "shape": [
+              421,
+              1
+            ],
+            "dtype": "float64"
+          }
+        }
+      },
+      {
+        "name": "Mary-Anesthesia-20160916-02_SUA_LOC_Locked_NoPuffTones.mat",
+        "size_bytes": 147949,
+        "sha256": "7e592936ad8c738932c67ac0d5c292f0244a2f2d561d17288dc5c4a430cacb8a",
+        "format": "mat_v73_hdf5",
+        "variables": {
+          "#refs#": {
+            "hdf5_group_keys": [
+              "0",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "A",
+              "B",
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "H",
+              "I",
+              "J"
+            ]
+          },
+          "LOC": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "ROC": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "drugEnd": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "drugStart": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "drugStart2": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "sessionInfo": {
+            "hdf5_group_keys": [
+              "NSPs",
+              "Properties",
+              "areas",
+              "arrays",
+              "drug",
+              "drugDose",
+              "drugDuration",
+              "drugEnd",
+              "drugStart",
+              "drugTask",
+              "eyesClose",
+              "eyesOpen",
+              "hasDrug",
+              "hasWakeUpTest",
+              "numCorrect",
+              "numTrials",
+              "pctBadTrials",
+              "pctCorrect",
+              "session",
+              "subject"
+            ]
+          },
+          "spike_rates": {
+            "shape": [
+              1,
+              4
+            ],
+            "dtype": "object"
+          },
+          "timevec_seconds": {
+            "shape": [
+              421,
+              1
+            ],
+            "dtype": "float64"
+          }
+        }
+      },
+      {
+        "name": "MrJones-Anesthesia-20160105-01_SUA_LOC_Locked_NoPuffTones.mat",
+        "size_bytes": 205427,
+        "sha256": "92cefacfeef5d10907792e0fefe144d2424a91543259e6af078e004b1e130767",
+        "format": "mat_v73_hdf5",
+        "variables": {
+          "#refs#": {
+            "hdf5_group_keys": [
+              "0",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "A",
+              "B",
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "H",
+              "I",
+              "J"
+            ]
+          },
+          "LOC": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "ROC": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "drugEnd": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "drugStart": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "drugStart2": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "sessionInfo": {
+            "hdf5_group_keys": [
+              "NSPs",
+              "Properties",
+              "areas",
+              "arrays",
+              "drug",
+              "drugDose",
+              "drugDuration",
+              "drugEnd",
+              "drugStart",
+              "drugTask",
+              "eyesClose",
+              "eyesOpen",
+              "hasDrug",
+              "hasWakeUpTest",
+              "numCorrect",
+              "numTrials",
+              "pctBadTrials",
+              "pctCorrect",
+              "session",
+              "subject"
+            ]
+          },
+          "spike_rates": {
+            "shape": [
+              1,
+              4
+            ],
+            "dtype": "object"
+          },
+          "timevec_seconds": {
+            "shape": [
+              421,
+              1
+            ],
+            "dtype": "float64"
+          }
+        }
+      },
+      {
+        "name": "MrJones-Anesthesia-20160107-01_SUA_LOC_Locked_NoPuffTones.mat",
+        "size_bytes": 212748,
+        "sha256": "9dbdc65cb84f88ac3c763390332c8d598a7cf44ba3b76ff736a29f483ed9e614",
+        "format": "mat_v73_hdf5",
+        "variables": {
+          "#refs#": {
+            "hdf5_group_keys": [
+              "0",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "A",
+              "B",
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "H",
+              "I",
+              "J"
+            ]
+          },
+          "LOC": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "ROC": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "drugEnd": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "drugStart": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "drugStart2": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "sessionInfo": {
+            "hdf5_group_keys": [
+              "NSPs",
+              "Properties",
+              "areas",
+              "arrays",
+              "drug",
+              "drugDose",
+              "drugDuration",
+              "drugEnd",
+              "drugStart",
+              "drugTask",
+              "eyesClose",
+              "eyesOpen",
+              "hasDrug",
+              "hasWakeUpTest",
+              "numCorrect",
+              "numTrials",
+              "pctBadTrials",
+              "pctCorrect",
+              "session",
+              "subject"
+            ]
+          },
+          "spike_rates": {
+            "shape": [
+              1,
+              4
+            ],
+            "dtype": "object"
+          },
+          "timevec_seconds": {
+            "shape": [
+              421,
+              1
+            ],
+            "dtype": "float64"
+          }
+        }
+      },
+      {
+        "name": "MrJones-Anesthesia-20160109-01_SUA_LOC_Locked_NoPuffTones.mat",
+        "size_bytes": 219116,
+        "sha256": "d787ab7bad1429dce5e4c3e8513e6f59b18d63ee1788250bff17e8b720a03079",
+        "format": "mat_v73_hdf5",
+        "variables": {
+          "#refs#": {
+            "hdf5_group_keys": [
+              "0",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "A",
+              "B",
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "H",
+              "I",
+              "J"
+            ]
+          },
+          "LOC": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "ROC": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "drugEnd": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "drugStart": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "drugStart2": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "sessionInfo": {
+            "hdf5_group_keys": [
+              "NSPs",
+              "Properties",
+              "areas",
+              "arrays",
+              "drug",
+              "drugDose",
+              "drugDuration",
+              "drugEnd",
+              "drugStart",
+              "drugTask",
+              "eyesClose",
+              "eyesOpen",
+              "hasDrug",
+              "hasWakeUpTest",
+              "numCorrect",
+              "numTrials",
+              "pctBadTrials",
+              "pctCorrect",
+              "session",
+              "subject"
+            ]
+          },
+          "spike_rates": {
+            "shape": [
+              1,
+              4
+            ],
+            "dtype": "object"
+          },
+          "timevec_seconds": {
+            "shape": [
+              421,
+              1
+            ],
+            "dtype": "float64"
+          }
+        }
+      },
+      {
+        "name": "MrJones-Anesthesia-20160113-01_SUA_LOC_Locked_NoPuffTones.mat",
+        "size_bytes": 234440,
+        "sha256": "8308ffdce82108df3987e31633994ee46bce5b50768cce65dbce1f7d9e444b18",
+        "format": "mat_v73_hdf5",
+        "variables": {
+          "#refs#": {
+            "hdf5_group_keys": [
+              "0",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "A",
+              "B",
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "H",
+              "I",
+              "J"
+            ]
+          },
+          "LOC": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "ROC": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "drugEnd": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "drugStart": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "drugStart2": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "sessionInfo": {
+            "hdf5_group_keys": [
+              "NSPs",
+              "Properties",
+              "areas",
+              "arrays",
+              "drug",
+              "drugDose",
+              "drugDuration",
+              "drugEnd",
+              "drugStart",
+              "drugTask",
+              "eyesClose",
+              "eyesOpen",
+              "hasDrug",
+              "hasWakeUpTest",
+              "numCorrect",
+              "numTrials",
+              "pctBadTrials",
+              "pctCorrect",
+              "session",
+              "subject"
+            ]
+          },
+          "spike_rates": {
+            "shape": [
+              1,
+              4
+            ],
+            "dtype": "object"
+          },
+          "timevec_seconds": {
+            "shape": [
+              421,
+              1
+            ],
+            "dtype": "float64"
+          }
+        }
+      },
+      {
+        "name": "MrJones-Anesthesia-20160121-01_SUA_LOC_Locked_NoPuffTones.mat",
+        "size_bytes": 209528,
+        "sha256": "2da721b33df4c1a824afa6d5758af1ff0d9da62bc35bbbd490964e4dcbe54886",
+        "format": "mat_v73_hdf5",
+        "variables": {
+          "#refs#": {
+            "hdf5_group_keys": [
+              "0",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "A",
+              "B",
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "H",
+              "I",
+              "J"
+            ]
+          },
+          "LOC": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "ROC": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "drugEnd": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "drugStart": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "drugStart2": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "sessionInfo": {
+            "hdf5_group_keys": [
+              "NSPs",
+              "Properties",
+              "areas",
+              "arrays",
+              "drug",
+              "drugDose",
+              "drugDuration",
+              "drugEnd",
+              "drugStart",
+              "drugTask",
+              "eyesClose",
+              "eyesOpen",
+              "hasDrug",
+              "hasWakeUpTest",
+              "numCorrect",
+              "numTrials",
+              "pctBadTrials",
+              "pctCorrect",
+              "session",
+              "subject"
+            ]
+          },
+          "spike_rates": {
+            "shape": [
+              1,
+              4
+            ],
+            "dtype": "object"
+          },
+          "timevec_seconds": {
+            "shape": [
+              421,
+              1
+            ],
+            "dtype": "float64"
+          }
+        }
+      },
+      {
+        "name": "MrJones-Anesthesia-20160123-01_SUA_LOC_Locked_NoPuffTones.mat",
+        "size_bytes": 212879,
+        "sha256": "ce967250c9164753d4e9178a5934ada8a840393d6707c0015a1660e00c17877f",
+        "format": "mat_v73_hdf5",
+        "variables": {
+          "#refs#": {
+            "hdf5_group_keys": [
+              "0",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "A",
+              "B",
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "H",
+              "I",
+              "J"
+            ]
+          },
+          "LOC": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "ROC": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "drugEnd": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "drugStart": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "drugStart2": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "sessionInfo": {
+            "hdf5_group_keys": [
+              "NSPs",
+              "Properties",
+              "areas",
+              "arrays",
+              "drug",
+              "drugDose",
+              "drugDuration",
+              "drugEnd",
+              "drugStart",
+              "drugTask",
+              "eyesClose",
+              "eyesOpen",
+              "hasDrug",
+              "hasWakeUpTest",
+              "numCorrect",
+              "numTrials",
+              "pctBadTrials",
+              "pctCorrect",
+              "session",
+              "subject"
+            ]
+          },
+          "spike_rates": {
+            "shape": [
+              1,
+              4
+            ],
+            "dtype": "object"
+          },
+          "timevec_seconds": {
+            "shape": [
+              421,
+              1
+            ],
+            "dtype": "float64"
+          }
+        }
+      },
+      {
+        "name": "MrJones-Anesthesia-20160125-01_SUA_LOC_Locked_NoPuffTones.mat",
+        "size_bytes": 195062,
+        "sha256": "ffdf1c28c429ce7c894466211558159d952510f606fbcd9936b48ccebf1f4ad2",
+        "format": "mat_v73_hdf5",
+        "variables": {
+          "#refs#": {
+            "hdf5_group_keys": [
+              "0",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "A",
+              "B",
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "H",
+              "I",
+              "J"
+            ]
+          },
+          "LOC": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "ROC": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "drugEnd": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "drugStart": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "drugStart2": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "sessionInfo": {
+            "hdf5_group_keys": [
+              "NSPs",
+              "Properties",
+              "areas",
+              "arrays",
+              "drug",
+              "drugDose",
+              "drugDuration",
+              "drugEnd",
+              "drugStart",
+              "drugTask",
+              "eyesClose",
+              "eyesOpen",
+              "hasDrug",
+              "hasWakeUpTest",
+              "numCorrect",
+              "numTrials",
+              "pctBadTrials",
+              "pctCorrect",
+              "session",
+              "subject"
+            ]
+          },
+          "spike_rates": {
+            "shape": [
+              1,
+              4
+            ],
+            "dtype": "object"
+          },
+          "timevec_seconds": {
+            "shape": [
+              421,
+              1
+            ],
+            "dtype": "float64"
+          }
+        }
+      },
+      {
+        "name": "MrJones-Anesthesia-20160201-01_SUA_LOC_Locked_NoPuffTones.mat",
+        "size_bytes": 199220,
+        "sha256": "ab26d97b4177dba75e253897f4fb6005d92acede9fdf7cd9090b3679872d1671",
+        "format": "mat_v73_hdf5",
+        "variables": {
+          "#refs#": {
+            "hdf5_group_keys": [
+              "0",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "A",
+              "B",
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "H",
+              "I",
+              "J"
+            ]
+          },
+          "LOC": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "ROC": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "drugEnd": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "drugStart": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "drugStart2": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "sessionInfo": {
+            "hdf5_group_keys": [
+              "NSPs",
+              "Properties",
+              "areas",
+              "arrays",
+              "drug",
+              "drugDose",
+              "drugDuration",
+              "drugEnd",
+              "drugStart",
+              "drugTask",
+              "eyesClose",
+              "eyesOpen",
+              "hasDrug",
+              "hasWakeUpTest",
+              "numCorrect",
+              "numTrials",
+              "pctBadTrials",
+              "pctCorrect",
+              "session",
+              "subject"
+            ]
+          },
+          "spike_rates": {
+            "shape": [
+              1,
+              4
+            ],
+            "dtype": "object"
+          },
+          "timevec_seconds": {
+            "shape": [
+              421,
+              1
+            ],
+            "dtype": "float64"
+          }
+        }
+      },
+      {
+        "name": "MrJones-Anesthesia-20160206-01_SUA_LOC_Locked_NoPuffTones.mat",
+        "size_bytes": 202499,
+        "sha256": "f715d0d1b15bd53067d8d8bf793b4158df971d6a2932edd65f2d41d69c4f4dc7",
+        "format": "mat_v73_hdf5",
+        "variables": {
+          "#refs#": {
+            "hdf5_group_keys": [
+              "0",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "A",
+              "B",
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "H",
+              "I",
+              "J"
+            ]
+          },
+          "LOC": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "ROC": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "drugEnd": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "drugStart": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "drugStart2": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "sessionInfo": {
+            "hdf5_group_keys": [
+              "NSPs",
+              "Properties",
+              "areas",
+              "arrays",
+              "drug",
+              "drugDose",
+              "drugDuration",
+              "drugEnd",
+              "drugStart",
+              "drugTask",
+              "eyesClose",
+              "eyesOpen",
+              "hasDrug",
+              "hasWakeUpTest",
+              "numCorrect",
+              "numTrials",
+              "pctBadTrials",
+              "pctCorrect",
+              "session",
+              "subject"
+            ]
+          },
+          "spike_rates": {
+            "shape": [
+              1,
+              4
+            ],
+            "dtype": "object"
+          },
+          "timevec_seconds": {
+            "shape": [
+              421,
+              1
+            ],
+            "dtype": "float64"
+          }
+        }
+      },
+      {
+        "name": "MrJones-Anesthesia-20160210-01_SUA_LOC_Locked_NoPuffTones.mat",
+        "size_bytes": 204684,
+        "sha256": "5c6783e2e6f5ad7cc68a5ec96836254120f25dfb937f31ba9556531e2a3ce42d",
+        "format": "mat_v73_hdf5",
+        "variables": {
+          "#refs#": {
+            "hdf5_group_keys": [
+              "0",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "A",
+              "B",
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "H",
+              "I",
+              "J"
+            ]
+          },
+          "LOC": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "ROC": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "drugEnd": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "drugStart": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "drugStart2": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "sessionInfo": {
+            "hdf5_group_keys": [
+              "NSPs",
+              "Properties",
+              "areas",
+              "arrays",
+              "drug",
+              "drugDose",
+              "drugDuration",
+              "drugEnd",
+              "drugStart",
+              "drugTask",
+              "eyesClose",
+              "eyesOpen",
+              "hasDrug",
+              "hasWakeUpTest",
+              "numCorrect",
+              "numTrials",
+              "pctBadTrials",
+              "pctCorrect",
+              "session",
+              "subject"
+            ]
+          },
+          "spike_rates": {
+            "shape": [
+              1,
+              4
+            ],
+            "dtype": "object"
+          },
+          "timevec_seconds": {
+            "shape": [
+              421,
+              1
+            ],
+            "dtype": "float64"
+          }
+        }
+      },
+      {
+        "name": "MrJones-Anesthesia-20160301-01_SUA_LOC_Locked_NoPuffTones.mat",
+        "size_bytes": 187227,
+        "sha256": "3589588f130a3491642de4958fc495638995129efb6d50167fa0b86c414acc14",
+        "format": "mat_v73_hdf5",
+        "variables": {
+          "#refs#": {
+            "hdf5_group_keys": [
+              "0",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "A",
+              "B",
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "H",
+              "I",
+              "J"
+            ]
+          },
+          "LOC": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "ROC": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "drugEnd": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "drugStart": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "drugStart2": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "sessionInfo": {
+            "hdf5_group_keys": [
+              "NSPs",
+              "Properties",
+              "areas",
+              "arrays",
+              "drug",
+              "drugDose",
+              "drugDuration",
+              "drugEnd",
+              "drugStart",
+              "drugTask",
+              "eyesClose",
+              "eyesOpen",
+              "hasDrug",
+              "hasWakeUpTest",
+              "numCorrect",
+              "numTrials",
+              "pctBadTrials",
+              "pctCorrect",
+              "session",
+              "subject"
+            ]
+          },
+          "spike_rates": {
+            "shape": [
+              1,
+              4
+            ],
+            "dtype": "object"
+          },
+          "timevec_seconds": {
+            "shape": [
+              421,
+              1
+            ],
+            "dtype": "float64"
+          }
+        }
+      }
+    ],
+    "coh_files": [
+      {
+        "name": "Mary-Anesthesia-20161229-02_CxCxCoherence_sliding_2HzRez_60secInt.mat",
+        "size_bytes": 1928222,
+        "sha256": "924dfb5edc3d937cb6b828581ae08bb2911c605632ff931e616c37917f989c00",
+        "format": "mat_v73_hdf5",
+        "variables": {
+          "#refs#": {
+            "hdf5_group_keys": [
+              "0",
+              "01",
+              "02",
+              "03",
+              "04",
+              "05",
+              "06",
+              "07",
+              "08",
+              "0A",
+              "0B",
+              "0C",
+              "0D",
+              "0E",
+              "0F",
+              "0G",
+              "0H",
+              "0I",
+              "0J",
+              "0K"
+            ]
+          },
+          "TFRbinstart": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "cx_coh_matrix": {
+            "shape": [
+              79,
+              42,
+              4,
+              4
+            ],
+            "dtype": "float64"
+          },
+          "freqaxis": {
+            "shape": [
+              42,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "sessionInfo": {
+            "hdf5_group_keys": [
+              "NSPs",
+              "Properties",
+              "areas",
+              "arrays",
+              "drug",
+              "drugDose",
+              "drugDuration",
+              "drugEnd",
+              "drugStart",
+              "drugTask",
+              "eyesClose",
+              "eyesOpen",
+              "hasDrug",
+              "hasWakeUpTest",
+              "numCorrect",
+              "numTrials",
+              "pctBadTrials",
+              "pctCorrect",
+              "session",
+              "subject"
+            ]
+          },
+          "toi_coherence": {
+            "shape": [
+              79,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "trialInfo": {
+            "hdf5_group_keys": [
+              "Properties",
+              "badTimingTrials",
+              "badTrials",
+              "cpt_puffOff",
+              "cpt_puffOn",
+              "cpt_refTime",
+              "cpt_toneOff",
+              "cpt_toneOn",
+              "cpt_trialType",
+              "dbs_amplitude",
+              "dbs_amplitude2",
+              "dbs_anodes",
+              "dbs_bodyScore",
+              "dbs_cathodes",
+              "dbs_drugPhase",
+              "dbs_duration",
+              "dbs_eyeScore",
+              "dbs_frequency",
+              "dbs_isStandard",
+              "dbs_isWakeUpTest"
+            ]
+          }
+        }
+      },
+      {
+        "name": "Mary-Anesthesia-20170105-02_CxCxCoherence_sliding_2HzRez_60secInt.mat",
+        "size_bytes": 2266524,
+        "sha256": "1050e2105507ee802054336567113f57c03472e8fe36d1859e43d9226667ddbb",
+        "format": "mat_v73_hdf5",
+        "variables": {
+          "#refs#": {
+            "hdf5_group_keys": [
+              "0",
+              "00",
+              "01",
+              "02",
+              "03",
+              "04",
+              "05",
+              "06",
+              "07",
+              "08",
+              "09",
+              "0A",
+              "0B",
+              "0C",
+              "0D",
+              "0E",
+              "0F",
+              "0G",
+              "0H",
+              "0I"
+            ]
+          },
+          "TFRbinstart": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "cx_coh_matrix": {
+            "shape": [
+              79,
+              42,
+              4,
+              4
+            ],
+            "dtype": "float64"
+          },
+          "freqaxis": {
+            "shape": [
+              42,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "sessionInfo": {
+            "hdf5_group_keys": [
+              "NSPs",
+              "Properties",
+              "areas",
+              "arrays",
+              "drug",
+              "drugDose",
+              "drugDuration",
+              "drugEnd",
+              "drugStart",
+              "drugTask",
+              "eyesClose",
+              "eyesOpen",
+              "hasDrug",
+              "hasWakeUpTest",
+              "numCorrect",
+              "numTrials",
+              "pctBadTrials",
+              "pctCorrect",
+              "session",
+              "subject"
+            ]
+          },
+          "toi_coherence": {
+            "shape": [
+              79,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "trialInfo": {
+            "hdf5_group_keys": [
+              "Properties",
+              "badTimingTrials",
+              "badTrials",
+              "cpt_puffOff",
+              "cpt_puffOn",
+              "cpt_refTime",
+              "cpt_toneOff",
+              "cpt_toneOn",
+              "cpt_trialType",
+              "dbs_amplitude",
+              "dbs_amplitude2",
+              "dbs_anodes",
+              "dbs_bodyScore",
+              "dbs_cathodes",
+              "dbs_drugPhase",
+              "dbs_duration",
+              "dbs_eyeScore",
+              "dbs_frequency",
+              "dbs_isStandard",
+              "dbs_isWakeUpTest"
+            ]
+          }
+        }
+      },
+      {
+        "name": "Mary-Anesthesia-20170113-02_CxCxCoherence_sliding_2HzRez_60secInt.mat",
+        "size_bytes": 2030154,
+        "sha256": "ece331d9d81aa4ee2b0a12ee19bbde7f323c23ca516d257a0564dd9ad6e37f35",
+        "format": "mat_v73_hdf5",
+        "variables": {
+          "#refs#": {
+            "hdf5_group_keys": [
+              "0",
+              "00",
+              "01",
+              "02",
+              "03",
+              "04",
+              "05",
+              "06",
+              "07",
+              "08",
+              "09",
+              "0A",
+              "0B",
+              "0C",
+              "0D",
+              "0E",
+              "0F",
+              "0G",
+              "0H",
+              "0I"
+            ]
+          },
+          "TFRbinstart": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "cx_coh_matrix": {
+            "shape": [
+              79,
+              42,
+              4,
+              4
+            ],
+            "dtype": "float64"
+          },
+          "freqaxis": {
+            "shape": [
+              42,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "sessionInfo": {
+            "hdf5_group_keys": [
+              "NSPs",
+              "Properties",
+              "areas",
+              "arrays",
+              "drug",
+              "drugDose",
+              "drugDuration",
+              "drugEnd",
+              "drugStart",
+              "drugTask",
+              "eyesClose",
+              "eyesOpen",
+              "hasDrug",
+              "hasWakeUpTest",
+              "numCorrect",
+              "numTrials",
+              "pctBadTrials",
+              "pctCorrect",
+              "session",
+              "subject"
+            ]
+          },
+          "toi_coherence": {
+            "shape": [
+              79,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "trialInfo": {
+            "hdf5_group_keys": [
+              "Properties",
+              "badTimingTrials",
+              "badTrials",
+              "cpt_puffOff",
+              "cpt_puffOn",
+              "cpt_refTime",
+              "cpt_toneOff",
+              "cpt_toneOn",
+              "cpt_trialType",
+              "dbs_amplitude",
+              "dbs_amplitude2",
+              "dbs_anodes",
+              "dbs_bodyScore",
+              "dbs_cathodes",
+              "dbs_drugPhase",
+              "dbs_duration",
+              "dbs_eyeScore",
+              "dbs_frequency",
+              "dbs_isStandard",
+              "dbs_isWakeUpTest"
+            ]
+          }
+        }
+      },
+      {
+        "name": "Mary-Anesthesia-20170118-02_CxCxCoherence_sliding_2HzRez_60secInt.mat",
+        "size_bytes": 2134319,
+        "sha256": "c2b977a47944254ce5b19ddf72ffa09321e1c75bb28941853e6a913a941fd440",
+        "format": "mat_v73_hdf5",
+        "variables": {
+          "#refs#": {
+            "hdf5_group_keys": [
+              "0",
+              "00",
+              "01",
+              "02",
+              "03",
+              "04",
+              "05",
+              "06",
+              "07",
+              "08",
+              "09",
+              "0A",
+              "0B",
+              "0C",
+              "0D",
+              "0E",
+              "0F",
+              "0G",
+              "0H",
+              "0I"
+            ]
+          },
+          "TFRbinstart": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "cx_coh_matrix": {
+            "shape": [
+              79,
+              42,
+              4,
+              4
+            ],
+            "dtype": "float64"
+          },
+          "freqaxis": {
+            "shape": [
+              42,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "sessionInfo": {
+            "hdf5_group_keys": [
+              "NSPs",
+              "Properties",
+              "areas",
+              "arrays",
+              "drug",
+              "drugDose",
+              "drugDuration",
+              "drugEnd",
+              "drugStart",
+              "drugTask",
+              "eyesClose",
+              "eyesOpen",
+              "hasDrug",
+              "hasWakeUpTest",
+              "numCorrect",
+              "numTrials",
+              "pctBadTrials",
+              "pctCorrect",
+              "session",
+              "subject"
+            ]
+          },
+          "toi_coherence": {
+            "shape": [
+              79,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "trialInfo": {
+            "hdf5_group_keys": [
+              "Properties",
+              "badTimingTrials",
+              "badTrials",
+              "cpt_puffOff",
+              "cpt_puffOn",
+              "cpt_refTime",
+              "cpt_toneOff",
+              "cpt_toneOn",
+              "cpt_trialType",
+              "dbs_amplitude",
+              "dbs_amplitude2",
+              "dbs_anodes",
+              "dbs_bodyScore",
+              "dbs_cathodes",
+              "dbs_drugPhase",
+              "dbs_duration",
+              "dbs_eyeScore",
+              "dbs_frequency",
+              "dbs_isStandard",
+              "dbs_isWakeUpTest"
+            ]
+          }
+        }
+      },
+      {
+        "name": "Mary-Anesthesia-20170123-02_CxCxCoherence_sliding_2HzRez_60secInt.mat",
+        "size_bytes": 2253835,
+        "sha256": "06c4ed0f78da4ce6c5ac190169b8c1a809af6f72d772422f9856cb82f59fca83",
+        "format": "mat_v73_hdf5",
+        "variables": {
+          "#refs#": {
+            "hdf5_group_keys": [
+              "0",
+              "00",
+              "01",
+              "02",
+              "03",
+              "04",
+              "05",
+              "06",
+              "07",
+              "08",
+              "09",
+              "0A",
+              "0B",
+              "0C",
+              "0D",
+              "0E",
+              "0F",
+              "0G",
+              "0H",
+              "0I"
+            ]
+          },
+          "TFRbinstart": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "cx_coh_matrix": {
+            "shape": [
+              79,
+              42,
+              4,
+              4
+            ],
+            "dtype": "float64"
+          },
+          "freqaxis": {
+            "shape": [
+              42,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "sessionInfo": {
+            "hdf5_group_keys": [
+              "NSPs",
+              "Properties",
+              "areas",
+              "arrays",
+              "drug",
+              "drugDose",
+              "drugDuration",
+              "drugEnd",
+              "drugStart",
+              "drugTask",
+              "eyesClose",
+              "eyesOpen",
+              "hasDrug",
+              "hasWakeUpTest",
+              "numCorrect",
+              "numTrials",
+              "pctBadTrials",
+              "pctCorrect",
+              "session",
+              "subject"
+            ]
+          },
+          "toi_coherence": {
+            "shape": [
+              79,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "trialInfo": {
+            "hdf5_group_keys": [
+              "Properties",
+              "badTimingTrials",
+              "badTrials",
+              "cpt_puffOff",
+              "cpt_puffOn",
+              "cpt_refTime",
+              "cpt_toneOff",
+              "cpt_toneOn",
+              "cpt_trialType",
+              "dbs_amplitude",
+              "dbs_amplitude2",
+              "dbs_anodes",
+              "dbs_bodyScore",
+              "dbs_cathodes",
+              "dbs_drugPhase",
+              "dbs_duration",
+              "dbs_eyeScore",
+              "dbs_frequency",
+              "dbs_isStandard",
+              "dbs_isWakeUpTest"
+            ]
+          }
+        }
+      },
+      {
+        "name": "Mary-Anesthesia-20170125-03_CxCxCoherence_sliding_2HzRez_60secInt.mat",
+        "size_bytes": 1975048,
+        "sha256": "c18d5d269e956fed69676fd85949816d452c2770aaca1d2467aaa395f84b98dd",
+        "format": "mat_v73_hdf5",
+        "variables": {
+          "#refs#": {
+            "hdf5_group_keys": [
+              "0",
+              "01",
+              "02",
+              "03",
+              "04",
+              "05",
+              "06",
+              "07",
+              "08",
+              "0A",
+              "0B",
+              "0C",
+              "0D",
+              "0E",
+              "0F",
+              "0G",
+              "0H",
+              "0I",
+              "0J",
+              "0K"
+            ]
+          },
+          "TFRbinstart": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "cx_coh_matrix": {
+            "shape": [
+              79,
+              42,
+              4,
+              4
+            ],
+            "dtype": "float64"
+          },
+          "freqaxis": {
+            "shape": [
+              42,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "sessionInfo": {
+            "hdf5_group_keys": [
+              "NSPs",
+              "Properties",
+              "areas",
+              "arrays",
+              "drug",
+              "drugDose",
+              "drugDuration",
+              "drugEnd",
+              "drugStart",
+              "drugTask",
+              "eyesClose",
+              "eyesOpen",
+              "hasDrug",
+              "hasWakeUpTest",
+              "numCorrect",
+              "numTrials",
+              "pctBadTrials",
+              "pctCorrect",
+              "session",
+              "subject"
+            ]
+          },
+          "toi_coherence": {
+            "shape": [
+              79,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "trialInfo": {
+            "hdf5_group_keys": [
+              "Properties",
+              "badTimingTrials",
+              "badTrials",
+              "cpt_puffOff",
+              "cpt_puffOn",
+              "cpt_refTime",
+              "cpt_toneOff",
+              "cpt_toneOn",
+              "cpt_trialType",
+              "dbs_amplitude",
+              "dbs_amplitude2",
+              "dbs_anodes",
+              "dbs_bodyScore",
+              "dbs_cathodes",
+              "dbs_drugPhase",
+              "dbs_duration",
+              "dbs_eyeScore",
+              "dbs_frequency",
+              "dbs_isStandard",
+              "dbs_isWakeUpTest"
+            ]
+          }
+        }
+      },
+      {
+        "name": "Mary-Anesthesia-20170127-03_CxCxCoherence_sliding_2HzRez_60secInt.mat",
+        "size_bytes": 1910493,
+        "sha256": "02fc31714dbbd49bfd8a6e7acad99c1d7a4bd1eaaeb0e71b783c40ae77d3a9a9",
+        "format": "mat_v73_hdf5",
+        "variables": {
+          "#refs#": {
+            "hdf5_group_keys": [
+              "0",
+              "01",
+              "02",
+              "03",
+              "04",
+              "05",
+              "06",
+              "0A",
+              "0B",
+              "0C",
+              "0D",
+              "0E",
+              "0F",
+              "0G",
+              "0H",
+              "0I",
+              "0J",
+              "0K",
+              "0L",
+              "0M"
+            ]
+          },
+          "TFRbinstart": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "cx_coh_matrix": {
+            "shape": [
+              79,
+              42,
+              4,
+              4
+            ],
+            "dtype": "float64"
+          },
+          "freqaxis": {
+            "shape": [
+              42,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "sessionInfo": {
+            "hdf5_group_keys": [
+              "NSPs",
+              "Properties",
+              "areas",
+              "arrays",
+              "drug",
+              "drugDose",
+              "drugDuration",
+              "drugEnd",
+              "drugStart",
+              "drugTask",
+              "eyesClose",
+              "eyesOpen",
+              "hasDrug",
+              "hasWakeUpTest",
+              "numCorrect",
+              "numTrials",
+              "pctBadTrials",
+              "pctCorrect",
+              "session",
+              "subject"
+            ]
+          },
+          "toi_coherence": {
+            "shape": [
+              79,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "trialInfo": {
+            "hdf5_group_keys": [
+              "Properties",
+              "badTimingTrials",
+              "badTrials",
+              "cpt_puffOff",
+              "cpt_puffOn",
+              "cpt_refTime",
+              "cpt_toneOff",
+              "cpt_toneOn",
+              "cpt_trialType",
+              "dbs_amplitude",
+              "dbs_amplitude2",
+              "dbs_anodes",
+              "dbs_bodyScore",
+              "dbs_cathodes",
+              "dbs_drugPhase",
+              "dbs_duration",
+              "dbs_eyeScore",
+              "dbs_frequency",
+              "dbs_isStandard",
+              "dbs_isWakeUpTest"
+            ]
+          }
+        }
+      },
+      {
+        "name": "Mary-Anesthesia-20170130-03_CxCxCoherence_sliding_2HzRez_60secInt.mat",
+        "size_bytes": 2050303,
+        "sha256": "db23745f66a7fa1de856e95d4ac1ada793b7d0aa92526c8a4f56b86268a2369d",
+        "format": "mat_v73_hdf5",
+        "variables": {
+          "#refs#": {
+            "hdf5_group_keys": [
+              "0",
+              "00",
+              "01",
+              "02",
+              "03",
+              "04",
+              "05",
+              "06",
+              "07",
+              "08",
+              "09",
+              "0A",
+              "0B",
+              "0C",
+              "0D",
+              "0E",
+              "0F",
+              "0G",
+              "0H",
+              "0I"
+            ]
+          },
+          "TFRbinstart": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "cx_coh_matrix": {
+            "shape": [
+              79,
+              42,
+              4,
+              4
+            ],
+            "dtype": "float64"
+          },
+          "freqaxis": {
+            "shape": [
+              42,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "sessionInfo": {
+            "hdf5_group_keys": [
+              "NSPs",
+              "Properties",
+              "areas",
+              "arrays",
+              "drug",
+              "drugDose",
+              "drugDuration",
+              "drugEnd",
+              "drugStart",
+              "drugTask",
+              "eyesClose",
+              "eyesOpen",
+              "hasDrug",
+              "hasWakeUpTest",
+              "numCorrect",
+              "numTrials",
+              "pctBadTrials",
+              "pctCorrect",
+              "session",
+              "subject"
+            ]
+          },
+          "toi_coherence": {
+            "shape": [
+              79,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "trialInfo": {
+            "hdf5_group_keys": [
+              "Properties",
+              "badTimingTrials",
+              "badTrials",
+              "cpt_puffOff",
+              "cpt_puffOn",
+              "cpt_refTime",
+              "cpt_toneOff",
+              "cpt_toneOn",
+              "cpt_trialType",
+              "dbs_amplitude",
+              "dbs_amplitude2",
+              "dbs_anodes",
+              "dbs_bodyScore",
+              "dbs_cathodes",
+              "dbs_drugPhase",
+              "dbs_duration",
+              "dbs_eyeScore",
+              "dbs_frequency",
+              "dbs_isStandard",
+              "dbs_isWakeUpTest"
+            ]
+          }
+        }
+      },
+      {
+        "name": "Mary-Anesthesia-20170201-03_CxCxCoherence_sliding_2HzRez_60secInt.mat",
+        "size_bytes": 2364259,
+        "sha256": "9c2ae1d181cec983da45ad9f628dce7c9522a1cf0ca6fcbd65053e03cf9d51ca",
+        "format": "mat_v73_hdf5",
+        "variables": {
+          "#refs#": {
+            "hdf5_group_keys": [
+              "0",
+              "00",
+              "01",
+              "02",
+              "03",
+              "04",
+              "05",
+              "06",
+              "07",
+              "08",
+              "09",
+              "0A",
+              "0B",
+              "0C",
+              "0D",
+              "0E",
+              "0F",
+              "0G",
+              "0H",
+              "0I"
+            ]
+          },
+          "TFRbinstart": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "cx_coh_matrix": {
+            "shape": [
+              79,
+              42,
+              4,
+              4
+            ],
+            "dtype": "float64"
+          },
+          "freqaxis": {
+            "shape": [
+              42,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "sessionInfo": {
+            "hdf5_group_keys": [
+              "NSPs",
+              "Properties",
+              "areas",
+              "arrays",
+              "drug",
+              "drugDose",
+              "drugDuration",
+              "drugEnd",
+              "drugStart",
+              "drugTask",
+              "eyesClose",
+              "eyesOpen",
+              "hasDrug",
+              "hasWakeUpTest",
+              "numCorrect",
+              "numTrials",
+              "pctBadTrials",
+              "pctCorrect",
+              "session",
+              "subject"
+            ]
+          },
+          "toi_coherence": {
+            "shape": [
+              79,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "trialInfo": {
+            "hdf5_group_keys": [
+              "Properties",
+              "badTimingTrials",
+              "badTrials",
+              "cpt_puffOff",
+              "cpt_puffOn",
+              "cpt_refTime",
+              "cpt_toneOff",
+              "cpt_toneOn",
+              "cpt_trialType",
+              "dbs_amplitude",
+              "dbs_amplitude2",
+              "dbs_anodes",
+              "dbs_bodyScore",
+              "dbs_cathodes",
+              "dbs_drugPhase",
+              "dbs_duration",
+              "dbs_eyeScore",
+              "dbs_frequency",
+              "dbs_isStandard",
+              "dbs_isWakeUpTest"
+            ]
+          }
+        }
+      },
+      {
+        "name": "Mary-Anesthesia-20170203-02_CxCxCoherence_sliding_2HzRez_60secInt.mat",
+        "size_bytes": 2117488,
+        "sha256": "d4ca01a6b1359fa118e6c90e930bd968c6c85d559795547136ce5ab058467619",
+        "format": "mat_v73_hdf5",
+        "variables": {
+          "#refs#": {
+            "hdf5_group_keys": [
+              "0",
+              "00",
+              "01",
+              "02",
+              "03",
+              "04",
+              "05",
+              "06",
+              "07",
+              "08",
+              "09",
+              "0A",
+              "0B",
+              "0C",
+              "0D",
+              "0E",
+              "0F",
+              "0G",
+              "0H",
+              "0I"
+            ]
+          },
+          "TFRbinstart": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "cx_coh_matrix": {
+            "shape": [
+              79,
+              42,
+              4,
+              4
+            ],
+            "dtype": "float64"
+          },
+          "freqaxis": {
+            "shape": [
+              42,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "sessionInfo": {
+            "hdf5_group_keys": [
+              "NSPs",
+              "Properties",
+              "areas",
+              "arrays",
+              "drug",
+              "drugDose",
+              "drugDuration",
+              "drugEnd",
+              "drugStart",
+              "drugTask",
+              "eyesClose",
+              "eyesOpen",
+              "hasDrug",
+              "hasWakeUpTest",
+              "numCorrect",
+              "numTrials",
+              "pctBadTrials",
+              "pctCorrect",
+              "session",
+              "subject"
+            ]
+          },
+          "toi_coherence": {
+            "shape": [
+              79,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "trialInfo": {
+            "hdf5_group_keys": [
+              "Properties",
+              "badTimingTrials",
+              "badTrials",
+              "cpt_puffOff",
+              "cpt_puffOn",
+              "cpt_refTime",
+              "cpt_toneOff",
+              "cpt_toneOn",
+              "cpt_trialType",
+              "dbs_amplitude",
+              "dbs_amplitude2",
+              "dbs_anodes",
+              "dbs_bodyScore",
+              "dbs_cathodes",
+              "dbs_drugPhase",
+              "dbs_duration",
+              "dbs_eyeScore",
+              "dbs_frequency",
+              "dbs_isStandard",
+              "dbs_isWakeUpTest"
+            ]
+          }
+        }
+      },
+      {
+        "name": "MrJones-Anesthesia-20160412-01_CxCxCoherence_sliding_2HzRez_60secInt.mat",
+        "size_bytes": 2321367,
+        "sha256": "9b93a14dc4250b3658993af916cbe2deb2588e9c8ff2f31401b9071d211c8065",
+        "format": "mat_v73_hdf5",
+        "variables": {
+          "#refs#": {
+            "hdf5_group_keys": [
+              "0",
+              "00",
+              "01",
+              "02",
+              "03",
+              "04",
+              "05",
+              "06",
+              "07",
+              "08",
+              "09",
+              "0A",
+              "0B",
+              "0C",
+              "0D",
+              "0E",
+              "0F",
+              "0G",
+              "0H",
+              "0I"
+            ]
+          },
+          "TFRbinstart": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "cx_coh_matrix": {
+            "shape": [
+              79,
+              42,
+              4,
+              4
+            ],
+            "dtype": "float64"
+          },
+          "freqaxis": {
+            "shape": [
+              42,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "sessionInfo": {
+            "hdf5_group_keys": [
+              "NSPs",
+              "Properties",
+              "areas",
+              "arrays",
+              "drug",
+              "drugDose",
+              "drugDuration",
+              "drugEnd",
+              "drugStart",
+              "drugTask",
+              "eyesClose",
+              "eyesOpen",
+              "hasDrug",
+              "hasWakeUpTest",
+              "numCorrect",
+              "numTrials",
+              "pctBadTrials",
+              "pctCorrect",
+              "session",
+              "subject"
+            ]
+          },
+          "toi_coherence": {
+            "shape": [
+              79,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "trialInfo": {
+            "hdf5_group_keys": [
+              "Properties",
+              "badTimingTrials",
+              "badTrials",
+              "cpt_puffOff",
+              "cpt_puffOn",
+              "cpt_refTime",
+              "cpt_toneOff",
+              "cpt_toneOn",
+              "cpt_trialType",
+              "dbs_amplitude",
+              "dbs_amplitude2",
+              "dbs_anodes",
+              "dbs_bodyScore",
+              "dbs_cathodes",
+              "dbs_drugPhase",
+              "dbs_duration",
+              "dbs_eyeScore",
+              "dbs_frequency",
+              "dbs_isStandard",
+              "dbs_isWakeUpTest"
+            ]
+          }
+        }
+      },
+      {
+        "name": "MrJones-Anesthesia-20160414-01_CxCxCoherence_sliding_2HzRez_60secInt.mat",
+        "size_bytes": 2421473,
+        "sha256": "85fc57224df3b7c0c8e2701660be7e461957d7b931cc2db0af15ddaf1fe13660",
+        "format": "mat_v73_hdf5",
+        "variables": {
+          "#refs#": {
+            "hdf5_group_keys": [
+              "0",
+              "00",
+              "01",
+              "02",
+              "03",
+              "04",
+              "05",
+              "06",
+              "07",
+              "08",
+              "09",
+              "0A",
+              "0B",
+              "0C",
+              "0D",
+              "0E",
+              "0F",
+              "0G",
+              "0H",
+              "0I"
+            ]
+          },
+          "TFRbinstart": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "cx_coh_matrix": {
+            "shape": [
+              79,
+              42,
+              4,
+              4
+            ],
+            "dtype": "float64"
+          },
+          "freqaxis": {
+            "shape": [
+              42,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "sessionInfo": {
+            "hdf5_group_keys": [
+              "NSPs",
+              "Properties",
+              "areas",
+              "arrays",
+              "drug",
+              "drugDose",
+              "drugDuration",
+              "drugEnd",
+              "drugStart",
+              "drugTask",
+              "eyesClose",
+              "eyesOpen",
+              "hasDrug",
+              "hasWakeUpTest",
+              "numCorrect",
+              "numTrials",
+              "pctBadTrials",
+              "pctCorrect",
+              "session",
+              "subject"
+            ]
+          },
+          "toi_coherence": {
+            "shape": [
+              79,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "trialInfo": {
+            "hdf5_group_keys": [
+              "Properties",
+              "badTimingTrials",
+              "badTrials",
+              "cpt_puffOff",
+              "cpt_puffOn",
+              "cpt_refTime",
+              "cpt_toneOff",
+              "cpt_toneOn",
+              "cpt_trialType",
+              "dbs_amplitude",
+              "dbs_amplitude2",
+              "dbs_anodes",
+              "dbs_bodyScore",
+              "dbs_cathodes",
+              "dbs_drugPhase",
+              "dbs_duration",
+              "dbs_eyeScore",
+              "dbs_frequency",
+              "dbs_isStandard",
+              "dbs_isWakeUpTest"
+            ]
+          }
+        }
+      },
+      {
+        "name": "MrJones-Anesthesia-20160421-01_CxCxCoherence_sliding_2HzRez_60secInt.mat",
+        "size_bytes": 2324715,
+        "sha256": "563ebf289e4d1ab688c46f6f2d377b32f942f696e1964abc80e86e6e2f41bcf6",
+        "format": "mat_v73_hdf5",
+        "variables": {
+          "#refs#": {
+            "hdf5_group_keys": [
+              "0",
+              "00",
+              "01",
+              "02",
+              "03",
+              "04",
+              "05",
+              "06",
+              "07",
+              "08",
+              "09",
+              "0A",
+              "0B",
+              "0C",
+              "0D",
+              "0E",
+              "0F",
+              "0G",
+              "0H",
+              "0I"
+            ]
+          },
+          "TFRbinstart": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "cx_coh_matrix": {
+            "shape": [
+              79,
+              42,
+              4,
+              4
+            ],
+            "dtype": "float64"
+          },
+          "freqaxis": {
+            "shape": [
+              42,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "sessionInfo": {
+            "hdf5_group_keys": [
+              "NSPs",
+              "Properties",
+              "areas",
+              "arrays",
+              "drug",
+              "drugDose",
+              "drugDuration",
+              "drugEnd",
+              "drugStart",
+              "drugTask",
+              "eyesClose",
+              "eyesOpen",
+              "hasDrug",
+              "hasWakeUpTest",
+              "numCorrect",
+              "numTrials",
+              "pctBadTrials",
+              "pctCorrect",
+              "session",
+              "subject"
+            ]
+          },
+          "toi_coherence": {
+            "shape": [
+              79,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "trialInfo": {
+            "hdf5_group_keys": [
+              "Properties",
+              "badTimingTrials",
+              "badTrials",
+              "cpt_puffOff",
+              "cpt_puffOn",
+              "cpt_refTime",
+              "cpt_toneOff",
+              "cpt_toneOn",
+              "cpt_trialType",
+              "dbs_amplitude",
+              "dbs_amplitude2",
+              "dbs_anodes",
+              "dbs_bodyScore",
+              "dbs_cathodes",
+              "dbs_drugPhase",
+              "dbs_duration",
+              "dbs_eyeScore",
+              "dbs_frequency",
+              "dbs_isStandard",
+              "dbs_isWakeUpTest"
+            ]
+          }
+        }
+      },
+      {
+        "name": "MrJones-Anesthesia-20160423-02_CxCxCoherence_sliding_2HzRez_60secInt.mat",
+        "size_bytes": 2066849,
+        "sha256": "fe12480cfada2c9e5b9da0ecd2bd8be1ffd38826ed67cc446caa386e9025b0db",
+        "format": "mat_v73_hdf5",
+        "variables": {
+          "#refs#": {
+            "hdf5_group_keys": [
+              "0",
+              "00",
+              "01",
+              "02",
+              "03",
+              "04",
+              "05",
+              "06",
+              "07",
+              "08",
+              "09",
+              "0A",
+              "0B",
+              "0C",
+              "0D",
+              "0E",
+              "0F",
+              "0G",
+              "0H",
+              "0I"
+            ]
+          },
+          "TFRbinstart": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "cx_coh_matrix": {
+            "shape": [
+              79,
+              42,
+              4,
+              4
+            ],
+            "dtype": "float64"
+          },
+          "freqaxis": {
+            "shape": [
+              42,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "sessionInfo": {
+            "hdf5_group_keys": [
+              "NSPs",
+              "Properties",
+              "areas",
+              "arrays",
+              "drug",
+              "drugDose",
+              "drugDuration",
+              "drugEnd",
+              "drugStart",
+              "drugTask",
+              "eyesClose",
+              "eyesOpen",
+              "hasDrug",
+              "hasWakeUpTest",
+              "numCorrect",
+              "numTrials",
+              "pctBadTrials",
+              "pctCorrect",
+              "session",
+              "subject"
+            ]
+          },
+          "toi_coherence": {
+            "shape": [
+              79,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "trialInfo": {
+            "hdf5_group_keys": [
+              "Properties",
+              "badTimingTrials",
+              "badTrials",
+              "cpt_puffOff",
+              "cpt_puffOn",
+              "cpt_refTime",
+              "cpt_toneOff",
+              "cpt_toneOn",
+              "cpt_trialType",
+              "dbs_amplitude",
+              "dbs_amplitude2",
+              "dbs_anodes",
+              "dbs_bodyScore",
+              "dbs_cathodes",
+              "dbs_drugPhase",
+              "dbs_duration",
+              "dbs_eyeScore",
+              "dbs_frequency",
+              "dbs_isStandard",
+              "dbs_isWakeUpTest"
+            ]
+          }
+        }
+      },
+      {
+        "name": "MrJones-Anesthesia-20160425-01_CxCxCoherence_sliding_2HzRez_60secInt.mat",
+        "size_bytes": 2405157,
+        "sha256": "3c38d384634f09542a1e242f852a2b0cd3dfae99be7b573e060c8f357ae3f56f",
+        "format": "mat_v73_hdf5",
+        "variables": {
+          "#refs#": {
+            "hdf5_group_keys": [
+              "0",
+              "00",
+              "01",
+              "02",
+              "03",
+              "04",
+              "05",
+              "06",
+              "07",
+              "08",
+              "09",
+              "0A",
+              "0B",
+              "0C",
+              "0D",
+              "0E",
+              "0F",
+              "0G",
+              "0H",
+              "0I"
+            ]
+          },
+          "TFRbinstart": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "cx_coh_matrix": {
+            "shape": [
+              79,
+              42,
+              4,
+              4
+            ],
+            "dtype": "float64"
+          },
+          "freqaxis": {
+            "shape": [
+              42,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "sessionInfo": {
+            "hdf5_group_keys": [
+              "NSPs",
+              "Properties",
+              "areas",
+              "arrays",
+              "drug",
+              "drugDose",
+              "drugDuration",
+              "drugEnd",
+              "drugStart",
+              "drugTask",
+              "eyesClose",
+              "eyesOpen",
+              "hasDrug",
+              "hasWakeUpTest",
+              "numCorrect",
+              "numTrials",
+              "pctBadTrials",
+              "pctCorrect",
+              "session",
+              "subject"
+            ]
+          },
+          "toi_coherence": {
+            "shape": [
+              79,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "trialInfo": {
+            "hdf5_group_keys": [
+              "Properties",
+              "badTimingTrials",
+              "badTrials",
+              "cpt_puffOff",
+              "cpt_puffOn",
+              "cpt_refTime",
+              "cpt_toneOff",
+              "cpt_toneOn",
+              "cpt_trialType",
+              "dbs_amplitude",
+              "dbs_amplitude2",
+              "dbs_anodes",
+              "dbs_bodyScore",
+              "dbs_cathodes",
+              "dbs_drugPhase",
+              "dbs_duration",
+              "dbs_eyeScore",
+              "dbs_frequency",
+              "dbs_isStandard",
+              "dbs_isWakeUpTest"
+            ]
+          }
+        }
+      },
+      {
+        "name": "MrJones-Anesthesia-20160509-01_CxCxCoherence_sliding_2HzRez_60secInt.mat",
+        "size_bytes": 2591076,
+        "sha256": "8e110458861f8e78d90f3898c164c9f800c3437e3559774639b5b4d46aba670c",
+        "format": "mat_v73_hdf5",
+        "variables": {
+          "#refs#": {
+            "hdf5_group_keys": [
+              "0",
+              "00",
+              "01",
+              "02",
+              "03",
+              "04",
+              "05",
+              "06",
+              "07",
+              "08",
+              "09",
+              "0A",
+              "0B",
+              "0C",
+              "0D",
+              "0E",
+              "0F",
+              "0G",
+              "0H",
+              "0I"
+            ]
+          },
+          "TFRbinstart": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "cx_coh_matrix": {
+            "shape": [
+              79,
+              42,
+              4,
+              4
+            ],
+            "dtype": "float64"
+          },
+          "freqaxis": {
+            "shape": [
+              42,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "sessionInfo": {
+            "hdf5_group_keys": [
+              "NSPs",
+              "Properties",
+              "areas",
+              "arrays",
+              "drug",
+              "drugDose",
+              "drugDuration",
+              "drugEnd",
+              "drugStart",
+              "drugTask",
+              "eyesClose",
+              "eyesOpen",
+              "hasDrug",
+              "hasWakeUpTest",
+              "numCorrect",
+              "numTrials",
+              "pctBadTrials",
+              "pctCorrect",
+              "session",
+              "subject"
+            ]
+          },
+          "toi_coherence": {
+            "shape": [
+              79,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "trialInfo": {
+            "hdf5_group_keys": [
+              "Properties",
+              "badTimingTrials",
+              "badTrials",
+              "cpt_puffOff",
+              "cpt_puffOn",
+              "cpt_refTime",
+              "cpt_toneOff",
+              "cpt_toneOn",
+              "cpt_trialType",
+              "dbs_amplitude",
+              "dbs_amplitude2",
+              "dbs_anodes",
+              "dbs_bodyScore",
+              "dbs_cathodes",
+              "dbs_drugPhase",
+              "dbs_duration",
+              "dbs_eyeScore",
+              "dbs_frequency",
+              "dbs_isStandard",
+              "dbs_isWakeUpTest"
+            ]
+          }
+        }
+      },
+      {
+        "name": "MrJones-Anesthesia-20160513-01_CxCxCoherence_sliding_2HzRez_60secInt.mat",
+        "size_bytes": 2448792,
+        "sha256": "1933ff881f1c3ad869ba7418a60352fbbed6092fa3922c3bf1672cda5c21f6f2",
+        "format": "mat_v73_hdf5",
+        "variables": {
+          "#refs#": {
+            "hdf5_group_keys": [
+              "0",
+              "00",
+              "01",
+              "02",
+              "03",
+              "04",
+              "05",
+              "06",
+              "07",
+              "08",
+              "09",
+              "0A",
+              "0B",
+              "0C",
+              "0D",
+              "0E",
+              "0F",
+              "0G",
+              "0H",
+              "0I"
+            ]
+          },
+          "TFRbinstart": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "cx_coh_matrix": {
+            "shape": [
+              79,
+              42,
+              4,
+              4
+            ],
+            "dtype": "float64"
+          },
+          "freqaxis": {
+            "shape": [
+              42,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "sessionInfo": {
+            "hdf5_group_keys": [
+              "NSPs",
+              "Properties",
+              "areas",
+              "arrays",
+              "drug",
+              "drugDose",
+              "drugDuration",
+              "drugEnd",
+              "drugStart",
+              "drugTask",
+              "eyesClose",
+              "eyesOpen",
+              "hasDrug",
+              "hasWakeUpTest",
+              "numCorrect",
+              "numTrials",
+              "pctBadTrials",
+              "pctCorrect",
+              "session",
+              "subject"
+            ]
+          },
+          "toi_coherence": {
+            "shape": [
+              79,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "trialInfo": {
+            "hdf5_group_keys": [
+              "Properties",
+              "badTimingTrials",
+              "badTrials",
+              "cpt_puffOff",
+              "cpt_puffOn",
+              "cpt_refTime",
+              "cpt_toneOff",
+              "cpt_toneOn",
+              "cpt_trialType",
+              "dbs_amplitude",
+              "dbs_amplitude2",
+              "dbs_anodes",
+              "dbs_bodyScore",
+              "dbs_cathodes",
+              "dbs_drugPhase",
+              "dbs_duration",
+              "dbs_eyeScore",
+              "dbs_frequency",
+              "dbs_isStandard",
+              "dbs_isWakeUpTest"
+            ]
+          }
+        }
+      },
+      {
+        "name": "MrJones-Anesthesia-20160518-01_CxCxCoherence_sliding_2HzRez_60secInt.mat",
+        "size_bytes": 2934163,
+        "sha256": "851da205df76e578c7f3d26146a63a2672cdf3c3d4c9b757ce4dd34b98fb8388",
+        "format": "mat_v73_hdf5",
+        "variables": {
+          "#refs#": {
+            "hdf5_group_keys": [
+              "0",
+              "00",
+              "01",
+              "02",
+              "03",
+              "04",
+              "05",
+              "06",
+              "07",
+              "08",
+              "09",
+              "0A",
+              "0Ab",
+              "0B",
+              "0Bb",
+              "0C",
+              "0Cb",
+              "0D",
+              "0Db",
+              "0E"
+            ]
+          },
+          "TFRbinstart": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "cx_coh_matrix": {
+            "shape": [
+              79,
+              42,
+              4,
+              4
+            ],
+            "dtype": "float64"
+          },
+          "freqaxis": {
+            "shape": [
+              42,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "sessionInfo": {
+            "hdf5_group_keys": [
+              "NSPs",
+              "Properties",
+              "areas",
+              "arrays",
+              "drug",
+              "drugDose",
+              "drugDuration",
+              "drugEnd",
+              "drugStart",
+              "drugTask",
+              "eyesClose",
+              "eyesOpen",
+              "hasDrug",
+              "hasWakeUpTest",
+              "numCorrect",
+              "numTrials",
+              "pctBadTrials",
+              "pctCorrect",
+              "session",
+              "subject"
+            ]
+          },
+          "toi_coherence": {
+            "shape": [
+              79,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "trialInfo": {
+            "hdf5_group_keys": [
+              "Properties",
+              "badTimingTrials",
+              "badTrials",
+              "cpt_puffOff",
+              "cpt_puffOn",
+              "cpt_refTime",
+              "cpt_toneOff",
+              "cpt_toneOn",
+              "cpt_trialType",
+              "dbs_amplitude",
+              "dbs_amplitude2",
+              "dbs_anodes",
+              "dbs_bodyScore",
+              "dbs_cathodes",
+              "dbs_drugPhase",
+              "dbs_duration",
+              "dbs_eyeScore",
+              "dbs_frequency",
+              "dbs_isStandard",
+              "dbs_isWakeUpTest"
+            ]
+          }
+        }
+      },
+      {
+        "name": "MrJones-Anesthesia-20160520-01_CxCxCoherence_sliding_2HzRez_60secInt.mat",
+        "size_bytes": 2711686,
+        "sha256": "9d7b2eed167cdf7967960d55ec548796e55ed71beff09b3d61375ecea7610b87",
+        "format": "mat_v73_hdf5",
+        "variables": {
+          "#refs#": {
+            "hdf5_group_keys": [
+              "0",
+              "00",
+              "01",
+              "02",
+              "03",
+              "04",
+              "05",
+              "06",
+              "07",
+              "08",
+              "09",
+              "0A",
+              "0Ab",
+              "0B",
+              "0Bb",
+              "0C",
+              "0D",
+              "0E",
+              "0F",
+              "0G"
+            ]
+          },
+          "TFRbinstart": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "cx_coh_matrix": {
+            "shape": [
+              79,
+              42,
+              4,
+              4
+            ],
+            "dtype": "float64"
+          },
+          "freqaxis": {
+            "shape": [
+              42,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "sessionInfo": {
+            "hdf5_group_keys": [
+              "NSPs",
+              "Properties",
+              "areas",
+              "arrays",
+              "drug",
+              "drugDose",
+              "drugDuration",
+              "drugEnd",
+              "drugStart",
+              "drugTask",
+              "eyesClose",
+              "eyesOpen",
+              "hasDrug",
+              "hasWakeUpTest",
+              "numCorrect",
+              "numTrials",
+              "pctBadTrials",
+              "pctCorrect",
+              "session",
+              "subject"
+            ]
+          },
+          "toi_coherence": {
+            "shape": [
+              79,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "trialInfo": {
+            "hdf5_group_keys": [
+              "Properties",
+              "badTimingTrials",
+              "badTrials",
+              "cpt_puffOff",
+              "cpt_puffOn",
+              "cpt_refTime",
+              "cpt_toneOff",
+              "cpt_toneOn",
+              "cpt_trialType",
+              "dbs_amplitude",
+              "dbs_amplitude2",
+              "dbs_anodes",
+              "dbs_bodyScore",
+              "dbs_cathodes",
+              "dbs_drugPhase",
+              "dbs_duration",
+              "dbs_eyeScore",
+              "dbs_frequency",
+              "dbs_isStandard",
+              "dbs_isWakeUpTest"
+            ]
+          }
+        }
+      },
+      {
+        "name": "MrJones-Anesthesia-20160527-03_CxCxCoherence_sliding_2HzRez_60secInt.mat",
+        "size_bytes": 1891736,
+        "sha256": "3a0c58a248de94fafac283ecaca4354a027e66b7388d3feb8c4020e6f074a367",
+        "format": "mat_v73_hdf5",
+        "variables": {
+          "#refs#": {
+            "hdf5_group_keys": [
+              "0",
+              "01",
+              "02",
+              "03",
+              "04",
+              "05",
+              "0A",
+              "0B",
+              "0C",
+              "0D",
+              "0E",
+              "0F",
+              "0G",
+              "0H",
+              "0I",
+              "0J",
+              "0K",
+              "0L",
+              "0M",
+              "0N"
+            ]
+          },
+          "TFRbinstart": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "cx_coh_matrix": {
+            "shape": [
+              79,
+              42,
+              4,
+              4
+            ],
+            "dtype": "float64"
+          },
+          "freqaxis": {
+            "shape": [
+              42,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "sessionInfo": {
+            "hdf5_group_keys": [
+              "NSPs",
+              "Properties",
+              "areas",
+              "arrays",
+              "drug",
+              "drugDose",
+              "drugDuration",
+              "drugEnd",
+              "drugStart",
+              "drugTask",
+              "eyesClose",
+              "eyesOpen",
+              "hasDrug",
+              "hasWakeUpTest",
+              "numCorrect",
+              "numTrials",
+              "pctBadTrials",
+              "pctCorrect",
+              "session",
+              "subject"
+            ]
+          },
+          "toi_coherence": {
+            "shape": [
+              79,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "trialInfo": {
+            "hdf5_group_keys": [
+              "Properties",
+              "badTimingTrials",
+              "badTrials",
+              "cpt_puffOff",
+              "cpt_puffOn",
+              "cpt_refTime",
+              "cpt_toneOff",
+              "cpt_toneOn",
+              "cpt_trialType",
+              "dbs_amplitude",
+              "dbs_amplitude2",
+              "dbs_anodes",
+              "dbs_bodyScore",
+              "dbs_cathodes",
+              "dbs_drugPhase",
+              "dbs_duration",
+              "dbs_eyeScore",
+              "dbs_frequency",
+              "dbs_isStandard",
+              "dbs_isWakeUpTest"
+            ]
+          }
+        }
+      },
+      {
+        "name": "MrJones-Anesthesia-20160601-02_CxCxCoherence_sliding_2HzRez_60secInt.mat",
+        "size_bytes": 1825570,
+        "sha256": "e4517aa2cea3f44aab8c8bd61ef0d6085f66dad01ec9fcd3faf94b9a1bb7eb82",
+        "format": "mat_v73_hdf5",
+        "variables": {
+          "#refs#": {
+            "hdf5_group_keys": [
+              "0",
+              "01",
+              "02",
+              "03",
+              "0A",
+              "0B",
+              "0C",
+              "0D",
+              "0E",
+              "0F",
+              "0G",
+              "0H",
+              "0I",
+              "0J",
+              "0K",
+              "0L",
+              "0M",
+              "0N",
+              "0O",
+              "0P"
+            ]
+          },
+          "TFRbinstart": {
+            "shape": [
+              1,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "cx_coh_matrix": {
+            "shape": [
+              79,
+              42,
+              4,
+              4
+            ],
+            "dtype": "float64"
+          },
+          "freqaxis": {
+            "shape": [
+              42,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "sessionInfo": {
+            "hdf5_group_keys": [
+              "NSPs",
+              "Properties",
+              "areas",
+              "arrays",
+              "drug",
+              "drugDose",
+              "drugDuration",
+              "drugEnd",
+              "drugStart",
+              "drugTask",
+              "eyesClose",
+              "eyesOpen",
+              "hasDrug",
+              "hasWakeUpTest",
+              "numCorrect",
+              "numTrials",
+              "pctBadTrials",
+              "pctCorrect",
+              "session",
+              "subject"
+            ]
+          },
+          "toi_coherence": {
+            "shape": [
+              79,
+              1
+            ],
+            "dtype": "float64"
+          },
+          "trialInfo": {
+            "hdf5_group_keys": [
+              "Properties",
+              "badTimingTrials",
+              "badTrials",
+              "cpt_puffOff",
+              "cpt_puffOn",
+              "cpt_refTime",
+              "cpt_toneOff",
+              "cpt_toneOn",
+              "cpt_trialType",
+              "dbs_amplitude",
+              "dbs_amplitude2",
+              "dbs_anodes",
+              "dbs_bodyScore",
+              "dbs_cathodes",
+              "dbs_drugPhase",
+              "dbs_duration",
+              "dbs_eyeScore",
+              "dbs_frequency",
+              "dbs_isStandard",
+              "dbs_isWakeUpTest"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "johntauber_propofol_sensory": {
+    "repo": "https://github.com/johntauber/propofol_sensory",
+    "publication": "Tauber et al. (2024) PMC11161138",
+    "license": "MIT",
+    "data_source_class": "code_and_summary_only",
+    "raw_or_preprocessed_lfp_present": false,
+    "n_files_total": 64,
+    "mat_files": [],
+    "pickle_files": [
+      "lfp/spectral/freq_timepts_win400_long.pickle",
+      "lfp/spectral/freq_win400_250_long.pickle"
+    ],
+    "n_notebooks": 20,
+    "note": "Contains analysis notebooks, frequency-bin pickle metadata, and figures; raw/LFP arrays available upon request from corresponding author."
+  },
+  "eisen_zenodo11167883": {
+    "repo": "https://zenodo.org/records/11167883 (DOI 10.5281/zenodo.11167883)",
+    "publication": "Eisen et al. (2024) Neuron 112(16):2799-2813",
+    "license": "CC-BY-4.0",
+    "data_source_class": "code_and_summary_only",
+    "n_files_total": 5227,
+    "n_mat_files": 0,
+    "other_data_files": [
+      "adamjeisen-ChaoticConsciousness-817eef0/_jupyter/multirun/2024-03-13/11-41-48/.submitit/35638458_0/35638458_0_0_result.pkl",
+      "adamjeisen-ChaoticConsciousness-817eef0/_jupyter/multirun/2024-03-13/11-41-48/.submitit/35638458_0/35638458_0_submitted.pkl",
+      "adamjeisen-ChaoticConsciousness-817eef0/_jupyter/multirun/2024-03-13/11-41-48/.submitit/35638458_1/35638458_1_0_result.pkl",
+      "adamjeisen-ChaoticConsciousness-817eef0/_jupyter/multirun/2024-03-13/11-41-48/.submitit/35638458_1/35638458_1_submitted.pkl",
+      "adamjeisen-ChaoticConsciousness-817eef0/_jupyter/multirun/2024-03-13/11-41-48/.submitit/35638458_10/35638458_10_0_result.pkl",
+      "adamjeisen-ChaoticConsciousness-817eef0/_jupyter/multirun/2024-03-13/11-41-48/.submitit/35638458_10/35638458_10_submitted.pkl",
+      "adamjeisen-ChaoticConsciousness-817eef0/_jupyter/multirun/2024-03-13/11-41-48/.submitit/35638458_100/35638458_100_0_result.pkl",
+      "adamjeisen-ChaoticConsciousness-817eef0/_jupyter/multirun/2024-03-13/11-41-48/.submitit/35638458_100/35638458_100_submitted.pkl",
+      "adamjeisen-ChaoticConsciousness-817eef0/_jupyter/multirun/2024-03-13/11-41-48/.submitit/35638458_101/35638458_101_0_result.pkl",
+      "adamjeisen-ChaoticConsciousness-817eef0/_jupyter/multirun/2024-03-13/11-41-48/.submitit/35638458_101/35638458_101_submitted.pkl",
+      "adamjeisen-ChaoticConsciousness-817eef0/_jupyter/multirun/2024-03-13/11-41-48/.submitit/35638458_102/35638458_102_0_result.pkl",
+      "adamjeisen-ChaoticConsciousness-817eef0/_jupyter/multirun/2024-03-13/11-41-48/.submitit/35638458_102/35638458_102_submitted.pkl",
+      "adamjeisen-ChaoticConsciousness-817eef0/_jupyter/multirun/2024-03-13/11-41-48/.submitit/35638458_103/35638458_103_0_result.pkl",
+      "adamjeisen-ChaoticConsciousness-817eef0/_jupyter/multirun/2024-03-13/11-41-48/.submitit/35638458_103/35638458_103_submitted.pkl",
+      "adamjeisen-ChaoticConsciousness-817eef0/_jupyter/multirun/2024-03-13/11-41-48/.submitit/35638458_104/35638458_104_0_result.pkl",
+      "adamjeisen-ChaoticConsciousness-817eef0/_jupyter/multirun/2024-03-13/11-41-48/.submitit/35638458_104/35638458_104_submitted.pkl",
+      "adamjeisen-ChaoticConsciousness-817eef0/_jupyter/multirun/2024-03-13/11-41-48/.submitit/35638458_105/35638458_105_0_result.pkl",
+      "adamjeisen-ChaoticConsciousness-817eef0/_jupyter/multirun/2024-03-13/11-41-48/.submitit/35638458_105/35638458_105_submitted.pkl",
+      "adamjeisen-ChaoticConsciousness-817eef0/_jupyter/multirun/2024-03-13/11-41-48/.submitit/35638458_106/35638458_106_0_result.pkl",
+      "adamjeisen-ChaoticConsciousness-817eef0/_jupyter/multirun/2024-03-13/11-41-48/.submitit/35638458_106/35638458_106_submitted.pkl",
+      "adamjeisen-ChaoticConsciousness-817eef0/_jupyter/multirun/2024-03-13/11-41-48/.submitit/35638458_107/35638458_107_0_result.pkl",
+      "adamjeisen-ChaoticConsciousness-817eef0/_jupyter/multirun/2024-03-13/11-41-48/.submitit/35638458_107/35638458_107_submitted.pkl",
+      "adamjeisen-ChaoticConsciousness-817eef0/_jupyter/multirun/2024-03-13/11-41-48/.submitit/35638458_108/35638458_108_0_result.pkl",
+      "adamjeisen-ChaoticConsciousness-817eef0/_jupyter/multirun/2024-03-13/11-41-48/.submitit/35638458_108/35638458_108_submitted.pkl",
+      "adamjeisen-ChaoticConsciousness-817eef0/_jupyter/multirun/2024-03-13/11-41-48/.submitit/35638458_109/35638458_109_0_result.pkl",
+      "adamjeisen-ChaoticConsciousness-817eef0/_jupyter/multirun/2024-03-13/11-41-48/.submitit/35638458_109/35638458_109_submitted.pkl",
+      "adamjeisen-ChaoticConsciousness-817eef0/_jupyter/multirun/2024-03-13/11-41-48/.submitit/35638458_11/35638458_11_0_result.pkl",
+      "adamjeisen-ChaoticConsciousness-817eef0/_jupyter/multirun/2024-03-13/11-41-48/.submitit/35638458_11/35638458_11_submitted.pkl",
+      "adamjeisen-ChaoticConsciousness-817eef0/_jupyter/multirun/2024-03-13/11-41-48/.submitit/35638458_110/35638458_110_0_result.pkl",
+      "adamjeisen-ChaoticConsciousness-817eef0/_jupyter/multirun/2024-03-13/11-41-48/.submitit/35638458_110/35638458_110_submitted.pkl"
+    ],
+    "mat_files": [],
+    "file_extensions": [
+      ".err",
+      ".ipynb",
+      ".out",
+      ".pkl",
+      ".py",
+      ".sh",
+      ".yaml"
+    ]
+  },
+  "pmc8079153_protocol_extracts": {
+    "animals_weight": [
+      "y interconnected with the cortex and receives important inputs from the brainstem arousal centers ( Jones, 2007 ). Furthermore, both thalamo-cortical and cortico-thalamic connectivity are highly layer specific, giving rise to specific hypotheses that propose either deep (layers 5/6) o",
+      "cal responses to propofol We started by administering a high-infusion rate of propofol (280\u2013580 mcg/kg/min, adjusted per individual animal) for 20 min to induce LOC (defined as the moment the eyes closed and remained closed for the remainder of the infusion). LOC was associated wit",
+      "infusion. After LOC, we decreased the infusion to an animal-specific maintenance rate (140\u2013230 mcg/kg/min) for an additional 30\u201345 min. Once the infusion was ceased, ROC occurred in ~7 min. ROC was behaviorally defined as the moment the eyes opened and remained open continuously.",
+      "2016 ). Materials and methods Experimental subjects and vascular access port Four rhesus macaques ( Macaca mulatta ) aged 14 years (monkey 1, male,~13.0 kg), 8 years (monkey 2, female,~6.6 kg), 7 years (monkey 3, female,~5.0 kg), and 18 years (monkey 4, female,~11,9 kg) participated in these e",
+      "usion protocol was stepped such that unconsciousness was induced via a higher rate infusion (285 \u00b5g/kg/min for monkey 1; 580 \u00b5g/kg/min for monkey 2) for 20 min before dropping to a maintenance dose (142.5 \u00b5g/kg/min for monkey 1; 320 \u00b5g/kg/min for monkey 2) for an additional 40 min.",
+      "ach neuron using custom software for performing regression with Truncated Regularized Iteratively Reweighted Least Squares ( Komarek and Moore, 2005 ). Goodness of fit was assessed using Kolmogorov-Smirnov (K-S) test based on the time-rescaling theorem ( Brown et al., 2002 ). Testing w",
+      "PMC5116485 Bastos AM Briggs F Alitto HJ Mangun GR Usrey WM 2014 Simultaneous recordings from the primary visual cortex and lateral geniculate nucleus reveal rhythmic interactions and a cortical source for \u03b3-band oscillations Journal of Neuroscience 34 7639 7644 10.1523/JNEUROSCI.4216",
+      "covery Trends in Pharmacological Sciences 40 464 481 10.1016/j.tips.2019.05.001 31147199 PMC6830308 Jones EG 2007 The Thalamus Second Edition New York Cambridge University Press Kenny JD Taylor NE Brown EN Solt K 2015 Dextroamphetamine (but not atomoxetine) Induces reanimation from ge"
+    ],
+    "infusion_rates": [
+      "d physiological responses to propofol We started by administering a high-infusion rate of propofol (280\u2013580 mcg/kg/min, adjusted per individual animal) for 20 min to induce LOC (defined as the moment the eyes closed and remained closed for the remainder of the infusion). LOC was associa",
+      "the propofol infusion. After LOC, we decreased the infusion to an animal-specific maintenance rate (140\u2013230 mcg/kg/min) for an additional 30\u201345 min. Once the infusion was ceased, ROC occurred in ~7 min. ROC was behaviorally defined as the moment the eyes opened and remained open continu",
+      "The infusion protocol was stepped such that unconsciousness was induced via a higher rate infusion (285 \u00b5g/kg/min for monkey 1; 580 \u00b5g/kg/min for monkey 2) for 20 min before dropping to a maintenance dose (142.5 \u00b5g/kg/min for monkey 1; 320 \u00b5g/kg/min for monkey 2) for an additional 4",
+      "it an increased phase modulation during the unconscious state if its \u0394 S N R \u03d5 was positive. Using 1320 neurons for PFC, 754 for 8A, 1058 for PPC, and 573 for STG across 10 sessions for NHP 2 and 11 sessions for NHP 1, we counted the number of neurons with an increased phase modulat",
+      "aintenance and control of working memory PNAS 115 1117 1122 10.1073/pnas.1710323115 29339471 PMC5798320 Bastos AM Lundqvist M Waite AS Kopell N Miller EK 2020 Layer and rhythm specificity for predictive routing PNAS 117 31459 31469 10.1073/pnas.2014868117 33229572 PMC7733827 Boly M",
+      "stems neuroscience analysis Annual Review of Neuroscience 34 601 628 10.1146/annurev-neuro-060909-153200 21513454 PMC3390788 Brown EN Pavone KJ Naranjo M 2018 Multimodal general anesthesia: theory and practice Anesthesia and Analgesia 127 1246 1258 10.1213/ANE.0000000000003668 30252",
+      "roeder CE 2008 Entrainment of neuronal oscillations as a mechanism of attentional selection Science 320 110 113 10.1126/science.1154735 18388295 Lee U Ku S Noh G Baek S Choi B Mashour GA 2013 Disruption of frontal-parietal communication by ketamine, propofol, and sevoflurane Anesthe",
+      "es consciousness via Layer-Specific control of cortex Neuron 106 66 75 10.1016/j.neuron.2020.01.005 32053769 PMC7243351 Saalmann YB Pinsk MA Wang L Li X Kastner S 2012 The pulvinar regulates information transmission between cortical Areas based on attention demands Science 337 753 7"
+    ],
+    "thalamic_targets": [
+      "eux, 2011 and others link consciousness more to frontal vs. posterior cortex ( Boly et al., 2017 ). Central thalamic stimulation can result in a partial restoration of consciousness ( Schiff et al., 2007 ). Some theories suggest consciousness is formed when oscillations in thalamo-cortical loo",
+      "act stimulating electrodes (two in each hemisphere of the same monkeys) in frontal thalamic nuclei (intralaminar nuclei, ILN, and mediodorsal nuclei, MD, with a few sites in neighboring thalamic nucleus VPL) to record from and electrically stimulate the thalamus and cortex during the Unconsc",
+      "ng the thalamus. During the Unconscious state, we applied 180 Hz, bipolar stimulation targeting the central thalamus, including the mediodorsal nucleus and intralaminar nuclei ( Figure 8B , see 'Methods', a minority of sites were in neighboring thalamic nucleus VPL). We applied either high or",
+      "60\u201390 s (post-stim 3) post stimulation offset periods. Figure 8. Thalamic electrical stimulation in central thalamus arouses monkeys. ( A ) Behavioral wake-up score as a function of thalamic current for monkey 1 (left subplot) and monkey 2 (right subplot). Mean \u00b1+ 1 SEM. A high-current and low",
+      "ow a wake-up score of 2. ( B ) A histological image from monkey 1 showing the thalamic leads in the central thalamus. ( C ) Change in EMG from the pre-stimulation Unconscious baseline for high-current (red) vs. low-current (blue) conditions. Change in the physiological signal was tested for di",
+      "ortical dynamics in the Awake state ( Fiebelkorn et al., 2019 ; Fiebelkorn and Kastner, 2019 ). The ILN of the central thalamic nucleus has diffuse cortical connections posited to mediate the global binding needed for consciousness ( Llin\u00e1s et al., 1998 ). Thalamic stimulation has i",
+      "imally conscious patient ( Schiff et al., 2007 ). Correspondingly, we found that stimulation of the central thalamus caused monkeys to regain arousal, similar to a recent report ( Redinbaugh et al., 2020 ). The stimulation increased cortical spike rates, diminished slow-frequency power and syn",
+      "so differences in thalamic stimulation. They used a single stimulating linear array centered in the ILN and found that 50 Hz was most effective at inducing arousal from the unconscious state. By contrast, we used larger stimulating electrode arrays in pairs targeting both ILN and MD"
+    ]
+  },
+  "priority2_registry_audit": {
+    "neurotycho_anesthesia_sleep_pf": {
+      "url": "https://neurotycho.org/anesthesia-and-sleep-task",
+      "sessions_listed": 4,
+      "monkeys": [
+        "Chibi (20120730PF, 20120802PF)",
+        "George (20120731PF, 20120803PF)"
+      ],
+      "protocol": "IV propofol bolus 5.2 mg/kg (nominal, Yanagawa et al. 2013 PLoS ONE); 128-ch ECoG, 1000 Hz",
+      "download_host": "http://neurotycho.brain.riken.jp/download/2014/..."
+    },
+    "figshare_26980630_xiong2024": {
+      "url": "https://figshare.com/articles/dataset/Local_global_propofol_oddball/26980630",
+      "file": "TFR_all.mat (590.85 MB, md5=fea31a7446464fa7456d76d55ff35da)",
+      "contents": "Processed time-frequency representations only (no raw LFP/spikes)"
+    },
+    "zenodo_11168145_delase": {
+      "file": "adamjeisen/DeLASE-v1.0.0.zip (17 KB)",
+      "contents": "DeLASE algorithm source code only"
+    },
+    "dandi_001285_yousefi": {
+      "species": "Homo sapiens (Purdon et al. 2013 PNAS)",
+      "disposition": "EXCLUDED_HUMAN_SPECIES_FIREWALL"
+    },
+    "dryad_osf_openneuro": {
+      "search_result": "0 additional open macaque propofol simultaneous thalamus+LFP+blood-assay datasets returned via public APIs"
+    }
+  }
+}
