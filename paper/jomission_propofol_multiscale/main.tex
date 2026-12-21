@@ -485,7 +485,7 @@ $-0.0040$), open-loop Soplata TC--RE (\texttt{M3}, $-0.0018$), and closed-loop
 $8\,\mathrm{ms}$ bidirectional TC--NMM (\texttt{M4}, $-0.0017$) do not generate
 the $0.5$--$4\,\mathrm{Hz}$ surge. On joint normalized multivariate error across
 firing rates and six-pair coherence shifts, \texttt{M4} wins SSE ($613.60$), AIC,
-and pair--band RMSE ($0.1113$), while \texttt{M0} wins BIC ($621.55$). Thus, the
+and pair--band RMSE ($0.1113$), while \texttt{M0} wins BIC ($643.38$). Thus, the
 alpha-spindle TC--RE circuit improves firing-rate stabilization and joint fit, but
 explaining the slow-wave coherence surge requires a slower $0.5$--$2\,\mathrm{Hz}$
 rhythm generator beyond the alpha-band thalamic model tested here.
@@ -493,11 +493,12 @@ rhythm generator beyond the alpha-band thalamic model tested here.
 \subsection{Converged Bootstrap, Profile Likelihood, and Three-Way Dosing Uncertainty}
 Replacing the budget-limited Powell bootstrap with 50 exact-gradient L-BFGS-B
 session resamples yields $50/50$ ($100\%$) convergence (median projected gradient
-$3.34\times 10^{-7}$). Four parameters vary across resamples ($\mathrm{EC}_{50}$:
-$5.260$, SD $0.211$; $n_H$: $4.427$, SD $0.225$; $g_{\mathrm{tonic},\max}$:
-$6.000$, SD $0.701$; $I_{\mathrm{dc}}$: $0.007$, SD $0.367$), whereas two hit
-lower box bounds across all 50 solves ($\lambda_{\max}^{\mathrm{add}}=0.050$,
-$k_{e0}=0.080\,\mathrm{min}^{-1}$). One-dimensional profile likelihoods
+$3.34\times 10^{-7}$). Four parameters vary across resamples (medians and SDs:
+$\mathrm{EC}_{50}$: $5.260$, SD $0.211$; $n_H$: $4.427$, SD $0.225$;
+$g_{\mathrm{tonic},\max}$: $6.000$, SD $0.701$; $I_{\mathrm{dc}}$: $0.007$,
+SD $0.367$), whereas two hit lower box bounds across all 50 solves
+($\lambda_{\max}^{\mathrm{add}}=0.050$, $k_{e0}=0.080\,\mathrm{min}^{-1}$).
+One-dimensional profile likelihoods
 (Figure~\ref{fig:fig10}A) show this reflects genuine practical non-identifiability
 rather than optimizer failure: $\mathrm{EC}_{50}$ ($[5.062,5.552]$) is well
 identified, whereas $\lambda_{\max}^{\mathrm{add}}$ is flat across $[0.050,3.000]$
@@ -511,7 +512,8 @@ reveals a sharp regime split: PK/schedule uncertainty dominates low- and slow-do
 suppression variance (\texttt{P1}: $98\%$, \texttt{P2}: $92\%$, \texttt{P4}: $63\%$),
 whereas cortical parameter uncertainty dominates rapid saturating infusions
 (\texttt{P3}: $87\%$, \texttt{P5}: $91\%$, \texttt{P6}: $61\%$), with structural
-uncertainty contributing $3$--$5\%$. All dosing outputs remain non-clinical
+uncertainty contributing $0$--$5\%$ overall ($3$--$5\%$ on saturating
+\texttt{P3}/\texttt{P5}/\texttt{P6}). All dosing outputs remain non-clinical
 macaque modeling predictions.
 
 \subsection{Reproducible Three-Arm Workflow Benchmark}

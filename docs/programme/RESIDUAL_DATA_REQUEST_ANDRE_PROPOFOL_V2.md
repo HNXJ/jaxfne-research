@@ -22,9 +22,9 @@
 ## 2. v2 Residual-Driven Mechanistic Discovery Addendum
 - **DBS timing audit across 21 coherence sessions:** `0/21` DBS trials in awake `[-900, -300] s` windows; first post-LOC DBS occurs at min `+561.9 s` (median `+695.8 s`). Slow-wave (`0.5–4 Hz`) coherence shift is `+0.0948` (full `[120, 900] s`) vs `+0.0947` (strictly pre-DBS), confirming pre-DBS propofol physiology.
 - **Tonic `GABA_A` cortical silencing repair (`propofol_v2_mechanistic_discovery_v1.json`):** Closed the `-3.9 dB` v1 floor to `-9.66 dB` vs `-10.47 dB` observed (`R²`: Part A `0.425 → 0.619`, Part B `0.468 → 0.572`, Part C `0.598 → 0.757`).
-- **Competing `M0–M4` ladder:** `M1` shared slow OU drive matches slow-wave magnitude (`+0.1078` vs `+0.0947`), while alpha-spindle `M3/M4` TC–RE improves firing-rate/joint fit (`M4` wins SSE `613.60`, AIC, pair RMSE `0.1113`; `M0` wins BIC `621.55`) without generating the `0.5–4 Hz` surge.
+- **Competing `M0–M4` ladder:** `M1` shared slow OU drive matches slow-wave magnitude (`+0.1078` vs `+0.0947`), while alpha-spindle `M3/M4` TC–RE improves firing-rate/joint fit (`M4` wins SSE `613.60`, AIC, pair RMSE `0.1113`; `M0` wins BIC `643.38`) without generating the `0.5–4 Hz` surge.
 - **Converged `B=50` L-BFGS-B + 1D profile likelihood (`propofol_v2_bootstrap_and_dosing_v1.json`):** `50/50 (100%)` converged (`median_pg = 3.34e-7`); `ec50_ug_ml` identifiable (`PL95=[5.062, 5.552]`), `nmm_lambda_max_add` flat (`[0.050, 3.000]`) — proving firing-rate trajectories alone cannot separate tonic vs phasic `GABA_A` potentiation.
-- **3-way decomposed `P1–P6` uncertainty:** PK/schedule (`±25%`) dominates `P1/P2/P4` (`98%/92%/63%`), parameter uncertainty dominates `P3/P5/P6` (`87%/91%/61%`), and structural `M0–M4` contributes `3–5%`.
+- **3-way decomposed `P1–P6` uncertainty:** PK/schedule (`±25%`) dominates `P1/P2/P4` (`98%/92%/63%`), parameter uncertainty dominates `P3/P5/P6` (`87%/91%/61%`), and structural `M0–M4` contributes `0–5%` (`3–5%` on `P3/P5/P6`).
 
 ## 3. Provenance & Ethical Holds
 - Preprocessed empirical data (`public_preprocessed_empirical`) are **never** described as raw recordings.

@@ -84,6 +84,6 @@ Canonical equations, units, parameter ranges, empirical targets, species/PK assu
 
 ## 6. v2 Residual-Driven Discovery Addendum (`propofol_v2_*.json`)
 - **Action 1 (Silencing repair):** Tonic `GABA_A` (`E_Cl=-75 mV`) + reversal scaling + awake-locked `h_base_4` (`jax.grad` vs FD `3.67e-10`) raises held-out `R²`: Part A `0.619`, Part B `0.572`, Part C `0.757` (`-9.66 dB` vs `-10.47 dB` obs).
-- **Actions 2–4 (DBS audit & `M0–M4`):** `0/21` awake DBS trials; slow-wave `Δ = +0.0948` full vs `+0.0947` pre-DBS. `M1` shared slow OU hits `+0.1078`; `M4` wins SSE (`613.60`), AIC & pair RMSE (`0.1113`); `M0` wins BIC (`621.55`).
-- **Actions 5–6 (`B=50` L-BFGS-B + 1D PL + 3-way dosing):** `50/50` converged (`median_pg=3.34e-7`); `EC50` identifiable (`PL95=[5.062, 5.552]`), `λ_max^add` flat (`[0.050, 3.000]`). PK/schedule dominates `P1/P2/P4` (`98%/92%/63%`), parameter dominates `P3/P5/P6` (`87%/91%/61%`), struct `3–5%`.
+- **Actions 2–4 (DBS audit & `M0–M4`):** `0/21` awake DBS trials; slow-wave `Δ = +0.0948` full vs `+0.0947` pre-DBS. `M1` shared slow OU hits `+0.1078`; `M4` wins SSE (`613.60`), AIC & pair RMSE (`0.1113`); `M0` wins BIC (`643.38`).
+- **Actions 5–6 (`B=50` L-BFGS-B + 1D PL + 3-way dosing):** `50/50` converged (`median_pg=3.34e-7`); `EC50` identifiable (`PL95=[5.062, 5.552]`), `λ_max^add` flat (`[0.050, 3.000]`). PK/schedule dominates `P1/P2/P4` (`98%/92%/63%`), parameter dominates `P3/P5/P6` (`87%/91%/61%`), struct `0–5%` (`3–5%` on `P3/P5/P6`).
 - **Action 7 (3-arm benchmark):** Arm 1 (`2.925 Hz, R²=0.263, 0/9`) → Arm 2 (`2.160 Hz, 0.598, 3/9`) → Arm 3 (`1.681 Hz, 0.757, 9/9`); `llm_token_cost="unknown"`, `monetary_cost_usd="unknown"`.
