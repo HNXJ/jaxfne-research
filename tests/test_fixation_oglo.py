@@ -1,0 +1,136 @@
+"""Unit tests for Fixation-OGLO Stage 0 paradigm, exact oscillator, and invariants."""
+from __future__ import annotations
+
+import math
+
+import numpy as np
+import pytest
+
+from jomission.fixation_oglo import (
+    OGLO_CONF_SEEDS_8,
+    OGLO_DEV_SEEDS_8,
+    OGLO_STAGE0_ARMS,
+    TOKEN_A,
+    TOKEN_B,
+    TOKEN_X,
+    exact_damped_osc_step_np,
+    generate_oglo_12cond_block,
+    run_oglo_analytical_screen,
+    validate_oglo_dev_seeds,
+)
+from jomission.paradigm.conditions import validate_conditions
+
+
+def test_canonical_12_conditions_valid() -> None:
+    res = validate_conditions()
+    assert res["valid"] is True
+    assert res["n_conditions"] == 12
+
+
+def test_oglo_seed_disjointness_guards() -> None:
+    validate_oglo_dev_seeds(OGLO_DEV_SEEDS_8)
+    assert len(OGLO_DEV_SEEDS_8) == 8
+    assert len(OGLO_CONF_SEEDS_8) == 8
+    assert set(OGLO_DEV_SEEDS_8).isdisjoint(set(OGLO_CONF_SEEDS_8))
+    # Confirmation seeds and Fixation-GLO seeds must be refused in Stage 0
+    with pytest.raises(ValueError, match="OGLO_CONF_SEEDS_8"):
+        validate_oglo_dev_seeds(OGLO_CONF_SEEDS_8)
+    for bad in ([2018], [2026], [2027], [2035]):
+        with pytest.raises(ValueError, match="Fixation-GLO"):
+            validate_oglo_dev_seeds(bad)
+
+
+def test_generate_oglo_12cond_stratified_counts_and_counterbalance() -> None:
+    hab_tok, hab_om = generate_oglo_12cond_block(OGLO_DEV_SEEDS_8, "habituation", 120, 100)
+    assert hab_tok.shape == (120, 8, 4)
+    assert np.all(hab_om == 0)
+    assert np.all(hab_tok != TOKEN_X)
+    # Counterbalanced: even seed index -> AAAB, odd seed index -> BBBA
+    assert np.all(hab_tok[:, 0, :3] == TOKEN_A) and np.all(hab_tok[:, 0, 3] == TOKEN_B)
+    assert np.all(hab_tok[:, 1, :3] == TOKEN_B) and np.all(hab_tok[:, 1, 3] == TOKEN_A)
+
+    main_tok, main_om = generate_oglo_12cond_block(OGLO_DEV_SEEDS_8, "main", 120, 200)
+    for si in range(8):
+        assert int(np.sum(main_om[:, si] == 0)) == 84
+        for oc, pos in ((1, 1), (2, 2), (3, 3)):
+            mk = main_om[:, si] == oc
+            assert int(np.sum(mk)) == 12
+            assert np.all(main_tok[mk, si, pos] == TOKEN_X)
+            other = [j for j in range(4) if j != pos]
+            assert np.all(main_tok[mk, si, :][:, other] != TOKEN_X)
+
+    ctrl_tok, ctrl_om = generate_oglo_12cond_block(OGLO_DEV_SEEDS_8, "ctrl", 120, 300)
+    for si in range(8):
+        assert int(np.sum(ctrl_om[:, si] == 0)) == 84
+        for oc, pos in ((1, 1), (2, 2), (3, 3)):
+            mk = ctrl_om[:, si] == oc
+            assert int(np.sum(mk)) == 12
+            assert np.all(ctrl_tok[mk, si, pos] == TOKEN_X)
+
+
+def test_exact_damped_osc_step_timestep_invariance() -> None:
+    x0, y0, drive = 0.73, -0.41, 0.25
+    omega = 2.0 * math.pi / 1.0
+    tau = 1.6
+    dt = 0.04
+    x_full, y_full = exact_damped_osc_step_np(x0, y0, drive, dt, omega=omega, tau_osc=tau)
+    xh, yh = x0, y0
+    for _ in range(20):
+        xh, yh = exact_damped_osc_step_np(xh, yh, drive, dt / 20.0, omega=omega, tau_osc=tau)
+    assert abs(float(x_full - xh)) < 1e-12
+    assert abs(float(y_full - yh)) < 1e-12
+
+
+def test_analytical_screen_separates_m0_m1_m2() -> None:
+    res = run_oglo_analytical_screen(dt_s=0.002)
+    assert set(res.keys()) == set(OGLO_STAGE0_ARMS)
+    # M0 Sensory-Gating Paradox: zero omission-slot negative-PE gate
+    assert res["M0_Frozen_B8A"]["omit_p4_gate_neg"] == 0.0
+    # M1 Blank-Delay False-Alarm Trap: always open during blank delays
+    assert res["M1_Ungated_NegPE"]["delay_mean_gate_neg"] == 1.0
+    assert res["M1_Ungated_NegPE"]["selectivity_p4_minus_delay"] == 0.0
+    # M2 Entrained Oscillator: suppresses blank delays relative to M1 while gating omission slot
+    assert res["M2_EntrainedOsc_Gate"]["delay_mean_gate_neg"] < 0.35
+    assert res["M2_EntrainedOsc_Gate"]["omit_p4_gate_neg"] > 0.40
+    assert res["M2_EntrainedOsc_Gate"]["selectivity_p4_minus_delay"] > 0.15
+
+
+def test_stage0_blind_screen_receipt_invariants() -> None:
+    import json
+    from pathlib import Path
+
+    receipt_path = (
+        Path(__file__).resolve().parents[1]
+        / "results"
+        / "fixation_oglo"
+        / "fixation_oglo_stage0_blind_screen_v1.json"
+    )
+    assert receipt_path.exists(), f"Missing Stage 0 receipt: {receipt_path}"
+    data = json.loads(receipt_path.read_text(encoding="utf-8"))
+
+    # Strict blind firewall & zero-shortcut invariants
+    assert data["empirical_omission_data_accessed"] is False
+    assert data["oglo_conf_seeds_executed"] is False
+    assert data["seed_2026_executed"] is False
+    assert data["use_is_stim_flag"] is False
+    assert data["v4_direct_bypass"] == 0.0
+    assert data["zero_u_ab_oracle_in_pfc"] is True
+    assert data["k_v"] == 0.0
+    assert data["oglo_dev_seeds_8"] == OGLO_DEV_SEEDS_8
+    assert set(data["spiking_arms"].keys()) == set(OGLO_STAGE0_ARMS)
+
+    for arm in OGLO_STAGE0_ARMS:
+        ad = data["spiking_arms"][arm]["admissibility"]
+        assert ad["all_pass"] is True, f"{arm} failed admissibility: {ad}"
+
+    # Verify M0 paradox, M1 false-alarm trap, and M2/M3 selectivity
+    m0 = data["spiking_arms"]["M0_Frozen_B8A"]["blank_delay_diagnostics"]
+    m1 = data["spiking_arms"]["M1_Ungated_NegPE"]["blank_delay_diagnostics"]
+    m2 = data["spiking_arms"]["M2_EntrainedOsc_Gate"]["blank_delay_diagnostics"]
+    m3 = data["spiking_arms"]["M3_CascadeRatio_Gate"]["blank_delay_diagnostics"]
+    assert m0["omit_mean_gate_neg"]["mean"] < 0.05
+    assert m1["delay_mean_gate_neg"]["mean"] > 0.99
+    assert m2["delay_mean_gate_neg"]["mean"] < 0.25
+    assert m2["gate_selectivity_omit_minus_delay"]["mean"] > 0.20
+    assert m3["delay_mean_gate_neg"]["mean"] < 0.05
+    assert m3["gate_selectivity_omit_minus_delay"]["mean"] > 0.20
