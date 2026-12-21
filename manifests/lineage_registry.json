@@ -5412,6 +5412,18 @@
   },
   {
    "path": "results/fixation_boat/fixation_glo_spectral_ripple_bridge_v1.json",
+   "first_tracked_commit": "b75c76b2"
+  },
+  {
+   "path": "results/fixation_boat/fixation_glo_orig_baseline_v1.json",
+   "first_tracked_commit": "HEAD"
+  },
+  {
+   "path": "results/fixation_boat/fixation_glo_orig_mechanistic_screen_v1.json",
+   "first_tracked_commit": "HEAD"
+  },
+  {
+   "path": "results/fixation_boat/fixation_glo_orig_mechanistic_screen_v2.json",
    "first_tracked_commit": "HEAD"
   }
  ]
