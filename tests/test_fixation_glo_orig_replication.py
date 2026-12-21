@@ -254,3 +254,53 @@ def test_exact_cascade_trace_timestep_invariance_and_iti() -> None:
     assert np.all((z2 >= 0.0) & (z2 <= 1.0))
     h = cascade_rbf_features_np(z2)
     assert np.linalg.norm(h) > 0.0
+
+
+def test_block4_block5_block6_receipt_invariants() -> None:
+    """Verify causal, firewall, seed-lock, and mechanistic double-dissociation invariants (Blocks 4-6)."""
+    b4 = json.loads((RESULTS / "fixation_glo_block4_localization_v1.json").read_text(encoding="utf-8"))
+    b5 = json.loads((RESULTS / "fixation_glo_block5_screen_v1.json").read_text(encoding="utf-8"))
+    b6 = json.loads((RESULTS / "fixation_glo_block6_replication_v1.json").read_text(encoding="utf-8"))
+
+    for d in (b4, b5, b6):
+        assert d["seed_2026_executed"] is False
+        assert d["zero_omissions_verified"] is True
+        assert d["zero_u_ab_oracle_in_pfc"] is True
+        assert d["v4_direct_bypass"] == 0.0
+        assert d["use_is_stim_flag"] is False
+        assert d["k_v_neural_arms"] == 0.0
+        assert d["paired_plasticity_control"] is True
+        seeds = d.get("dev_seeds_8") or d.get("dev_seeds_screen")
+        assert 2026 not in seeds
+
+    assert b4["dev_seeds_8"] == [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025]
+    assert b6["dev_seeds_8"] == [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025]
+    assert b5["selected_winner"] == "B5_B_Cascade_Only"
+    assert b6["selected_winner_from_block5"] == "B5_B_Cascade_Only"
+
+    # Block 4 conductance-matched No_STD collapses V1 & V4 LO while matching firing rates
+    cm4 = b4["block4_5_no_std_conductance_matched"]["No_STD_ConductanceMatched"]
+    assert cm4["LO_E_hz"]["V1"]["mean"] < 0.0
+    assert cm4["LO_E_hz"]["V4"]["mean"] < 0.0
+    assert cm4["mean_rates_hz_p4"]["V4"]["E"] < 10.0
+
+    # Block 6 valid grades & double dissociation (Intact vs Static_W_pred & SingleStage_Trace_Control)
+    for aname, adata in b6["arms"].items():
+        grades = adata["evaluation"]["proposition_grades"]
+        assert set(grades.keys()) == {f"P{i}" for i in range(1, 11)}
+        for gd in grades.values():
+            assert gd["grade"] in VALID_GRADES
+
+    intact = b6["arms"]["M_Block6_Intact"]["evaluation"]
+    static = b6["arms"]["Static_W_pred"]["evaluation"]
+    single = b6["arms"]["SingleStage_Trace_Control"]["evaluation"]
+    assert intact["proposition_grades"]["P5"]["grade"] == "REPRODUCED"
+    assert intact["areas"]["PFC"]["E"]["GO"]["raw_hz"]["mean"] > 0.5
+    assert intact["calibrated_null_go_prev"]["PFC"]["excess_over_null_pct_any"]["mean"] > 5.0
+    assert static["proposition_grades"]["P5"]["grade"] == "FAILED"
+    assert static["areas"]["PFC"]["E"]["GO"]["raw_hz"]["mean"] < 0.0
+    assert single["proposition_grades"]["P5"]["grade"] == "FAILED"
+    assert single["areas"]["PFC"]["E"]["GO"]["raw_hz"]["mean"] < 0.0
+    # LO preserved across both Static_W_pred and SingleStage_Trace_Control
+    assert static["proposition_grades"]["P1"]["grade"] == "REPRODUCED"
+    assert single["proposition_grades"]["P1"]["grade"] == "REPRODUCED"
