@@ -1,0 +1,95 @@
+# JaxFNE-Research — Portfolio Evaluation Reconciliation (2026-12-21)
+
+- **Reconciled Baseline:** `dev@94ec3342` · `origin/dev@eac4e01f` (includes peer propofol v2 merge) · `Fixation-OGLO` Stage 2 sealed at `d7cc9902` and completed (`QUALIFIED_WITH_MINOR_EDITS` by critic `28df4033`)
+- **Canonical Evaluation Authority:** `/home/hamm/workspace/dev/ocma/method/review_rubric.md` (prospective multidimensional $\mathcal{Q} = (V, E, C)$ + Communication; empirical PDF-only landmark calibration `n = 63`, Round 3 mean `87.5`, range `83–91`, `0/18 > 95`)
+- **Governance:** No new universal numerical acceptance thresholds introduced; no retrospective portfolio rescoring; no iterative score-improvement loops; existing owner unanimous `>97` gate preserved pending explicit owner amendment.
+
+---
+
+## 1. Separate 7-Axis Diagnostic Evaluation (`LANSA v6`, `LANSA-SCZ`, `Fixation-GLO`)
+
+*Evaluated qualitatively using OCMA's noncompensatory separation of validity ($V$), evidential strength ($E$), established contribution ($C$), potential contribution, empirical replication fidelity, communication, and publication readiness.*
+
+| Dimension | **LANSA (v6)** (`a540020a`, verifier `b8d9aca7`) | **LANSA-SCZ** (`4fb2dc60`, verifier `b8d9aca7`) | **Fixation-GLO** (`2f8b1ac9`, frozen packet) |
+|---|---|---|---|
+| **1. Scientific validity ($V$)** | **`ACCEPT` (within biophysical forward-model scope).** Claims separate analytical identities, finite LSA/Kirchhoff forward operators, and empirical comparisons; 28 Lean 4.28.0 theorems (`T1–T14`) verify core linear/rank/spectral propositions; negative results (`P11` local-column theta, `P10` spatial-expansion null) preserved. | **`ACCEPT` (within mechanistic computational scope).** Marker-density vs synaptic-efficacy hypotheses cleanly separated; `SCZ-M2b` dual AMPA+NMDA graded `NULL_OR_INCONCLUSIVE` verbatim; external clinical validation (`SCZ-P0–P3`) held on missing `media-2.xlsx` rather than substituted. | **`ACCEPT` (within 288-neuron LIF computational scope).** Zero-shortcut causal architecture (`use_is_stim_flag=False`, `v4_direct_bypass=0.0`, `k_v=0.0`), independent seed-level inference (`n = 8`), retired blind confirmation seeds (`CONF_SEEDS_8`, `PRED_CONF_SEEDS_8`), and verbatim preservation of `P3 = FAILED`, `P-D = UNCONFIRMED`, `U-2` linear OOS failure (`oos_rmse = 2.014 Hz`), and `4/6` sloppy parameters. |
+| **2. Evidential strength ($E$)** | **Strong computationally / bounded empirically.** Independent multi-seed mechanistic decompositions (`P0–P19`), 250-draw robustness (`94.8%` joint positive, `86.8%` positive slope), causal ablations (`P17c`), and cross-species Allen mouse vs macaque comparison (`P19`). Still limited by `P11` local-column theta gap, `P16`/`P18` partial baseline-shift attribution (`~68–70%` explained by per-seed wiring), and unmeasured endogenous ephaptic/recurrent sheet convergence. | **Moderate computationally / absent clinically.** Strong internal 4-way discrimination (`SCZ-M1–M4`) and `M3b` density×efficacy factorial (`MEAN_CONDUCTANCE_DOMINANT_WITH_DENSITY_SIGNATURE`). Weakened by `SCZ-M2b` `NULL_OR_INCONCLUSIVE` (`n = 5` underpowered/mixed charge attribution) and zero primary-data empirical validation (`media-2.xlsx` missing). | **Strong prospective computational evidence.** Two separate blind single-shot confirmations (`CONF_SEEDS_8`: `2×2 STD × Context` double dissociation & negative interaction `−2.053 Hz, p_sf = 0.0078`; `PRED_CONF_SEEDS_8`: `12/12` admissible, `5/6` predictions confirmed, within-seed `U-1` `r = −0.877 / ρ = −0.919, p_sf = 0.0078`). Bounded by `P-D` (`p_Holm = 0.0625`), `U-2` superlinear residual (`+7.37` vs `+4.20 Hz`), weak top-down feedback (`≤ 0.124 Hz`), and `4/6` sloppy FIM directions (`tau_STD` lower-bounded only). |
+| **3. Established scientific contribution ($C$)** | **High.** Establishes that cytoarchitecture, dendritic morphology, compartment targeting, and signed collective current covariance jointly shape spectrolaminar organization — and falsifies missing distant-source power (`98.18%` captured at 5,000 neurons) as the dominant error source in the independent-source model. | **Moderate.** Demonstrates cleanly that superficial PV/SST density loss and synaptic efficacy reduction produce dissociable gamma vs coherence signatures in a cortical model, and isolates what remains indistinguishable (`M2b`). | **Substantial computational-mechanistic contribution.** Demonstrates a prospectively confirmed double dissociation in one autonomous spiking hierarchy: local STD generates sensory LO while antagonizing PFC GO (`−2.053 Hz`), and smooth contextual trace + plasticity generates sparse PFC GO. Generates falsifiable SOA, repetition-count, ITI, and joint-perturbation predictions. |
+| **4. Potential scientific contribution** | **High** (transferable forward-model and formal-proof framework for laminar ephys across species, cell-type perturbations, and interareal loops). | **High if clinically validated** (direct bridge from Mulvey et al. postmortem cell-type findings to noninvasive/laminar electrophysiology once `media-2.xlsx` and healthy narrowband gamma are resolved). | **High if empirically tested** (novel bandpass SOA, non-monotonic `N_rep`, and superlinear joint-perturbation predictions; direct bridge to omission paradigms via `Fixation-OGLO`). |
+| **5. Empirical replication fidelity** | **Partial / cross-area positive.** Positive `α/β` and `γ` correlations across `9/9` tested areas (Mendoza-Halliday et al. 2024) and qualitative Herrera et al. (2026) alignments, but superficial theta inversion (`P11`) fails in local columns and monkey-vs-mouse transfer relies on mixed species kinetics. | **Unvalidated against primary SCZ dataset.** Uses literature-level directional constraints; `SCZ-P0–P3` data-blocked on human-downloaded `media-2.xlsx`. | **Partial replication of `PMC11741236`.** Blind `CONF_SEEDS_8`: `5 REPRODUCED` (`P1, P2, P4, P5, P7`), `3 PARTIAL` (`P6, P8, P9`), `1 FAILED` (`P3`: `V1 S − M = −0.147 Hz`), `1 INCONCLUSIVE` (`P10`). Zero in vivo validation yet of the novel Block 10 predictions. |
+| **6. Communication** | **High.** Mature `v6` manuscript + supplement, 12 main + 12+ supplementary figures, clear separation of machine-checked proofs from physical assumptions, zero Type-3/JSON leaks (`PUBLICATION_MANIFEST.json`). | **High.** Concise, transparent 4-figure manuscript with explicit `M2b` inconclusive framing and preserved negative/null bounds (`PUBLICATION_MANIFEST.json`). | **High.** Clean 15-page PDF (`0` unresolved refs/citations, blank metadata, 4 visually verified 300-DPI figures, `25/25` SHA-256 manifest). |
+| **7. Publication readiness** | **Scientifically frozen (`a540020a`).** Ready for owner decisions on authorship/metadata, venue, and per-SHA `origin/main` promotion. | **Qualified for computational-model submission** (held separately on whether external `media-2.xlsx` validation is required prior to submission, plus owner metadata / `main` hold). | **Scientifically frozen (`2f8b1ac9`).** Ready for owner decision packet `D1–D4` (metadata, venue/preprint, per-SHA `main`, optional post-freeze extensions). |
+
+---
+
+## 2. Audit of the Historical Unanimous `>97` Gate (Preserved Pending Owner Amendment)
+
+*Historical records preserved verbatim with exact SHAs — **not** presented as current scientific quality estimates:*
+- `LANSA v6`: `99.25` mean (`99 / 99 / 100 / 99`, `min = 99`) at `a540020a` (PASS).
+- `LANSA-SCZ`: `99.25` mean (`99 / 99 / 100 / 99`, `min = 99`) at `4fb2dc60` (PASS).
+- `AGSDR`: `99.00` mean (`98 / 99 / 100 / 99`, `min = 98`) at `4fb2dc60` (PASS; later CRN/checkpoint fix at `5da126c7`).
+- `Fixation-GLO`: Pre-overhaul `77.3` at `0eb0d40` (stale; **UNSCORED** under the unanimous `>97` gate after freeze at `2f8b1ac9`).
+
+### Diagnostic Comparison Against OCMA Empirical Landmark Calibration
+Under OCMA's strict PDF-only landmark calibration (`n = 63` high-effort reviews across 6 published landmarks: `Deistler 2025`, `Kriegeskorte 2009`, `Mendoza-Halliday 2024`, `Kopell 2000`, `Miller 2018`, `Bastos 2012`), Round 3 scored mean **`87.5`**, range **`83–91`**, with **`0/18` scores `> 95`**.
+
+| Failure Mode | Observed Evidence in Historical `>97` Gate | Assessment |
+|---|---|---|
+| **Score saturation (ceiling collapse)** | Three distinct programmes with sharply different evidential completeness (`LANSA v6` cross-area + 28 Lean theorems vs `LANSA-SCZ` unvalidated clinically + `M2b` inconclusive vs `AGSDR` `0/5` Beat-All negative) all clustered in `98–100` (`99.25 / 99.25 / 99.00`), exceeding every landmark paper by `+8–12` points. | **Strongly present.** A `98–100` band compresses away meaningful differences in evidential strength ($E$) and empirical replication. |
+| **Compensatory inflation** | High editorial polish, Lean proof counts, and transparent limitation disclosures appear to offset missing empirical validation (`SCZ-P0–P3`) or inconclusive discrimination (`SCZ-M2b`), allowing all axes to reach `19–20/20`. | **Present.** Violates OCMA's noncompensatory rule separating validity ($V$), evidence ($E$), and contribution ($C$). |
+| **Claim-narrowing inflation** | Explicitly bounding claims around `NULL_OR_INCONCLUSIVE` (`SCZ-M2b`) or `0/5` Beat-All (`AGSDR P5c–P5e`) repairs validity ($V$), yet under the `>97` gate ("zero known defects") also lifted total scores to `99.00–99.25` — treating corrective scoping as equivalent to landmark positive discovery. | **Present.** Matches the exact claim-narrowing risk identified in `review_rubric.md` §"Evaluation Rules & Guardrails" #2. |
+
+**Rule status:** Per owner authority, the existing unanimous `>97` gate remains **preserved verbatim** as a historical/owner rule pending an explicit owner amendment. No replacement numeric threshold is enacted here.
+
+---
+
+## 3. Fixation-OGLO — Concrete Milestones & Open Scientific Questions
+
+*(Replaces the prior inferred `~32/100` maturity estimate with verifiable milestone state. Strict blind firewall active: `empirical_omission_data_accessed = False`, `OGLO_CONF_SEEDS_8 = [3027..3034]` reserved.)*
+
+### Completed Milestones
+- [x] **Canonical 12-condition paradigm & disjoint seed guards** (`jomission/fixation_oglo/oglo_paradigm.py`, `OGLO_DEV_SEEDS_8 = [3018..3025]`, `OGLO_CONF_SEEDS_8 = [3027..3034]` blocked, Fixation-GLO `[2018..2042]` blocked).
+- [x] **Stage 0 pre-execution spec & blind omission screen (`66444151` → `e385ab34`, critic `fa23300f`: `QUALIFIED_WITH_MINOR_EDITS`):**
+  - Confirmed Sensory-Gating Paradox (`M0_Frozen_B8A`: `gate_O = 0.012`, `O_temp_PFC = −0.09 Hz`) and Blank-Delay False-Alarm Trap (`M1_Ungated_NegPE`: `gate_D = 1.000`, `sel = 0.000`).
+  - Demonstrated selective omission gating over blank delays in both `M2_EntrainedOsc_Gate` (`gate_D = 0.123, gate_O = 0.651, sel = +0.528, O_temp_del = +1.44 Hz`) and `M3_CascadeRatio_Gate` (`gate_D = 0.001, gate_O = 0.338, sel = +0.337, O_temp_del = +0.84 Hz`) while preserving intact `LO_V1 = +1.70 Hz`.
+- [x] **Stage 1 pre-execution spec, convex PE, ITI quench & detune ablation (`8252849c` → `94ec3342`, critic `5269a72a`: `QUALIFIED_WITH_MINOR_EDITS`):**
+  - **Theorem OGLO-1 verified analytically** (linear L1 blind at matched drive and negative under STD `−0.0600`; `quad +0.2232`, `thresh +0.3800`).
+  - **Causal frequency entrainment confirmed (8/8 seeds):** `S1_M2_Quench_Quad − S1_M2_Detune_Ablation` gives `selectivity = +0.7125` (`p_sf = 0.0078`) and `O_temp_vs_delay_PFC = +2.4454 Hz` (`p_sf = 0.0078`).
+  - **Position-dependent identity split discovered:** Convexity boosts `p2` `O_ident_PFC` 4–5× (`+0.159 → +0.800 Hz` Quad, `+0.650 Hz` Thresh) while deepening negative `p3` (`−0.595 → −1.111 / −1.132 Hz`). `S1_M3_Cascade_Quad` is positive at all 3 positions (`+0.036 / +0.139 / +0.222`, pooled `+0.132 Hz, p_sf = 0.1016`).
+  - **Diagnosed `fx` carryover (`0.629` vs analytical `0.000`):** asymmetric ITI decay of `prev_ev` (`→ 0`) vs un-decayed `r_v4_ab`.
+
+- [x] **Stage 2 blind screen (`d7cc9902` → completed `415.0 s`, critic `28df4033`: `QUALIFIED_WITH_MINOR_EDITS`):**
+  - **Dynamic-vs-static STD (`S2_D − S2_C`) resolves `p3` negative `O_ident_PFC` (8/8 seeds):** Removing dynamic V1 STD (`x_std=0.7517, x_ms=0.4361`) flips `p3` `O_ident_PFC` from `−1.113` to **`+0.521 Hz`** (`+1.6343 Hz, p_sf = 0.0078`) and pooled `O_ident_PFC` from `−0.203` to **`+0.568 Hz`** (`+0.7714 Hz, p_sf = 0.0078`), tracking `diff_pred_l2_sq` (`p3: −0.192 → +0.066`, shift `+0.2581, p_sf = 0.0078`) while intentionally collapsing `LO_V1` (`+1.70 → +0.04 Hz`). Same mechanistic antagonism as Fixation-GLO!
+  - **`p4` remains negative even without STD (`S2_D: −0.466 Hz`):** `main_sum = 0.889` vs `ctrl_sum = 1.185` (`diff_sum = −0.296`, `diff_l2 = −0.121`, `ctrl_h_norm = 1.584 > main_h_norm = 1.356`) despite higher `main_sharp` (`0.890` vs `0.592`).
+  - **Stage 1 `fx` step-kick hypothesis cleanly falsified:** Symmetric ITI decay drives `fx_t0_ev_sum = 0.0`, and `gate_pos`-gated smooth onset gives exact null `S2_C − S2_B = 0.0000 (p_sf = 1.0000)`, yet `fx_t0_amp = 0.568` (`S2_C`, nearly 5× `amp_th = 0.12`) because `(ox, oy)` oscillator carryover returns **in phase** across the integer-multiple `2.0 s` ITI (`= 2 × 1.0 s`).
+  - **Causal frequency entrainment re-confirmed (8/8 seeds):** `S2_C − S2_E` gives `selectivity = +0.7114` (`p_sf = 0.0078`) and `O_temp_vs_delay_PFC = +2.4457 Hz` (`p_sf = 0.0078`).
+
+### Remaining Open Scientific Questions
+1. **Stage 3 oscillator amplitude calibration / envelope:** Calibrate `amp_th` (or self-normalized phase gating) to the realized multi-pulse steady-state oscillator amplitude (`fx_t0_amp = 0.568`) so `fx_mean_gate_neg → ~0` without trial-boundary resets.
+2. **Stage 3 `p4` prediction-sum gap:** Diagnose why `ctrl_sum = 1.185` exceeds `main_sum = 0.889` at `p4` even in `S2_D` (static STD), separating `W_pred` learning rate / `h(z2)` overlap vs `B`-deviant transition predictability at `p4`.
+3. Canonical macaque `531 ms` slot grid check (owner-reserved decision `D-OM-3`) and final `D-OM-1/2` paradigm decisions.
+4. Prospective blind confirmation on reserved `OGLO_CONF_SEEDS_8 = [3027..3034]` (requires explicit owner authorization).
+5. Empirical omission unblinding against `/mnt/f/nwb-omission` (strictly locked until authorized).
+6. Draft manuscript, figures, Lean 4 theorems (beyond existing `OMISSION_MATHEMATICAL_SPEC` Theorems 1–3), and provenance manifest.
+
+---
+
+## 4. Planned Bounded Extension: `FIXATION-GLO-WX-CORRESP-V1` *(Unstarted Separate Lineage — Preserves Frozen `2f8b1ac9`)*
+
+Frozen `Fixation-GLO` (`2f8b1ac9`) is **not modified or reopened**. Any future extension addressing the empirical correspondence gaps in Westerberg–Xiong et al. (`PMC11741236`) runs as a separate pre-registered lineage on **fresh disjoint seeds** (proposed: `WX_EXT_DEV_8 = [2050..2057]`, `WX_EXT_CONF_8 = [2060..2067]`, separate from all retired `2018..2042` and OGLO `3018..3034` sets).
+
+| Pillar | Target `PMC11741236` Gap | Minimal Bounded Experiment | Failure / Guard Condition |
+|---|---|---|---|
+| **1. Matched observation operators** | `P6` (`PARTIAL`: 3-area median `1.56%` vs `PFC 8.85%`), `P8` (`PARTIAL`: spike-only GC), `P10` (`INCONCLUSIVE`) | Compute matched mouse-mean vs monkey-SEM normalizations, area-conditional vs pooled-median sparsity, trial-count-matched subsampling, and LFP/CSD/MUA forward operators alongside spike counts on identical trajectories. | Report operator-induced shifts transparently without altering frozen `CONF_SEEDS_8` verdicts. |
+| **2. Selective top-down feedback propagation** | `P7`, `P8` (`LO ΔGC_late = −0.274`, `PFC → V4 ≤ 0.124 Hz`), `P9` (`PFC PV/E = 0.326`) | Compare frozen additive AMPA feedback (`B8_A`) against disinhibitory (`VIP/SST`) or apical-tuft gated `PFC → V4 → V1` feedback, measuring direct paired `Intact − Ablate` effects on `P8` early/late `ΔGC` and `V4/V1` latency inversion. | Reject any variant that induces ubiquitous `V1` population GO (`|V1|/|PFC| ≥ 0.15`, violating `P5`) or pushes `PV/SST` GO tracking `≥ 0.50 × E`. |
+| **3. Laminar recruitment (`V1 S − M`)** | `P3` (`FAILED`: `V1 S − M = −0.147 Hz [−1.169, 0.875]`) | Test isolated `V1 L4 → L2/3` gain, recurrent `L2/3` amplification, and laminar STD placement (avoiding the prior `B5_D`/`B8_B` trade-off that leaked `V1` GO and burst `PFC_tgt`). | Preserve `P5` `V1` GO silence, `PFC_tgt ΔP4 < 30 Hz`, and `E` rates in `[2, 20] Hz`. |
+
+---
+
+## 5. Ranked Scientific Actions (Expected Discrimination per Cost)
+
+1. **Launch `Fixation-OGLO` Stage 3 (blind, `OGLO_DEV_SEEDS_8`)** — calibrate oscillator amplitude threshold/normalization against realized `fx_t0_amp = 0.568` and resolve `p4` `ctrl_sum = 1.185 > main_sum = 0.889` before seeking confirmation authorization.
+2. **Resolve `LANSA-SCZ` primary-data blocker (`media-2.xlsx`) & healthy narrowband gamma** — highest leverage jump in `E` and empirical fidelity for `LANSA-SCZ` (`SCZ-P0–P3`).
+3. **Owner decisions on frozen manuscripts (`LANSA v6 a540020a`, `Fixation-GLO 2f8b1ac9`, `LANSA-SCZ 4fb2dc60`)** — authorship/metadata (`D1`), venue/preprint (`D2`), and per-SHA `origin/main` promotion (`D3`).
+4. **Launch `FIXATION-GLO-WX-CORRESP-V1` (optional, fresh seeds `[2050..2057]`)** — addresses `P3` (`V1 S − M`), matched observation operators, and selective top-down feedback without modifying frozen `2f8b1ac9`.
+5. **Authorize `Fixation-OGLO` confirmation (`OGLO_CONF_SEEDS_8`) & empirical unblinding** — only after Stage 2 qualifies a clean candidate mechanism.

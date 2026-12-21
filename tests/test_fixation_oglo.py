@@ -212,3 +212,52 @@ def test_stage1_blind_screen_receipt_invariants() -> None:
     q_lin = data["spiking_arms"]["S1_M2_Quench_Linear"]["blank_delay_diagnostics"]["fx_mean_gate_neg"]["mean"]
     b_lin = data["spiking_arms"]["S1_M2_Base_Linear"]["blank_delay_diagnostics"]["fx_mean_gate_neg"]["mean"]
     assert abs(pc["quench_fx_gate_neg"]["mean"] - (q_lin - b_lin)) < 1e-12
+
+
+def test_stage2_blind_screen_receipt_invariants() -> None:
+    import json
+    from pathlib import Path
+    from jomission.fixation_oglo import OGLO_STAGE2_ARM_NAMES
+
+    receipt_path = (
+        Path(__file__).resolve().parents[1]
+        / "results"
+        / "fixation_oglo"
+        / "fixation_oglo_stage2_blind_screen_v1.json"
+    )
+    assert receipt_path.exists(), f"Missing Stage 2 receipt: {receipt_path}"
+    data = json.loads(receipt_path.read_text(encoding="utf-8"))
+
+    # Strict blind firewall & zero-shortcut invariants
+    assert data["empirical_omission_data_accessed"] is False
+    assert data["oglo_conf_seeds_executed"] is False
+    assert data["seed_2026_executed"] is False
+    assert data["use_is_stim_flag"] is False
+    assert data["symmetric_iti_decay"] is True
+    assert data["v4_direct_bypass"] == 0.0
+    assert data["zero_u_ab_oracle_in_pfc"] is True
+    assert data["k_v"] == 0.0
+    assert data["oglo_dev_seeds_8"] == OGLO_DEV_SEEDS_8
+    assert set(data["spiking_arms"].keys()) == set(OGLO_STAGE2_ARM_NAMES)
+
+    for arm in OGLO_STAGE2_ARM_NAMES:
+        ad = data["spiking_arms"][arm]["admissibility"]
+        assert ad["all_pass"] is True, f"{arm} failed admissibility: {ad}"
+        assert "fx_t0_ev_sum" in data["spiking_arms"][arm]["fx_onset_diagnostics"]
+        assert set(data["spiking_arms"][arm]["pred_diagnostics_by_pos"].keys()) == {"p2", "p3", "p4"}
+        if arm != "S2_D_NoSTD_SmoothOnset_Quad":
+            assert data["spiking_arms"][arm]["intact_LO_hz"]["V1"]["mean"] > 1.0
+
+    # Key Stage 2 mechanistic findings (8/8 seeds)
+    pc = data["paired_contrasts"]
+    assert pc["nostd_O_ident_p3_PFC"]["mean"] > 1.0
+    assert pc["nostd_O_ident_p3_PFC"]["exact_sign_flip_p_two_sided"] < 0.01
+    assert pc["nostd_O_ident_pooled_PFC"]["mean"] > 0.5
+    assert pc["nostd_O_ident_pooled_PFC"]["exact_sign_flip_p_two_sided"] < 0.01
+    assert pc["detune_smooth_selectivity"]["mean"] > 0.5
+    assert pc["detune_smooth_selectivity"]["exact_sign_flip_p_two_sided"] < 0.01
+
+    # Arithmetic check: paired contrast mean == difference of arm means
+    s2d_p3 = data["spiking_arms"]["S2_D_NoSTD_SmoothOnset_Quad"]["O_ident_by_pos_hz"]["p3"]["PFC"]["mean"]
+    s2c_p3 = data["spiking_arms"]["S2_C_SymITI_SmoothOnset_Quad"]["O_ident_by_pos_hz"]["p3"]["PFC"]["mean"]
+    assert abs(pc["nostd_O_ident_p3_PFC"]["mean"] - (s2d_p3 - s2c_p3)) < 1e-12

@@ -10,31 +10,35 @@ Mechanistic computational neuroscience research, cortical circuit models, formal
   - **`jaxfne-research`** — mechanistic neuroscience investigations, biological models, Lean 4 formalizations, experimental protocols, and manuscripts
   - **`jnwb`** — analysis of synthetic and experimental neuroscience data
 
-> **Provenance & Epistemic Rule:** Simulation output is not empirical evidence for biological claims or for `JaxFNE` itself. All held-out and omission firewalls apply strictly as specified below.
+> **Provenance & Epistemic Rule:** Simulation output is not empirical evidence for biological claims or for `JaxFNE` itself. All held-out and omission firewalls apply strictly as specified below. See [`docs/programme/PORTFOLIO_EVALUATION_RECONCILIATION_2026-12-21.md`](docs/programme/PORTFOLIO_EVALUATION_RECONCILIATION_2026-12-21.md) for the OCMA-aligned multidimensional diagnostic evaluation (`V, E, C`, potential contribution, empirical fidelity, communication, publication readiness) and the audit of historical `>97` gate saturation.
 
 ---
 
 ## Scientific Programmes
 
-1. **LANSA** (*Laminar Spectrolaminar Architecture*) — Investigates how cortical cytoarchitecture (density, cell-type composition, apical morphology, compartment targeting) and collective current covariance generate and modulate extracellular spectrolaminar organization relative to Mendoza-Halliday et al. (2024) and Herrera et al. (2026), anchored by finite Line-Source Approximation (`O1_LSA_excl0.030`) and machine-checked Lean 4 theorems (`formal/lansa_lean/`).
-2. **LANSA-SCZ** (*Schizophrenia Interneuron Neuropathology*) — Separates marker-positive cell-density scaling from synaptic/functional scaling under Mulvey et al. (2025) cortical constraints (`SPEC_LANSA_SCZ_P0_P3.md`, `SCZ-P0–P2` data-blocked on human-downloaded `media-2.xlsx`), backed by Lean 4.28.0 invariants (`formal/scz_lean/`) and completed spiking GPU mechanistic studies (`SCZ-H0–H3`, `SCZ-M1–M4` `DISCRIMINATED_4WAY`, `SCZ-M3b` `MEAN_CONDUCTANCE_DOMINANT_WITH_DENSITY_SIGNATURE`).
-3. **Fixation-GLO** (*Closed-Loop Visual Fixation & Local–Global Oddball*) — Evaluates hierarchical sequence-context sensitivity, extragranular feedback, and visuomotor fixation control across a three-area spiking cortical network (`V1 → V4 → FEF/PFC`) aligned to Westerberg–Xiong et al. (2025). Held-out `seed 2026` remains locked.
-4. **Fixation-OGLO** (*Omission Paradigm Extension*) — Prospective extension of `Fixation-GLO` to stimulus-omission dynamics (`AXAB`/`AAXB`/`AAAX` etc.). Remains locked behind explicit owner acceptance of `Fixation-GLO` and the omission firewall.
-5. **AGSDR** (*Adaptive GSDR*) — Statistical, stochastic ($\operatorname{tr}(H\Sigma_G)$, temporal autocovariance), computational (two-timescale $K_R(t)$ allocation), and oscillatory-neurodynamic theory for integrating supervised and label-free auxiliary learning signals, backed by 41 machine-checked Lean 4.28.0 theorems (**T1–T25**, `formal/agsdr_lean/`) and ANN/LIF SNN experiments (`P0–P5a`).
+1. **LANSA (v6)** (*Laminar Spectrolaminar Architecture*) — Forward-model, morphological, compartment-targeting, and signed-covariance account of spectrolaminar organization relative to Mendoza-Halliday et al. (2024) and Herrera et al. (2026), backed by 28 Lean 4.28.0 theorems (`T1–T14`, `formal/lansa_lean/`). **Established:** `9/9` cross-area positive correlations, `98.18%` independent-source power captured at 5,000 neurons (falsifying missing distant-source power). **Limitations / blockers:** local-column superficial theta inversion fails (`P11`), partial `P16`/`P18` baseline attribution (`~68–70%` explained by wiring); held on owner metadata & `main`/submission.
+2. **LANSA-SCZ** (*Schizophrenia Interneuron Neuropathology*) — Separates marker-positive cell-density scaling from synaptic/functional efficacy under Mulvey et al. (2025) cortical constraints, backed by Lean 4.28.0 invariants (`formal/scz_lean/`). **Established:** `SCZ-M1–M4` 4-way discrimination and `SCZ-M3b` density×efficacy factorial (`MEAN_CONDUCTANCE_DOMINANT_WITH_DENSITY_SIGNATURE`). **Limitations / blockers:** `SCZ-M2b` dual AMPA+NMDA graded `NULL_OR_INCONCLUSIVE`; external validation (`SCZ-P0–P3`) data-blocked on human-downloaded `media-2.xlsx`.
+3. **Fixation-GLO** (*Local–Global Oddball & Closed-Loop Fixation*) — Three-area conductance-based LIF hierarchy (`V1 → V4 → PFC`, `B8_A_GainMatched_DualSign`) aligned to Westerberg–Xiong et al. (2025, `PMC11741236`). **FROZEN at `2f8b1ac9` (owner-accepted).** **Established:** blind `CONF_SEEDS_8` `2×2 STD × Context` double dissociation (negative interaction `−2.053 Hz, p_sf = 0.0078`) and blind `PRED_CONF_SEEDS_8` Tier 2 predictions (`12/12` admissible, `5/6` confirmed). **Limitations / blockers:** `P3 = FAILED` (`V1 S − M = −0.147 Hz`), `P6/P8/P9 = PARTIAL`, `P10 = INCONCLUSIVE`, `P-D = UNCONFIRMED` (`p_Holm = 0.0625`), `U-2` superlinear residual (`oos_rmse = 2.014 Hz`), weak top-down feedback (`≤ 0.124 Hz`), `4/6` sloppy FIM directions; held on owner decision packet `D1–D4`. A bounded extension (`FIXATION-GLO-WX-CORRESP-V1`) is planned separately on fresh seeds.
+4. **Fixation-OGLO** (*Blind Stimulus-Omission Extension*) — Canonical 12-condition omission paradigm (`AAAB/AXAB/AAXB/AAAX`, `BBBA/BXBA/BBXA/BBBX`, `RRRR/RXRR/RRXR/RRRX`) on disjoint `OGLO_DEV_SEEDS_8 = [3018..3025]`. **Strict blind firewall active** (`empirical_omission_data_accessed = False`; `OGLO_CONF_SEEDS_8 = [3027..3034]` reserved). **Milestones complete:** Stage 0 (`e385ab34`: confirmed `M0` Sensory-Gating Paradox, `M1` Blank-Delay FA Trap, and selective gating in `M2`/`M3`); Stage 1 (`94ec3342`: confirmed causal frequency entrainment `+0.7125` sel / `+2.45 Hz` `O_temp_vs_delay_PFC`, `p_sf = 0.0078`, 8/8 seeds; `p2` convexity `+0.80 Hz`); Stage 2 (`d7cc9902` spec: static STD flips `p3` `O_ident_PFC` `−1.11 → +0.52 Hz` and pooled `−0.20 → +0.57 Hz`, `p_sf = 0.0078`, 8/8 seeds, mirroring Fixation-GLO STD antagonism; falsified `fx` step-kick hypothesis via `fx_t0_ev_sum = 0.0`, `fx_t0_amp = 0.568`, `S2_C − S2_B = 0.0000`). **Open:** Stage 3 oscillator amplitude threshold & `p4` `ctrl_sum > main_sum`, `D-OM-1..3`, `OGLO_CONF_SEEDS_8`, and empirical unblinding.
+5. **AGSDR** (*Adaptive GSDR*) — Statistical, stochastic, computational, and oscillatory-neurodynamic theory for integrating supervised and label-free auxiliary learning signals (`formal/agsdr_lean/`, `P0–P5e`). **Limitations:** `P5c–P5e` `0/5` Beat-All negative preserved; later CRN/checkpoint fix at `5da126c7`.
+6. **Multiscale Propofol** (*Exploratory Draft*) — Merged through v2 (`eac4e01f`, peer lane); literature-constrained macaque model, non-clinical, blocked on primary data (`J8`/`J7` empirical unclosed).
 
 ---
 
 ## Manuscript & Paper List
 
-Full catalog and archive index: [`paper/README.md`](paper/README.md)
+Full catalog and archive index: [`paper/README.md`](paper/README.md) · Multidimensional evaluation: [`docs/programme/PORTFOLIO_EVALUATION_RECONCILIATION_2026-12-21.md`](docs/programme/PORTFOLIO_EVALUATION_RECONCILIATION_2026-12-21.md)
 
-| Programme | Directory | Current Title | Last Verified 4-Reviewer Score & Gate Status |
-| --- | --- | --- | --- |
-| **LANSA (v6)** | [`paper/jomission_lansa_v6/`](paper/jomission_lansa_v6/) | *Spectrolaminar Emergence in Cortical Columns from Architecture and Collective Covariance* | **FROZEN (`a540020`) — PASS unanimous `>97` gate** (`99.25` mean; `R1 99 / R2 99 / R3 100 / R4 99`, `min=99 > 97`; `P0–P19` + 28 Lean 4.28.0 theorems; blank metadata restored) |
-| **LANSA-SCZ** | [`paper/jomission_scz/`](paper/jomission_scz/) | *Superficial Parvalbumin Deficits Dissociate Laminar Gamma from Coherence in a Cortical Schizophrenia Model* | **PASS unanimous `>97` gate** (`99.25` mean; `R1 99 / R2 99 / R3 100 / R4 99`, `min=99 > 97`; `SCZ-M2b` `NULL_OR_INCONCLUSIVE` & separability qualified; `SCZ-P0–P3` held on `media-2.xlsx`) |
-| **AGSDR** | [`paper/jomission_agsdr/`](paper/jomission_agsdr/) | *Adaptive GSDR Outperforms Static GSDR When Supervision Is Corrupted or Nonstationary* | **PASS unanimous `>97` gate** (`99.00` mean; `R1 98 / R2 99 / R3 100 / R4 99`, `min=98 > 97`; `P5c–P5e` `0/5` Beat-All negative preserved; 46 Lean 4.28.0 theorems) |
-| **Fixation-GLO** | [`paper/jomission_fixation_glo_v2_wx/`](paper/jomission_fixation_glo_v2_wx/) | *Emergent Hierarchical Sequence Context, Extragranular Feedback, and Closed-Loop Active Fixation in a Three-Area Spiking Cortical Network* | **Active scientific development** (`77.3` at `0eb0d40`; 7 newer receipts + 17/17 Lean 4.28.0 theorems reconciled; carrier, closed-loop robustness & CV-variance bottlenecks diagnosed; `seed 2026` locked) |
-| **Fixation-OGLO** | *(held prospective)* | — | **Locked** behind owner acceptance of `Fixation-GLO` and omission firewall |
+> **Historical Score Notice:** Scores in the last column are **historical audit records pinned to their exact evaluation SHAs**, not current scientific quality estimates. Under OCMA's empirical PDF-only landmark calibration (`n = 63`, mean `87.5`, range `83–91`, `0/18 > 95`), the historical unanimous `>97` gate shows score saturation, compensatory inflation, and claim-narrowing inflation; it remains preserved as the owner rule pending explicit amendment.
+
+| Programme | Directory | Current State & Frozen/Active SHA | Active Blockers / Holds | Historical 4-Reviewer Score (SHA-Pinned Only) |
+| --- | --- | --- | --- | --- |
+| **LANSA (v6)** | [`paper/jomission_lansa_v6/`](paper/jomission_lansa_v6/) | **FROZEN** (`a540020a`; verifier `b8d9aca7`) | Owner metadata, venue, `main` push | `99.25` (`99/99/100/99`) at `a540020a` |
+| **LANSA-SCZ** | [`paper/jomission_scz/`](paper/jomission_scz/) | **QUALIFIED** (`4fb2dc60`; verifier `b8d9aca7`) | `media-2.xlsx` (`SCZ-P0–P3`), metadata, `main` push | `99.25` (`99/99/100/99`) at `4fb2dc60` |
+| **Fixation-GLO** | [`paper/jomission_fixation_glo_v2_wx/`](paper/jomission_fixation_glo_v2_wx/) | **FROZEN** (`2f8b1ac9`; `25/25` SHA-256 manifest) | Owner decision packet `D1–D4` (metadata, venue, `main`) | *Unscored post-freeze* (stale pre-overhaul: `77.3` at `0eb0d40`) |
+| **AGSDR** | [`paper/jomission_agsdr/`](paper/jomission_agsdr/) | **QUALIFIED** (`4fb2dc60`; fix `5da126c7`) | Owner metadata, venue, `main` push | `99.00` (`98/99/100/99`) at `4fb2dc60` |
+| **Fixation-OGLO** | *(no manuscript yet)* | **Stage 2 Blind Dev Complete** (`d7cc9902` spec; Stages 0–1 `e385ab34`/`94ec3342`) | `fx_t0_amp = 0.568` threshold, `p4` `ctrl_sum > main_sum`, `D-OM-1..3`, `OGLO_CONF_SEEDS_8`, `/mnt/f/nwb-omission` | *N/A — milestone tracking only (no inferred numeric score)* |
+| **Multiscale Propofol** | [`paper/jomission_propofol_multiscale/`](paper/jomission_propofol_multiscale/) | **Exploratory Draft v2** (`eac4e01f`) | Primary data (`J8`/`J7` empirical unclosed) | *Not scored under `>97` gate* |
 
 Historical and frozen snapshots (`22` lineages, including frozen `jomission_lansa_v5`) are preserved verbatim in [`paper/_archive/`](paper/_archive/) for SHA-256 reproducibility; see [`paper/README.md`](paper/README.md).
 
@@ -48,7 +52,8 @@ jaxfne-research/
     paradigm/       Authoritative oddball & omission trial geometry (531 + 500 ms / 500 + 500 ms)
     anatomy/        Chen et al. (2023) macaque cortical cell-type & laminar tensors
     laminar/        3D Rall-cable LFP/LSA operators, AdEx columns, Campbell & ephaptic modules
-    fixation_boat/  Closed-loop visuomotor fixation & multi-area GLO hierarchy
+    fixation_boat/  Closed-loop visuomotor fixation & multi-area GLO hierarchy (B8_A frozen)
+    fixation_oglo/  Blind 12-condition omission screening (Stages 0–2, disjoint seeds)
     agsdr_theory.py AGSDR online statistics, adaptive K_R(t), and oscillatory controllers
     lansa_scz.py    Mulvey et al. (2025) meta-analysis & 7-arm PFC SCZ pipeline
     harness/        Manifest, gate, lineage, and sealed-artifact verification
@@ -60,7 +65,7 @@ jaxfne-research/
   results/          Tracked JSON receipts and summary figures (protected under lineage & seal guards)
   scripts/          Experiment runners, manuscript figure builders, `project_check.py`, `build_pages.py`
   site-src/         GitHub Pages scientific atlas & dashboard sources
-  tests/            Tiered pytest suites (`manifests/test_tiers.json`, 404+ Tier-0 tests)
+  tests/            Tiered pytest suites (`manifests/test_tiers.json`)
 ```
 
 ---
@@ -83,6 +88,6 @@ Use lower covering tiers per [`manifests/test_tiers.json`](manifests/test_tiers.
 
 ## Authoritative State & Governance
 
-- **Project Policy & Stack:** [`AGENTS.md`](AGENTS.md), [`manifests/current_state.json`](manifests/current_state.json), [`manifests/todo.json`](manifests/todo.json), [`docs/PROGRAMME_COVERAGE_MATRIX.md`](docs/PROGRAMME_COVERAGE_MATRIX.md).
+- **Project Policy & Stack:** [`AGENTS.md`](AGENTS.md), [`manifests/current_state.json`](manifests/current_state.json), [`manifests/todo.json`](manifests/todo.json), [`docs/PROGRAMME_COVERAGE_MATRIX.md`](docs/PROGRAMME_COVERAGE_MATRIX.md), [`docs/programme/PORTFOLIO_EVALUATION_RECONCILIATION_2026-12-21.md`](docs/programme/PORTFOLIO_EVALUATION_RECONCILIATION_2026-12-21.md).
 - **Branches:** Active verified development integrates onto `dev`; pushes to `main` and releases/publications require explicit per-SHA owner approval.
-- **Preserved Holds:** Omission firewall (`Fixation-OGLO`), Fixation held-out `seed 2026`, Mulvey `media-2.xlsx` provenance check (no synthetic substitution), and immutable sealed files listed in [`manifests/sealed_artifacts.json`](manifests/sealed_artifacts.json).
+- **Preserved Holds:** Omission firewall (`Fixation-OGLO`, `OGLO_CONF_SEEDS_8`), Fixation-GLO frozen seeds (`2018..2042`) & freeze (`2f8b1ac9`), Mulvey `media-2.xlsx` provenance check (no synthetic substitution), and immutable sealed files listed in [`manifests/sealed_artifacts.json`](manifests/sealed_artifacts.json).

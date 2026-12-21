@@ -1,17 +1,17 @@
-# JaxFNE-Research Manuscript Catalog (5 Programmes — 1 Active Folder per Draft)
+# JaxFNE-Research Manuscript Catalog (6 Programmes — 1 Active Folder per Draft)
 
-Top-level `paper/` keeps **one active folder per drafted programme**; all 22 older/frozen lineages are preserved byte-identical under [`paper/_archive/`](./_archive/).
+Top-level `paper/` keeps **one active folder per drafted programme**; all 22 older/frozen lineages are preserved byte-identical under [`paper/_archive/`](./_archive/). Portfolio diagnostic evaluation: [`docs/programme/PORTFOLIO_EVALUATION_RECONCILIATION_2026-12-21.md`](../docs/programme/PORTFOLIO_EVALUATION_RECONCILIATION_2026-12-21.md).
 
 ## Active Programme Manuscripts
 
-| # | Programme | Active Folder | Current PDF | Status & Holds |
+| # | Programme | Active Folder | Current PDF | State, Frozen SHA, Key Limitations & Holds |
 |---|---|---|---|---|
-| 1 | **LANSA** | [`paper/jomission_lansa_v6/`](./jomission_lansa_v6/) | [`main.pdf`](./jomission_lansa_v6/main.pdf) | **Active (`v6`)**; integrates `P0–P18` & all 28 Lean 4.28.0 theorems (`T1–T14`); frozen `v5` preserved in `_archive/` |
-| 2 | **LANSA-SCZ** | [`paper/jomission_scz/`](./jomission_scz/) | [`main.pdf`](./jomission_scz/main.pdf) | **Active**; `SCZ-H0–H3`, `M1–M4`, `M3b` (5-seed rates recovered), `M3c` (symmetric edge scope + `0.5.17` bridge), Lean `T1–T13`; `SCZ-P0–P3` external validation held on `media-2.xlsx` |
-| 3 | **Fixation-GLO** | [`paper/jomission_fixation_glo_v2_wx/`](./jomission_fixation_glo_v2_wx/) | [`main.pdf`](./jomission_fixation_glo_v2_wx/main.pdf) | **Active** (`main-jaxfne` peer lane); `seed 2026` & `Fixation-OGLO` locked |
-| 4 | **AGSDR** | [`paper/jomission_agsdr/`](./jomission_agsdr/) | [`main.pdf`](./jomission_agsdr/main.pdf) | **Active** (`main-jaxfne` peer lane); `P0–P5b` & Lean `T1–T27` |
-| 5 | **Fixation-OGLO** | *(held prospective)* | — | **Locked** behind owner acceptance of `Fixation-GLO` and omission firewall |
-| 6 | **Multiscale Propofol** | [`paper/jomission_propofol_multiscale/`](./jomission_propofol_multiscale/) | [`main.pdf`](./jomission_propofol_multiscale/main.pdf) | **Exploratory Draft (`BLOCKED_ON_PRIMARY_DATA`)**; literature-constrained macaque model, non-clinical; `J8`/`J7` empirical unclosed |
+| 1 | **LANSA (v6)** | [`paper/jomission_lansa_v6/`](./jomission_lansa_v6/) | [`main.pdf`](./jomission_lansa_v6/main.pdf) | **FROZEN (`a540020a`, verifier `b8d9aca7`)**; `P0–P19` + 28 Lean 4.28.0 theorems (`T1–T14`), blank metadata. Limitations: `P11` local-column theta gap, partial `P16`/`P18` attribution. Holds: owner metadata, venue, `main` push. *(Historical score: `99.25` at `a540020a`, not current quality estimate.)* |
+| 2 | **LANSA-SCZ** | [`paper/jomission_scz/`](./jomission_scz/) | [`main.pdf`](./jomission_scz/main.pdf) | **QUALIFIED (`4fb2dc60`, verifier `b8d9aca7`)**; `SCZ-H0–H3`, `M1–M4`, `M3b`, `M3c`, `M2b` (`NULL_OR_INCONCLUSIVE` preserved), Lean `T1–T13`, blank metadata. Blocker: `SCZ-P0–P3` external validation held on `media-2.xlsx`. *(Historical score: `99.25` at `4fb2dc60`, not current quality estimate.)* |
+| 3 | **Fixation-GLO** | [`paper/jomission_fixation_glo_v2_wx/`](./jomission_fixation_glo_v2_wx/) | [`main.pdf`](./jomission_fixation_glo_v2_wx/main.pdf) | **FROZEN (`2f8b1ac9`, `25/25` SHA-256 manifest, 15 pp.)**; blind `CONF_SEEDS_8` (`5R/3P/1F/1I`) + `PRED_CONF_SEEDS_8` Tier 2 (`5/6` confirmed, `P-D` unconfirmed, `U-2` `oos_rmse = 2.014 Hz`). Limitations: `P3 = FAILED`, weak top-down feedback (`≤ 0.124 Hz`), `4/6` sloppy FIM directions. Holds: owner decision packet `D1–D4`. *(Unscored post-freeze; stale pre-overhaul: `77.3` at `0eb0d40`.)* |
+| 4 | **AGSDR** | [`paper/jomission_agsdr/`](./jomission_agsdr/) | [`main.pdf`](./jomission_agsdr/main.pdf) | **QUALIFIED (`4fb2dc60`, CRN/checkpoint fix `5da126c7`)**; `P0–P5e` (`0/5` Beat-All negative preserved), Lean 4.28.0 theorems. Holds: owner metadata, venue, `main` push. *(Historical score: `99.00` at `4fb2dc60`, not current quality estimate.)* |
+| 5 | **Fixation-OGLO** | *(no manuscript yet)* | — | **Stage 2 Blind Dev Complete** (`d7cc9902` spec; Stages 0–1 `e385ab34`/`94ec3342`). Milestones: 12-cond paradigm + disjoint seeds + causal entrainment (`p_sf = 0.0078`) + STD antagonism flips `p3` `−1.11 → +0.52 Hz` & pooled `−0.20 → +0.57 Hz` (`p_sf = 0.0078`). Open: `fx_t0_amp = 0.568` threshold, `p4` `ctrl_sum > main_sum`, `D-OM-1..3`, `OGLO_CONF_SEEDS_8` & `/mnt/f/nwb-omission` firewall. |
+| 6 | **Multiscale Propofol** | [`paper/jomission_propofol_multiscale/`](./jomission_propofol_multiscale/) | [`main.pdf`](./jomission_propofol_multiscale/main.pdf) | **Exploratory Draft v2 (`eac4e01f`)**; literature-constrained macaque model, non-clinical; `J8`/`J7` empirical unclosed. |
 
 ## Archived Historical & Frozen Lineages (`paper/_archive/`)
 
