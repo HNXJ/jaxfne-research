@@ -77,4 +77,47 @@ zero human dependencies for computational execution. One external dependency
 remains for primary empirical calibration: authorized session-level macaque
 recordings.
 
+\section*{S4. Five-Model Ladder (\texttt{M0}--\texttt{M4}) and Three-Way Dosing Variance Shares}
+
+\begin{table}[h]
+\centering
+\small
+\caption{Five-model competing ladder on held-out targets (five unseen seeds,
+$C_e=5.0\,\mu\mathrm{g\,mL^{-1}}$, $T=4500\,\mathrm{ms}$, burn-in $500\,\mathrm{ms}$).
+Empirical pre-DBS slow-wave coherence shift is $+0.0947$.}
+\label{tab:s_m0_m4}
+\begin{tabular}{lrrrrr}
+\toprule
+Model & SSE$_{\mathrm{norm}}$ & FR RMSE (Hz) & $\Delta_{\mathrm{sw}}$ Coh. & Pair RMSE & $r_{\mathrm{pair,sw}}$ \\
+\midrule
+M0 Indep.\ NMM & 621.55 & 1.195 & $-0.0002$ & 0.1114 & $-0.093$ \\
+M1 Shared OU & 626.78 & 1.203 & $+0.1078$ & 0.1119 & $-0.004$ \\
+M2 Cort.\ rec. & 624.71 & 0.962 & $-0.0040$ & 0.1123 & $-0.075$ \\
+M3 Open-loop TC & 624.38 & 0.913 & $-0.0018$ & 0.1125 & $-0.081$ \\
+M4 Closed-loop TC & 613.60 & 1.010 & $-0.0017$ & 0.1113 & $-0.080$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\small
+\caption{Three-way uncertainty variance decomposition for peak firing-rate
+suppression (dB) across protocols \texttt{P1}--\texttt{P6} ($6.6\,\mathrm{kg}$
+macaque reference; non-clinical).}
+\label{tab:s_dosing_3way}
+\begin{tabular}{lrrrr}
+\toprule
+Protocol & Med.\ Sup.\ (dB) & Param.\ ($B=50$) & Struct.\ (M0--M4) & PK ($\pm 25\%$) \\
+\midrule
+P1 single bolus & $-1.16$ & 2\% & 0\% & 98\% \\
+P2 slow infusion & $-15.40$ & 8\% & 0\% & 92\% \\
+P3 rapid infusion & $-20.26$ & 87\% & 5\% & 9\% \\
+P4 repeated pulsed & $-19.11$ & 35\% & 2\% & 63\% \\
+P5 matched fast & $-20.31$ & 91\% & 5\% & 4\% \\
+P6 steady + recovery & $-19.70$ & 61\% & 3\% & 36\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \end{document}
