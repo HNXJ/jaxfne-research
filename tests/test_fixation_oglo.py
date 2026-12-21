@@ -261,3 +261,81 @@ def test_stage2_blind_screen_receipt_invariants() -> None:
     s2d_p3 = data["spiking_arms"]["S2_D_NoSTD_SmoothOnset_Quad"]["O_ident_by_pos_hz"]["p3"]["PFC"]["mean"]
     s2c_p3 = data["spiking_arms"]["S2_C_SymITI_SmoothOnset_Quad"]["O_ident_by_pos_hz"]["p3"]["PFC"]["mean"]
     assert abs(pc["nostd_O_ident_p3_PFC"]["mean"] - (s2d_p3 - s2c_p3)) < 1e-12
+
+
+def test_theorem_oglo2_divnorm_equalizes_dual_bank() -> None:
+    from jomission.fixation_oglo import verify_theorem_oglo2_divnorm_np
+
+    res = verify_theorem_oglo2_divnorm_np()
+    # Unnormalized dual-bank ctrl inflates norm by sqrt(2)
+    assert abs(res["raw_ctrl_over_main_ratio"] - math.sqrt(2.0)) < 1e-12
+    # Divisive normalization bounds norms < 1.0 and equalizes ratio near 1.0
+    assert res["divnorm_main_norm"] < 1.0
+    assert res["divnorm_ctrl_norm"] < 1.0
+    assert res["divnorm_ctrl_over_main_ratio"] < 1.05
+    assert res["zero_input_divnorm_norm"] == 0.0
+
+
+def test_stage3_blind_screen_receipt_invariants() -> None:
+    import json
+    from pathlib import Path
+    from jomission.fixation_oglo import OGLO_STAGE3_ARM_NAMES
+    from jomission.fixation_oglo.oglo_mechanisms import SLOT_NAMES
+
+    receipt_path = (
+        Path(__file__).resolve().parents[1]
+        / "results"
+        / "fixation_oglo"
+        / "fixation_oglo_stage3_blind_screen_v1.json"
+    )
+    assert receipt_path.exists(), f"Missing Stage 3 receipt: {receipt_path}"
+    data = json.loads(receipt_path.read_text(encoding="utf-8"))
+
+    # Strict blind firewall & zero-shortcut invariants
+    assert data["empirical_omission_data_accessed"] is False
+    assert data["oglo_conf_seeds_executed"] is False
+    assert data["seed_2026_executed"] is False
+    assert data["use_is_stim_flag"] is False
+    assert data["symmetric_iti_decay"] is True
+    assert data["continuous_amp_env_iti_decay"] is True
+    assert data["v4_direct_bypass"] == 0.0
+    assert data["zero_u_ab_oracle_in_pfc"] is True
+    assert data["k_v"] == 0.0
+    assert data["oglo_dev_seeds_8"] == OGLO_DEV_SEEDS_8
+    assert set(data["spiking_arms"].keys()) == set(OGLO_STAGE3_ARM_NAMES)
+
+    for arm in OGLO_STAGE3_ARM_NAMES:
+        ad = data["spiking_arms"][arm]["admissibility"]
+        assert ad["all_pass"] is True, f"{arm} failed admissibility: {ad}"
+        assert set(data["spiking_arms"][arm]["slot_9_diagnostics_intact"]["amp"].keys()) == set(SLOT_NAMES)
+        if arm != "S3_D_RelEnv_DivNormH_NoSTD":
+            assert data["spiking_arms"][arm]["intact_LO_hz"]["V1"]["mean"] > 1.0
+
+    # Key Stage 3 outcomes
+    s3c = data["spiking_arms"]["S3_C_RelEnv_DivNormH_Quad"]
+    s3d = data["spiking_arms"]["S3_D_RelEnv_DivNormH_NoSTD"]
+    assert s3c["blank_delay_diagnostics"]["fx_mean_gate_neg"]["mean"] < 0.01
+    assert s3c["O_temp_vs_fx_hz"]["PFC"]["mean"] > 1.0
+    assert s3c["O_ident_pooled_hz"]["PFC"]["mean"] > 0.20
+    assert s3d["O_ident_by_pos_hz"]["p2"]["PFC"]["mean"] > 1.0
+    assert s3d["O_ident_by_pos_hz"]["p3"]["PFC"]["mean"] > 0.5
+    assert s3d["O_ident_by_pos_hz"]["p4"]["PFC"]["mean"] > 0.5
+
+    # Pre-registered paired contrasts (8/8 seeds, exact sign-flip)
+    pc = data["paired_contrasts"]
+    for key in (
+        "divnorm_O_ident_p2_PFC",
+        "divnorm_O_ident_p3_PFC",
+        "divnorm_O_ident_p4_PFC",
+        "divnorm_O_ident_pooled_PFC",
+        "detune_s3_selectivity",
+        "detune_s3_O_temp_fx_PFC",
+        "detune_s3_O_temp_delay_PFC",
+    ):
+        assert pc[key]["mean"] > 0.0
+        assert pc[key]["exact_sign_flip_p_two_sided"] < 0.01
+
+    # Arithmetic check: paired contrast mean == difference of arm means
+    s3c_p4 = s3c["O_ident_by_pos_hz"]["p4"]["PFC"]["mean"]
+    s3b_p4 = data["spiking_arms"]["S3_B_RelEnv_Quad"]["O_ident_by_pos_hz"]["p4"]["PFC"]["mean"]
+    assert abs(pc["divnorm_O_ident_p4_PFC"]["mean"] - (s3c_p4 - s3b_p4)) < 1e-12

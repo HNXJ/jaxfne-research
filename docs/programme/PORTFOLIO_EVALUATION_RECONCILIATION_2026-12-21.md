@@ -1,6 +1,6 @@
 # JaxFNE-Research — Portfolio Evaluation Reconciliation (2026-12-21)
 
-- **Reconciled Baseline:** `dev@94ec3342` · `origin/dev@eac4e01f` (includes peer propofol v2 merge) · `Fixation-OGLO` Stage 2 sealed at `d7cc9902` and completed (`QUALIFIED_WITH_MINOR_EDITS` by critic `28df4033`)
+- **Reconciled Baseline:** `dev@bed7f955` · `Fixation-OGLO` Stage 3 sealed at `552f9654` and completed (`QUALIFIED` by critic `e364d7e3`)
 - **Canonical Evaluation Authority:** `/home/hamm/workspace/dev/ocma/method/review_rubric.md` (prospective multidimensional $\mathcal{Q} = (V, E, C)$ + Communication; empirical PDF-only landmark calibration `n = 63`, Round 3 mean `87.5`, range `83–91`, `0/18 > 95`)
 - **Governance:** No new universal numerical acceptance thresholds introduced; no retrospective portfolio rescoring; no iterative score-improvement loops; existing owner unanimous `>97` gate preserved pending explicit owner amendment.
 
@@ -64,13 +64,17 @@ Under OCMA's strict PDF-only landmark calibration (`n = 63` high-effort reviews 
   - **Stage 1 `fx` step-kick hypothesis cleanly falsified:** Symmetric ITI decay drives `fx_t0_ev_sum = 0.0`, and `gate_pos`-gated smooth onset gives exact null `S2_C − S2_B = 0.0000 (p_sf = 1.0000)`, yet `fx_t0_amp = 0.568` (`S2_C`, nearly 5× `amp_th = 0.12`) because `(ox, oy)` oscillator carryover returns **in phase** across the integer-multiple `2.0 s` ITI (`= 2 × 1.0 s`).
   - **Causal frequency entrainment re-confirmed (8/8 seeds):** `S2_C − S2_E` gives `selectivity = +0.7114` (`p_sf = 0.0078`) and `O_temp_vs_delay_PFC = +2.4457 Hz` (`p_sf = 0.0078`).
 
+- [x] **Stage 3 blind screen (`552f9654` → completed `485.4 s`, critic `e364d7e3`: `QUALIFIED`):**
+  - **Scale-free `fx` quenching (`S3_B`):** `fx_mean_gate_neg = 0.000` (zero trial-boundary resets!), flipping `O_temp_vs_fx_PFC` from `−2.42 Hz` (Stage 2) to **`+1.99 Hz`** (`S3_B`), **`+1.82 Hz`** (`S3_C`), and **`+3.71 Hz`** (`S3_D`).
+  - **Theorem OGLO-2 divisive basis normalization (`S3_C − S3_B`, 8/8 seeds, all `p_sf = 0.0078`):** `p2 +0.183 Hz`, `p3 +0.625 Hz`, `p4 +0.749 Hz`, `pooled +0.519 Hz`, `diff_pred_sum_p4 +0.1004` — lifting `S3_C` (dynamic STD intact, `LO_V1 = +1.70 Hz`) to `O_ident_PFC = +1.00 / −0.49 / +0.46 / +0.32 Hz` (`fx = 0.000, D = 0.117, O = 0.658, sel = +0.541, O_fx = +1.82, O_del = +1.48 Hz`).
+  - **All-positive `p2/p3/p4` under static STD (`S3_D`):** `O_ident_PFC = +2.23 / +0.94 / +0.77 Hz` (pooled **`+1.31 Hz`**; `S3_D − S3_C`: `p2 +1.233, p3 +1.433, pooled +0.992 Hz, p_sf = 0.0078`), confirming dynamic V1 STD as the remaining source of `p3` negativity.
+  - **Causal frequency entrainment (`S3_C − S3_E`, 8/8 seeds, all `p_sf = 0.0078`):** `selectivity = +0.7870`, `O_temp_vs_fx_PFC = +1.1052 Hz`, `O_temp_vs_delay_PFC = +2.3895 Hz`.
+
 ### Remaining Open Scientific Questions
-1. **Stage 3 oscillator amplitude calibration / envelope:** Calibrate `amp_th` (or self-normalized phase gating) to the realized multi-pulse steady-state oscillator amplitude (`fx_t0_amp = 0.568`) so `fx_mean_gate_neg → ~0` without trial-boundary resets.
-2. **Stage 3 `p4` prediction-sum gap:** Diagnose why `ctrl_sum = 1.185` exceeds `main_sum = 0.889` at `p4` even in `S2_D` (static STD), separating `W_pred` learning rate / `h(z2)` overlap vs `B`-deviant transition predictability at `p4`.
-3. Canonical macaque `531 ms` slot grid check (owner-reserved decision `D-OM-3`) and final `D-OM-1/2` paradigm decisions.
-4. Prospective blind confirmation on reserved `OGLO_CONF_SEEDS_8 = [3027..3034]` (requires explicit owner authorization).
-5. Empirical omission unblinding against `/mnt/f/nwb-omission` (strictly locked until authorized).
-6. Draft manuscript, figures, Lean 4 theorems (beyond existing `OMISSION_MATHEMATICAL_SPEC` Theorems 1–3), and provenance manifest.
+1. **Prospective blind confirmation spec (`OGLO_CONF_SEEDS_8 = [3027..3034]`):** Candidate frozen architecture **`S3_C_RelEnv_DivNormH_Quad`** (dynamic STD intact, `LO_V1 = +1.70 Hz`, `fx = 0.000`, `O_fx = +1.82`, `O_del = +1.48`, `O_ident_pooled = +0.32 Hz`) vs `S3_D` mechanistic ablation — requires explicit owner authorization before executing reserved confirmation seeds.
+2. Canonical macaque `531 ms` slot grid check (`D-OM-3`) and final `D-OM-1/2` paradigm decisions.
+3. Empirical omission unblinding against `/mnt/f/nwb-omission` (strictly locked until authorized).
+4. Draft manuscript, figures, Lean 4 theorems (beyond existing `OMISSION_MATHEMATICAL_SPEC` Theorems 1–3), and provenance manifest.
 
 ---
 
