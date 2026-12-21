@@ -6,6 +6,12 @@ from pathlib import Path
 
 import numpy as np
 
+from jomission.fixation_boat.glo_cascade import (
+    C3_TAU1_NP,
+    C3_TAU2_NP,
+    cascade_rbf_features_np,
+    exact_cascade_trace_step_np,
+)
 from jomission.fixation_boat.glo_replication_eval import (
     bivariate_granger_var,
     calibrated_null_prevalence,
@@ -206,3 +212,45 @@ def test_hardened_grader_blocks_p6_p7_p9_when_p5_fails() -> None:
     assert grades["P7"]["note"] == "unestablished_population_go"
     assert grades["P9"]["grade"] == "INCONCLUSIVE"
     assert grades["P9"]["note"] == "unestablished_pfc_e_go"
+
+
+def test_exact_cascade_trace_timestep_invariance_and_iti() -> None:
+    """Verify closed-form 2-stage cascade is invariant across dt in {2.0, 1.0, 0.5} ms and 2.0 s ITI."""
+    z1_0 = np.zeros_like(C3_TAU1_NP)
+    z2_0 = np.zeros_like(C3_TAU2_NP)
+    drv = np.zeros_like(C3_TAU1_NP)
+    drv[: len(drv) // 2] = 0.70
+
+    # 1) Active drive for 0.50 s comparing dt = 2.0, 1.0, 0.5 ms
+    results = {}
+    for dt_ms in (2.0, 1.0, 0.5):
+        dt_s = dt_ms * 1e-3
+        n_steps = int(round(0.50 / dt_s))
+        z1, z2 = z1_0.copy(), z2_0.copy()
+        for _ in range(n_steps):
+            z1, z2 = exact_cascade_trace_step_np(z1, z2, drv, dt_s, clip_bounds=None)
+        results[dt_ms] = (z1, z2)
+
+    # Single-step closed-form reference over 0.50 s
+    z1_ref, z2_ref = exact_cascade_trace_step_np(z1_0, z2_0, drv, 0.50, clip_bounds=None)
+    for dt_ms, (z1, z2) in results.items():
+        assert np.max(np.abs(z1 - z1_ref)) < 1e-6, f"z1 drift at dt={dt_ms} ms"
+        assert np.max(np.abs(z2 - z2_ref)) < 1e-6, f"z2 drift at dt={dt_ms} ms"
+
+    # 2) Continuous 2.0 s ITI decay (drv=0): exact single-step matches 1000 x 2 ms substeps
+    z1_iti_ref, z2_iti_ref = exact_cascade_trace_step_np(z1_ref, z2_ref, np.zeros_like(drv), 2.0, clip_bounds=None)
+    z1_s, z2_s = z1_ref.copy(), z2_ref.copy()
+    for _ in range(1000):
+        z1_s, z2_s = exact_cascade_trace_step_np(z1_s, z2_s, np.zeros_like(drv), 0.002, clip_bounds=None)
+    assert np.max(np.abs(z1_s - z1_iti_ref)) < 1e-6
+    assert np.max(np.abs(z2_s - z2_iti_ref)) < 1e-6
+
+    # 3) Boundedness and non-empty RBF features under repeated stimulation
+    z1, z2 = z1_0.copy(), z2_0.copy()
+    for _ in range(4):
+        z1, z2 = exact_cascade_trace_step_np(z1, z2, drv, 0.35, clip_bounds=(0.0, 1.0))
+        z1, z2 = exact_cascade_trace_step_np(z1, z2, np.zeros_like(drv), 0.65, clip_bounds=(0.0, 1.0))
+    assert np.all((z1 >= 0.0) & (z1 <= 1.0))
+    assert np.all((z2 >= 0.0) & (z2 <= 1.0))
+    h = cascade_rbf_features_np(z2)
+    assert np.linalg.norm(h) > 0.0
