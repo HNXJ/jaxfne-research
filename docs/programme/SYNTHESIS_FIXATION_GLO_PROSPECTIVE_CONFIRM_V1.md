@@ -16,7 +16,7 @@ Single-shot blind evaluation of frozen `B8_A_GainMatched_DualSign` on `CONF_SEED
 - **Local synaptic adaptation (short-term depression, STD)** is the primary generator of **local oddball (LO) responses** across the sensory hierarchy (`V1`, `V4`) and propagates into `PFC` LO, while **opposing** `PFC` global oddball (GO) generation by attenuating repeated `P1 → P4` cascade buildup.
 - **Global contextual computation** (smooth 2-stage continuous-time trace cascade `C3`, online sequence-expectation plasticity `W_pred`, and gain-normalized dual-sign prediction error `err_pfc_gain = 0.70`) is the primary generator of **genuine `P4` `PFC` global oddball responses**, remaining anatomically sparse and absent at the population level in `V1`.
 
-Every single one of the **7 physiological admissibility checks passed** on blind confirmation (`M_Confirm_Selected` mean `P4` rates: `V1 E = 6.22, PV = 1.19, SST = 0.32 Hz`; `V4 E = 6.04, PV = 3.28, SST = 1.41 Hz`; `PFC E = 12.10, PV = 8.15, SST = 3.63 Hz`; `FSI V1/V4/PFC = 0.811 / 0.814 / 0.686`; `PFC_tgt ΔP4 = +22.74 Hz < 30 Hz`; `|V1 GO|/|PFC GO| = 0.035 < 0.15`; `V1 GO prev = 1.04% ≤ 2.0%`; `PFC allE ΔP4 = +1.99 Hz > ΔP3 = +0.35 Hz > 0`).
+Every single one of the **7 physiological admissibility checks passed** on blind confirmation (`M_Confirm_Selected` mean `P4` rates: `V1 E = 6.22, PV = 1.19, SST = 0.31 Hz`; `V4 E = 6.04, PV = 3.28, SST = 1.41 Hz`; `PFC E = 12.10, PV = 8.15, SST = 3.63 Hz`; `FSI V1/V4/PFC = 0.811 / 0.814 / 0.686`; `PFC_tgt ΔP4 = +22.74 Hz < 30 Hz`; `|V1 GO|/|PFC GO| = 0.035 < 0.15`; `V1 GO prev = 1.04% ≤ 2.0%`; `PFC allE ΔP4 = +1.99 Hz > ΔP3 = +0.35 Hz > 0`).
 
 ---
 
@@ -28,17 +28,17 @@ Active-channel stimulus-on means measured from `M_Confirm_Selected` across **all
 |---|---|---|---|---|---|---|---|
 | **`V1 LO` (Hz)** | `+1.81` | `+1.81` | `+0.25` | `+0.25` | **`+1.562`** `[1.427, 1.696]`, `+9.74`, **`0.0078`** | `−0.000` `[−0.000, 0.000]`, `−0.21`, `0.6250` | `−0.000` `[−0.001, 0.000]`, `−0.32`, `0.4375` |
 | **`V4 LO` (Hz)** | `+3.98` | `+3.97` | `+1.21` | `+1.20` | **`+2.773`** `[1.790, 3.755]`, `+2.36`, **`0.0078`** | `+0.007` `[−0.025, 0.039]`, `+0.18`, `0.6016` | `−0.012` `[−0.060, 0.037]`, `−0.20`, `0.5859` |
-| **`PFC LO` (Hz)** | `+6.98` | `+6.88` | `+2.69` | `+2.18` | **`+4.495`** `[2.552, 6.437]`, `+1.94`, **`0.0078`** | `+0.305` `[−0.760, 1.369]`, `+0.24`, `0.5469` | `−0.412` `[−2.024, 1.201]`, `−0.21`, `0.5938` |
-| **`PFC GO` (Hz)** | **`+1.64`** | `+0.52` | **`+3.52`** | `+0.34` | `−0.850` `[−1.855, 0.155]`, `−0.71`, `0.1016` | **`+2.152`** `[0.970, 3.334]`, `+1.52`, **`0.0078`** | **`−2.054`** `[−2.878, −1.229]`, `−2.08`, **`0.0078`** |
+| **`PFC LO` (Hz)** | `+6.98` | `+6.88` | `+2.69` | `+2.18` | **`+4.495`** `[2.552, 6.437]`, `+1.94`, **`0.0078`** | `+0.304` `[−0.760, 1.369]`, `+0.24`, `0.5469` | `−0.412` `[−2.024, 1.201]`, `−0.21`, `0.5938` |
+| **`PFC GO` (Hz)** | **`+1.64`** | `+0.52` | **`+3.52`** | `+0.34` | `−0.850` `[−1.855, 0.155]`, `−0.71`, `0.1016` | **`+2.152`** `[0.970, 3.334]`, `+1.52`, **`0.0078`** | **`−2.053`** `[−2.878, −1.229]`, `−2.08`, **`0.0078`** |
 | **`PFC GO exc%`** | **`+5.61%`** | `−1.09%` | **`+14.39%`** | `+3.42%` | **`−6.65%`** `[−12.79, −0.51]`, `−0.91`, **`0.0312`** | **`+8.84%`** `[4.62, 13.06]`, `+1.75`, **`0.0078`** | **`−4.27%`** `[−7.89, −0.65]`, `−0.99`, **`0.0312`** |
 
 ### Mechanistic Specialization & Interaction
 1. **Sensory LO specialization:** In `V1` and `V4`, `STD` drives virtually the entire LO response (`+1.562` and `+2.773 Hz`, `p_sf = 0.0078`), while contextual plasticity has no detectable effect (`−0.000` and `+0.007 Hz`, `p_sf ≥ 0.60`; note nonsignificance does not establish exact zero).
 2. **Higher-order GO specialization:** In `PFC`, contextual cascade + online plasticity drives both GO magnitude (`+2.152 Hz`, `p_sf = 0.0078`) and GO prevalence above calibrated split-half null (`+8.84%`, `p_sf = 0.0078`). Item 3 verifies genuine `P4` generation: `PFC allE ΔP4 = +1.991 Hz (p = 0.0078)` vs `ΔP3 = +0.349 Hz (p = 0.1016 ns)`, driven by targeted extragranular neurons (`sp_pfc_tgt ΔP4 = +22.74 Hz, p = 0.0078` vs `sp_pfc_unt ΔP4 = +0.43 Hz, p = 0.0391`).
-3. **Antagonistic `STD × Context` interaction:** Removing dynamic STD (`STD−`) while keeping mean conductance matched **more than doubled** `PFC GO` (`+1.64 → +3.52 Hz`) and nearly tripled `PFC GO` excess prevalence (`+5.61% → +14.39%`), producing a strong negative `STD × Context` interaction (`−2.054 Hz, p_sf = 0.0078; −4.27%, p_sf = 0.0312`). Biologically, sensory STD preserves local novelty signaling in `V1`/`V4` at the cost of dampening the repeated `P1 → P4` stimulus drive that charges the slow contextual cascade.
+3. **Antagonistic `STD × Context` interaction:** Removing dynamic STD (`STD−`) while keeping mean conductance matched **more than doubled** `PFC GO` (`+1.64 → +3.52 Hz`) and nearly tripled `PFC GO` excess prevalence (`+5.61% → +14.39%`), producing a strong negative `STD × Context` interaction (`−2.053 Hz, p_sf = 0.0078; −4.27%, p_sf = 0.0312`). Biologically, sensory STD preserves local novelty signaling in `V1`/`V4` at the cost of dampening the repeated `P1 → P4` stimulus drive that charges the slow contextual cascade.
 4. **Role of top-down feedback (direct paired contrasts, `Intact − Ablate`):**
    - `PFC → V4` ablation yields small modulatory shifts: `PFC LO = +0.124 Hz [0.032, 0.216], p_sf = 0.0312`; `V4 LO = +0.036 Hz [0.002, 0.070], p_sf = 0.0547`; `PFC GO = +0.061 Hz [−0.023, 0.145], p_sf = 0.1328`; `GC_GO_early = +0.014 [0.002, 0.026], p_sf = 0.0234`; `V1 LO/GO = 0.000 Hz`.
-   - `V4 → V1` ablation yields negligible shifts across all 10 metrics (`PFC GO = −0.014 Hz [−0.041, 0.013], p_sf = 0.2969`; all `|Δ| ≤ 0.014 Hz`, all `p_sf ≥ 0.094`).
+   - `V4 → V1` ablation yields negligible shifts across all 10 metrics (`PFC GO = −0.014 Hz [−0.041, 0.013], p_sf = 0.2969`; all Hz `|Δ| ≤ 0.014 Hz`; `PFC_GO_exc_pct = −0.434%`, all `p_sf ≥ 0.094`).
    - Thus, in `B8_A`, top-down feedback is **modulatory rather than the primary generator** of `PFC GO` magnitude (without claiming zero feedback role).
 
 ---
