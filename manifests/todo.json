@@ -491,6 +491,43 @@
     "downstream_unlock": [],
     "progress": "Blocks 4-8 complete on dev seeds 9701..9899 (held seeds 9901..9930 unexecuted, unsigned spec SPEC_BIOPHYS_OED2_PROSPECTIVE_CONFIRM_V1.md). Key findings: (4) gL bifurcation shift=0.0 on D_per_energy (physical boundary) vs 0.03 on D_optimal (numerical shift), clipped cuts Delta max_jump 6.4x, equal-budget 700-eval winner is A5_multistart_clipped_lm (10.37%/15.31% median); (5) honest null — in-sample grid selection froze w_e=w_c=0.0, strict OOS E/A/T beat D on FS (16.84% vs 21.26%) while D/A led median on RS_StrongAdapt (2.09%); (6) R=64>m=20 shrunk Fisher cond 3658.6->10.5 (cov-deriv dominated), 8-seed recovery peaks at 30 pA (13.99%), Taylor-2 blows up (261.6) vs K=8 QMC (0.53) at CV=0.25; (7) exact g_a*b_a gauge symmetry (rank 7/8, |cos|=1.000) across all 12 cells, P4xO2 lifts s_7 5.8x and breaks spiking AdEx degeneracy (cond 1.28e29->319.1, 2414x compile+run vs cached rate).",
     "retired_because": ""
+   },
+  {
+    "id": "SCI-PROPOFOL-MULTISCALE",
+    "status": "OPEN",
+    "trigger": "owner 2026-12-21: Multiscale propofol empirical calibration, mechanistic prediction and agentic workflow (Stages 0-7)",
+    "goal": "Connect independently qualified PK, PD, biophysical TC-RE (Soplata 2017) and cortical NMM (Liang 2015 / 4-region macaque) models; calibrate against published macaque literature targets; dissect mechanisms; predict IV dosing responses with uncertainty; prepare André primary-data request",
+    "parent_authority": "owner 2026-12-21 SCI-PROPOFOL-MULTISCALE directive; dev@6079d43e; JaxFNE dev@c9d1c144 (read-only)",
+    "principal_delta": "Stages 0-7 complete (literature-constrained; no primary unpublished data accessed; no clinical/human claims)",
+    "required_inputs": [
+     "docs/programme/REF_PROPOFOL_MULTISCALE_CANONICAL.md",
+     "docs/programme/DATA_REQUEST_ANDRE_PROPOFOL_V1.md"
+    ],
+    "frozen": [
+     "docs/programme/SPEC_ASPB_SCP_P1_CONFIRMATORY.md",
+     "held scientific seeds and primary-data access boundary"
+    ],
+    "procedure": "Execute Stages 0-7 on dev seeds 9101..9180 using JaxFNE@c9d1c144 read-only; validate with unit tests, visual figure inspection, and independent read-only critic before dev integration",
+    "acceptance": "Stage 1-5 receipts, 4 visually inspected figures, reproducible notebook, synthesis/proposal/collaborator docs, unit tests, and independent critic ACCEPT verdict complete",
+    "stop_condition": "Any unauthorized primary-data access, clinical/human dosing claims, or violation of protected holds",
+    "artifacts_expected": [
+     "docs/programme/REF_PROPOFOL_MULTISCALE_CANONICAL.md",
+     "docs/programme/DATA_REQUEST_ANDRE_PROPOFOL_V1.md",
+     "docs/programme/NOTE_PROPOFOL_MULTISCALE_WORKFLOW_AND_SYNTHESIS.md",
+     "docs/programme/PROPOSAL_PROPOFOL_MULTISCALE_MANUSCRIPT.md",
+     "docs/programme/SUMMARY_COLLABORATOR_PROPOFOL_MULTISCALE.md",
+     "jomission/propofol_multiscale.py",
+     "notebooks/propofol_multiscale_workflow.ipynb",
+     "tests/test_propofol_multiscale.py",
+     "results/propofol/propofol_stage1_component_qual_v1.json",
+     "results/propofol/propofol_stage2_empirical_targets_v1.json",
+     "results/propofol/propofol_stage3_multiscale_calibration_v1.json",
+     "results/propofol/propofol_stage4_mechanistic_discrimination_v1.json",
+     "results/propofol/propofol_stage5_dosing_predictions_v1.json"
+    ],
+    "downstream_unlock": [],
+    "progress": "Stages 0-7 complete (critic ACCEPT e70d685a; ~412s CPU total). Key findings: (1) caught legacy prototype PK bug missing V_j/V_i (97.6% mass-balance error vs repaired 3.23e-19 L/s) and TC k3_p/v_t_re bugs (spurious awake 1.16 Hz vs canonical 0.0 Hz); (2) Liang 2015 PE remains flat across all 5 controls including 2nd-order synaptic PSPs (preserved honestly); (3) NHP1 calibration 5/6 multistarts converge (tau_ratio=1.998x), strict held-out NHP2 yields 2.33+-0.52x (2.33-2.41x across all ablations); (4) M3 cortical GABA-A drives slowing (30.57->69.16 ms), M5 dynamic TC indistinguishable from matched-DC on mean rate/slowing; (5) 6 IV protocols with uncertainty (P5/P2 matched-dose peak Ce 3.42x; P6 t_LOC=1.0 vs t_ROC=81.5 min). Next step requires André primary data.",
+    "retired_because": ""
    }
      ]
 }

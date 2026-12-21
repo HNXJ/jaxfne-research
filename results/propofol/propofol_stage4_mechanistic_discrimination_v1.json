@@ -1,0 +1,450 @@
+{
+  "schema_version": "jaxfne_research.propofol_stage4_mechanistic_discrimination.v1",
+  "programme": "SCI-PROPOFOL-MULTISCALE",
+  "jaxfne_sha": "c9d1c144e0b57539167d85e09bbaae2ac9e8a372",
+  "research_sha": "6079d43eacdf8c1ba2196b0cc743c32d668a4d61",
+  "jaxfne_file": "/home/hamm/.cache/claude-tmp/_jaxfne_math_work/jaxfne/__init__.py",
+  "elapsed_s": 14.332415580749512,
+  "baseline_full_model": {
+    "awake_rate_hz": 5.482339105030648,
+    "loc_rate_hz": 1.9413267346351522,
+    "rate_drop_hz": 3.541012370395496,
+    "tau_ratio": 2.213498512550469,
+    "log10_sw_ratio": 1.3988809217698759,
+    "loc_alpha_power": 0.36766504887113605,
+    "tc_std_loc": 0.0029558513344256363,
+    "regional_rate_spread_hz": 0.5905871471874651
+  },
+  "part_4a_linearized_jacobian": {
+    "full_model": [
+      {
+        "ce_ug_ml": 0.0,
+        "occ": 0.0,
+        "lambda": 1.0,
+        "q_e_mean_hz": 5.4825570222423465,
+        "q_e_regions_hz": [
+          5.427666219532164,
+          5.57392320297777,
+          5.463828138123196,
+          5.464810528336258
+        ],
+        "max_re_eig_per_s": -32.71369758867696,
+        "tau_dom_ms": 30.56823513420646,
+        "spectral_gap_per_s": 5.971331307442631
+      },
+      {
+        "ce_ug_ml": 1.0,
+        "occ": 0.40089916536990494,
+        "lambda": 1.561069158618377,
+        "q_e_mean_hz": 2.96424904181457,
+        "q_e_regions_hz": [
+          2.946642504987035,
+          2.993588773482441,
+          2.9582891815581402,
+          2.958475707230664
+        ],
+        "max_re_eig_per_s": -20.719458512733823,
+        "tau_dom_ms": 48.263809567485424,
+        "spectral_gap_per_s": 1.8778984282833004
+      },
+      {
+        "ce_ug_ml": 2.0,
+        "occ": 0.7545825071240618,
+        "lambda": 2.0560585028646825,
+        "q_e_mean_hz": 2.0440629719266155,
+        "q_e_regions_hz": [
+          2.035293946157065,
+          2.0586791745659037,
+          2.0411058646400124,
+          2.0411729023434817
+        ],
+        "max_re_eig_per_s": -16.287753684478226,
+        "tau_dom_ms": 61.39582040419558,
+        "spectral_gap_per_s": 0.9453447826479957
+      },
+      {
+        "ce_ug_ml": 3.0,
+        "occ": 0.8823865733471543,
+        "lambda": 2.2349237290809425,
+        "q_e_mean_hz": 1.825628885408326,
+        "q_e_regions_hz": [
+          1.8185455308411878,
+          1.837435869280491,
+          1.823242588707314,
+          1.823291552804311
+        ],
+        "max_re_eig_per_s": -15.1592827312148,
+        "tau_dom_ms": 65.96618176009599,
+        "spectral_gap_per_s": 0.7692600441018376
+      },
+      {
+        "ce_ug_ml": 6.0844269350149585,
+        "occ": 0.9726389271140687,
+        "lambda": 2.3612343242766394,
+        "q_e_mean_hz": 1.6941787869029514,
+        "q_e_regions_hz": [
+          1.688030538987638,
+          1.7044272759170442,
+          1.6921087932582273,
+          1.6921485394488964
+        ],
+        "max_re_eig_per_s": -14.460174568043263,
+        "tau_dom_ms": 69.15545834487938,
+        "spectral_gap_per_s": 0.6716859834683606
+      },
+      {
+        "ce_ug_ml": 5.0,
+        "occ": 0.9584748248231799,
+        "lambda": 2.341411282371324,
+        "q_e_mean_hz": 1.7137281656872994,
+        "q_e_regions_hz": [
+          1.7074446662176084,
+          1.7242020765049784,
+          1.711612439309074,
+          1.711653480717537
+        ],
+        "max_re_eig_per_s": -14.565192268937395,
+        "tau_dom_ms": 68.65683483853901,
+        "spectral_gap_per_s": 0.6857978382347127
+      }
+    ],
+    "no_cort_gabaa": [
+      {
+        "ce_ug_ml": 0.0,
+        "occ": 0.0,
+        "lambda": 1.0,
+        "q_e_mean_hz": 5.4825570222423465,
+        "q_e_regions_hz": [
+          5.427666219532164,
+          5.57392320297777,
+          5.463828138123196,
+          5.464810528336258
+        ],
+        "max_re_eig_per_s": -32.71369758867696,
+        "tau_dom_ms": 30.56823513420646,
+        "spectral_gap_per_s": 5.971331307442631
+      },
+      {
+        "ce_ug_ml": 1.0,
+        "occ": 0.40089916536990494,
+        "lambda": 1.0,
+        "q_e_mean_hz": 5.4825570222423465,
+        "q_e_regions_hz": [
+          5.427666219532164,
+          5.57392320297777,
+          5.463828138123196,
+          5.464810528336258
+        ],
+        "max_re_eig_per_s": -32.71369758867696,
+        "tau_dom_ms": 30.56823513420646,
+        "spectral_gap_per_s": 5.971331307442631
+      },
+      {
+        "ce_ug_ml": 2.0,
+        "occ": 0.7545825071240618,
+        "lambda": 1.0,
+        "q_e_mean_hz": 5.4825570222423465,
+        "q_e_regions_hz": [
+          5.427666219532164,
+          5.57392320297777,
+          5.463828138123196,
+          5.464810528336258
+        ],
+        "max_re_eig_per_s": -32.71369758867696,
+        "tau_dom_ms": 30.56823513420646,
+        "spectral_gap_per_s": 5.971331307442631
+      },
+      {
+        "ce_ug_ml": 3.0,
+        "occ": 0.8823865733471543,
+        "lambda": 1.0,
+        "q_e_mean_hz": 5.4825570222423465,
+        "q_e_regions_hz": [
+          5.427666219532164,
+          5.57392320297777,
+          5.463828138123196,
+          5.464810528336258
+        ],
+        "max_re_eig_per_s": -32.71369758867696,
+        "tau_dom_ms": 30.56823513420646,
+        "spectral_gap_per_s": 5.971331307442631
+      },
+      {
+        "ce_ug_ml": 6.0844269350149585,
+        "occ": 0.9726389271140687,
+        "lambda": 1.0,
+        "q_e_mean_hz": 5.4825570222423465,
+        "q_e_regions_hz": [
+          5.427666219532164,
+          5.57392320297777,
+          5.463828138123196,
+          5.464810528336258
+        ],
+        "max_re_eig_per_s": -32.71369758867696,
+        "tau_dom_ms": 30.56823513420646,
+        "spectral_gap_per_s": 5.971331307442631
+      },
+      {
+        "ce_ug_ml": 5.0,
+        "occ": 0.9584748248231799,
+        "lambda": 1.0,
+        "q_e_mean_hz": 5.4825570222423465,
+        "q_e_regions_hz": [
+          5.427666219532164,
+          5.57392320297777,
+          5.463828138123196,
+          5.464810528336258
+        ],
+        "max_re_eig_per_s": -32.71369758867696,
+        "tau_dom_ms": 30.56823513420646,
+        "spectral_gap_per_s": 5.971331307442631
+      }
+    ],
+    "with_reg_hetero": [
+      {
+        "ce_ug_ml": 0.0,
+        "occ": 0.0,
+        "lambda": 1.0,
+        "q_e_mean_hz": 5.555033548608626,
+        "q_e_regions_hz": [
+          7.236526163231168,
+          6.284234162789247,
+          4.805165900507083,
+          3.8942079679070045
+        ],
+        "max_re_eig_per_s": -32.761642336762065,
+        "tau_dom_ms": 30.523500309320365,
+        "spectral_gap_per_s": 7.932900107408818
+      },
+      {
+        "ce_ug_ml": 1.0,
+        "occ": 0.40089916536990494,
+        "lambda": 1.561069158618377,
+        "q_e_mean_hz": 3.044991451958998,
+        "q_e_regions_hz": [
+          4.154997761622359,
+          3.4536680902537125,
+          2.553782885253282,
+          2.017517070706638
+        ],
+        "max_re_eig_per_s": -20.575764901316184,
+        "tau_dom_ms": 48.600866349130584,
+        "spectral_gap_per_s": 2.873063934741571
+      },
+      {
+        "ce_ug_ml": 2.0,
+        "occ": 0.7545825071240618,
+        "lambda": 2.0560585028646825,
+        "q_e_mean_hz": 2.1149548396042066,
+        "q_e_regions_hz": [
+          2.954579732081959,
+          2.4025166294360583,
+          1.7438089810895907,
+          1.3589140158092174
+        ],
+        "max_re_eig_per_s": -16.1097082546401,
+        "tau_dom_ms": 62.07437057166871,
+        "spectral_gap_per_s": 1.5767477506619005
+      },
+      {
+        "ce_ug_ml": 3.0,
+        "occ": 0.8823865733471543,
+        "lambda": 2.2349237290809425,
+        "q_e_mean_hz": 1.8929743969596586,
+        "q_e_regions_hz": [
+          2.6619549070677673,
+          2.1512272166462587,
+          1.5530666794051238,
+          1.2056487847194848
+        ],
+        "max_re_eig_per_s": -14.987212266945066,
+        "tau_dom_ms": 66.7235495293239,
+        "spectral_gap_per_s": 1.3136780127256005
+      },
+      {
+        "ce_ug_ml": 6.0844269350149585,
+        "occ": 0.9726389271140687,
+        "lambda": 2.3612343242766394,
+        "q_e_mean_hz": 1.7591154716497666,
+        "q_e_regions_hz": [
+          2.4841424624595936,
+          1.9996010804065445,
+          1.438626663612203,
+          1.1140916801207252
+        ],
+        "max_re_eig_per_s": -14.295184465355586,
+        "tau_dom_ms": 69.95362686109455,
+        "spectral_gap_per_s": 1.163282354975417
+      },
+      {
+        "ce_ug_ml": 5.0,
+        "occ": 0.9584748248231799,
+        "lambda": 2.341411282371324,
+        "q_e_mean_hz": 1.7790370408584903,
+        "q_e_regions_hz": [
+          2.5106733464527884,
+          2.0221715240673914,
+          1.4556288867360356,
+          1.1276744061777466
+        ],
+        "max_re_eig_per_s": -14.398994349896649,
+        "tau_dom_ms": 69.44929456182318,
+        "spectral_gap_per_s": 1.1852553528596856
+      }
+    ]
+  },
+  "part_4b_necessity_matrix": {
+    "M1_tc_gabaa": {
+      "metrics": {
+        "awake_rate_hz": 5.482339105030648,
+        "loc_rate_hz": 1.9344938307348325,
+        "rate_drop_hz": 3.547845274295815,
+        "tau_ratio": 2.211167858712388,
+        "log10_sw_ratio": 1.3974494729652465,
+        "loc_alpha_power": 0.36967718581424325,
+        "tc_std_loc": 0.00236217950645127,
+        "regional_rate_spread_hz": 0.5890702501031837
+      },
+      "delta_rate_drop_hz": 0.006832903900319209,
+      "delta_tau_ratio": -0.002330653838081176,
+      "delta_loc_alpha": 0.002012136943107201,
+      "delta_regional_spread_hz": -0.0015168970842813767,
+      "classification": "necessary_for_alpha_oscillation"
+    },
+    "M2_tc_ih": {
+      "metrics": {
+        "awake_rate_hz": 5.477449384413634,
+        "loc_rate_hz": 1.9170623991825964,
+        "rate_drop_hz": 3.560386985231038,
+        "tau_ratio": 2.2105831411325405,
+        "log10_sw_ratio": 1.3974418123971801,
+        "loc_alpha_power": 0.3672765273325367,
+        "tc_std_loc": 0.002923724058747243,
+        "regional_rate_spread_hz": 0.5848538756487849
+      },
+      "delta_rate_drop_hz": 0.019374614835542037,
+      "delta_tau_ratio": -0.002915371417928636,
+      "delta_loc_alpha": -0.00038852153859936234,
+      "delta_regional_spread_hz": -0.005733271538680196,
+      "classification": "necessary_for_alpha_oscillation"
+    },
+    "M3_cort_gabaa": {
+      "metrics": {
+        "awake_rate_hz": 5.482339105030648,
+        "loc_rate_hz": 5.660052817183524,
+        "rate_drop_hz": -0.177713712152876,
+        "tau_ratio": 0.9416921355769918,
+        "log10_sw_ratio": 0.7052677901256627,
+        "loc_alpha_power": 0.5051327747135068,
+        "tc_std_loc": 0.0054635326184162844,
+        "regional_rate_spread_hz": 0.44729241880251447
+      },
+      "delta_rate_drop_hz": -3.718726082548372,
+      "delta_tau_ratio": -1.2718063769734773,
+      "delta_loc_alpha": 0.13746772584237077,
+      "delta_regional_spread_hz": -0.1432947283849506,
+      "classification": "necessary_for_slowing_and_suppression"
+    },
+    "M4_cort_drive": {
+      "metrics": {
+        "awake_rate_hz": 2.7002034595862137,
+        "loc_rate_hz": 0.9195117237365604,
+        "rate_drop_hz": 1.7806917358496532,
+        "tau_ratio": 2.483201632838929,
+        "log10_sw_ratio": 1.4364355303466574,
+        "loc_alpha_power": 0.34887233726875927,
+        "tc_std_loc": 0.0015072384242660335,
+        "regional_rate_spread_hz": 0.31406216706891477
+      },
+      "delta_rate_drop_hz": -1.7603206345458426,
+      "delta_tau_ratio": 0.2697031202884599,
+      "delta_loc_alpha": -0.018792711602376777,
+      "delta_regional_spread_hz": -0.2765249801185503,
+      "classification": "operating_point_shift"
+    },
+    "M5_dynamic_tc_fb": {
+      "metrics": {
+        "awake_rate_hz": 5.469264677434676,
+        "loc_rate_hz": 1.9067385678476003,
+        "rate_drop_hz": 3.562526109587076,
+        "tau_ratio": 2.2147613437322224,
+        "log10_sw_ratio": 1.3991138945608026,
+        "loc_alpha_power": 0.36791223453261446,
+        "tc_std_loc": 2.4628955056567118e-05,
+        "regional_rate_spread_hz": 0.582558000613673
+      },
+      "delta_rate_drop_hz": 0.02151373919158006,
+      "delta_tau_ratio": 0.001262831181753299,
+      "delta_loc_alpha": 0.0002471856614784107,
+      "delta_regional_spread_hz": -0.008029146573792056,
+      "classification": "indistinguishable_from_matched_dc_on_mean_rate_only"
+    },
+    "M6_reg_hetero": {
+      "metrics": {
+        "awake_rate_hz": 5.546667111341924,
+        "loc_rate_hz": 2.001038938104413,
+        "rate_drop_hz": 3.5456281732375112,
+        "tau_ratio": 2.2100504497004967,
+        "log10_sw_ratio": 1.38429218630853,
+        "loc_alpha_power": 0.3668076193691799,
+        "tc_std_loc": 0.002859601638323457,
+        "regional_rate_spread_hz": 1.404655782450182
+      },
+      "delta_rate_drop_hz": 0.0046158028420153485,
+      "delta_tau_ratio": -0.0034480628499724553,
+      "delta_loc_alpha": -0.000857429501956164,
+      "delta_regional_spread_hz": 0.8140686352627169,
+      "classification": "required_for_regional_divergence"
+    }
+  },
+  "part_4b_pk_delay_sensitivity": {
+    "ke0_0.15": {
+      "peak_ce_ug_ml": 8.801760510276138,
+      "t_half_peak_s": 393.0,
+      "ce_at_90min": 0.7642970635441437
+    },
+    "ke0_0.456": {
+      "peak_ce_ug_ml": 9.100851735723289,
+      "t_half_peak_s": 177.0,
+      "ce_at_90min": 0.6001205212867619
+    },
+    "ke0_1.2": {
+      "peak_ce_ug_ml": 9.150140163465705,
+      "t_half_peak_s": 101.0,
+      "ce_at_90min": 0.5743915888188917
+    }
+  },
+  "part_4c_pairwise_interactions": {
+    "M1_x_M2_no_tc_gabaa_and_ih": {
+      "awake_rate_hz": 5.477449384413634,
+      "loc_rate_hz": 1.9156800085599934,
+      "rate_drop_hz": 3.5617693758536406,
+      "tau_ratio": 2.209035481064319,
+      "log10_sw_ratio": 1.3963755351196827,
+      "loc_alpha_power": 0.3693577780762025,
+      "tc_std_loc": 0.002345655004366846,
+      "regional_rate_spread_hz": 0.5846185420718428
+    },
+    "M3_x_M5_no_cort_gabaa_matched_dc": {
+      "awake_rate_hz": 5.469264677434676,
+      "loc_rate_hz": 5.549764593721945,
+      "rate_drop_hz": -0.08049991628726882,
+      "tau_ratio": 0.9214999074822399,
+      "log10_sw_ratio": 0.6985302825405094,
+      "loc_alpha_power": 0.5013081341326464,
+      "tc_std_loc": 2.4628955056567118e-05,
+      "regional_rate_spread_hz": 0.44141236526610594
+    },
+    "M3_x_M4_no_cort_gabaa_no_drive": {
+      "awake_rate_hz": 2.7002034595862137,
+      "loc_rate_hz": 2.80760943920588,
+      "rate_drop_hz": -0.10740597961966625,
+      "tau_ratio": 0.9391027562614935,
+      "log10_sw_ratio": 0.70634719835399,
+      "loc_alpha_power": 0.36476513736113536,
+      "tc_std_loc": 0.003115096674400524,
+      "regional_rate_spread_hz": 0.2824358305319752
+    }
+  },
+  "data_disambiguation_link": "Primary laminar LFP + thalamic recordings + plasma PK assays (DATA_REQUEST_ANDRE_PROPOFOL_V1.md) are required to separate M5 vs matched-DC, M6 regional gradients, and M7 vs EC50."
+}
