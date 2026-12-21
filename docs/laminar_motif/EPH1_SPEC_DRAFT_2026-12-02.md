@@ -330,7 +330,7 @@ ruled in this set; the second set below rules them.
 
 | item | ruling | agent note |
 |---|---|---|
-| engine | `source_feedback` in JaxFNE AdEx, target 0.5.11+; JaxFNE owns the physics implementation, jomission the geometry, intervention and interpretation | the jaxfne session still needs Hamm's word there |
+| engine | `source_feedback` in JaxFNE AdEx, target 0.5.11+; JaxFNE owns the physics implementation, jomission the geometry, intervention and interpretation | done: shipped in jaxfne 0.5.11 (`41beee6a`, `tests/test_adex_source_feedback.py`) |
 | d_r, s_r | published contact distributions | keeps the in vivo field amplitude an independent check |
 | K_E (K_eph,E) | 0.12 nominal, subject to dimensional verification | mV per V/m = mm (checked: 1 mV / (1 V/m) = 1e-3 m); 0.12 mm as in Bikson 2004 |
 | gamma transfer | option (a): accept and declare the underestimate (0.16/0.40 = 0.40 at 50 Hz); never compensate through alpha; frequency correction is a separate lineage | a null on superficial gamma has limited interpretability, declared in advance |
@@ -355,7 +355,7 @@ which seed count, Hamm answered "Adopt, n = 10" (chat, 2026-12-02). Ruled:
 | sigma, T, R_m | 0.3 S/m nominal homogeneous medium; 1750 um reference geometry; R_m mapping provisional, subject to dimensional and geometric checks | |
 | field sources, K_PV, K_SOM | pyramidal cells only (minimal model); K_eph,PV = K_eph,SOM = 0 in the principal sweep, both sensitivity arms kept | |
 | synaptic planes | accept the proposed geometry provisionally; anatomical assumptions documented apart from measured quantities | point values declared in section 4 |
-| JaxFNE | start `source_feedback` under the 0.5.11+ scope as a generic, independently verified primitive; LANSA planes, populations and C stay in jomission | the jaxfne session acts on Hamm's words there |
+| JaxFNE | start `source_feedback` under the 0.5.11+ scope as a generic, independently verified primitive; LANSA planes, populations and C stay in jomission | done: shipped in jaxfne 0.5.11 (`41beee6a`) |
 | order | depth and geometry, engine, pulse schedule and ladder, analysis code and synthetic controls, independent review and seal, paired sweep | |
 | boundary | EPH-1 tests whether ephaptic coupling contributes to the existing spectrolaminar organization, not computational superiority or evolutionary advantage | |
 
