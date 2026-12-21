@@ -464,6 +464,48 @@ def test_prospective_confirm_script_guards_and_spec_alignment() -> None:
     assert conf.FROZEN_CONF_R["use_dual_sign_pe"] is True
     assert conf.FROZEN_CONF_R["err_pfc_gain"] == 0.70
     assert conf.FROZEN_CONF_W == {}
-    assert not conf.OUT_JSON.exists(), "Confirmation receipt must not exist before owner authorization"
+    assert conf.OUT_JSON.exists(), "Archived single-shot confirmation receipt must exist"
     with pytest.raises(RuntimeError, match="REFUSED"):
         conf._check_owner_gate(False, conf.OUT_JSON)
+    # Permanent retirement interlock: even WITH owner flag, re-execution MUST be refused
+    with pytest.raises(RuntimeError, match="REFUSED"):
+        conf._check_owner_gate(True, conf.OUT_JSON)
+
+
+def test_prospective_confirm_receipt_invariants() -> None:
+    """Verify archived single-shot CONF_SEEDS_8 receipt metadata, retirement, and completeness."""
+    c = json.loads((RESULTS / "fixation_glo_prospective_confirm_v1.json").read_text(encoding="utf-8"))
+    assert c["baseline_sha"] == "01c4a7e94956a979ffb49e3f8eadfa213b66ffc6"
+    assert c["selected_architecture"] == "B8_A_GainMatched_DualSign"
+    assert c["conf_seeds_8"] == [2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034]
+    assert c["confirmation_seeds_permanently_retired"] is True
+    assert c["seed_2026_executed"] is False
+    assert c["zero_omissions_verified"] is True
+    assert c["zero_u_ab_oracle_in_pfc"] is True
+    assert c["v4_direct_bypass"] == 0.0
+    assert c["use_is_stim_flag"] is False
+    assert c["k_v_neural_arms"] == 0.0
+    assert c["paired_plasticity_control"] is True
+    assert c["primary_inferential_unit"] == "independent_network_seed_n8"
+    assert c["physiological_admissible"] is True
+    assert all(c["admissibility_checks"].values())
+    assert set(c["arms"].keys()) == {
+        "M_Confirm_Selected",
+        "M_Confirm_StaticW",
+        "M_Confirm_NoSTD_P1P4Matched",
+        "M_Confirm_NoSTD_P1P4Matched_StaticW",
+        "M_Confirm_Ablate_PFC_to_V4_FB",
+        "M_Confirm_Ablate_V4_to_V1_FB",
+    }
+    for adata in c["arms"].values():
+        grades = adata["evaluation"]["proposition_grades"]
+        assert set(grades.keys()) == {f"P{i}" for i in range(1, 11)}
+        for gd in grades.values():
+            assert gd["grade"] in VALID_GRADES
+    assert set(c["factorial_std_x_context"].keys()) == {"V1_LO", "V4_LO", "PFC_LO", "PFC_GO", "PFC_GO_exc_pct"}
+    for tag in ("Confirm_Intact_minus_Ablate_PFC_to_V4", "Confirm_Intact_minus_Ablate_V4_to_V1"):
+        assert len(c["paired_feedback_ablations"][tag]) == 10
+    # Operating-point preservation in P1..P4 matched No-STD arms
+    op = c["operating_points_2x2"]
+    assert op["STD-_Ctx+"]["V4"]["E"] < 10.0
+    assert op["STD-_Ctx+"]["PFC"]["E"] < 15.0
