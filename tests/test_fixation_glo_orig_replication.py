@@ -681,3 +681,31 @@ def test_block10_seedaware_qual_receipt_invariants() -> None:
             assert pmap["Nom_minus_SlowSOA_PFC_GO"] < 0.05
         else:
             assert all(v < 0.05 for v in pmap.values())
+
+
+def test_fixation_glo_freeze_provenance_manifest() -> None:
+    """Verify SHA-256 checksums, byte sizes, holds, and preserved limits in freeze manifest."""
+    import hashlib
+
+    mpath = ROOT / "paper" / "jomission_fixation_glo_v2_wx" / "FREEZE_PROVENANCE_MANIFEST_V1.json"
+    m = json.loads(mpath.read_text(encoding="utf-8"))
+    assert m["freeze_baseline_sha"] == "02a5072489ca9be520b20111fa1a6f3951ff8b60"
+    assert m["programme_status"] == "SCIENTIFIC_CONTENT_FROZEN_PUBLICATION_PREPARATION"
+    assert m["pdf_correspondence_verified"] is True
+    assert m["pdf_verification"]["unresolved_refs_or_citations"] == 0
+    assert m["pdf_verification"]["blank_author_date"] is True
+    assert m["prediction_endpoints_confirmed_vs_unconfirmed"]["P_D"] == "UNCONFIRMED"
+    assert m["holds"]["omission_firewall"] == "LOCKED"
+    assert m["holds"]["fixation_oglo"] == "LOCKED"
+    assert m["holds"]["author_metadata_blank"] is True
+    assert m["holds"]["main_promotion_authorized"] is False
+    assert m["holds"]["publication_authorized"] is False
+    assert m["future_research_opportunities"][0]["id"] == "FUTURE-GLO-NONLINEAR-JOINT-AMP"
+    assert m["future_research_opportunities"][0]["blocking_current_manuscript"] is False
+    assert len(m["artifacts"]) == 25
+    for rel, meta in m["artifacts"].items():
+        p = ROOT / rel
+        assert p.exists(), f"Missing frozen artifact: {rel}"
+        raw = p.read_bytes()
+        assert len(raw) == meta["bytes"], f"Byte mismatch on {rel}"
+        assert hashlib.sha256(raw).hexdigest() == meta["sha256"], f"SHA-256 mismatch on {rel}"

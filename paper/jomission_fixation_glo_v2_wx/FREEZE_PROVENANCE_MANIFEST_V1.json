@@ -1,0 +1,117 @@
+{
+  "schema_version": "fixation_glo_freeze_provenance_v1",
+  "freeze_baseline_sha": "02a5072489ca9be520b20111fa1a6f3951ff8b60",
+  "programme_status": "SCIENTIFIC_CONTENT_FROZEN_PUBLICATION_PREPARATION",
+  "substrate": {
+    "jaxfne_version": "0.5.17",
+    "lean_version": "4.28.0",
+    "lean_theorems": 22,
+    "lean_sorry_count": 0
+  },
+  "pdf_correspondence_verified": true,
+  "pdf_verification": {
+    "page_count": 15,
+    "pdf_bytes": 2234475,
+    "unresolved_refs_or_citations": 0,
+    "blank_author_date": true,
+    "discussion_post_edit_synced": true,
+    "verified_tokens": [
+      "predominantly indirect",
+      "0.0625",
+      "0.877",
+      "0.919",
+      "2.014",
+      "7.37",
+      "2.053",
+      "Remaining biological and identifiability limitations"
+    ]
+  },
+  "seed_ledger": {
+    "dev_seeds_8": {
+      "seeds": [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025],
+      "status": "DEVELOPMENT_ONLY"
+    },
+    "seed_2026": {
+      "seeds": [2026],
+      "status": "PERMANENTLY_RETIRED",
+      "scope": "Autonomous spiking control, spectral bridge, D1 pass, D2_det M5a fail"
+    },
+    "conf_seeds_8": {
+      "seeds": [2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034],
+      "status": "PERMANENTLY_RETIRED",
+      "scope": "Single-shot GLO replication (5R/3P/1F/1I), 7/7 admissibility, 2x2 STD x Context factorial"
+    },
+    "pred_conf_seeds_8": {
+      "seeds": [2035, 2036, 2037, 2038, 2039, 2040, 2041, 2042],
+      "status": "PERMANENTLY_RETIRED",
+      "scope": "Single-shot Tier 2 prediction confirmation (12/12 admissible, 5/6 confirmed, P_D unconfirmed)"
+    }
+  },
+  "prediction_endpoints_confirmed_vs_unconfirmed": {
+    "P_A": "CONFIRMED",
+    "P_B": "CONFIRMED",
+    "P_C": "CONFIRMED",
+    "P_D": "UNCONFIRMED",
+    "U_1": "CONFIRMED",
+    "U_2": "CONFIRMED"
+  },
+  "preserved_negatives_and_limits": [
+    "P_D UNCONFIRMED on PRED_CONF_SEEDS_8: FastSTD-Nom PFC GO = +1.013 Hz [-0.428, +2.453], d_z = +0.588, p_sf = p_Holm = q_BH = 0.0625",
+    "U_2 quantitative linear OOS magnitude failure: oos_rmse_hz = 2.014 Hz vs train_rmse_hz = 0.381 Hz (U_Joint_Rep3_FastSTD: +7.367 Hz obs vs +4.197 Hz linear pred, err = +3.170 Hz)",
+    "P3 FAILED on CONF_SEEDS_8: V1 LO S-M = -0.147 Hz [-1.169, 0.875], p_sf = 0.7422",
+    "P6 PARTIAL (3-area median 1.56% below 2% floor despite PFC 8.85% vs 3.25% calibrated null, p_sf = 0.0391)",
+    "P8 PARTIAL (LO early dGC +0.040 ns, late -0.274)",
+    "P9 PARTIAL (PFC PV GO +0.536 Hz scalar p_sf = 0.0156, cluster p_min = 1.00; SST GO +0.204 Hz ns)",
+    "P10 INCONCLUSIVE (descriptive)",
+    "D2_det M5a FAILED on seed 2026 (AUC_12 = 0.547 < 0.580; M2_MinRNN = 0.608)",
+    "H3a M5c FAILED (0.582 det / 0.512 80/20 vs sufficient-table 0.993/0.791)",
+    "Block 11 identifiability ceiling: D3 is locally D-optimal within the evaluated 9-condition space; g_err two-sidedly bounded (5.07/5.86), tau_STD lower-bounded only (4.18/0.72), 4/6 params (u_STD, tau_1, r_tau, sigma) sloppy",
+    "Minimal 3-eq mediation model cos34 R^2 = -0.549 (duty-cycle gap); 1-param collapses Pi_LO R^2 = 0.441, Pi_GO R^2 = 0.383",
+    "Block 9 mediation non-equivalence: 107.3% point estimate does not prove complete mediation; direct 95% CI [-0.673, +0.641] Hz does not establish zero",
+    "Weak top-down feedback dependence (<= 0.124 Hz across paired ablations)"
+  ],
+  "holds": {
+    "omission_firewall": "LOCKED",
+    "fixation_oglo": "LOCKED",
+    "author_metadata_blank": true,
+    "main_promotion_authorized": false,
+    "publication_authorized": false,
+    "external_communication_authorized": false,
+    "additional_revision_loops_authorized": false
+  },
+  "future_research_opportunities": [
+    {
+      "id": "FUTURE-GLO-NONLINEAR-JOINT-AMP",
+      "title": "Superlinear joint-perturbation amplification (U_Joint_Rep3_FastSTD: +7.367 Hz obs vs +4.197 Hz linear pred)",
+      "blocking_current_manuscript": false,
+      "status": "RECORDED_SEPARATE_LINEAGE_UNSTARTED"
+    }
+  ],
+  "artifacts": {
+    "paper/jomission_fixation_glo_v2_wx/main.tex": {"bytes": 54119, "sha256": "b2d777ba7b1ec96993b7233db03b72d2e345c2b43b3f1bf067ae57bf3104e95d", "role": "manuscript_source"},
+    "paper/jomission_fixation_glo_v2_wx/refs.bib": {"bytes": 5019, "sha256": "864f2fec6ea30332a5a255ace94bab7b75f283a593c9556522463b03375e442c", "role": "bibliography"},
+    "paper/jomission_fixation_glo_v2_wx/main.pdf": {"bytes": 2234475, "sha256": "12d7b90be2c5441d739dd9fa214d52fc0c4284c88a7c48a391ad03e6a4c678eb", "role": "compiled_manuscript_pdf"},
+    "paper/jomission_fixation_glo_v2_wx/figures/fig_glo_1_confirm_dissociation.png": {"bytes": 401958, "sha256": "aab354df06d4b0f97126c0ce02ed8ca55b7f93c120ddca9c280ceebc54b6fbf2", "role": "figure_1"},
+    "paper/jomission_fixation_glo_v2_wx/figures/fig_glo_2_causal_mediation.png": {"bytes": 452539, "sha256": "aecd3c1e01720bf107d8a25c68895286f556c20a6616a2c66e21e8f16e80a316", "role": "figure_2"},
+    "paper/jomission_fixation_glo_v2_wx/figures/fig_glo_3_novel_predictions.png": {"bytes": 513034, "sha256": "704af4b6dc73df36f6f85d8e64c68b2a8daaaf51fad529e6acbf7bec031aaa60", "role": "figure_3"},
+    "paper/jomission_fixation_glo_v2_wx/figures/fig_glo_4_identifiability_oed.png": {"bytes": 482215, "sha256": "336c59a50b5aabbc7eebd8d013bb7a8fc6aeb6e7456df9e56ca04394b2584b8d", "role": "figure_4"},
+    "paper/jomission_fixation_glo_v2_wx/figures/fig7_control_covariance_and_spectral_bridge.png": {"bytes": 515593, "sha256": "735d7130d95bcb487cd956c0779eda74503f2e076d67b9e68a25ef3aa39d4f4a", "role": "figure_5_control"},
+    "results/fixation_boat/fixation_glo_prospective_confirm_v1.json": {"bytes": 4419533, "sha256": "60772ee56a3878e1d9ac9bbf623d7dfd2f80ba4196b119454e4f0987c889bd36", "role": "immutable_confirm_receipt_conf_seeds_8"},
+    "results/fixation_boat/fixation_glo_block10_predictions_confirm_v1.json": {"bytes": 145890, "sha256": "91a8d8ea80681da3616983b58e9040e84afe0b65284bce487c84ff803482f742", "role": "immutable_confirm_receipt_pred_conf_seeds_8"},
+    "results/fixation_boat/fixation_glo_block8_qualification_v1.json": {"bytes": 2965600, "sha256": "94723b2bb5840d7b0266979c55c3b6358ae40da9d3f171b8bc908c10a1397e76", "role": "dev_receipt_block8"},
+    "results/fixation_boat/fixation_glo_block9_mediation_v1.json": {"bytes": 81982, "sha256": "1d0eeab7f616d8eb26c7b0a698092186c182518b0d1646ee55cb87481bbba9c0", "role": "dev_receipt_block9_mediation"},
+    "results/fixation_boat/fixation_glo_block10_predictions_v1.json": {"bytes": 111813, "sha256": "30ddcd38a1151f47338f38189ebbb6d60f98089a6884f33f4eb272eed9bd3ca2", "role": "dev_receipt_block10_predictions"},
+    "results/fixation_boat/fixation_glo_block10_seedaware_qual_v1.json": {"bytes": 111165, "sha256": "3a2f7bb7a4f32f57c99a44da918ce0cbccfeeadc393115272010b58c6bfb26e8", "role": "dev_receipt_block10_seedaware"},
+    "results/fixation_boat/fixation_glo_block11_identifiability_v1.json": {"bytes": 10949, "sha256": "ed18908ce18e8c08f0b1dbd6daf2e6522cef30a67cd78200cd3491684b768b54", "role": "dev_receipt_block11_identifiability"},
+    "docs/programme/SPEC_FIXATION_GLO_PROSPECTIVE_CONFIRM_V1.md": {"bytes": 13673, "sha256": "431dfb72c755950ccef63a0a3e35991d69b8fdf3f9ef0308c558bc9c7fb16e49", "role": "frozen_spec_conf_seeds_8"},
+    "docs/programme/SPEC_FIXATION_GLO_BLOCKS9_11_THEORY.md": {"bytes": 5184, "sha256": "529cfea0b68d69f15f2900e307981a730bfa5af9fa46d2eafaef19eff90cfa92", "role": "frozen_spec_blocks9_11"},
+    "docs/programme/SPEC_FIXATION_GLO_BLOCK10_PREDICTIONS_PROSPECTIVE_V1.md": {"bytes": 10829, "sha256": "7858b704b7c2034ac8a8f79e66e5e88ce98f3cdd5691f748b3833ee787df5181", "role": "frozen_spec_pred_conf_seeds_8"},
+    "docs/programme/SYNTHESIS_FIXATION_GLO_PROSPECTIVE_CONFIRM_V1.md": {"bytes": 11186, "sha256": "ab1d48b4bcece74dd4335ce5a1434f239fbb934d4eaee0b9b8b76d2a804226e6", "role": "synthesis_conf_seeds_8"},
+    "docs/programme/SYNTHESIS_FIXATION_GLO_PREDICTIONS_CONFIRM_V1.md": {"bytes": 4975, "sha256": "60b4ba003a16aa231505c80723ba314d2d8bc11e69d9ef7204d31d58567d6ec6", "role": "synthesis_pred_conf_seeds_8"},
+    "scripts/run_fixation_glo_prospective_confirm_v1.py": {"bytes": 20035, "sha256": "7e3afca32486cf5cf314e615d9f963a41c0ede31035203b1c0888903b361a340", "role": "frozen_runner_conf_seeds_8"},
+    "scripts/run_fixation_glo_block10_predictions_confirm_v1.py": {"bytes": 12460, "sha256": "5457c9ce33684dcd5c4979731288b714b543c230f2436e2aa94ea05b9c3becec", "role": "frozen_runner_pred_conf_seeds_8"},
+    "jomission/fixation_boat/glo_prediction_battery.py": {"bytes": 34197, "sha256": "afb137bd4e7f38f61eb2a2cfa07a23e64e7efc8591064e6dce96b93d6e0f9963", "role": "frozen_prediction_battery"},
+    "jomission/fixation_boat/glo_cascade.py": {"bytes": 3830, "sha256": "250660f07a9159446e07546def7b0f05f03493a68ecf2bc77ea041f0094fea06", "role": "frozen_cascade_module"},
+    "formal/fixation_glo_lean/FixationGloLean/ClosedLoopStability.lean": {"bytes": 12975, "sha256": "ea3c08c8b950b1c6bdeec9402f6e01a50a73a39af98b21e374c7b1fd3cb194b6", "role": "lean4_formal_proofs"}
+  }
+}
