@@ -5433,6 +5433,14 @@
   {
    "path": "results/fixation_boat/fixation_glo_block4_localization_v1.json",
    "first_tracked_commit": "HEAD"
+  },
+  {
+   "path": "results/fixation_boat/fixation_glo_block5_screen_v1.json",
+   "first_tracked_commit": "HEAD"
+  },
+  {
+   "path": "results/fixation_boat/fixation_glo_block6_replication_v1.json",
+   "first_tracked_commit": "HEAD"
   }
  ]
 }

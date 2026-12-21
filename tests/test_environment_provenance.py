@@ -33,5 +33,12 @@ def test_jaxfne_matches_execution_authority():
     from importlib.metadata import version
     want = json.load(open(ROOT / "manifests" / "current_state.json"))["jaxfne_version"]
     assert version("jaxfne") == want, f"jaxfne {version('jaxfne')} != execution authority {want}"
-    pin = f'"jaxfne=={want}"'
-    assert pin in (ROOT / "pyproject.toml").read_text(), "pyproject pin differs from execution authority"
+    # pyproject carries a floor at the latest jaxfne (HN 2026-12-20: "jaxfne >= latest"); the exact
+    # execution authority lives in manifests/current_state.json and must satisfy that floor.
+    from packaging.requirements import Requirement
+    import tomllib
+    deps = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]["dependencies"]
+    reqs = [Requirement(d) for d in deps if Requirement(d).name == "jaxfne"]
+    assert len(reqs) == 1, f"expected one jaxfne requirement, got {reqs}"
+    assert str(reqs[0].specifier).startswith(">="), f"jaxfne requirement {reqs[0]} is not a floor"
+    assert reqs[0].specifier.contains(want), f"execution authority {want} violates {reqs[0]}"
