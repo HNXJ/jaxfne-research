@@ -1,0 +1,64 @@
+# Multiscale Propofol Programme — Workflow Demonstration & Synthesis (`SCI-PROPOFOL-MULTISCALE`)
+
+**Programme ID:** `SCI-PROPOFOL-MULTISCALE`
+**Repository / Engine:** `HNXJ/jaxfne-research` using read-only `HNXJ/jaxfne@dev@c9d1c144e0b57539167d85e09bbaae2ac9e8a372`
+**Epistemic Boundary:** Exploratory literature-constrained computational modeling only. No primary unpublished data accessed, no clinical dosing recommendations, and no monkey-to-human translation claims.
+
+---
+
+## 1. Stages 0–5 Scientific Synthesis
+
+### Stage 0 — Source-Grounded Reconciliation
+Canonical equations, units, parameter ranges, empirical targets, species/PK assumptions, and the 7 competing hypotheses are consolidated in `docs/programme/REF_PROPOFOL_MULTISCALE_CANONICAL.md` (no separate wiki system created).
+
+### Stage 1 — Component Qualification & Prototype-Bug Reconciliation (`results/propofol/propofol_stage1_component_qual_v1.json`, `24.1s`)
+1. **3-Compartment PK Mass-Conservation Audit:**
+   - Legacy prototype `multiscale_propofol_api.py` (omitted $V_j/V_i$ factors): `non_conservation_norm = 2.03e-3 L/s`, `max_mass_balance_rel_err = 97.6%` (`1677.2 mg` phantom mass error vs `42.6 mg` real peak mass). Because $A_{\mathrm{legacy}} = \operatorname{diag}(V) A_{\mathrm{exact}} \operatorname{diag}(V^{-1})$ is a mass-basis similarity transform, $C_e(t)$ matches to ~13 digits (`9.100851735723 ug/mL`), while compartment-2/3 mass accounting is severely corrupted when interpreted as concentrations.
+   - Repaired `jomission/propofol_multiscale.py`: `non_conservation_norm = 3.23e-19 L/s` (machine epsilon), `rk4_vs_exp` max difference `2.65e-9 ug/mL`, Hill gradient error at $EC_{50}$ `5.55e-17`.
+2. **Soplata (2017) TC–RE Reconciliation:**
+   - Canonical `L1_clean` is silent at baseline (`awake_spm1`: `0.0 Hz`, `v_std = 0.12 mV`) and produces the `10.5 Hz` alpha peak under propofol (`spm=2.0`: `alpha_frac = 0.781`, `18.06 Hz`).
+   - Legacy prototype `k3_p`/`v_t_re` bugs produced spurious awake firing (`1.16 Hz`, `8.0 Hz` peak, `v_std = 6.87 mV`).
+3. **Liang (2015) Permutation-Entropy Dissection (Preserved Negative Result):**
+   - Across ALL 5 controls — literal adiabatic raw (`0.967 / 0.971 / 0.967`), bandpass `0.5–30 Hz` (`0.813 / 0.816 / 0.812`), embeddings `(m, tau)` / `fs` / `dt`, noise amplitude sweep (`0.002..0.05`), and **non-adiabatic 2nd-order alpha-function synaptic PSPs** (`0.939 / 0.945 / 0.932` raw; `0.771 / 0.769 / 0.768` BP) — NO awake→LOC drop appears (vs published `0.93 -> 0.80 -> 0.89`).
+   - Preserved honestly without tuning away: fixed-point linear filtering alone cannot explain Liang's published drop; bifurcation proximity, spatial coupling, or undocumented post-processing remain open hypotheses.
+
+### Stage 2 — Empirical Data Preparation & Collaborator Request
+- Structured literature targets with explicit 3-way uncertainty decomposition (digitization, biological variability, model-class discrepancy): `results/propofol/propofol_stage2_empirical_targets_v1.json`.
+- Prioritized 7-item primary-data request for André Bastos / Jason Sherfey / Earl Miller lab: `docs/programme/DATA_REQUEST_ANDRE_PROPOFOL_V1.md`.
+
+### Stage 3 — Staged `NHP1` Calibration & Strict Held-Out `NHP2` Evaluation (`results/propofol/propofol_stage3_multiscale_calibration_v1.json`, `349.8s`)
+- 5/6 multistarts converge consistently (`best_loss = 5.30`, `tau_ratio = 1.998x` vs target `2.0x`, `awake = 5.60 Hz` vs `7.0 Hz`, `LOC = 1.90 Hz` vs `1.0 Hz`, `log10_sw_ratio = +1.012`).
+- Local identifiability honestly reports underdetermination (`4` scalar targets vs `5` parameters, `cond = 2.17e6`); `ec50_ug_ml` and `nmm_lambda_max_add` hit boundary-driven gradients in 1D profile losses (`ec50 -> 1.20`, `lam_add -> 1.40`), whereas `tau_slow_gain` shows a clean interior minimum near `2.18`.
+- **Strict held-out `NHP2` (`13.0 kg`, `0.285/0.075 mg/kg/min`, zero refit):** `M5_bidirectional` yields `tau_ratio = 2.33 ± 0.52x` vs target `2.0x`, while all 5 reduced/static ablations produce nearly identical mean `VAR(1)` slowing (`2.33–2.41x`) — confirming mean cortical slowing is dominated by cortical $\mathrm{GABA_A}$ modulation (`M3`), not closed-loop TC feedback (`M5`).
+
+### Stage 4 — 7-Mechanism Discrimination (`results/propofol/propofol_stage4_mechanistic_discrimination_v1.json`, `14.3s`)
+- **Linearized Jacobian (`4A`):** Without cortical $\mathrm{GABA_A}$ (`no_cort_gabaa`), dominant timescale is completely flat across $C_e$ (`30.57 ms`); with cortical $\mathrm{GABA_A}$ it slows `30.57 -> 69.16 ms` (`2.26x`).
+- **Single-mechanism necessity (`4B`):**
+  - `M3_cort_gabaa`: dominant driver of both firing-rate suppression (`d_rate_drop = -3.7 Hz`) and timescale slowing (`d_tau_ratio = -1.27`).
+  - `M4_cort_drive`: operating-point shift (`d_rate_drop = -1.76 Hz`, `d_tau_ratio = +0.27`).
+  - `M1_tc_gabaa` / `M2_tc_ih`: thalamic alpha necessity comes from the full spiking Soplata TC–RE circuit (Stage 1B); in the reduced coupled surrogate, `delta_loc_alpha` is negligible (`+0.0020` / `-0.0004`).
+  - `M5_dynamic_tc_fb`: **indistinguishable from `matched_dc` on mean rate/slowing** (`d_rate_drop = +0.022 Hz`, `d_tau_ratio = +0.001`).
+  - `M6_reg_hetero`: expands regional spread `0.59 -> 1.40 Hz` (`+0.81 Hz`).
+  - `M7_pk_delay`: varying $k_{e0}$ across `0.15..1.2 min^-1` shifts $t_{1/2,\mathrm{peak}}$ by `3.9×` (`393 s -> 101 s`).
+
+### Stage 5 — 6 IV Dosing Protocol Predictions with Propagated Uncertainty (`results/propofol/propofol_stage5_dosing_predictions_v1.json`, `23.3s`)
+- Under matched total dose (`18 mg/kg` = `118.8 mg`), fast infusion (`P5`, `15 min`) yields **`3.42×` higher peak $C_e$** than slow infusion (`P2`, `60 min`), while both reach comparable minimum cortical rates (`diff = -0.032 Hz`).
+- On `P6` (steady-state + recovery), median `t_LOC = 1.0 min` (`C_e = 1.91 ug/mL`) vs `t_ROC = 81.5 min` (`C_e = 0.79 ug/mL`), illustrating PK effect-site lag plus recovery-threshold asymmetry.
+- **Disclaimer:** Exploratory macaque-model predictions only; NOT clinical dosing recommendations or monkey-to-human translation.
+
+---
+
+## 2. Stage 6 — Agentic Workflow Lifecycle & Reproducibility Ledger
+- **Total compute wall-clock:** `24.1s` (S1) + `<1s` (S2) + `349.8s` (S3) + `14.3s` (S4) + `23.3s` (S5) = **`~412 s`** on CPU (`float64`, `suite_lock.py`, 4 CPUs / 8 GiB cap, zero OOMs).
+- **Reusable compact workflow demo (for JaxFNE manuscript):** `notebooks/propofol_multiscale_workflow.ipynb` + 4 visually inspected figures in `results/propofol/figures/`.
+- **Human dependencies remaining:** Primary macaque data transfer (`DATA_REQUEST_ANDRE_PROPOFOL_V1.md`), owner decision on standalone manuscript launch (`PROPOSAL_PROPOFOL_MULTISCALE_MANUSCRIPT.md`).
+
+## 3. Five-Axis Scientific Assessment
+
+| Axis | Assessment | Basis |
+|---|---|---|
+| **Validity** | **Strong (component level) / Conditional (empirical)** | Exact PK mass conservation (`3.23e-19`), reconciled TC equations, honest negative results preserved. |
+| **Evidential strength** | **Moderate (literature-constrained)** | Public summary targets only; 4 targets vs 5 params underdetermined; `NHP2` strictly held out. |
+| **Contribution** | **High engineering & diagnostic value** | Caught 97.6% prototype PK bug + spurious awake TC firing + ruled out 5 explanations for Liang PE failure. |
+| **Communication** | **Ready for collaborator review** | 4 clean figures, collaborator summary, exact 7-item André data request, reproducible notebook. |
+| **Cost** | **Very low (`~6.9 min` CPU total)** | Hoisted `@jax.jit` + `jax.vmap` kept Stage 5 to `23.3s` and entire suite under `7 min`. |

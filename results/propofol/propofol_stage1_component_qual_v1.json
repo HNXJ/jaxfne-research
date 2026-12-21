@@ -1,0 +1,270 @@
+{
+  "schema_version": "jaxfne_research.propofol_stage1_component_qual.v1",
+  "programme": "SCI-PROPOFOL-MULTISCALE",
+  "jaxfne_sha": "c9d1c144e0b57539167d85e09bbaae2ac9e8a372",
+  "research_sha": "6079d43eacdf8c1ba2196b0cc743c32d668a4d61",
+  "jaxfne_file": "/home/hamm/.cache/claude-tmp/_jaxfne_math_work/jaxfne/__init__.py",
+  "elapsed_s": 24.134989261627197,
+  "part_1a_pkpd_audit": {
+    "exact_mass_conserving": {
+      "peak_ce_ug_ml": 9.100851735723289,
+      "ce_at_30min": 9.100851735723289,
+      "ce_at_60min": 5.6401879938244255,
+      "ce_at_90min": 0.6001205212867619,
+      "max_mass_mg": 42.632542478737676,
+      "max_mass_balance_abs_err_mg": 0.02454530399533894,
+      "max_mass_balance_rel_err": 0.0005757410318087535,
+      "mass_matrix_col_sums_L_per_s": [
+        -0.005364321178479005,
+        3.2260753445482673e-19,
+        -2.0237862311904092e-20
+      ],
+      "non_conservation_norm_L_per_s": 3.2324169340909257e-19
+    },
+    "legacy_prototype_bug": {
+      "peak_ce_ug_ml": 9.100851735723356,
+      "ce_at_30min": 9.100851735723356,
+      "ce_at_60min": 5.640187993824348,
+      "ce_at_90min": 0.6001205212867246,
+      "max_mass_mg": 1717.7612268876649,
+      "max_mass_balance_abs_err_mg": 1677.1890352181479,
+      "max_mass_balance_rel_err": 0.9763807733959463,
+      "mass_matrix_col_sums_L_per_s": [
+        0.07356749882152099,
+        -0.0015691587301587303,
+        -0.0012855149999999999
+      ],
+      "non_conservation_norm_L_per_s": 0.00202849893656821
+    },
+    "rk4_vs_exp_max_abs_diff_ug_ml": 2.6538539144027595e-09,
+    "hill_grad_at_ec50_jax": 0.24999999999999994,
+    "hill_grad_at_ec50_analytic": 0.25,
+    "hill_grad_abs_err": 5.551115123125783e-17
+  },
+  "part_1b_soplata_tc_audit": {
+    "awake_spm1": {
+      "canonical_l1_clean": {
+        "mean_rate_hz": 0.0,
+        "peak_hz": 4.0,
+        "alpha_frac": 0.01630790729592819,
+        "v_std_mV": 0.12233234366660159
+      },
+      "legacy_proto_bugs": {
+        "mean_rate_hz": 1.15625,
+        "peak_hz": 8.0,
+        "alpha_frac": 0.36743795044465516,
+        "v_std_mV": 6.870423964815817
+      },
+      "rate_diff_hz": -1.15625,
+      "peak_diff_hz": -4.0
+    },
+    "propofol_spm2": {
+      "canonical_l1_clean": {
+        "mean_rate_hz": 18.0625,
+        "peak_hz": 10.5,
+        "alpha_frac": 0.7814257160328025,
+        "v_std_mV": 17.7608913018121
+      },
+      "legacy_proto_bugs": {
+        "mean_rate_hz": 12.875,
+        "peak_hz": 10.5,
+        "alpha_frac": 0.7936847869497312,
+        "v_std_mV": 16.523700690961682
+      },
+      "rate_diff_hz": 5.1875,
+      "peak_diff_hz": 0.0
+    },
+    "deep_spm4": {
+      "canonical_l1_clean": {
+        "mean_rate_hz": 21.125,
+        "peak_hz": 10.5,
+        "alpha_frac": 0.6488796791925912,
+        "v_std_mV": 18.301392120702655
+      },
+      "legacy_proto_bugs": {
+        "mean_rate_hz": 20.28125,
+        "peak_hz": 10.5,
+        "alpha_frac": 0.6447904246375752,
+        "v_std_mV": 17.828788007408065
+      },
+      "rate_diff_hz": 0.84375,
+      "peak_diff_hz": 0.0
+    }
+  },
+  "part_1c_liang_pe_dissection": {
+    "C1_literal_adiabatic_raw_m6_tau1": {
+      "pe": {
+        "awake": 0.9671733958454268,
+        "loc": 0.9714952239411756,
+        "recovery": 0.9667482730846855
+      },
+      "sfs": {
+        "awake": {
+          "literal_eq9": 0.6211734150482083,
+          "standard_rampil": -0.6211734150482082
+        },
+        "loc": {
+          "literal_eq9": 0.5602301457733057,
+          "standard_rampil": -0.5602301457733058
+        },
+        "recovery": {
+          "literal_eq9": 0.5849909131018842,
+          "standard_rampil": -0.5849909131018841
+        }
+      },
+      "drop_awake_minus_loc": -0.00432182809574877
+    },
+    "C2_adiabatic_bandpass_0p5_30": {
+      "pe": {
+        "awake": 0.813478022535291,
+        "loc": 0.8155410313287106,
+        "recovery": 0.8118412663645073
+      },
+      "drop_awake_minus_loc": -0.002063008793419585
+    },
+    "C2_adiabatic_bandpass_0p5_45": {
+      "pe": {
+        "awake": 0.9481407804227784,
+        "loc": 0.9576988340269482,
+        "recovery": 0.954818329632254
+      },
+      "drop_awake_minus_loc": -0.009558053604169836
+    },
+    "C3_embedding_and_sampling_controls": {
+      "m3_tau1": {
+        "pe": {
+          "awake": 0.9985920647880601,
+          "loc": 0.9995715700597716,
+          "recovery": 0.999167422580642
+        },
+        "drop_awake_minus_loc": -0.0009795052717115338
+      },
+      "m4_tau1": {
+        "pe": {
+          "awake": 0.9962218792701567,
+          "loc": 0.9985251485292332,
+          "recovery": 0.9974192893016036
+        },
+        "drop_awake_minus_loc": -0.0023032692590765347
+      },
+      "m6_tau2": {
+        "pe": {
+          "awake": 0.9712021035518562,
+          "loc": 0.9707035341644016,
+          "recovery": 0.970085081964906
+        },
+        "drop_awake_minus_loc": 0.0004985693874546282
+      },
+      "m6_tau4": {
+        "pe": {
+          "awake": 0.9638878754061508,
+          "loc": 0.970670281811497,
+          "recovery": 0.9694941512975951
+        },
+        "drop_awake_minus_loc": -0.006782406405346109
+      },
+      "fs50_dt0.1": {
+        "pe": {
+          "awake": 0.9378929641181177,
+          "loc": 0.9366243725343963,
+          "recovery": 0.9358907323434517
+        },
+        "drop_awake_minus_loc": 0.0012685915837213901
+      },
+      "fs200_dt0.1": {
+        "pe": {
+          "awake": 0.9754428164940842,
+          "loc": 0.9814798646263639,
+          "recovery": 0.9794451245557433
+        },
+        "drop_awake_minus_loc": -0.0060370481322797875
+      },
+      "fs100_dt0.02": {
+        "pe": {
+          "awake": 0.9714347244326476,
+          "loc": 0.9724386573987366,
+          "recovery": 0.9714105367633117
+        },
+        "drop_awake_minus_loc": -0.0010039329660890273
+      }
+    },
+    "C4_nonadiabatic_2nd_order_psp": {
+      "all_finite": true,
+      "pe_raw": {
+        "awake": 0.9386781144722157,
+        "loc": 0.9446566591494701,
+        "recovery": 0.9323826263446322
+      },
+      "pe_bp_0p5_30": {
+        "awake": 0.7714145769915143,
+        "loc": 0.7688401158360753,
+        "recovery": 0.7679470356869567
+      },
+      "sfs": {
+        "awake": {
+          "literal_eq9": 0.7477646802676216,
+          "standard_rampil": -0.7477646802676216
+        },
+        "loc": {
+          "literal_eq9": 0.7018361021867443,
+          "standard_rampil": -0.7018361021867443
+        },
+        "recovery": {
+          "literal_eq9": 0.7084757772063766,
+          "standard_rampil": -0.7084757772063766
+        }
+      },
+      "drop_raw_awake_minus_loc": -0.005978544677254338,
+      "drop_bp_awake_minus_loc": 0.002574461155439023
+    },
+    "C5_noise_amplitude_controls": {
+      "alpha_0.002": {
+        "adiabatic_pe": {
+          "awake": 0.9671733958454268,
+          "loc": 0.971455359257056,
+          "recovery": 0.9668017493588608
+        },
+        "adiabatic_drop": -0.004281963411629119,
+        "second_order_pe": {
+          "awake": 0.9382222638721407,
+          "loc": 0.9449591703830534,
+          "recovery": 0.9321887688204389
+        },
+        "second_order_drop": -0.0067369065109127435
+      },
+      "alpha_0.01": {
+        "adiabatic_pe": {
+          "awake": 0.9671733958454268,
+          "loc": 0.9714952239411756,
+          "recovery": 0.9667482730846855
+        },
+        "adiabatic_drop": -0.00432182809574877,
+        "second_order_pe": {
+          "awake": 0.9386781144722157,
+          "loc": 0.9446566591494701,
+          "recovery": 0.9323826263446322
+        },
+        "second_order_drop": -0.005978544677254338
+      },
+      "alpha_0.05": {
+        "adiabatic_pe": {
+          "awake": 0.9672360933847773,
+          "loc": 0.9714606330301798,
+          "recovery": 0.9662622597498752
+        },
+        "adiabatic_drop": -0.004224539645402481,
+        "second_order_pe": {
+          "awake": 0.9388286447910326,
+          "loc": 0.9448343025575708,
+          "recovery": 0.9325514693358157
+        },
+        "second_order_drop": -0.006005657766538275
+      }
+    }
+  },
+  "published_liang_pe_target": {
+    "awake": 0.93,
+    "loc": 0.8,
+    "recovery": 0.89
+  }
+}
