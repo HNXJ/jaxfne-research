@@ -2,26 +2,33 @@
 
 **Status:** **UNSIGNED / UNEXECUTED** (owner authorization required before any execution)
 **Programme:** `SCI-BIOPHYS-IDENT-OED-2`
-**Reserved Confirmation Seeds (UNEXECUTED):** `9901..9930` ($n = 30$ independent seeds)
+**Reserved Confirmation Seeds (UNEXECUTED):** `9901..9930` ($n = 30$ independent seeds; disjoint from all dev seeds `9301..9899`)
 **Engine Pin:** `HNXJ/jaxfne@dev@c9d1c144e0b57539167d85e09bbaae2ac9e8a372` (`float64`, CPU, `integrator="exp"`, `substep_events=True`, `return_crossing_dt=True`)
 
 ---
 
-## 1. Purpose & Empirical Firewall
-This document freezes a prospective confirmatory test of the three primary findings generated during exploratory development (`dev seeds 9701..9899`):
-1. **H-C1 (Equal-Budget Recovery):** Four-start multistart clipped-voltage dynamic-index Levenberg–Marquardt (`A5_multistart_clipped_lm`) achieves lower median relative parameter error and lower holdout RMSE than single-start `A1_raw_lm` and `A2_clipped_lm` under an exact `700` forward-equivalent evaluation budget. (Exploratory Block 4B found single-start `A2_clipped_lm` did not beat `A1_raw_lm` on median error; basin selection via multistart was the dominant factor.)
-2. **H-C2 (Out-of-Sample Design Selection):** After retiring the custom 3-term recoverability score following the Block 5 null (`w_e = w_c = 0.0`), test the non-vacuous classical contrast: `E_optimal` achieves lower `p90` tail risk and lower median relative error than `D_optimal` on `Regime_Test_FS` across unseen admissible protocols (`U1..U6`), while reporting `Regime_Test_RS_StrongAdapt` side by side without post-hoc selection.
-3. **H-C3 (Circuit Discrimination):** Paired `E/I` perturbation with dual `E/I` readout (`P4 x O2`) separates `M_full` from `M_no_adapt`, `M_no_I_rec`, and `M_fast_E_fixed` with lower RMSE than single-population `E`-only step stimulation (`P1 x O1`).
+## 1. Frozen Data-Generating Model, Initialization & Budgets
+- **Single-cell AdEx model (H-C1, H-C2):** `DT_MS = 0.2`, `T_MS = 200.0`, `SIGMA_V_MV = 0.5`, `SIGMA_T_MS = 0.2`, `v_stride = 5`, `BOUNDS_ADEX_6` from `jomission/biophysics_identifiability.py`.
+- **Initialization (matched across compared algorithms on every seed):** $\eta_{\mathrm{init}} = \eta_{\mathrm{true}} + u$, $u_j \sim \mathcal{U}(-0.35, +0.35)$ drawn from `np.random.default_rng(seed + 10000)`.
+- **Forward-equivalent cost accounting:** 1 full-battery forward simulation = `1` eval; 1 `jax.jacfwd` call over `p` parameters = `p + 1` evals.
+- **Retired Block 5 Custom Criterion (Preserved Negative):** The 3-term heuristic `z(logdet_F) - w_e*z(log_energy) - w_c*z(event_jump_fraction)` froze `w_e = w_c = 0.0` in Block 5 (`biophys_block5_recoverability_oed_v1.json`) and is **permanently retired** (never resurrected in confirmation).
 
-No parameter, threshold, weight (`w_e, w_c`), or algorithm may be modified after owner signature. Held seeds `9901..9930` MUST remain untouched until signed execution is explicitly authorized.
+## 2. Frozen Primary Hypotheses & Exact Endpoints (`m = 3`)
 
-## 2. Frozen Endpoints, Sample Size & Stopping Rules
-- **Seed allocation:** `9901..9910` (H-C1), `9911..9920` (H-C2), `9921..9930` (H-C3).
-- **Primary comparisons:** Paired Wilcoxon signed-rank test (two-sided, Holm–Bonferroni across the 3 primary hypotheses, familywise $\alpha = 0.05$).
-- **Effect-size reporting:** Median paired difference, 95% bootstrap CI (`10,000` resamples), convergence fraction, tail risk (`p90`), and exact forward-equivalent evaluation + wall-clock cost.
-- **Stopping rule:** Execute all 30 seeds once; report all positive, negative, and inconclusive outcomes verbatim without retuning or appending extra seeds.
+| ID | Seeds (`n=10`) | Model / Battery | Primary Contrast | Secondary Reports | Budget (Exact) | Primary Scalar (per seed) |
+|---|---|---|---|---|---|---|
+| **H-C1** | `9901..9910` | `THETA_TRUE`, `D_per_energy` (`S1_sub, S2_hyper, S4_ramp`) | `A5_multistart_clipped_lm` vs `A1_raw_lm` | `A5` vs `A2_clipped_lm`; `D_optimal` (`S3_supra, S5_dp, S7_chirp`) | `700` fwd-equiv evals | Mean relative parameter error (%) |
+| **H-C2** | `9911..9920` | `Regime_Test_FS`, unseen `U1..U6` | `E_optimal` (`U2, U4, U5`) vs `D_optimal` (`U2, U3, U4`) | `Regime_Test_RS_StrongAdapt` (`E_opt` vs `D_opt`) side by side; `p90` tail risk | `600` fwd-equiv evals | Mean relative parameter error (%) |
+| **H-C3** | `9921..9930` | **Reparameterized full-rank 7-param** adaptive E–I rate circuit ($\kappa_a = g_a b_a$, removing exact `g_a × b_a` gauge symmetry) | `P4_paired_E_I_protocol × O2_E_and_I_rates` vs `P1_E_step × O1_E_rate_only` | Per-ablation RMSEs (`M_no_adapt`, `M_no_I_rec`, `M_fast_E_fixed`) | `180` Powell evals | Mis-specification separation gap `min(RMSE_ablated) - RMSE_full` |
 
-## 3. Owner Authorization Gate
+## 3. Statistical Inference, Multiplicity & Immutable Receipts
+- **Primary tests:** Three paired two-sided Wilcoxon signed-rank tests (`m = 3`), controlled with **Holm–Bonferroni** at familywise $\alpha = 0.05$.
+- **Uncertainty reporting:** Median paired difference, 95% percentile bootstrap CI (`10,000` resamples), convergence fraction, `p90` tail risk, exact fwd-equiv evals, and wall-clock time.
+- **Stopping rule:** Execute all 30 seeds exactly once via `scripts/run_biophys_oed2_prospective_confirm_v1.py`. Report all positive, negative, and inconclusive results verbatim with zero retuning or extra seeds.
+- **Immutable receipt rule:** Runner embeds SHA-256 of this spec file, `HEAD` SHA, and `jaxfne` SHA into `results/biophysics/biophys_oed2_prospective_confirm_v1.json`, and **refuses to overwrite** any existing receipt file.
+- **Fail-closed authorization gate:** Runner refuses to execute unless `--owner-authorized-sha` is supplied, equals `git rev-parse HEAD`, and matches a non-placeholder 40-hex `Authorized Commit SHA:` line below.
+
+## 4. Owner Authorization Gate
 - **Signature:** `______________________` (Owner `HN`)
 - **Date (ISO):** `__________`
 - **Authorized Commit SHA:** `________________________________________`

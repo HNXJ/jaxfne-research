@@ -80,3 +80,52 @@ def test_notebook_valid_json() -> None:
     nb = json.loads(nb_path.read_text())
     assert nb.get("nbformat") == 4
     assert len(nb.get("cells", [])) >= 4
+
+
+def test_notebook_executes_clean_cwd() -> None:
+    import subprocess
+    import sys
+
+    verifier = REPO_ROOT / "scripts" / "verify_propofol_notebook.py"
+    res = subprocess.run([sys.executable, str(verifier)], capture_output=True, text=True, check=False)
+    assert res.returncode == 0, f"Notebook failed:\n{res.stdout}\n{res.stderr}"
+    assert "NOTEBOOK_CLEAN_CWD_OK" in res.stdout
+
+
+def test_primary_data_firewall_and_synthetic_pipeline() -> None:
+    from jomission.propofol_primary_data import (
+        make_synthetic_schema_session,
+        run_staged_primary_calibration,
+        validate_primary_session,
+    )
+
+    syn_train = make_synthetic_schema_session(session_id="SYN_TR", animal_id="SYN_A1", seed=9201)
+    syn_ho = make_synthetic_schema_session(session_id="SYN_HO", animal_id="SYN_A2", weight_kg=10.0, seed=9202)
+    validate_primary_session(syn_train)
+    # Firewall MUST reject literature_summary
+    lit_bad = syn_train.__class__(**{**syn_train.__dict__, "data_source_class": "literature_summary"})
+    with pytest.raises(ValueError, match="FIREWALL VIOLATION"):
+        validate_primary_session(lit_bad)
+    # Firewall MUST reject overlapping animal_id between train and heldout
+    dup_animal = syn_ho.__class__(**{**syn_ho.__dict__, "animal_id": "SYN_A1"})
+    with pytest.raises(ValueError, match="overlapping animal_id"):
+        run_staged_primary_calibration([syn_train], [dup_animal], maxfev=2)
+    # End-to-end synthetic schema test
+    out = run_staged_primary_calibration([syn_train], [syn_ho], maxfev=12)
+    assert out["data_source_classes"] == ["synthetic_schema_test"]
+    assert out["heldout_data_source_classes"] == ["synthetic_schema_test"]
+    assert "SYN_HO" in out["heldout_metrics"]
+    assert "NOT empirical" in out["disclaimer"]
+
+
+def test_lane_a_dynamic_tc_eeg_and_oed_receipt() -> None:
+    p = RES_DIR / "propofol_lane_a_audit_and_dynamic_tc_v1.json"
+    assert p.exists(), f"Missing receipt: {p}"
+    d = json.loads(p.read_text())
+    assert d["part_a1_literature_target_audit"]["nhp2_heldout_firewall_verified"] is True
+    models = d["part_a2_biophys_tc_vs_matched_dc"]["models"]
+    assert "M5_biophys_tc_openloop" in models and "M4_matched_dc" in models
+    eeg = d["part_a3_eeg_vs_lfp_qualification"]
+    assert eeg["kirchhoff_max_abs_net_current_nA"] < 1e-12
+    assert eeg["eeg_parseval_rel_err"] < 1e-12
+    assert len(d["part_c1_propofol_oed_ranking"]["single_protocols"]) == 6

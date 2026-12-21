@@ -1,0 +1,193 @@
+{
+  "schema_version": "jaxfne_research.propofol_lane_a_audit_and_dynamic_tc.v1",
+  "programme": "SCI-PROPOFOL-MULTISCALE",
+  "jaxfne_sha": "c9d1c144e0b57539167d85e09bbaae2ac9e8a372",
+  "research_sha": "8b1a0afd837b0835c4cded419f8da05b6bb07c8c",
+  "jaxfne_file": "/home/hamm/.cache/claude-tmp/_jaxfne_math_work/jaxfne/__init__.py",
+  "disclaimer": "Exploratory macaque-model analysis only. NOT primary experimental-data fitting or human clinical prediction.",
+  "elapsed_s": 5.7261762619018555,
+  "part_a1_literature_target_audit": {
+    "cross_paper_pairing_warning": "Stage 3 pairs Eisen (2024) dosing/DeLASE targets with Xiong (2024) cohort firing rates and Soplata (2017) thalamic alpha; NOT a single-dataset empirical fit.",
+    "stage3_nominal_sds": {
+      "awake_rate": 0.7,
+      "loc_rate": 0.35,
+      "tau_ratio": 0.25
+    },
+    "stage2_quadrature_sds": {
+      "awake_rate": 1.3,
+      "loc_rate": 0.447213595499958,
+      "tau_ratio": 0.291547594742265
+    },
+    "nhp1_loss_nominal_sds": 10.208242576768818,
+    "nhp1_loss_quadrature_sds": 6.134561375806909,
+    "nhp2_heldout_loss_nominal_sds": 9.075252699559078,
+    "nhp2_heldout_loss_quadrature_sds": 5.032378114916649,
+    "nhp2_heldout_firewall_verified": true
+  },
+  "part_a2_biophys_tc_vs_matched_dc": {
+    "coupling_mode": "open_loop_precomputed_soplata_tc_to_4region_nmm (no cort->TC feedback in this comparison)",
+    "biophys_tc_n_tc": 10,
+    "biophys_tc_n_re": 10,
+    "biophys_tc_awake_rate_hz": 0.0,
+    "biophys_tc_loc_rate_hz": 21.600000381469727,
+    "matched_dc_mean_s_ampa": 0.05567189764581092,
+    "models": {
+      "M5_biophys_tc_openloop": {
+        "mean_rate_hz": 1.586690137962769,
+        "var1_tau_ms": 96.78213805058851,
+        "tort_pac_mi": 0.012465202725912033,
+        "slow_wave_power": 127.58463973760776,
+        "alpha_power": 11.638040120090523,
+        "alpha_fraction": 0.06407447796678828,
+        "spectral_slope_15_45hz": -1.5808671368325165,
+        "mean_pairwise_alpha_coherence": 0.1403237087297656,
+        "mean_pairwise_zero_lag_corr": -0.06306938072882379
+      },
+      "M4_biophys_tc_scaled095": {
+        "mean_rate_hz": 1.5816364894897725,
+        "var1_tau_ms": 96.76142760742763,
+        "tort_pac_mi": 0.012331599365482206,
+        "slow_wave_power": 127.51650445384604,
+        "alpha_power": 11.59107510180193,
+        "alpha_fraction": 0.06388596366649366,
+        "spectral_slope_15_45hz": -1.5780684582647442,
+        "mean_pairwise_alpha_coherence": 0.1409159178083312,
+        "mean_pairwise_zero_lag_corr": -0.06314683631406613
+      },
+      "M4_matched_dc": {
+        "mean_rate_hz": 1.586120337044798,
+        "var1_tau_ms": 96.12294252293881,
+        "tort_pac_mi": 0.00721724899751042,
+        "slow_wave_power": 127.72813618410171,
+        "alpha_power": 11.908178324850944,
+        "alpha_fraction": 0.06571397047593379,
+        "spectral_slope_15_45hz": -1.510524148751145,
+        "mean_pairwise_alpha_coherence": 0.14601099777603688,
+        "mean_pairwise_zero_lag_corr": -0.06274301921302793
+      },
+      "M2_nmm_only": {
+        "mean_rate_hz": 1.4882938056235104,
+        "var1_tau_ms": 96.32177892729811,
+        "tort_pac_mi": 0.007245250800305366,
+        "slow_wave_power": 126.24600838348155,
+        "alpha_power": 11.848092072720206,
+        "alpha_fraction": 0.06612413254950049,
+        "spectral_slope_15_45hz": -1.5081783421669048,
+        "mean_pairwise_alpha_coherence": 0.1459074732242617,
+        "mean_pairwise_zero_lag_corr": -0.06275153465701529
+      },
+      "M_static_tc": {
+        "mean_rate_hz": 1.4882917128138409,
+        "var1_tau_ms": 96.32196948819518,
+        "tort_pac_mi": 0.007245029982182522,
+        "slow_wave_power": 126.24600479830278,
+        "alpha_power": 11.848092476699412,
+        "alpha_fraction": 0.06612413694783191,
+        "spectral_slope_15_45hz": -1.5081783632897519,
+        "mean_pairwise_alpha_coherence": 0.14590751749506933,
+        "mean_pairwise_zero_lag_corr": -0.06275565754640614
+      }
+    },
+    "transients_surrogate_only": {
+      "induction_90pct_settle_ms": 35.0,
+      "washout_90pct_recover_ms": 13.5,
+      "washout_rebound_overshoot_hz": 2.2434315751562757
+    }
+  },
+  "part_a3_eeg_vs_lfp_qualification": {
+    "kirchhoff_max_abs_net_current_nA": 0.0,
+    "laminar_units": {
+      "potential": "V",
+      "field": "V/m",
+      "csd": "A/m^3"
+    },
+    "laminar_phi_std_V": 6.592545673811401e-07,
+    "eeg_parseval_rel_err": 4.362183743099123e-16,
+    "eeg_total_alpha_power_V2": 1.3742485462832967e-14,
+    "eeg_physical_tc_alpha_power_V2": 3.715901172693192e-23,
+    "eeg_cortical_proxy_alpha_power_V2": 1.3742413609495286e-14,
+    "proxy_to_physical_alpha_power_ratio": 369827209.35861516,
+    "source_classes": [
+      "physical_dipolar",
+      "neural_mass_dipole_proxy"
+    ]
+  },
+  "part_c1_propofol_oed_ranking": {
+    "model_basis": "reduced_proxy_oed (analytic smooth rate/tau proxy, not 4-region NMM Jacobian)",
+    "params": [
+      "log_ec50",
+      "log_hill_n",
+      "log_lam_add",
+      "log_tau_slow_gain",
+      "log_ke0"
+    ],
+    "single_protocols": {
+      "P1_single_bolus": {
+        "rank_of_5": 5,
+        "logdet_F": 23.251984095060212,
+        "lam_min_F": 6.532102131130145,
+        "tr_inv_F": 0.25061174647047907
+      },
+      "P2_slow_infusion": {
+        "rank_of_5": 5,
+        "logdet_F": 31.335482123674765,
+        "lam_min_F": 76.78415641182114,
+        "tr_inv_F": 0.02991440619524268
+      },
+      "P3_rapid_infusion": {
+        "rank_of_5": 5,
+        "logdet_F": 31.161753063506872,
+        "lam_min_F": 50.962295001832274,
+        "tr_inv_F": 0.031419550369481075
+      },
+      "P4_repeated_pulsed": {
+        "rank_of_5": 5,
+        "logdet_F": 33.0506443673147,
+        "lam_min_F": 77.29043626634017,
+        "tr_inv_F": 0.02373451197960831
+      },
+      "P5_matched_total_dose_fast": {
+        "rank_of_5": 5,
+        "logdet_F": 31.32322011798008,
+        "lam_min_F": 58.13850944788143,
+        "tr_inv_F": 0.03219745982503246
+      },
+      "P6_steady_state_plus_recovery": {
+        "rank_of_5": 5,
+        "logdet_F": 30.462815028258426,
+        "lam_min_F": 28.774523393670748,
+        "tr_inv_F": 0.053256941368364986
+      }
+    },
+    "best_pair_D_optimal": {
+      "pair": [
+        "P2_slow_infusion",
+        "P4_repeated_pulsed"
+      ],
+      "rank_of_5": 5,
+      "logdet_F": 36.173219679098565,
+      "lam_min_F": 154.79561720387642,
+      "tr_inv_F": 0.01200508054074278
+    },
+    "best_pair_E_optimal": {
+      "pair": [
+        "P4_repeated_pulsed",
+        "P6_steady_state_plus_recovery"
+      ],
+      "rank_of_5": 5,
+      "logdet_F": 36.026650432965695,
+      "lam_min_F": 158.45995741609917,
+      "tr_inv_F": 0.013169196364689184
+    },
+    "best_pair_A_optimal": {
+      "pair": [
+        "P2_slow_infusion",
+        "P4_repeated_pulsed"
+      ],
+      "rank_of_5": 5,
+      "logdet_F": 36.173219679098565,
+      "lam_min_F": 154.79561720387642,
+      "tr_inv_F": 0.01200508054074278
+    }
+  }
+}

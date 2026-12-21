@@ -1,0 +1,46 @@
+% Ready-to-integrate JaxFNE Main Manuscript Subsection (SCI-PROPOFOL-MULTISCALE)
+% Target engine pin: HNXJ/jaxfne@dev@c9d1c144e0b57539167d85e09bbaae2ac9e8a372
+% NOTE: Exploratory literature-constrained macaque modeling only; NO clinical claims.
+
+\subsection{Multiscale Propofol Modeling and Calibration}
+\label{sec:propofol_multiscale}
+
+To evaluate \textsc{JaxFNE}'s multiscale composition, observation, and
+sensitivity interfaces on an end-to-end systems-neuroscience problem, we
+connected a weight-scaled three-compartment Schnider pharmacokinetic (PK) and
+effect-site model, a Hill pharmacodynamic (PD) mapping, the biophysical
+thalamocortical--reticular (TC--RE) circuit of Soplata et~al.\ (2017), and a
+four-region macaque cortical neural mass model (PFC, FEF, PPC, STG) inspired
+by Liang et~al.\ (2015) and Eisen et~al.\ (2024).
+
+Source-grounded auditing identified and repaired two defects in an earlier
+exploratory prototype: (i) omitted volume-ratio factors ($V_j/V_i$) in the
+concentration-coordinate PK transfer matrix caused a $97.6\%$ peak mass-balance
+error ($1677.2\,\mathrm{mg}$ phantom mass vs.\ $42.6\,\mathrm{mg}$ true peak,
+while leaving $C_e(t)$ unchanged via a mass-basis similarity transform),
+reduced to machine precision ($3.23\times 10^{-19}\,\mathrm{L\,s^{-1}}$) after
+restoring volume ratios; and (ii) discrepancies in $I_H$ gating and reticular
+$I_T$ voltage shifts produced spurious baseline TC firing ($1.16\,\mathrm{Hz}$
+vs.\ the canonical silent baseline $0.0\,\mathrm{Hz}$). By contrast, an
+unresolved discrepancy in Liang et~al.\ (2015) is preserved without tuning
+away: permutation entropy remains flat across awake, loss-of-consciousness
+(LOC), and recovery epochs under all five tested controls, including bandpass
+filtering, embedding/sampling variations, noise scaling, and restoring
+non-adiabatic second-order alpha-function synaptic filtering
+($0.939/0.945/0.932$ raw).
+
+Calibrating strictly to published summary targets from NHP1 yields a
+dev-seed optimization point estimate $\mathrm{VAR}(1)$ timescale ratio of
+$1.998\times$ (target $\approx 2.0\times$; 8-seed evaluation mean
+$2.755\pm 0.538\times$) and predicts $2.33\pm 0.52\times$ on strictly
+held-out NHP2 in the 4-seed M5 ablation ($2.33$--$2.41\times$ across reduced
+and static ablations; 8-seed held-out mean $2.393\pm 0.481\times$). Linearized
+Jacobian analysis confirms that cortical $\mathrm{GABA_A}$ prolongation drives
+timescale slowing ($30.57 \to 69.16\,\mathrm{ms}$), whereas mean rate and
+coarse slowing alone cannot distinguish dynamic TC feedback from matched-DC
+input ($\Delta\text{rate}=+0.022\,\mathrm{Hz}$, $\Delta\tau=+0.001$). Physical
+dipole and spherical-leadfield forward operators separate Kirchhoff-conserved
+thalamic sources ($\max|I_{\mathrm{net}}|=0$) from cortical neural-mass dipole
+proxies with Parseval-exact spectral normalization. Full primary-data fitting
+remains explicitly gated on session-level macaque recordings, infusion logs,
+and blood assays; no human clinical dosing claims are made.

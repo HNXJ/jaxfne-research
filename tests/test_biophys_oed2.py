@@ -91,3 +91,42 @@ def test_block8_prospective_spec_unsigned() -> None:
     txt = p.read_text()
     assert "UNSIGNED / UNEXECUTED" in txt
     assert "9901..9930" in txt
+    assert "permanently retired" in txt.lower()
+
+
+def test_confirm_runner_fail_closed_and_dry_run() -> None:
+    import subprocess
+    import sys
+
+    runner = REPO_ROOT / "scripts" / "run_biophys_oed2_prospective_confirm_v1.py"
+    # Dry-run check must pass with zero seeds executed
+    r_dry = subprocess.run([sys.executable, str(runner), "--dry-run-check"], capture_output=True, text=True, check=False)
+    assert r_dry.returncode == 0, r_dry.stderr
+    rep = json.loads(r_dry.stdout)
+    assert rep["spec_signed"] is False
+    assert rep["fail_closed_without_owner_sha"] is True
+    assert rep["overlap_with_dev_9301_9899"] == []
+    # Refuses to run without owner SHA
+    r_no = subprocess.run([sys.executable, str(runner)], capture_output=True, text=True, check=False)
+    assert r_no.returncode == 3
+
+
+def test_lane_b_symmetry_and_cov_audit_receipt() -> None:
+    p = RES_DIR / "biophys_lane_b_symmetry_and_cov_audit_v1.json"
+    assert p.exists(), f"Missing receipt: {p}"
+    d = json.loads(p.read_text())
+    b1 = d["part_b1_ga_ba_symmetry_qualification"]
+    assert b1["null_vector_image_norm"] < 1e-12
+    for row in b1["lie_scaling_invariance"].values():
+        assert row["max_abs_re_diff"] < 1e-13
+        assert row["max_abs_ri_diff"] < 1e-13
+        assert row["max_abs_scaled_a_diff"] < 1e-13
+    for pname, obs_map in b1["reparam_7param_12cells"].items():
+        for oname, info in obs_map.items():
+            assert info["rank_of_7"] == 7, f"7-param not full rank on {pname}/{oname}"
+    for bname, info in b1["symmetry_breakers_p4_o2"].items():
+        assert info["rank_of_8"] == 8, f"Symmetry breaker failed: {bname}"
+    b2 = d["part_b2_covariance_sensitivity_and_wishart_null"]
+    assert b2["m_features"] == 20
+    assert "R_64" in b2["sweep_R_and_estimator"]
+    assert "wishart_null_control" in b2["sweep_R_and_estimator"]["R_64"]
