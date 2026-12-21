@@ -1,0 +1,35 @@
+% Ready-to-integrate JaxFNE Supplement Material (SCI-PROPOFOL-MULTISCALE)
+% Numbers match results/propofol/propofol_stage*.json and lane_a receipts.
+
+\section{Multiscale Propofol Verification Details}
+
+\begin{table}[h]
+\centering
+\caption{Component-level verification and preserved negative results.}
+\label{tab:propofol_stage1}
+\begin{tabular}{lll}
+\hline
+Audit & Legacy Prototype & Reconciled / Verified \\
+\hline
+PK non-conservation norm ($\mathrm{L\,s^{-1}}$) & $2.03\times 10^{-3}$ ($97.6\%$ rel.\ err.) & $3.23\times 10^{-19}$ \\
+PK RK4 vs.\ exact $\exp$ max $|{\Delta C_e}|$ ($\mu\mathrm{g\,mL^{-1}}$) & --- & $2.65\times 10^{-9}$ \\
+Hill gradient error at $EC_{50}$ & --- & $5.55\times 10^{-17}$ \\
+Soplata awake firing rate (Hz) & $1.16$ ($v_{\mathrm{sd}}=6.87\,\mathrm{mV}$) & $0.00$ ($v_{\mathrm{sd}}=0.12\,\mathrm{mV}$) \\
+Soplata propofol ($\mathrm{spm}=2$) alpha peak & $10.5\,\mathrm{Hz}$ ($12.88\,\mathrm{Hz}$ rate) & $10.5\,\mathrm{Hz}$ ($\alpha\text{-frac}=0.781$) \\
+Liang adiabatic PE (Aw / LOC / Rec) & flat ($\sim 0.93$ cohort) & $0.967 / 0.971 / 0.967$ (preserved) \\
+Liang 2nd-order PSP PE (Aw / LOC / Rec) & --- & $0.939 / 0.945 / 0.932$ (preserved) \\
+\hline
+\end{tabular}
+\end{table}
+
+\paragraph{Dynamic TC vs.\ matched-DC, EEG provenance, and IV protocol OED.}
+Coupled biophysical TC--NMM versus matched-DC comparisons across Tort PAC
+modulation index, spectral structure, step-induction/washout transients, and
+cross-regional alpha coherence, together with separated
+\texttt{physical\_dipolar\_V} versus \texttt{neural\_mass\_dipole\_proxy\_V}
+scalp EEG powers and D/E/A-optimal rankings of IV protocols P1--P6, are
+archived verbatim in
+\texttt{results/propofol/propofol\_lane\_a\_audit\_and\_dynamic\_tc\_v1.json}
+and visualized in \texttt{results/propofol/figures/fig5\_dynamic\_tc\_eeg\_and\_oed.png}.
+All predictions are strictly exploratory macaque-model outputs; no clinical
+validity or monkey-to-human translation is claimed.

@@ -1,0 +1,534 @@
+{
+  "schema_version": "jaxfne_research.biophys_lane_b_symmetry_and_cov_audit.v1",
+  "programme": "SCI-BIOPHYS-IDENT-OED-2",
+  "jaxfne_sha": "c9d1c144e0b57539167d85e09bbaae2ac9e8a372",
+  "research_sha": "8b1a0afd837b0835c4cded419f8da05b6bb07c8c",
+  "jaxfne_file": "/home/hamm/.cache/claude-tmp/_jaxfne_math_work/jaxfne/__init__.py",
+  "elapsed_s": 16.882187128067017,
+  "part_b1_ga_ba_symmetry_qualification": {
+    "lie_scaling_invariance": {
+      "alpha_0.25": {
+        "max_abs_re_diff": 0.0,
+        "max_abs_ri_diff": 0.0,
+        "max_abs_lfp_diff": 0.0,
+        "max_abs_scaled_a_diff": 0.0
+      },
+      "alpha_0.5": {
+        "max_abs_re_diff": 0.0,
+        "max_abs_ri_diff": 0.0,
+        "max_abs_lfp_diff": 0.0,
+        "max_abs_scaled_a_diff": 0.0
+      },
+      "alpha_2.0": {
+        "max_abs_re_diff": 0.0,
+        "max_abs_ri_diff": 0.0,
+        "max_abs_lfp_diff": 0.0,
+        "max_abs_scaled_a_diff": 0.0
+      },
+      "alpha_4.0": {
+        "max_abs_re_diff": 4.440892098500626e-16,
+        "max_abs_ri_diff": 4.440892098500626e-16,
+        "max_abs_lfp_diff": 8.881784197001252e-16,
+        "max_abs_scaled_a_diff": 5.551115123125783e-17
+      }
+    },
+    "null_vector_image_norm": 1.5778763248866016e-14,
+    "reparam_7param_12cells": {
+      "P1_E_step": {
+        "O1_E_rate_only": {
+          "rank_of_7": 7,
+          "s_min": 1.5400151286243335,
+          "condition": 143891.2047381566
+        },
+        "O2_E_and_I_rates": {
+          "rank_of_7": 7,
+          "s_min": 7.163903016994525,
+          "condition": 8256.873033930959
+        },
+        "O3_E_I_rates_plus_LFP_proxy": {
+          "rank_of_7": 7,
+          "s_min": 9.714701175434879,
+          "condition": 9989.54509958593
+        }
+      },
+      "P2_I_opto_step": {
+        "O1_E_rate_only": {
+          "rank_of_7": 7,
+          "s_min": 2.2999510969620744,
+          "condition": 28694.877840516187
+        },
+        "O2_E_and_I_rates": {
+          "rank_of_7": 7,
+          "s_min": 5.03830572778784,
+          "condition": 7372.1289377075
+        },
+        "O3_E_I_rates_plus_LFP_proxy": {
+          "rank_of_7": 7,
+          "s_min": 6.29016293550601,
+          "condition": 12252.587865725236
+        }
+      },
+      "P3_E_chirp_osc": {
+        "O1_E_rate_only": {
+          "rank_of_7": 7,
+          "s_min": 1.1978617639016373,
+          "condition": 136813.43763544897
+        },
+        "O2_E_and_I_rates": {
+          "rank_of_7": 7,
+          "s_min": 7.965293442576302,
+          "condition": 3785.516841277281
+        },
+        "O3_E_I_rates_plus_LFP_proxy": {
+          "rank_of_7": 7,
+          "s_min": 10.439905795634628,
+          "condition": 5746.821604326998
+        }
+      },
+      "P4_paired_E_I_protocol": {
+        "O1_E_rate_only": {
+          "rank_of_7": 7,
+          "s_min": 2.2767736178987446,
+          "condition": 46501.22052073125
+        },
+        "O2_E_and_I_rates": {
+          "rank_of_7": 7,
+          "s_min": 7.0794120129762765,
+          "condition": 6044.040047228302
+        },
+        "O3_E_I_rates_plus_LFP_proxy": {
+          "rank_of_7": 7,
+          "s_min": 12.614658037293312,
+          "condition": 4438.193412381478
+        }
+      }
+    },
+    "symmetry_breakers_p4_o2": {
+      "nonlinear_saturation_a_sat_1": {
+        "rank_of_8": 8,
+        "s_8": 0.47217972872542846,
+        "condition": 1664782.7086870994
+      },
+      "nonzero_initial_state_a0_0p5": {
+        "rank_of_8": 8,
+        "s_8": 5.213861433672656,
+        "condition": 9565.296148964126
+      },
+      "direct_observation_of_a_t": {
+        "rank_of_8": 8,
+        "s_8": 7.461025574420465,
+        "condition": 5729.200534647923
+      }
+    }
+  },
+  "part_b2_covariance_sensitivity_and_wishart_null": {
+    "sigma_OU_pA": 30.0,
+    "m_features": 20,
+    "sweep_R_and_estimator": {
+      "R_32": {
+        "sample": {
+          "lambda_shrink": 0.0,
+          "isotropic_obs": {
+            "condition": 42.150536762259556,
+            "mean_term_trace": 518.491464808808,
+            "cov_term_trace": 7158.935526223396,
+            "cov_fraction": 0.9324654646127611
+          },
+          "heteroscedastic_obs": {
+            "condition": 73.90870809554647,
+            "mean_term_trace": 418.85302110657153,
+            "cov_term_trace": 5613.973732752583,
+            "cov_fraction": 0.9305710178336161
+          }
+        },
+        "fixed_0.05": {
+          "lambda_shrink": 0.05,
+          "isotropic_obs": {
+            "condition": 45.010742905227595,
+            "mean_term_trace": 436.6426069405138,
+            "cov_term_trace": 4834.441726040886,
+            "cov_fraction": 0.9171626596432118
+          },
+          "heteroscedastic_obs": {
+            "condition": 81.707595943126,
+            "mean_term_trace": 355.60690192405957,
+            "cov_term_trace": 3684.042644705227,
+            "cov_fraction": 0.9119708534566368
+          }
+        },
+        "fixed_0.15": {
+          "lambda_shrink": 0.15,
+          "isotropic_obs": {
+            "condition": 47.034363337942956,
+            "mean_term_trace": 389.4603051450365,
+            "cov_term_trace": 3121.4737143705493,
+            "cov_fraction": 0.8890721662725034
+          },
+          "heteroscedastic_obs": {
+            "condition": 90.62126383330397,
+            "mean_term_trace": 320.25088300614084,
+            "cov_term_trace": 2356.132088732503,
+            "cov_fraction": 0.8803419068243072
+          }
+        },
+        "fixed_0.30": {
+          "lambda_shrink": 0.3,
+          "isotropic_obs": {
+            "condition": 46.59506313129788,
+            "mean_term_trace": 365.99847198452125,
+            "cov_term_trace": 1904.5559403801253,
+            "cov_fraction": 0.8388065619606289
+          },
+          "heteroscedastic_obs": {
+            "condition": 94.67679275125296,
+            "mean_term_trace": 304.8563579671445,
+            "cov_term_trace": 1447.0489998867922,
+            "cov_fraction": 0.8259858293140961
+          }
+        },
+        "lw": {
+          "lambda_shrink": 0.18981401244764354,
+          "isotropic_obs": {
+            "condition": 71.96080359880833,
+            "mean_term_trace": 323.31150517435935,
+            "cov_term_trace": 2011.9558076018182,
+            "cov_fraction": 0.8615526781856914
+          },
+          "heteroscedastic_obs": {
+            "condition": 89.94775501666422,
+            "mean_term_trace": 308.12983401701604,
+            "cov_term_trace": 1799.5386676665896,
+            "cov_fraction": 0.8538053618152562
+          }
+        },
+        "diag": {
+          "lambda_shrink": 1.0,
+          "isotropic_obs": {
+            "condition": 136.79056594322856,
+            "mean_term_trace": 491.09296254392285,
+            "cov_term_trace": 325.8604573121191,
+            "cov_fraction": 0.39887275013738244
+          },
+          "heteroscedastic_obs": {
+            "condition": 325.16343228803686,
+            "mean_term_trace": 445.79260346861247,
+            "cov_term_trace": 298.21933276511095,
+            "cov_fraction": 0.40082600593040557
+          }
+        },
+        "wishart_null_control": {
+          "null_design": "unpaired_independent_draws_conservative_upper_bound_vs_crn_dc_real",
+          "null_single_param_cov_trace": 3044.923362054343,
+          "real_mean_per_param_cov_trace": 520.2456190617582,
+          "signal_to_wishart_null_ratio": 0.1708567202528079
+        }
+      },
+      "R_64": {
+        "sample": {
+          "lambda_shrink": 0.0,
+          "isotropic_obs": {
+            "condition": 41.435069493988486,
+            "mean_term_trace": 409.9771442695135,
+            "cov_term_trace": 3290.2756054157703,
+            "cov_fraction": 0.8892029350415634
+          },
+          "heteroscedastic_obs": {
+            "condition": 67.29452025982731,
+            "mean_term_trace": 360.20504491651553,
+            "cov_term_trace": 2638.622823502472,
+            "cov_fraction": 0.8798847213906879
+          }
+        },
+        "fixed_0.05": {
+          "lambda_shrink": 0.05,
+          "isotropic_obs": {
+            "condition": 46.10870709950182,
+            "mean_term_trace": 389.0282001119973,
+            "cov_term_trace": 2560.6229866921626,
+            "cov_fraction": 0.8681104390063505
+          },
+          "heteroscedastic_obs": {
+            "condition": 75.23752683903446,
+            "mean_term_trace": 342.20055734358044,
+            "cov_term_trace": 2029.6642341122733,
+            "cov_fraction": 0.8557250992652335
+          }
+        },
+        "fixed_0.15": {
+          "lambda_shrink": 0.15,
+          "isotropic_obs": {
+            "condition": 51.06753173489489,
+            "mean_term_trace": 372.3858999696896,
+            "cov_term_trace": 1851.7389135436135,
+            "cov_fraction": 0.8325696931632823
+          },
+          "heteroscedastic_obs": {
+            "condition": 85.62989010332161,
+            "mean_term_trace": 328.06160714678947,
+            "cov_term_trace": 1470.3423591934786,
+            "cov_fraction": 0.8175818040401728
+          }
+        },
+        "fixed_0.30": {
+          "lambda_shrink": 0.3,
+          "isotropic_obs": {
+            "condition": 58.01570113408841,
+            "mean_term_trace": 370.6554598629799,
+            "cov_term_trace": 1269.6653829517334,
+            "cov_fraction": 0.7740347801549894
+          },
+          "heteroscedastic_obs": {
+            "condition": 97.99317890842211,
+            "mean_term_trace": 327.8896692414129,
+            "cov_term_trace": 1025.6276618630802,
+            "cov_fraction": 0.7577499292352249
+          }
+        },
+        "lw": {
+          "lambda_shrink": 0.11414933718987004,
+          "isotropic_obs": {
+            "condition": 62.874478253133766,
+            "mean_term_trace": 343.9078762212872,
+            "cov_term_trace": 1706.7161028800301,
+            "cov_fraction": 0.832291107620811
+          },
+          "heteroscedastic_obs": {
+            "condition": 82.22119094312819,
+            "mean_term_trace": 327.42311655622103,
+            "cov_term_trace": 1537.1182050410187,
+            "cov_fraction": 0.8243948188416991
+          }
+        },
+        "diag": {
+          "lambda_shrink": 1.0,
+          "isotropic_obs": {
+            "condition": 384.4229916695934,
+            "mean_term_trace": 664.9043753002381,
+            "cov_term_trace": 417.1349379284616,
+            "cov_fraction": 0.3855081167834573
+          },
+          "heteroscedastic_obs": {
+            "condition": 393.9795389568073,
+            "mean_term_trace": 621.3987609612836,
+            "cov_term_trace": 393.2279009650494,
+            "cov_fraction": 0.3875592035187419
+          }
+        },
+        "wishart_null_control": {
+          "null_design": "unpaired_independent_draws_conservative_upper_bound_vs_crn_dc_real",
+          "null_single_param_cov_trace": 1593.9177415614322,
+          "real_mean_per_param_cov_trace": 308.62315225726894,
+          "signal_to_wishart_null_ratio": 0.1936255204455757
+        }
+      },
+      "R_128": {
+        "sample": {
+          "lambda_shrink": 0.0,
+          "isotropic_obs": {
+            "condition": 48.72027426902177,
+            "mean_term_trace": 317.7957477257415,
+            "cov_term_trace": 1985.8796482658986,
+            "cov_fraction": 0.8620483822162176
+          },
+          "heteroscedastic_obs": {
+            "condition": 75.21690940675805,
+            "mean_term_trace": 311.9138634605424,
+            "cov_term_trace": 1718.764933812044,
+            "cov_fraction": 0.8463992119878954
+          }
+        },
+        "fixed_0.05": {
+          "lambda_shrink": 0.05,
+          "isotropic_obs": {
+            "condition": 54.20815956760352,
+            "mean_term_trace": 308.9161197566461,
+            "cov_term_trace": 1593.5141957555097,
+            "cov_fraction": 0.8376202706413021
+          },
+          "heteroscedastic_obs": {
+            "condition": 84.41731942785142,
+            "mean_term_trace": 303.24543581080263,
+            "cov_term_trace": 1377.628623767395,
+            "cov_fraction": 0.8195906266249954
+          }
+        },
+        "fixed_0.15": {
+          "lambda_shrink": 0.15,
+          "isotropic_obs": {
+            "condition": 62.51667268455133,
+            "mean_term_trace": 304.5133390215045,
+            "cov_term_trace": 1175.1432254425251,
+            "cov_fraction": 0.7941999877979745
+          },
+          "heteroscedastic_obs": {
+            "condition": 99.80808954365338,
+            "mean_term_trace": 299.0619014490072,
+            "cov_term_trace": 1023.3996926575584,
+            "cov_fraction": 0.7738596698900364
+          }
+        },
+        "fixed_0.30": {
+          "lambda_shrink": 0.3,
+          "isotropic_obs": {
+            "condition": 76.14020634662153,
+            "mean_term_trace": 313.2624852363842,
+            "cov_term_trace": 827.7444019671584,
+            "cov_fraction": 0.7254508375456442
+          },
+          "heteroscedastic_obs": {
+            "condition": 122.9782759038544,
+            "mean_term_trace": 307.92869122152723,
+            "cov_term_trace": 734.4735479324729,
+            "cov_fraction": 0.7045970550951252
+          }
+        },
+        "lw": {
+          "lambda_shrink": 0.053733939326286666,
+          "isotropic_obs": {
+            "condition": 60.18344279285824,
+            "mean_term_trace": 309.40341179239647,
+            "cov_term_trace": 1442.2743312144748,
+            "cov_fraction": 0.823367389905129
+          },
+          "heteroscedastic_obs": {
+            "condition": 82.50136702265985,
+            "mean_term_trace": 306.112389808294,
+            "cov_term_trace": 1307.3191152258673,
+            "cov_fraction": 0.8102724603720861
+          }
+        },
+        "diag": {
+          "lambda_shrink": 1.0,
+          "isotropic_obs": {
+            "condition": 428.4601221313002,
+            "mean_term_trace": 665.6975606283405,
+            "cov_term_trace": 332.6235573059908,
+            "cov_fraction": 0.33318293215537337
+          },
+          "heteroscedastic_obs": {
+            "condition": 506.03376342144566,
+            "mean_term_trace": 656.7736664834626,
+            "cov_term_trace": 329.94364030538065,
+            "cov_fraction": 0.3343851760127162
+          }
+        },
+        "wishart_null_control": {
+          "null_design": "unpaired_independent_draws_conservative_upper_bound_vs_crn_dc_real",
+          "null_single_param_cov_trace": 640.4715873622597,
+          "real_mean_per_param_cov_trace": 195.85720424042086,
+          "signal_to_wishart_null_ratio": 0.305801550146894
+        }
+      },
+      "R_256": {
+        "sample": {
+          "lambda_shrink": 0.0,
+          "isotropic_obs": {
+            "condition": 51.0895205557269,
+            "mean_term_trace": 250.51659893864075,
+            "cov_term_trace": 1340.7586378263754,
+            "cov_fraction": 0.8425686561628846
+          },
+          "heteroscedastic_obs": {
+            "condition": 95.51304135457404,
+            "mean_term_trace": 244.39814097914004,
+            "cov_term_trace": 1192.9111575459267,
+            "cov_fraction": 0.8299613442771604
+          }
+        },
+        "fixed_0.05": {
+          "lambda_shrink": 0.05,
+          "isotropic_obs": {
+            "condition": 54.020337584780435,
+            "mean_term_trace": 248.79633551749586,
+            "cov_term_trace": 1119.87593358645,
+            "cov_fraction": 0.8182206645566216
+          },
+          "heteroscedastic_obs": {
+            "condition": 99.74305604818325,
+            "mean_term_trace": 242.68011299514177,
+            "cov_term_trace": 997.7989294547539,
+            "cov_fraction": 0.8043658097472905
+          }
+        },
+        "fixed_0.15": {
+          "lambda_shrink": 0.15,
+          "isotropic_obs": {
+            "condition": 61.29514140900035,
+            "mean_term_trace": 253.25548232557117,
+            "cov_term_trace": 876.8639259477361,
+            "cov_fraction": 0.775903784616427
+          },
+          "heteroscedastic_obs": {
+            "condition": 113.20828716608646,
+            "mean_term_trace": 247.12430942899152,
+            "cov_term_trace": 789.0648296425953,
+            "cov_fraction": 0.7615065627396829
+          }
+        },
+        "fixed_0.30": {
+          "lambda_shrink": 0.3,
+          "isotropic_obs": {
+            "condition": 75.24673365598407,
+            "mean_term_trace": 270.7088961380147,
+            "cov_term_trace": 671.9003864069653,
+            "cov_fraction": 0.7128090067104799
+          },
+          "heteroscedastic_obs": {
+            "condition": 141.16877763154386,
+            "mean_term_trace": 264.46023778364287,
+            "cov_term_trace": 616.6800867052361,
+            "cov_fraction": 0.6998659232432158
+          }
+        },
+        "lw": {
+          "lambda_shrink": 0.02507987960386923,
+          "isotropic_obs": {
+            "condition": 57.861724331201785,
+            "mean_term_trace": 248.01621548557833,
+            "cov_term_trace": 1168.3974773296748,
+            "cov_fraction": 0.8248984624028711
+          },
+          "heteroscedastic_obs": {
+            "condition": 99.13186148419881,
+            "mean_term_trace": 243.32688660704017,
+            "cov_term_trace": 1051.1043818261978,
+            "cov_fraction": 0.8120202342596686
+          }
+        },
+        "diag": {
+          "lambda_shrink": 1.0,
+          "isotropic_obs": {
+            "condition": 696.96981163414,
+            "mean_term_trace": 663.5572366315105,
+            "cov_term_trace": 384.9694556911934,
+            "cov_fraction": 0.36715274728810776
+          },
+          "heteroscedastic_obs": {
+            "condition": 1569.365834378047,
+            "mean_term_trace": 649.9535486603068,
+            "cov_term_trace": 382.06994672996495,
+            "cov_fraction": 0.3702143879829797
+          }
+        },
+        "wishart_null_control": {
+          "null_design": "unpaired_independent_draws_conservative_upper_bound_vs_crn_dc_real",
+          "null_single_param_cov_trace": 285.39077118691114,
+          "real_mean_per_param_cov_trace": 146.14398765795602,
+          "signal_to_wishart_null_ratio": 0.512083789711062
+        }
+      }
+    },
+    "bootstrap_R64_fixed_0p15_200": {
+      "cond_q05_med_q95": [
+        23.785865688707624,
+        42.0779083176803,
+        75.87140762054239
+      ],
+      "cov_fraction_q05_med_q95": [
+        0.8015567204348796,
+        0.850497739822488,
+        0.8890708002291277
+      ]
+    }
+  }
+}

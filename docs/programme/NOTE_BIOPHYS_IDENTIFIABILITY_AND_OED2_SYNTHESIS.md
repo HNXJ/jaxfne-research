@@ -56,3 +56,10 @@
 | **Evidential strength** | **Moderate (exploratory)** | Dev seeds `9701..9899` (`n=5..8`); confirmation `9901..9930` pending. |
 | **Contribution** | **High diagnostic value** | Honest Block 5 null, Taylor-2 blow-up vs QMC8, exact `g_a * b_a` gauge discovery. |
 | **Computational cost** | **Very low (`~149s` total)** | `57.7s` (B4) + `65.4s` (B5) + `23.8s` (B6) + `2.2s` (B7) on CPU. |
+
+---
+
+## 3. Lane B Closure Addendum (`biophys_lane_b_symmetry_and_cov_audit_v1.json`, `21.2s`)
+- **Hardened unsigned confirmation spec & fail-closed runner:** `SPEC_BIOPHYS_OED2_PROSPECTIVE_CONFIRM_V1.md` (`SHA-256: 692af346...`) and `scripts/run_biophys_oed2_prospective_confirm_v1.py` enforce exact `700/600/180` budgets, Holm–Bonferroni (`m=3`), immutable receipts, permanent retirement of the Block 5 custom criterion, and fail-closed refusal without a signed `--owner-authorized-sha` (`--dry-run-check` PASS, zero `9901..9930` seeds executed).
+- **Exact `g_a × b_a` Lie scaling invariance:** `max_abs_diff = 0.0` for `alpha in {0.25, 0.5, 2.0}` (`4.44e-16` at `alpha=4.0`), `||J v_null||_2 = 1.58e-14`. Reparameterized 7-parameter circuit (`kappa_a = g_a b_a`) achieves full rank `7/7` across all 12 `(P x O)` cells. All 3 symmetry breakers lift rank `7/8 -> 8/8`: nonlinear saturation (`cond = 1.66e6`), nonzero `a(0)=0.5` (`cond = 9,565`), direct observation of `a(t)` (`cond = 5,729`).
+- **Covariance-estimation sensitivity & Wishart null control (`R in {32, 64, 128, 256} > m=20`):** Diagonal covariance inflates `cond(F)` (`384.4` at `R=64`, `697.0` at `R=256`) vs shrunk/Ledoit–Wolf (`51.1–62.9`). An **unpaired** split-half Wishart null control (independent draws `ou_a` vs `ou_b`, conservative upper bound vs CRN `dc_real`) highlights finite-sample upward bias in the quadratic covariance-derivative Fisher trace (`signal/null = 0.17x` at `R=32`, `0.19x` at `R=64`, `0.31x` at `R=128`, `0.51x` at `R=256`), demonstrating that stochastic covariance Fisher terms must always be paired with a Wishart null control. Heteroscedastic proxy variances (`>= 1.0` vs `0.25` voltage variance) are reported separately in the regenerated receipt.
