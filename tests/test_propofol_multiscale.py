@@ -195,3 +195,32 @@ def test_essential_vs_optional_coverage_firewall() -> None:
     res_ok = validate_essential_vs_optional_coverage([auth_tr], [auth_ho])
     assert res_ok["ready_for_empirical_fit"] is True
     assert res_ok["missing_essential"] == []
+
+    # Public preprocessed empirical with session metadata schedule is distinct from authorized_primary
+    pub_tr = syn_tr.__class__(
+        **{**syn_tr.__dict__, "data_source_class": "public_preprocessed_empirical", "dosing_schedule_provenance": "session_metadata_schedule"}
+    )
+    pub_ho = syn_ho.__class__(
+        **{**syn_ho.__dict__, "data_source_class": "public_preprocessed_empirical", "dosing_schedule_provenance": "session_metadata_schedule"}
+    )
+    res_pub = validate_essential_vs_optional_coverage([pub_tr], [pub_ho])
+    assert res_pub["ready_for_empirical_fit"] is False
+    assert res_pub["ready_for_public_empirical_calibration"] is True
+    assert res_pub["nominal_dosing_caveat"] is True
+
+
+def test_public_empirical_inventory_and_calibration_receipts() -> None:
+    inv_p = RES_DIR / "propofol_public_data_inventory_v1.json"
+    cal_p = RES_DIR / "propofol_empirical_calibration_v1.json"
+    assert inv_p.exists() and cal_p.exists()
+    inv = json.loads(inv_p.read_text())
+    assert inv["abastos_elife60824"]["n_sua_files"] == 21
+    assert inv["abastos_elife60824"]["n_coh_files"] == 21
+    assert inv["abastos_elife60824"]["dosing_schedule_provenance"] == "session_metadata_schedule"
+    assert inv["eisen_zenodo11167883"]["data_source_class"] == "code_and_summary_only"
+    cal = json.loads(cal_p.read_text())
+    assert cal["data_source_class"] == "public_preprocessed_empirical"
+    assert cal["dosing_schedule_provenance"] == "session_metadata_schedule"
+    assert cal["partition_c_chrono_70_30"]["heldout_metrics"]["n_sessions"] == 6
+    assert cal["coherence_audit_21_sessions"]["n_sessions_total"] == 21
+    assert len(cal["empirically_constrained_dosing_p1_p6"]["protocols"]) == 6

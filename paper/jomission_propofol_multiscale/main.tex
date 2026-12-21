@@ -23,11 +23,14 @@ Cortical Slowing from Unestablished Closed-Loop Thalamic PAC}
 \maketitle
 
 \noindent\fbox{\parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}{%
-\small\textbf{Status Notice.} Exploratory, literature-constrained macaque modeling
-draft; \textbf{not ready for submission}. Primary session-level macaque
-calibration and empirically constrained intravenous dosing predictions remain
-blocked on authorized primary recordings (see Section~\ref{sec:primary_spec}).
-No human clinical dosing claims or monkey-to-human translations are made.}}
+\small\textbf{Status Notice.} Draft macaque modeling study calibrated on
+publicly released preprocessed cortical recordings (21 firing-rate and 21
+coherence sessions) with stepped dosing schedules from session metadata;
+\textbf{not ready for submission}. Residual empirical requirements remain
+(simultaneous thalamic recordings, measured continuous pump-flow logs, raw
+continuous cortical LFP/laminar coordinates, and optional plasma assays;
+Section~\ref{sec:primary_spec}). No human clinical dosing claims or
+monkey-to-human translations are made.}}
 
 \begin{abstract}
 Propofol anesthesia produces coordinated changes across pharmacokinetics,
@@ -367,19 +370,78 @@ all invariants after diagnosing and prompting a fix for a step-size mismatch
 with zero human dependencies for computational reproduction (Supplement
 Section~S3).
 
-\section{Primary-Data Calibration Specification and Open Blockers}
+\section{Public Empirical Calibration and Residual Data Boundary}
 \label{sec:primary_spec}
 
-Complete fulfillment remains explicitly \textbf{blocked} on authorized
-session-level macaque recordings (essential Tier~1 inputs: continuous pump
-infusion logs, animal metadata/weight, multi-area cortical firing rates,
-DeLASE/VAR(1) timescales, behavioral LOC/ROC timestamps, positive observation
-uncertainties, disjoint animal holdouts, and authorized primary provenance;
-optional Tier~2 inputs: blood propofol assays, laminar depth coordinates,
-thalamic recordings, putative E/I cell types, and simultaneous scalp EEG). The
-automated ingestion firewall hard-rejects literature summaries and guarantees
-that synthetic schema-validation sessions never report readiness for empirical
-fitting.
+Using publicly released preprocessed macaque recordings from Bastos et~al.\
+\cite{bastos2021} (21 LOC-locked four-area firing-rate sessions: Mary, $n=10$,
+and MrJones, $n=11$; plus 21 sliding-window cortico-cortical coherence
+sessions from the thalamic-DBS cohort) with per-session stepped dosing
+schedules extracted from session metadata (not raw continuous pump-flow logs),
+we evaluated three strict partitions (Figure~\ref{fig:fig7}). Moving from four
+scalar literature targets ($\text{cond}=2.17\times 10^{6}$, underdetermined)
+to full four-area firing-rate trajectories restores full Fisher rank $6/6$
+and improves conditioning $84\times$ ($\text{cond}=2.58\times 10^{4}$).
+Cross-animal zero-shot generalization achieves $r=0.713$ ($\mathrm{RMSE}=
+2.233\,\mathrm{Hz}$, $R^{2}=0.425$) from Mary to MrJones and $r=0.771$
+($\mathrm{RMSE}=2.318\,\mathrm{Hz}$, $R^{2}=0.468$) from MrJones to Mary. On
+the within-animal chronological 70/30 split, held-out correlation reaches
+$r=0.876$ ($\mathrm{RMSE}=2.160\,\mathrm{Hz}$, $R^{2}=0.598$; PFC $0.876$,
+FEF $0.915$, PPC $0.920$, STG $0.804$).
+
+Empirical calibration exposes two concrete structural limitations without
+tuning them away. First, real cortical silencing reaches $-9.7$ to
+$-11.0\,\mathrm{dB}$ (e.g., PFC $8.03\to 0.86\,\mathrm{Hz}$), whereas the
+sigmoid neural-mass floor saturates near $-3.9\,\mathrm{dB}$
+($6.53\to 2.71\,\mathrm{Hz}$), driving the Hill exponent to its upper bound
+($5.0$). Second, across all 21 coherence sessions, slow-wave ($0.5$--$4\,\mathrm{Hz}$)
+coherence nearly doubles ($0.100\pm 0.007 \to 0.195\pm 0.019$,
+$\Delta=+0.095\pm 0.016$; Figure~\ref{fig:fig8}A), whereas the
+independent-noise cortical model yields $\Delta=+0.0007$. On held-out
+cortical firing-rate trajectories alone, the cortical-only model
+(\texttt{M2}, LOC $\mathrm{RMSE}=1.489\,\mathrm{Hz}$) slightly outperforms
+all thalamic models (\texttt{M5} closed-loop $1.570\,\mathrm{Hz}$,
+\texttt{M4} open-loop $1.564\,\mathrm{Hz}$, phase-shuffled
+$1.580\,\mathrm{Hz}$, matched DC $1.572\,\mathrm{Hz}$;
+Figure~\ref{fig:fig7}C). Propagating a 20-member session bootstrap ensemble
+produces empirically constrained macaque dosing predictions across
+\texttt{P1}--\texttt{P6} (Figure~\ref{fig:fig8}B); because the bounded
+45-evaluation Powell budget left four of six parameters (\texttt{hill\_n},
+\texttt{i\_drive\_cort}, \texttt{reg\_hetero}, and $k_{e0}$) frozen at their
+point estimates (only $\mathrm{EC}_{50}$, $\mathrm{SD}=0.082$, and
+$\lambda_{\max}^{\mathrm{add}}$, $\mathrm{SD}=0.215$, varied), these intervals
+constitute a strict lower-bound uncertainty spread with zero-width peak $C_e$
+bands.
+
+Additional public registries were audited: Tauber et~al.\ (2024) and Eisen
+et~al.\ \cite{eisen2024} public archives contain code and processed summaries
+rather than raw LFP/spikes; NeuroTycho propofol ECoG archives were unreachable
+(connection timeout on the RIKEN download host, HTTP~404 on the main mirror);
+and human anesthesia EEG datasets are excluded by species firewall. Complete
+fulfillment therefore remains gated on four residual items: simultaneous
+thalamic recordings, measured continuous pump-flow logs, raw continuous
+cortical LFP/laminar coordinates, and optional plasma propofol assays.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig7_bastos_empirical_calibration_and_models.png}
+\caption{Public empirical calibration on Bastos et~al.\ \cite{bastos2021}:
+(A) held-out four-area firing-rate trajectories (70/30 chronological split);
+(B) regional suppression hierarchy showing the sigmoid-floor gap;
+(C) nested model comparison on held-out empirical rates;
+(D) 20-member session bootstrap intervals (full Fisher rank $6/6$).}
+\label{fig:fig7}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig8_empirical_dosing_and_coherence.png}
+\caption{Empirical coherence and dosing predictions: (A) 21-session
+cortico-cortical coherence shifts vs.\ the four-region neural mass model;
+(B) bootstrapped macaque IV dosing predictions (\texttt{P1}--\texttt{P6},
+$6.6\,\mathrm{kg}$ reference; non-clinical).}
+\label{fig:fig8}
+\end{figure}
 
 \bibliographystyle{plain}
 \bibliography{references}

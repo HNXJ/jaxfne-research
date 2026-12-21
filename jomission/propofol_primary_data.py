@@ -114,16 +114,28 @@ def _eval_rates_and_taus(ce_arr: np.ndarray, p: dict[str, float]) -> tuple[np.nd
     )
     return np.asarray(rq, dtype=np.float64), np.asarray(rt, dtype=np.float64)
 
-VALID_DATA_CLASSES = frozenset({"authorized_primary", "synthetic_schema_test"})
+VALID_DATA_CLASSES = frozenset({
+    "authorized_primary",
+    "public_preprocessed_empirical",
+    "public_raw_ecog_empirical",
+    "synthetic_schema_test",
+})
+
+VALID_DOSING_PROVENANCE = frozenset({
+    "measured_pump_log",
+    "nominal_published_protocol",
+    "session_metadata_schedule",
+    "synthetic_mock",
+})
 
 
 @dataclass(frozen=True)
 class PrimaryMacaqueSession:
-    """Session-level primary macaque bundle matching DATA_REQUEST_ANDRE_PROPOFOL_V1.md."""
+    """Session-level primary or public empirical macaque bundle."""
 
     session_id: str
     animal_id: str
-    data_source_class: str  # "authorized_primary" | "synthetic_schema_test"
+    data_source_class: str  # "authorized_primary" | "public_preprocessed_empirical" | "public_raw_ecog_empirical" | "synthetic_schema_test"
     weight_kg: float
     t_s: np.ndarray
     infusion_mg_s: np.ndarray
@@ -134,6 +146,11 @@ class PrimaryMacaqueSession:
     plasma_conc_ug_ml: np.ndarray | None = None
     obs_rate_sd_hz: float = 0.5
     obs_tau_sd_ms: float = 5.0
+    dosing_schedule_provenance: str = "measured_pump_log"
+    preprocessing_summary: str = ""
+    area_firing_rates_hz: np.ndarray | None = None  # optional shape (T, 4) for PFC, FEF, PPC, STG
+    alpha_coherence: np.ndarray | None = None
+    slow_coherence: np.ndarray | None = None
 
 
 def validate_primary_session(session: PrimaryMacaqueSession) -> None:
@@ -326,6 +343,12 @@ def validate_essential_vs_optional_coverage(
     disjoint_ok = bool(heldout_sessions) and not (train_sids & ho_sids) and not (train_aids & ho_aids)
     classes = sorted({s.data_source_class for s in all_sessions}) if all_sessions else []
     auth_primary = bool(all_sessions) and classes == ["authorized_primary"]
+    public_empirical = bool(all_sessions) and all(
+        c in {"public_preprocessed_empirical", "public_raw_ecog_empirical"} for c in classes
+    )
+    nominal_dosing_caveat = bool(all_sessions) and any(
+        s.dosing_schedule_provenance != "measured_pump_log" for s in all_sessions
+    )
     loc_roc_ok = bool(all_sessions) and all(
         (s.t_loc_s is not None and np.isfinite(s.t_loc_s) and s.t_roc_s is not None and np.isfinite(s.t_roc_s))
         for s in all_sessions
@@ -358,5 +381,7 @@ def validate_essential_vs_optional_coverage(
         "optional_coverage": optional,
         "missing_essential": [k for k, v in essential.items() if not v],
         "present_optional": [k for k, v in optional.items() if v],
-        "ready_for_empirical_fit": all(essential.values()),
+        "ready_for_empirical_fit": all(essential.values()) and not nominal_dosing_caveat,
+        "ready_for_public_empirical_calibration": bool(public_empirical and schema_ok and disjoint_ok and loc_roc_ok),
+        "nominal_dosing_caveat": nominal_dosing_caveat,
     }
