@@ -1,4 +1,4 @@
-"""Unit tests for Fixation-OGLO Stage 0 paradigm, exact oscillator, and invariants."""
+"""Unit tests for Fixation-OGLO Stage 0–1 paradigm, exact oscillator, and invariants."""
 from __future__ import annotations
 
 import math
@@ -134,3 +134,81 @@ def test_stage0_blind_screen_receipt_invariants() -> None:
     assert m2["gate_selectivity_omit_minus_delay"]["mean"] > 0.20
     assert m3["delay_mean_gate_neg"]["mean"] < 0.05
     assert m3["gate_selectivity_omit_minus_delay"]["mean"] > 0.20
+
+
+def test_theorem_oglo1_convexity_breaks_l1_blindness() -> None:
+    from jomission.fixation_oglo import verify_theorem_oglo1_convexity_np
+
+    thm = verify_theorem_oglo1_convexity_np(r_bar=0.60, std_ratio=0.90)
+    by_nl = thm["by_nonlinearity"]
+    # Linear L1 is identity-blind at matched drive and strictly negative under STD
+    assert abs(by_nl["linear"]["diff_matched"]) < 1e-12
+    assert by_nl["linear"]["diff_std"] < 0.0
+    # Smooth quadratic and biophysical threshold strictly break L1 blindness
+    assert by_nl["quad"]["diff_matched"] > 0.0
+    assert by_nl["quad"]["diff_std"] > 0.0
+    assert by_nl["thresh"]["diff_matched"] > 0.0
+    assert by_nl["thresh"]["diff_std"] > 0.0
+
+
+def test_stage1_analytical_screen_quenches_fx_carryover() -> None:
+    from jomission.fixation_oglo import (
+        OGLO_STAGE1_ARM_NAMES,
+        run_oglo_stage1_analytical_screen,
+    )
+
+    res = run_oglo_stage1_analytical_screen(dt_s=0.002, n_trials=3, iti_s=2.0)
+    assert set(res.keys()) == set(OGLO_STAGE1_ARM_NAMES)
+    # Stage 0 baseline (tau_osc=1.6, amp_th=0.05) leaks across ITI into fx
+    assert res["S1_M2_Base_Linear"]["fx_post_iti_mean_gate_neg"] > 0.10
+    # Quenched oscillator (tau_osc=0.85, amp_th=0.12) suppresses fx while keeping p4 active
+    assert res["S1_M2_Quench_Linear"]["fx_post_iti_mean_gate_neg"] < 0.05
+    assert res["S1_M2_Quench_Linear"]["omit_p4_gate_neg"] > 0.30
+
+
+def test_stage1_blind_screen_receipt_invariants() -> None:
+    import json
+    from pathlib import Path
+    from jomission.fixation_oglo import OGLO_STAGE1_ARM_NAMES
+    from jomission.fixation_oglo.oglo_mechanisms import SLOT_NAMES
+
+    receipt_path = (
+        Path(__file__).resolve().parents[1]
+        / "results"
+        / "fixation_oglo"
+        / "fixation_oglo_stage1_blind_screen_v1.json"
+    )
+    assert receipt_path.exists(), f"Missing Stage 1 receipt: {receipt_path}"
+    data = json.loads(receipt_path.read_text(encoding="utf-8"))
+
+    # Strict blind firewall & zero-shortcut invariants
+    assert data["empirical_omission_data_accessed"] is False
+    assert data["oglo_conf_seeds_executed"] is False
+    assert data["seed_2026_executed"] is False
+    assert data["use_is_stim_flag"] is False
+    assert data["continuous_prev_ev_iti_decay"] is True
+    assert data["v4_direct_bypass"] == 0.0
+    assert data["zero_u_ab_oracle_in_pfc"] is True
+    assert data["k_v"] == 0.0
+    assert data["oglo_dev_seeds_8"] == OGLO_DEV_SEEDS_8
+    assert set(data["spiking_arms"].keys()) == set(OGLO_STAGE1_ARM_NAMES)
+
+    for arm in OGLO_STAGE1_ARM_NAMES:
+        ad = data["spiking_arms"][arm]["admissibility"]
+        assert ad["all_pass"] is True, f"{arm} failed admissibility: {ad}"
+        s9 = data["spiking_arms"][arm]["slot_9_diagnostics_intact"]
+        for key in ("gate_neg", "err_neg", "pfc_e_hz"):
+            assert set(s9[key].keys()) == set(SLOT_NAMES)
+        assert data["spiking_arms"][arm]["intact_LO_hz"]["V1"]["mean"] > 1.0
+
+    # Causal frequency-detuning ablation must strongly degrade selectivity and O_temp_vs_delay
+    pc = data["paired_contrasts"]
+    assert pc["detune_selectivity"]["mean"] > 0.50
+    assert pc["detune_selectivity"]["exact_sign_flip_p_two_sided"] < 0.01
+    assert pc["detune_O_temp_vs_delay_PFC"]["mean"] > 1.50
+    assert pc["detune_O_temp_vs_delay_PFC"]["exact_sign_flip_p_two_sided"] < 0.01
+
+    # Arithmetic check: paired contrast mean == difference of arm means
+    q_lin = data["spiking_arms"]["S1_M2_Quench_Linear"]["blank_delay_diagnostics"]["fx_mean_gate_neg"]["mean"]
+    b_lin = data["spiking_arms"]["S1_M2_Base_Linear"]["blank_delay_diagnostics"]["fx_mean_gate_neg"]["mean"]
+    assert abs(pc["quench_fx_gate_neg"]["mean"] - (q_lin - b_lin)) < 1e-12
