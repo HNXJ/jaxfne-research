@@ -27,6 +27,15 @@ ABASTOS_WEIGHT_KG: dict[str, float] = {
     "MrJones": 13.0,
 }
 AREAS_4 = ("PFC", "FEF", "PPC", "STG")
+PAIR_INDICES_6: tuple[tuple[int, int, str], ...] = (
+    (0, 1, "PFC-FEF"),
+    (0, 2, "PFC-PPC"),
+    (0, 3, "PFC-STG"),
+    (1, 2, "FEF-PPC"),
+    (1, 3, "FEF-STG"),
+    (2, 3, "PPC-STG"),
+)
+PAIR_NAMES_6: tuple[str, ...] = tuple(name for _, _, name in PAIR_INDICES_6)
 BANDS_HZ: dict[str, tuple[float, float]] = {
     "slow_0p5_4": (0.5, 4.0),
     "theta_4_8": (4.0, 8.0),
@@ -103,7 +112,14 @@ def load_bastos_coherence_sessions(data_dir: Path = DEFAULT_ABASTOS_DIR) -> list
 
     Each MAT file holds ``cx_coh_matrix`` of shape ``(79, 42, 4, 4)`` across
     ``toi_coherence`` (79 windows, -1170..+1170 s around LOC) and ``freqaxis``
-    (42 log-spaced bins, 0.2..199.6 Hz).
+    (42 log-spaced bins, 0.2..199.6 Hz). In these files the matrix is strictly
+    lower-triangular (upper triangle and diagonal are ``NaN``).
+
+    Also extracts:
+      - all 6 unique cortical pairs (``PAIR_NAMES_6``) across all 5 ``BANDS_HZ``,
+      - ``dbs_audit`` using ``trialInfo.dbs_stimOn``/``dbs_amplitude`` aligned to
+        ``sessionInfo.eyesClose`` so pre-DBS maintenance shifts can be verified
+        independently of later thalamic-DBS wake-up trials.
     """
     files = sorted(Path(data_dir).glob("*_CxCxCoherence_*.mat"))
     sessions: list[dict[str, Any]] = []
@@ -116,23 +132,95 @@ def load_bastos_coherence_sessions(data_dir: Path = DEFAULT_ABASTOS_DIR) -> list
             toi = np.asarray(hf["toi_coherence"], dtype=np.float64).ravel()
             freqs = np.asarray(hf["freqaxis"], dtype=np.float64).ravel()
             coh = np.asarray(hf["cx_coh_matrix"], dtype=np.float64)  # (T, F, 4, 4)
-            # Zero out diagonal for pairwise off-diagonal averaging
-            off_mask = ~np.eye(4, dtype=bool)
-            band_series: dict[str, np.ndarray] = {}
+            # Symmetrize lower/upper triangles safely (diagonal stays NaN)
+            coh_sym = np.full_like(coh, np.nan)
+            for i, j, _ in PAIR_INDICES_6:
+                pair_stack = np.stack([coh[:, :, i, j], coh[:, :, j, i]], axis=0)
+                with np.errstate(all="ignore"):
+                    pmean = np.nanmean(pair_stack, axis=0)
+                coh_sym[:, :, i, j] = pmean
+                coh_sym[:, :, j, i] = pmean
+
+            # Audit DBS timing relative to sessionInfo.eyesClose (LOC)
+            eyes_close_s = float(np.asarray(si["eyesClose"]).flat[0]) if "eyesClose" in si else float("nan")
+            n_nz_dbs = 0
+            n_dbs_in_awake = 0
+            n_dbs_in_loc = 0
+            first_post_loc_dbs_s: float | None = None
+            pre_dbs_end_s = 900.0
+            if "trialInfo" in hf and "dbs_amplitude" in hf["trialInfo"] and "dbs_stimOn" in hf["trialInfo"]:
+                ti = hf["trialInfo"]
+                amp = np.asarray(ti["dbs_amplitude"], dtype=np.float64).ravel()
+                son = np.asarray(ti["dbs_stimOn"], dtype=np.float64).ravel()
+                nz = np.isfinite(amp) & (amp > 0.0) & np.isfinite(son)
+                n_nz_dbs = int(np.sum(nz))
+                if n_nz_dbs > 0 and np.isfinite(eyes_close_s):
+                    t_rel = son[nz] - eyes_close_s
+                    n_dbs_in_awake = int(np.sum((t_rel >= -900.0) & (t_rel <= -300.0)))
+                    n_dbs_in_loc = int(np.sum((t_rel >= 120.0) & (t_rel <= 900.0)))
+                    post = t_rel[t_rel >= 0.0]
+                    if post.size > 0:
+                        first_post_loc_dbs_s = float(np.min(post))
+                        pre_dbs_end_s = min(900.0, first_post_loc_dbs_s - 30.0)
+
             awake_mask = (toi >= -900.0) & (toi <= -300.0)
             loc_mask = (toi >= 120.0) & (toi <= 900.0)
+            pre_dbs_loc_mask = (toi >= 120.0) & (toi <= pre_dbs_end_s)
+
+            off_mask = ~np.eye(4, dtype=bool)
+            band_series: dict[str, np.ndarray] = {}
             band_shifts: dict[str, dict[str, float]] = {}
+            band_shifts_pre_dbs: dict[str, dict[str, float]] = {}
+            pair_band_series: dict[str, dict[str, np.ndarray]] = {pname: {} for pname in PAIR_NAMES_6}
+            pair_band_shifts: dict[str, dict[str, dict[str, float]]] = {pname: {} for pname in PAIR_NAMES_6}
+            pair_band_shifts_pre_dbs: dict[str, dict[str, dict[str, float]]] = {pname: {} for pname in PAIR_NAMES_6}
+
             for bname, (flo, fhi) in BANDS_HZ.items():
                 fm = (freqs >= flo) & (freqs <= fhi)
                 if not np.any(fm):
                     continue
-                sub = coh[:, fm, :, :]  # (T, Fb, 4, 4)
-                # mean across frequency bins and off-diagonal area pairs
-                vals = np.nanmean(sub[:, :, off_mask], axis=(1, 2))
+                sub = coh_sym[:, fm, :, :]  # (T, Fb, 4, 4)
+                with np.errstate(all="ignore"):
+                    vals = np.nanmean(sub[:, :, off_mask], axis=(1, 2))
                 band_series[bname] = vals
-                aw = float(np.nanmean(vals[awake_mask])) if np.any(awake_mask) else float("nan")
-                lc = float(np.nanmean(vals[loc_mask])) if np.any(loc_mask) else float("nan")
+                aw = float(np.nanmean(vals[awake_mask])) if np.any(awake_mask & np.isfinite(vals)) else float("nan")
+                lc = float(np.nanmean(vals[loc_mask])) if np.any(loc_mask & np.isfinite(vals)) else float("nan")
+                lc_pre = (
+                    float(np.nanmean(vals[pre_dbs_loc_mask]))
+                    if np.any(pre_dbs_loc_mask & np.isfinite(vals))
+                    else float("nan")
+                )
                 band_shifts[bname] = {"awake_mean": aw, "loc_mean": lc, "delta": lc - aw}
+                band_shifts_pre_dbs[bname] = {"awake_mean": aw, "loc_mean": lc_pre, "delta": lc_pre - aw}
+
+                for i, j, pname in PAIR_INDICES_6:
+                    with np.errstate(all="ignore"):
+                        pvals = np.nanmean(sub[:, :, i, j], axis=1)
+                    pair_band_series[pname][bname] = pvals
+                    paw = float(np.nanmean(pvals[awake_mask])) if np.any(awake_mask & np.isfinite(pvals)) else float("nan")
+                    plc = float(np.nanmean(pvals[loc_mask])) if np.any(loc_mask & np.isfinite(pvals)) else float("nan")
+                    plc_pre = (
+                        float(np.nanmean(pvals[pre_dbs_loc_mask]))
+                        if np.any(pre_dbs_loc_mask & np.isfinite(pvals))
+                        else float("nan")
+                    )
+                    pair_band_shifts[pname][bname] = {"awake_mean": paw, "loc_mean": plc, "delta": plc - paw}
+                    pair_band_shifts_pre_dbs[pname][bname] = {
+                        "awake_mean": paw,
+                        "loc_mean": plc_pre,
+                        "delta": plc_pre - paw,
+                    }
+
+            dbs_audit = {
+                "eyes_close_s": eyes_close_s,
+                "n_nonzero_dbs_trials": n_nz_dbs,
+                "n_dbs_in_awake_window": n_dbs_in_awake,
+                "n_dbs_in_loc_window_120_900": n_dbs_in_loc,
+                "first_post_loc_dbs_rel_loc_s": first_post_loc_dbs_s,
+                "pre_dbs_loc_end_s": float(pre_dbs_end_s),
+                "n_pre_dbs_loc_toi": int(np.sum(pre_dbs_loc_mask)),
+            }
+
             dose = [float(x) for x in np.asarray(si["drugDose"], dtype=np.float64).ravel()]
             dur = [float(x) for x in np.asarray(si["drugDuration"], dtype=np.float64).ravel()]
             sessions.append(
@@ -146,11 +234,16 @@ def load_bastos_coherence_sessions(data_dir: Path = DEFAULT_ABASTOS_DIR) -> list
                     "freqs_hz": freqs,
                     "band_series": band_series,
                     "band_shifts": band_shifts,
+                    "band_shifts_pre_dbs": band_shifts_pre_dbs,
+                    "pair_band_series": pair_band_series,
+                    "pair_band_shifts": pair_band_shifts,
+                    "pair_band_shifts_pre_dbs": pair_band_shifts_pre_dbs,
+                    "dbs_audit": dbs_audit,
                     "drug_dose_mg_kg_min": dose,
                     "drug_duration_min": dur,
                     "data_source_class": "public_preprocessed_empirical",
                     "dosing_schedule_provenance": "session_metadata_schedule",
-                    "preprocessing_summary": "Sliding 60 s window, 2 Hz freq resolution, LOC-locked (-1170..+1170 s), DBS cohort files",
+                    "preprocessing_summary": "Sliding 60 s window, 2 Hz freq resolution, LOC-locked (-1170..+1170 s), DBS cohort files (audited)",
                 }
             )
     return sessions

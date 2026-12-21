@@ -1,0 +1,127 @@
+{
+  "schema_version": "jaxfne_research.propofol_v2_agentic_workflow_comparison.v1",
+  "programme": "SCI-PROPOFOL-MULTISCALE",
+  "jaxfne_sha": "c9d1c144e0b57539167d85e09bbaae2ac9e8a372",
+  "research_sha": "177d15ff4fd000f1e40ecfb366b1014deb50cecb",
+  "elapsed_s": 0.7222905158996582,
+  "arms": [
+    {
+      "arm_id": "conventional_single_pass",
+      "elapsed_cpu_s": 0.5908641815185547,
+      "pk_mass_nonconservation_norm_L_per_s": 0.00202849893656821,
+      "heldout_fr_rmse_hz": 2.9254402299076894,
+      "heldout_fr_r2": 0.26273797280295574,
+      "heldout_suppression_dB": -2.2689821480873804,
+      "heldout_delta_slow_wave_coh": 0.0,
+      "bootstrap_converged_rate": null,
+      "defects_caught_and_repaired": 0,
+      "llm_token_cost": "unknown",
+      "monetary_cost_usd": "unknown",
+      "n_independent_critic_audits": 0
+    },
+    {
+      "arm_id": "single_agent_uncriticized_v1",
+      "elapsed_cpu_s": 2094.237582206726,
+      "pk_mass_nonconservation_norm_L_per_s": 3.2324169340909257e-19,
+      "heldout_fr_rmse_hz": 2.1596182645980555,
+      "heldout_fr_r2": 0.5982153036258884,
+      "heldout_suppression_dB": -3.923659085248696,
+      "heldout_delta_slow_wave_coh": 0.0006733693044114891,
+      "bootstrap_n_frozen_params": 4,
+      "bootstrap_converged_rate": null,
+      "defects_caught_and_repaired": 3,
+      "llm_token_cost": "unknown",
+      "monetary_cost_usd": "unknown",
+      "n_independent_critic_audits": 1
+    },
+    {
+      "arm_id": "dual_gate_residual_agentic_v2",
+      "elapsed_cpu_s": 1711.4719614982605,
+      "pk_mass_nonconservation_norm_L_per_s": 3.2324169340909257e-19,
+      "heldout_fr_rmse_hz": 1.6806351284746956,
+      "heldout_fr_r2": 0.7566752526946896,
+      "heldout_suppression_dB": -9.661089444416525,
+      "obs_heldout_suppression_dB": -10.46577735527282,
+      "heldout_delta_slow_wave_coh_best_model": -0.0016647910221037968,
+      "best_model_id": "M4",
+      "bootstrap_n_boot": 50,
+      "bootstrap_converged_rate": 1.0,
+      "bootstrap_all_nonzero_sd": false,
+      "fresh_agent_repro_passed": true,
+      "defects_caught_and_repaired": 9,
+      "llm_token_cost": "unknown",
+      "monetary_cost_usd": "unknown",
+      "n_independent_critic_audits": 4
+    }
+  ],
+  "defect_ledger": [
+    {
+      "id": "D1",
+      "defect": "PK matrix missing volume-ratio factors (V_j/V_i)",
+      "arm1": false,
+      "arm2": true,
+      "arm3": true
+    },
+    {
+      "id": "D2",
+      "defect": "Soplata quadratic o1_h rate k3_p and +2 mV RE T-current shift",
+      "arm1": false,
+      "arm2": true,
+      "arm3": true
+    },
+    {
+      "id": "D3",
+      "defect": "Liang adiabatic 1st-order PE vs 2nd-order synaptic PSP characterization",
+      "arm1": false,
+      "arm2": true,
+      "arm3": true
+    },
+    {
+      "id": "D4",
+      "defect": "PAC null controls (phase-shuffled + IAAFT surrogates, matched-DC)",
+      "arm1": false,
+      "arm2": false,
+      "arm3": true
+    },
+    {
+      "id": "D5",
+      "defect": "EEG 8.33e8 scaling factorization (dipole scale vs head-model depth)",
+      "arm1": false,
+      "arm2": false,
+      "arm3": true
+    },
+    {
+      "id": "D6",
+      "defect": "Cortical silencing floor (-3.9 dB vs -9.7..-11 dB empirical)",
+      "arm1": false,
+      "arm2": false,
+      "arm3": true
+    },
+    {
+      "id": "D7",
+      "defect": "Slow-wave coherence miss (+0.0007 vs +0.095) + DBS timing audit + M0..M4 ladder",
+      "arm1": false,
+      "arm2": false,
+      "arm3": true
+    },
+    {
+      "id": "D8",
+      "defect": "Powell maxfev=45 frozen bootstrap (4/6 params stuck) -> converged B=50 L-BFGS-B + PL",
+      "arm1": false,
+      "arm2": false,
+      "arm3": true
+    },
+    {
+      "id": "D9",
+      "defect": "Conflated uncertainty -> 3-way parameter / structural / PK decomposition",
+      "arm1": false,
+      "arm2": false,
+      "arm3": true
+    }
+  ],
+  "limitations": [
+    "Arms 1 and 2 are programmatic reconstructions executed on identical held-out Bastos (2021) partitions, not a randomized human-engineer trial.",
+    "LLM token usage and monetary API costs were not metered across historical sessions and are reported explicitly as 'unknown'.",
+    "Comparison demonstrates defect detection, empirical residual reduction, and reproducibility within this single multiscale neuroscience study."
+  ]
+}

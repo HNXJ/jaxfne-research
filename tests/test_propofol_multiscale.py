@@ -224,3 +224,65 @@ def test_public_empirical_inventory_and_calibration_receipts() -> None:
     assert cal["partition_c_chrono_70_30"]["heldout_metrics"]["n_sessions"] == 6
     assert cal["coherence_audit_21_sessions"]["n_sessions_total"] == 21
     assert len(cal["empirically_constrained_dosing_p1_p6"]["protocols"]) == 6
+
+
+def test_v2_conductance_tonic_gabaa_silencing_and_replay_parity() -> None:
+    from jomission.propofol_multiscale import (
+        default_conductance_nmm_params,
+        init_soplata_state,
+        make_conductance_multimodel_runner,
+        solve_awake_area_offsets,
+        solve_conductance_fp_batch,
+    )
+
+    p = default_conductance_nmm_params()
+    x5 = jnp.array([2.4, 2.5, 0.4, 5.5, 0.0], dtype=jnp.float64)
+    obs_aw = np.array([8.0, 8.5, 5.7, 5.5], dtype=np.float64)
+    hb = solve_awake_area_offsets(obs_aw, np.asarray(x5), p)
+    q_aw, _ = solve_conductance_fp_batch(jnp.array([0.0]), x5, jnp.asarray(hb), p)
+    q_lc, _ = solve_conductance_fp_batch(jnp.array([15.0]), x5, jnp.asarray(hb), p)
+    assert np.allclose(np.asarray(q_aw[0]), obs_aw, atol=0.15)
+    sup_db = float(10.0 * np.log10(max(float(np.mean(q_lc[0])), 1e-6) / float(np.mean(q_aw[0]))))
+    assert sup_db <= -8.0, f"Expected tonic GABA_A silencing <= -8 dB, got {sup_db:.2f} dB"
+
+    # Closed-loop M4 -> open-loop M3 replay parity (< 1e-12)
+    st0 = init_soplata_state(n_tc=4, n_re=4, seed=9611)
+    k1, k2 = jax.random.split(jax.random.PRNGKey(9611), 2)
+    eps_t = jax.random.normal(k1, (150, 2, 4), dtype=jnp.float64)
+    sh_t = jax.random.normal(k2, (150, 2), dtype=jnp.float64)
+    m4 = make_conductance_multimodel_runner("M4", p, hb, n_tc=4, n_re=4, dt_tc_ms=0.02, dt_nmm_ms=0.5, delay_ms=8)
+    m3 = make_conductance_multimodel_runner("M3", p, hb, n_tc=4, n_re=4, dt_tc_ms=0.02, dt_nmm_ms=0.5, delay_ms=8)
+    he_m4, _, _, _, sa_m4, _ = m4(st0, 0.85, eps_t, sh_t, None)
+    he_rep, _, _, _, _, _ = m3(st0, 0.85, eps_t, sh_t, sa_m4)
+    assert float(jnp.max(jnp.abs(he_rep - he_m4))) < 1e-12
+
+
+def test_v2_receipts_integrity_and_honesty_invariants() -> None:
+    d_p = RES_DIR / "propofol_v2_mechanistic_discovery_v1.json"
+    b_p = RES_DIR / "propofol_v2_bootstrap_and_dosing_v1.json"
+    w_p = RES_DIR / "propofol_v2_agentic_workflow_comparison_v1.json"
+    assert d_p.exists() and b_p.exists() and w_p.exists()
+
+    d = json.loads(d_p.read_text())
+    assert d["dbs_coherence_audit_21_sessions"]["n_sessions_dbs_in_awake"] == 0
+    pc = d["action1_silencing_repair"]["partition_c_chrono_70_30"]
+    assert pc["jax_grad_vs_fd_check"]["rel_err"] < 1e-5
+    assert pc["heldout_metrics"]["pred_mean_suppression_dB"] <= -8.0
+    assert pc["heldout_metrics"]["overall_r2"] > 0.70
+    assert set(d["actions2_4_m0_m4_ladder"]["models"].keys()) == {"M0", "M1", "M2", "M3", "M4"}
+
+    b = json.loads(b_p.read_text())
+    assert b["bootstrap_b50_lbfgsb"]["n_converged"] == 50
+    assert b["bootstrap_b50_lbfgsb"]["convergence_rate"] == 1.0
+    assert len(b["profile_likelihood_1d"]["parameters"]) == 6
+    assert len(b["dosing_p1_p6_3way_decomposition"]["protocols"]) == 6
+    for pdata in b["dosing_p1_p6_3way_decomposition"]["protocols"].values():
+        vs = pdata["max_suppression_dB"]["variance_shares"]
+        assert abs(vs["param"] + vs["structural"] + vs["pk_schedule"] - 1.0) < 1e-9
+
+    w = json.loads(w_p.read_text())
+    assert len(w["arms"]) == 3
+    for arm in w["arms"]:
+        assert arm["llm_token_cost"] == "unknown"
+        assert arm["monetary_cost_usd"] == "unknown"
+    assert len(w["defect_ledger"]) == 9

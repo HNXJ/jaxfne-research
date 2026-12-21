@@ -443,6 +443,112 @@ $6.6\,\mathrm{kg}$ reference; non-clinical).}
 \label{fig:fig8}
 \end{figure}
 
+\section{Residual-Driven Mechanistic Discovery and Uncertainty Decomposition}
+\label{sec:v2_discovery}
+
+\subsection{Tonic \texorpdfstring{$\mathrm{GABA_A}$}{GABA-A} Conductance Repair of the Silencing Floor}
+In the initial sigmoid neural-mass model, interneuron activity collapsed alongside
+excitatory firing, making phasic inhibition self-limiting near $-3.9\,\mathrm{dB}$.
+Introducing reversal-potential scaling ($\psi_e,\psi_i$ with $E_{\mathrm{exc}}=0\,\mathrm{mV}$,
+$E_{\mathrm{Cl}}=-75\,\mathrm{mV}$), non-degenerate interneuron baseline drive
+($I_{\mathrm{dc},i}=4.0\,\mathrm{mV}$), extrasynaptic tonic $\mathrm{GABA_A}$
+conductance ($-g_{\mathrm{tonic},\max}\,\theta(C_e)(h_e-E_{\mathrm{Cl}})$), and
+regional baseline offsets locked strictly to pre-drug awake windows
+($[-900,-300]\,\mathrm{s}$) eliminates the silencing floor (Figure~\ref{fig:fig9}A--B).
+Exact reverse-mode gradients through the batched matrix-exponential PK scan and
+25-step Newton fixed-point solver agree with central finite differences to relative
+error $3.67\times 10^{-10}$. Across all three strict partitions, multistart
+L-BFGS-B improves held-out prediction substantially: Part~A (Mary $\to$ MrJones)
+reaches $R^2=0.619$ ($\mathrm{RMSE}=1.817\,\mathrm{Hz}$, $r=0.789$, $n_H=2.77$),
+Part~B (MrJones $\to$ Mary) reaches $R^2=0.572$ ($\mathrm{RMSE}=2.079\,\mathrm{Hz}$,
+$r=0.792$, $n_H=3.84$), and Part~C (70/30 chronological) reaches $R^2=0.757$
+($\mathrm{RMSE}=1.681\,\mathrm{Hz}$, $r=0.877$) with $-9.66\,\mathrm{dB}$ mean
+suppression versus $-10.47\,\mathrm{dB}$ observed.
+
+\subsection{DBS Timing Audit and Five-Model Competing Coherence Ladder}
+Auditing thalamic-DBS timestamps relative to loss of consciousness across all 21
+coherence sessions confirms zero DBS trials in awake windows ($0/21$) and late
+onset during maintenance (minimum $+561.9\,\mathrm{s}$, median $+695.8\,\mathrm{s}$;
+Figure~\ref{fig:fig9}C). The slow-wave ($0.5$--$4\,\mathrm{Hz}$) coherence surge
+is virtually identical in the full $[120,900]\,\mathrm{s}$ window ($+0.0948$) and
+the strictly pre-DBS window ($+0.0947$), confirming it reflects propofol
+physiology rather than DBS stimulation.
+
+Under matched six-candidate calibration budgets on training targets and five unseen
+evaluation seeds ($C_e=5.0\,\mu\mathrm{g\,mL^{-1}}$, $T=4500\,\mathrm{ms}$,
+burn-in $500\,\mathrm{ms}$; Figure~\ref{fig:fig9}D and Supplement Table~S3), the
+five-model ladder separates slow-wave synchrony from alpha-spindle coupling.
+A shared slow Ornstein--Uhlenbeck drive (\texttt{M1}, $\tau=280\,\mathrm{ms}$)
+matches the slow-wave coherence surge magnitude ($\Delta_{\mathrm{sw}}=+0.1078$
+vs.\ $+0.0947$ observed), whereas recurrent cortical coupling (\texttt{M2},
+$-0.0040$), open-loop Soplata TC--RE (\texttt{M3}, $-0.0018$), and closed-loop
+$8\,\mathrm{ms}$ bidirectional TC--NMM (\texttt{M4}, $-0.0017$) do not generate
+the $0.5$--$4\,\mathrm{Hz}$ surge. On joint normalized multivariate error across
+firing rates and six-pair coherence shifts, \texttt{M4} wins SSE ($613.60$), AIC,
+and pair--band RMSE ($0.1113$), while \texttt{M0} wins BIC ($643.38$). Thus, the
+alpha-spindle TC--RE circuit improves firing-rate stabilization and joint fit, but
+explaining the slow-wave coherence surge requires a slower $0.5$--$2\,\mathrm{Hz}$
+rhythm generator beyond the alpha-band thalamic model tested here.
+
+\subsection{Converged Bootstrap, Profile Likelihood, and Three-Way Dosing Uncertainty}
+Replacing the budget-limited Powell bootstrap with 50 exact-gradient L-BFGS-B
+session resamples yields $50/50$ ($100\%$) convergence (median projected gradient
+$3.34\times 10^{-7}$). Four parameters vary across resamples (medians and SDs:
+$\mathrm{EC}_{50}$: $5.260$, SD $0.211$; $n_H$: $4.427$, SD $0.225$;
+$g_{\mathrm{tonic},\max}$: $6.000$, SD $0.701$; $I_{\mathrm{dc}}$: $0.007$,
+SD $0.367$), whereas two hit lower box bounds across all 50 solves
+($\lambda_{\max}^{\mathrm{add}}=0.050$, $k_{e0}=0.080\,\mathrm{min}^{-1}$).
+One-dimensional profile likelihoods
+(Figure~\ref{fig:fig10}A) show this reflects genuine practical non-identifiability
+rather than optimizer failure: $\mathrm{EC}_{50}$ ($[5.062,5.552]$) is well
+identified, whereas $\lambda_{\max}^{\mathrm{add}}$ is flat across $[0.050,3.000]$
+(local CRLB SD $10.13$) because firing-rate suppression alone cannot separate
+tonic from phasic $\mathrm{GABA_A}$ potentiation.
+
+Propagating protocols \texttt{P1}--\texttt{P6} with parameter ($B=50$),
+structural (\texttt{M0}--\texttt{M4}), and PK/schedule ($\pm 25\%$ $3\times 3\times 3$
+factorial) uncertainty separated (Figure~\ref{fig:fig10}B; Supplement Table~S4)
+reveals a sharp regime split: PK/schedule uncertainty dominates low- and slow-dose
+suppression variance (\texttt{P1}: $98\%$, \texttt{P2}: $92\%$, \texttt{P4}: $63\%$),
+whereas cortical parameter uncertainty dominates rapid saturating infusions
+(\texttt{P3}: $87\%$, \texttt{P5}: $91\%$, \texttt{P6}: $61\%$), with structural
+uncertainty contributing $0$--$5\%$ overall ($3$--$5\%$ on saturating
+\texttt{P3}/\texttt{P5}/\texttt{P6}). All dosing outputs remain non-clinical
+macaque modeling predictions.
+
+\subsection{Reproducible Three-Arm Workflow Benchmark}
+Evaluated under identical held-out Bastos~(2021) metrics (Figure~\ref{fig:fig10}C--D),
+held-out error decreases monotonically from the legacy prototype reconstruction
+(Arm~1: $\mathrm{RMSE}=2.925\,\mathrm{Hz}$, $R^2=0.263$, $-2.27\,\mathrm{dB}$,
+$0/9$ defects caught) to the uncriticized v1 baseline (Arm~2: $2.160\,\mathrm{Hz}$,
+$R^2=0.598$, $-3.92\,\mathrm{dB}$, $3/9$) and the dual-gate residual-driven
+workflow (Arm~3: $1.681\,\mathrm{Hz}$, $R^2=0.757$, $-9.66\,\mathrm{dB}$, $9/9$).
+Because token and API costs were not metered across historical runs, they are
+reported as \texttt{unknown}. Arms~1 and~2 are programmatic reconstructions rather
+than a randomized human-engineer trial.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig9_v2_silencing_and_m0_m4_coherence_ladder.png}
+\caption{Residual-driven mechanistic discovery: (A) held-out four-area firing-rate
+trajectory comparing v1 sigmoid and v2 tonic $\mathrm{GABA_A}$ models; (B) regional
+silencing floor repair across PFC, FEF, PPC, and STG; (C) 21-session DBS timing
+audit (full $[120,900]\,\mathrm{s}$ vs.\ strictly pre-DBS); (D) five-model
+(\texttt{M0}--\texttt{M4}) competing ladder across five unseen evaluation seeds.}
+\label{fig:fig9}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig10_v2_decomposed_dosing_and_workflow.png}
+\caption{Identifiability, decomposed dosing uncertainty, and workflow benchmark:
+(A) 1D profile-likelihood curves separating identifiable $\mathrm{EC}_{50}$ from
+flat $\lambda_{\max}^{\mathrm{add}}$; (B) three-way variance shares across
+\texttt{P1}--\texttt{P6} suppression depth; (C) three-arm held-out accuracy;
+(D) nine-defect detection ledger across Arms~1--3.}
+\label{fig:fig10}
+\end{figure}
+
 \bibliographystyle{plain}
 \bibliography{references}
 \end{document}
