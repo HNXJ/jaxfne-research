@@ -1,6 +1,6 @@
 # JaxFNE-Research — Portfolio Evaluation Reconciliation (2026-12-21)
 
-- **Reconciled Baseline:** `dev@bed7f955` · `Fixation-OGLO` Stage 3 sealed at `552f9654` and completed (`QUALIFIED` by critic `e364d7e3`)
+- **Reconciled Baseline:** `dev@b2562e94` · `Fixation-OGLO` Stage 3 (`QUALIFIED`, `e364d7e3`) · Stage 4 final blind dev qualification (`29022e6f`, `673.1 s`) · `CONDITIONAL_READY` for `OGLO_CONF_SEEDS_8`
 - **Canonical Evaluation Authority:** `/home/hamm/workspace/dev/ocma/method/review_rubric.md` (prospective multidimensional $\mathcal{Q} = (V, E, C)$ + Communication; empirical PDF-only landmark calibration `n = 63`, Round 3 mean `87.5`, range `83–91`, `0/18 > 95`)
 - **Governance:** No new universal numerical acceptance thresholds introduced; no retrospective portfolio rescoring; no iterative score-improvement loops; existing owner unanimous `>97` gate preserved pending explicit owner amendment.
 
@@ -70,10 +70,18 @@ Under OCMA's strict PDF-only landmark calibration (`n = 63` high-effort reviews 
   - **All-positive `p2/p3/p4` under static STD (`S3_D`):** `O_ident_PFC = +2.23 / +0.94 / +0.77 Hz` (pooled **`+1.31 Hz`**; `S3_D − S3_C`: `p2 +1.233, p3 +1.433, pooled +0.992 Hz, p_sf = 0.0078`), confirming dynamic V1 STD as the remaining source of `p3` negativity.
   - **Causal frequency entrainment (`S3_C − S3_E`, 8/8 seeds, all `p_sf = 0.0078`):** `selectivity = +0.7870`, `O_temp_vs_fx_PFC = +1.1052 Hz`, `O_temp_vs_delay_PFC = +2.3895 Hz`.
 
+- [x] **Stage 4 final blind dev qualification (`29022e6f` → completed `673.1 s`, `SYNTHESIS_FIXATION_OGLO_STAGE4_DEV_QUAL_V1.md`):**
+  - `S4_A_Ref_S3C` reproduced Stage 3 `S3_C` bit-for-bit (`fx = 0.000, D = 0.117, O = 0.658, sel = +0.541, O_fx = +1.82, O_del = +1.48, O_ident = +1.00/−0.49/+0.46/+0.32 Hz, LO_V1 = +1.70 Hz`).
+  - **Symmetric entrainment bandpass & amplitude-matched no-phase control (all `p_sf = 0.0078`, 8/8 seeds):** `0.75 Hz` (`sel = +0.422`), **`1.00 Hz` (`+0.541`)**, `1.25 Hz` (`−0.412`), `1.50 Hz` (`−0.245`), no-phase duty-matched (`−0.001, O_del = −0.28 Hz`).
+  - **`531 ms` (`532/500 ms`) canonical grid robustness (`S4_G`, zero retuning):** `fx = 0.000, sel = +0.352, O_fx = +1.28, O_del = +0.81, O_ident = +0.76/−0.37/+0.39/+0.26 Hz, LO_V1 = +1.63 Hz`.
+  - **4-layer `p3` diagnosis:** Prediction magnitude (`log_mag_term = −0.272`, `>100%` of `log_l2_rat = −0.222`) under peak `x_std` depression (`0.689` vs `0.730`) and `cos(h_p3, h_p4) = 0.698` trace overlap — not basis geometry (`Δh_norm = −0.023`) or readout collapse (`||W_p||_F = 1.67 > 1.35`).
+  - **Honest `S4_B` rate-matching caveat:** Single-pass static clamping `(0.7361, 0.3504)` under-drove `V4`/`PFC` (`1.5 / 3.1 Hz`, `all_pass = False`), yet `p3` still flipped `−0.49 → +0.05 Hz` (`p_sf = 0.0156`). Stage 3 `S3_D` (`0.7517, 0.4361`) stayed fully admissible (`all_pass = True`, `+2.23/+0.94/+0.77 Hz`).
+  - **Prepared (NOT executed):** `SPEC_FIXATION_OGLO_PROSPECTIVE_CONFIRM_V1.md` + fail-closed `run_fixation_oglo_prospective_confirm_v1.py`.
+
 ### Remaining Open Scientific Questions
-1. **Prospective blind confirmation spec (`OGLO_CONF_SEEDS_8 = [3027..3034]`):** Candidate frozen architecture **`S3_C_RelEnv_DivNormH_Quad`** (dynamic STD intact, `LO_V1 = +1.70 Hz`, `fx = 0.000`, `O_fx = +1.82`, `O_del = +1.48`, `O_ident_pooled = +0.32 Hz`) vs `S3_D` mechanistic ablation — requires explicit owner authorization before executing reserved confirmation seeds.
-2. Canonical macaque `531 ms` slot grid check (`D-OM-3`) and final `D-OM-1/2` paradigm decisions.
-3. Empirical omission unblinding against `/mnt/f/nwb-omission` (strictly locked until authorized).
+1. **Owner authorization for single-shot blind confirmation on `OGLO_CONF_SEEDS_8 = [3027..3034]`** (`CONDITIONAL_READY`, `S3_C_RelEnv_DivNormH_Quad`, 4 separate endpoint families, `p3` preserved verbatim). Confirm whether `F4` static-STD arm uses `S3_D`'s rate-preserving `(0.7517, 0.4361)` or single-pass `S4_B`.
+2. Final owner decisions `D-OM-1..3` (long-term paradigm defaults).
+3. Empirical omission unblinding against `/mnt/f/nwb-omission` (strictly locked until after prospective blind confirmation).
 4. Draft manuscript, figures, Lean 4 theorems (beyond existing `OMISSION_MATHEMATICAL_SPEC` Theorems 1–3), and provenance manifest.
 
 ---

@@ -37,7 +37,7 @@ Full catalog and archive index: [`paper/README.md`](paper/README.md) · Multidim
 | **LANSA-SCZ** | [`paper/jomission_scz/`](paper/jomission_scz/) | **QUALIFIED** (`4fb2dc60`; verifier `b8d9aca7`) | `media-2.xlsx` (`SCZ-P0–P3`), metadata, `main` push | `99.25` (`99/99/100/99`) at `4fb2dc60` |
 | **Fixation-GLO** | [`paper/jomission_fixation_glo_v2_wx/`](paper/jomission_fixation_glo_v2_wx/) | **FROZEN** (`2f8b1ac9`; `25/25` SHA-256 manifest) | Owner decision packet `D1–D4` (metadata, venue, `main`) | *Unscored post-freeze* (stale pre-overhaul: `77.3` at `0eb0d40`) |
 | **AGSDR** | [`paper/jomission_agsdr/`](paper/jomission_agsdr/) | **QUALIFIED** (`4fb2dc60`; fix `5da126c7`) | Owner metadata, venue, `main` push | `99.00` (`98/99/100/99`) at `4fb2dc60` |
-| **Fixation-OGLO** | *(no manuscript yet)* | **Stage 3 Blind Dev Complete** (`552f9654` spec; candidate `S3_C_RelEnv_DivNormH_Quad`) | `D-OM-1..3`, `OGLO_CONF_SEEDS_8`, `/mnt/f/nwb-omission`, manuscript | *N/A — milestone tracking only (no inferred numeric score)* |
+| **Fixation-OGLO** | *(no manuscript yet)* | **Stage 4 Dev Qual Complete (`CONDITIONAL_READY`)** | Owner auth for `OGLO_CONF_SEEDS_8`, `D-OM-1..3`, `/mnt/f/nwb-omission` | *N/A — milestone tracking only (no inferred numeric score)* |
 | **Multiscale Propofol** | [`paper/jomission_propofol_multiscale/`](paper/jomission_propofol_multiscale/) | **Exploratory Draft v2** (`eac4e01f`) | Primary data (`J8`/`J7` empirical unclosed) | *Not scored under `>97` gate* |
 
 Historical and frozen snapshots (`22` lineages, including frozen `jomission_lansa_v5`) are preserved verbatim in [`paper/_archive/`](paper/_archive/) for SHA-256 reproducibility; see [`paper/README.md`](paper/README.md).

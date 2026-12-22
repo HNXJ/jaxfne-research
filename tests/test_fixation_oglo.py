@@ -339,3 +339,93 @@ def test_stage3_blind_screen_receipt_invariants() -> None:
     s3c_p4 = s3c["O_ident_by_pos_hz"]["p4"]["PFC"]["mean"]
     s3b_p4 = data["spiking_arms"]["S3_B_RelEnv_Quad"]["O_ident_by_pos_hz"]["p4"]["PFC"]["mean"]
     assert abs(pc["divnorm_O_ident_p4_PFC"]["mean"] - (s3c_p4 - s3b_p4)) < 1e-12
+
+
+def test_prospective_confirm_runner_fail_closed_interlocks(tmp_path) -> None:
+    import importlib.util
+    from pathlib import Path
+
+    script_path = Path(__file__).resolve().parents[1] / "scripts" / "run_fixation_oglo_prospective_confirm_v1.py"
+    spec = importlib.util.spec_from_file_location("oglo_confirm_runner", script_path)
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    # 1. Refuses without explicit authorization flag
+    with pytest.raises(SystemExit, match="REFUSED"):
+        mod.validate_single_shot_interlocks(authorized=False, out_path=tmp_path / "out.json")
+
+    # 2. Refuses if immutable receipt already exists
+    existing = tmp_path / "existing.json"
+    existing.write_text("{}\n", encoding="utf-8")
+    with pytest.raises(SystemExit, match="Immutable receipt already exists"):
+        mod.validate_single_shot_interlocks(authorized=True, out_path=existing)
+
+    # 3. Blocks dev seeds and Fixation-GLO seeds; accepts exact OGLO_CONF_SEEDS_8
+    mod.validate_oglo_confirm_seeds(OGLO_CONF_SEEDS_8)
+    with pytest.raises(ValueError, match="Forbidden dev/Fixation-GLO"):
+        mod.validate_oglo_confirm_seeds(OGLO_DEV_SEEDS_8)
+    for bad in ([2018] * 8, [2026] * 8, [2027] * 8, [2035] * 8):
+        with pytest.raises(ValueError, match="Forbidden dev/Fixation-GLO"):
+            mod.validate_oglo_confirm_seeds(bad)
+
+
+def test_stage4_dev_qual_receipt_invariants() -> None:
+    import json
+    from pathlib import Path
+    from jomission.fixation_oglo import OGLO_STAGE4_ARM_NAMES
+
+    receipt_path = (
+        Path(__file__).resolve().parents[1]
+        / "results"
+        / "fixation_oglo"
+        / "fixation_oglo_stage4_dev_qual_v1.json"
+    )
+    assert receipt_path.exists(), f"Missing Stage 4 receipt: {receipt_path}"
+    data = json.loads(receipt_path.read_text(encoding="utf-8"))
+
+    # Strict blind firewall & zero-shortcut invariants
+    assert data["empirical_omission_data_accessed"] is False
+    assert data["oglo_conf_seeds_executed"] is False
+    assert data["seed_2026_executed"] is False
+    assert data["use_is_stim_flag"] is False
+    assert data["symmetric_iti_decay"] is True
+    assert data["continuous_amp_env_iti_decay"] is True
+    assert data["v4_direct_bypass"] == 0.0
+    assert data["zero_u_ab_oracle_in_pfc"] is True
+    assert data["k_v"] == 0.0
+    assert data["oglo_dev_seeds_8"] == OGLO_DEV_SEEDS_8
+    assert set(data["spiking_arms"].keys()) == set(OGLO_STAGE4_ARM_NAMES)
+
+    # All non-S4_B arms pass admissibility; S4_B failure (under-driven V4) is preserved verbatim
+    for arm in OGLO_STAGE4_ARM_NAMES:
+        ad = data["spiking_arms"][arm]["admissibility"]
+        if arm == "S4_B_MatchedStaticSTD":
+            assert ad["all_pass"] is False
+        else:
+            assert ad["all_pass"] is True, f"{arm} failed admissibility: {ad}"
+        assert set(data["spiking_arms"][arm]["p3_diagnostic_decomp"]["by_position"].keys()) == {"p2", "p3", "p4"}
+
+    # Symmetric entrainment sweep & amplitude-matched no-phase control (all 8/8 p_sf < 0.01)
+    pc = data["paired_contrasts"]
+    for key in (
+        "freq_0p75_selectivity",
+        "freq_1p25_selectivity",
+        "freq_1p50_selectivity",
+        "nophase_selectivity",
+        "nophase_O_temp_delay_PFC",
+        "nophase_O_temp_fx_PFC",
+    ):
+        assert pc[key]["mean"] > 0.0
+        assert pc[key]["exact_sign_flip_p_two_sided"] < 0.01
+
+    # 531 ms canonical grid preserves key signatures
+    s4g = data["spiking_arms"]["S4_G_Grid531ms"]
+    assert s4g["blank_delay_diagnostics"]["fx_mean_gate_neg"]["mean"] < 0.01
+    assert s4g["blank_delay_diagnostics"]["gate_selectivity_omit_minus_delay"]["mean"] > 0.25
+    assert s4g["intact_LO_hz"]["V1"]["mean"] > 1.0
+
+    # Exact arithmetic check
+    a_sel = data["spiking_arms"]["S4_A_Ref_S3C"]["blank_delay_diagnostics"]["gate_selectivity_omit_minus_delay"]["mean"]
+    f_sel = data["spiking_arms"]["S4_F_AmpMatched_NoPhase"]["blank_delay_diagnostics"]["gate_selectivity_omit_minus_delay"]["mean"]
+    assert abs(pc["nophase_selectivity"]["mean"] - (a_sel - f_sel)) < 1e-12

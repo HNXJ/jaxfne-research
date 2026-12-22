@@ -40,6 +40,12 @@ from jomission.fixation_oglo.oglo_stage3 import (
     run_oglo_stage3_arm_full288,
     verify_theorem_oglo2_divnorm_np,
 )
+from jomission.fixation_oglo.oglo_stage4 import (
+    OGLO_STAGE4_ARM_NAMES,
+    OGLO_STAGE4_ARMS,
+    compute_stage4_contrasts,
+    run_oglo_stage4_arm_full288,
+)
 
 __all__ = [
     "OGLO_CONF_SEEDS_8",
@@ -51,12 +57,15 @@ __all__ = [
     "OGLO_STAGE2_ARM_NAMES",
     "OGLO_STAGE3_ARMS",
     "OGLO_STAGE3_ARM_NAMES",
+    "OGLO_STAGE4_ARMS",
+    "OGLO_STAGE4_ARM_NAMES",
     "TOKEN_A",
     "TOKEN_B",
     "TOKEN_X",
     "compute_stage1_contrasts",
     "compute_stage2_contrasts",
     "compute_stage3_contrasts",
+    "compute_stage4_contrasts",
     "exact_damped_osc_step_np",
     "generate_oglo_12cond_block",
     "run_oglo_analytical_screen",
@@ -65,6 +74,7 @@ __all__ = [
     "run_oglo_stage1_arm_full288",
     "run_oglo_stage2_arm_full288",
     "run_oglo_stage3_arm_full288",
+    "run_oglo_stage4_arm_full288",
     "validate_oglo_dev_seeds",
     "verify_theorem_oglo1_convexity_np",
     "verify_theorem_oglo2_divnorm_np",
