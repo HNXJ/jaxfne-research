@@ -540,3 +540,45 @@ def test_oglo5_seed_disjointness_and_stage0_receipt_invariants() -> None:
         assert c["mean"] > 0.0, f"{key} expected positive"
         assert c["n_seeds_above_null"] == 8, f"{key} expected 8/8"
         assert abs(c["exact_sign_flip_p_two_sided"] - 1.0 / 128.0) < 1e-12
+
+
+def test_oglo5_stage1_receipt_invariants() -> None:
+    import json
+    from pathlib import Path
+    from jomission.fixation_oglo import OGLO5_CONF_SEEDS_8, OGLO5_DEV_SEEDS_8
+
+    receipt_path = (
+        Path(__file__).resolve().parents[1]
+        / "results"
+        / "fixation_oglo"
+        / "fixation_oglo_5area_stage1_v1.json"
+    )
+    assert receipt_path.exists(), f"Missing 5-area Stage 1 receipt: {receipt_path}"
+    data = json.loads(receipt_path.read_text(encoding="utf-8"))
+
+    assert data["schema"] == "fixation_oglo_5area_stage1_v1"
+    assert data["primary_family_size_m"] == 6
+    assert data["empirical_omission_data_accessed"] is False
+    assert data["oglo5_dev_seeds_8"] == OGLO5_DEV_SEEDS_8
+    assert data["oglo5_conf_seeds_8_locked"] == OGLO5_CONF_SEEDS_8
+    assert data["oglo_dev_or_conf_executed"] is False
+    assert data["seed_2026_executed"] is False
+    assert data["fb_scales_deferred"] is True
+    assert data["tempo_falsifier_triggered"] is False
+
+    # Principal candidate A1 and matched null A2 both pass all admissibility criteria
+    assert data["spiking_arms"]["A5_S1_A1_M1_FF2p5"]["admissibility"]["all_pass"] is True
+    assert data["spiking_arms"]["A5_S1_A2_M0_FF2p5"]["admissibility"]["all_pass"] is True
+    # Sensitivity arm A3 and faster-SOA A4 exceed 20 Hz ceiling (preserved verbatim)
+    assert data["spiking_arms"]["A5_S1_A3_M1_INH1p40"]["admissibility"]["all_pass"] is False
+    assert data["spiking_arms"]["A5_S1_A4_M1_FF2p5_SOA800ms"]["admissibility"]["all_pass"] is False
+
+    # U-shaped position profile in A1 PFC (p2/p3 < p1, p4)
+    pos = data["spiking_arms"]["A5_S1_A1_M1_FF2p5"]["mean_rates_by_pos_intact_hz"]["PFC"]
+    assert pos["p2"] < pos["p1"] and pos["p3"] < pos["p4"]
+
+    # 5/6 primary contrasts clear exact Holm < 0.05 (6/128 = 0.046875)
+    holm = data["primary_holm_p_sf"]
+    assert len(holm) == 6
+    n_sig = sum(1 for v in holm.values() if v < 0.05)
+    assert n_sig == 5

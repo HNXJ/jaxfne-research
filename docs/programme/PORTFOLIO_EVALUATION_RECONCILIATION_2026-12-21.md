@@ -1,6 +1,6 @@
 # JaxFNE-Research — Portfolio Evaluation Reconciliation (2026-12-21)
 
-- **Reconciled Baseline:** `dev@dba0fbb9` · `Fixation-OGLO` 3-area Prospective Blind Confirm v1 executed (`de7dcba5`, `OGLO_CONF_SEEDS_8` permanently retired) · 5-area Stage 0 blind screen executed (`OGLO5_DEV_SEEDS_8`, `OGLO5_CONF_SEEDS_8` locked)
+- **Reconciled Baseline:** `dev@4fce9318` · `Fixation-OGLO` 3-area Prospective Blind Confirm v1 complete (`de7dcba5`, retired) · 5-area Stage 0 (`dba0fbb9`) & Opus-revised Stage 1 (`4fce9318`, `A5_S1_A1_M1_FF2p5` admissible, `OGLO5_CONF_SEEDS_8` locked)
 - **Canonical Evaluation Authority:** `/home/hamm/workspace/dev/ocma/method/review_rubric.md` (prospective multidimensional $\mathcal{Q} = (V, E, C)$ + Communication; empirical PDF-only landmark calibration `n = 63`, Round 3 mean `87.5`, range `83–91`, `0/18 > 95`)
 - **Governance:** No new universal numerical acceptance thresholds introduced; no retrospective portfolio rescoring; no iterative score-improvement loops; existing owner unanimous `>97` gate preserved pending explicit owner amendment.
 
@@ -88,11 +88,18 @@ Under OCMA's strict PDF-only landmark calibration (`n = 63` high-effort reviews 
   - **`A5_M1_S3C_1p00Hz`:** `gate = 0.0006 / 0.1081 / 0.6678 / +0.5596`, `PFC(O_fx / O_del / O_id) = +3.713 / +3.277 / +1.172 Hz`, `FEF(O_fx / O_del / O_id) = +1.423 / +1.216 / +0.436 Hz`, `LO_V1 = +1.783 Hz`; all **10/10** paired contrasts (`M1 − M0/M2/M3`) `8/8` unanimous (`p_sf = 0.0078125`).
   - **Honest admissibility flag:** `rates_E_in_2_20_hz = False` across all 4 arms because intact `p4 PFC E` sits just above ceiling (`20.31–21.00 Hz`; active `p1–p4` mean `16.4–16.8 Hz`).
 
+- [x] **5-Area Augmented Blind Developmental Screen — Stage 1, Opus-Revised (`4fce9318` → `results/fixation_oglo/fixation_oglo_5area_stage1_v1.json`, `960.4 s`, `SYNTHESIS_FIXATION_OGLO_5AREA_STAGE1_V1.md`, `OPUS_ARGUMENT_FIXATION_OGLO_5AREA_STAGE1_2026-12-21.md`):**
+  - **`A5_S1_A1_M1_FF2p5` (`FEF→PFC: 2.8 → 2.5`) & matched null `A5_S1_A2_M0_FF2p5` both pass all admissibility** (`p4 PFC E = 19.69 / 19.19 Hz`, `all_pass = true`). Sensitivity `A5_S1_A3_M1_INH1p40` fails (`20.72 Hz`).
+  - **U-shaped response resolves `p4` overshoot:** `A1 PFC p1/p2/p3/p4 = 17.99 / 11.89 / 13.39 / 19.69 Hz` (onset → STD-depressed → local oddball `B` rebound, not a monotonic ramp).
+  - **`5/6` primary contrasts clear `m = 6` exact Holm (`6/128 = 0.046875 < 0.05`):** `A1−A2` `sel = +0.5827`, `PFC O_del = +3.1155 Hz`, `PFC O_id = +1.0166 Hz`, `FEF O_del = +1.2753 Hz`, `A1−A4 sel = +0.0839` (`p_Holm = 0.04688`); `A1−A4 PFC O_del = −0.0769 Hz` (`p_Holm = 0.51562`).
+  - **Tempo-transfer falsifier (`A4`: `400/400 ms` = `800 ms` SOA, `f_osc = 1.00 Hz`) did NOT trigger** (`sel = +0.4756`, `PFC O_del = +3.03 Hz`, `p4 PFC E = 22.07 Hz`).
+
 ### Remaining Open Scientific Questions
-1. **5-area Stage 1 operating-point tuning (`OGLO5_DEV_SEEDS_8`)** to bring intact `p4 PFC E` inside `[2, 20] Hz` (e.g., `inh_scale_pfc` increase) before drafting any 5-area confirmation protocol (`OGLO5_CONF_SEEDS_8` remains locked).
-2. Final owner decisions `D-OM-1..3` (long-term paradigm defaults).
-3. Empirical omission unblinding against `/mnt/f/nwb-omission` (strictly locked pending explicit owner authorization).
-4. Draft manuscript, figures, Lean 4 theorems (beyond existing `OMISSION_MATHEMATICAL_SPEC` Theorems 1–3), and provenance manifest.
+1. **Owner authorization for 5-area prospective confirmation on `OGLO5_CONF_SEEDS_8 = [4027..4034]`** (`A5_S1_A1_M1_FF2p5`, strictly `m <= 6` primary contrasts; note `0.31 Hz` headroom below `20.0 Hz` ceiling).
+2. **Input-entrained / phase-resetting oscillator** to replace fixed `f_osc = 1.00 Hz` and test wider SOA range; investigate `FB_SCALES_5` top-down feedback only with predeclared leak criterion (deferred).
+3. Final owner decisions `D-OM-1..3` (long-term paradigm defaults).
+4. Empirical omission unblinding against `/mnt/f/nwb-omission` (strictly locked pending explicit owner authorization).
+5. Draft manuscript, figures, Lean 4 theorems (beyond existing `OMISSION_MATHEMATICAL_SPEC` Theorems 1–3), and provenance manifest.
 
 ---
 
