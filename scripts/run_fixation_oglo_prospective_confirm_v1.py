@@ -41,6 +41,10 @@ from jomission.fixation_oglo.oglo_paradigm import (  # noqa: E402
     OGLO_DEV_SEEDS_8,
     _FORBIDDEN_GLO_SEEDS,
 )
+from jomission.fixation_oglo.oglo_stage2 import (  # noqa: E402
+    STATIC_X_MS,
+    STATIC_X_STD,
+)
 
 BASELINE_SHA = "b2562e949601f6ac545bd82075ae0e70cb86342a"
 OUT_JSON = ROOT / "results" / "fixation_oglo" / "fixation_oglo_prospective_confirm_v1.json"
@@ -99,8 +103,6 @@ def main(argv: list[str] | None = None) -> None:
         arms_out["S4_A_Ref_S3C"] = oglo_stage4.run_oglo_stage4_arm_full288(
             "S4_A_Ref_S3C", OGLO_CONF_SEEDS_8, w_dict, iti_s=2.0
         )
-        xs = float(arms_out["S4_A_Ref_S3C"]["realized_std_active_slots"]["x_std_act_mean"])
-        xm = float(arms_out["S4_A_Ref_S3C"]["realized_std_active_slots"]["x_ms_act_mean"])
         for arm in (
             "S4_B_MatchedStaticSTD",
             "S4_C_Freq_0p75Hz",
@@ -109,7 +111,11 @@ def main(argv: list[str] | None = None) -> None:
             "S4_F_AmpMatched_NoPhase",
             "S4_G_Grid531ms",
         ):
-            kw = {"static_x_std": xs, "static_x_ms": xm} if arm == "S4_B_MatchedStaticSTD" else {}
+            kw = (
+                {"static_x_std": STATIC_X_STD, "static_x_ms": STATIC_X_MS}
+                if arm == "S4_B_MatchedStaticSTD"
+                else {}
+            )
             arms_out[arm] = oglo_stage4.run_oglo_stage4_arm_full288(
                 arm, OGLO_CONF_SEEDS_8, w_dict, iti_s=2.0, **kw
             )
@@ -164,6 +170,7 @@ def main(argv: list[str] | None = None) -> None:
         "use_is_stim_flag": False,
         "symmetric_iti_decay": True,
         "continuous_amp_env_iti_decay": True,
+        "static_std_mode": "rate_preserving_S3D_0.7517_0.4361",
         "v4_direct_bypass": 0.0,
         "zero_u_ab_oracle_in_pfc": True,
         "k_v": 0.0,

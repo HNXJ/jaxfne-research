@@ -1,6 +1,6 @@
 # Fixation-OGLO — Prospective Blind Confirmation Specification (v1)
 
-**Status:** `PREPARED_NOT_EXECUTED` (requires explicit separate owner authorization before consuming `OGLO_CONF_SEEDS_8`).
+**Status:** `SEALED_OWNER_AUTHORIZED_SINGLE_SHOT` (owner authorized execution on `OGLO_CONF_SEEDS_8` on 2026-12-21; sealed prior to running).
 **Date:** 2026-12-21
 **Baseline SHA:** `b2562e94` (`Stage 3 QUALIFIED`) · Stage 4 dev qualification sealed at `29022e6f`.
 **Frozen Candidate Architecture:** `S3_C_RelEnv_DivNormH_Quad` (`jomission/fixation_oglo/oglo_stage4.py`: `S4_A_Ref_S3C`).
@@ -34,7 +34,7 @@
 | **F1 — Temporal Omission** | `fx_mean_gate_neg`, `gate_selectivity_omit_minus_delay`, `O_temp_vs_fx_PFC`, `O_temp_vs_delay_PFC` | `fx_mean_gate_neg < 0.05`; `gate_selectivity > 0.25`; both `O_temp` contrasts `> 0` with `p_Holm < 0.05` |
 | **F2 — Identity Omission** | `O_ident_PFC` at `p2`, `p3`, `p4`, and `pooled` | Reported separately with `p_Holm`; expected pattern from dev: `p2 > 0`, `p4 > 0`, `pooled > 0`, **`p3` adaptation-depressed (`< 0` preserved verbatim if reproduced)** |
 | **F3 — Local Oddball & Admissibility** | `intact_LO_V1`, `intact_LO_V4`, `intact_LO_PFC`, `finite_all_seeds`, `rates_E_in_2_20_hz`, `PFC_tgt_dP4_intact_lt_30_hz` | All 3 `LO > 0` (`p_Holm < 0.05`) and `admissibility.all_pass == True` on `S3_C` |
-| **F4 — Mechanistic Ablations & Grid Robustness** | Rate-preserving static STD (`x_std=0.7517, x_ms=0.4361`, **note:** replace single-pass `S4_B` before execution if owner wishes exact `S3_D` parity); symmetric detune (`0.75 / 1.25 / 1.50 Hz`); amplitude-matched no-phase control (`g_duty = 0.3876`); `531 ms` (`532/500 ms`) canonical grid | `S3_C` beats `0.75/1.25/1.50 Hz` detune and no-phase control (`p_Holm < 0.05`); `531 ms` preserves `fx < 0.05`, `sel > 0.20`, `O_fx > 0`, `O_del > 0`, `LO_V1 > 1.0` |
+| **F4 — Mechanistic Ablations & Grid Robustness** | Rate-preserving static STD (`x_std=0.7517, x_ms=0.4361`, exact Stage 3 `S3_D` parity); symmetric detune (`0.75 / 1.25 / 1.50 Hz`); amplitude-matched no-phase control (`g_duty = 0.3876`); `531 ms` (`532/500 ms`) canonical grid | `S3_C` beats `0.75/1.25/1.50 Hz` detune and no-phase control (`p_Holm < 0.05`); `531 ms` preserves `fx < 0.05`, `sel > 0.20`, `O_fx > 0`, `O_del > 0`, `LO_V1 > 1.0` |
 
 ---
 
