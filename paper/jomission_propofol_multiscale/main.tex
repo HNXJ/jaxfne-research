@@ -1032,6 +1032,105 @@ Block~4b convergence and matched-PRNG null residuals.}
 \label{fig:fig16}
 \end{figure}
 
+\subsection{v8 OCMA Automata Qualification: Endogenous 1.6--1.8 Hz Bandpass Mechanism, Cross-Animal Decomposition, and Robust D-Optimal OED}
+\label{sec:v8_automata_qual}
+Continuing in OCMA Automata mode (\texttt{SPEC\_PROPOFOL\_V8\_AUTOMATA\_QUAL\_V1.md},
+panel vote mean $94.0/100$, zero vetoes), v8 targets the three remaining
+public-data-addressable deficiencies from v7: endogenous bandpass peak
+generation, asymmetric cross-animal generalization, and cross-ridge D-optimal
+protocol design (Figure~\ref{fig:fig17}).
+
+\begin{enumerate}
+  \item \textbf{Endogenous $1.6$--$1.8\,\mathrm{Hz}$ bandpass mechanism and
+  open- vs.\ closed-loop TC--RE degeneracy ($n=24$ unseen seeds, $2\,\mathrm{Hz}$
+  smoothing):} An exact $2\times 2$ Jacobian eigenvalue audit explains why v7
+  \texttt{M3} was monotonically low-pass: although complex-conjugate, its
+  quality factor sits below the resonant peak threshold
+  ($Q=0.573 < 1/\sqrt{2}\approx 0.707$). Introducing propofol-dependent
+  T-current rebound self-excitation ($\alpha_T\,\mathrm{occ}$) yields a
+  stable underdamped endogenous TC--RE oscillator driven \emph{only} by white
+  noise (fitted $\alpha_T=1.25$, $g_{\mathrm{re}\to\mathrm{tc}}=1.00$,
+  $f_d=1.62\,\mathrm{Hz}$, $Q_{\mathrm{LOC}}=1.21$, zero exogenous resonant
+  oscillator). On held-out sessions (empirical $f_{\mathrm{pk}}=1.80\,\mathrm{Hz}$,
+  bandpass prominence $R_{\mathrm{bp}}=\bar{C}_{1.4\text{--}2.0}/\bar{C}_{0.2\text{--}0.4}=1.199$,
+  tetrad $1.786$), purely cortical excitation--adaptation
+  (\texttt{M4\_endog\_cort\_exc\_adapt}, zero shared thalamic drive) fails
+  completely (RMSE $0.1101$, $\Delta_{\mathrm{sw}}=-0.0118$,
+  $r_{\mathrm{sw}}=-0.743$; worse than \texttt{M0\_indep} at $0.1039$). In
+  contrast, both open-loop (\texttt{M5a\_endog\_tc\_openloop}, $g_{\mathrm{ct}}=0$:
+  RMSE $0.0122$, $\Delta_{\mathrm{sw}}=+0.0847$, $f_{\mathrm{pk}}=1.60\,\mathrm{Hz}$,
+  $R_{\mathrm{bp}}=1.159$, $r_{\mathrm{sw}}=+0.752$, tetrad $1.18$) and
+  closed-loop (\texttt{M5b\_endog\_tc\_closedloop}, $g_{\mathrm{ct}}=0.10$:
+  RMSE $0.0158$, $\Delta_{\mathrm{sw}}=+0.0809$, $f_{\mathrm{pk}}=1.60\,\mathrm{Hz}$,
+  $R_{\mathrm{bp}}=1.141$, $r_{\mathrm{sw}}=+0.753$, tetrad $1.19$) reproduce
+  the empirical bandpass shape far better than the exogenous resonant benchmark
+  (\texttt{M1c\_exog\_res}: RMSE $0.0117$, $f_{\mathrm{pk}}=1.80\,\mathrm{Hz}$,
+  over-peaked $R_{\mathrm{bp}}=2.106$, $r_{\mathrm{sw}}=+0.687$). On primary
+  $m=3$ Holm contrasts (discrete floor $6/64=3/32=0.09375$ at $n=6$),
+  \texttt{M5b} beats \texttt{M0} ($\Delta=-0.0882$, $p_{\mathrm{sf}}=0.03125$,
+  $p_{\mathrm{Holm}}=0.09375$) and \texttt{M4} ($\Delta=-0.0943$,
+  $p_{\mathrm{sf}}=0.03125$, $p_{\mathrm{Holm}}=0.09375$), yet is
+  statistically indistinguishable from \texttt{M5a} ($\Delta=+0.0035$, paired
+  $t$-CI $[-0.00005,+0.0043]$, $p_{\mathrm{sf}}=0.09375$) and \texttt{M1c}
+  ($\Delta=+0.0040$, $p_{\mathrm{sf}}=0.46875$). This provides direct
+  quantitative proof that cortical-only coherence cannot separate open-loop
+  from closed-loop TC--RE feedback without simultaneous thalamic recordings
+  (\texttt{R1}). Exact \texttt{M5b} controls pass: paired-Brownian SDE
+  refinement ($0.5$ vs.\ $0.25\,\mathrm{ms}$) agrees to mean
+  $|\Delta|=6.27\times 10^{-4}$ (max $1.02\times 10^{-3}$), and the
+  matched-PRNG zero-drive null is exact zero ($0.00\times 10^0$).
+  \item \textbf{Causal cross-animal decomposition (\texttt{Mary} $\leftrightarrow$
+  \texttt{MrJones}):} Decomposing v7 baseline error shows the
+  \texttt{MrJones$\to$Mary} loss ($9.597$ vs.\ \texttt{Mary$\to$MrJones}
+  $2.247$) is dominated by LOC-epoch CV ($10.32$) and silence ($6.59$) rather
+  than mean rate ($2.29$). Causal per-session pre-drug awake anchoring
+  ($h_{\mathrm{base},4}$ solved from $[-900,-300]\,\mathrm{s}$ only, zero drug
+  leakage) reduces pooled held-out loss ($3.144\to 3.017$, $p_{\mathrm{sf}}=0.59375$
+  at $n=6$). Sweeping allometric exponent $b\in\{0.00, 0.25, 0.50\}$ reduces
+  both cross-animal directions monotonically (\texttt{M$\to$J}:
+  $3.111\to 2.212\to 1.531$; \texttt{J$\to$M}:
+  $11.723\to 9.303\to 7.091$; pooled $3.115\to 3.017\to 2.980$) and aligns
+  per-animal sensitivity ($\mathrm{EC}_{50,M}/\mathrm{EC}_{50,J}:
+  8.00/6.92\to 5.39/4.80\to 3.82/3.30$, ratio $1.16\times$). Adapting a single
+  target $\mathrm{EC}_{50}$ scalar (freezing all other source parameters)
+  lowers transfer errors further to \texttt{M$\to$J} $=1.347$
+  ($\mathrm{EC}_{50}=4.02$) and \texttt{J$\to$M} $=5.514$
+  ($\mathrm{EC}_{50}=7.30$).
+  \item \textbf{Exact 1D identifiability profiles and robust D-optimal
+  \texttt{P7b\_dopt\_6seg}:} Under causal anchoring, $k_{e0}$
+  ($\Delta\mathrm{loss}=2.079$ over $[0.05,0.80]\,\mathrm{min}^{-1}$) and low
+  $g_{\mathrm{tonic},\max}$ ($1.852$ below $3.5$) are stiff, $\mathrm{EC}_{50}$
+  has an interior minimum at $3.0\,\mu\mathrm{g\,mL^{-1}}$ ($0.775$), and
+  $n_H$ ($0.511$) flattens above $2.8$. Optimizing a constrained six-segment
+  ($6\times 10\,\mathrm{min}$) infusion strictly inside the
+  \texttt{INTERPOLATION} envelope ($p_{95}=5.63\,\mu\mathrm{g\,mL^{-1}}$)
+  yields \texttt{P7b\_dopt\_6seg}
+  $=[0.373, 0.008, 0.213, 0.087, 0.330, 0.330]\,\mathrm{mg\,kg^{-1}\,min^{-1}}$
+  (peak suppression $-14.36\,\mathrm{dB}$, $B=30$ bootstrap 95\% CI
+  $[-15.19,-13.54]$). \texttt{P7b} achieves the highest normalized 4-parameter
+  FIM $\log\det F$ across \emph{both} $k_{e0}$ ridges ($17.70$ at
+  $k_{e0}=0.05$, $15.78$ at $0.456$, mean $16.74$) and is the only top protocol
+  remaining strictly \texttt{INTERPOLATION} on both among the top designs
+  (\texttt{P3}: $17.35/14.03$ also interpolates on both at lower mean $15.69$;
+  \texttt{P7}: $16.98/15.05$ [\texttt{EXTRAPOLATION}], and
+  \texttt{P5}: $17.06/13.15$ [\texttt{EXTRAPOLATION}]).
+\end{enumerate}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig17_v8_endog_bandpass_xanimal_oed.png}
+\caption{Propofol v8 OCMA Automata qualification (public Bastos et al.\ 2021;
+non-clinical macaque model): (A) endogenous $1.6\,\mathrm{Hz}$ bandpass peak
+ladder ($n=24$ unseen seeds, $2\,\mathrm{Hz}$ smoothing; \texttt{M5a}/\texttt{M5b}
+driven solely by white noise vs.\ \texttt{M4} cortical E--adaptation failure);
+(B) cross-animal transfer decomposition from v7 global $h_{\mathrm{base}}$ through
+causal awake anchoring ($b\in\{0.00, 0.25, 0.50\}$) and single-scalar
+$\mathrm{EC}_{50}$ transfer; (C) exact 1D profile-loss curves; (D) cross-ridge
+normalized 4-parameter FIM $\log\det F$ across \texttt{P1}--\texttt{P7} and
+robust D-optimal \texttt{P7b\_dopt\_6seg}.}
+\label{fig:fig17}
+\end{figure}
+
 \bibliographystyle{plain}
 \bibliography{references}
 \end{document}

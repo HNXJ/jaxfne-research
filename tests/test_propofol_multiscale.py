@@ -520,3 +520,41 @@ def test_v7_automata_qual_receipt_and_zero_leakage() -> None:
     assert d4b["paired_brownian_sde_convergence_m3"]["slow_band_abs_mean_diff"] < 1e-2
     assert d4b["matched_prng_null_controls"]["exact_zero_drive_occ0_sig0_max_abs_dcoh"] < 1e-14
     assert d4b["m2_adapt_only_no_shared_ablation"]["delta_slow_mean_no_shared"] < 0.01
+
+
+def test_v8_endog_bandpass_xanimal_and_oed_receipt() -> None:
+    p = RES_DIR / "propofol_v8_automata_qual_v1.json"
+    assert p.exists(), f"Missing v8 receipt: {p}"
+
+    def _reject_const(tok: str):
+        raise ValueError(f"Non-strict JSON constant disallowed in receipt: {tok}")
+
+    d = json.loads(p.read_text(), parse_constant=_reject_const)
+    assert d["schema_version"] == "jaxfne_research.propofol_v8_automata_qual.v1"
+    assert d["data_source_class"] == "public_preprocessed_empirical"
+    assert d["dosing_schedule_provenance"] == "session_metadata_schedule"
+
+    b1 = d["block1_endog_bandpass"]
+    assert b1["n_eval_seeds"] == 24
+    # v7 M3 has Q < 1/sqrt(2) (~0.573): no resonant bandpass peak (monotonically low-pass)
+    assert b1["eigenvalue_audit"]["v7_M3_overdamped"]["Q_factor"] < (1.0 / (2.0 ** 0.5))
+    for mid in ("M0_indep", "M1c_exog_res", "M4_endog_cort_exc_adapt", "M5a_endog_tc_openloop", "M5b_endog_tc_closedloop"):
+        assert mid in b1["models"]
+    assert b1["models"]["M4_endog_cort_exc_adapt"]["params"]["exogenous_resonant_osc"] is False
+    assert b1["models"]["M5a_endog_tc_openloop"]["params"]["exogenous_resonant_osc"] is False
+    assert b1["models"]["M5b_endog_tc_closedloop"]["params"]["exogenous_resonant_osc"] is False
+    assert len(b1["primary_contrasts_m3_holm"]) == 3
+    assert b1["exact_controls_M5b"]["matched_prng_zero_drive_null_max_abs_dcoh"] < 1e-14
+    assert b1["exact_controls_M5b"]["paired_brownian_sde_abs_mean_diff"] < 1e-2
+
+    b2 = d["block2_cross_animal_decomp"]
+    for k in ("exp_0.00", "exp_0.25", "exp_0.50"):
+        assert k in b2["allometric_ablation_causal_anchored"]
+    assert "mary_to_mrjones_ec50_only" in b2["one_scalar_ec50_transfer"]
+
+    b3 = d["block3_identifiability_and_p7b_oed"]
+    assert "P7b_dopt_6seg" in b3["protocols_cross_ridge"]
+    for pname in ("P1_bolus_2p5", "P3_std_inf_0p25", "P7_OED_bolus_pause_ramp", "P7b_dopt_6seg"):
+        assert "at_ke0_0p05" in b3["protocols_cross_ridge"][pname]
+        assert "at_ke0_0p456" in b3["protocols_cross_ridge"][pname]
+    assert b3["protocols_cross_ridge"]["P7b_dopt_6seg"]["at_ke0_0p05"]["domain_regime"] == "INTERPOLATION"
