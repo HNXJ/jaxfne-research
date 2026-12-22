@@ -148,4 +148,53 @@ Bugfixed \texttt{P6} $\Delta_{\mathrm{sw}}$ param.\ var. & $1.571\times 10^{-8}$
 \end{tabular}
 \end{table}
 
+\section*{S6. Joint Mechanistic Empirical Qualification (v4) Summary}
+
+\begin{table}[h]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\caption{v4 active six-model slow-wave ladder (\texttt{L=33} debiased Welch,
+6 unseen seeds, harmonized 42-bin target) and cortical suppression variants
+(\texttt{S0}--\texttt{S3}; $n_{\mathrm{iter}}=20$; \texttt{S1} selected by
+parsimony). Thalamic $\mathrm{GABA_B}$ ($g_B=0.04$) is held constant across
+awake and LOC (indirect recruitment only, not direct drug action).}
+\label{tab:s_v4_ladder}
+\begin{tabular}{lrrrrrr}
+\toprule
+Model & 42-bin RMSE & $\Delta_{\mathrm{sw}}$ Coh. & $r_{\mathrm{sw}}$ ($n=6$) & Matrix SD & Core SD & Debiased Cx--Th \\
+\midrule
+M0 Indep.\ NMM & $0.0635\pm 0.0112$ & $-0.0004$ & $-0.139$ & $0.0000$ & $0.0000$ & --- \\
+M1 Shared OU ($\sigma=0.80$) & $0.2842\pm 0.0246$ & $+0.5267$ & $+0.578$ & $0.0000$ & $0.0000$ & --- \\
+M2 Cort.\ rec. & $0.0673\pm 0.0138$ & $-0.0058$ & $-0.130$ & $0.0000$ & $0.0000$ & --- \\
+M3 Open-loop TC ($\mathrm{GABA_B}$) & $0.0684\pm 0.0128$ & $-0.0073$ & $-0.085$ & $0.0524$ & $0.0000$ & $0.0363$ \\
+M4 Bidir.\ TC ($\mathrm{GABA_B}$) & $0.0692\pm 0.0150$ & $-0.0090$ & $-0.153$ & $0.0214$ & $0.0000$ & $0.0476$ \\
+M5 Mixed two-gen. & $0.0692\pm 0.0149$ & $-0.0091$ & $-0.152$ & $0.0214$ & $0.1676$ & $0.0476$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\caption{v4 dosing extrapolation map (\texttt{P1}--\texttt{P6}, $6.6\,\mathrm{kg}$
+macaque reference; empirical peak-$C_e$ envelope $[3.32, 5.63]\,\mu\mathrm{g\,mL^{-1}}$;
+non-clinical). Four-way shares reflect incommensurable analyst-chosen spreads
+with \emph{assumed} $\sigma=0.85\,\mathrm{dB}$ observation noise.}
+\label{tab:s_v4_dosing}
+\begin{tabular}{llrrrrr}
+\toprule
+Protocol & Domain / Direction & Peak $C_e$ & Peak (dB) & 120--900\,s (dB) & LOC (PD/PK) & Shares (PK/PD/NM/Obs) \\
+\midrule
+P1 single bolus & Extrap.\ (below) & $1.14$ & $-0.34$ & $-0.22$ & $0/40$ / $0/27$ & $30/0/0/69\%$ \\
+P2 slow infusion & Interp.\ (within) & $4.19$ & $-15.49$ & $-0.73$ & $40/40$ / $27/27$ & $23/9/7/61\%$ \\
+P3 rapid infusion & Extrap.\ (above) & $6.44$ & $-15.93$ & $-10.28$ & $40/40$ / $27/27$ & $1/9/8/81\%$ \\
+P4 repeated pulsed & Interp.\ (within) & $5.03$ & $-15.80$ & $-6.91$ & $40/40$ / $27/27$ & $6/10/8/77\%$ \\
+P5 matched fast & Extrap.\ (above) & $7.33$ & $-15.97$ & $-8.52$ & $40/40$ / $27/27$ & $0/11/10/79\%$ \\
+P6 steady + rec. & Extrap.\ (rec.\ unobs.) & $5.94$ & $-15.90$ & $-3.91$ & $40/40$ / $27/27$ & $1/11/9/79\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \end{document}

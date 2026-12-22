@@ -325,3 +325,75 @@ def test_v3_slowwave_and_identifiability_receipt() -> None:
 
     b6 = d["block6_statistical_hygiene_audit"]
     assert b6["bugfixed_p6_peak_dsw_param_var"] > 0.0
+
+
+def test_v4_consistent_allometry_pk_and_heterog_nmm() -> None:
+    from jomission.propofol_multiscale import (
+        default_heterog_nmm_params,
+        make_macaque_pk_params_consistent_allometry,
+        solve_heterogeneous_cortical_batch,
+    )
+
+    pk_m = make_macaque_pk_params_consistent_allometry(6.6, allometric_exp=0.25)
+    pk_j = make_macaque_pk_params_consistent_allometry(13.0, allometric_exp=0.25)
+    vols_m = np.asarray(pk_m.volumes_L, dtype=np.float64)
+    A_m = np.asarray(pk_m.rate_matrix_per_s, dtype=np.float64)
+    # Exact mass conservation (< 1e-14 L/s)
+    assert np.linalg.norm((vols_m @ A_m)[1:]) < 1e-14
+    # Consistent W^0.75 scaling across BOTH CL_1 and Q_12
+    cl_ratio = (float(pk_j.volumes_L[0]) * abs(float(pk_j.rate_matrix_per_s[0, 0]) + float(pk_j.rate_matrix_per_s[1, 0]) + float(pk_j.rate_matrix_per_s[2, 0]))) / (
+        float(pk_m.volumes_L[0]) * abs(float(pk_m.rate_matrix_per_s[0, 0]) + float(pk_m.rate_matrix_per_s[1, 0]) + float(pk_m.rate_matrix_per_s[2, 0]))
+    )
+    q12_ratio = (float(pk_j.volumes_L[0]) * float(pk_j.rate_matrix_per_s[1, 0]) * (float(pk_j.volumes_L[1]) / float(pk_j.volumes_L[0]))) / (
+        float(pk_m.volumes_L[0]) * float(pk_m.rate_matrix_per_s[1, 0]) * (float(pk_m.volumes_L[1]) / float(pk_m.volumes_L[0]))
+    )
+    expected = (13.0 / 6.6) ** 0.75
+    assert abs(cl_ratio - expected) < 1e-12
+    assert abs(q12_ratio - expected) < 1e-12
+
+    # Heterogeneous Gauss-Hermite NMM monotonicity & CV/silence check
+    fp = default_heterog_nmm_params()
+    hb = jnp.full((4,), -44.0, dtype=jnp.float64)
+    p5 = jnp.array([4.0, 3.0, 0.5, 5.0, 6.0], dtype=jnp.float64)
+    q_mu, sil, cv = solve_heterogeneous_cortical_batch(jnp.array([0.0, 10.0]), p5, hb, fp)
+    assert float(jnp.mean(q_mu[1])) < float(jnp.mean(q_mu[0]))
+    assert float(jnp.mean(sil[1])) > float(jnp.mean(sil[0]))
+    assert float(jnp.mean(cv[0])) > 0.05
+
+
+def test_v4_joint_empirical_qual_receipt() -> None:
+    p = RES_DIR / "propofol_v4_joint_empirical_qual_v1.json"
+    assert p.exists(), f"Missing v4 receipt: {p}"
+
+    def _reject_const(tok: str):
+        raise ValueError(f"Non-strict JSON constant disallowed in receipt: {tok}")
+
+    d = json.loads(p.read_text(), parse_constant=_reject_const)
+    assert d["schema_version"] == "jaxfne_research.propofol_v4_joint_empirical_qual.v1"
+    assert d["data_source_class"] == "public_preprocessed_empirical"
+    ba = d["block_a_empirical_correctness"]
+    assert ba["roc_coverage_audit"]["n_sessions_roc_within_sua_window"] == 0
+    assert ba["roc_coverage_audit"]["n_sessions_drug_end_within_sua_window"] == 0
+    assert ba["cortical_thalamic_coherence_inventory"]["public_cx_thal_coherence_files_available"] == 0
+    assert ba["animal_session_hierarchy"]["independent_biological_replicates"] == 2
+    assert len(ba["coherence_area_label_audit"]) == 21
+    assert ba["sua_area_order_audit"]["canonical_order_preserved"] is True
+    assert ba["sua_area_order_audit"]["n_sessions_with_transposed_sessioninfo_areas"] == 10
+    bb = d["block_b_heterog_suppression_s0_s3"]
+    assert len(bb["variants"]) == 4
+    assert bb["selected_variant_by_parsimony"] == "S1_heterog_tonic_only"
+    bc = d["block_c_6model_slowwave_ladder"]
+    assert len(bc["models"]) == 6
+    assert "NOT direct propofol" in bc["gabab_provenance"]
+    for mid in ("M3_common_tc_gabab", "M4_bidir_tc_gabab", "M5_mixed_two_gen"):
+        assert bc["models"][mid]["sim_tc_matrix_s_ampa_std_loc"] > 1e-3, f"{mid} matrix thalamus inactive"
+        assert bc["models"][mid]["sim_thalamocortical_slow_coh_debiased"] is True
+    assert bc["models"]["M5_mixed_two_gen"]["sim_tc_core_s_ampa_std_loc"] > 1e-3
+    bd = d["block_d_identifiability_and_4way_dosing"]
+    assert len(bd["dosing_p1_p6_4way"]) == 6
+    assert bd["dosing_p1_p6_4way"]["P6_steady_state_plus_recovery"]["recovery_domain"] == "EXTRAPOLATION"
+    for pd in bd["dosing_p1_p6_4way"].values():
+        vs = pd["variance_shares_4way"]
+        assert abs(sum(vs.values()) - 1.0) < 1e-9
+        assert pd["domain_tag"] in ("INTERPOLATION", "EXTRAPOLATION")
+        assert pd["observation_model_status"] == "ASSUMED"

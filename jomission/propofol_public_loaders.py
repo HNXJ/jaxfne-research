@@ -466,3 +466,171 @@ def roc_align_series(
         if np.sum(fin) >= 2:
             out[:, col] = np.interp(out_grid_s, t_roc[fin], arr[fin, col], left=np.nan, right=np.nan)
     return out
+
+
+# ---------------------------------------------------------------------------
+# v4 Append-Only Helpers (Area Harmonization, ROC Audit, DBS Arousal Trials)
+# ---------------------------------------------------------------------------
+
+_CANON_AREA_MAP: dict[str, int] = {
+    "vlPFC": 0,
+    "PFC": 0,
+    "FEF": 1,
+    "7b": 2,
+    "PPC": 2,
+    "CPB": 3,
+    "STG": 3,
+}
+
+
+def load_bastos_coherence_harmonized(data_dir: Path = DEFAULT_ABASTOS_DIR) -> list[dict[str, Any]]:
+    """Load all 21 Bastos (2021) coherence sessions harmonized to canonical ``(PFC, FEF, PPC, STG)``.
+
+    Uses per-session ``sessionInfo.areas[:4]`` to permute ``cx_coh_matrix`` axes so
+    that swapped ``['vlPFC', 'FEF', 'CPB', '7b', 'Thal']`` sessions are mapped
+    identically to ``['PFC', 'FEF', 'PPC', 'STG']`` (``vlPFC->0, FEF->1, 7b->2, CPB->3``).
+    Also retains the raw unharmonized 4x4 matrix so transitive impact can be audited.
+    """
+    files = sorted(Path(data_dir).glob("*_CxCxCoherence_*.mat"))
+    sessions: list[dict[str, Any]] = []
+    for p in files:
+        sid = p.name.split("_CxCxCoherence_")[0]
+        animal = sid.split("-Anesthesia-")[0]
+        date_str = sid.split("-Anesthesia-")[1].split("-")[0]
+        with h5py.File(str(p), "r") as hf:
+            si = hf["sessionInfo"]
+            toi = np.asarray(hf["toi_coherence"], dtype=np.float64).ravel()
+            freqs = np.asarray(hf["freqaxis"], dtype=np.float64).ravel()
+            coh = np.asarray(hf["cx_coh_matrix"], dtype=np.float64)  # (79, 42, 4, 4)
+
+            # Symmetrize raw lower/upper triangle first
+            coh_raw = np.full_like(coh, np.nan)
+            for i in range(4):
+                for j in range(i + 1, 4):
+                    with np.errstate(all="ignore"):
+                        pm = np.nanmean(np.stack([coh[:, :, j, i], coh[:, :, i, j]], axis=0), axis=0)
+                    coh_raw[:, :, i, j] = pm
+                    coh_raw[:, :, j, i] = pm
+
+            raw_labels = _decode_matlab_str_cell(hf, si["areas"]) if "areas" in si else []
+            cort_labels = raw_labels[:4]
+            if len(cort_labels) != 4:
+                raise ValueError(f"{sid}: expected 4 cortical area labels in sessionInfo.areas, got {raw_labels!r}")
+            unknown = [lbl for lbl in cort_labels if lbl not in _CANON_AREA_MAP]
+            if unknown:
+                raise ValueError(f"{sid}: unrecognized cortical area labels {unknown!r} in {raw_labels!r}")
+            perm = [_CANON_AREA_MAP[lbl] for lbl in cort_labels]
+            if sorted(perm) != [0, 1, 2, 3]:
+                raise ValueError(f"{sid}: area label mapping {raw_labels!r} -> {perm!r} is not a permutation of [0,1,2,3]")
+            was_swapped = bool(perm != [0, 1, 2, 3])
+
+            # Map raw axis idx -> canonical axis perm[idx]
+            coh_harm = np.full_like(coh_raw, np.nan)
+            for i_raw in range(4):
+                for j_raw in range(4):
+                    if i_raw == j_raw:
+                        continue
+                    coh_harm[:, :, perm[i_raw], perm[j_raw]] = coh_raw[:, :, i_raw, j_raw]
+
+            pair_tf_raw = np.stack([coh_raw[:, :, i, j] for i, j, _ in PAIR_INDICES_6], axis=-1)
+            pair_tf_harm = np.stack([coh_harm[:, :, i, j] for i, j, _ in PAIR_INDICES_6], axis=-1)
+
+            eyes_close_s = float(np.asarray(si["eyesClose"]).flat[0]) if "eyesClose" in si else float("nan")
+            eyes_open_s = float(np.asarray(si["eyesOpen"]).flat[0]) if "eyesOpen" in si else float("nan")
+            first_post_loc_dbs_s: float | None = None
+            if "trialInfo" in hf and "dbs_amplitude" in hf["trialInfo"] and "dbs_stimOn" in hf["trialInfo"]:
+                ti = hf["trialInfo"]
+                amp = np.asarray(ti["dbs_amplitude"], dtype=np.float64).ravel()
+                son = np.asarray(ti["dbs_stimOn"], dtype=np.float64).ravel()
+                nz = np.isfinite(amp) & (amp > 0.0) & np.isfinite(son)
+                if np.any(nz) and np.isfinite(eyes_close_s):
+                    post = son[nz] - eyes_close_s
+                    post = post[post >= 0.0]
+                    if post.size > 0:
+                        first_post_loc_dbs_s = float(np.min(post))
+
+            awake_mask = (toi >= -900.0) & (toi <= -300.0)
+            pre_end = min(900.0, first_post_loc_dbs_s - 30.0) if first_post_loc_dbs_s is not None else 900.0
+            pre_dbs_mask = (toi >= 120.0) & (toi <= pre_end)
+            post_dbs_mask = (
+                (toi >= first_post_loc_dbs_s) & (toi <= min(1170.0, first_post_loc_dbs_s + 300.0))
+                if first_post_loc_dbs_s is not None
+                else np.zeros_like(awake_mask)
+            )
+            sessions.append(
+                {
+                    "session_id": sid,
+                    "animal_id": animal,
+                    "date_str": date_str,
+                    "weight_kg": float(ABASTOS_WEIGHT_KG.get(animal, 8.0)),
+                    "toi_s": toi,
+                    "freqs_hz": freqs,
+                    "area_labels_raw": raw_labels,
+                    "perm_raw_to_canon": perm,
+                    "was_swapped": was_swapped,
+                    "coh_pair_tf_raw": pair_tf_raw,
+                    "coh_pair_tf_harm": pair_tf_harm,
+                    "eyes_close_s": eyes_close_s,
+                    "eyes_open_s": eyes_open_s,
+                    "first_post_loc_dbs_rel_loc_s": first_post_loc_dbs_s,
+                    "awake_mask": awake_mask,
+                    "pre_dbs_mask": pre_dbs_mask,
+                    "post_dbs_mask": post_dbs_mask,
+                }
+            )
+    return sessions
+
+
+def load_bastos_dbs_arousal_trials(data_dir: Path = DEFAULT_ABASTOS_DIR) -> list[dict[str, Any]]:
+    """Extract per-trial thalamic-DBS behavioral arousal scores from all 21 coherence files.
+
+    NOTE: The 21 public ``*_CxCxCoherence_*.mat`` files contain 4x4 cortical coherence only;
+    ``Thal`` in ``sessionInfo.areas`` refers to the thalamic DBS stimulation electrode.
+    """
+    files = sorted(Path(data_dir).glob("*_CxCxCoherence_*.mat"))
+    out: list[dict[str, Any]] = []
+    fields = ("dbs_amplitude", "dbs_frequency", "dbs_eyeScore", "dbs_wakeScore", "dbs_bodyScore", "dbs_puffScore", "dbs_stimOn", "dbs_stimOff")
+    for p in files:
+        sid = p.name.split("_CxCxCoherence_")[0]
+        animal = sid.split("-Anesthesia-")[0]
+        with h5py.File(str(p), "r") as hf:
+            si = hf["sessionInfo"]
+            ec = float(np.asarray(si["eyesClose"]).flat[0]) if "eyesClose" in si else float("nan")
+            ti = hf["trialInfo"] if "trialInfo" in hf else None
+            if ti is None:
+                continue
+            d: dict[str, Any] = {"session_id": sid, "animal_id": animal, "eyes_close_s": ec}
+            for fn in fields:
+                d[fn] = np.asarray(ti[fn], dtype=np.float64).ravel() if fn in ti else np.array([], dtype=np.float64)
+            out.append(d)
+    return out
+
+
+def audit_roc_and_recovery_coverage(data_dir: Path = DEFAULT_ABASTOS_DIR) -> dict[str, Any]:
+    """Audit ROC and drug-offset timestamps against the LOC-locked SUA window ``[-900, +1200] s``."""
+    sua_u = load_bastos_sua_unit_level(data_dir)
+    n_total = len(sua_u)
+    roc_rel_vals = [float(s["roc_s"]) for s in sua_u if np.isfinite(s["roc_s"])]
+    drug_end_vals = [float(s["drug_end_s"]) for s in sua_u if np.isfinite(s["drug_end_s"])]
+    t_max = float(np.max(sua_u[0]["timevec_s"]))
+    n_in_window = int(sum(float(s["roc_s"]) <= t_max for s in sua_u if np.isfinite(s["roc_s"])))
+    n_drug_end_in_window = int(sum(float(s["drug_end_s"]) <= t_max for s in sua_u if np.isfinite(s["drug_end_s"])))
+    return {
+        "n_sua_sessions": n_total,
+        "timevec_range_s": [float(np.min(sua_u[0]["timevec_s"])), t_max],
+        "roc_rel_loc_min_s": float(min(roc_rel_vals)) if roc_rel_vals else None,
+        "roc_rel_loc_median_s": float(np.median(roc_rel_vals)) if roc_rel_vals else None,
+        "roc_rel_loc_max_s": float(max(roc_rel_vals)) if roc_rel_vals else None,
+        "drug_end_rel_loc_min_s": float(min(drug_end_vals)) if drug_end_vals else None,
+        "drug_end_rel_loc_median_s": float(np.median(drug_end_vals)) if drug_end_vals else None,
+        "n_sessions_roc_within_sua_window": n_in_window,
+        "n_sessions_drug_end_within_sua_window": n_drug_end_in_window,
+        "explanation": (
+            "ABastos/Propofol-unconscious-NHP provides FiringRate_calc_Figure1_ROC.m but released "
+            "only *_SUA_LOC_Locked_NoPuffTones.mat ([-900, +1200] s). All 21 behavioral ROC "
+            "timestamps and all 21 drug-offset timestamps lie strictly past +1200 s (beyond the "
+            "released SUA time axis), explaining why v3's ROC-locked array had 0 contributing "
+            "sessions; all offset/recovery predictions (including P6 recovery) are therefore "
+            "model extrapolation with zero empirical support."
+        ),
+    }
