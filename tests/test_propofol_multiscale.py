@@ -420,3 +420,26 @@ def test_v5_poisson_obs_and_slowwave_receipt() -> None:
     pb = d["part_b_calibrated_slowwave_generators"]
     assert pb["n_eval_seeds"] == 12
     assert pb["models"]["M1c_resonant_1p8hz"]["heldout_spec42_rmse_mean"] < pb["models"]["M0_indep"]["heldout_spec42_rmse_mean"]
+
+
+def test_v6_opus_falsifiers_receipt() -> None:
+    p = RES_DIR / "propofol_v6_opus_falsifiers_v1.json"
+    assert p.exists(), f"Missing v6 receipt: {p}"
+
+    def _reject_const(tok: str):
+        raise ValueError(f"Non-strict JSON constant disallowed in receipt: {tok}")
+
+    d = json.loads(p.read_text(), parse_constant=_reject_const)
+    assert d["schema_version"] == "jaxfne_research.propofol_v6_opus_falsifiers.v1"
+    b1 = d["block_b1_lag_pretest"]
+    assert b1["n_sessions"] == 21
+    assert b1["ols_slope_loc_latency"] > 0.5
+    pa = d["block_a_and_b2_obs_factorial"]
+    assert len(pa["factorial_2x3"]) == 6
+    assert pa["factorial_2x3"]["poisson__exp"]["strict_oos_loss_mean"] < pa["factorial_2x3"]["det__sigmoid"]["strict_oos_loss_mean"]
+    assert abs(pa["factorial_2x3"]["fano__exp"]["unseen_sigma_log_r_awake"] - pa["obs_meta"]["emp_sigma_log_r_awake_median"]) < 0.05
+    pc = d["block_c_nonpeeked_slowwave"]
+    assert pc["n_eval_seeds"] == 30
+    assert pc["models"]["M1c_res_fit"]["r_pair_slow"] > 0.75
+    for k in ("M1c_minus_M1d_ou_fast", "M1c_minus_M0_indep", "M1c_minus_M1e_detuned_low", "M1c_minus_M1e_detuned_high"):
+        assert pc["session_bootstrap_contrasts"][k]["excludes_zero"] is True

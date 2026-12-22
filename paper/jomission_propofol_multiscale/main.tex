@@ -826,6 +826,76 @@ relative to \texttt{M0}.}
 \label{fig:fig14}
 \end{figure}
 
+\subsection{v6 Adversarial Falsifiers: 2x3 Observation Factorial, Lag Pre-Test, and Non-Peeked Slow-Wave Generator}
+\label{sec:v6_opus_falsifiers}
+Adversarial review of v5 proposed three decisive falsifiers, which we executed
+verbatim (Figure~\ref{fig:fig15}):
+
+\begin{enumerate}
+  \item \textbf{Exact $5.001\,\mathrm{s}$ bins, measured Fano factor, and
+  $2\times 3$ observation factorial:} Public firing rates lie on the exact
+  $N/5.001\,\mathrm{s}$ grid in $99.03\%$ of entries (off-grid puff/tone bins
+  dropped). Empirical within-epoch Fano factors are $F_{\mathrm{aw}}=3.97$ and
+  $F_{\mathrm{LOC}}=2.67$ (combined $F=3.31$, fixed from data). Separating
+  variance ($\{\text{det}, +\mu/T, +F\mu/T\}$) from silence
+  ($\{\text{sigmoid}, e^{-\lambda T}\}$) confirms the variance term drives the
+  loss reduction (\texttt{det\_\_sigmoid}: $3.741$ $[2.21, 5.34]$;
+  \texttt{poisson\_\_sigmoid}: $3.208$ $[1.80, 4.57]$; \texttt{poisson\_\_exp}:
+  $3.195$ $[1.77, 4.59]$), while the silence swap alone is negligible.
+  Evaluated on an \emph{unseen} shape observable never seen during fitting
+  (awake across-unit $\sigma_{\log r}=1.060$), \texttt{det\_\_sigmoid} is far
+  too broad ($1.585$, $\sigma_h=14.0\,\mathrm{mV}$), \texttt{poisson\_\_exp}
+  narrows to $1.243$ ($9.93\,\mathrm{mV}$), and \texttt{fano\_\_exp} matches
+  the empirical distribution ($1.047$, $\sigma_h=8.34\,\mathrm{mV}$; loss
+  $3.564$ $[2.09, 4.94]$; unfreezing $\lambda_{\max}^{\mathrm{add}}$ returns
+  $0.000$).
+  \item \textbf{Non-circular $k_{e0}$ lag pre-test (\texttt{B1}) and unbounded
+  per-animal profile (\texttt{B2}):} With zero refitting at
+  $k_{e0}=0.456\,\mathrm{min}^{-1}$, regressing each session's optimal shift
+  $\Delta_s$ between $-r_s(t)$ and $C_{e,s}(t-\Delta)$ on LOC latency
+  ($-\texttt{drug\_start\_s}$) and animal yields OLS slope
+  $b_{\mathrm{latency}}=+0.847\pm 0.130$ ($b_{\mathrm{MrJones}}=-45.6\pm 52.6\,\mathrm{s}$;
+  two longest-latency sessions touch the $+600\,\mathrm{s}$ shift boundary).
+  Thus $k_{e0}=0.05\,\mathrm{min}^{-1}$ is \emph{confirmed to be an
+  LOC-alignment artifact} and withdrawn as a pharmacological estimate. Raising
+  the $\mathrm{EC}_{50}$ ceiling to $30\,\mu\mathrm{g\,mL^{-1}}$ with
+  per-animal $\mathrm{EC}_{50}$ renders the $k_{e0}$ profile flat across
+  $0.05$--$0.80\,\mathrm{min}^{-1}$ (all 6-session CIs overlap:
+  $3.480$ $[2.07, 4.83]$ at $0.05$ vs.\ $3.836$ $[2.56, 5.01]$ at $0.456$),
+  whereas only $k_{e0}\ge 0.456\,\mathrm{min}^{-1}$ predicts \texttt{P1}
+  bolus LOC ($-10.88\,\mathrm{dB}$ at $0.456$, $-18.94\,\mathrm{dB}$ at $0.80$).
+  \item \textbf{Non-peeked slow-wave generator ($2\,\mathrm{Hz}$ smoothed,
+  $n=30$ unseen seeds):} Retiring the peeked $f_0=1.80\,\mathrm{Hz}$, all
+  parameters and the rank-1 spatial loading
+  $\mathbf{w}=[1.149, 1.245, 0.663, 1.055]$ were fitted strictly on training
+  coherence sessions (disjoint from SUA recordings). On the 12 in-band bins
+  ($0.5$--$4\,\mathrm{Hz}$) of the 30-seed-averaged spectrum against the six
+  held-out sessions, the resonant generator \texttt{M1c\_res\_fit}
+  ($f_0=1.60\,\mathrm{Hz}$, $\gamma=0.0020\,\mathrm{ms}^{-1}$, $Q=2.51$,
+  $\sigma=0.25$) achieves RMSE $0.0132$ ($[0.0088, 0.0208]$),
+  $\Delta_{\mathrm{sw}}=+0.0855$ (vs.\ $+0.095$ empirical), and six-pair
+  correlation $r_{\mathrm{sw}}=+0.842$. All five session-bootstrap 95\% CIs
+  exclude zero, decisively beating the matched fast OU rival
+  \texttt{M1d\_ou\_fast} ($\tau=70\,\mathrm{ms}$, RMSE $0.0382$,
+  $\Delta=-0.0250$ $[-0.0380, -0.0105]$), \texttt{M0\_indep} ($0.0965$,
+  $\Delta=-0.0833$ $[-0.0843, -0.0784]$), $0.5\times f_0$ detuned ($0.0380$,
+  $\Delta=-0.0248$ $[-0.0291, -0.0196]$), and $2\times f_0$ detuned ($0.1021$,
+  $\Delta=-0.0889$ $[-0.0921, -0.0836]$).
+\end{enumerate}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig15_v6_opus_falsifiers.png}
+\caption{v6 execution of adversarial falsifiers: (A) $2\times 3$ observation
+factorial with session-bootstrap 95\% CIs ($T=5.001\,\mathrm{s}$, fixed
+$F=3.31$); (B) non-circular \texttt{B1} lag pre-test confirming
+$k_{e0}=0.05$ as an LOC-alignment artifact ($b_{\mathrm{latency}}=+0.85\pm 0.13$);
+(C) $2\,\mathrm{Hz}$-smoothed, 30-seed-averaged $\Delta\mathrm{coh}(f)$ for
+non-peeked training fits; (D) held-out in-band ($0.5$--$4\,\mathrm{Hz}$) RMSE
+with session-bootstrap 95\% CIs.}
+\label{fig:fig15}
+\end{figure}
+
 \bibliographystyle{plain}
 \bibliography{references}
 \end{document}

@@ -68,4 +68,9 @@
 
 ## 10. v5 Poisson Observation Model & Calibrated 1.80 Hz Resonant Generator (`propofol_v5_poisson_obs_and_slowwave_v1.json`)
 - **Parameter-free 5 s Poisson obs model:** Drops strict OOS loss `3.443 → 2.991` (`-13.1%`), pulls `σ_h` (`14.00 → 9.95 mV`) and `n_H` (`5.00 → 3.64`) into interior minima, and fixes `P1` under literature `k_e0=0.456 min⁻¹` (`6.80 µg/mL, -14.43 dB, LOC=True`, `n_H=3.08`; OOS loss `4.210`).
-- **Calibrated slow-wave generators (12 unseen seeds):** `M1c_resonant_1p8hz` (`σ=0.20`) reduces held-out 42-bin RMSE `0.0627 → 0.0540` (`diff=-0.0086`, 95% CI `[-0.0179, +0.0007]`), matches `ΔSW=+0.0785` (vs `+0.095` empirical), and brings tetrad ratio from `27.19` (`M0`) to `2.85` (vs `1.786` held-out empirical).
+- **Calibrated slow-wave generators (12 unseen seeds):** `M1c_resonant_1p8hz` (`σ=0.20`) reduces held-out 42-bin RMSE `0.0627 → 0.0540` (`diff=-0.0086`, 95% CI `[-0.0179, +0.0007]`, includes zero), matches `ΔSW=+0.0785` (vs `+0.095` empirical), and brings tetrad ratio from `27.19` (`M0`) to `2.85` (vs `1.786` held-out empirical).
+
+## 11. v6 Opus 5.6 Adversarial Falsifiers (`propofol_v6_opus_falsifiers_v1.json`)
+- **2×3 obs factorial (`T=5.001 s`, `F=3.31`):** Variance term drives loss drop (`det→poisson: 3.741→3.208`); `fano__exp` matches unseen awake `σ_log r = 1.047` (emp `1.060`) at `σ_h=8.34 mV`.
+- **Lag pre-test (`B1/B2`):** `b_latency = +0.847 ± 0.130` proves `k_e0=0.05` is an LOC-alignment artifact (withdrawn); unbounded per-animal `k_e0` profile is flat (`0.05..0.80 min⁻¹`), while `k_e0 ≥ 0.456` recovers `P1` LOC (`-10.88 dB`).
+- **Non-peeked slow-wave generator (`2 Hz` smooth, `n=30` unseen seeds, training-fitted `w4`):** `M1c_res_fit` (`f0=1.60 Hz, Q=2.51, σ=0.25`) hits `ib_rmse=0.0132 [0.0088, 0.0208]`, `ΔSW=+0.0855`, `r_sw=+0.842`, beating `M1d_ou_fast` (`-0.0250 [-0.0380, -0.0105]`), `M0_indep` (`-0.0833`), `0.5×f0` (`-0.0248`), and `2×f0` (`-0.0889`) — **5/5 session-bootstrap 95% CIs exclude zero**.
