@@ -154,6 +154,7 @@ def build_5area_weights(
     p_err: float = 0.125,
     sparse_fb_frac: float = 0.30,
     laminar_ei: bool = True,
+    ff_fef_pfc_scale: float | None = None,
 ) -> dict[str, Any]:
     """Build local and interareal weights for 5 areas (480 LIF neurons), mirroring FROZEN_W."""
     import jax.numpy as jnp
@@ -200,7 +201,12 @@ def build_5area_weights(
             w_pve_all[ai].append(((rng.random((N_PV, N_E)) < 0.30) * rng.uniform(0.09, 0.16, size=(N_PV, N_E))).astype(np.float32))
             w_sste_all[ai].append(((rng.random((N_SST, N_E)) < 0.25) * rng.uniform(0.05, 0.10, size=(N_SST, N_E))).astype(np.float32))
 
-        for fi, scale in enumerate(FF_SCALES_5):
+        ff_scales_eff = (
+            FF_SCALES_5[:3] + (float(ff_fef_pfc_scale),)
+            if ff_fef_pfc_scale is not None
+            else FF_SCALES_5
+        )
+        for fi, scale in enumerate(ff_scales_eff):
             lo, hi = (0.11, 0.17) if fi == 0 else (0.09, 0.14)
             w_ff[fi].append((float(scale) * (rng.random((N_L, N_L)) < 0.45) * rng.uniform(lo, hi, size=(N_L, N_L)) * ch_mask).astype(np.float32))
 
@@ -260,12 +266,21 @@ def run_oglo_5area_arm(
     n_ctrl: int = 120,
     slot_dur_s: float = 0.50,
     iti_s: float = 2.0,
+    inh_scale_pfc: float | None = None,
+    phase_gate_mode_override: str | None = None,
+    freq_hz_override: float | None = None,
+    arm_label_override: str | None = None,
 ) -> dict[str, Any]:
-    """Run one 5-area (480-neuron) Stage 0 arm across the canonical 12-condition OGLO paradigm."""
+    """Run one 5-area (480-neuron) arm across the canonical 12-condition OGLO paradigm."""
     if arm not in OGLO5_STAGE0_ARMS:
         raise ValueError(f"Unknown 5-area arm {arm!r}; expected one of {OGLO5_STAGE0_ARM_NAMES}")
     validate_oglo5_dev_seeds(seeds)
-    cfg = OGLO5_STAGE0_ARMS[arm]
+    cfg = dict(OGLO5_STAGE0_ARMS[arm])
+    if phase_gate_mode_override is not None:
+        cfg["phase_gate_mode"] = phase_gate_mode_override
+    if freq_hz_override is not None:
+        cfg["freq_hz"] = float(freq_hz_override)
+    display_arm = arm_label_override if arm_label_override is not None else arm
 
     import jax
     import jax.numpy as jnp
@@ -310,7 +325,12 @@ def run_oglo_5area_arm(
     dec_env_iti = jnp.float32(math.exp(-float(iti_s) / ENV_TAU_S))
     env_rel_th = jnp.float32(ENV_REL_TH)
     divnorm_eps = jnp.float32(DIVNORM_EPS)
-    inh_scales = jnp.asarray(INH_SCALES_5, dtype=jnp.float32)
+    inh_scales_tuple = (
+        INH_SCALES_5[:4] + (float(inh_scale_pfc),)
+        if inh_scale_pfc is not None
+        else INH_SCALES_5
+    )
+    inh_scales = jnp.asarray(inh_scales_tuple, dtype=jnp.float32)
 
     c3_t1 = jnp.asarray(C3_TAU1_NP, dtype=jnp.float32)[None, :]
     c3_t2 = jnp.asarray(C3_TAU2_NP, dtype=jnp.float32)[None, :]
@@ -629,12 +649,20 @@ def run_oglo_5area_arm(
     p_slots = [SLOT_P1, SLOT_P2, SLOT_P3, SLOT_P4]
     mean_rates_active_p1p4: dict[str, Any] = {}
     mean_rates_intact_p4: dict[str, dict[str, float]] = {}
+    mean_rates_by_pos_intact_hz: dict[str, dict[str, float]] = {}
     for a in AREAS_5:
         idx_e = area5_group_indices(a, "E")
         mean_rates_active_p1p4[a] = _seed_stat([
             float(np.mean(m_rm_n[si, m_om[si] == OMIT_CODE_INTACT][:, p_slots][:, :, idx_e]))
             for si in range(S)
         ])
+        mean_rates_by_pos_intact_hz[a] = {
+            p_nm: float(np.mean([
+                np.mean(m_rm_n[si, m_om[si] == OMIT_CODE_INTACT][:, sl_i][:, idx_e])
+                for si in range(S)
+            ]))
+            for p_nm, sl_i in zip(("p1", "p2", "p3", "p4"), p_slots)
+        }
         mean_rates_intact_p4[a] = {
             g: float(np.mean([
                 np.mean(m_rm_n[si, m_om[si] == OMIT_CODE_INTACT][:, SLOT_P4][:, area5_group_indices(a, g)])
@@ -746,8 +774,23 @@ def run_oglo_5area_arm(
     om_g_inf = _seed_stat(omit_gate_all)
     sel_inf = _seed_stat(gate_selectivity)
     r_str = "/".join(f"{mean_rates_active_p1p4[a]['mean']:.1f}" for a in AREAS_5)
+    normalized_by_p1p4_E: dict[str, dict[str, dict[str, Any]]] = {}
+    for a in ("FEF", "PFC"):
+        base_ps = mean_rates_active_p1p4[a]["per_seed"]
+        normalized_by_p1p4_E[a] = {
+            "O_temp_vs_fx_norm": _seed_stat([
+                o_temp_vs_fx[a]["per_seed"][si] / max(base_ps[si], 1e-6) for si in range(S)
+            ]),
+            "O_temp_vs_delay_norm": _seed_stat([
+                o_temp_vs_delay[a]["per_seed"][si] / max(base_ps[si], 1e-6) for si in range(S)
+            ]),
+            "O_ident_pooled_norm": _seed_stat([
+                o_ident_pooled[a]["per_seed"][si] / max(base_ps[si], 1e-6) for si in range(S)
+            ]),
+        }
+
     print(
-        f"[{arm:28s}] {wall:.1f}s | E(p1-4)={r_str} | "
+        f"[{display_arm:28s}] {wall:.1f}s | E(p1-4)={r_str} | p4_PFC={mean_rates_intact_p4['PFC']['E']:.2f} | "
         f"gate(fx/D/O/sel)={fx_g_inf['mean']:.3f}/{fa_g_inf['mean']:.3f}/{om_g_inf['mean']:.3f}/{sel_inf['mean']:+.3f} | "
         f"PFC(O_fx/O_del/O_id)={o_temp_vs_fx['PFC']['mean']:+.2f}/{o_temp_vs_delay['PFC']['mean']:+.2f}/{o_ident_pooled['PFC']['mean']:+.2f} | "
         f"FEF(O_del/O_id)={o_temp_vs_delay['FEF']['mean']:+.2f}/{o_ident_pooled['FEF']['mean']:+.2f} | LO_V1={intact_lo['V1']['mean']:+.2f}",
@@ -755,11 +798,15 @@ def run_oglo_5area_arm(
     )
 
     return {
-        "arm": arm,
+        "arm": display_arm,
         "config": dict(cfg),
+        "inh_scales_used": list(inh_scales_tuple),
+        "slot_dur_s": float(slot_dur_s),
         "wall_clock_s": wall,
         "mean_rates_active_p1p4_hz": mean_rates_active_p1p4,
+        "mean_rates_by_pos_intact_hz": mean_rates_by_pos_intact_hz,
         "mean_rates_intact_p4_hz": mean_rates_intact_p4,
+        "normalized_by_p1p4_E": normalized_by_p1p4_E,
         "admissibility": admissibility,
         "PFC_tgt_dP4_intact_hz": tgt_inf,
         "slot_9_diagnostics_intact": {
