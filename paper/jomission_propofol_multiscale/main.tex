@@ -64,15 +64,25 @@ unbiased estimator that eliminates $O(1/R)$ Wishart bias and integrate the
 public preprocessed Bastos~(2021) macaque dataset (21 firing-rate and 21
 coherence sessions across two animals) under harmonized area labels, a
 Gauss--Hermite heterogeneous cortical model, an active
-$\mathrm{GABA_B}$-enabled six-model slow-wave ladder, and session-resampled
-identifiability and dosing analyses. Heterogeneity improves held-out
-distributional error ($10.561 \to 3.646$) while steady-state tonic and phasic
-$\mathrm{GABA_A}$ remain algebraically confounded; active closed-loop
-thalamocortical models produce weak debiased cortico-thalamic slow coherence
-($0.036$--$0.048$) without reproducing the empirical slow-wave surge; and all
-recovery predictions remain model extrapolation because zero of 21 released
-sessions span drug offset or behavioral recovery. No human clinical claims are
-made.
+$\mathrm{GABA_B}$-enabled six-model slow-wave ladder, and adversarial
+observation-model, lag, and spectral-shape falsifiers. Accounting for exact
+$5.001\,\mathrm{s}$ binning and measured overdispersion ($F=3.31$) reduces
+held-out distributional error ($3.741 \to 3.195$ Poisson; $3.564$ Fano) and
+matches unseen awake across-unit dispersion ($\sigma_{\log r}=1.047$ vs.\
+$1.060$ observed, $\sigma_h=8.34\,\mathrm{mV}$), while steady-state tonic and
+phasic $\mathrm{GABA_A}$ remain algebraically confounded. A zero-refit lag
+pre-test on all 21 sessions yields $b_{\mathrm{latency}}=+0.975\pm 0.139$
+($R^2=0.938$, zero sessions at bounds), confirming $k_{e0}=0.05\,\mathrm{min}^{-1}$
+is an LOC-alignment artifact. On 30 unseen seeds smoothed to the data's
+$2\,\mathrm{Hz}$ resolution, a non-peeked training-fitted resonant generator
+($f_0=1.60\,\mathrm{Hz}$, $Q=2.51$) achieves in-band ($0.5$--$4\,\mathrm{Hz}$)
+RMSE $0.0132$ ($[0.0088, 0.0208]$) and $r_{\mathrm{sw}}=+0.842$, beating a
+matched fast Ornstein--Uhlenbeck rival even at exact equalized in-band power
+($\Delta=-0.0761$ $[-0.0897, -0.0601]$). Active closed-loop thalamocortical
+models yield weak debiased cortico-thalamic slow coherence ($0.036$--$0.048$),
+and all recovery predictions remain model extrapolation because zero of 21
+released sessions span drug offset or behavioral recovery. No human clinical
+claims are made.
 \end{abstract}
 
 \section{Introduction}
@@ -881,6 +891,21 @@ verbatim (Figure~\ref{fig:fig15}):
   $\Delta=-0.0833$ $[-0.0843, -0.0784]$), $0.5\times f_0$ detuned ($0.0380$,
   $\Delta=-0.0248$ $[-0.0291, -0.0196]$), and $2\times f_0$ detuned ($0.1021$,
   $\Delta=-0.0889$ $[-0.0921, -0.0836]$).
+  \item \textbf{v6b closure (unclamped \texttt{B1} and \texttt{C4} equalized
+  in-band power):} Widening the \texttt{B1} lag grid to
+  $[-600, +1200]\,\mathrm{s}$ removes the boundary clamp ($0/21$ sessions at
+  either bound; $\max\Delta_s=665.0\,\mathrm{s}$) and sharpens the latency
+  slope to $b_{\mathrm{latency}}=+0.975\pm 0.139$
+  ($b_{\mathrm{MrJones}}=-85.9\pm 55.9\,\mathrm{s}$, $R^2=0.938$), confirming
+  $k_{e0}=0.05\,\mathrm{min}^{-1}$ is an LOC-alignment artifact. Matching
+  \texttt{M1d\_ou\_fast}'s $0.5$--$4\,\mathrm{Hz}$ shared-drive power exactly
+  to \texttt{M1c\_res\_fit} ($\sigma_{\mathrm{OU}}=0.324$ vs.\
+  $\sigma_{\mathrm{res}}=0.250$, relative error $0.00$) yields nearly identical
+  LOC slow-wave tetrad ratios ($1.20$ vs.\ $1.10$, confirming the v5 tetrad gap
+  was SNR) while \emph{widening} the spectral-shape advantage of
+  \texttt{M1c\_res\_fit} ($0.0132$ $[0.0088, 0.0208]$ vs.\ $0.0893$
+  $[0.0809, 0.0984]$, $\Delta=-0.0761$ $[-0.0897, -0.0601]$;
+  Supplement Table~S7).
 \end{enumerate}
 
 \begin{figure}[t]
