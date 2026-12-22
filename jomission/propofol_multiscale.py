@@ -13,6 +13,7 @@ Liang (2015) / Steyn-Ross cortical NMM SDEs for Stage 1 permutation-entropy diss
 from __future__ import annotations
 
 import functools
+import inspect
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
@@ -146,15 +147,58 @@ def simulate_pk_trajectory(
 ) -> dict[str, np.ndarray]:
     """Simulate 3-compartment + effect-site PK via ``jaxfne.multiscale.step_compartment_pk``."""
     u_j = jnp.asarray(infusion_mg_s, dtype=jnp.float64)
+    has_integrator_kw = "integrator" in inspect.signature(step_compartment_pk).parameters
 
-    @jax.jit
-    def _scan(u_arr):
-        def _step(st, u):
-            nxt, ce = step_compartment_pk(st, u, dt_s, params, integrator=integrator)
-            return nxt, (nxt, ce)
+    if has_integrator_kw:
 
-        _, (states, ces) = jax.lax.scan(_step, jnp.zeros((4,), dtype=jnp.float64), u_arr)
-        return states, ces
+        @jax.jit
+        def _scan(u_arr):
+            def _step(st, u):
+                nxt, ce = step_compartment_pk(st, u, dt_s, params, integrator=integrator)
+                return nxt, (nxt, ce)
+
+            _, (states, ces) = jax.lax.scan(_step, jnp.zeros((4,), dtype=jnp.float64), u_arr)
+            return states, ces
+
+    elif integrator == "rk4":
+
+        @jax.jit
+        def _scan(u_arr):
+            def _step(st, u):
+                nxt, ce = step_compartment_pk(st, u, dt_s, params)
+                return nxt, (nxt, ce)
+
+            _, (states, ces) = jax.lax.scan(_step, jnp.zeros((4,), dtype=jnp.float64), u_arr)
+            return states, ces
+
+    elif integrator == "exp":
+        A = jnp.asarray(params.rate_matrix_per_s, dtype=jnp.float64)
+        V1 = jnp.asarray(params.volumes_L[0], dtype=jnp.float64)
+        K = A.shape[0]
+        k_e0 = jnp.asarray(params.k_e0_per_s, dtype=jnp.float64)
+        b_scale = jnp.asarray(params.input_scale, dtype=jnp.float64) / V1
+
+        # Exact augmented (K+2, K+2) matrix exponential for piecewise-constant u on dt_s
+        M = jnp.zeros((K + 2, K + 2), dtype=jnp.float64)
+        M = M.at[:K, :K].set(A)
+        M = M.at[K, 0].set(k_e0)
+        M = M.at[K, K].set(-k_e0)
+        M = M.at[0, K + 1].set(b_scale)
+        E = jax.scipy.linalg.expm(M * jnp.asarray(dt_s, dtype=jnp.float64))
+        Phi = E[: K + 1, : K + 1]
+        Gamma = E[: K + 1, K + 1]
+
+        @jax.jit
+        def _scan(u_arr):
+            def _step(st, u):
+                nxt = jnp.matmul(Phi, st) + Gamma * u
+                return nxt, (nxt, nxt[K])
+
+            _, (states, ces) = jax.lax.scan(_step, jnp.zeros((K + 1,), dtype=jnp.float64), u_arr)
+            return states, ces
+
+    else:
+        raise ValueError(f"Unsupported integrator {integrator!r}; expected 'exp' or 'rk4'")
 
     st_np, ce_np = _scan(u_j)
     return {

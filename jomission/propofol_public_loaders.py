@@ -18,8 +18,19 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-import h5py
 import numpy as np
+
+
+def _require_h5py() -> Any:
+    """Lazy import of h5py so pure-NumPy utilities work without HDF5 installed."""
+    try:
+        import h5py
+    except ImportError as exc:  # pragma: no cover - depends on active venv
+        raise ImportError(
+            "h5py is required to read Bastos et al. (2021) MATLAB v7.3 (.mat) files; "
+            "run with an environment that provides h5py (e.g. ~/.venvs/jaxfne)."
+        ) from exc
+    return h5py
 
 DEFAULT_ABASTOS_DIR = Path("/mnt/f/propofol_public_data/abastos_elife60824")
 ABASTOS_WEIGHT_KG: dict[str, float] = {
@@ -65,7 +76,7 @@ def load_bastos_sua_sessions(data_dir: Path = DEFAULT_ABASTOS_DIR) -> list[dict[
         sid = p.name.split("_SUA_")[0]
         animal = sid.split("-Anesthesia-")[0]
         date_str = sid.split("-Anesthesia-")[1].split("-")[0]
-        with h5py.File(str(p), "r") as hf:
+        with _require_h5py().File(str(p), "r") as hf:
             si = hf["sessionInfo"]
             tv = np.asarray(hf["timevec_seconds"], dtype=np.float64).ravel()
             sr_ref = hf["spike_rates"]
@@ -127,7 +138,7 @@ def load_bastos_coherence_sessions(data_dir: Path = DEFAULT_ABASTOS_DIR) -> list
         sid = p.name.split("_CxCxCoherence_")[0]
         animal = sid.split("-Anesthesia-")[0]
         date_str = sid.split("-Anesthesia-")[1].split("-")[0]
-        with h5py.File(str(p), "r") as hf:
+        with _require_h5py().File(str(p), "r") as hf:
             si = hf["sessionInfo"]
             toi = np.asarray(hf["toi_coherence"], dtype=np.float64).ravel()
             freqs = np.asarray(hf["freqaxis"], dtype=np.float64).ravel()
@@ -277,7 +288,7 @@ def make_stepped_infusion_from_session(
 # v3 Append-Only Helpers (unit-level SUA, 42-bin spectra, disjoint DBS, ROC)
 # ---------------------------------------------------------------------------
 
-def _decode_matlab_str_cell(hf: h5py.File, dset: Any) -> list[str]:
+def _decode_matlab_str_cell(hf: Any, dset: Any) -> list[str]:
     """Best-effort decode of a MATLAB v7.3 cell array of UTF-16 char vectors."""
     out: list[str] = []
     try:
@@ -309,7 +320,7 @@ def load_bastos_sua_unit_level(
         sid = p.name.split("_SUA_")[0]
         animal = sid.split("-Anesthesia-")[0]
         date_str = sid.split("-Anesthesia-")[1].split("-")[0]
-        with h5py.File(str(p), "r") as hf:
+        with _require_h5py().File(str(p), "r") as hf:
             si = hf["sessionInfo"]
             tv = np.asarray(hf["timevec_seconds"], dtype=np.float64).ravel()
             sr_ref = hf["spike_rates"]
@@ -381,7 +392,7 @@ def load_bastos_coherence_spectra(data_dir: Path = DEFAULT_ABASTOS_DIR) -> list[
         sid = p.name.split("_CxCxCoherence_")[0]
         animal = sid.split("-Anesthesia-")[0]
         date_str = sid.split("-Anesthesia-")[1].split("-")[0]
-        with h5py.File(str(p), "r") as hf:
+        with _require_h5py().File(str(p), "r") as hf:
             si = hf["sessionInfo"]
             toi = np.asarray(hf["toi_coherence"], dtype=np.float64).ravel()
             freqs = np.asarray(hf["freqaxis"], dtype=np.float64).ravel()
@@ -497,7 +508,7 @@ def load_bastos_coherence_harmonized(data_dir: Path = DEFAULT_ABASTOS_DIR) -> li
         sid = p.name.split("_CxCxCoherence_")[0]
         animal = sid.split("-Anesthesia-")[0]
         date_str = sid.split("-Anesthesia-")[1].split("-")[0]
-        with h5py.File(str(p), "r") as hf:
+        with _require_h5py().File(str(p), "r") as hf:
             si = hf["sessionInfo"]
             toi = np.asarray(hf["toi_coherence"], dtype=np.float64).ravel()
             freqs = np.asarray(hf["freqaxis"], dtype=np.float64).ravel()
@@ -593,7 +604,7 @@ def load_bastos_dbs_arousal_trials(data_dir: Path = DEFAULT_ABASTOS_DIR) -> list
     for p in files:
         sid = p.name.split("_CxCxCoherence_")[0]
         animal = sid.split("-Anesthesia-")[0]
-        with h5py.File(str(p), "r") as hf:
+        with _require_h5py().File(str(p), "r") as hf:
             si = hf["sessionInfo"]
             ec = float(np.asarray(si["eyesClose"]).flat[0]) if "eyesClose" in si else float("nan")
             ti = hf["trialInfo"] if "trialInfo" in hf else None
