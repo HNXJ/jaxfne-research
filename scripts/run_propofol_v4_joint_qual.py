@@ -913,7 +913,7 @@ def _block_d_identifiability_and_4way_dosing(
             "The four variance components are incommensurable analyst-chosen spreads (a deterministic ±25% PK grid, "
             "a 40-draw session bootstrap, a 6-model ladder, and an ASSUMED sigma=0.85 dB Gaussian observation term). "
             "At saturation (P2-P6) predicted suppressions collapse to -15.5..-16.1 dB, so the fixed observation term "
-            "mechanically dominates (56-78%); shares are illustrative only, not identifiable uncertainty attributions."
+            "mechanically dominates (61-81%); shares are illustrative only, not identifiable uncertainty attributions."
         ),
         "bootstrap_b40_session_resampled": {"n_boot": n_boot, "n_converged": n_conv, "summary": boot_summary},
         "subspace_svd": svd_out,

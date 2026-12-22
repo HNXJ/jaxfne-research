@@ -523,10 +523,14 @@
      "results/propofol/propofol_stage2_empirical_targets_v1.json",
      "results/propofol/propofol_stage3_multiscale_calibration_v1.json",
      "results/propofol/propofol_stage4_mechanistic_discrimination_v1.json",
-     "results/propofol/propofol_stage5_dosing_predictions_v1.json"
+     "results/propofol/propofol_stage5_dosing_predictions_v1.json",
+     "results/propofol/propofol_v4_joint_empirical_qual_v1.json",
+     "results/propofol/propofol_v5_poisson_obs_and_slowwave_v1.json",
+     "results/propofol/propofol_v6_opus_falsifiers_v1.json",
+     "results/propofol/propofol_v6b_b1_unclamped_and_c4_v1.json"
     ],
     "downstream_unlock": [],
-    "progress": "Stages 0-7 complete (critic ACCEPT e70d685a; ~412s CPU total). Key findings: (1) caught legacy prototype PK bug missing V_j/V_i (97.6% mass-balance error vs repaired 3.23e-19 L/s) and TC k3_p/v_t_re bugs (spurious awake 1.16 Hz vs canonical 0.0 Hz); (2) Liang 2015 PE remains flat across all 5 controls including 2nd-order synaptic PSPs (preserved honestly); (3) NHP1 calibration 5/6 multistarts converge (tau_ratio=1.998x), strict held-out NHP2 yields 2.33+-0.52x (2.33-2.41x across all ablations); (4) M3 cortical GABA-A drives slowing (30.57->69.16 ms), M5 dynamic TC indistinguishable from matched-DC on mean rate/slowing; (5) 6 IV protocols with uncertainty (P5/P2 matched-dose peak Ce 3.42x; P6 t_LOC=1.0 vs t_ROC=81.5 min). Next step requires André primary data.",
+    "progress": "Stages 0-7 plus public-empirical v1-v6b complete (Bastos 2021: 21 SUA + 21 DBS-audited coherence HDF5 sessions, Mary/MrJones; non-clinical; independent read-only audits ACCEPT). Key verified findings: (1) PK mass-conservation bug repaired (3.23e-19 L/s) & Soplata TC canonicalized (0.0 Hz awake); Liang PE remains flat (preserved negative); (2) v2 tonic GABA_A repaired silencing floor (Part C R2 0.598->0.757, -9.66 vs -10.47 dB); (3) v3-v4 harmonized 10/21 swapped Mary coherence files (canonical SUA preserved per FiringRate_calc_Figure1_LOC.m:19-45), resolved 0/21 ROC/drug-offset coverage (all recovery is extrapolation), fixed active M3/M4/M5 thalamus (debiased Cx-Th 0.036-0.048), 40/40 bootstrap bracketed 6/6 point estimates; (4) v5-v6 Opus 5.6 falsifiers: exact T=5.001 s (99.03% on-grid), F=3.31; 2x3 obs factorial showed variance term drives loss drop (3.741->3.208) and fano__exp matches unseen awake sigma_log_r (1.047 vs 1.060, sigma_h=8.34 mV); (5) v6b unclamped B1 [-600,+1200] s (0/21 at bounds) locked b_latency=+0.975+-0.139 (b_MrJones=-85.9+-55.9 s, R2=0.938), confirming k_e0=0.05 is an LOC-alignment artifact (withdrawn); (6) v6/v6b non-peeked 2 Hz-smoothed M1c_res_fit (f0=1.60 Hz, Q=2.51, training-fitted w4, n=30 unseen seeds) hits in-band RMSE 0.0132 [0.0088,0.0208], dSW=+0.0855, r_sw=+0.842, beating M1d_ou_fast both calibrated (-0.0250 [-0.0380,-0.0105]) and at exact equalized 0.5-4 Hz power (rel_err=0, 0.0893, diff=-0.0761 [-0.0897,-0.0601]; equal-power tetrads 1.20 vs 1.10 confirm v5 tetrad gap was SNR). Remaining collaborator closure gated on 4 residual items in RESIDUAL_DATA_REQUEST_ANDRE_PROPOFOL_V2.md.",
     "retired_because": ""
    }
      ]

@@ -197,4 +197,35 @@ P6 steady + rec. & Extrap.\ (rec.\ unobs.) & $5.94$ & $-15.90$ & $-3.91$ & $40/4
 \end{tabular}
 \end{table}
 
+\section*{S7. v5, v6, and v6b Observation Factorial, Lag Pre-Test, and Equal-Power Generator Summary}
+
+\begin{table}[h]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\caption{v6 $2\times 3$ observation-model factorial ($T=5.001\,\mathrm{s}$,
+$99.03\%$ on-grid, empirical combined Fano $F=3.31$), unclamped \texttt{B1}
+lag regression, and non-peeked $2\,\mathrm{Hz}$-smoothed slow-wave generator
+comparison (\texttt{v6/v6b}, $n=30$ unseen seeds, training-fitted
+$\mathbf{w}=[1.149,1.245,0.663,1.055]$). Unseen target: awake
+$\sigma_{\log r}=1.060$.}
+\label{tab:s_v6_summary}
+\begin{tabular}{llrrrr}
+\toprule
+Block & Condition & Primary & 95\% CI (Boot) & Secondary & Check \\
+\midrule
+A ($2\times 3$) & \texttt{det\_\_sigmoid} & OOS $3.741$ & $[2.21, 5.34]$ & $\sigma_h=14.00$ & $\sigma_{\log r}=1.585$ \\
+A ($2\times 3$) & \texttt{poisson\_\_sigmoid} & OOS $3.208$ & $[1.80, 4.57]$ & $\sigma_h=9.52$ & $\sigma_{\log r}=1.190$ \\
+A ($2\times 3$) & \texttt{poisson\_\_exp} & OOS $3.195$ & $[1.77, 4.59]$ & $\sigma_h=9.93$ & $\sigma_{\log r}=1.243$ \\
+A ($2\times 3$) & \texttt{fano\_\_exp} ($F=3.31$) & OOS $3.564$ & $[2.09, 4.94]$ & $\sigma_h=8.34$ & $\sigma_{\log r}=1.047$ \\
+B1 (unclamped) & $[-600,+1200]\,\mathrm{s}$ & $b_{\mathrm{lat}}=+0.975$ & SE $0.139$ & $b_{\mathrm{J}}=-85.9$ & $R^2=0.938$ \\
+C (\texttt{v6}) & \texttt{M0\_indep} & $0.0965$ & $[0.087, 0.105]$ & $\Delta_{\mathrm{sw}}=+0.002$ & $r_{\mathrm{sw}}=-0.186$ \\
+C (\texttt{v6}) & \texttt{M1d\_ou\_fast} ($70\,\mathrm{ms}$) & $0.0382$ & $[0.031, 0.047]$ & $\Delta_{\mathrm{sw}}=+0.127$ & $r_{\mathrm{sw}}=+0.821$ \\
+C (\texttt{v6}) & \texttt{M1c\_res\_fit} ($1.6\,\mathrm{Hz}$) & $0.0132$ & $[0.009, 0.021]$ & $\Delta_{\mathrm{sw}}=+0.086$ & $r_{\mathrm{sw}}=+0.842$ \\
+C (\texttt{v6}) & \texttt{M1e} ($0.5\times/2\times f_0$) & $0.038 / 0.102$ & excl.\ 0 & --- & $+0.82/+0.77$ \\
+C4 (\texttt{v6b}) & \texttt{M1d\_eq\_pwr} ($\sigma=0.324$) & $0.0893$ & $[0.081, 0.098]$ & $\Delta_{\mathrm{sw}}=+0.179$ & tet.\ $1.10/1.20$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \end{document}

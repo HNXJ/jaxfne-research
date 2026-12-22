@@ -1,0 +1,136 @@
+{
+  "schema_version": "jaxfne_research.propofol_v6b_b1_unclamped_and_c4.v1",
+  "programme": "SCI-PROPOFOL-MULTISCALE",
+  "research_sha": "81ca3d464249fb570a51109f63bf877a2f0174db",
+  "data_source_class": "public_preprocessed_empirical",
+  "dosing_schedule_provenance": "session_metadata_schedule",
+  "disclaimer": "Non-clinical macaque modeling only; NO human clinical claims. Disjoint SUA and coherence sessions.",
+  "elapsed_s": 99.66433334350586,
+  "b1_unclamped": {
+    "n_sessions": 21,
+    "shift_bounds_s": [
+      -600.0,
+      1200.0
+    ],
+    "n_at_lower_bound": 0,
+    "n_at_upper_bound": 0,
+    "k_e0_fixed_per_min": 0.456,
+    "session_ids": [
+      "Mary-Anesthesia-20160809-01",
+      "Mary-Anesthesia-20160818-02",
+      "Mary-Anesthesia-20160822-02",
+      "Mary-Anesthesia-20160826-02",
+      "Mary-Anesthesia-20160831-02",
+      "Mary-Anesthesia-20160902-02",
+      "Mary-Anesthesia-20160908-02",
+      "Mary-Anesthesia-20160912-02",
+      "Mary-Anesthesia-20160914-02",
+      "Mary-Anesthesia-20160916-02",
+      "MrJones-Anesthesia-20160105-01",
+      "MrJones-Anesthesia-20160107-01",
+      "MrJones-Anesthesia-20160109-01",
+      "MrJones-Anesthesia-20160113-01",
+      "MrJones-Anesthesia-20160121-01",
+      "MrJones-Anesthesia-20160123-01",
+      "MrJones-Anesthesia-20160125-01",
+      "MrJones-Anesthesia-20160201-01",
+      "MrJones-Anesthesia-20160206-01",
+      "MrJones-Anesthesia-20160210-01",
+      "MrJones-Anesthesia-20160301-01"
+    ],
+    "loc_latencies_s": [
+      378.6527666666668,
+      368.71696666666685,
+      473.3880999999999,
+      473.29223333333334,
+      464.8442333333335,
+      380.7168999999999,
+      367.6452333333334,
+      325.4546,
+      354.87686666666673,
+      419.1167333333333,
+      826.0329666666667,
+      822.5929666666666,
+      893.4717,
+      931.0548666666668,
+      736.2425333333335,
+      700.1310666666668,
+      817.0088000000001,
+      701.9551333333334,
+      708.8508333333334,
+      666.2759666666666,
+      769.8736000000004
+    ],
+    "deltas_s": [
+      215.0,
+      245.0,
+      270.0,
+      155.0,
+      235.0,
+      185.0,
+      170.0,
+      110.0,
+      180.0,
+      205.0,
+      565.0,
+      540.0,
+      625.0,
+      665.0,
+      375.0,
+      410.0,
+      465.0,
+      425.0,
+      400.0,
+      350.0,
+      465.0
+    ],
+    "mean_delta_s": 345.4761904761905,
+    "sd_delta_s": 165.7702081339162,
+    "max_delta_s": 665.0,
+    "ols_intercept_s": -193.75435858025563,
+    "ols_slope_loc_latency": 0.9752512209894877,
+    "ols_se_loc_latency": 0.13864673807135042,
+    "ols_coef_mrjones_vs_mary_s": -85.90991535156203,
+    "ols_se_mrjones_s": 55.87118820596785,
+    "ols_r2": 0.9375179642564311
+  },
+  "c4_equal_inband_power": {
+    "n_eval_seeds": 30,
+    "smoothing_fwhm_hz": 2.0,
+    "inband_drive_power_res": 0.05613606899872581,
+    "inband_drive_power_ou_eq": 0.05613606899872581,
+    "power_match_rel_err": 0.0,
+    "sigma_res": 0.25,
+    "sigma_ou_eq_power": 0.32448643725340615,
+    "models": {
+      "M1c_res_fit": {
+        "inband_rmse_seedavg": 0.013207648507375427,
+        "inband_rmse_session_ci95": [
+          0.008756907261782252,
+          0.020833996765518115
+        ],
+        "delta_slow_mean": 0.08549892117252943,
+        "tetrad_ratio_loc": 1.1997382887583843,
+        "r_pair_slow": 0.8415954876246703
+      },
+      "M1d_ou_fast_eq_power": {
+        "inband_rmse_seedavg": 0.08932745501653931,
+        "inband_rmse_session_ci95": [
+          0.08088804684704769,
+          0.0984437858828966
+        ],
+        "delta_slow_mean": 0.17931570417827894,
+        "tetrad_ratio_loc": 1.1042135947227298,
+        "r_pair_slow": 0.825011163662294
+      }
+    },
+    "contrast_M1c_minus_M1d_eq_power": {
+      "mean_diff": -0.07611980650916389,
+      "session_boot_ci95": [
+        -0.08969284518069859,
+        -0.06005528430606562
+      ],
+      "excludes_zero": true
+    }
+  }
+}

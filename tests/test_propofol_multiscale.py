@@ -443,3 +443,20 @@ def test_v6_opus_falsifiers_receipt() -> None:
     assert pc["models"]["M1c_res_fit"]["r_pair_slow"] > 0.75
     for k in ("M1c_minus_M1d_ou_fast", "M1c_minus_M0_indep", "M1c_minus_M1e_detuned_low", "M1c_minus_M1e_detuned_high"):
         assert pc["session_bootstrap_contrasts"][k]["excludes_zero"] is True
+
+
+def test_v6b_b1_unclamped_and_c4_receipt() -> None:
+    p = RES_DIR / "propofol_v6b_b1_unclamped_and_c4_v1.json"
+    assert p.exists(), f"Missing v6b receipt: {p}"
+
+    def _reject_const(tok: str):
+        raise ValueError(f"Non-strict JSON constant disallowed in receipt: {tok}")
+
+    d = json.loads(p.read_text(), parse_constant=_reject_const)
+    assert d["schema_version"] == "jaxfne_research.propofol_v6b_b1_unclamped_and_c4.v1"
+    b1 = d["b1_unclamped"]
+    assert b1["n_at_lower_bound"] == 0 and b1["n_at_upper_bound"] == 0
+    assert b1["ols_slope_loc_latency"] > 0.8 and b1["ols_r2"] > 0.9
+    c4 = d["c4_equal_inband_power"]
+    assert c4["power_match_rel_err"] < 1e-2
+    assert c4["contrast_M1c_minus_M1d_eq_power"]["excludes_zero"] is True
