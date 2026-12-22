@@ -429,3 +429,114 @@ def test_stage4_dev_qual_receipt_invariants() -> None:
     a_sel = data["spiking_arms"]["S4_A_Ref_S3C"]["blank_delay_diagnostics"]["gate_selectivity_omit_minus_delay"]["mean"]
     f_sel = data["spiking_arms"]["S4_F_AmpMatched_NoPhase"]["blank_delay_diagnostics"]["gate_selectivity_omit_minus_delay"]["mean"]
     assert abs(pc["nophase_selectivity"]["mean"] - (a_sel - f_sel)) < 1e-12
+
+
+def test_prospective_confirm_receipt_invariants_and_retirement() -> None:
+    import importlib.util
+    import json
+    from pathlib import Path
+    from jomission.fixation_oglo import OGLO_STAGE4_ARM_NAMES
+
+    root = Path(__file__).resolve().parents[1]
+    receipt_path = root / "results" / "fixation_oglo" / "fixation_oglo_prospective_confirm_v1.json"
+    assert receipt_path.exists(), f"Missing confirm receipt: {receipt_path}"
+    data = json.loads(receipt_path.read_text(encoding="utf-8"))
+
+    # Strict blind firewall, retirement & zero-shortcut invariants
+    assert data["schema"] == "fixation_oglo_prospective_confirm_v1"
+    assert data["empirical_omission_data_accessed"] is False
+    assert data["oglo_conf_seeds_8"] == OGLO_CONF_SEEDS_8
+    assert data["oglo_conf_seeds_permanently_retired"] is True
+    assert data["oglo_dev_seeds_executed"] is False
+    assert data["seed_2026_executed"] is False
+    assert data["use_is_stim_flag"] is False
+    assert data["symmetric_iti_decay"] is True
+    assert data["continuous_amp_env_iti_decay"] is True
+    assert data["static_std_mode"] == "rate_preserving_S3D_0.7517_0.4361"
+    assert data["v4_direct_bypass"] == 0.0
+    assert data["zero_u_ab_oracle_in_pfc"] is True
+    assert data["k_v"] == 0.0
+    assert set(data["spiking_arms"].keys()) == set(OGLO_STAGE4_ARM_NAMES)
+
+    # All 7 arms pass admissibility (including rate-preserving static-STD S4_B)
+    for arm in OGLO_STAGE4_ARM_NAMES:
+        assert data["spiking_arms"][arm]["admissibility"]["all_pass"] is True
+
+    # F1, F2, F3 confirmed under exact Holm-Bonferroni
+    holm = data["multiplicity"]["within_family_holm_p_sf"]
+    assert all(v < 0.05 for v in holm["F1_TemporalOmission"].values())
+    assert all(v < 0.05 for v in holm["F2_IdentityOmission"].values())
+    assert all(v < 0.05 for v in holm["F3_LocalOddball"].values())
+    # F4 discrete-floor check (m=7, n=8 -> 7/128 = 0.0546875; global BH q < 0.01)
+    assert all(abs(v - 7.0 / 128.0) < 1e-6 for v in holm["F4_MechanisticAblations"].values())
+    bh = data["multiplicity"]["global_bh_q_p_sf"]
+    assert all(v < 0.01 for k, v in bh.items() if k.startswith("F4_MechanisticAblations::"))
+
+    # Confirm runner interlock refuses re-execution against the real immutable receipt
+    runner_path = root / "scripts" / "run_fixation_oglo_prospective_confirm_v1.py"
+    spec = importlib.util.spec_from_file_location("run_fixation_oglo_prospective_confirm_v1", runner_path)
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    with pytest.raises(SystemExit, match="Immutable receipt already exists"):
+        mod.validate_single_shot_interlocks(authorized=True, out_path=receipt_path)
+
+
+def test_oglo5_seed_disjointness_and_stage0_receipt_invariants() -> None:
+    import json
+    from pathlib import Path
+    from jomission.fixation_oglo import (
+        AREAS_5,
+        OGLO5_CONF_SEEDS_8,
+        OGLO5_DEV_SEEDS_8,
+        OGLO5_STAGE0_ARM_NAMES,
+        validate_oglo5_dev_seeds,
+    )
+
+    validate_oglo5_dev_seeds(OGLO5_DEV_SEEDS_8)
+    assert set(OGLO5_DEV_SEEDS_8).isdisjoint(set(OGLO5_CONF_SEEDS_8))
+    assert set(OGLO5_DEV_SEEDS_8).isdisjoint(set(OGLO_DEV_SEEDS_8) | set(OGLO_CONF_SEEDS_8))
+    with pytest.raises(ValueError, match="OGLO5_CONF_SEEDS_8"):
+        validate_oglo5_dev_seeds(OGLO5_CONF_SEEDS_8)
+    for bad in ([2018], [2026], [3018], [3027]):
+        with pytest.raises(ValueError, match="Forbidden"):
+            validate_oglo5_dev_seeds(bad)
+
+    receipt_path = (
+        Path(__file__).resolve().parents[1]
+        / "results"
+        / "fixation_oglo"
+        / "fixation_oglo_5area_stage0_v1.json"
+    )
+    assert receipt_path.exists(), f"Missing 5-area Stage 0 receipt: {receipt_path}"
+    data = json.loads(receipt_path.read_text(encoding="utf-8"))
+
+    assert data["schema"] == "fixation_oglo_5area_stage0_v1"
+    assert data["areas"] == list(AREAS_5)
+    assert data["n_neurons_total"] == 480
+    assert data["empirical_omission_data_accessed"] is False
+    assert data["oglo5_dev_seeds_8"] == OGLO5_DEV_SEEDS_8
+    assert data["oglo5_conf_seeds_8_locked"] == OGLO5_CONF_SEEDS_8
+    assert data["oglo_dev_or_conf_executed"] is False
+    assert data["seed_2026_executed"] is False
+    assert data["use_is_stim_flag"] is False
+    assert data["v4_direct_bypass"] == 0.0
+    assert data["zero_u_ab_oracle_in_pfc"] is True
+    assert data["k_v"] == 0.0
+    assert set(data["spiking_arms"].keys()) == set(OGLO5_STAGE0_ARM_NAMES)
+
+    # All 4 arms finite; intact p4 PFC E slightly exceeds 20 Hz ceiling (20.31-21.00 Hz)
+    for arm in OGLO5_STAGE0_ARM_NAMES:
+        ad = data["spiking_arms"][arm]["admissibility"]
+        assert ad["finite_all_seeds"] is True
+        assert ad["PFC_tgt_dP4_intact_lt_30_hz"] is True
+        assert ad["rates_E_in_2_20_hz"] is False
+        assert ad["all_pass"] is False
+
+    # All 10 pre-registered paired contrasts 8/8 unanimous (p_sf = 0.0078125)
+    pc = data["paired_contrasts"]
+    assert len(pc) == 10
+    for key, c in pc.items():
+        assert c["mean"] > 0.0, f"{key} expected positive"
+        assert c["n_seeds_above_null"] == 8, f"{key} expected 8/8"
+        assert abs(c["exact_sign_flip_p_two_sided"] - 1.0 / 128.0) < 1e-12

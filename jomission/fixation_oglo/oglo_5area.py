@@ -585,7 +585,7 @@ def run_oglo_5area_arm(
 
     z_area = jnp.zeros((n_areas, S, N_TOT), dtype=jnp.float32)
     z_g = jnp.zeros((n_areas, S, N_E), dtype=jnp.float32)
-    z_gn = jnp.zeros((n_areas, S, 2 * N_L), dtype=jnp.float32)
+    z_gn = jnp.zeros((n_areas, S, N_E), dtype=jnp.float32)
     st0 = (
         jnp.full((n_areas, S, N_TOT), -65.0, dtype=jnp.float32),
         jnp.zeros((n_areas, S, N_TOT), dtype=jnp.int32),

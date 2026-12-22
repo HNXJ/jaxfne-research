@@ -1,6 +1,6 @@
 # JaxFNE-Research — Portfolio Evaluation Reconciliation (2026-12-21)
 
-- **Reconciled Baseline:** `dev@b2562e94` · `Fixation-OGLO` Stage 3 (`QUALIFIED`, `e364d7e3`) · Stage 4 final blind dev qualification (`29022e6f`, `673.1 s`) · `CONDITIONAL_READY` for `OGLO_CONF_SEEDS_8`
+- **Reconciled Baseline:** `dev@dba0fbb9` · `Fixation-OGLO` 3-area Prospective Blind Confirm v1 executed (`de7dcba5`, `OGLO_CONF_SEEDS_8` permanently retired) · 5-area Stage 0 blind screen executed (`OGLO5_DEV_SEEDS_8`, `OGLO5_CONF_SEEDS_8` locked)
 - **Canonical Evaluation Authority:** `/home/hamm/workspace/dev/ocma/method/review_rubric.md` (prospective multidimensional $\mathcal{Q} = (V, E, C)$ + Communication; empirical PDF-only landmark calibration `n = 63`, Round 3 mean `87.5`, range `83–91`, `0/18 > 95`)
 - **Governance:** No new universal numerical acceptance thresholds introduced; no retrospective portfolio rescoring; no iterative score-improvement loops; existing owner unanimous `>97` gate preserved pending explicit owner amendment.
 
@@ -78,10 +78,20 @@ Under OCMA's strict PDF-only landmark calibration (`n = 63` high-effort reviews 
   - **Honest `S4_B` rate-matching caveat:** Single-pass static clamping `(0.7361, 0.3504)` under-drove `V4`/`PFC` (`1.5 / 3.1 Hz`, `all_pass = False`), yet `p3` still flipped `−0.49 → +0.05 Hz` (`p_sf = 0.0156`). Stage 3 `S3_D` (`0.7517, 0.4361`) stayed fully admissible (`all_pass = True`, `+2.23/+0.94/+0.77 Hz`).
   - **Prepared (NOT executed):** `SPEC_FIXATION_OGLO_PROSPECTIVE_CONFIRM_V1.md` + fail-closed `run_fixation_oglo_prospective_confirm_v1.py`.
 
+- [x] **3-Area Prospective Blind Confirmation v1 (`de7dcba5` → `results/fixation_oglo/fixation_oglo_prospective_confirm_v1.json`, `668.0 s`, `OGLO_CONF_SEEDS_8 = [3027..3034]` permanently retired; `SYNTHESIS_FIXATION_OGLO_PROSPECTIVE_CONFIRM_V1.md`):**
+  - **7/7 arms `admissibility.all_pass = true`** (including rate-preserving static-STD `S4_B` at `0.7517 / 0.4361`, `E(p1–p4)` within `~0.11 Hz` of `S4_A`).
+  - **F1 confirmed:** `fx = 0.0001`, `D = 0.1238`, `O = 0.6503`, `sel = +0.5264`, `O_fx = +1.525 Hz`, `O_del = +1.243 Hz` (both `p_Holm = 0.0156`).
+  - **F2 confirmed:** `p2 = +0.700`, `p3 = −0.547`, `p4 = +0.513`, `pooled = +0.222 Hz` (`p_Holm = 0.0313 / 0.0313 / 0.0313 / 0.0469`).
+  - **F3 confirmed:** `LO_V1 = +1.734`, `LO_V4 = +3.899`, `LO_PFC = +6.424 Hz` (all `p_Holm = 0.0234`).
+  - **F4 (discrete Holm floor noted verbatim):** All 7/7 contrasts achieved `8/8` unanimous `p_sf = 0.0078125` (`global BH q = 0.00833`), hitting the exact discrete Holm floor `7/128 = 0.05469` at `m = 7, n = 8`. Static STD flips `p3` `−0.547 → +0.560 Hz` (`+1.1071 Hz`, `8/8`) while collapsing `LO_V1` (`+1.734 → +0.046 Hz`). `531 ms` grid preserves `fx = 0.0002, sel = +0.3362, O_fx = +1.032, O_del = +0.639, LO_V1 = +1.660 Hz`.
+- [x] **5-Area Augmented Blind Developmental Screen — Stage 0 (`dba0fbb9` → `results/fixation_oglo/fixation_oglo_5area_stage0_v1.json`, `548.1 s`, `V1→V4→TEO→FEF→PFC`, `480` LIF neurons, disjoint `OGLO5_DEV_SEEDS_8 = [4018..4025]`):**
+  - **`A5_M1_S3C_1p00Hz`:** `gate = 0.0006 / 0.1081 / 0.6678 / +0.5596`, `PFC(O_fx / O_del / O_id) = +3.713 / +3.277 / +1.172 Hz`, `FEF(O_fx / O_del / O_id) = +1.423 / +1.216 / +0.436 Hz`, `LO_V1 = +1.783 Hz`; all **10/10** paired contrasts (`M1 − M0/M2/M3`) `8/8` unanimous (`p_sf = 0.0078125`).
+  - **Honest admissibility flag:** `rates_E_in_2_20_hz = False` across all 4 arms because intact `p4 PFC E` sits just above ceiling (`20.31–21.00 Hz`; active `p1–p4` mean `16.4–16.8 Hz`).
+
 ### Remaining Open Scientific Questions
-1. **Owner authorization for single-shot blind confirmation on `OGLO_CONF_SEEDS_8 = [3027..3034]`** (`CONDITIONAL_READY`, `S3_C_RelEnv_DivNormH_Quad`, 4 separate endpoint families, `p3` preserved verbatim). Confirm whether `F4` static-STD arm uses `S3_D`'s rate-preserving `(0.7517, 0.4361)` or single-pass `S4_B`.
+1. **5-area Stage 1 operating-point tuning (`OGLO5_DEV_SEEDS_8`)** to bring intact `p4 PFC E` inside `[2, 20] Hz` (e.g., `inh_scale_pfc` increase) before drafting any 5-area confirmation protocol (`OGLO5_CONF_SEEDS_8` remains locked).
 2. Final owner decisions `D-OM-1..3` (long-term paradigm defaults).
-3. Empirical omission unblinding against `/mnt/f/nwb-omission` (strictly locked until after prospective blind confirmation).
+3. Empirical omission unblinding against `/mnt/f/nwb-omission` (strictly locked pending explicit owner authorization).
 4. Draft manuscript, figures, Lean 4 theorems (beyond existing `OMISSION_MATHEMATICAL_SPEC` Theorems 1–3), and provenance manifest.
 
 ---
