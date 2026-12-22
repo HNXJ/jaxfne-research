@@ -60,8 +60,19 @@ metrics stable. Spherical-leadfield auditing factorizes the raw $8.33\times
 10^{8}$ proxy-to-physical alpha power ratio into a $3.21\times 10^{5}$
 dipole-moment scale mismatch times a $2.60\times 10^{3}$ radial depth gain.
 Finally, we qualify covariance-derived Fisher information with a split-half
-unbiased estimator that eliminates $O(1/R)$ Wishart bias and establish a
-fail-closed primary-data calibration specification.
+unbiased estimator that eliminates $O(1/R)$ Wishart bias and integrate the
+public preprocessed Bastos~(2021) macaque dataset (21 firing-rate and 21
+coherence sessions across two animals) under harmonized area labels, a
+Gauss--Hermite heterogeneous cortical model, an active
+$\mathrm{GABA_B}$-enabled six-model slow-wave ladder, and session-resampled
+identifiability and dosing analyses. Heterogeneity improves held-out
+distributional error ($10.561 \to 3.646$) while steady-state tonic and phasic
+$\mathrm{GABA_A}$ remain algebraically confounded; active closed-loop
+thalamocortical models produce weak debiased cortico-thalamic slow coherence
+($0.036$--$0.048$) without reproducing the empirical slow-wave surge; and all
+recovery predictions remain model extrapolation because zero of 21 released
+sessions span drug offset or behavioral recovery. No human clinical claims are
+made.
 \end{abstract}
 
 \section{Introduction}
@@ -619,6 +630,154 @@ and across-unit CV; (C) widened-box $k_{e0}$ falsifier under consistent
 $W^{0.75}$ PK scaling; (D) Soplata \texttt{G4} thalamic slow-wave gate
 ($4/36$ passing configurations).}
 \label{fig:fig11}
+\end{figure}
+
+\section{Joint Mechanistic Empirical Qualification (v4)}
+\label{sec:v4_joint_qual}
+
+Following independent mathematical and empirical review of
+Section~\ref{sec:v3_synthesis}, we executed a joint empirical qualification on
+the same 42 public preprocessed Bastos et~al.\ \cite{bastos2021} files
+(Figures~\ref{fig:fig12}--\ref{fig:fig13}; Supplement Table~S6), preserving
+strict animal/session hierarchy ($n=2$ animals; $n=21$ sessions; findings are
+replicated in both animals rather than generalized to the macaque population).
+
+\subsection{Area-Order Harmonization, Recovery Coverage, and DBS Inventory}
+Per-session metadata auditing validates that $10/21$ coherence files (all 10
+from \texttt{Mary}) store \texttt{[vlPFC, FEF, CPB, 7b, Thal]} rather than
+\texttt{[vlPFC, FEF, 7b, CPB, Thal]}. Enforcing a strict permutation assertion
+maps raw axes to canonical \texttt{(PFC, FEF, PPC, STG)} order. Because all 10
+swapped coherence sessions belong to one animal, harmonization is confounded
+with animal identity and the resulting six-pair cross-animal correlations are
+descriptive only (Figure~\ref{fig:fig12}A): slow-wave $r$ shifts from $+0.057$
+(Fisher-$z$ 95\% CI $[-0.791, +0.830]$) to $+0.819$ ($[+0.023, +0.980]$), while
+alpha $r$ decreases from $+0.698$ ($[-0.263, +0.964]$) to $+0.314$
+($[-0.668, +0.897]$), and the LOC slow-wave tetrad ratio moves from
+$2.324\times$ (rank-1 ceiling $r=0.742$) to $1.992\times$ ($r=0.867$). In the
+firing-rate files, \texttt{Mary}'s 10 files carry the same transposed
+\texttt{sessionInfo.areas} labels, but the upstream script
+\texttt{FiringRate\_calc\_}\allowbreak\texttt{Figure1\_LOC.m} explicitly packs
+\texttt{spike\_rates} (cells~1--4) by unit array name (\texttt{PFC/FEF/PPC/STG})
+independently of \texttt{sessionInfo.areas} (and \texttt{unitInfo} is absent
+from the released \texttt{.mat} files); canonical SUA order is therefore
+preserved without blind permutation.
+
+Auditing timestamps against the released LOC-locked window
+$[-900, +1200]\,\mathrm{s}$ resolves the empty ROC-aligned output from v3:
+$0/21$ sessions contain behavioral ROC (min $+2937.7\,\mathrm{s}$, median
+$+3334.8\,\mathrm{s}$) or drug offset (min $+2668.9\,\mathrm{s}$, median
+$+2933.7\,\mathrm{s}$). Consequently, every offset and recovery prediction
+(including \texttt{P6} recovery) is model extrapolation with zero empirical
+support. Zero public cortico-thalamic coherence files exist (\texttt{Thal}
+identifies the DBS electrode); extracting \texttt{trialInfo} yields 533
+non-zero thalamic-DBS behavioral arousal trials (423 wake-score positive;
+$0.5$--$3.0\,\mathrm{mA}$; 20, 50, 100, and $180\,\mathrm{Hz}$).
+
+\subsection{Heterogeneous Cortical Suppression (\texttt{S0}--\texttt{S3})}
+Using a 15-node Gauss--Hermite quenched-disorder cortical NMM fitted jointly to
+mean firing rate, silence fraction ($<0.1\,\mathrm{Hz}$), and across-unit CV
+under consistent $W^{0.75}$ allometry ($n_{\mathrm{iter}}=20$ across fitting,
+evaluation, and uncertainty propagation; Figure~\ref{fig:fig12}B), adding
+excitability heterogeneity lowers held-out joint normalized loss nearly
+threefold: \texttt{S0} homogeneous tonic achieves loss $10.561$
+($R^2=0.793$, strict OOS loss $10.667$, CV RMSE $1.269$, suppression
+$-15.05\,\mathrm{dB}$ vs.\ $-10.47\,\mathrm{dB}$ observed), whereas
+\texttt{S1} heterogeneous tonic-only achieves loss $3.646$ ($R^2=0.760$, strict
+OOS loss $3.476$, CV RMSE $0.577$, $-9.59\,\mathrm{dB}$). The phasic-only
+model \texttt{S2} fails at its upper bound ($\lambda_{\max}^{\mathrm{add}}=4.0$,
+loss $5.791$, $R^2=0.510$, $-3.65\,\mathrm{dB}$), and \texttt{S3}
+(tonic$+$phasic) reduces numerically to \texttt{S1}
+($\lambda_{\max}^{\mathrm{add}}=0.000$, identical loss $3.646$). We select
+\texttt{S1} by parsimony and note two limitations: (i) in the steady-state
+Gauss--Hermite reduction, tonic and phasic $\mathrm{GABA_A}$ enter only
+through their sum with identical Hill occupancy, so \texttt{S0}--\texttt{S3}
+cannot adjudicate tonic versus phasic pharmacology; and (ii)
+$\sigma_h=14.0\,\mathrm{mV}$ rests at its upper box bound, clips outer
+quadrature nodes at $[-85, 15]\,\mathrm{mV}$, and absorbs unmodeled
+counting-noise variance present in empirical across-unit CV.
+
+\subsection{Active Six-Model Slow-Wave Ladder (\texttt{M0}--\texttt{M5})}
+Fixing a closed-loop feedback-floor bug keeps both thalamic sectors actively
+bursting under LOC in the bidirectional \texttt{M4} and two-generator
+\texttt{M5} models (matrix $s_{\mathrm{AMPA}}$ SD $0.0524$ in \texttt{M3},
+$0.0214$ in \texttt{M4} and \texttt{M5}; core SD $0.1676$ in \texttt{M5}).
+Using $L=33$ debiased Welch segments across six unseen seeds against the
+harmonized 42-bin held-out $\Delta\mathrm{coh}(f)$ target
+(Figure~\ref{fig:fig12}C--D), baseline thalamic $\mathrm{GABA_B}$
+($g_B=0.04$) is held strictly constant across awake and LOC---slow-wave
+bursting is indirectly recruited by propofol-prolonged reticular
+$\mathrm{GABA_A}$ bursting, \emph{not} direct propofol $\mathrm{GABA_B}$
+pharmacology. Two implementation riders apply: $\mathrm{spm}$ scales both
+$\mathrm{GABA_A}$ peak conductance and decay (charge $\propto \mathrm{spm}^2$),
+and core/matrix $g_B$ and $g_H$ ratios are uncalibrated design choices.
+
+Independent cortical NMMs (\texttt{M0}) yield the lowest 42-bin spectral RMSE
+($0.0635\pm 0.0112$, $\Delta_{\mathrm{sw}}=-0.0004$), while the hand-set
+shared slow OU drive (\texttt{M1}, $\sigma_{\mathrm{LOC}}=0.80$, not fitted)
+overshoots slow-wave magnitude $5.5\times$ ($\Delta_{\mathrm{sw}}=+0.5267$)
+and yields the worst RMSE ($0.2842\pm 0.0246$, paired diff vs.\ \texttt{M0}:
+$+0.2207$, 95\% CI $[+0.1855, +0.2559]$) despite nominal six-pair slow
+correlation $r_{\mathrm{sw}}=+0.578$ ($n=6$ non-independent pairs). Recurrent
+cortex (\texttt{M2}: RMSE $0.0673\pm 0.0138$), open-loop \texttt{M3}
+($0.0684\pm 0.0128$, debiased Cx--Th slow coh.\ $0.0363$), bidirectional
+\texttt{M4} ($0.0692\pm 0.0150$, debiased Cx--Th $0.0476$), and mixed
+\texttt{M5} ($0.0692\pm 0.0149$, debiased Cx--Th $0.0476$) do not reproduce the
+empirical slow-wave surge; the paired \texttt{M4} minus \texttt{M3} contrast
+includes zero ($+0.0008$, $[-0.0023, +0.0039]$).
+
+\subsection{Session Identifiability and Extrapolation-Mapped Dosing}
+With consistent $n_{\mathrm{iter}}=20$ and per-draw awake baseline resampling
+inside the 40-draw session-cluster bootstrap ($40/40$ converged), all six point
+estimates lie inside their bootstrap $[q_{05}, q_{95}]$ intervals
+(Figure~\ref{fig:fig13}A--B): $\mathrm{EC}_{50}$ ($2.474$, $[2.370, 2.647]$)
+and $g_{\mathrm{tonic},\max}$ ($2.908$, $[2.758, 3.079]$) vary in the
+interior, whereas $n_H=5.000$ ($100\%$ at bound), $\lambda_{\max}^{\mathrm{add}}
+=0.000$ ($100\%$), $\sigma_h=14.0\,\mathrm{mV}$ ($100\%$), and
+$k_{e0}=0.050\,\mathrm{min}^{-1}$ ($92.5\%$) remain pinned on box bounds.
+Normalized bootstrap SVD captures $64.5\%$ and $35.1\%$ in two modes
+($99.6\%$ total). Unclamped quasi-profile likelihood ($n_{\mathrm{eff}}=15$,
+heuristic over fixed-scale weighted SSE) confirms $\lambda_{\max}^{\mathrm{add}}$
+is flat ($\Delta\mathrm{NLL}\in [0.000, 0.024]$ over $[0,4]$) while
+$g_{\mathrm{tonic},\max}$ drops steeply only below $0.76$ ($\Delta\mathrm{NLL}
+=3.251$).
+
+Evaluating \texttt{P1}--\texttt{P6} against the 21-session empirical peak-$C_e$
+envelope ($[3.32, 5.63]\,\mu\mathrm{g\,mL^{-1}}$; Figure~\ref{fig:fig13}C--D)
+tags \texttt{P2} and \texttt{P4} as \texttt{INTERPOLATION}, \texttt{P1} as
+below-envelope \texttt{EXTRAPOLATION}, \texttt{P3} and \texttt{P5} as
+above-envelope \texttt{EXTRAPOLATION}, and \texttt{P6} as
+\texttt{EXTRAPOLATION} in its unobserved recovery phase (induction within
+envelope). The preserved \texttt{P1} bolus failure ($-0.34\,\mathrm{dB}$,
+$0/40$ PD bootstrap, $0/27$ deterministic $\pm 25\%$ PK grid) is conditional
+on lower-bound-pinned $k_{e0}=0.050\,\mathrm{min}^{-1}$ ($9\times$ slower than
+literature $0.456\,\mathrm{min}^{-1}$). The four-way variance shares (PK grid,
+bootstrap, neural ladder, and \emph{assumed} $\sigma=0.85\,\mathrm{dB}$
+observation noise) are illustrative only: because all five saturating protocols
+collapse to $-15.49$ to $-15.97\,\mathrm{dB}$, the fixed observation term
+mechanically takes $61$--$81\%$ of the total spread.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig12_v4_heterog_suppression_and_6model_ladder.png}
+\caption{Joint v4 empirical qualification: (A) descriptive area-order
+harmonization with Fisher-$z$ 95\% CIs ($n=6$ pairs); (B) heterogeneous
+cortical suppression (\texttt{S0}--\texttt{S3}; \texttt{S1*} selected by
+parsimony); (C) 42-bin $\Delta\mathrm{coh}(f)$ ($L=33$ debiased Welch) across
+\texttt{M0}--\texttt{M4} vs.\ harmonized held-out data; (D) six-pair spatial
+correlations across six unseen seeds.}
+\label{fig:fig12}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig13_v4_identifiability_4way_dosing_and_extrapolation.png}
+\caption{v4 identifiability and dosing map: (A) unclamped quasi-profile
+likelihood ($n_{\mathrm{eff}}=15$); (B) normalized bootstrap SVD ($B=40$);
+(C) illustrative four-way spreads with assumed $\sigma=0.85\,\mathrm{dB}$
+observation noise (\texttt{I}=interpolation, \texttt{E}=extrapolation);
+(D) \texttt{P1}--\texttt{P6} median peak suppression preserving the
+$k_{e0}=0.05$-conditional \texttt{P1} bolus failure.}
+\label{fig:fig13}
 \end{figure}
 
 \bibliographystyle{plain}

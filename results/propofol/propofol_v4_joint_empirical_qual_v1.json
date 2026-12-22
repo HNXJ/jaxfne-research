@@ -1,0 +1,1761 @@
+{
+  "schema_version": "jaxfne_research.propofol_v4_joint_empirical_qual.v1",
+  "programme": "SCI-PROPOFOL-MULTISCALE",
+  "jaxfne_sha": "unknown",
+  "research_sha": "29022e6fea4e73c4ab97e391483fd03da243066f",
+  "data_source_class": "public_preprocessed_empirical",
+  "dosing_schedule_provenance": "session_metadata_schedule",
+  "disclaimer": "Joint empirical qualification on preprocessed public macaque data (Bastos et al. 2021) with sessionInfo stepped schedules. Non-clinical macaque modeling only; NO human clinical claims.",
+  "elapsed_s": 2976.6728842258453,
+  "block_a_empirical_correctness": {
+    "n_coh_sessions_swapped": 10,
+    "swapped_session_ids": [
+      "Mary-Anesthesia-20161229-02",
+      "Mary-Anesthesia-20170105-02",
+      "Mary-Anesthesia-20170113-02",
+      "Mary-Anesthesia-20170118-02",
+      "Mary-Anesthesia-20170123-02",
+      "Mary-Anesthesia-20170125-03",
+      "Mary-Anesthesia-20170127-03",
+      "Mary-Anesthesia-20170130-03",
+      "Mary-Anesthesia-20170201-03",
+      "Mary-Anesthesia-20170203-02"
+    ],
+    "coherence_area_label_audit": [
+      {
+        "session_id": "Mary-Anesthesia-20161229-02",
+        "animal_id": "Mary",
+        "area_labels_raw": [
+          "vlPFC",
+          "FEF",
+          "CPB",
+          "7b",
+          "Thal"
+        ],
+        "perm_raw_to_canon": [
+          0,
+          1,
+          3,
+          2
+        ],
+        "was_swapped": true
+      },
+      {
+        "session_id": "Mary-Anesthesia-20170105-02",
+        "animal_id": "Mary",
+        "area_labels_raw": [
+          "vlPFC",
+          "FEF",
+          "CPB",
+          "7b",
+          "Thal"
+        ],
+        "perm_raw_to_canon": [
+          0,
+          1,
+          3,
+          2
+        ],
+        "was_swapped": true
+      },
+      {
+        "session_id": "Mary-Anesthesia-20170113-02",
+        "animal_id": "Mary",
+        "area_labels_raw": [
+          "vlPFC",
+          "FEF",
+          "CPB",
+          "7b",
+          "Thal"
+        ],
+        "perm_raw_to_canon": [
+          0,
+          1,
+          3,
+          2
+        ],
+        "was_swapped": true
+      },
+      {
+        "session_id": "Mary-Anesthesia-20170118-02",
+        "animal_id": "Mary",
+        "area_labels_raw": [
+          "vlPFC",
+          "FEF",
+          "CPB",
+          "7b",
+          "Thal"
+        ],
+        "perm_raw_to_canon": [
+          0,
+          1,
+          3,
+          2
+        ],
+        "was_swapped": true
+      },
+      {
+        "session_id": "Mary-Anesthesia-20170123-02",
+        "animal_id": "Mary",
+        "area_labels_raw": [
+          "vlPFC",
+          "FEF",
+          "CPB",
+          "7b",
+          "Thal"
+        ],
+        "perm_raw_to_canon": [
+          0,
+          1,
+          3,
+          2
+        ],
+        "was_swapped": true
+      },
+      {
+        "session_id": "Mary-Anesthesia-20170125-03",
+        "animal_id": "Mary",
+        "area_labels_raw": [
+          "vlPFC",
+          "FEF",
+          "CPB",
+          "7b",
+          "Thal"
+        ],
+        "perm_raw_to_canon": [
+          0,
+          1,
+          3,
+          2
+        ],
+        "was_swapped": true
+      },
+      {
+        "session_id": "Mary-Anesthesia-20170127-03",
+        "animal_id": "Mary",
+        "area_labels_raw": [
+          "vlPFC",
+          "FEF",
+          "CPB",
+          "7b",
+          "Thal"
+        ],
+        "perm_raw_to_canon": [
+          0,
+          1,
+          3,
+          2
+        ],
+        "was_swapped": true
+      },
+      {
+        "session_id": "Mary-Anesthesia-20170130-03",
+        "animal_id": "Mary",
+        "area_labels_raw": [
+          "vlPFC",
+          "FEF",
+          "CPB",
+          "7b",
+          "Thal"
+        ],
+        "perm_raw_to_canon": [
+          0,
+          1,
+          3,
+          2
+        ],
+        "was_swapped": true
+      },
+      {
+        "session_id": "Mary-Anesthesia-20170201-03",
+        "animal_id": "Mary",
+        "area_labels_raw": [
+          "vlPFC",
+          "FEF",
+          "CPB",
+          "7b",
+          "Thal"
+        ],
+        "perm_raw_to_canon": [
+          0,
+          1,
+          3,
+          2
+        ],
+        "was_swapped": true
+      },
+      {
+        "session_id": "Mary-Anesthesia-20170203-02",
+        "animal_id": "Mary",
+        "area_labels_raw": [
+          "vlPFC",
+          "FEF",
+          "CPB",
+          "7b",
+          "Thal"
+        ],
+        "perm_raw_to_canon": [
+          0,
+          1,
+          3,
+          2
+        ],
+        "was_swapped": true
+      },
+      {
+        "session_id": "MrJones-Anesthesia-20160412-01",
+        "animal_id": "MrJones",
+        "area_labels_raw": [
+          "vlPFC",
+          "FEF",
+          "7b",
+          "CPB",
+          "Thal"
+        ],
+        "perm_raw_to_canon": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "was_swapped": false
+      },
+      {
+        "session_id": "MrJones-Anesthesia-20160414-01",
+        "animal_id": "MrJones",
+        "area_labels_raw": [
+          "vlPFC",
+          "FEF",
+          "7b",
+          "CPB",
+          "Thal"
+        ],
+        "perm_raw_to_canon": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "was_swapped": false
+      },
+      {
+        "session_id": "MrJones-Anesthesia-20160421-01",
+        "animal_id": "MrJones",
+        "area_labels_raw": [
+          "vlPFC",
+          "FEF",
+          "7b",
+          "CPB",
+          "Thal"
+        ],
+        "perm_raw_to_canon": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "was_swapped": false
+      },
+      {
+        "session_id": "MrJones-Anesthesia-20160423-02",
+        "animal_id": "MrJones",
+        "area_labels_raw": [
+          "vlPFC",
+          "FEF",
+          "7b",
+          "CPB",
+          "Thal"
+        ],
+        "perm_raw_to_canon": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "was_swapped": false
+      },
+      {
+        "session_id": "MrJones-Anesthesia-20160425-01",
+        "animal_id": "MrJones",
+        "area_labels_raw": [
+          "vlPFC",
+          "FEF",
+          "7b",
+          "CPB",
+          "Thal"
+        ],
+        "perm_raw_to_canon": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "was_swapped": false
+      },
+      {
+        "session_id": "MrJones-Anesthesia-20160509-01",
+        "animal_id": "MrJones",
+        "area_labels_raw": [
+          "vlPFC",
+          "FEF",
+          "7b",
+          "CPB",
+          "Thal"
+        ],
+        "perm_raw_to_canon": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "was_swapped": false
+      },
+      {
+        "session_id": "MrJones-Anesthesia-20160513-01",
+        "animal_id": "MrJones",
+        "area_labels_raw": [
+          "vlPFC",
+          "FEF",
+          "7b",
+          "CPB",
+          "Thal"
+        ],
+        "perm_raw_to_canon": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "was_swapped": false
+      },
+      {
+        "session_id": "MrJones-Anesthesia-20160518-01",
+        "animal_id": "MrJones",
+        "area_labels_raw": [
+          "vlPFC",
+          "FEF",
+          "7b",
+          "CPB",
+          "Thal"
+        ],
+        "perm_raw_to_canon": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "was_swapped": false
+      },
+      {
+        "session_id": "MrJones-Anesthesia-20160520-01",
+        "animal_id": "MrJones",
+        "area_labels_raw": [
+          "vlPFC",
+          "FEF",
+          "7b",
+          "CPB",
+          "Thal"
+        ],
+        "perm_raw_to_canon": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "was_swapped": false
+      },
+      {
+        "session_id": "MrJones-Anesthesia-20160527-03",
+        "animal_id": "MrJones",
+        "area_labels_raw": [
+          "vlPFC",
+          "FEF",
+          "7b",
+          "CPB",
+          "Thal"
+        ],
+        "perm_raw_to_canon": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "was_swapped": false
+      },
+      {
+        "session_id": "MrJones-Anesthesia-20160601-02",
+        "animal_id": "MrJones",
+        "area_labels_raw": [
+          "vlPFC",
+          "FEF",
+          "7b",
+          "CPB",
+          "Thal"
+        ],
+        "perm_raw_to_canon": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "was_swapped": false
+      }
+    ],
+    "sua_area_order_audit": {
+      "n_sessions_with_transposed_sessioninfo_areas": 10,
+      "transposed_session_ids": [
+        "Mary-Anesthesia-20160809-01",
+        "Mary-Anesthesia-20160818-02",
+        "Mary-Anesthesia-20160822-02",
+        "Mary-Anesthesia-20160826-02",
+        "Mary-Anesthesia-20160831-02",
+        "Mary-Anesthesia-20160902-02",
+        "Mary-Anesthesia-20160908-02",
+        "Mary-Anesthesia-20160912-02",
+        "Mary-Anesthesia-20160914-02",
+        "Mary-Anesthesia-20160916-02"
+      ],
+      "packing_source": "FiringRate_calc_Figure1_LOC.m:19-45",
+      "canonical_order_preserved": true,
+      "unitinfo_present_in_released_mat": false,
+      "note": "All 10 Mary SUA files carry sessionInfo.areas == ['vlPFC','FEF','CPB','7b'] (matching Mary's coherence files), whereas FiringRate_calc_Figure1_LOC.m:19-45 explicitly packs spike_rates{1..4} via strcmp(unitInfo.array, 'PFC'|'FEF'|'PPC'|'STG') independently of sessionInfo.areas. Because unitInfo is omitted from the released *_SUA_LOC_Locked_NoPuffTones.mat files, canonical SUA order is retained without blind permutation by sessionInfo.areas."
+    },
+    "transitive_area_audit_raw": {
+      "delta_slow_6pair": [
+        0.12197957013065248,
+        0.10672798702333816,
+        0.08349522568895403,
+        0.07428296433023357,
+        0.15546914163657105,
+        0.026025469846437742
+      ],
+      "delta_alpha_6pair": [
+        0.039637472259017426,
+        0.034715656259720985,
+        0.004502033038497365,
+        0.00922175637745067,
+        -0.025200625774037384,
+        -0.00960441667712591
+      ],
+      "r_mary_vs_mrjones_slow": 0.056878872053320595,
+      "r_mary_vs_mrjones_slow_ci95": {
+        "r": 0.056878872053320595,
+        "n_pairs": 6,
+        "fisher_z_ci95": [
+          -0.7912049774274429,
+          0.8301211866056234
+        ]
+      },
+      "r_mary_vs_mrjones_alpha": 0.6976580214415785,
+      "r_mary_vs_mrjones_alpha_ci95": {
+        "r": 0.6976580214415785,
+        "n_pairs": 6,
+        "fisher_z_ci95": [
+          -0.26256621039102274,
+          0.9636232809803877
+        ]
+      },
+      "r_delta_alpha_vs_delta_slow": 0.07024868026706556,
+      "correlation_status": "descriptive_only_confounded_with_animal_identity",
+      "tetrad_loc_slow": {
+        "tetrad_ratio": 2.323761433425518,
+        "tetrad_log": 0.84318718028908,
+        "rank1_ceiling_r": 0.7416900769424682
+      },
+      "mean_delta_coh_42bin": [
+        0.099857445273251,
+        0.10053117618307492,
+        0.10187637402081069,
+        0.10408762444272715,
+        0.10672828801850542,
+        0.11019168156522924,
+        0.11421896355732108,
+        0.11539165985538855,
+        0.11550373576046827,
+        0.11473712942721652,
+        0.10887053109032692,
+        0.06642994327130833,
+        0.04498474185301073,
+        0.032940044450061094,
+        0.02034135124068108,
+        0.014118685045640046,
+        0.009984496855628355,
+        0.010110450017745524,
+        0.011101027820932577,
+        0.010174487574599232,
+        0.008928013471422564,
+        0.00811178563238639,
+        0.008300296977273894,
+        0.005919735501314776,
+        -0.0012732147708703187,
+        -0.009658979758929823,
+        -0.00169131021032623,
+        0.0077497759897350105,
+        0.009401368145827208,
+        0.011266002094498077,
+        0.011124687791296583,
+        0.010058977269465795,
+        0.00885389111031294,
+        0.007228648060678851,
+        0.005673928724792004,
+        0.004736721109795523,
+        0.0037995016124446335,
+        0.0030163921625316137,
+        0.002358360188613988,
+        0.0016079560175060762,
+        0.0012390010913087678,
+        0.002403161017936919
+      ]
+    },
+    "transitive_area_audit_harmonized": {
+      "delta_slow_6pair": [
+        0.12197957013065248,
+        0.09883339848307833,
+        0.09138981422921384,
+        0.05260643879766108,
+        0.17714566716914357,
+        0.026025469846437742
+      ],
+      "delta_alpha_6pair": [
+        0.039637472259017426,
+        0.01564866453495422,
+        0.02356902476326413,
+        0.006004655636945149,
+        -0.021983525033531865,
+        -0.00960441667712591
+      ],
+      "r_mary_vs_mrjones_slow": 0.8191864488829735,
+      "r_mary_vs_mrjones_slow_ci95": {
+        "r": 0.8191864488829735,
+        "n_pairs": 6,
+        "fisher_z_ci95": [
+          0.022749470207969538,
+          0.9795339593697938
+        ]
+      },
+      "r_mary_vs_mrjones_alpha": 0.31398737332929627,
+      "r_mary_vs_mrjones_alpha_ci95": {
+        "r": 0.31398737332929627,
+        "n_pairs": 6,
+        "fisher_z_ci95": [
+          -0.6677231071009556,
+          0.8969801718878175
+        ]
+      },
+      "r_delta_alpha_vs_delta_slow": -0.056516210770173166,
+      "correlation_status": "descriptive_only_confounded_with_animal_identity",
+      "tetrad_loc_slow": {
+        "tetrad_ratio": 1.9917981301649146,
+        "tetrad_log": 0.6890378137484762,
+        "rank1_ceiling_r": 0.8667830353755078
+      },
+      "mean_delta_coh_42bin": [
+        0.099857445273251,
+        0.10053117618307492,
+        0.10187637402081069,
+        0.10408762444272715,
+        0.10672828801850542,
+        0.11019168156522924,
+        0.11421896355732108,
+        0.11539165985538855,
+        0.11550373576046827,
+        0.11473712942721652,
+        0.10887053109032692,
+        0.06642994327130833,
+        0.04498474185301075,
+        0.032940044450061094,
+        0.020341351240681076,
+        0.014118685045640046,
+        0.009984496855628359,
+        0.010110450017745524,
+        0.011101027820932577,
+        0.010174487574599232,
+        0.008928013471422566,
+        0.00811178563238639,
+        0.008300296977273892,
+        0.005919735501314776,
+        -0.001273214770870318,
+        -0.009658979758929829,
+        -0.00169131021032623,
+        0.0077497759897350105,
+        0.009401368145827208,
+        0.011266002094498077,
+        0.011124687791296583,
+        0.010058977269465799,
+        0.00885389111031294,
+        0.007228648060678851,
+        0.005673928724792004,
+        0.0047367211097955235,
+        0.0037995016124446335,
+        0.003016392162531615,
+        0.002358360188613989,
+        0.001607956017506077,
+        0.0012390010913087683,
+        0.0024031610179369185
+      ]
+    },
+    "harmonization_caveat": "All 10 swapped coherence sessions belong to Mary (confounded with animal identity); mapping rests on anatomical sessionInfo.areas labels alone. Fisher-z 95% CIs (n=6 pairs) overlap heavily and r_alpha decreases (+0.698 -> +0.314), so cross-animal correlations are descriptive only, not confirmatory validation.",
+    "roc_coverage_audit": {
+      "n_sua_sessions": 21,
+      "timevec_range_s": [
+        -900.0,
+        1200.0
+      ],
+      "roc_rel_loc_min_s": 2937.738166666667,
+      "roc_rel_loc_median_s": 3334.8016000000002,
+      "roc_rel_loc_max_s": 4109.550666666667,
+      "drug_end_rel_loc_min_s": 2668.9451333333336,
+      "drug_end_rel_loc_median_s": 2933.7240333333334,
+      "n_sessions_roc_within_sua_window": 0,
+      "n_sessions_drug_end_within_sua_window": 0,
+      "explanation": "ABastos/Propofol-unconscious-NHP provides FiringRate_calc_Figure1_ROC.m but released only *_SUA_LOC_Locked_NoPuffTones.mat ([-900, +1200] s). All 21 behavioral ROC timestamps and all 21 drug-offset timestamps lie strictly past +1200 s (beyond the released SUA time axis), explaining why v3's ROC-locked array had 0 contributing sessions; all offset/recovery predictions (including P6 recovery) are therefore model extrapolation with zero empirical support."
+    },
+    "cortical_thalamic_coherence_inventory": {
+      "public_cx_thal_coherence_files_available": 0,
+      "explanation": "All 21 ABastos *_CxCxCoherence_*.mat files store 4x4 cortical coherence only; 'Thal' in sessionInfo.areas identifies the DBS stimulation electrode. Tauber (2024) archive contains cortical-only analysis notebooks/figures.",
+      "dbs_behavioral_arousal_summary": {
+        "n_sessions_with_trialinfo": 21,
+        "n_nonzero_dbs_trials": 533,
+        "n_wake_score_positive": 423,
+        "amplitude_min_max": [
+          0.5,
+          3.0
+        ],
+        "frequency_unique_hz": [
+          20.0,
+          50.0,
+          100.0,
+          180.0
+        ],
+        "wake_score_mean": 2.6653386454183265,
+        "eye_score_mean": 1.2111553784860558
+      },
+      "literature_summary_context": {
+        "data_source_class": "literature_summary",
+        "source": "Bastos et al. (2021) eLife 10:e60824 (PMC8079153)",
+        "finding": "Published qualitative/quantitative thalamocortical slow-wave coupling during propofol LOC; raw simultaneous Cx-Th LFP not publicly released."
+      }
+    },
+    "animal_session_hierarchy": {
+      "n_animals": 2,
+      "animals": {
+        "Mary": {
+          "weight_kg": 6.6,
+          "n_sua_sessions": 10,
+          "n_coh_sessions": 10,
+          "total_units_mean": 127.1
+        },
+        "MrJones": {
+          "weight_kg": 13.0,
+          "n_sua_sessions": 11,
+          "n_coh_sessions": 11,
+          "total_units_mean": 223.8181818181818
+        }
+      },
+      "independent_biological_replicates": 2,
+      "within_animal_sessions_total": 21,
+      "note": "Session-level inference (n=21 total, n=15 Part C train) quantifies within-animal/cross-session variability; n=2 animals limits population-level generalization."
+    }
+  },
+  "block_b_heterog_suppression_s0_s3": {
+    "variants": {
+      "S0_homog_tonic": {
+        "fitted_params": {
+          "ec50_ug_ml": 2.437404034717381,
+          "hill_n": 5.0,
+          "nmm_lambda_max_add": 0.0,
+          "g_tonic_max": 4.51308117252528,
+          "sigma_h_mv": 0.0,
+          "k_e0_per_min": 0.05
+        },
+        "h_base_4_train": [
+          -42.24354540292551,
+          -43.56907746820244,
+          -44.24946853128112,
+          -45.123922697097626
+        ],
+        "converged": true,
+        "n_iter_fixed_point": 20,
+        "best_train_loss": 12.289245195239092,
+        "train_metrics": {
+          "mean_rmse_hz": 1.4214329659927623,
+          "mean_r2": 0.7602877607128169,
+          "silence_rmse": 0.16658602851177215,
+          "exact_step_silence_rmse": 0.32565481118698036,
+          "cv_rmse": 1.3992148199882732,
+          "pred_sup_dB": -15.841176028446021,
+          "obs_sup_dB": -11.0538827627592,
+          "joint_norm_loss": 12.289245195239088,
+          "baseline_calibrated_on_heldout_awake": false
+        },
+        "heldout_metrics_strict_oos": {
+          "mean_rmse_hz": 1.6870640593132253,
+          "mean_r2": 0.7548101126215382,
+          "silence_rmse": 0.17727832557709797,
+          "exact_step_silence_rmse": 0.33576789480267816,
+          "cv_rmse": 1.2688051357942638,
+          "pred_sup_dB": -14.864888484328771,
+          "obs_sup_dB": -10.46577735527282,
+          "joint_norm_loss": 10.66742448735183,
+          "baseline_calibrated_on_heldout_awake": false
+        },
+        "heldout_metrics": {
+          "mean_rmse_hz": 1.5489822122056356,
+          "mean_r2": 0.7933039066395018,
+          "silence_rmse": 0.1766993796780644,
+          "exact_step_silence_rmse": 0.32547897283855687,
+          "cv_rmse": 1.2688053958618983,
+          "pred_sup_dB": -15.053764105274002,
+          "obs_sup_dB": -10.46577735527282,
+          "joint_norm_loss": 10.561014781576539,
+          "baseline_calibrated_on_heldout_awake": true
+        }
+      },
+      "S1_heterog_tonic_only": {
+        "fitted_params": {
+          "ec50_ug_ml": 2.4739195228213844,
+          "hill_n": 5.0,
+          "nmm_lambda_max_add": 0.0,
+          "g_tonic_max": 2.9084178852875984,
+          "sigma_h_mv": 14.0,
+          "k_e0_per_min": 0.05
+        },
+        "h_base_4_train": [
+          -44.87185463077944,
+          -47.25609440508907,
+          -48.64401717696214,
+          -50.27830539059606
+        ],
+        "converged": true,
+        "n_iter_fixed_point": 20,
+        "best_train_loss": 3.962565430987246,
+        "train_metrics": {
+          "mean_rmse_hz": 1.2837663145656348,
+          "mean_r2": 0.8044718038474493,
+          "silence_rmse": 0.18588656425016614,
+          "exact_step_silence_rmse": 0.19408461949405637,
+          "cv_rmse": 0.6567938772983478,
+          "pred_sup_dB": -10.93138006582707,
+          "obs_sup_dB": -11.0538827627592,
+          "joint_norm_loss": 3.9625654309872456,
+          "baseline_calibrated_on_heldout_awake": false
+        },
+        "heldout_metrics_strict_oos": {
+          "mean_rmse_hz": 1.6796151799028087,
+          "mean_r2": 0.7569705022900514,
+          "silence_rmse": 0.17441994096702595,
+          "exact_step_silence_rmse": 0.17843391547436716,
+          "cv_rmse": 0.5680593466407339,
+          "pred_sup_dB": -9.776456845867793,
+          "obs_sup_dB": -10.46577735527282,
+          "joint_norm_loss": 3.475973228898197,
+          "baseline_calibrated_on_heldout_awake": false
+        },
+        "heldout_metrics": {
+          "mean_rmse_hz": 1.669762345084529,
+          "mean_r2": 0.7598134227628088,
+          "silence_rmse": 0.18402837062802863,
+          "exact_step_silence_rmse": 0.18758646259837755,
+          "cv_rmse": 0.5770907647594191,
+          "pred_sup_dB": -9.587279116515495,
+          "obs_sup_dB": -10.46577735527282,
+          "joint_norm_loss": 3.6456847767119056,
+          "baseline_calibrated_on_heldout_awake": true
+        }
+      },
+      "S2_heterog_phasic_only": {
+        "fitted_params": {
+          "ec50_ug_ml": 1.642401129284939,
+          "hill_n": 5.0,
+          "nmm_lambda_max_add": 4.0,
+          "g_tonic_max": 0.0,
+          "sigma_h_mv": 14.0,
+          "k_e0_per_min": 0.05
+        },
+        "h_base_4_train": [
+          -44.87185463077944,
+          -47.25609440508907,
+          -48.64401717696214,
+          -50.27830539059606
+        ],
+        "converged": true,
+        "n_iter_fixed_point": 20,
+        "best_train_loss": 6.114359472065463,
+        "train_metrics": {
+          "mean_rmse_hz": 1.9961603259339118,
+          "mean_r2": 0.527253544438173,
+          "silence_rmse": 0.3054671730385122,
+          "exact_step_silence_rmse": 0.311456224465903,
+          "cv_rmse": 0.5983391611975626,
+          "pred_sup_dB": -3.759079562382213,
+          "obs_sup_dB": -11.0538827627592,
+          "joint_norm_loss": 6.1143594720654635,
+          "baseline_calibrated_on_heldout_awake": false
+        },
+        "heldout_metrics_strict_oos": {
+          "mean_rmse_hz": 2.206320633934295,
+          "mean_r2": 0.5806499873183943,
+          "silence_rmse": 0.27611978618824545,
+          "exact_step_silence_rmse": 0.2848123183886488,
+          "cv_rmse": 0.5286962587923879,
+          "pred_sup_dB": -3.774573785129061,
+          "obs_sup_dB": -10.46577735527282,
+          "joint_norm_loss": 5.281928420439177,
+          "baseline_calibrated_on_heldout_awake": false
+        },
+        "heldout_metrics": {
+          "mean_rmse_hz": 2.384460180071699,
+          "mean_r2": 0.5101991260610228,
+          "silence_rmse": 0.28540452471091765,
+          "exact_step_silence_rmse": 0.2852503655649526,
+          "cv_rmse": 0.5530956990321756,
+          "pred_sup_dB": -3.6520921488919256,
+          "obs_sup_dB": -10.46577735527282,
+          "joint_norm_loss": 5.791329212977492,
+          "baseline_calibrated_on_heldout_awake": true
+        }
+      },
+      "S3_heterog_tonic_plus_phasic": {
+        "fitted_params": {
+          "ec50_ug_ml": 2.47391951683055,
+          "hill_n": 5.0,
+          "nmm_lambda_max_add": 0.0,
+          "g_tonic_max": 2.9084178805514385,
+          "sigma_h_mv": 14.0,
+          "k_e0_per_min": 0.05
+        },
+        "h_base_4_train": [
+          -44.87185463077944,
+          -47.25609440508907,
+          -48.64401717696214,
+          -50.27830539059606
+        ],
+        "converged": true,
+        "n_iter_fixed_point": 20,
+        "best_train_loss": 3.962565430987246,
+        "train_metrics": {
+          "mean_rmse_hz": 1.2837663139638922,
+          "mean_r2": 0.8044718040307499,
+          "silence_rmse": 0.18588656426318456,
+          "exact_step_silence_rmse": 0.19408461949405637,
+          "cv_rmse": 0.6567938773223664,
+          "pred_sup_dB": -10.931380096450294,
+          "obs_sup_dB": -11.0538827627592,
+          "joint_norm_loss": 3.9625654309872456,
+          "baseline_calibrated_on_heldout_awake": false
+        },
+        "heldout_metrics_strict_oos": {
+          "mean_rmse_hz": 1.6796151784742408,
+          "mean_r2": 0.7569705027034606,
+          "silence_rmse": 0.17441994095307992,
+          "exact_step_silence_rmse": 0.17843391547436716,
+          "cv_rmse": 0.5680593466609127,
+          "pred_sup_dB": -9.776456878960522,
+          "obs_sup_dB": -10.46577735527282,
+          "joint_norm_loss": 3.47597322779022,
+          "baseline_calibrated_on_heldout_awake": false
+        },
+        "heldout_metrics": {
+          "mean_rmse_hz": 1.6697623421792545,
+          "mean_r2": 0.7598134235986259,
+          "silence_rmse": 0.18402837059855195,
+          "exact_step_silence_rmse": 0.18758646259837755,
+          "cv_rmse": 0.5770907647591629,
+          "pred_sup_dB": -9.587279149647177,
+          "obs_sup_dB": -10.46577735527282,
+          "joint_norm_loss": 3.6456847741775045,
+          "baseline_calibrated_on_heldout_awake": true
+        }
+      }
+    },
+    "best_variant_by_heldout_joint_loss": "S3_heterog_tonic_plus_phasic",
+    "selected_variant_by_parsimony": "S1_heterog_tonic_only",
+    "mechanistic_caveats": [
+      "Algebraic confounding: in the steady-state Gauss-Hermite reduction, tonic g_tonic and phasic lambda*q_i enter he_k through their sum with identical Hill occupancy dependence, so S1 and S3 are numerically equivalent and S2 fails at its lambda_add=4.0 box bound; S0-S3 cannot adjudicate tonic vs phasic GABA_A without dynamic/intracellular data.",
+      "Boundary-hitting heterogeneity: sigma_h_mv=14.0 mV hits the upper box bound, clips outer GH-15 nodes at [-85, 15] mV, and absorbs unmodeled counting-noise variance (r_bar/dt) present in empirical across-unit CV.",
+      "heldout_metrics uses hb_ho calibrated on the held-out awake window; heldout_metrics_strict_oos uses training hb_f with zero held-out calibration."
+    ]
+  },
+  "block_c_6model_slowwave_ladder": {
+    "n_ms": 20000,
+    "burn_ms": 2000,
+    "welch_nperseg": 2048,
+    "welch_L_segments": 33,
+    "bias_floor_raw": 0.030303030303030304,
+    "eval_seeds": [
+      9951,
+      9952,
+      9953,
+      9954,
+      9955,
+      9956
+    ],
+    "emp_heldout_delta_slow_mean": 0.09497918411956807,
+    "emp_heldout_dspec42": [
+      0.09644735159563689,
+      0.09732739498160954,
+      0.09898426727687148,
+      0.10089103968595686,
+      0.10352064629785766,
+      0.10671416852214022,
+      0.11256631653392231,
+      0.11686001859974764,
+      0.11795826718506998,
+      0.1171944011647998,
+      0.1121252021228223,
+      0.07052488346956849,
+      0.04798307740668042,
+      0.034427921169379753,
+      0.023304423148542443,
+      0.016301078063430313,
+      0.010918336342473382,
+      0.010861631127085656,
+      0.012612497027929104,
+      0.012356874962220536,
+      0.010261071475730016,
+      0.009889809654416987,
+      0.011098904088618943,
+      0.010931067693226798,
+      0.0020539452575617004,
+      -0.009003870729012558,
+      -0.0036775472276567947,
+      0.008362935444541503,
+      0.009218811064232066,
+      0.01127151160556441,
+      0.012714022189514751,
+      0.009536298048827949,
+      0.008310467374275422,
+      0.007135720632071733,
+      0.005976892849828007,
+      0.005173454882347461,
+      0.004348932021561718,
+      0.003642522896704964,
+      0.003059043364675003,
+      0.00247157712564188,
+      0.0023183062969955952,
+      0.003723860198595322
+    ],
+    "gabab_provenance": "Baseline thalamic GABA_B conductance (g_gabab=0.04) is held constant across awake and LOC; slow-wave bursting is indirectly recruited by propofol-prolonged RE GABA_A bursting, NOT direct propofol pharmacology on GABA_B receptors.",
+    "gabab_provenance_riders": [
+      "spm scales both GABA_A peak conductance and decay time constant in the TC-RE step, so total charge transfer scales as spm^2 (~14x at full occupancy for spm_max_add=2.8).",
+      "Core vs matrix g_gabab (0.001 vs 0.04) and g_h (0.0032 vs 0.0008) ratios are uncalibrated design choices separating the M5 two-generator architecture.",
+      "M1_shared_ou uses hand-set sigma_shared_aw=0.15 and sigma_shared_loc=0.80 (not fitted); its r_pair is evaluated over n=6 non-independent pairs."
+    ],
+    "models": {
+      "M0_indep": {
+        "model_id": "M0_indep",
+        "elapsed_s": 9.840679407119751,
+        "heldout_spec42_rmse_mean": 0.0635277130339184,
+        "heldout_spec42_rmse_sd": 0.01118347004445586,
+        "heldout_delta_slow_mean": -0.0003731895278786309,
+        "heldout_delta_slow_sd": 0.018063739118918183,
+        "heldout_delta_alpha_mean": -0.003302095496768413,
+        "heldout_r_pair_slow_mean": -0.13885323235531744,
+        "heldout_r_pair_alpha_mean": 0.1023222310227014,
+        "tetrad_ratio_loc_mean": 11.561967740221036,
+        "suppression_dB_mean": -14.828984465602451,
+        "sim_tc_matrix_s_ampa_std_loc": 0.0,
+        "sim_tc_core_s_ampa_std_loc": 0.0,
+        "sim_thalamocortical_slow_coh_mean": null,
+        "sim_thalamocortical_slow_coh_debiased": true,
+        "pred_delta_coh_42bin": [
+          -0.004333773986564985,
+          -0.002299083061402537,
+          -0.003607066993984411,
+          -0.007556465324643952,
+          -0.011317038891082104,
+          -0.01365513256705247,
+          -0.015993226243022823,
+          -0.00882469182729655,
+          0.00290482600814544,
+          0.011548382447525265,
+          0.008673880872012108,
+          0.011555052952932817,
+          0.014496396547169667,
+          0.007296808684753404,
+          -0.009961459569039925,
+          -0.015116736689126923,
+          -0.01853193961678187,
+          -0.00248098808651068,
+          0.00014425371152162678,
+          -0.002361162729951539,
+          -0.0016549810420962117,
+          0.006570054582007764,
+          -0.01576229279703367,
+          -0.006660716677656809,
+          -0.007308556419708391,
+          -0.02721484044351931,
+          0.006352969516027591,
+          0.004055268381953713,
+          -0.017834177413754527,
+          -0.011102852723207947,
+          0.008497772156917932,
+          -0.003973450716966739,
+          0.007838709959638517,
+          -0.015099524408624582,
+          0.006251723974078743,
+          -0.0016947757156798888,
+          0.003878170032516034,
+          0.00824880449864566,
+          0.011938732640256711,
+          0.017471842117783774,
+          -0.006900811621767224,
+          0.013166903937608393
+        ],
+        "seed_spec42_rmse": [
+          0.05887659874254639,
+          0.08440591839879664,
+          0.05355456659905844,
+          0.05560515018253522,
+          0.06581027841104084,
+          0.06291376586953276
+        ]
+      },
+      "M1_shared_ou": {
+        "model_id": "M1_shared_ou",
+        "elapsed_s": 9.643835067749023,
+        "heldout_spec42_rmse_mean": 0.28421525754405064,
+        "heldout_spec42_rmse_sd": 0.0246462802526411,
+        "heldout_delta_slow_mean": 0.5267015420860893,
+        "heldout_delta_slow_sd": 0.03824887647942154,
+        "heldout_delta_alpha_mean": 0.010312392094564532,
+        "heldout_r_pair_slow_mean": 0.5777116512307003,
+        "heldout_r_pair_alpha_mean": 0.2655409788700101,
+        "tetrad_ratio_loc_mean": 1.1427181598927,
+        "suppression_dB_mean": -14.793859704439162,
+        "sim_tc_matrix_s_ampa_std_loc": 0.0,
+        "sim_tc_core_s_ampa_std_loc": 0.0,
+        "sim_thalamocortical_slow_coh_mean": null,
+        "sim_thalamocortical_slow_coh_debiased": true,
+        "pred_delta_coh_42bin": [
+          0.7356500153417116,
+          0.7304225262158934,
+          0.727869087545589,
+          0.7274287097247466,
+          0.7195055128665216,
+          0.6552117459266829,
+          0.590917978986844,
+          0.5472655097418627,
+          0.513516090836033,
+          0.48093785365571545,
+          0.42343309990176053,
+          0.36949421950812283,
+          0.3174143363286048,
+          0.24742436001058898,
+          0.1502389901161558,
+          0.08791783307404939,
+          0.07602806856167514,
+          0.0848174940958959,
+          0.033005568352184385,
+          0.017387396174307936,
+          0.012624334320883978,
+          0.01990684367792046,
+          -0.008669005794854247,
+          -0.00828588803266279,
+          -0.004339539922525864,
+          -0.024981814049991058,
+          0.01223921398482161,
+          0.00871874229005596,
+          -0.0171446063799776,
+          -0.008456751908940366,
+          0.007264581350823497,
+          -0.0027629311440094634,
+          0.007812944191911505,
+          -0.014834924139413447,
+          0.0055703683098796974,
+          -0.0013871259076533385,
+          0.0037858413199426907,
+          0.007590931042620007,
+          0.012277823212689562,
+          0.016916366342307608,
+          -0.007606368057240541,
+          0.013021498027483605
+        ],
+        "seed_spec42_rmse": [
+          0.30893482861119237,
+          0.24371329452476131,
+          0.26891853636687457,
+          0.3047925696234729,
+          0.2834176009903575,
+          0.2955147151476451
+        ]
+      },
+      "M2_recurrent_cort": {
+        "model_id": "M2_recurrent_cort",
+        "elapsed_s": 9.633729696273804,
+        "heldout_spec42_rmse_mean": 0.06727357214792602,
+        "heldout_spec42_rmse_sd": 0.01384349153748973,
+        "heldout_delta_slow_mean": -0.005798483228450204,
+        "heldout_delta_slow_sd": 0.02124462773563639,
+        "heldout_delta_alpha_mean": -0.0063634474197422535,
+        "heldout_r_pair_slow_mean": -0.1300490918188777,
+        "heldout_r_pair_alpha_mean": 0.07154951123968596,
+        "tetrad_ratio_loc_mean": 11.759502223701302,
+        "suppression_dB_mean": -14.624536526885556,
+        "sim_tc_matrix_s_ampa_std_loc": 0.0,
+        "sim_tc_core_s_ampa_std_loc": 0.0,
+        "sim_thalamocortical_slow_coh_mean": null,
+        "sim_thalamocortical_slow_coh_debiased": true,
+        "pred_delta_coh_42bin": [
+          -0.013381756994550865,
+          -0.012601514942060235,
+          -0.014176512622288568,
+          -0.01761264379760252,
+          -0.020746376840745602,
+          -0.02160204395486814,
+          -0.022457711068990676,
+          -0.013525671133845616,
+          0.00010220513129486824,
+          0.009589039440013747,
+          0.0015079006088303487,
+          0.006912883502974581,
+          0.012644219869847017,
+          0.009782912123978133,
+          -0.007766218099551708,
+          -0.01834085642319012,
+          -0.02163415695015304,
+          -0.00521364543295505,
+          -0.001823950569419323,
+          -0.010013315446908677,
+          -0.0027844703302413697,
+          0.006656283749033439,
+          -0.019312287650852408,
+          -0.008255671638439948,
+          -0.009132919873820738,
+          -0.026571652729757544,
+          0.006095956375167894,
+          0.004009863086789079,
+          -0.018302062967642103,
+          -0.011332809940869562,
+          0.008425257054694438,
+          -0.004098638569745314,
+          0.007803046692656909,
+          -0.015217296928640751,
+          0.006325382481957476,
+          -0.0015461320626165627,
+          0.004057626478692524,
+          0.008150431360301216,
+          0.011923703723439238,
+          0.017559248540906805,
+          -0.00680031845213631,
+          0.013193431734254668
+        ],
+        "seed_spec42_rmse": [
+          0.06435442242724566,
+          0.09453056656593976,
+          0.0581419634353851,
+          0.056825631656781124,
+          0.06609435851585116,
+          0.06369449028635332
+        ]
+      },
+      "M3_common_tc_gabab": {
+        "model_id": "M3_common_tc_gabab",
+        "elapsed_s": 706.6534073352814,
+        "heldout_spec42_rmse_mean": 0.06836603330628412,
+        "heldout_spec42_rmse_sd": 0.012791466583932553,
+        "heldout_delta_slow_mean": -0.007262174911679148,
+        "heldout_delta_slow_sd": 0.01974253507900189,
+        "heldout_delta_alpha_mean": -0.007951421755775104,
+        "heldout_r_pair_slow_mean": -0.08526328923376325,
+        "heldout_r_pair_alpha_mean": 0.05153088372654215,
+        "tetrad_ratio_loc_mean": 9.722493009538015,
+        "suppression_dB_mean": -15.263273037145495,
+        "sim_tc_matrix_s_ampa_std_loc": 0.05235243929494282,
+        "sim_tc_core_s_ampa_std_loc": 0.0,
+        "sim_thalamocortical_slow_coh_mean": 0.03628177246762961,
+        "sim_thalamocortical_slow_coh_debiased": true,
+        "pred_delta_coh_42bin": [
+          -0.015009662081704159,
+          -0.013187931598773031,
+          -0.01488441636195526,
+          -0.019361029256681605,
+          -0.023334783621400665,
+          -0.023520337060064844,
+          -0.02370589049872902,
+          -0.01528075925845006,
+          -0.002724490282030756,
+          0.0061374685955737284,
+          -0.0002747729614741089,
+          0.005958922339792372,
+          0.012716782839644898,
+          0.011127206585625557,
+          -0.006816723768892636,
+          -0.018028948355482886,
+          -0.023696429333651237,
+          -0.005506956539867057,
+          -0.0048654642565153705,
+          -0.012722042033881617,
+          -0.005204059125956645,
+          0.0060583602425305395,
+          -0.019937946105792692,
+          -0.007891581444360071,
+          -0.009807014896390605,
+          -0.025809806709900258,
+          0.006965445440959102,
+          0.004348280990517369,
+          -0.018068079829669986,
+          -0.011812082262138965,
+          0.009330147539666654,
+          -0.004059844942064514,
+          0.007970814669722071,
+          -0.015478827445105125,
+          0.007345507134471033,
+          -0.0017232220121321678,
+          0.003856955672268205,
+          0.008398436188226254,
+          0.01245920274711529,
+          0.01765105797661164,
+          -0.007128025337523071,
+          0.013303849321320846
+        ],
+        "seed_spec42_rmse": [
+          0.0686268567979196,
+          0.09331058741637963,
+          0.061197395940083124,
+          0.05747564270369035,
+          0.06441592846261979,
+          0.0651697885170122
+        ]
+      },
+      "M4_bidir_tc_gabab": {
+        "model_id": "M4_bidir_tc_gabab",
+        "elapsed_s": 688.4129838943481,
+        "heldout_spec42_rmse_mean": 0.06915782476803004,
+        "heldout_spec42_rmse_sd": 0.014959799618106007,
+        "heldout_delta_slow_mean": -0.009009151991225638,
+        "heldout_delta_slow_sd": 0.022772159768513312,
+        "heldout_delta_alpha_mean": -0.007789085391854247,
+        "heldout_r_pair_slow_mean": -0.15262273612658894,
+        "heldout_r_pair_alpha_mean": 0.047286776552485775,
+        "tetrad_ratio_loc_mean": 16.53808345132202,
+        "suppression_dB_mean": -15.271217592197123,
+        "sim_tc_matrix_s_ampa_std_loc": 0.021424182731930433,
+        "sim_tc_core_s_ampa_std_loc": 0.0,
+        "sim_thalamocortical_slow_coh_mean": 0.04760511454917401,
+        "sim_thalamocortical_slow_coh_debiased": true,
+        "pred_delta_coh_42bin": [
+          -0.01748098853565963,
+          -0.01511813448559871,
+          -0.01600865922083149,
+          -0.019470035723464185,
+          -0.022786820439670178,
+          -0.025014347031461676,
+          -0.027241873623253168,
+          -0.01824528869211136,
+          -0.0038637254002558924,
+          0.006265793929969534,
+          -0.0012551879588957942,
+          0.0014984890522857994,
+          0.00909531301452063,
+          0.008916518198460134,
+          -0.012712163822865823,
+          -0.019707037649758882,
+          -0.02077982418387926,
+          -0.008880517094903133,
+          -0.0030187482736836815,
+          -0.011767736611902752,
+          -0.0032237617921961202,
+          0.005211336241467306,
+          -0.021376179404785412,
+          -0.010764586356808424,
+          -0.012047335615307735,
+          -0.022679373334595892,
+          0.005594451809007808,
+          0.004083929462657827,
+          -0.017879017957856947,
+          -0.011722816644983758,
+          0.00725367830768102,
+          -0.004037110946970887,
+          0.0074137756283418205,
+          -0.014988486172162687,
+          0.005901812774018141,
+          -0.0012062503973672295,
+          0.003888990979934544,
+          0.008320982754010626,
+          0.01271518411806676,
+          0.017718038128349472,
+          -0.006534361541274208,
+          0.012670968509759921
+        ],
+        "seed_spec42_rmse": [
+          0.06821398149668086,
+          0.09764886536496002,
+          0.0622000116574148,
+          0.05361436382786656,
+          0.06797776605422537,
+          0.06529196020703258
+        ]
+      },
+      "M5_mixed_two_gen": {
+        "model_id": "M5_mixed_two_gen",
+        "elapsed_s": 1336.6906082630157,
+        "heldout_spec42_rmse_mean": 0.06916248908768678,
+        "heldout_spec42_rmse_sd": 0.014907315684257,
+        "heldout_delta_slow_mean": -0.009053354514830275,
+        "heldout_delta_slow_sd": 0.02276068663805527,
+        "heldout_delta_alpha_mean": -0.007391130923443588,
+        "heldout_r_pair_slow_mean": -0.15221105128128315,
+        "heldout_r_pair_alpha_mean": 0.08706589521998398,
+        "tetrad_ratio_loc_mean": 16.497148100862827,
+        "suppression_dB_mean": -15.253076509420724,
+        "sim_tc_matrix_s_ampa_std_loc": 0.0214241807798258,
+        "sim_tc_core_s_ampa_std_loc": 0.16759785953149273,
+        "sim_thalamocortical_slow_coh_mean": 0.0475863536354681,
+        "sim_thalamocortical_slow_coh_debiased": true,
+        "pred_delta_coh_42bin": [
+          -0.017306281666441586,
+          -0.015027043819407908,
+          -0.01595873583334673,
+          -0.01942773605910298,
+          -0.0227548280468222,
+          -0.025012877974662454,
+          -0.02727092790250271,
+          -0.018316874849328955,
+          -0.003983604759021316,
+          0.006114999242226541,
+          -0.0013542778704682549,
+          0.0014208839724762432,
+          0.009035537537885371,
+          0.008868188364704122,
+          -0.01271963068089585,
+          -0.01972813386713303,
+          -0.020780089656316374,
+          -0.008836225536455624,
+          -0.002959777282575737,
+          -0.01194418715400984,
+          -0.0027716547698039933,
+          0.006744100440174247,
+          -0.021592782210134765,
+          -0.010886581255407155,
+          -0.011860140628135915,
+          -0.013884738321572951,
+          0.0055032405023833775,
+          0.003820447803991409,
+          -0.007704290705974246,
+          -0.011829390740169815,
+          0.010424313001033504,
+          -0.0038328852142959276,
+          0.00692640265961066,
+          -0.015921095370284844,
+          0.007455337521292717,
+          -0.001632835218495091,
+          0.0038816489431706814,
+          0.008277181816934343,
+          0.01304329158495354,
+          0.018100839606044212,
+          -0.006604392230094257,
+          0.012774852699569154
+        ],
+        "seed_spec42_rmse": [
+          0.0680926725991835,
+          0.09750571731458521,
+          0.062358338500252866,
+          0.0535296439082578,
+          0.06820705886426677,
+          0.06528150333957448
+        ]
+      }
+    },
+    "paired_6seed_contrasts": {
+      "M1_shared_ou_minus_M0_indep_spec42_rmse": {
+        "mean_diff": 0.22068754451013226,
+        "ci95": [
+          0.18549728211355967,
+          0.2558778069067048
+        ],
+        "excludes_zero": true
+      },
+      "M2_recurrent_cort_minus_M0_indep_spec42_rmse": {
+        "mean_diff": 0.0037458591140076395,
+        "ci95": [
+          -0.00022401336847548267,
+          0.007715731596490761
+        ],
+        "excludes_zero": false
+      },
+      "M3_common_tc_gabab_minus_M0_indep_spec42_rmse": {
+        "mean_diff": 0.004838320272365733,
+        "ci95": [
+          7.86920339214672e-05,
+          0.00959794851081
+        ],
+        "excludes_zero": true
+      },
+      "M4_bidir_tc_gabab_minus_M0_indep_spec42_rmse": {
+        "mean_diff": 0.005630111734111649,
+        "ci95": [
+          -0.00033293955336587654,
+          0.011593163021589175
+        ],
+        "excludes_zero": false
+      },
+      "M5_mixed_two_gen_minus_M0_indep_spec42_rmse": {
+        "mean_diff": 0.005634776053768389,
+        "ci95": [
+          -0.00028689467937294873,
+          0.011556446786909726
+        ],
+        "excludes_zero": false
+      },
+      "M4_minus_M3_spec42_rmse": {
+        "mean_diff": 0.0007917914617459158,
+        "ci95": [
+          -0.0023158794973695165,
+          0.003899462420861348
+        ],
+        "excludes_zero": false
+      },
+      "M5_minus_M1_spec42_rmse": {
+        "mean_diff": -0.21505276845636387,
+        "ci95": [
+          -0.25437097199645864,
+          -0.17573456491626907
+        ],
+        "excludes_zero": true
+      }
+    }
+  },
+  "block_d_identifiability_and_4way_dosing": {
+    "point_estimate_source": "S3_heterog_tonic_plus_phasic",
+    "emp_envelope_peak_ce_ug_ml": [
+      3.3208339633735733,
+      5.631219369103302
+    ],
+    "p1_failure_note": "P1 failed LOC (0/40 PD bootstrap, 3/27 deterministic \u00b125% PK grid) is conditional on lower-bound-pinned k_e0_per_min=0.05 min^-1 (9x slower than literature 0.456 min^-1).",
+    "variance_shares_caveat": "The four variance components are incommensurable analyst-chosen spreads (a deterministic \u00b125% PK grid, a 40-draw session bootstrap, a 6-model ladder, and an ASSUMED sigma=0.85 dB Gaussian observation term). At saturation (P2-P6) predicted suppressions collapse to -15.5..-16.1 dB, so the fixed observation term mechanically dominates (56-78%); shares are illustrative only, not identifiable uncertainty attributions.",
+    "bootstrap_b40_session_resampled": {
+      "n_boot": 40,
+      "n_converged": 40,
+      "summary": {
+        "ec50_ug_ml": {
+          "point_estimate": 2.47391951683055,
+          "q05": 2.3702368016022897,
+          "q50": 2.479498488822865,
+          "q95": 2.646897525876218,
+          "sd": 0.11248503837242817,
+          "frac_at_bound": 0.0,
+          "point_in_q05_q95": true
+        },
+        "hill_n": {
+          "point_estimate": 5.0,
+          "q05": 5.0,
+          "q50": 5.0,
+          "q95": 5.0,
+          "sd": 0.0,
+          "frac_at_bound": 1.0,
+          "point_in_q05_q95": true
+        },
+        "nmm_lambda_max_add": {
+          "point_estimate": 0.0,
+          "q05": 0.0,
+          "q50": 0.0,
+          "q95": 0.0,
+          "sd": 0.0,
+          "frac_at_bound": 1.0,
+          "point_in_q05_q95": true
+        },
+        "g_tonic_max": {
+          "point_estimate": 2.9084178805514385,
+          "q05": 2.7577293306284525,
+          "q50": 2.8917090662016305,
+          "q95": 3.0789026021816697,
+          "sd": 0.11105613966745341,
+          "frac_at_bound": 0.0,
+          "point_in_q05_q95": true
+        },
+        "sigma_h_mv": {
+          "point_estimate": 14.0,
+          "q05": 14.0,
+          "q50": 14.0,
+          "q95": 14.0,
+          "sd": 0.0,
+          "frac_at_bound": 1.0,
+          "point_in_q05_q95": true
+        },
+        "k_e0_per_min": {
+          "point_estimate": 0.05,
+          "q05": 0.05,
+          "q50": 0.05,
+          "q95": 0.05120871598515785,
+          "sd": 0.0026250559993990607,
+          "frac_at_bound": 0.925,
+          "point_in_q05_q95": true
+        }
+      }
+    },
+    "subspace_svd": {
+      "singular_values": [
+        0.10220213057892312,
+        0.07532334659675989,
+        0.008244468619790555,
+        3.507715774579507e-18,
+        8.770671198525827e-20,
+        6.0408452436404945e-37
+      ],
+      "explained_var_frac": [
+        0.6452937640895964,
+        0.35050707122026925,
+        0.004199164690134502,
+        7.601273531687223e-34,
+        4.752293224993855e-37,
+        2.254410451541957e-71
+      ],
+      "top_direction_loadings": {
+        "ec50_ug_ml": 0.7790503484641514,
+        "hill_n": 1.1102230246251565e-16,
+        "nmm_lambda_max_add": 0.0,
+        "g_tonic_max": 0.6224526264298119,
+        "sigma_h_mv": 0.0,
+        "k_e0_per_min": 0.07505519574628898
+      },
+      "caveat": "Normalized SVD over box-constrained bootstrap draws reflects bound-pinned dimensions alongside interior covariance."
+    },
+    "profile_likelihood_session_n15": {
+      "nmm_lambda_max_add": {
+        "grid": [
+          0.001,
+          0.40080000000000005,
+          0.8006000000000001,
+          1.2004000000000001,
+          1.6002,
+          2.0,
+          2.3998000000000004,
+          2.7996000000000003,
+          3.1994000000000002,
+          3.5992,
+          3.999
+        ],
+        "f_mle": 3.9625654309872465,
+        "opt_loss": [
+          3.962568931307522,
+          3.9639554971383637,
+          3.9653158432253646,
+          3.966649441756706,
+          3.967956133809504,
+          3.9692360269285722,
+          3.9704894195540636,
+          3.9717167460651295,
+          3.972918535227678,
+          3.9740953799798726,
+          3.975247914533882
+        ],
+        "delta_nll_n15": [
+          6.6250995538208265e-06,
+          0.002630535220884299,
+          0.005203935805795069,
+          0.0077258805496138614,
+          0.010196120662053148,
+          0.01261491014876845,
+          0.014982862248028325,
+          0.01730084511432958,
+          0.019569903030452848,
+          0.02179119918021551,
+          0.02396597233955228
+        ],
+        "delta_nll_quasi_n15": [
+          6.6250995538208265e-06,
+          0.002630535220884299,
+          0.005203935805795069,
+          0.0077258805496138614,
+          0.010196120662053148,
+          0.01261491014876845,
+          0.014982862248028325,
+          0.01730084511432958,
+          0.019569903030452848,
+          0.02179119918021551,
+          0.02396597233955228
+        ],
+        "pl95_interpolated": [
+          0.001,
+          3.999
+        ],
+        "n_eff_sessions": 15,
+        "method_note": "Unclamped quasi-likelihood heuristic 0.5*n_sess*log(opt_loss/f_mle) over weighted fixed-scale SSE."
+      },
+      "g_tonic_max": {
+        "grid": [
+          0.001,
+          0.8008,
+          1.6005999999999998,
+          2.4004,
+          3.2001999999999997,
+          3.9999999999999996,
+          4.7998,
+          5.5996,
+          6.3994,
+          7.1992,
+          7.999
+        ],
+        "f_mle": 3.9625654309872465,
+        "opt_loss": [
+          6.112396502036974,
+          5.034564461609364,
+          4.425177820651381,
+          4.028622764417392,
+          3.975653451929267,
+          4.032675126499905,
+          4.0763298289234955,
+          4.107428376722979,
+          4.129972734857941,
+          4.152758659469653,
+          4.1599122445027685
+        ],
+        "delta_nll_n15": [
+          3.250704531423708,
+          1.7957652648521738,
+          0.828141086185226,
+          0.12399690096747368,
+          0.024731050493044707,
+          0.13153730416065745,
+          0.2122903516733678,
+          0.26929111472664313,
+          0.31034365202087244,
+          0.35160899253922395,
+          0.3645174552012227
+        ],
+        "delta_nll_quasi_n15": [
+          3.250704531423708,
+          1.7957652648521738,
+          0.828141086185226,
+          0.12399690096747368,
+          0.024731050493044707,
+          0.13153730416065745,
+          0.2122903516733678,
+          0.26929111472664313,
+          0.31034365202087244,
+          0.35160899253922395,
+          0.3645174552012227
+        ],
+        "pl95_interpolated": [
+          0.7646281407035176,
+          7.999
+        ],
+        "n_eff_sessions": 15,
+        "method_note": "Unclamped quasi-likelihood heuristic 0.5*n_sess*log(opt_loss/f_mle) over weighted fixed-scale SSE."
+      }
+    },
+    "dosing_p1_p6_4way": {
+      "P1_single_bolus": {
+        "domain_tag": "EXTRAPOLATION",
+        "induction_domain": "EXTRAPOLATION",
+        "recovery_domain": "NOT_APPLICABLE",
+        "extrapolation_direction": "BELOW_ENVELOPE",
+        "peak_ce_ug_ml_nom": 1.1405955713226277,
+        "med_peak_suppression_dB": -0.3423691685029043,
+        "med_suppression_dB": -0.3423691685029043,
+        "med_window_120_900_suppression_dB": -0.2231113396084522,
+        "pk_loc_reach_frac": 0.0,
+        "pd_loc_reach_frac": 0.0,
+        "observation_model_sigma_dB_assumed": 0.85,
+        "observation_model_status": "ASSUMED",
+        "variance_shares_4way": {
+          "pk": 0.30229070422437293,
+          "pd": 0.0048316544052645,
+          "neural_model": 4.274875577825882e-05,
+          "observation_model": 0.6928348926145844
+        }
+      },
+      "P2_slow_infusion": {
+        "domain_tag": "INTERPOLATION",
+        "induction_domain": "INTERPOLATION",
+        "recovery_domain": "NOT_APPLICABLE",
+        "extrapolation_direction": "WITHIN_ENVELOPE",
+        "peak_ce_ug_ml_nom": 4.193379139723421,
+        "med_peak_suppression_dB": -15.490786930086372,
+        "med_suppression_dB": -15.490786930086372,
+        "med_window_120_900_suppression_dB": -0.7257101842375195,
+        "pk_loc_reach_frac": 1.0,
+        "pd_loc_reach_frac": 1.0,
+        "observation_model_sigma_dB_assumed": 0.85,
+        "observation_model_status": "ASSUMED",
+        "variance_shares_4way": {
+          "pk": 0.23195190446612216,
+          "pd": 0.09382284759485768,
+          "neural_model": 0.0686132865756782,
+          "observation_model": 0.605611961363342
+        }
+      },
+      "P3_rapid_infusion": {
+        "domain_tag": "EXTRAPOLATION",
+        "induction_domain": "EXTRAPOLATION",
+        "recovery_domain": "NOT_APPLICABLE",
+        "extrapolation_direction": "ABOVE_ENVELOPE",
+        "peak_ce_ug_ml_nom": 6.440205290019865,
+        "med_peak_suppression_dB": -15.931112611166952,
+        "med_suppression_dB": -15.931112611166952,
+        "med_window_120_900_suppression_dB": -10.281041291633937,
+        "pk_loc_reach_frac": 1.0,
+        "pd_loc_reach_frac": 1.0,
+        "observation_model_sigma_dB_assumed": 0.85,
+        "observation_model_status": "ASSUMED",
+        "variance_shares_4way": {
+          "pk": 0.01183390242466327,
+          "pd": 0.09415383777556609,
+          "neural_model": 0.08037130652214623,
+          "observation_model": 0.8136409532776244
+        }
+      },
+      "P4_repeated_pulsed": {
+        "domain_tag": "INTERPOLATION",
+        "induction_domain": "INTERPOLATION",
+        "recovery_domain": "NOT_APPLICABLE",
+        "extrapolation_direction": "WITHIN_ENVELOPE",
+        "peak_ce_ug_ml_nom": 5.026888308246891,
+        "med_peak_suppression_dB": -15.80178685472853,
+        "med_suppression_dB": -15.80178685472853,
+        "med_window_120_900_suppression_dB": -6.90663233738068,
+        "pk_loc_reach_frac": 1.0,
+        "pd_loc_reach_frac": 1.0,
+        "observation_model_sigma_dB_assumed": 0.85,
+        "observation_model_status": "ASSUMED",
+        "variance_shares_4way": {
+          "pk": 0.056979403632199804,
+          "pd": 0.09730043253598367,
+          "neural_model": 0.07943553415595045,
+          "observation_model": 0.7662846296758661
+        }
+      },
+      "P5_matched_total_dose_fast": {
+        "domain_tag": "EXTRAPOLATION",
+        "induction_domain": "EXTRAPOLATION",
+        "recovery_domain": "NOT_APPLICABLE",
+        "extrapolation_direction": "ABOVE_ENVELOPE",
+        "peak_ce_ug_ml_nom": 7.33259694178283,
+        "med_peak_suppression_dB": -15.965306098736331,
+        "med_suppression_dB": -15.965306098736331,
+        "med_window_120_900_suppression_dB": -8.517664019590939,
+        "pk_loc_reach_frac": 1.0,
+        "pd_loc_reach_frac": 1.0,
+        "observation_model_sigma_dB_assumed": 0.85,
+        "observation_model_status": "ASSUMED",
+        "variance_shares_4way": {
+          "pk": 0.0032557496256508563,
+          "pd": 0.11162082982469912,
+          "neural_model": 0.09690453934747796,
+          "observation_model": 0.7882188812021721
+        }
+      },
+      "P6_steady_state_plus_recovery": {
+        "domain_tag": "EXTRAPOLATION",
+        "induction_domain": "EXTRAPOLATION",
+        "recovery_domain": "EXTRAPOLATION",
+        "extrapolation_direction": "RECOVERY_UNOBSERVED",
+        "peak_ce_ug_ml_nom": 5.943659631454418,
+        "med_peak_suppression_dB": -15.903306382731092,
+        "med_suppression_dB": -15.903306382731092,
+        "med_window_120_900_suppression_dB": -3.905667142819119,
+        "pk_loc_reach_frac": 1.0,
+        "pd_loc_reach_frac": 1.0,
+        "observation_model_sigma_dB_assumed": 0.85,
+        "observation_model_status": "ASSUMED",
+        "variance_shares_4way": {
+          "pk": 0.012945987935549427,
+          "pd": 0.10706494828568629,
+          "neural_model": 0.09145827389149047,
+          "observation_model": 0.7885307898872738
+        }
+      }
+    }
+  }
+}
