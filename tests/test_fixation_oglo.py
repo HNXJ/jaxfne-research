@@ -582,3 +582,43 @@ def test_oglo5_stage1_receipt_invariants() -> None:
     assert len(holm) == 6
     n_sig = sum(1 for v in holm.values() if v < 0.05)
     assert n_sig == 5
+
+
+def test_oglo5_stage2_receipt_invariants() -> None:
+    import json
+    from pathlib import Path
+    from jomission.fixation_oglo import OGLO5_CONF_SEEDS_8, OGLO5_DEV_SEEDS_8
+
+    receipt_path = (
+        Path(__file__).resolve().parents[1]
+        / "results"
+        / "fixation_oglo"
+        / "fixation_oglo_5area_stage2_v1.json"
+    )
+    assert receipt_path.exists(), f"Missing 5-area Stage 2 receipt: {receipt_path}"
+    data = json.loads(receipt_path.read_text(encoding="utf-8"))
+
+    assert data["schema"] == "fixation_oglo_5area_stage2_v1"
+    assert data["primary_family_size_m"] == 4
+    assert data["empirical_omission_data_accessed"] is False
+    assert data["oglo5_dev_seeds_8"] == OGLO5_DEV_SEEDS_8
+    assert data["oglo5_conf_seeds_8_locked"] == OGLO5_CONF_SEEDS_8
+    assert data["oglo_dev_or_conf_executed"] is False
+    assert data["seed_2026_executed"] is False
+
+    # All 4 arms pass admissibility
+    for arm_d in data["spiking_arms"].values():
+        assert arm_d["admissibility"]["all_pass"] is True
+
+    # Fixed 1.00 Hz clock flips negative at 1200 ms SOA; adaptive IOI monotonically tracks tempo
+    a1 = data["spiking_arms"]["A5_S2_A1_Fixed1Hz_SOA1200"]
+    a2 = data["spiking_arms"]["A5_S2_A2_AdapIOI_Sin_SOA1000"]
+    a3 = data["spiking_arms"]["A5_S2_A3_AdapIOI_Sin_SOA1200"]
+    a4 = data["spiking_arms"]["A5_S2_A4_AdapIOI_Sin_SOA1500"]
+    assert a1["blank_delay_diagnostics"]["gate_selectivity_omit_minus_delay"]["mean"] < -0.20
+    assert a2["t_hat_final_s"]["mean"] < a3["t_hat_final_s"]["mean"] < a4["t_hat_final_s"]["mean"]
+
+    # 3/4 primary contrasts clear exact Holm < 0.05 (4/128 = 0.03125)
+    holm = data["primary_holm_p_sf"]
+    assert len(holm) == 4
+    assert sum(1 for v in holm.values() if v < 0.05) == 3
