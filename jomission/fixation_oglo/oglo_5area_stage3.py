@@ -109,12 +109,15 @@ def run_oglo_5area_stage3_arm(
     n_ctrl_warmup: int = 120,
     n_ctrl: int = 120,
     iti_s: float = 2.0,
+    strict_on_dur_reset: bool = False,
+    arm_label_override: str | None = None,
 ) -> dict[str, Any]:
-    """Run one 5-area Stage 3 arm with causal Schmitt-trigger debounced IOI period learning."""
+    """Run one 5-area Stage 3/4 arm with causal Schmitt-trigger debounced IOI period learning."""
     if arm not in OGLO5_STAGE3_ARMS:
         raise ValueError(f"Unknown 5-area Stage 3 arm {arm!r}; expected one of {OGLO5_STAGE3_ARM_NAMES}")
     validate_oglo5_dev_seeds(seeds)
     cfg = OGLO5_STAGE3_ARMS[arm]
+    display_arm = arm_label_override if arm_label_override is not None else arm
 
     import jax
     import jax.numpy as jnp
@@ -285,8 +288,11 @@ def run_oglo_5area_stage3_arm(
                 ev0 = ev_sum[:, 0]
                 is_low = ev0 < off_th
                 is_high = ev0 > on_th
-                on_dur_inc = jnp.where(is_high, on_dur + dt_s, on_dur)
-                on_dur_n = jnp.where(is_low, jnp.float32(0.0), on_dur_inc)
+                if strict_on_dur_reset:
+                    on_dur_n = jnp.where(is_high, on_dur + dt_s, jnp.float32(0.0))
+                else:
+                    on_dur_inc = jnp.where(is_high, on_dur + dt_s, on_dur)
+                    on_dur_n = jnp.where(is_low, jnp.float32(0.0), on_dur_inc)
                 schmitt_base = jnp.where(is_low, jnp.float32(0.0), schmitt_hi)
                 is_edge = (schmitt_base <= 0.5) & (on_dur_n >= sustain_s) & (elapsed_n >= refr_s)
                 schmitt_hi_n = jnp.where(is_edge, jnp.float32(1.0), schmitt_base)
@@ -591,14 +597,15 @@ def run_oglo_5area_stage3_arm(
     wall = float(time.perf_counter() - t0)
     fx_g, fa_g, om_g, sel_g = _seed_stat(fx_gate), _seed_stat(fa_delay_gate), _seed_stat(omit_gate_all), _seed_stat(gate_selectivity)
     print(
-        f"[{arm:32s}] {wall:.1f}s | T_hat={t_hat_final['mean']:.3f}s (true={2*slot_dur_s:.2f}s) | p4_PFC={mean_rates_intact_p4['PFC']['E']:.2f} | "
+        f"[{display_arm:32s}] {wall:.1f}s | T_hat={t_hat_final['mean']:.3f}s (true={2*slot_dur_s:.2f}s) | p4_PFC={mean_rates_intact_p4['PFC']['E']:.2f} | "
         f"gate(fx/D/O/sel)={fx_g['mean']:.3f}/{fa_g['mean']:.3f}/{om_g['mean']:.3f}/{sel_g['mean']:+.3f} | "
         f"PFC(O_fx/O_del/O_id)={o_temp_vs_fx['PFC']['mean']:+.2f}/{o_temp_vs_delay['PFC']['mean']:+.2f}/{o_ident_pooled['PFC']['mean']:+.2f} | "
         f"FEF(O_del/O_id)={o_temp_vs_delay['FEF']['mean']:+.2f}/{o_ident_pooled['FEF']['mean']:+.2f} | LO_V1={intact_lo['V1']['mean']:+.2f}",
         flush=True,
     )
     return {
-        "arm": arm,
+        "arm": display_arm,
+        "strict_on_dur_reset": bool(strict_on_dur_reset),
         "config": dict(cfg),
         "wall_clock_s": wall,
         "true_soa_s": 2.0 * slot_dur_s,
