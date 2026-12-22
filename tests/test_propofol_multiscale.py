@@ -397,3 +397,26 @@ def test_v4_joint_empirical_qual_receipt() -> None:
         assert abs(sum(vs.values()) - 1.0) < 1e-9
         assert pd["domain_tag"] in ("INTERPOLATION", "EXTRAPOLATION")
         assert pd["observation_model_status"] == "ASSUMED"
+
+
+def test_v5_poisson_obs_and_slowwave_receipt() -> None:
+    p = RES_DIR / "propofol_v5_poisson_obs_and_slowwave_v1.json"
+    assert p.exists(), f"Missing v5 receipt: {p}"
+
+    def _reject_const(tok: str):
+        raise ValueError(f"Non-strict JSON constant disallowed in receipt: {tok}")
+
+    d = json.loads(p.read_text(), parse_constant=_reject_const)
+    assert d["schema_version"] == "jaxfne_research.propofol_v5_poisson_obs_and_slowwave.v1"
+    pa = d["part_a_poisson_obs_and_ke0"]
+    det = pa["variants"]["S1_det_free_ke0"]
+    pois = pa["variants"]["S1_poisson_free_ke0"]
+    lit = pa["variants"]["S1_poisson_lit_ke0"]
+    assert pois["heldout_strict_oos"]["joint_norm_loss"] < det["heldout_strict_oos"]["joint_norm_loss"]
+    assert pois["fitted_params"]["sigma_h_mv"] < 14.0
+    assert pois["fitted_params"]["hill_n"] < 5.0
+    assert pois["p1_single_bolus"]["reaches_loc_55pct"] is False
+    assert lit["p1_single_bolus"]["reaches_loc_55pct"] is True
+    pb = d["part_b_calibrated_slowwave_generators"]
+    assert pb["n_eval_seeds"] == 12
+    assert pb["models"]["M1c_resonant_1p8hz"]["heldout_spec42_rmse_mean"] < pb["models"]["M0_indep"]["heldout_spec42_rmse_mean"]
