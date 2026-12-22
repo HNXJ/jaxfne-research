@@ -386,6 +386,8 @@ def run_oglo_5area_stage2_arm(
                 )
                 obs = (
                     jnp.concatenate(sp_all_list, axis=1),
+                    rteo_n,
+                    gate_pos[:, 0],
                     gate_neg[:, 0],
                     t_hat_n,
                 )
@@ -400,16 +402,9 @@ def run_oglo_5area_stage2_arm(
             h_raw = jnp.exp(-0.5 * ((z2_pre - c3_theta) / c3_sigma) ** 2) * (z2_pre > c3_gate)
             h_use = h_raw / (jnp.linalg.norm(h_raw, axis=1, keepdims=True) + divnorm_eps)
             pred = jnp.clip(jnp.einsum("scr,sr->sc", W_p, h_use), 0.0, 1.5)
-            st_o, osc_o, (sp_t, gn_h, th_h) = _run_slot(st, osc, u_sl, pred, sk)
-            # Compute r_sl from delayed TEO state stored in st_o? Keep exact match via sp_t TEO S_E!
-            teo_se = sp_t[:, 2 * N_TOT + N_L : 2 * N_TOT + 2 * N_L]
-            teo_ab_r = jnp.stack([teo_se[:, :HALF_L].sum(axis=1), teo_se[:, HALF_L:].sum(axis=1)], axis=1) * rate_gain
-            teo_ev_r = jnp.maximum(jnp.float32(0.0), teo_ab_r - teo_base)
-            ev_s = teo_ev_r[:, 0:1] + teo_ev_r[:, 1:2]
-            rteo_s = teo_ev_r / (jnp.float32(0.35) + jnp.float32(0.65) * ev_s)
-            gp_s = (ev_s[:, 0] > gate_th).astype(jnp.float32)
-            r_sl = jnp.mean(rteo_s[t_skip:], axis=0)
-            do_u = jnp.mean(gp_s[t_skip:]) > 0.25
+            st_o, osc_o, (sp_t, rteo_h, gp_h, gn_h, th_h) = _run_slot(st, osc, u_sl, pred, sk)
+            r_sl = jnp.mean(rteo_h[t_skip:], axis=0)
+            do_u = jnp.mean(gp_h[t_skip:]) > 0.25
             dw = jnp.float32(0.30) * jnp.einsum("sc,sr->scr", r_sl - pred, h_use) - jnp.float32(0.01) * (W_p * h_use[:, None, :])
             W_n = jnp.where(do_u, jnp.clip(W_p + dw, 0.0, 2.5), W_p)
             r_mean = jnp.mean(sp_t, axis=0) * jnp.float32(500.0)
