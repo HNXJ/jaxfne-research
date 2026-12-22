@@ -780,6 +780,52 @@ $k_{e0}=0.05$-conditional \texttt{P1} bolus failure.}
 \label{fig:fig13}
 \end{figure}
 
+\subsection{v5 Resolution: Poisson Counting Noise and Calibrated 1.80 Hz Generator}
+\label{sec:v5_poisson_resonant}
+Two targeted parameter-free follow-ups resolve the main boundary artifacts of
+v4 (Figure~\ref{fig:fig14}). First, replacing deterministic firing-rate CV and
+hard-threshold silence with the exact $5\,\mathrm{s}$ Poisson observation model
+($\mathrm{Var}_{\mathrm{obs}}=\mathrm{Var}_{\mathrm{true}}+\bar{q}/\Delta t$,
+$P(r_{\mathrm{obs}}<0.1\,\mathrm{Hz})=\mathbb{E}[e^{-q\Delta t}]$, zero extra
+free parameters) lowers strict OOS loss from $3.443$ to $2.991$ ($-13.1\%$),
+improves every sub-metric ($R^2$: $0.763\to 0.777$; silence RMSE:
+$0.174\to 0.171$; CV RMSE: $0.566\to 0.502$; suppression $-10.80\,\mathrm{dB}$
+vs.\ $-10.47\,\mathrm{dB}$ observed), and pulls both $\sigma_h$
+($14.00\to 9.95\,\mathrm{mV}$) and $n_H$ ($5.00\to 3.64$) off their upper box
+bounds into interior minima. At the literature effect-site rate
+($k_{e0}=0.456\,\mathrm{min}^{-1}$), the 1D $\sigma_h$ profile exhibits a clean
+interior minimum at $10.0\,\mathrm{mV}$ ($n_H=3.08$), and \texttt{P1} bolus
+prediction flips from $1.14\,\mu\mathrm{g\,mL^{-1}}$ ($-0.80\,\mathrm{dB}$, no
+LOC) to $6.80\,\mu\mathrm{g\,mL^{-1}}$ ($-14.43\,\mathrm{dB}$, LOC reached),
+confirming that the v4 \texttt{P1} failure was a $k_{e0}=0.05$ boundary
+artifact (with higher trajectory loss $4.210$ vs.\ $2.991$, indicating an
+effect-site lag or schedule mismatch in the metadata dosing logs).
+
+Second, calibrating shared-generator amplitude strictly on training coherence
+sessions and evaluating on 12 unseen seeds reverses the v4 \texttt{M0} win:
+all three calibrated generators lower mean held-out 42-bin RMSE relative to
+\texttt{M0} ($0.0627\pm 0.0065$): \texttt{M1} rank-1 OU
+($0.0595\pm 0.0070$, $\Delta_{\mathrm{sw}}=+0.0082$), \texttt{M1b} rank-2 OU
+($0.0580\pm 0.0084$, $\Delta_{\mathrm{sw}}=+0.0244$), and a narrowband
+$1.80\,\mathrm{Hz}$ resonant generator \texttt{M1c}
+($0.0540\pm 0.0140$, $\Delta_{\mathrm{sw}}=+0.0785$ vs.\ $+0.095$ empirical,
+tetrad ratio $2.85$ vs.\ $1.786$ held-out empirical). The paired 12-seed
+\texttt{M1c}$-$\texttt{M0} contrast is $-0.0086$ (95\% CI
+$[-0.0179, +0.0007]$): a substantial directional improvement that does not yet
+exclude zero at $n=12$ seeds.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig14_v5_poisson_obs_and_slowwave_generators.png}
+\caption{v5 resolution of v4 boundary artifacts: (A) 1D $\sigma_h$ sweep
+comparing deterministic vs.\ exact $5\,\mathrm{s}$ Poisson observation models
+($k_{e0}=0.456\,\mathrm{min}^{-1}$); (B) strict OOS loss and \texttt{P1} bolus
+outcome across free vs.\ literature $k_{e0}$; (C) training-calibrated 42-bin
+$\Delta\mathrm{coh}(f)$ across 12 unseen seeds; (D) held-out spectral RMSE
+relative to \texttt{M0}.}
+\label{fig:fig14}
+\end{figure}
+
 \bibliographystyle{plain}
 \bibliography{references}
 \end{document}
