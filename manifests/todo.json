@@ -316,7 +316,7 @@
     ],
     "procedure": "Acquire central fixation autonomously on seed 2025 (k_v=0.0), run continuous 960-reward GLO session (AAAB/AAAA and BBBA/BBBB blocks + RRRR control), report full behavioral/neural/GLO metrics",
     "acceptance": "Owner-assigned 100/100 assessment across sensory encoding, GLO faithfulness, 960 valid rewards, autonomous local learning, retention, robustness, and neural dynamics",
-    "stop_condition": "Any access to seed 2026 or any omission condition before owner 100/100 on G-FIXATION-GLO",
+    "stop_condition": "Any access to seed 2026 before owner 100/100 on G-FIXATION-GLO, or any omission condition inside Fixation-GLO work (omission work belongs to G-FIXATION-OGLO, authorized 2026-12-21)",
     "artifacts_expected": [
      "scripts/run_fixation_glo_benchmark_v1.py",
      "results/fixation_boat/fixation_glo_benchmark_2025_v1.json"
@@ -329,11 +329,11 @@
    },
    {
     "id": "G-FIXATION-OGLO",
-    "status": "LOCKED",
+    "status": "OPEN",
     "trigger": "owner 2026-12-12: record future omission extension of Fixation-GLO without beginning execution",
-    "goal": "Extend the owner-qualified (100/100) Fixation-GLO system to omission paradigms (AXAB, AAXB, AAAX, BXBA, BBXA, BBBX, RXRR, RRXR, RRRX) to test whether omission-locked predictive dynamics emerge without explicit omission training",
-    "parent_authority": "owner 2026-12-12 consolidated programme direction; omission firewall (AGENTS.md)",
-    "principal_delta": "Recorded objective only; zero execution",
+    "goal": "Extend the Fixation-GLO system (owner 80/100+, substrate approved to build on, 2026-12-21) to omission paradigms (AXAB, AAXB, AAAX, BXBA, BBXA, BBBX, RXRR, RRXR, RRRX) to test whether omission-locked predictive dynamics emerge without explicit omission training",
+    "parent_authority": "owner 2026-12-21 authorization (docs/AUTHORITY_RULING_2026-12-21_OGLO_CONFIRM.md); owner 2026-12-12 consolidated programme direction; omission firewall (AGENTS.md)",
+    "principal_delta": "Omission conditions on the frozen Fixation-GLO substrate",
     "required_inputs": [
      "jomission/paradigm/spec.py",
      "jomission/paradigm/conditions.py",
@@ -341,15 +341,15 @@
     ],
     "frozen": [
      "all empirical omission outcomes (omission firewall)",
-     "qualified G-FIXATION-GLO substrate (once scored 100/100)"
+     "G-FIXATION-GLO substrate (owner 80/100+, 2026-12-21)",
+     "OGLO5_CONF_SEEDS_8 and seed 2026 (each locked until a separate owner ruling)"
     ],
-    "procedure": "Wait until G-FIXATION-GLO receives explicit owner 100/100; freeze substrate; introduce omissions preserving identical temporal geometry",
+    "procedure": "Freeze the G-FIXATION-GLO substrate; introduce omissions preserving identical temporal geometry",
     "acceptance": "Emergent stimulus- and history-dependent omission responses surviving stationary, motor, and novelty controls",
-    "stop_condition": "Any execution before explicit owner 100/100 on G-FIXATION-GLO",
+    "stop_condition": "Any access to empirical omission data, OGLO5_CONF_SEEDS_8 or seed 2026 without a separate owner ruling",
     "artifacts_expected": [],
     "downstream_unlock": [],
-    "retired_because": "",
-    "blocked_by": "Owner-assigned 100/100 completion on G-FIXATION-GLO"
+    "retired_because": ""
    },
    {
     "id": "G-LANSA-SCZ",

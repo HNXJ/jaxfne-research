@@ -141,8 +141,8 @@ Primary references: Westerberg, Xiong, Bastos et al. (local–global oddball / G
 
 ## 3. `G-FIXATION-OGLO` — Owner-Held Omission Extension & Firewall
 
-- **Status:** `LOCKED` (recorded only; **zero** experimental execution).
-- **Prerequisite:** Explicit owner-assigned **100/100** on `G-FIXATION-GLO`.
+- **Status:** `OPEN` (owner, 2026-12-21: `docs/AUTHORITY_RULING_2026-12-21_OGLO_CONFIRM.md`). Stages 0 to 4, the 3-area confirmation and 5-area Stage 0 ran on 2026-12-21.
+- **Prerequisite:** none left for blind model work; `G-FIXATION-GLO` stands at the owner's 80/100+. Empirical unblinding, `OGLO5_CONF_SEEDS_8` and `seed 2026` each need a separate owner ruling.
 - **Omission-Outcome Firewall:** Held empirical omission outcomes never inform `G-FIXATION-GLO` substrate construction, sensory encoding, or controller selection. No omission conditions (`AXAB`, `AAXB`, `AAAX`, `BXBA`, `BBXA`, `BBBX`, `RXRR`, `RRXR`, `RRRX`) appear in `G-FIXATION-GLO`.
 
 ---
@@ -222,7 +222,7 @@ Primary references: Westerberg, Xiong, Bastos et al. (local–global oddball / G
 - Full paper catalog: [`paper/README.md`](../paper/README.md).
 - **LANSA v5 (`paper/jomission_lansa_v5/main.pdf`):** **Frozen (`94/100`)**, Lean `T1–T19`, Campbell + collective covariance + anatomical intervention theory.
 - **LANSA-SCZ (`paper/jomission_scz/main.pdf`):** Prospective interneuron pathology pipeline (`SPEC_LANSA_SCZ_P0_P3.md`, `SCZ-P0–P2` blocked on `media-2.xlsx`) + unblocked healthy stimulus-gamma `SCZ-H0–H3` track.
-- **Fixation-GLO v2 (`paper/jomission_fixation_glo_v2_wx/main.pdf`):** Active (`83/100`, `dt=0.25 ms` refinement & M1/M2 decomposition integrated; `seed 2026` & `OGLO` holds preserved).
+- **Fixation-GLO v2 (`paper/jomission_fixation_glo_v2_wx/main.pdf`):** Active (`83/100`, `dt=0.25 ms` refinement & M1/M2 decomposition integrated; `seed 2026` held; `G-FIXATION-OGLO` unlocked 2026-12-21).
 - **AGSDR (`paper/jomission_agsdr/main.pdf`):** Active (`80/100`, `P0–P5a` & Lean `T1–T25` 41 theorems verified; `P5b–P5d` prospective).
 
 ---
