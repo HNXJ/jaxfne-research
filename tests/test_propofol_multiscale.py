@@ -460,3 +460,63 @@ def test_v6b_b1_unclamped_and_c4_receipt() -> None:
     c4 = d["c4_equal_inband_power"]
     assert c4["power_match_rel_err"] < 1e-2
     assert c4["contrast_M1c_minus_M1d_eq_power"]["excludes_zero"] is True
+
+
+def test_v7_automata_qual_receipt_and_zero_leakage() -> None:
+    p = RES_DIR / "propofol_v7_automata_qual_v1.json"
+    assert p.exists(), f"Missing v7 receipt: {p}"
+
+    def _reject_const(tok: str):
+        raise ValueError(f"Non-strict JSON constant disallowed in receipt: {tok}")
+
+    d = json.loads(p.read_text(), parse_constant=_reject_const)
+    assert d["schema_version"] == "jaxfne_research.propofol_v7_automata_qual.v1"
+    assert d["data_source_class"] == "public_preprocessed_empirical"
+    assert d["dosing_schedule_provenance"] == "session_metadata_schedule"
+
+    b1 = d["block1_leakage_free_obs_and_audit"]
+    assert b1["zero_heldout_leakage"] is True
+    assert b1["train_dispersion_and_nonstat"]["n_sessions"] == 15
+    assert b1["heldout_dispersion_and_nonstat_diagnostic_only"]["n_sessions"] == 6
+    assert len(b1["cells_5"]) == 5
+    f_loc_tr = b1["train_dispersion_and_nonstat"]["fano_local_combined_median"]
+    assert abs(b1["cells_5"]["fano_local_train__nb"]["fano_used_train_only"] - f_loc_tr) < 1e-12
+    # Must NOT equal held-out Fano
+    f_loc_ho = b1["heldout_dispersion_and_nonstat_diagnostic_only"]["fano_local_combined_median"]
+    assert abs(f_loc_tr - f_loc_ho) > 1e-6
+    for c in b1["paired_contrasts"].values():
+        assert c["n_sessions"] == 6
+        assert c["min_attainable_p_sf"] == pytest.approx(2.0 / 64.0)
+
+    b2 = d["block2_3mech_slowwave"]
+    assert b2["n_eval_seeds"] == 24
+    for mid in ("M0_indep", "M1d_ou_fast", "M1c_res_input", "M2_endog_cort_adapt", "M3_tc_feedback_loop"):
+        assert mid in b2["models"]
+    assert b2["models"]["M2_endog_cort_adapt"]["params"]["exogenous_resonant_osc"] is False
+    assert b2["models"]["M3_tc_feedback_loop"]["params"]["exogenous_resonant_osc"] is False
+    assert len(b2["primary_contrasts_m3_holm"]) == 3
+
+    b3 = d["block3_dosing_fim_oed"]
+    assert b3["n_bootstrap_refits"] == 30
+    assert "P7_OED_bolus_pause_ramp" in b3["protocols"]
+    for pr in b3["protocols"].values():
+        assert pr["domain_regime"] in ("INTERPOLATION", "EXTRAPOLATION")
+
+    b4 = d["block4_convergence_and_nulls"]
+    assert b4["pk_expm_vs_rk4"]["dt_1s"]["max_abs_ce_diff_expm_vs_rk4"] < 1e-6
+    assert b4["pk_expm_vs_rk4"]["dt_30s"]["expm_mass_balance_rel_err"] < 1e-2
+    assert b4["gh15_vs_gh31"]["max_abs_rate_diff_hz"] < 1e-3
+    assert b4["gh15_vs_gh31"]["max_abs_silence_diff"] < 1e-3
+    # Non-zero because occ_loc > 0 and awake/loc draws use separate PRNG keys
+    assert 0.0 < b4["null_sigma0_max_abs_delta_coh"] < 0.10
+
+    # Additive exact Block 4b checks receipt
+    p4b = RES_DIR / "propofol_v7_block4_exact_checks_v1.json"
+    assert p4b.exists(), f"Missing v7 Block 4b receipt: {p4b}"
+    d4b = json.loads(p4b.read_text(), parse_constant=_reject_const)
+    assert d4b["schema_version"] == "jaxfne_research.propofol_v7_block4_exact_checks.v1"
+    assert d4b["exact_pk_mass_balance_k_plus_3"]["dt_1s"]["exact_mass_balance_rel_err"] < 1e-13
+    assert d4b["exact_pk_mass_balance_k_plus_3"]["dt_30s"]["exact_mass_balance_rel_err"] < 1e-13
+    assert d4b["paired_brownian_sde_convergence_m3"]["slow_band_abs_mean_diff"] < 1e-2
+    assert d4b["matched_prng_null_controls"]["exact_zero_drive_occ0_sig0_max_abs_dcoh"] < 1e-14
+    assert d4b["m2_adapt_only_no_shared_ablation"]["delta_slow_mean_no_shared"] < 0.01

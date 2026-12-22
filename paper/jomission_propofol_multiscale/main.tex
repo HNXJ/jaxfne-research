@@ -921,6 +921,117 @@ with session-bootstrap 95\% CIs.}
 \label{fig:fig15}
 \end{figure}
 
+\subsection{v7 OCMA Automata Qualification: Leakage-Free Observation Model, 3-Mechanism Slow-Wave Ladder, and 4-Parameter OED}
+\label{sec:v7_automata_qual}
+A sealed four-block qualification (\texttt{SPEC\_PROPOFOL\_V7\_AUTOMATA\_QUAL\_V1.md},
+selected via OCMA Automata panel vote, mean $93.0/100$, zero vetoes) remedies
+held-out dispersion leakage and observation-model mismatch from v6 while
+evaluating endogenous cortical adaptation, closed-loop thalamocortical feedback,
+optimal experimental design (\texttt{P7}), and exact numerical convergence
+(Figure~\ref{fig:fig16}).
+
+\begin{enumerate}
+  \item \textbf{Leakage-free train-only dispersion, nonstationarity, and
+  matched Negative-Binomial silence:} Partitioning into training ($n=15$:
+  \texttt{Mary[:7] + MrJones[:8]}) and held-out ($n=6$:
+  \texttt{Mary[7:] + MrJones[8:]}) \emph{before} estimating any dispersion
+  statistic yields train-only $F_{\mathrm{raw}}=3.363$,
+  $F_{\mathrm{detrend}}=2.469$, and first-difference local
+  $F_{\mathrm{local}}=2.068$ (held-out diagnostic only:
+  $F_{\mathrm{raw}}=3.156$, $F_{\mathrm{local}}=1.980$; never used in fitting).
+  Within-epoch nonstationarity explains most of the gap above Poisson:
+  $96.0\%$ of training and $93.0\%$ of held-out LOC unit-epochs exhibit
+  $|\text{Spearman }\rho(t,r)|>0.30$ (median slope $-0.080\,\mathrm{Hz\,min^{-1}}$;
+  awake: $45.5\%$ train, $39.1\%$ held-out). Pairing Fano count variance with
+  matched Negative-Binomial silence
+  $P_{\mathrm{NB}}(N=0)=F^{-q_k T/(F-1)}$ achieves the lowest held-out loss
+  across all five cells (\texttt{fano\_local\_train\_\_nb}: $3.144$, boot 95\%
+  CI $[1.638, 4.545]$; \texttt{fano\_raw\_train\_\_nb}: $3.168$
+  $[1.659, 4.565]$; \texttt{poisson\_\_exp}: $3.195$ $[1.667, 4.597]$;
+  \texttt{fano\_raw\_train\_\_exp}: $3.579$ $[2.010, 4.959]$;
+  \texttt{det\_\_sigmoid}: $3.741$ $[2.070, 5.310]$ with three active box-bound
+  hits). On exact paired $n=6$ sign-flip tests ($\min p_{\mathrm{sf}}=2/64=0.03125$),
+  \texttt{fano\_local\_train\_\_nb} improves on \texttt{fano\_raw\_train\_\_exp}
+  in $6/6$ sessions ($\Delta=-0.434$, $t$-CI $[-0.576,-0.293]$,
+  $p_{\mathrm{sf}}=0.03125$), isolating the matched NB silence gain
+  (\texttt{fano\_raw\_train\_\_nb}$-$\texttt{exp}: $\Delta=-0.411$,
+  $p_{\mathrm{sf}}=0.03125$), and improves directionally on
+  \texttt{det\_\_sigmoid} in $5/6$ sessions ($\Delta=-0.597$, boot CI
+  $[-1.097,-0.148]$, $t$-CI $[-1.248,+0.055]$, $p_{\mathrm{sf}}=0.0625$).
+  As in v6, $k_{e0}$ remains on its lower box bound ($0.050\,\mathrm{min}^{-1}$)
+  and zero-shot cross-animal transfer is asymmetric
+  (\texttt{Mary$\to$MrJones}: $2.260$, $\mathrm{EC}_{50,M}=6.37$;
+  \texttt{MrJones$\to$Mary}: $9.600$, $\mathrm{EC}_{50,J}=4.79$).
+  \item \textbf{Three-mechanism slow-wave ladder ($n=24$ unseen seeds,
+  $2\,\mathrm{Hz}$ smoothing):} Adding two mechanisms with zero exogenous
+  resonant oscillator yields in-band ($0.5$--$4\,\mathrm{Hz}$) RMSEs of
+  $0.0980$ (\texttt{M0\_indep}, $\Delta_{\mathrm{sw}}=+0.0006$,
+  $r_{\mathrm{sw}}=+0.077$), $0.0499$ (\texttt{M1c\_res\_input},
+  $f_0=1.20\,\mathrm{Hz}$, $Q=1.88$, $r_{\mathrm{sw}}=+0.728$), $0.0477$
+  (\texttt{M3\_tc\_feedback\_loop}, closed-loop TC--RE oscillator,
+  $\Delta_{\mathrm{sw}}=+0.0520$, $r_{\mathrm{sw}}=+0.734$), $0.0336$
+  (\texttt{M1d\_ou\_fast}, $\tau=40\,\mathrm{ms}$, $r_{\mathrm{sw}}=+0.741$),
+  and $0.0299$ (\texttt{M2\_endog\_cort\_adapt}, $\tau_a=400\,\mathrm{ms}$,
+  $g_a=0.05$, $\Delta_{\mathrm{sw}}=+0.0930$, $r_{\mathrm{sw}}=+0.746$).
+  Two critical qualifications hold: first, \texttt{M2} combines \emph{shared
+  broadband OU drive} ($\tau=100\,\mathrm{ms}$, $\sigma=0.25$) with slow
+  cortical adaptation; an additive ablation setting shared drive to zero
+  (\texttt{M2\_adapt\_only\_no\_shared}, $n=4$ seeds) collapses slow-wave
+  coherence to $\Delta_{\mathrm{sw}}=-0.0105$, showing local adaptation alone
+  does not generate the surge. Second, \texttt{M2}'s spectrum is monotonically
+  low-pass (peaking at $0.2\,\mathrm{Hz}$, $+0.163$) and does not reproduce the
+  empirical $1.8\,\mathrm{Hz}$ peak ($+0.118$). All three $m=3$ Holm primary
+  contrasts (\texttt{M2}$-$\texttt{M0}, \texttt{M3}$-$\texttt{M0},
+  \texttt{M3}$-$\texttt{M1c}) achieve $p_{\mathrm{sf}}=0.03125$ ($6/6$ sessions;
+  $p_{\mathrm{Holm}}=0.09375$, the exact discrete $6/64=3/32$ floor at $n=6$).
+  \item \textbf{Dosing protocols, 4-parameter JAX FIM, and \texttt{P7} OED:}
+  Evaluating exact forward-mode Jacobians
+  (\texttt{jax.jacfwd}) for $(\mathrm{EC}_{50}, n_H, g_{\mathrm{tonic},\max},
+  k_{e0})$ and $B=30$ converged session-bootstrap refits places all seven
+  protocols inside the training peak-$C_e$ envelope
+  ($p_{95}=7.54\,\mu\mathrm{g\,mL^{-1}}$, \texttt{INTERPOLATION}; non-clinical
+  macaque model only). Constant infusion \texttt{P3\_std\_inf\_0p25} achieves
+  the highest normalized $\log\det F=17.30$ ($\mathrm{cond}=2.43\times 10^3$,
+  suppression $-14.43\,\mathrm{dB}$ $[-15.39,-13.22]$), followed by
+  \texttt{P5\_eisen\_load\_maint} ($17.01$, $\mathrm{cond}=1.47\times 10^3$)
+  and \texttt{P7\_OED\_bolus\_pause\_ramp} ($16.84$,
+  $\mathrm{cond}=2.64\times 10^3$, $-15.45\,\mathrm{dB}$ $[-16.19,-14.44]$).
+  Thus \texttt{P7} is competitive but \emph{not} strictly D-optimal over
+  \texttt{P3} or \texttt{P5}. \texttt{P4\_high\_inf\_0p40} minimizes
+  conditioning ($\mathrm{cond}=627$), whereas \texttt{P1\_bolus\_2p5} is
+  uninformative for 4-parameter identification ($\log\det F=-6.36$,
+  $\mathrm{cond}=1.07\times 10^7$, $-0.73\,\mathrm{dB}$ $[-1.09,-0.57]$).
+  \item \textbf{Exact convergence and matched-PRNG null checks (Block 4b):}
+  An additive exact-verification receipt
+  (\texttt{propofol\_v7\_block4\_exact\_checks\_v1.json}) resolves three
+  finite-discretization diagnostics from the primary v7 run: augmenting the
+  matrix exponential to $(K+3)\times(K+3)$ verifies exact PK mass balance to
+  $1.41\times 10^{-14}$ ($\Delta t=1\,\mathrm{s}$) and $1.56\times 10^{-15}$
+  ($\Delta t=30\,\mathrm{s}$; \texttt{expm} vs.\ \texttt{rk4} diff
+  $2.42\times 10^{-10}$ at $1\,\mathrm{s}$); \texttt{GH-15} vs.\ \texttt{GH-31}
+  agrees to $3.30\times 10^{-5}\,\mathrm{Hz}$ (silence $1.63\times 10^{-4}$, CV
+  $5.12\times 10^{-5}$); paired Brownian-path \texttt{M3} SDE refinement
+  ($0.5$ vs.\ $0.25\,\mathrm{ms}$) agrees to mean $|\Delta|=6.09\times 10^{-5}$
+  (max $1.2\times 10^{-3}$); and the matched-PRNG zero-drive null
+  ($\mathrm{occ}=0, \sigma=0$) yields exact zero ($0.00\times 10^0$; pure
+  tonic conductance shift $\mathrm{occ}=\mathrm{occ}_{\mathrm{LOC}}, \sigma=0$:
+  max $|\Delta\mathrm{coh}|=0.0092$).
+\end{enumerate}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig16_v7_automata_qualification.png}
+\caption{Propofol v7 OCMA Automata qualification (public Bastos et al.\ 2021;
+non-clinical macaque model): (A) leakage-free 5-cell observation comparison with
+train-only Fano factors and session-bootstrap 95\% CIs; (B) 3-mechanism
+$2\,\mathrm{Hz}$-smoothed slow-wave ladder ($n=24$ unseen seeds; \texttt{M2}
+combines shared broadband OU with cortical adaptation and is monotonically
+low-pass); (C) normalized 4-parameter FIM $\log\det F$ vs.\ peak cortical
+suppression across \texttt{P1}--\texttt{P7} ($B=30$ bootstrap CIs); (D) exact
+Block~4b convergence and matched-PRNG null residuals.}
+\label{fig:fig16}
+\end{figure}
+
 \bibliographystyle{plain}
 \bibliography{references}
 \end{document}

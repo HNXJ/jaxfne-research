@@ -1,0 +1,46 @@
+{
+  "schema_version": "jaxfne_research.propofol_v7_block4_exact_checks.v1",
+  "programme": "SCI-PROPOFOL-MULTISCALE",
+  "research_sha": "8426b1848b6659715b7e79c103ae2cd5c3992d7f",
+  "elapsed_s": 3.188068151473999,
+  "exact_pk_mass_balance_k_plus_3": {
+    "dt_1s": {
+      "total_infused_mg": 118.79999999999998,
+      "compartment_amount_end_mg": 29.078018440597184,
+      "exact_cumulative_elim_mg": 89.72198155940113,
+      "exact_mass_balance_rel_err": 1.4115158723853844e-14
+    },
+    "dt_5s": {
+      "total_infused_mg": 118.79999999999998,
+      "compartment_amount_end_mg": 29.07801844059572,
+      "exact_cumulative_elim_mg": 89.721981559404,
+      "exact_mass_balance_rel_err": 2.1531598053336374e-15
+    },
+    "dt_30s": {
+      "total_infused_mg": 118.80000000000001,
+      "compartment_amount_end_mg": 29.07801844059512,
+      "exact_cumulative_elim_mg": 89.72198155940471,
+      "exact_mass_balance_rel_err": 1.5550598594076265e-15
+    }
+  },
+  "paired_brownian_sde_convergence_m3": {
+    "n_paired_seeds": 2,
+    "slow_band_mean_dt_0p5": 0.07610602760126477,
+    "slow_band_mean_dt_0p25": 0.07616692410948249,
+    "slow_band_max_abs_diff": 0.001183673064296828,
+    "slow_band_abs_mean_diff": 6.0896508217722634e-05
+  },
+  "matched_prng_null_controls": {
+    "exact_zero_drive_occ0_sig0_max_abs_dcoh": 0.0,
+    "tonic_conductance_only_occloc_sig0_max_abs_dcoh": 0.009224965587106886
+  },
+  "m2_adapt_only_no_shared_ablation": {
+    "n_seeds": 4,
+    "sigma_shared_ou": 0.0,
+    "tau_adapt_ms": 400.0,
+    "g_adapt": 0.05,
+    "delta_slow_mean_no_shared": -0.010473876009564148,
+    "delta_slow_mean_with_shared_v7": 0.09300712700726904,
+    "max_abs_delta_coh_no_shared": 0.022306547516246483
+  }
+}
