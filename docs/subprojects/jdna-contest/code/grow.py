@@ -1,6 +1,6 @@
 """Grow one contest genome by more levels and give it the same learning test (a demonstration outside the contest rules).
 
-usage: grow_demo.py GENOME.json --depths 9 11 13 [--seed 1] [--share 0.25] [--block 64] --out OUT.json
+usage: grow.py GENOME.json --depths 9 11 13 [--seed 1] [--share 0.25] [--block 64] --out OUT.json
 ``share``: how many of the cells of a type may spike in one 0.1 ms step before spikes are dropped (dropped spikes are counted and fail the run).
 """
 import argparse

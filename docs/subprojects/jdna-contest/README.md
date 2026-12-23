@@ -57,7 +57,7 @@ contestants, nine steps. By the parent that each contestant named, 39 of the 151
 
 Sixteen modules (`b = 2` branches, `d = 4` levels) of 72 excitatory and 9 inhibitory cells. Every excitatory cell gets one plastic excitatory and one 9 nS inhibitory synapse (`k0 = 1`) from every level
 of the tree (`rho = 1`). There is no noise source: constant currents (`i_ext_pA`) hold the inhibitory cells at 20 Hz and the excitatory ones at 3.4 Hz. In the pauses between
-the cues of the test the excitatory mean is 1.8 Hz, because the groups that get the cues are nearly silent for a while afterwards; this is the rate in the data and in the table further down. Plastic weights are stored in one byte, so they change in steps of `w_max_nS` / 255 = 0.31 nS.
+the cues of the test the excitatory mean is 1.8 Hz, because the groups that get the cues are nearly silent for a while afterwards (measured once, on seed 1 before learning); this is the rate in the data and in the tables further down. Plastic weights are stored in one byte, so they change in steps of `w_max_nS` / 255 = 0.31 nS.
 
 **It learns without a plasticity constant.** The genome keeps the default rule, which weakens a synapse by 0.0021 of the maximum and strengthens it by 0.002, so it is nearly balanced and leans to
 weakening. Opus explained the learning by the start at zero: there a weakening is lost and a strengthening is not. [mechanism.py](code/mechanism.py) tested this
@@ -89,7 +89,7 @@ their connections grow alike (4.8 steps). How long such a memory lasts was not t
 
 The benchmark asks for one more level. After the contest the winner was grown further on a GPU and given the same learning test ([grow.py](code/grow.py); ranges over the seeds, in brackets the criterion that failed):
 
-| depth | cells | synapses | E rate between cues (Hz) | answer of B (Hz) | answer of D (Hz) | t | passes |
+| depth | cells | synapses | E rate between cues, before learning (Hz) | answer of B (Hz) | answer of D (Hz) | t | passes |
 |---|---|---|---|---|---|---|---|
 | 5 | 2,592 | 27,648 | 1.4 | 6.5 | 1.6 | 12.9 | 1 of 1 |
 | 6 | 5,184 | 64,512 | 1.0 to 1.1 | 5.6 to 6.5 | 1.2 to 1.9 | 14.9 to 24.0 | 3 of 3 |
@@ -98,9 +98,9 @@ The benchmark asks for one more level. After the contest the winner was grown fu
 | 10 | 82,944 | 1,622,016 | 0.2 | 2.2 to 2.5 | 0.4 to 0.5 | 14.2 to 15.9 | 0 of 3 (alive) |
 | 12 | 331,776 | 7,667,712 | 0.1 | 1.0 | 0.2 | 12.1 | 0 of 1 (alive, recall) |
 
-The winner still learns at 20,736 cells and more, but it falls silent: every level of the tree adds an inhibitory synapse to each excitatory cell, so the rate sinks below the limit of 0.5 Hz. With local inhibition instead (`"k0":5,"rho":0` in the second connection, 274 bytes) each excitatory cell keeps the same five inhibitory synapses at every size:
+The recall holds up to 82,944 cells, but from 20,736 cells on the excitatory rate is below the limit of 0.5 Hz: every level of the tree adds an inhibitory synapse to each excitatory cell. With local inhibition instead (`"k0":5,"rho":0` in the second connection, 274 bytes) each excitatory cell keeps the same five inhibitory synapses at every size:
 
-| depth | cells | synapses | E rate between cues (Hz) | answer of B (Hz) | answer of D (Hz) | t | passes |
+| depth | cells | synapses | E rate between cues, before learning (Hz) | answer of B (Hz) | answer of D (Hz) | t | passes |
 |---|---|---|---|---|---|---|---|
 | 4 | 1,296 | 11,520 | 1.8 to 1.9 | 6.6 to 9.9 | 1.3 to 1.7 | 6.6 to 27.9 | 3 of 3 |
 | 6 | 5,184 | 55,296 | 1.9 | 6.1 to 7.0 | 1.0 to 1.5 | 8.7 to 15.2 | 3 of 3 |
@@ -109,9 +109,9 @@ The winner still learns at 20,736 cells and more, but it falls silent: every lev
 | 12 | 331,776 | 5,308,416 | 1.8 | 9.9 to 10.4 | 2.1 to 3.7 | 3.4 to 3.7 | 0 of 3 (recall) |
 | 14 | 1,327,104 | 23,592,960 | 1.8 | 9.4 to 10.0 | -3.3 to -3.1 | 5.4 to 5.7 | 3 of 3 |
 
-Now the rate stays the same at every size, and B answers at 1.3 million cells and 17.7 million plastic synapses as strongly as at 1,296. What fails is reliability: t falls from 7 to 28 at the small sizes to 3 to 6, and recall holds in one of three networks at 82,944 cells and in none at 331,776. The three passes at 1.3 million cells do not show that the genome works there: D's rate falls during its own cue by nearly the same amount in all three networks, which points to a wave of the whole network that happens to be in a favourable phase.
+Now the rate stays the same at every size, and B answers at 1.3 million cells and 17.7 million plastic synapses as strongly as at 1,296. What fails is reliability: t falls from 7 to 28 at the small sizes to 3 to 6, and recall holds in one of three networks at 82,944 cells and in none at 331,776. The three passes at 1.3 million cells do not show that the genome works there: D's rate falls during the cue to C by nearly the same amount in all three networks, and the benchmark counts a negative answer of D as zero. A fluctuation of the whole network that happens to be in a favourable phase would do this; it was not measured at this size.
 
-[fluctuation.py](code/fluctuation.py) looked for such waves: the spike count of a whole group in windows of 50 ms without any cue (one network per size). Independent cells give a variance about equal to the mean (Fano factor 1) at any size; cells that fire together give a Fano factor that grows with their number.
+[fluctuation.py](code/fluctuation.py) looked for such fluctuations in the genome with local inhibition: the spike count of a whole group in windows of 50 ms without any cue (one network per size, up to 331,776 cells). Independent cells give a variance about equal to the mean (Fano factor 1) at any size; cells that fire together give a Fano factor that grows with their number.
 
 | depth | excitatory cells in a group | Fano factor before learning | after learning | sd of the group rate after (Hz) |
 |---|---|---|---|---|
@@ -121,7 +121,7 @@ Now the rate stays the same at every size, and B answers at 1.3 million cells an
 | 10 | 18,432 | 49.8 to 70.4 | 3012.4 to 4029.1 | 3.84 to 4.51 |
 | 12 | 73,728 | 215.7 to 242.8 | 18984.0 to 20409.4 | 4.99 to 5.25 |
 
-Two predictions were written down before the run. The first, a Fano factor below 3 at every size before learning, failed from 5,184 cells on: a weak common fluctuation, about 0.5 Hz in the rate of a group, is there without learning. The second, that after learning it grows more than 30-fold from depth 4 to depth 12, held by a wide margin (from about 3 to about 20,000). In the largest network the rate of a group then varies by 5 Hz around a mean of 5 Hz: whole groups fire in waves. A likely reason, not tested: every level adds learned excitation inside a group and nothing that balances it. So the benchmark, passed at 1,296 and 2,592 cells, does not carry over to large circuits by itself. A genome that learns at every size is the open problem.
+Two predictions were written down before the run. The first, a Fano factor below 3 at every size before learning, failed from 5,184 cells on: a weak common fluctuation, about 0.5 Hz in the rate of a group, is there without learning, for a reason that was not looked for. The second, that after learning it grows more than 30-fold from depth 4 to depth 12, held by a wide margin (from about 3 to about 20,000). In the largest of these networks the rate of a group then varies by 5 Hz around a mean of 5 Hz: the cells of a group fire in common bursts. Whether the bursts come at regular times was not looked at. A likely reason, not tested: every level adds learned excitation inside a group and nothing that balances it. So the benchmark, passed at 1,296 and 2,592 cells, does not carry over to large circuits by itself. A genome that learns at every size is the open problem.
 
 ## Limits
 
