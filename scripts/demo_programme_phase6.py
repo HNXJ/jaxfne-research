@@ -17,8 +17,8 @@ def main() -> int:
     assert eph_json["independent_opt_J_star_frontier"]["alpha_0.0"]["d_prime"] > 1.8
 
     for p in (
-        ROOT / "paper" / "jomission_lansa_v3_herrera" / "main.pdf",
-        ROOT / "paper" / "jomission_fixation_glo_v1" / "main.pdf",
+        ROOT / "paper" / "_archive" / "jomission_lansa_v3_herrera" / "main.pdf",
+        ROOT / "paper" / "_archive" / "jomission_fixation_glo_v1" / "main.pdf",
     ):
         assert p.exists() and p.stat().st_size > 100_000, f"Missing or empty {p}"
 

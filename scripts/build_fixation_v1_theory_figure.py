@@ -13,7 +13,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 THEORY_JSON = ROOT / "results/fixation_boat/closed_loop_theory_and_qualification.json"
-OUT_PNG = ROOT / "paper/jomission_fixation_v1/figures/fig_fixation_v1_closed_loop_theory.png"
+OUT_PNG = ROOT / "paper/_archive/jomission_fixation_v1/figures/fig_fixation_v1_closed_loop_theory.png"
 
 
 def _check_text_overlaps(fig: plt.Figure) -> int:

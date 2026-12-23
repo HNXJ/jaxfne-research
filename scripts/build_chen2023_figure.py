@@ -13,7 +13,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 SUMMARY_PATH = ROOT / "results/anatomy/chen2023_summary.json"
-OUT_PNG = ROOT / "paper/jomission_lansa_v2/figures/fig_v2_chen2023_anatomy_audit.png"
+OUT_PNG = ROOT / "paper/_archive/jomission_lansa_v2/figures/fig_v2_chen2023_anatomy_audit.png"
 
 
 def check_text_overlaps(fig: plt.Figure) -> int:

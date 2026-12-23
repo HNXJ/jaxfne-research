@@ -13,7 +13,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 IN_JSON = ROOT / "results/fixation_boat/stage1_acquisition_vs_retention_2025.json"
-OUT_PNG = ROOT / "paper/jomission_fixation_v4/figures/fig_fixation_v4_acquisition_vs_retention.png"
+OUT_PNG = ROOT / "paper/_archive/jomission_fixation_v4/figures/fig_fixation_v4_acquisition_vs_retention.png"
 
 
 def main() -> None:

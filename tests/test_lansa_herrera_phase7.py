@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 P7_JSON = ROOT / "results" / "lansa_divergence" / "lansa_herrera_phase7_fable_p0_v1.json"
-PAPER_DIR = ROOT / "paper" / "jomission_lansa_v3_herrera"
+PAPER_DIR = ROOT / "paper" / "_archive" / "jomission_lansa_v3_herrera"
 
 
 def test_lansa_phase7_surrogates_and_conductance() -> None:

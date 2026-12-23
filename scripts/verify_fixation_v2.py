@@ -9,8 +9,8 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-V2_DIR = ROOT / "paper" / "jomission_fixation_v2"
-V1_PDF = ROOT / "paper" / "jomission_fixation_v1" / "main.pdf"
+V2_DIR = ROOT / "paper" / "_archive" / "jomission_fixation_v2"
+V1_PDF = ROOT / "paper" / "_archive" / "jomission_fixation_v1" / "main.pdf"
 V1_SHA256 = "849e7d4feafe0992eb63849ce2c21500b5c078b0f471288d01c35a67021d5ef4"
 
 
@@ -22,7 +22,7 @@ def main() -> int:
     errors: list[str] = []
 
     if not V1_PDF.exists():
-        errors.append("Missing frozen paper/jomission_fixation_v1/main.pdf")
+        errors.append("Missing frozen paper/_archive/jomission_fixation_v1/main.pdf")
     else:
         got = _sha256(V1_PDF)
         if V1_SHA256 != "TBD" and got != V1_SHA256:

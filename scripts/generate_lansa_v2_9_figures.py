@@ -15,7 +15,7 @@ EM_V2_JSON = ROOT / "results" / "lansa_emergence" / "emergence_e0_e4_v2_summary.
 DIV_V2_JSON = ROOT / "results" / "lansa_divergence" / "proxy_lfp_divergence_and_raglio_v2_summary.json"
 DECOMP_JSON = ROOT / "results" / "lansa_divergence" / "spectral_decomp_and_fir_controls_summary.json"
 
-V29_DIR = ROOT / "paper" / "jomission_lansa_v2_9"
+V29_DIR = ROOT / "paper" / "_archive" / "jomission_lansa_v2_9"
 MAIN_FIG_DIR = V29_DIR / "figures"
 SUPP_FIG_DIR = V29_DIR / "supplement_figures"
 

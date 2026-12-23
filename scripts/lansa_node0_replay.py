@@ -517,7 +517,7 @@ def load_primary_archive_inventory() -> tuple[list[tuple[str, str, int, Path, Pa
         seed = int(m_seed.group(1)) if m_seed else -1
         runs.append((cohort, arm, seed, npz_p, json_p))
 
-    e2x_dir = ROOT / "paper" / "jomission_lansa" / "data" / "weight_runs"
+    e2x_dir = ROOT / "paper" / "_archive" / "jomission_lansa" / "data" / "weight_runs"
     for npz_p in sorted(e2x_dir.glob("e2x_*.npz")):
         json_p = npz_p.with_suffix(".json")
         runs.append(("e2x", npz_p.stem, 1, npz_p, json_p))

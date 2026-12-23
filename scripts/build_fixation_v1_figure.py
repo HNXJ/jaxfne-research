@@ -22,7 +22,7 @@ from jomission.fixation_boat.env import (
 )
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT_PNG = ROOT / "paper/jomission_fixation_v1/figures/fig_fixation_v1_foundations.png"
+OUT_PNG = ROOT / "paper/_archive/jomission_fixation_v1/figures/fig_fixation_v1_foundations.png"
 TENSOR_JSON = ROOT / "results/anatomy/macaque_population_tensor.json"
 DISC_JSON = ROOT / "results/anatomy/discrepancy_and_prospective_analysis.json"
 

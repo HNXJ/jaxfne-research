@@ -14,7 +14,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 LAG_JSON = ROOT / "results/fixation_boat/stage1_lagged_reserve_audit_2025.json"
 DEF_JSON = ROOT / "results/fixation_boat/stage1_l2_deficit_and_raw_variance_2025.json"
-OUT_PNG = ROOT / "paper/jomission_fixation_v1/figures/fig_fixation_v1_l2_deficit_and_rawvar.png"
+OUT_PNG = ROOT / "paper/_archive/jomission_fixation_v1/figures/fig_fixation_v1_l2_deficit_and_rawvar.png"
 
 
 def main() -> None:

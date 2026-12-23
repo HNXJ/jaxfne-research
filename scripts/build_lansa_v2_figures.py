@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build publication-grade figures for paper/jomission_lansa_v2/ from hashed JSON receipts."""
+"""Build publication-grade figures for paper/_archive/jomission_lansa_v2/ from hashed JSON receipts."""
 from __future__ import annotations
 
 import json
@@ -22,7 +22,7 @@ if str(ROOT / "scripts") not in sys.path:
 import lansa_cl1_figures as cl1f  # noqa: E402
 import lansa_node0_replay as n0r  # noqa: E402
 
-FIG_DIR = ROOT / "paper" / "jomission_lansa_v2" / "figures"
+FIG_DIR = ROOT / "paper" / "_archive" / "jomission_lansa_v2" / "figures"
 
 
 def _load(rel: str) -> dict:

@@ -2,7 +2,7 @@
 """Generate publication-grade P3 manuscript figures strictly from sealed JSON receipts.
 
 Outputs:
-  - paper/jomission_lansa_v4_herrera/figures/fig1..fig6_*.png (6 figures)
+  - paper/_archive/jomission_lansa_v4_herrera/figures/fig1..fig6_*.png (6 figures)
   - paper/jomission_fixation_glo_v2_wx/figures/fig1..fig5_*.png (5 figures)
 """
 from __future__ import annotations
@@ -26,7 +26,7 @@ GLO_P1B = ROOT / "results" / "fixation_boat" / "fixation_glo_p1b_spiking_emergen
 GLO_P2 = ROOT / "results" / "fixation_boat" / "fixation_glo_p2_multiarea_laminar_v1.json"
 GLO_PH7 = ROOT / "results" / "fixation_boat" / "fixation_glo_phase7_fable_p0_v1.json"
 
-OUT_LANSA = ROOT / "paper" / "jomission_lansa_v4_herrera" / "figures"
+OUT_LANSA = ROOT / "paper" / "_archive" / "jomission_lansa_v4_herrera" / "figures"
 OUT_GLO = ROOT / "paper" / "jomission_fixation_glo_v2_wx" / "figures"
 
 
@@ -577,7 +577,7 @@ def generate_glo_figures() -> None:
 
 def main() -> None:
     generate_lansa_figures()
-    print("Generated 6 LANSA v4 figures -> paper/jomission_lansa_v4_herrera/figures/", flush=True)
+    print("Generated 6 LANSA v4 figures -> paper/_archive/jomission_lansa_v4_herrera/figures/", flush=True)
     generate_glo_figures()
     print("Generated 5 Fixation GLO v2 figures -> paper/jomission_fixation_glo_v2_wx/figures/", flush=True)
 

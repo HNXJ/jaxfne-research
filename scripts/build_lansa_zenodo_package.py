@@ -8,7 +8,7 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PAPER = ROOT / "paper" / "jomission_lansa"
+PAPER = ROOT / "paper" / "_archive" / "jomission_lansa"
 STAGING = Path("/home/hamm/.cache/claude-tmp/lansa_zenodo_staging")
 RECEIPT = ROOT / "docs" / "receipts" / "zenodo_staging_2026-12-04.md"
 
@@ -51,13 +51,13 @@ def main() -> int:
     extra = [
         "pyproject.toml",
         "manifests/environment.json",
-        "paper/jomission_lansa/data/code_provenance.tsv",
-        "paper/jomission_lansa/data/m4_dependencies.md",
-        "paper/jomission_lansa/data/m4_access_terms_template.md",
-        "paper/jomission_lansa/data/zenodo_metadata_draft.json",
-        "paper/jomission_lansa/data/sources_sha256.txt",
-        "paper/jomission_lansa/data/o38s_sha256.txt",
-        "paper/jomission_lansa/data/outside_d6_sha256.txt",
+        "paper/_archive/jomission_lansa/data/code_provenance.tsv",
+        "paper/_archive/jomission_lansa/data/m4_dependencies.md",
+        "paper/_archive/jomission_lansa/data/m4_access_terms_template.md",
+        "paper/_archive/jomission_lansa/data/zenodo_metadata_draft.json",
+        "paper/_archive/jomission_lansa/data/sources_sha256.txt",
+        "paper/_archive/jomission_lansa/data/o38s_sha256.txt",
+        "paper/_archive/jomission_lansa/data/outside_d6_sha256.txt",
     ]
     for rel in extra:
         entries[rel] = sha256_file(ROOT / rel)
@@ -90,8 +90,8 @@ def main() -> int:
         f"- **Class A files staged & SHA-256 verified:** **{verified}**",
         f"- **Total staged size:** **{total_bytes / (1024 * 1024):.2f} MiB** (`{total_bytes}` bytes)",
         "- **Class B exclusion check:** `0` Class B files (`lansa_density_X.json`, `lansa_lfp_Y.json`) present in staging tree.",
-        "- **Metadata draft:** `paper/jomission_lansa/data/zenodo_metadata_draft.json` (`[OWNER]` placeholders preserved).",
-        "- **Archive manifest updated:** `paper/jomission_lansa/data/m4_archive_manifest.tsv`.",
+        "- **Metadata draft:** `paper/_archive/jomission_lansa/data/zenodo_metadata_draft.json` (`[OWNER]` placeholders preserved).",
+        "- **Archive manifest updated:** `paper/_archive/jomission_lansa/data/m4_archive_manifest.tsv`.",
     ]
     RECEIPT.write_text("\n".join(lines) + "\n", encoding="utf-8")
     shutil.rmtree(STAGING)

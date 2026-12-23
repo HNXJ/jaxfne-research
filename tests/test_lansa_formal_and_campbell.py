@@ -10,8 +10,8 @@ import re
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 LEAN_DIR = ROOT / "formal" / "lansa_lean"
 CAMPBELL_JSON = ROOT / "results" / "lansa_divergence" / "lansa_campbell_anatomy_robustness_v1.json"
-V5_TEX = ROOT / "paper" / "jomission_lansa_v5" / "main.tex"
-FIG9 = ROOT / "paper" / "jomission_lansa_v5" / "figures" / "fig9_v5_campbell_anatomy_robustness.png"
+V5_TEX = ROOT / "paper" / "_archive" / "jomission_lansa_v5" / "main.tex"
+FIG9 = ROOT / "paper" / "_archive" / "jomission_lansa_v5" / "figures" / "fig9_v5_campbell_anatomy_robustness.png"
 
 
 def test_lean_formalization_integrity() -> None:

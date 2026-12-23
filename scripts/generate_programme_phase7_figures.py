@@ -21,9 +21,9 @@ ROOT = Path(__file__).resolve().parents[1]
 RES_LANSA = ROOT / "results" / "lansa_divergence"
 RES_FIX = ROOT / "results" / "fixation_boat"
 
-LANSA_PAPER_FIG = ROOT / "paper" / "jomission_lansa_v3_herrera" / "figures"
+LANSA_PAPER_FIG = ROOT / "paper" / "_archive" / "jomission_lansa_v3_herrera" / "figures"
 LANSA_DOCS_FIG = ROOT / "docs" / "laminar_motif" / "figures"
-FIX_PAPER_FIG = ROOT / "paper" / "jomission_fixation_glo_v1" / "figures"
+FIX_PAPER_FIG = ROOT / "paper" / "_archive" / "jomission_fixation_glo_v1" / "figures"
 FIX_DOCS_FIG = ROOT / "docs" / "subprojects" / "fixation-sailor" / "figures"
 
 plt.rcParams.update({

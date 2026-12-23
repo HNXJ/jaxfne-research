@@ -17,7 +17,7 @@ from matplotlib.patches import FancyBboxPatch, FancyArrowPatch, Circle
 from scipy.signal import welch
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-OUT_DIR = ROOT / "paper" / "jomission_lansa_v2_3" / "figures"
+OUT_DIR = ROOT / "paper" / "_archive" / "jomission_lansa_v2_3" / "figures"
 
 # Consistent cortical neuroscience palette
 C_EXC = "#d62728"   # Excitatory

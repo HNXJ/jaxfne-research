@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Mechanically verify paper/jomission_fixation_v1/main.tex against hashed/observed JSON receipts."""
+"""Mechanically verify paper/_archive/jomission_fixation_v1/main.tex against hashed/observed JSON receipts."""
 
 from __future__ import annotations
 
@@ -42,8 +42,8 @@ def verify(tex_path: Path, bib_path: Path) -> list[str]:
 
     # 1. Artifacts existence
     v1_dir = (
-        ROOT / "paper/jomission_fixation_v1"
-        if (ROOT / "paper/jomission_fixation_v1").exists()
+        ROOT / "paper/_archive/jomission_fixation_v1"
+        if (ROOT / "paper/_archive/jomission_fixation_v1").exists()
         else ROOT / "paper/_archive/jomission_fixation_v1"
     )
     for rel in [
@@ -256,12 +256,12 @@ def main() -> int:
     parser.add_argument(
         "--tex-path",
         type=Path,
-        default=ROOT / "paper/jomission_fixation_v1/main.tex",
+        default=ROOT / "paper/_archive/jomission_fixation_v1/main.tex",
     )
     parser.add_argument(
         "--bib-path",
         type=Path,
-        default=ROOT / "paper/jomission_fixation_v1/refs.bib",
+        default=ROOT / "paper/_archive/jomission_fixation_v1/refs.bib",
     )
     args = parser.parse_args()
     errors = verify(args.tex_path, args.bib_path)

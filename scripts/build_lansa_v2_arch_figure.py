@@ -13,7 +13,7 @@ from matplotlib.patches import FancyBboxPatch
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT_PNG = ROOT / "paper/jomission_lansa_v2/figures/fig_v2_architecture_and_field_equations.png"
+OUT_PNG = ROOT / "paper/_archive/jomission_lansa_v2/figures/fig_v2_architecture_and_field_equations.png"
 ANALYSIS_JSON = ROOT / "results/anatomy/discrepancy_and_prospective_analysis.json"
 
 

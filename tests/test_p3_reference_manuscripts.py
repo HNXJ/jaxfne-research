@@ -5,7 +5,7 @@ import json
 import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-LANSA_DIR = ROOT / "paper" / "jomission_lansa_v4_herrera"
+LANSA_DIR = ROOT / "paper" / "_archive" / "jomission_lansa_v4_herrera"
 GLO_DIR = ROOT / "paper" / "jomission_fixation_glo_v2_wx"
 
 

@@ -701,7 +701,7 @@ def _resolve_allowlist_artifact(art):
     local_rel = art["local_path"]
     p = Path(REPO) / local_rel
     if not p.is_file():
-        # Gitignored metadata-only held baselines (e.g., frozen paper/jomission_lansa/main.pdf)
+        # Gitignored metadata-only held baselines (e.g., frozen paper/_archive/jomission_lansa/main.pdf)
         # are absent in fresh CI checkouts; fall back to their recorded expected_sha256.
         if not art.get("hosted", True) and art.get("expected_sha256"):
             return {

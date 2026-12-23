@@ -18,7 +18,7 @@ if str(ROOT / "scripts") not in sys.path:
 import generate_lansa_v2_4_figures as v24  # noqa: E402
 import generate_lansa_v2_5_supplement_atlas as v25s  # noqa: E402
 
-V27_DIR = ROOT / "paper" / "jomission_lansa_v2_7"
+V27_DIR = ROOT / "paper" / "_archive" / "jomission_lansa_v2_7"
 MAIN_FIG_DIR = V27_DIR / "figures"
 SUPP_FIG_DIR = V27_DIR / "supplement_figures"
 

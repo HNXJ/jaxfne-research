@@ -22,8 +22,8 @@ V1_EMERGENCE = ROOT / "results" / "lansa_emergence" / "emergence_e0_e4_summary.j
 V1_DIVERGENCE = ROOT / "results" / "lansa_divergence" / "proxy_lfp_divergence_and_raglio_summary.json"
 V2_EMERGENCE = ROOT / "results" / "lansa_emergence" / "emergence_e0_e4_v2_summary.json"
 V2_DIVERGENCE = ROOT / "results" / "lansa_divergence" / "proxy_lfp_divergence_and_raglio_v2_summary.json"
-V28_MAIN_PDF = ROOT / "paper" / "jomission_lansa_v2_8" / "main.pdf"
-V28_SUPP_PDF = ROOT / "paper" / "jomission_lansa_v2_8" / "supplement.pdf"
+V28_MAIN_PDF = ROOT / "paper" / "_archive" / "jomission_lansa_v2_8" / "main.pdf"
+V28_SUPP_PDF = ROOT / "paper" / "_archive" / "jomission_lansa_v2_8" / "supplement.pdf"
 
 
 def test_preserved_v1_and_v28_artifacts_untouched() -> None:

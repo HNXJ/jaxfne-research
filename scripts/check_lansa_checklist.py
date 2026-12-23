@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate and optionally synchronize summary counts in paper/jomission_lansa/CHECKLIST.md."""
+"""Validate and optionally synchronize summary counts in paper/_archive/jomission_lansa/CHECKLIST.md."""
 from __future__ import annotations
 
 import argparse
@@ -8,7 +8,7 @@ from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-CHECKLIST_PATH = ROOT / "paper" / "jomission_lansa" / "CHECKLIST.md"
+CHECKLIST_PATH = ROOT / "paper" / "_archive" / "jomission_lansa" / "CHECKLIST.md"
 
 ROW_RE = re.compile(
     r"^\| (d-\d{3}) \| ([^|]+) \| [^|]+ \| [^|]+ \| (\d+) \| (pending|done|semi-final|final) \|$",

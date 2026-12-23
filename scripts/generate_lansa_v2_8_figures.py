@@ -15,7 +15,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 EMERGENCE_JSON = ROOT / "results" / "lansa_emergence" / "emergence_e0_e4_summary.json"
 DIVERGENCE_JSON = ROOT / "results" / "lansa_divergence" / "proxy_lfp_divergence_and_raglio_summary.json"
 
-V28_DIR = ROOT / "paper" / "jomission_lansa_v2_8"
+V28_DIR = ROOT / "paper" / "_archive" / "jomission_lansa_v2_8"
 MAIN_FIG_DIR = V28_DIR / "figures"
 SUPP_FIG_DIR = V28_DIR / "supplement_figures"
 

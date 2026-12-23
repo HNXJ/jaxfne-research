@@ -12,8 +12,8 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 IN_JSON = ROOT / "results" / "fixation_boat" / "stage1_temporal_representation_and_objectives_2025.json"
-OUT_FIG1 = ROOT / "paper" / "jomission_fixation_v3" / "figures" / "fig_fixation_v3_temporal_representation_and_objectives.png"
-OUT_FIG2 = ROOT / "paper" / "jomission_fixation_v3" / "figures" / "fig_fixation_v3_bio_readout_learning.png"
+OUT_FIG1 = ROOT / "paper" / "_archive" / "jomission_fixation_v3" / "figures" / "fig_fixation_v3_temporal_representation_and_objectives.png"
+OUT_FIG2 = ROOT / "paper" / "_archive" / "jomission_fixation_v3" / "figures" / "fig_fixation_v3_bio_readout_learning.png"
 
 plt.rcParams.update({
     "font.size": 8.5,

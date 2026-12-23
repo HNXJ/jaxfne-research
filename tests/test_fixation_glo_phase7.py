@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 P7_JSON = ROOT / "results" / "fixation_boat" / "fixation_glo_phase7_fable_p0_v1.json"
-PAPER_DIR = ROOT / "paper" / "jomission_fixation_glo_v1"
+PAPER_DIR = ROOT / "paper" / "_archive" / "jomission_fixation_glo_v1"
 
 
 def test_fixation_phase7_firewall_and_seed_2026_lock() -> None:

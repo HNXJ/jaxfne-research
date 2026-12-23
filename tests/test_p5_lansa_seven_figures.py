@@ -8,7 +8,7 @@ import numpy as np
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 P5_JSON = ROOT / "results" / "lansa_divergence" / "lansa_p5_seven_figure_programme_v1.json"
-PAPER_DIR = ROOT / "paper" / "jomission_lansa_v4_herrera"
+PAPER_DIR = ROOT / "paper" / "_archive" / "jomission_lansa_v4_herrera"
 VIZ_DIR = ROOT / "results" / "viz" / "lansa_p5"
 
 

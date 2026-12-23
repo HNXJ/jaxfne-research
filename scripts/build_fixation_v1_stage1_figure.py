@@ -119,7 +119,7 @@ def main() -> None:
     ax.legend(loc="upper right", fontsize=7.5, frameon=True, framealpha=0.85)
     ax.grid(alpha=0.2)
 
-    out_path = ROOT / "paper/jomission_fixation_v1/figures/fig_fixation_v1_stage1_qualification.png"
+    out_path = ROOT / "paper/_archive/jomission_fixation_v1/figures/fig_fixation_v1_stage1_qualification.png"
     out_path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out_path, dpi=220)
     plt.close(fig)

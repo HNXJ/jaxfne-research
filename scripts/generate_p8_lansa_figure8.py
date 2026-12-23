@@ -21,7 +21,7 @@ if str(ROOT / "scripts") not in sys.path:
 from run_lansa_realizability_audit_and_spiking_transfer import CHANNELS, FREQS, PROTO
 
 P8_JSON = ROOT / "results/lansa_divergence/lansa_p8_scientific_closure_v1.json"
-OUT_FIG = ROOT / "paper/jomission_lansa_v4_herrera/figures/fig8_p8_nearfield_modes_and_ablations.png"
+OUT_FIG = ROOT / "paper/_archive/jomission_lansa_v4_herrera/figures/fig8_p8_nearfield_modes_and_ablations.png"
 
 
 def _col_norm(P: np.ndarray, mask: np.ndarray) -> np.ndarray:

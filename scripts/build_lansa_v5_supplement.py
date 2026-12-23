@@ -2,7 +2,7 @@
 """Generate all 12 supplementary figures for LANSA v5 (pure CPU, archived receipts only).
 
 Outputs:
-  paper/jomission_lansa_v5/supplement_figures/figS01..figS12.png
+  paper/_archive/jomission_lansa_v5/supplement_figures/figS01..figS12.png
 """
 from __future__ import annotations
 
@@ -34,7 +34,7 @@ P5_JSON = RES_DIR / "lansa_p5_seven_figure_programme_v1.json"
 P7_JSON = RES_DIR / "lansa_p7_mechanistic_dissection_v1.json"
 P8_JSON = RES_DIR / "lansa_p8_scientific_closure_v1.json"
 TENSOR_JSON = ROOT / "results" / "anatomy" / "macaque_population_tensor.json"
-OUT_DIR = ROOT / "paper" / "jomission_lansa_v5" / "supplement_figures"
+OUT_DIR = ROOT / "paper" / "_archive" / "jomission_lansa_v5" / "supplement_figures"
 
 plt.rcParams.update({
     "font.size": 8.5,

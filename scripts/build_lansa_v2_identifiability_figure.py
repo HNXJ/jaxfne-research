@@ -13,7 +13,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 ID_PATH = ROOT / "results/anatomy/lansa_identifiability_and_constraints.json"
 NOISE_PATH = ROOT / "results/anatomy/lansa_noise_and_identifiability.json"
-OUT_PATH = ROOT / "paper/jomission_lansa_v2/figures/fig_v2_identifiability_and_joint_constraints.png"
+OUT_PATH = ROOT / "paper/_archive/jomission_lansa_v2/figures/fig_v2_identifiability_and_joint_constraints.png"
 
 
 def main() -> None:

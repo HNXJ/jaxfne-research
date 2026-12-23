@@ -20,7 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SC = ROOT / "results/viz/paper_w7/band_scatter.json"
 D = ROOT / "results/laminar_e2"
-SEC = ROOT / "paper/jomission_lansa/sections"
+SEC = ROOT / "paper/_archive/jomission_lansa/sections"
 SETTING_WORDS = ("the setting", "selected setting", "confirmed setting", "frozen")
 
 

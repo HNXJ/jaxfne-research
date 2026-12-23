@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify paper/jomission_lansa_v2_2/{main,supplement}.tex against numerical receipts, frozen baselines, and jargon rules."""
+"""Verify paper/_archive/jomission_lansa_v2_2/{main,supplement}.tex against numerical receipts, frozen baselines, and jargon rules."""
 from __future__ import annotations
 
 import hashlib
@@ -16,11 +16,11 @@ if str(ROOT / "scripts") not in sys.path:
 from verify_lansa_v2_m3 import _extract_bib_keys, _extract_cited_keys, _tex_plain  # noqa: E402
 
 FROZEN_SHA256 = {
-    "paper/jomission_lansa_v2/main.pdf": "41d535be717f2a4db975c8115b0257b6c31243fa2df3aaf9d9e970fca5c6467a",
-    "paper/jomission_lansa_v2/supplement.pdf": "8babc06f73afda144a296442430832bbc0b12997f75172f17a64381c380a8c93",
-    "paper/jomission_lansa/main.pdf": "abb150e591655215baf69b32583e7332a62866cc5933d0305bbcc488a841d8f4",
-    "paper/jomission_lansa_v2_1/main.pdf": "c594c09f102b263eee99437f36fff238d5dcd9c37a851ca902b8921dff67081c",
-    "paper/jomission_lansa_v2_1/supplement.pdf": "513a8301abb321cfefce6668f6d8c0b3bc9431a26d64b3e7c69f58b94834e8d3",
+    "paper/_archive/jomission_lansa_v2/main.pdf": "41d535be717f2a4db975c8115b0257b6c31243fa2df3aaf9d9e970fca5c6467a",
+    "paper/_archive/jomission_lansa_v2/supplement.pdf": "8babc06f73afda144a296442430832bbc0b12997f75172f17a64381c380a8c93",
+    "paper/_archive/jomission_lansa/main.pdf": "abb150e591655215baf69b32583e7332a62866cc5933d0305bbcc488a841d8f4",
+    "paper/_archive/jomission_lansa_v2_1/main.pdf": "c594c09f102b263eee99437f36fff238d5dcd9c37a851ca902b8921dff67081c",
+    "paper/_archive/jomission_lansa_v2_1/supplement.pdf": "513a8301abb321cfefce6668f6d8c0b3bc9431a26d64b3e7c69f58b94834e8d3",
 }
 
 FORBIDDEN_JARGON = (
@@ -48,7 +48,7 @@ def verify() -> list[str]:
         if actual != expected:
             errors.append(f"Frozen artifact modified: {rel} ({actual} != {expected})")
 
-    v22_dir = ROOT / "paper/jomission_lansa_v2_2"
+    v22_dir = ROOT / "paper/_archive/jomission_lansa_v2_2"
     for req in ("main.tex", "main.pdf", "supplement.tex", "supplement.pdf", "refs.bib"):
         if not (v22_dir / req).exists():
             errors.append(f"Missing v2.2 artifact: {v22_dir / req}")

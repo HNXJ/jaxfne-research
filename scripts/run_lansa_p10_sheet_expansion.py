@@ -13,7 +13,7 @@ Evaluates:
 
 Outputs:
   - results/lansa_divergence/lansa_p10_sheet_expansion_v1.json
-  - paper/jomission_lansa_v5/supplement_figures/figS13_infinite_sheet_expansion_and_convergence.png
+  - paper/_archive/jomission_lansa_v5/supplement_figures/figS13_infinite_sheet_expansion_and_convergence.png
 """
 from __future__ import annotations
 
@@ -43,7 +43,7 @@ from run_lansa_realizability_audit_and_spiking_transfer import CHANNELS, FREQS, 
 
 P5_JSON = ROOT / "results" / "lansa_divergence" / "lansa_p5_seven_figure_programme_v1.json"
 OUT_JSON = ROOT / "results" / "lansa_divergence" / "lansa_p10_sheet_expansion_v1.json"
-OUT_FIG = ROOT / "paper" / "jomission_lansa_v5" / "supplement_figures" / "figS13_infinite_sheet_expansion_and_convergence.png"
+OUT_FIG = ROOT / "paper" / "_archive" / "jomission_lansa_v5" / "supplement_figures" / "figS13_infinite_sheet_expansion_and_convergence.png"
 
 R_BASE_MM = 0.80
 R_EXCL_MM = 0.030

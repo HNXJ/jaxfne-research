@@ -12,8 +12,8 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 IN_JSON = ROOT / "results/lansa_divergence/mode_selective_and_ephaptic_sweep_v1.json"
-OUT_MAIN = ROOT / "paper/jomission_lansa_v2_12/figures/fig12_mode_selective_and_ephaptic_sweep.png"
-OUT_SUPP = ROOT / "paper/jomission_lansa_v2_12/supplement_figures/figS32_mode_geometry_and_ephaptic_reopt.png"
+OUT_MAIN = ROOT / "paper/_archive/jomission_lansa_v2_12/figures/fig12_mode_selective_and_ephaptic_sweep.png"
+OUT_SUPP = ROOT / "paper/_archive/jomission_lansa_v2_12/supplement_figures/figS32_mode_geometry_and_ephaptic_reopt.png"
 
 
 def main() -> None:

@@ -12,8 +12,8 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 IN_JSON = ROOT / "results" / "lansa_divergence" / "complex_L_collective_modes_and_swaps_v1.json"
-OUT_MAIN = ROOT / "paper" / "jomission_lansa_v2_11" / "figures" / "fig11_complex_L_collective_modes_and_swaps.png"
-OUT_SUPP = ROOT / "paper" / "jomission_lansa_v2_11" / "supplement_figures" / "figS31_nyquist_resolvent_and_biophysical_sweep.png"
+OUT_MAIN = ROOT / "paper" / "_archive" / "jomission_lansa_v2_11" / "figures" / "fig11_complex_L_collective_modes_and_swaps.png"
+OUT_SUPP = ROOT / "paper" / "_archive" / "jomission_lansa_v2_11" / "supplement_figures" / "figS31_nyquist_resolvent_and_biophysical_sweep.png"
 
 plt.rcParams.update({
     "font.size": 8.5,

@@ -500,7 +500,7 @@ def q5_provenance_and_cost_benchmark() -> dict:
         pinned[m.group(1)] = m.group(2)
 
     runs_65 = ra.collect_runs()
-    e2x_dir = ROOT / "paper" / "jomission_lansa" / "data" / "weight_runs"
+    e2x_dir = ROOT / "paper" / "_archive" / "jomission_lansa" / "data" / "weight_runs"
     e2x_paths = sorted(e2x_dir.glob("e2x_*.npz"))
     all_paths = [p[2] for p in runs_65] + e2x_paths
 

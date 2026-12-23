@@ -8,8 +8,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 P3_JSON = ROOT / "results" / "lansa_divergence" / "lansa_herrera_phase3_v1.json"
-V3_TEX = ROOT / "paper" / "jomission_lansa_v3_herrera" / "main.tex"
-V3_PDF = ROOT / "paper" / "jomission_lansa_v3_herrera" / "main.pdf"
+V3_TEX = ROOT / "paper" / "_archive" / "jomission_lansa_v3_herrera" / "main.tex"
+V3_PDF = ROOT / "paper" / "_archive" / "jomission_lansa_v3_herrera" / "main.pdf"
 
 FORBIDDEN_CODENAMES = (
     re.compile(r"\bNode\s*0[bc]?\b"),

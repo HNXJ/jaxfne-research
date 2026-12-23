@@ -17,7 +17,7 @@ from matplotlib.patches import FancyBboxPatch, FancyArrowPatch, Circle, Polygon
 from scipy.signal import welch
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-OUT_DIR = ROOT / "paper" / "jomission_lansa_v2_4" / "figures"
+OUT_DIR = ROOT / "paper" / "_archive" / "jomission_lansa_v2_4" / "figures"
 
 C_EXC = "#c62828"   # Pyramidal / Excitatory
 C_PV = "#1565c0"    # Parvalbumin (PV) basket

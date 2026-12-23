@@ -4,7 +4,7 @@ from __future__ import annotations
 import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-V5_DIR = ROOT / "paper" / "jomission_lansa_v5"
+V5_DIR = ROOT / "paper" / "_archive" / "jomission_lansa_v5"
 SUPP_FIGS = V5_DIR / "supplement_figures"
 
 EXPECTED_SUPP_FIGS = [

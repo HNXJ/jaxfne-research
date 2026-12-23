@@ -4,7 +4,7 @@
 Pure analytical / CPU script (no GPU simulations, no empirical LFP fitting).
 Outputs:
   - results/lansa_divergence/lansa_campbell_anatomy_robustness_v1.json
-  - paper/jomission_lansa_v5/figures/fig9_v5_campbell_anatomy_robustness.png
+  - paper/_archive/jomission_lansa_v5/figures/fig9_v5_campbell_anatomy_robustness.png
 """
 from __future__ import annotations
 
@@ -45,7 +45,7 @@ TENSOR_JSON = ROOT / "results" / "anatomy" / "macaque_population_tensor.json"
 LFP_Y_JSON = ROOT / "docs" / "laminar_motif" / "data" / "lansa_lfp_Y.json"
 
 OUT_JSON = ROOT / "results" / "lansa_divergence" / "lansa_campbell_anatomy_robustness_v1.json"
-OUT_FIG9 = ROOT / "paper" / "jomission_lansa_v5" / "figures" / "fig9_v5_campbell_anatomy_robustness.png"
+OUT_FIG9 = ROOT / "paper" / "_archive" / "jomission_lansa_v5" / "figures" / "fig9_v5_campbell_anatomy_robustness.png"
 
 BASELINE_L = {"S": 0.35, "M": 0.12, "D": 0.85}
 BASELINE_D = {"S": 2.0, "M": 1.5, "D": 3.2}

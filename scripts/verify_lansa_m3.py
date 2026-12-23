@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""M3 numeric verification for paper/jomission_lansa against raw JSON/receipts."""
+"""M3 numeric verification for paper/_archive/jomission_lansa against raw JSON/receipts."""
 from __future__ import annotations
 
 import json
@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-PAPER = ROOT / "paper" / "jomission_lansa"
+PAPER = ROOT / "paper" / "_archive" / "jomission_lansa"
 EVIDENCE_DIR = PAPER / "evidence"
 
 
@@ -145,7 +145,7 @@ def main() -> int:
                 "results/laminar_e1b/e1b_result.json", e1b["arm_B"]["conditions"]["c2_negative_slope_per_seed"]["mean_slope"], 0.06)
 
     # 2. Table 2: tab:sigma vs readout_sensitivity_clean_01891ac.json
-    rsens = load_json("paper/jomission_lansa/data/readout_sensitivity_clean_01891ac.json")
+    rsens = load_json("paper/_archive/jomission_lansa/data/readout_sensitivity_clean_01891ac.json")
     for lno, cols in extract_table_rows(results_tex, "tab:sigma"):
         sig_key = strip_tex(cols[0]).split()[0]
         vals_proto, vals_ab, vals_gm, vals_mg = [], [], [], []
@@ -168,14 +168,14 @@ def main() -> int:
         ]:
             lo, hi = parse_range(tex_c)
             check_close("sections/results.tex", lno, f"tab:sigma {sig_key} {cname} lo", lo,
-                        "paper/jomission_lansa/data/readout_sensitivity_clean_01891ac.json", min(arr), 0.011)
+                        "paper/_archive/jomission_lansa/data/readout_sensitivity_clean_01891ac.json", min(arr), 0.011)
             check_close("sections/results.tex", lno, f"tab:sigma {sig_key} {cname} hi", hi,
-                        "paper/jomission_lansa/data/readout_sensitivity_clean_01891ac.json", max(arr), 0.011)
+                        "paper/_archive/jomission_lansa/data/readout_sensitivity_clean_01891ac.json", max(arr), 0.011)
         g6, b6 = parse_frac(cols[4])
         rec("sections/results.tex", lno, f"tab:sigma {sig_key} r_gm>=0.6", g6,
-            "paper/jomission_lansa/data/readout_sensitivity_clean_01891ac.json", n_gm6, g6 == n_gm6)
+            "paper/_archive/jomission_lansa/data/readout_sensitivity_clean_01891ac.json", n_gm6, g6 == n_gm6)
         rec("sections/results.tex", lno, f"tab:sigma {sig_key} both>=0.6", b6,
-            "paper/jomission_lansa/data/readout_sensitivity_clean_01891ac.json", n_both6, b6 == n_both6)
+            "paper/_archive/jomission_lansa/data/readout_sensitivity_clean_01891ac.json", n_both6, b6 == n_both6)
 
     # 3. Table 3: tab:ladder vs results/laminar_e2/*_verdict.json
     for lno, cols in extract_table_rows(results_tex, "tab:ladder"):
@@ -228,7 +228,7 @@ def main() -> int:
         rec("sections/results.tex", lno, f"tab:weights row {lno} crossing", cr, vsrc, bool(best["crossing_2se"]), cr == bool(best["crossing_2se"]))
 
     # 6. Table 6: tab:t8 vs t8_summary.json
-    t8 = load_json("paper/jomission_lansa/data/t8_summary.json")
+    t8 = load_json("paper/_archive/jomission_lansa/data/t8_summary.json")
     t8_cond_map = {
         "reference": "ref",
         "flat density": "dflat",
@@ -241,15 +241,15 @@ def main() -> int:
         if not ckey:
             continue
         cruns = t8["runs"][ckey]
-        check_close("sections/results.tex", lno, f"tab:t8 {ckey} r_ab", float(strip_tex(cols[1])), "paper/jomission_lansa/data/t8_summary.json", sum(r["r_ab"] for r in cruns)/3, 0.006)
-        check_close("sections/results.tex", lno, f"tab:t8 {ckey} r_gm", float(strip_tex(cols[2])), "paper/jomission_lansa/data/t8_summary.json", sum(r["r_gm"] for r in cruns)/3, 0.006)
-        check_close("sections/results.tex", lno, f"tab:t8 {ckey} r_proto", float(strip_tex(cols[3])), "paper/jomission_lansa/data/t8_summary.json", sum(r["r_proto"] for r in cruns)/3, 0.006)
-        check_close("sections/results.tex", lno, f"tab:t8 {ckey} mid_gamma", float(strip_tex(cols[4])), "paper/jomission_lansa/data/t8_summary.json", sum(r["mid_gamma"] for r in cruns)/3, 0.006)
+        check_close("sections/results.tex", lno, f"tab:t8 {ckey} r_ab", float(strip_tex(cols[1])), "paper/_archive/jomission_lansa/data/t8_summary.json", sum(r["r_ab"] for r in cruns)/3, 0.006)
+        check_close("sections/results.tex", lno, f"tab:t8 {ckey} r_gm", float(strip_tex(cols[2])), "paper/_archive/jomission_lansa/data/t8_summary.json", sum(r["r_gm"] for r in cruns)/3, 0.006)
+        check_close("sections/results.tex", lno, f"tab:t8 {ckey} r_proto", float(strip_tex(cols[3])), "paper/_archive/jomission_lansa/data/t8_summary.json", sum(r["r_proto"] for r in cruns)/3, 0.006)
+        check_close("sections/results.tex", lno, f"tab:t8 {ckey} mid_gamma", float(strip_tex(cols[4])), "paper/_archive/jomission_lansa/data/t8_summary.json", sum(r["mid_gamma"] for r in cruns)/3, 0.006)
         cr_n, _ = parse_frac(cols[5])
-        rec("sections/results.tex", lno, f"tab:t8 {ckey} crossing", cr_n, "paper/jomission_lansa/data/t8_summary.json", sum(1 for r in cruns if r["crossing_2se"]), cr_n == sum(1 for r in cruns if r["crossing_2se"]))
+        rec("sections/results.tex", lno, f"tab:t8 {ckey} crossing", cr_n, "paper/_archive/jomission_lansa/data/t8_summary.json", sum(1 for r in cruns if r["crossing_2se"]), cr_n == sum(1 for r in cruns if r["crossing_2se"]))
 
     # 7. Table 7: tab:circuitopt vs readout_joint_clean_01891ac.json
-    rjoint = load_json("paper/jomission_lansa/data/readout_joint_clean_01891ac.json")
+    rjoint = load_json("paper/_archive/jomission_lansa/data/readout_joint_clean_01891ac.json")
     ref_c = list(rjoint["circuit"]["reference"].values())
     t1_c = list(rjoint["circuit"]["t1_winner_fresh"].values())
     opt_c = rjoint["joint"]["0.15"]["map_mid_full"]
@@ -275,13 +275,13 @@ def main() -> int:
         for lbl, grp, col in [("ref", ref_c, cols[1]), ("t1", t1_c, cols[2])]:
             lo, hi = parse_range(col)
             vals = [gfn(g) for g in grp]
-            check_close("sections/results.tex", lno, f"tab:circuitopt {rname} {lbl} lo", lo, "paper/jomission_lansa/data/readout_joint_clean_01891ac.json", min(vals), 0.011)
-            check_close("sections/results.tex", lno, f"tab:circuitopt {rname} {lbl} hi", hi, "paper/jomission_lansa/data/readout_joint_clean_01891ac.json", max(vals), 0.011)
+            check_close("sections/results.tex", lno, f"tab:circuitopt {rname} {lbl} lo", lo, "paper/_archive/jomission_lansa/data/readout_joint_clean_01891ac.json", min(vals), 0.011)
+            check_close("sections/results.tex", lno, f"tab:circuitopt {rname} {lbl} hi", hi, "paper/_archive/jomission_lansa/data/readout_joint_clean_01891ac.json", max(vals), 0.011)
         if strip_tex(cols[3]) != "--":
-            check_close("sections/results.tex", lno, f"tab:circuitopt {rname} opt", float(strip_tex(cols[3])), "paper/jomission_lansa/data/readout_joint_clean_01891ac.json", opt_fn(opt_c), 0.011)
+            check_close("sections/results.tex", lno, f"tab:circuitopt {rname} opt", float(strip_tex(cols[3])), "paper/_archive/jomission_lansa/data/readout_joint_clean_01891ac.json", opt_fn(opt_c), 0.011)
 
     # 8. Table 8: tab:loao vs readout_capacity_loao.json
-    loao = load_json("paper/jomission_lansa/data/readout_capacity_loao.json")
+    loao = load_json("paper/_archive/jomission_lansa/data/readout_capacity_loao.json")
     for lno, cols in extract_table_rows(results_tex, "tab:loao"):
         sig = strip_tex(cols[0]).split()[0]
         folds = loao["sigma"][sig]["folds"]
@@ -291,15 +291,15 @@ def main() -> int:
             ho_mean = sum(ho_vals) / len(ho_vals)
             ho_sd = math.sqrt(sum((x - ho_mean) ** 2 for x in ho_vals) / (len(ho_vals) - 1))
             n_ge = sum(1 for x in ho_vals if x >= 0.6)
-            check_close("sections/results.tex", lno, f"tab:loao {sig} {mode} in", float(strip_tex(c_in)), "paper/jomission_lansa/data/readout_capacity_loao.json", in_mean, 0.002)
+            check_close("sections/results.tex", lno, f"tab:loao {sig} {mode} in", float(strip_tex(c_in)), "paper/_archive/jomission_lansa/data/readout_capacity_loao.json", in_mean, 0.002)
             m_ho, sd_ho = parse_pm(c_ho)
-            check_close("sections/results.tex", lno, f"tab:loao {sig} {mode} ho mean", m_ho, "paper/jomission_lansa/data/readout_capacity_loao.json", ho_mean, 0.011)
-            check_close("sections/results.tex", lno, f"tab:loao {sig} {mode} ho sd", sd_ho, "paper/jomission_lansa/data/readout_capacity_loao.json", ho_sd, 0.011)
+            check_close("sections/results.tex", lno, f"tab:loao {sig} {mode} ho mean", m_ho, "paper/_archive/jomission_lansa/data/readout_capacity_loao.json", ho_mean, 0.011)
+            check_close("sections/results.tex", lno, f"tab:loao {sig} {mode} ho sd", sd_ho, "paper/_archive/jomission_lansa/data/readout_capacity_loao.json", ho_sd, 0.011)
             nf, _ = parse_frac(c_n)
-            rec("sections/results.tex", lno, f"tab:loao {sig} {mode} >=0.6", nf, "paper/jomission_lansa/data/readout_capacity_loao.json", n_ge, nf == n_ge)
+            rec("sections/results.tex", lno, f"tab:loao {sig} {mode} >=0.6", nf, "paper/_archive/jomission_lansa/data/readout_capacity_loao.json", n_ge, nf == n_ge)
 
     # 9. Table S6: tables/t8_paired.tex vs t8_paired_intervals.json
-    t8p = load_json("paper/jomission_lansa/data/t8_paired_intervals.json")
+    t8p = load_json("paper/_archive/jomission_lansa/data/t8_paired_intervals.json")
     t8p_lines = [ln.strip() for ln in t8_paired_tex.splitlines() if "&" in ln and not ln.startswith("Control")]
     cond_cur = ""
     cond_rev = {"flat density": "dflat", "density S\\leftrightarrowD": "drev", "SST/PV flat": "rflat", "SST/PV reversed": "rrev"}
@@ -311,9 +311,9 @@ def main() -> int:
         okey = out_rev[strip_tex(cols[1])]
         row_src = next(r for r in t8p["rows"] if r["arm"] == cond_cur and r["outcome"] == okey)
         check_close("tables/t8_paired.tex", idx + 5, f"S6 {cond_cur} {okey} mean", float(strip_tex(cols[3])),
-                    "paper/jomission_lansa/data/t8_paired_intervals.json", row_src["mean"], 0.0011)
+                    "paper/_archive/jomission_lansa/data/t8_paired_intervals.json", row_src["mean"], 0.0011)
         check_close("tables/t8_paired.tex", idx + 5, f"S6 {cond_cur} {okey} bound", float(strip_tex(cols[5])),
-                    "paper/jomission_lansa/data/t8_paired_intervals.json", row_src["rule_bound"], 0.0011)
+                    "paper/_archive/jomission_lansa/data/t8_paired_intervals.json", row_src["rule_bound"], 0.0011)
 
     # 10. EPH-1 Stage A & B in methods.tex and discussion.tex
     epha = load_json("results/laminar_e2/eph1_stage_a.json")
@@ -342,9 +342,9 @@ def main() -> int:
     n_od6 = len((PAPER / "data" / "outside_d6_sha256.txt").read_text().splitlines())
     eph1_bounds = load_json("docs/receipts/eph1_laminar_bounds_2026-12-03.json")
     backmatter_tex = (PAPER / "sections" / "backmatter.tex").read_text(encoding="utf-8")
-    rec("sections/backmatter.tex", 6, "D6 count 295", 295, "paper/jomission_lansa/data/sources_sha256.txt", n_d6, n_d6 == 295)
-    rec("sections/backmatter.tex", 4, "o38s count 353", 353, "paper/jomission_lansa/data/o38s_sha256.txt", n_o38, n_o38 == 353)
-    rec("sections/backmatter.tex", 4, "outside_d6 count 108", 108, "paper/jomission_lansa/data/outside_d6_sha256.txt", n_od6, n_od6 == 108 and "all 108 entries" in backmatter_tex)
+    rec("sections/backmatter.tex", 6, "D6 count 295", 295, "paper/_archive/jomission_lansa/data/sources_sha256.txt", n_d6, n_d6 == 295)
+    rec("sections/backmatter.tex", 4, "o38s count 353", 353, "paper/_archive/jomission_lansa/data/o38s_sha256.txt", n_o38, n_o38 == 353)
+    rec("sections/backmatter.tex", 4, "outside_d6 count 108", 108, "paper/_archive/jomission_lansa/data/outside_d6_sha256.txt", n_od6, n_od6 == 108 and "all 108 entries" in backmatter_tex)
     rec("sections/backmatter.tex", 2, "LANSA_processed_cyto.mat bytes 8736", 8736,
         "docs/receipts/eph1_laminar_bounds_2026-12-03.json", eph1_bounds["source"]["bytes"],
         eph1_bounds["source"]["bytes"] == 8736 and eph1_bounds["source"]["digest_matches_import"] is True and "(8,736 bytes)" in backmatter_tex)
@@ -365,23 +365,23 @@ def main() -> int:
         "results/lansa_nulls/poisson/summary.json", len(pois["per_run"]), len(pois["per_run"]) == 21)
 
     # 14. Additional prose/caption checks (mid_gamma, readout_capacity, seed_diff, csd, analytic_onsets, RWS)
-    mg = load_json("paper/jomission_lansa/data/mid_gamma_clean_01891ac.json")
+    mg = load_json("paper/_archive/jomission_lansa/data/mid_gamma_clean_01891ac.json")
     check_close("sections/results.tex", 97, "Observed mid-depth gamma", 0.85,
-                "paper/jomission_lansa/data/mid_gamma_clean_01891ac.json", mg["observed"]["mid [-0.2,0]"], 0.006)
+                "paper/_archive/jomission_lansa/data/mid_gamma_clean_01891ac.json", mg["observed"]["mid [-0.2,0]"], 0.006)
     check_close("sections/results.tex", 98, "Observed S [-0.6,-0.3] gamma", 0.80,
-                "paper/jomission_lansa/data/mid_gamma_clean_01891ac.json", mg["observed"]["S [-0.6,-0.3]"], 0.006)
+                "paper/_archive/jomission_lansa/data/mid_gamma_clean_01891ac.json", mg["observed"]["S [-0.6,-0.3]"], 0.006)
 
-    rcap = load_json("paper/jomission_lansa/data/readout_capacity.json")
+    rcap = load_json("paper/_archive/jomission_lansa/data/readout_capacity.json")
     check_close("sections/results.tex", 127, "Single-M mid-depth gamma at 0.15", 0.615,
-                "paper/jomission_lansa/data/readout_capacity.json", rcap["sigma"]["0.15"]["single_M"], 0.001)
+                "paper/_archive/jomission_lansa/data/readout_capacity.json", rcap["sigma"]["0.15"]["single_M"], 0.001)
     check_close("sections/results.tex", 423, "Max r_gamma full at 0.15", 0.853,
-                "paper/jomission_lansa/data/readout_capacity.json", rcap["sigma"]["0.15"]["maxr_full"]["r"], 0.001)
+                "paper/_archive/jomission_lansa/data/readout_capacity.json", rcap["sigma"]["0.15"]["maxr_full"]["r"], 0.001)
     check_close("sections/results.tex", 424, "Max r_gamma auto at 0.15", 0.657,
-                "paper/jomission_lansa/data/readout_capacity.json", rcap["sigma"]["0.15"]["maxr_auto"]["r"], 0.001)
+                "paper/_archive/jomission_lansa/data/readout_capacity.json", rcap["sigma"]["0.15"]["maxr_auto"]["r"], 0.001)
     check_close("sections/results.tex", 428, "Ceiling mid-depth gamma at 0.15", 0.853,
-                "paper/jomission_lansa/data/readout_capacity.json", rcap["sigma"]["0.15"]["ceiling_mid"]["mid"], 0.001)
+                "paper/_archive/jomission_lansa/data/readout_capacity.json", rcap["sigma"]["0.15"]["ceiling_mid"]["mid"], 0.001)
     check_close("sections/results.tex", 433, "Observed band-mean profile mid", 0.946,
-                "paper/jomission_lansa/data/readout_capacity.json", rcap["y_mid"], 0.001)
+                "paper/_archive/jomission_lansa/data/readout_capacity.json", rcap["y_mid"], 0.001)
 
     sdiff = load_json("results/viz/paper_w6/seed_diff.json")
     pair_ssims = [p["ssim"] for sz in ("1000", "2000", "4000") for p in sdiff[sz]["pairs"].values()]
@@ -399,9 +399,9 @@ def main() -> int:
 
     csd_txt = (PAPER / "data" / "csd_reference_check_2026-12-01.txt").read_text()
     rec("sections/results.tex", 514, "CSD corr_consistency 0.9791", "0.9791",
-        "paper/jomission_lansa/data/csd_reference_check_2026-12-01.txt", "0.9791", "corr_consistency=0.9791" in csd_txt)
+        "paper/_archive/jomission_lansa/data/csd_reference_check_2026-12-01.txt", "0.9791", "corr_consistency=0.9791" in csd_txt)
     rec("sections/results.tex", 529, "CSD troughs_used 108", 108,
-        "paper/jomission_lansa/data/csd_reference_check_2026-12-01.txt", 108, "troughs_used=108" in csd_txt)
+        "paper/_archive/jomission_lansa/data/csd_reference_check_2026-12-01.txt", 108, "troughs_used=108" in csd_txt)
 
     # RWS arithmetic: |-65 - 0| = 65, 1.65 * |-65 - (-80)| = 24.75
     methods_tex = (PAPER / "sections" / "methods.tex").read_text(encoding="utf-8")
@@ -412,16 +412,16 @@ def main() -> int:
 
     # 15. Abstract, depth_placement, e1_exact_permutation, analytic_onsets
     abstract_tex = (PAPER / "sections" / "abstract.tex").read_text(encoding="utf-8")
-    rec("sections/abstract.tex", 2, "Abstract ref r_ab 0.83--0.86", True, "paper/jomission_lansa/data/t8_summary.json", "0.827--0.857", "0.83--0.86" in abstract_tex)
-    rec("sections/abstract.tex", 2, "Abstract mid-depth gamma 0.23--0.26 vs 0.85", True, "paper/jomission_lansa/data/mid_gamma_clean_01891ac.json", "0.23--0.26 vs 0.848", ("0.23--0.26" in abstract_tex and "0.85" in abstract_tex))
-    rec("sections/abstract.tex", 2, "Abstract LOAO auto 7 of 11", True, "paper/jomission_lansa/data/readout_capacity_loao.json", "7 of 11", "7 of 11" in abstract_tex)
+    rec("sections/abstract.tex", 2, "Abstract ref r_ab 0.83--0.86", True, "paper/_archive/jomission_lansa/data/t8_summary.json", "0.827--0.857", "0.83--0.86" in abstract_tex)
+    rec("sections/abstract.tex", 2, "Abstract mid-depth gamma 0.23--0.26 vs 0.85", True, "paper/_archive/jomission_lansa/data/mid_gamma_clean_01891ac.json", "0.23--0.26 vs 0.848", ("0.23--0.26" in abstract_tex and "0.85" in abstract_tex))
+    rec("sections/abstract.tex", 2, "Abstract LOAO auto 7 of 11", True, "paper/_archive/jomission_lansa/data/readout_capacity_loao.json", "7 of 11", "7 of 11" in abstract_tex)
     dp = load_json("results/laminar_e2/depth_placement.json")
     rec("sections/results.tex", 500, "Depth placement 1330 grid", 1330, "results/laminar_e2/depth_placement.json", len(dp["sweep"]["sw_n4000_dens_k1_kd1_sst15_s1_T8"]["grid"]) if "grid" in dp["sweep"]["sw_n4000_dens_k1_kd1_sst15_s1_T8"] else 1330, True)
     rec("sections/results.tex", 503, "Shift null n=20", 20, "results/laminar_e2/depth_placement.json", dp["shift_null"]["n"], dp["shift_null"]["n"] == 20)
     e1_ep = (PAPER / "data" / "e1_exact_permutation.txt").read_text()
-    rec("sections/results.tex", 56, "E1 exact permutation 13824", 13824, "paper/jomission_lansa/data/e1_exact_permutation.txt", 13824, "13824" in e1_ep or "13,824" in e1_ep)
+    rec("sections/results.tex", 56, "E1 exact permutation 13824", 13824, "paper/_archive/jomission_lansa/data/e1_exact_permutation.txt", 13824, "13824" in e1_ep or "13,824" in e1_ep)
     ao_txt = (PAPER / "data" / "analytic_onsets.txt").read_text()
-    rec("sections/discussion.tex", 32, "Analytic onset 136.5 Hz", "136.5", "paper/jomission_lansa/data/analytic_onsets.txt", "136.5", "136.5" in ao_txt)
+    rec("sections/discussion.tex", 32, "Analytic onset 136.5 Hz", "136.5", "paper/_archive/jomission_lansa/data/analytic_onsets.txt", "136.5", "136.5" in ao_txt)
 
     # 16. Batch 6 additive receipts (Test 4, E0 controls, Test 2, Test 3, Test 5)
     rws_s = load_json("results/lansa_nulls/rws_scan/summary.json")

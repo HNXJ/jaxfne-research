@@ -15,7 +15,7 @@ from jomission.anatomy.prospective_analysis import DEFAULT_LFP_Y
 ROOT = Path(__file__).resolve().parents[1]
 HIER_JSON = ROOT / "results/anatomy/lansa_hierarchy_and_t4_bounds.json"
 COH_JSON = ROOT / "results/anatomy/lansa_t4_coherence_and_asymmetry.json"
-OUT_PNG = ROOT / "paper/jomission_lansa_v2/figures/fig_v2_t4_coherence_and_asymmetry.png"
+OUT_PNG = ROOT / "paper/_archive/jomission_lansa_v2/figures/fig_v2_t4_coherence_and_asymmetry.png"
 
 
 def main() -> None:

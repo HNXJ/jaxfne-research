@@ -30,9 +30,9 @@ from jomission.anatomy.lansa_noise_and_identifiability import (  # noqa: E402
 )
 
 FROZEN_SHA256 = {
-    "paper/jomission_lansa_v2/main.pdf": "41d535be717f2a4db975c8115b0257b6c31243fa2df3aaf9d9e970fca5c6467a",
-    "paper/jomission_lansa_v2/supplement.pdf": "8babc06f73afda144a296442430832bbc0b12997f75172f17a64381c380a8c93",
-    "paper/jomission_lansa/main.pdf": "abb150e591655215baf69b32583e7332a62866cc5933d0305bbcc488a841d8f4",
+    "paper/_archive/jomission_lansa_v2/main.pdf": "41d535be717f2a4db975c8115b0257b6c31243fa2df3aaf9d9e970fca5c6467a",
+    "paper/_archive/jomission_lansa_v2/supplement.pdf": "8babc06f73afda144a296442430832bbc0b12997f75172f17a64381c380a8c93",
+    "paper/_archive/jomission_lansa/main.pdf": "abb150e591655215baf69b32583e7332a62866cc5933d0305bbcc488a841d8f4",
 }
 
 
@@ -57,7 +57,7 @@ def _balanced_5way_main_eta2(arr: np.ndarray, factor_names: list[str]) -> dict[s
 
 def _adjudicate_f1_missing_quadratic() -> dict[str, Any]:
     code_text = (ROOT / "jomission/anatomy/lansa_t4_analytical.py").read_text(encoding="utf-8")
-    supp_text = (ROOT / "paper/jomission_lansa_v2/supplement.tex").read_text(encoding="utf-8")
+    supp_text = (ROOT / "paper/_archive/jomission_lansa_v2/supplement.tex").read_text(encoding="utf-8")
     has_exact_code = "(ab*by - bb*ay) * xi + (aa*by - ab*ay) = 0" in code_text
     has_typo_supp = r"\sqrt{c + d\xi}" in supp_text and r"e\xi^2" not in supp_text
     return {
@@ -74,7 +74,7 @@ def _adjudicate_f1_missing_quadratic() -> dict[str, Any]:
 
 def _adjudicate_f2_fig3_mismatch() -> dict[str, Any]:
     fig_script = (ROOT / "scripts/build_lansa_v2_figures.py").read_text(encoding="utf-8")
-    main_tex = (ROOT / "paper/jomission_lansa_v2/main.tex").read_text(encoding="utf-8")
+    main_tex = (ROOT / "paper/_archive/jomission_lansa_v2/main.tex").read_text(encoding="utf-8")
     panel_order_ok = (
         "# Panel A: Stage 1 + Stage 2A" in fig_script
         and "# Panel B: Stage 2B" in fig_script
@@ -107,7 +107,7 @@ def _adjudicate_f3_gamma_band() -> dict[str, Any]:
     node0c = json.loads((ROOT / "results/lansa_nulls/node0c_factorial/summary.json").read_text(encoding="utf-8"))
     cl1_t2 = json.loads((ROOT / "results/laminar_pve_proxy/summary.json").read_text(encoding="utf-8")) if (ROOT / "results/laminar_pve_proxy/summary.json").exists() else None
     t3_s1 = json.loads((ROOT / "results/lansa_nulls/cl1_tier3_stage1/stage1_summary.json").read_text(encoding="utf-8"))
-    main_tex = (ROOT / "paper/jomission_lansa_v2/main.tex").read_text(encoding="utf-8")
+    main_tex = (ROOT / "paper/_archive/jomission_lansa_v2/main.tex").read_text(encoding="utf-8")
     return {
         "finding_id": "F3",
         "referee": "Referee 2 (efb88b63)",
@@ -409,7 +409,7 @@ def _adjudicate_f8_ols_power_and_exclusions() -> dict[str, Any]:
 
 def _adjudicate_f9_metadata_and_sst_baseline() -> dict[str, Any]:
     prox_text = (ROOT / "jomission/anatomy/prospective_analysis.py").read_text(encoding="utf-8")
-    main_text = (ROOT / "paper/jomission_lansa_v2/main.tex").read_text(encoding="utf-8")
+    main_text = (ROOT / "paper/_archive/jomission_lansa_v2/main.tex").read_text(encoding="utf-8")
     return {
         "finding_id": "F9",
         "referee": "Referee 1 & Referee 2",

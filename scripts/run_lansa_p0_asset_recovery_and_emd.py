@@ -191,15 +191,15 @@ def main() -> None:
     # 3. Recoverable historical LANSA asset inventory (verified existence)
     recoverable_assets = {
         "empirical_macaque_sl_maps": [
-            "paper/jomission_lansa_v2_12/figures/fig1_phenomenon_and_anatomy.png",
-            "paper/jomission_lansa_v2_12/supplement_figures/figS02_empirical_sl_maps_11areas.png",
-            "paper/jomission_lansa_v2_12/supplement_figures/figS03_empirical_band_profiles_11areas.png",
-            "paper/jomission_lansa_v2_12/supplement_figures/figS04_empirical_peaks_crossovers_similarity.png",
+            "paper/_archive/jomission_lansa_v2_12/figures/fig1_phenomenon_and_anatomy.png",
+            "paper/_archive/jomission_lansa_v2_12/supplement_figures/figS02_empirical_sl_maps_11areas.png",
+            "paper/_archive/jomission_lansa_v2_12/supplement_figures/figS03_empirical_band_profiles_11areas.png",
+            "paper/_archive/jomission_lansa_v2_12/supplement_figures/figS04_empirical_peaks_crossovers_similarity.png",
         ],
         "macaque_anatomy_and_connectivity": [
-            "paper/jomission_lansa_v2_12/supplement_figures/figS01_macaque_cortical_areas.png",
-            "paper/jomission_lansa_v2_12/supplement_figures/figS05_connectivity_matrix_and_kinetics.png",
-            "paper/jomission_lansa_v2_12/supplement_figures/figS25_macaque_anatomy_chen2023_heterogeneity.png",
+            "paper/_archive/jomission_lansa_v2_12/supplement_figures/figS01_macaque_cortical_areas.png",
+            "paper/_archive/jomission_lansa_v2_12/supplement_figures/figS05_connectivity_matrix_and_kinetics.png",
+            "paper/_archive/jomission_lansa_v2_12/supplement_figures/figS25_macaque_anatomy_chen2023_heterogeneity.png",
         ],
         "herrera_phase2_protocols": "results/lansa_divergence/lansa_herrera_phase2_v1.json",
         "saved_spiking_archives": [str(p.relative_to(ROOT)) for p in npz_paths],

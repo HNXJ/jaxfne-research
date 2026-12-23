@@ -2,7 +2,7 @@
 seeds 1-5). Implements the frozen decision rule only; no selection, threshold or outcome is added.
 
     python -B scripts/open38_section6.py OUT_JSON [--dir results/laminar_e2]
-        [--mid results/laminar_e2/o38s_s6_mid_gamma.json] [--t8 paper/jomission_lansa/data/t8_summary.json]
+        [--mid results/laminar_e2/o38s_s6_mid_gamma.json] [--t8 paper/_archive/jomission_lansa/data/t8_summary.json]
 
 Spec §6 / §5(c) / §4 items, each computed here:
 - pairing: paired by seed when every construction receipt shows identical E->E edge lists (§5a, §6), else Welch;
@@ -171,6 +171,6 @@ if __name__ == "__main__":
     ap.add_argument("out")
     ap.add_argument("--dir", default="results/laminar_e2")
     ap.add_argument("--mid", default="results/laminar_e2/o38s_s6_mid_gamma.json")
-    ap.add_argument("--t8", default="paper/jomission_lansa/data/t8_summary.json")
+    ap.add_argument("--t8", default="paper/_archive/jomission_lansa/data/t8_summary.json")
     a = ap.parse_args()
     sys.exit(main(a.out, Path(a.dir), Path(a.mid), Path(a.t8)))

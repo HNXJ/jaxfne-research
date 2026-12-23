@@ -1,7 +1,7 @@
 """Convert a W3 details file (<TAG>_details.md) to LaTeX tables for the paper.
 
 Usage:
-  python scripts/details_md_to_tex.py results/viz/paper_w3/<TAG>_details.md paper/jomission_lansa/tables/<TAG>_details.tex
+  python scripts/details_md_to_tex.py results/viz/paper_w3/<TAG>_details.md paper/_archive/jomission_lansa/tables/<TAG>_details.tex
 
 Every markdown table under a '## <section>' heading becomes one booktabs table (Parameters: a longtable, last),
 captioned with the section name. Cell text is escaped; values are copied, never recomputed. Prose lines are dropped
@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 # Wrapped parameter columns: ragged, so long words do not justify into wide gaps. The array package
-# (>{...} column syntax) is loaded in paper/jomission_lansa/main.tex.
+# (>{...} column syntax) is loaded in paper/_archive/jomission_lansa/main.tex.
 LONG_SPEC = (r"l>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{2.6cm}"
              r"l>{\raggedright\arraybackslash}p{6.2cm}")
 

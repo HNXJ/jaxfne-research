@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Mechanically verify paper/jomission_lansa_v2/main.tex against hashed JSON summaries."""
+"""Mechanically verify paper/_archive/jomission_lansa_v2/main.tex against hashed JSON summaries."""
 
 from __future__ import annotations
 
@@ -12,8 +12,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 FROZEN_PDF = (
-    ROOT / "paper/jomission_lansa/main.pdf"
-    if (ROOT / "paper/jomission_lansa/main.pdf").exists()
+    ROOT / "paper/_archive/jomission_lansa/main.pdf"
+    if (ROOT / "paper/_archive/jomission_lansa/main.pdf").exists()
     else ROOT / "paper/_archive/jomission_lansa/main.pdf"
 )
 FROZEN_SHA256 = "abb150e591655215baf69b32583e7332a62866cc5933d0305bbcc488a841d8f4"
@@ -58,8 +58,8 @@ def verify(tex_path: Path, bib_path: Path) -> list[str]:
 
     # 2. Artifacts existence
     v2_dir = (
-        ROOT / "paper/jomission_lansa_v2"
-        if (ROOT / "paper/jomission_lansa_v2").exists()
+        ROOT / "paper/_archive/jomission_lansa_v2"
+        if (ROOT / "paper/_archive/jomission_lansa_v2").exists()
         else ROOT / "paper/_archive/jomission_lansa_v2"
     )
     for rel in [
@@ -248,13 +248,13 @@ def main() -> int:
     parser.add_argument(
         "--tex-path",
         type=Path,
-        default=ROOT / "paper/jomission_lansa_v2/main.tex",
+        default=ROOT / "paper/_archive/jomission_lansa_v2/main.tex",
         help="Path to main.tex to verify.",
     )
     parser.add_argument(
         "--bib-path",
         type=Path,
-        default=ROOT / "paper/jomission_lansa_v2/refs.bib",
+        default=ROOT / "paper/_archive/jomission_lansa_v2/refs.bib",
         help="Path to refs.bib to verify.",
     )
     args = parser.parse_args()

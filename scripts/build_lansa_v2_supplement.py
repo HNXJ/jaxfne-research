@@ -1,4 +1,4 @@
-"""Programmatically generate paper/jomission_lansa_v2/supplement.tex from sealed JSON receipts."""
+"""Programmatically generate paper/_archive/jomission_lansa_v2/supplement.tex from sealed JSON receipts."""
 from __future__ import annotations
 
 import json
@@ -203,7 +203,7 @@ For fixed Stage~2B population profiles $\{{\phi_S, \phi_M, \phi_D\}}$ and target
 
 
 def main() -> None:
-    out_path = ROOT / "paper/jomission_lansa_v2/supplement.tex"
+    out_path = ROOT / "paper/_archive/jomission_lansa_v2/supplement.tex"
     out_path.write_text(build_supplement_tex(), encoding="utf-8")
     print(f"Wrote {out_path}")
 

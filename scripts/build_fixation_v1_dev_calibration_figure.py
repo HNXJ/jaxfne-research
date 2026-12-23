@@ -13,7 +13,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA_PATH = ROOT / "results/fixation_boat/dev_calibration_r1_r4_and_v1.json"
-OUT_PATH = ROOT / "paper/jomission_fixation_v1/figures/fig_fixation_v1_dev_calibration_v0_v1.png"
+OUT_PATH = ROOT / "paper/_archive/jomission_fixation_v1/figures/fig_fixation_v1_dev_calibration_v0_v1.png"
 
 
 def main() -> None:

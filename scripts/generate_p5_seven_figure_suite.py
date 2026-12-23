@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate all 7 P5 publication figures into paper/jomission_lansa_v4_herrera/figures/ and results/viz/lansa_p5/."""
+"""Generate all 7 P5 publication figures into paper/_archive/jomission_lansa_v4_herrera/figures/ and results/viz/lansa_p5/."""
 from __future__ import annotations
 
 import argparse
@@ -18,7 +18,7 @@ import numpy as np
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 P5_JSON = ROOT / "results" / "lansa_divergence" / "lansa_p5_seven_figure_programme_v1.json"
 PROTO_JSON = ROOT / "docs" / "laminar_motif" / "data" / "lansa_lfp_Y.json"
-OUT_PAPER = ROOT / "paper" / "jomission_lansa_v4_herrera" / "figures"
+OUT_PAPER = ROOT / "paper" / "_archive" / "jomission_lansa_v4_herrera" / "figures"
 OUT_VIZ = ROOT / "results" / "viz" / "lansa_p5"
 OUT_PAPER.mkdir(parents=True, exist_ok=True)
 OUT_VIZ.mkdir(parents=True, exist_ok=True)
@@ -558,7 +558,7 @@ def main() -> None:
     _plot_lyapunov_fig(p5["module_d_drive_2x2x2"], "S×M×D Drive", "drive_M", "drive_D", "drive_S", "fig6_lyapunov_dynamics_drive_2x2x2.png", extra_dict=p5["module_c_celltype_2x2x2"])
     if args.regenerate_fig7:
         make_fig7(p5, proto_Y, freqs, channels)
-        print("Generated all 7 P5 figures in paper/jomission_lansa_v4_herrera/figures/ and results/viz/lansa_p5/.")
+        print("Generated all 7 P5 figures in paper/_archive/jomission_lansa_v4_herrera/figures/ and results/viz/lansa_p5/.")
     else:
         print("Generated P5 figures 1-6 (Figure 7 frozen per owner directive).")
 

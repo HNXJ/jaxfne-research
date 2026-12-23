@@ -65,7 +65,7 @@ def test_p7_spec_invariants_and_blocks() -> None:
 
 
 def test_p7_lansa_v4_manuscript_parity() -> None:
-    paper_dir = ROOT / "paper" / "jomission_lansa_v4_herrera"
+    paper_dir = ROOT / "paper" / "_archive" / "jomission_lansa_v4_herrera"
     pdf = paper_dir / "main.pdf"
     assert pdf.exists() and pdf.stat().st_size > 100_000
     tex = (paper_dir / "main.tex").read_text(encoding="utf-8")

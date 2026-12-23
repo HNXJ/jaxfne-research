@@ -11,7 +11,7 @@ import matplotlib.pyplot as plt
 from matplotlib.ticker import FixedLocator, FixedFormatter, NullFormatter
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-OUT_DIR = ROOT / "paper" / "jomission_lansa_v2_6" / "supplement_figures"
+OUT_DIR = ROOT / "paper" / "_archive" / "jomission_lansa_v2_6" / "supplement_figures"
 
 C_EXC = "#c62828"
 C_PV = "#1565c0"

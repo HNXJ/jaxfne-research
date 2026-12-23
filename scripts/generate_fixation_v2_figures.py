@@ -13,8 +13,8 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 BIO_JSON = ROOT / "results" / "fixation_boat" / "stage1_oracle_convergence_and_bio_plasticity_2025.json"
 DIAG_JSON = ROOT / "results" / "fixation_boat" / "stage1_diagnostic_oracle_and_5factor_audit_2025.json"
-OUT_FIG1 = ROOT / "paper" / "jomission_fixation_v2" / "figures" / "fig_fixation_v2_oracle_cost_landscape.png"
-OUT_FIG2 = ROOT / "paper" / "jomission_fixation_v2" / "figures" / "fig_fixation_v2_five_factor_decomposition.png"
+OUT_FIG1 = ROOT / "paper" / "_archive" / "jomission_fixation_v2" / "figures" / "fig_fixation_v2_oracle_cost_landscape.png"
+OUT_FIG2 = ROOT / "paper" / "_archive" / "jomission_fixation_v2" / "figures" / "fig_fixation_v2_five_factor_decomposition.png"
 
 plt.rcParams.update({
     "font.size": 8.5,

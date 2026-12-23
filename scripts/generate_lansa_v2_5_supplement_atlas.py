@@ -18,7 +18,7 @@ from matplotlib.patches import FancyBboxPatch, Circle
 from scipy.signal import welch, csd
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-OUT_DIR = ROOT / "paper" / "jomission_lansa_v2_5" / "supplement_figures"
+OUT_DIR = ROOT / "paper" / "_archive" / "jomission_lansa_v2_5" / "supplement_figures"
 if str(ROOT / "scripts") not in sys.path:
     sys.path.insert(0, str(ROOT / "scripts"))
 

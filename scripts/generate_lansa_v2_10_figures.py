@@ -13,8 +13,8 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 REALIZ_JSON = ROOT / "results" / "lansa_divergence" / "realizability_audit_and_spiking_transfer_v1.json"
 ADEX_JSON = ROOT / "results" / "lansa_divergence" / "adex_transfer_and_area_residuals_v1.json"
-OUT_MAIN = ROOT / "paper" / "jomission_lansa_v2_10" / "figures" / "fig10_realizability_and_adex_transfer.png"
-OUT_SUPP = ROOT / "paper" / "jomission_lansa_v2_10" / "supplement_figures" / "figS30_nonnormality_loao_and_adex_eigenmodes.png"
+OUT_MAIN = ROOT / "paper" / "_archive" / "jomission_lansa_v2_10" / "figures" / "fig10_realizability_and_adex_transfer.png"
+OUT_SUPP = ROOT / "paper" / "_archive" / "jomission_lansa_v2_10" / "supplement_figures" / "figS30_nonnormality_loao_and_adex_eigenmodes.png"
 
 plt.rcParams.update({
     "font.size": 8.5,

@@ -14,7 +14,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 GN_JSON = ROOT / "results/fixation_boat/stage1_gain_noise_mechanism_2025.json"
 HB_JSON = ROOT / "results/fixation_boat/stage1_hmin_vs_bpred_and_normalizers_2025.json"
-OUT_PNG = ROOT / "paper/jomission_fixation_v1/figures/fig_fixation_v1_gain_noise_and_hmin.png"
+OUT_PNG = ROOT / "paper/_archive/jomission_fixation_v1/figures/fig_fixation_v1_gain_noise_and_hmin.png"
 
 
 def main() -> None:

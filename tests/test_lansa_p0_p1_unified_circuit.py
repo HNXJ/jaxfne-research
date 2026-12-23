@@ -45,8 +45,9 @@ def test_p0_emd_json_receipt_schema_and_assets() -> None:
     assert len(d["saved_l4_emd_results"]) == 3
     for key, val in d["recoverable_assets"].items():
         paths = [val] if isinstance(val, str) else val
-        for rel in paths:
-            assert (ROOT / rel).exists(), f"Missing asset {rel}"
+        for rel in paths:  # the receipt is sealed with the pre-archive location of paper/ folders
+            archived = rel.replace("paper/", "paper/_archive/", 1)
+            assert (ROOT / rel).exists() or (ROOT / archived).exists(), f"Missing asset {rel}"
 
 
 def test_p1_lansa_unified_circuit_receipt_invariants() -> None:

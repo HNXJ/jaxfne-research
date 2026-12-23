@@ -6,7 +6,7 @@ Pure CPU script evaluating strictly on the 5,000-neuron v5 Campbell + Rall cable
 
 Outputs:
   - results/lansa_divergence/lansa_v5_arborization_expression_v1.json
-  - paper/jomission_lansa_v5/supplement_figures/figS14_dendritic_arborization_and_expression.png
+  - paper/_archive/jomission_lansa_v5/supplement_figures/figS14_dendritic_arborization_and_expression.png
 """
 from __future__ import annotations
 
@@ -35,7 +35,7 @@ from run_lansa_realizability_audit_and_spiking_transfer import CHANNELS, FREQS  
 P5_JSON = ROOT / "results" / "lansa_divergence" / "lansa_p5_seven_figure_programme_v1.json"
 CAMPBELL_JSON = ROOT / "results" / "lansa_divergence" / "lansa_campbell_anatomy_robustness_v1.json"
 OUT_JSON = ROOT / "results" / "lansa_divergence" / "lansa_v5_arborization_expression_v1.json"
-OUT_FIG = ROOT / "paper" / "jomission_lansa_v5" / "supplement_figures" / "figS14_dendritic_arborization_and_expression.png"
+OUT_FIG = ROOT / "paper" / "_archive" / "jomission_lansa_v5" / "supplement_figures" / "figS14_dendritic_arborization_and_expression.png"
 
 
 def _build_custom_cable_operator(

@@ -48,7 +48,7 @@ def parse_seal_inputs() -> list[dict]:
         idx = int(m.group(1))
         tag = m.group(2)
         h = m.group(3)
-        npz_dir = ROOT / "paper" / "jomission_lansa" / "data" / "weight_runs" if idx >= 19 else mf.D
+        npz_dir = ROOT / "paper" / "_archive" / "jomission_lansa" / "data" / "weight_runs" if idx >= 19 else mf.D
         rows.append({
             "idx": idx,
             "tag": tag,

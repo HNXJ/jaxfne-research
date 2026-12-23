@@ -21,7 +21,7 @@ EMD_JSON = ROOT / "results" / "lansa_divergence" / "lansa_p0_asset_recovery_and_
 PROTO_JSON = ROOT / "docs" / "laminar_motif" / "data" / "lansa_lfp_Y.json"
 
 OUT_ATLAS = ROOT / "results" / "viz" / "lansa_p4"
-OUT_PAPER = ROOT / "paper" / "jomission_lansa_v4_herrera" / "figures"
+OUT_PAPER = ROOT / "paper" / "_archive" / "jomission_lansa_v4_herrera" / "figures"
 OUT_ATLAS.mkdir(parents=True, exist_ok=True)
 OUT_PAPER.mkdir(parents=True, exist_ok=True)
 

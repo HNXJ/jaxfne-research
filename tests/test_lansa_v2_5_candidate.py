@@ -18,8 +18,8 @@ def test_verify_lansa_v2_5_passes():
 
 
 def test_v2_5_cross_references_and_no_unattainable_bars():
-    mtxt = (ROOT / "paper" / "jomission_lansa_v2_5" / "main.tex").read_text(encoding="utf-8")
-    stxt = (ROOT / "paper" / "jomission_lansa_v2_5" / "supplement.tex").read_text(encoding="utf-8")
+    mtxt = (ROOT / "paper" / "_archive" / "jomission_lansa_v2_5" / "main.tex").read_text(encoding="utf-8")
+    stxt = (ROOT / "paper" / "_archive" / "jomission_lansa_v2_5" / "supplement.tex").read_text(encoding="utf-8")
     for s_idx in ["S1", "S5", "S9", "S12", "S15", "S16", "S18", "S20", "S22", "S25", "S26"]:
         assert s_idx in mtxt, f"Missing Supplementary Fig. {s_idx} cross-reference in main.tex"
     assert "Supplementary Fig.~\\ref{fig:s26}" in stxt

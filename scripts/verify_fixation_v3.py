@@ -9,10 +9,10 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-V3_DIR = ROOT / "paper" / "jomission_fixation_v3"
+V3_DIR = ROOT / "paper" / "_archive" / "jomission_fixation_v3"
 FROZEN_SHA256 = {
-    "paper/jomission_fixation_v1/main.pdf": "849e7d4feafe0992eb63849ce2c21500b5c078b0f471288d01c35a67021d5ef4",
-    "paper/jomission_fixation_v2/main.pdf": "cbda5ea75b9b4f4b93484c42a89fe92c88a15e9900eca0a7b4d14569294cfeb1",
+    "paper/_archive/jomission_fixation_v1/main.pdf": "849e7d4feafe0992eb63849ce2c21500b5c078b0f471288d01c35a67021d5ef4",
+    "paper/_archive/jomission_fixation_v2/main.pdf": "cbda5ea75b9b4f4b93484c42a89fe92c88a15e9900eca0a7b4d14569294cfeb1",
 }
 
 

@@ -7,7 +7,7 @@ import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 P10_JSON = ROOT / "results" / "lansa_divergence" / "lansa_p10_sheet_expansion_v1.json"
-FIG_S13 = ROOT / "paper" / "jomission_lansa_v5" / "supplement_figures" / "figS13_infinite_sheet_expansion_and_convergence.png"
+FIG_S13 = ROOT / "paper" / "_archive" / "jomission_lansa_v5" / "supplement_figures" / "figS13_infinite_sheet_expansion_and_convergence.png"
 
 
 def test_p10_infinite_sheet_expansion_and_t5_invariance() -> None:

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""D7: Audit rendered font sizes (pt at exact LaTeX print width) for every figure in paper/jomission_lansa."""
+"""D7: Audit rendered font sizes (pt at exact LaTeX print width) for every figure in paper/_archive/jomission_lansa."""
 from __future__ import annotations
 
 import re
