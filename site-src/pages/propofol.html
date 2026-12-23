@@ -1,0 +1,84 @@
+<h1>Multiscale Propofol</h1>
+<p class="page-subtitle">Endogenous 1.6&ndash;1.8 Hz TC&ndash;RE bandpass, cross-animal scaling, robust D-optimal OED, and residual primary-data requirements (v8)</p>
+
+<div class="warn-box">
+  <strong>Scope &amp; Release Hold:</strong> Non-clinical macaque modeling built on the public Bastos et al. (2021) <em>eLife</em> dataset (<code>public_preprocessed_empirical</code>, <code>session_metadata_schedule</code> stepped dosing schedules; 21 SUA + 21 disjoint coherence sessions, <em>n</em> = 2 animals, 0/21 recovery observations). <strong>No human clinical dosing claims.</strong> Manuscript PDF (<code>MS-PROPOFOL-V8</code>) remains <code>PENDING_OWNER_MANUSCRIPT_RELEASE</code> (metadata-only). Collaborator drafts are <code>DRAFT FOR OWNER REVIEW ONLY</code>.
+</div>
+
+<h2>1. Integrated Architecture &amp; Multiscale Pipeline</h2>
+<div class="arch-flow" aria-label="Integrated OCMA-Research to JaxFNE to JaxFNE-Research architecture">
+  <div class="arch-node">
+    <span class="arch-role">Methodology</span>
+    <strong>OCMA-Research</strong>
+    <code>HNXJ/ocma v0.1.0</code>
+    <span class="muted">PREE/GDSS, automata cycles, noncompensatory gating, evidence-class vs status-label separation</span>
+  </div>
+  <div class="arch-arrow" aria-hidden="true">&rarr;</div>
+  <div class="arch-node">
+    <span class="arch-role">Computational Framework</span>
+    <strong>JaxFNE</strong>
+    <code>v0.5.17 pinned / v0.5.18 dev</code>
+    <span class="muted">Volume-conserved PK&ndash;PD, Soplata TC&ndash;RE, cortical NMM, exact expm &amp; hybrid AD, CRN OED</span>
+  </div>
+  <div class="arch-arrow" aria-hidden="true">&rarr;</div>
+  <div class="arch-node">
+    <span class="arch-role">Scientific Application</span>
+    <strong>JaxFNE-Research</strong>
+    <code>jomission 0.1.0 &middot; v8 @ 519fa1cf</code>
+    <span class="muted">Public empirical calibration, Lean 4 proofs, Figures 1&ndash;17, Scientific Atlas &amp; dashboard</span>
+  </div>
+</div>
+
+<div class="eq-block">
+  IV Dosing Schedule (<code>sessionInfo</code>) &rarr; 3-Compartment Volume-Conserved PK &rarr; Hill PD Occupancy &rarr; Soplata (2017) TC&ndash;RE Rebound Oscillator (&alpha;<sub>T</sub>&middot;occ) &rarr; 4-Area Macaque Cortical NMM (vlPFC, FEF, 7b, CPB) &rarr; Poisson SUA / Debiased Welch Coherence / Kirchhoff-Conserved Dipolar EEG
+</div>
+
+<h2>2. Three-Tier Epistemic Separation &amp; Principal Findings</h2>
+<p>Every result below separates <strong>computational verification</strong> (numerical invariants), <strong>empirical correspondence</strong> (held-out fit to public data), and <strong>mechanistic identification</strong> (causal discrimination and honest nonidentifiability boundaries).</p>
+<div class="panel-slot" data-panel="propofol-epistemic-summary"></div>
+
+<h2>3. Endogenous 1.6&ndash;1.8 Hz Bandpass &amp; Open/Closed-Loop Degeneracy</h2>
+<div class="panel-slot" data-panel="propofol-bandpass-table"></div>
+
+<h2>4. Cross-Animal Allometric Transfer &amp; Robust D-Optimal OED (P7b)</h2>
+<div class="panel-slot" data-panel="propofol-xanimal-oed"></div>
+
+<h2>5. Publication Figures 16 &amp; 17</h2>
+<div class="panel-slot" data-panel="propofol-fig16"></div>
+<div class="panel-slot" data-panel="propofol-fig17"></div>
+
+<h2>6. Computational Verification Invariants</h2>
+<div class="panel-slot" data-panel="propofol-exact-checks"></div>
+
+<h2>7. Honest Limitations &amp; Preserved Negative Results</h2>
+<ul class="limitation-list">
+  <li><strong>Open- vs. closed-loop TC&ndash;RE degeneracy:</strong> On cortical-only coherence, bidirectional closed-loop <code>M5b</code> and open-loop <code>M5a</code> are statistically indistinguishable (paired difference <code>+0.0035</code>, 95% <em>t</em>-CI <code>[-0.00005, +0.0043]</code>, exact sign-flip <code>p = 0.09375</code>). This directly establishes why simultaneous thalamic recordings (<code>R1</code>) are required.</li>
+  <li><strong>Purely cortical adaptation fails:</strong> <code>M4</code> (no shared thalamic drive, no exogenous resonant oscillator) fails completely on held-out slow-wave coherence (<code>RMSE = 0.1101</code>, <code>&Delta;SW = &minus;0.0118</code>, worse than independent <code>M0</code> at <code>0.1039</code>).</li>
+  <li><strong>Preserved Liang (2015) permutation-entropy negative:</strong> Under the adiabatic 1st-order SDE and all five tested controls (bandpass, embedding/sampling, noise sweep, and 2nd-order synaptic PSPs), permutation entropy remained flat across awake, LOC, and recovery epochs.</li>
+  <li><strong>Small animal count &amp; missing recovery:</strong> Public dataset comprises <em>n</em> = 2 macaques (<code>Mary</code>, <code>MrJones</code>), disjoint SUA (21) and coherence (21) sessions, and 0/21 recovery observations; cross-animal transfer does not establish population-level generalization.</li>
+  <li><strong>Stepped dosing metadata &amp; structural <code>k<sub>e0</sub></code> ridge:</strong> Public <code>sessionInfo</code> logs provide stepped schedules rather than continuous pump-flow recordings, leaving the effect-site equilibration rate <code>k<sub>e0</sub></code> practically nonidentifiable (<code>0.05</code> vs. <code>0.456 min<sup>&minus;1</sup></code>).</li>
+  <li><strong>Non-clinical scope:</strong> All predictions and D-optimal schedules (<code>P7b_dopt_6seg</code>) apply solely to the macaque model envelope (<code>INTERPOLATION</code> on both ridges); no human clinical dosing claims are made.</li>
+</ul>
+
+<h2>8. Residual Primary-Data Requirements (R1&ndash;R4)</h2>
+<div class="table-wrap">
+  <table class="data">
+    <thead>
+      <tr><th>ID</th><th>Priority</th><th>Requested Measurement</th><th>Model Question Unlocked</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>R1</code></td><td>Essential</td><td>Simultaneous thalamic LFP/MUA paired with cortical arrays</td><td>Breaks <code>M5b</code> (closed-loop) vs. <code>M5a</code> (open-loop) cortical-only degeneracy (<code>p_sf = 0.09375</code>)</td></tr>
+      <tr><td><code>R2</code></td><td>Essential</td><td>Raw continuous IV pump-flow logs + exact session body weights</td><td>Resolves the <code>k<sub>e0</sub></code> ridge (<code>0.05</code> vs. <code>0.456 min<sup>&minus;1</sup></code>) and tests allometric scaling (<code>b = 0.50</code>)</td></tr>
+      <tr><td><code>R3</code></td><td>Essential</td><td>Raw continuous unbinned cortical LFP (+ laminar coordinates if U-probe), 2&ndash;3 sessions/animal</td><td>Enables CSD/spectrolaminar coupling, single-trial phase-amplitude coupling, and awake baseline validation</td></tr>
+      <tr><td><code>R4</code></td><td>Optional</td><td>Sparse blood/plasma propofol concentration assays</td><td>Provides independent PK clearance calibration beyond body-weight allometry</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>9. Authorized Artifacts, Repositories &amp; Collaborator Package</h2>
+<ul>
+  <li><strong>Ecosystem repositories:</strong> <a href="https://github.com/HNXJ/ocma" target="_blank" rel="noopener noreferrer">HNXJ/ocma</a> (<code>v0.1.0</code>) &middot; <a href="https://github.com/HNXJ/jaxfne" target="_blank" rel="noopener noreferrer">HNXJ/jaxfne</a> (<code>v0.5.17</code> pinned / <code>v0.5.18</code> dev tag) &middot; <a href="https://github.com/HNXJ/jaxfne-research" target="_blank" rel="noopener noreferrer">HNXJ/jaxfne-research</a> (<code>v8 @ 519fa1cf</code>, <code>v7 @ 092fcb32</code>, spec <code>298ecf65</code>).</li>
+  <li><strong>Atlas &amp; Dashboard:</strong> <a href="index.html">Atlas Home</a> &middot; <a href="manuscripts.html">Publications &amp; Allowlist Catalog</a> (<code>MS-PROPOFOL-V8</code> metadata-only record) &middot; <a href="https://hnxj.github.io/jaxfne-research/dashboard/" target="_blank" rel="noopener noreferrer">Interactive Tabbed Dashboard</a>.</li>
+  <li><strong>Three-Document Collaborator Package (<code>DRAFT FOR OWNER REVIEW ONLY</code> in <code>docs/programme/</code>):</strong> <code>EMAIL_REPLY_DRAFT_JASON_ANDRE_PROPOFOL_V8.md</code> &middot; <code>COLLABORATOR_TECHNICAL_PACKAGE_PROPOFOL_V1.md</code> &middot; <code>RESIDUAL_DATA_REQUEST_ANDRE_PROPOFOL_V2.md</code> (with companion <code>TRACEABILITY_JASON_PROPOFOL_REQUESTS.md</code>).</li>
+  <li><strong>Reproducibility entry points:</strong> <code>notebooks/propofol_multiscale_workflow.ipynb</code> (rapid receipt inspection) and <code>scripts/run_propofol_full_reproduction.py</code> / <code>notebooks/propofol_full_reproduction.ipynb</code> (from-scratch reproduction, 0 human dependencies).</li>
+</ul>

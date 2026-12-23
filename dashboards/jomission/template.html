@@ -203,6 +203,10 @@ const TABS = [
       <div class="card"><h2>Todo by status<small>${D.todo.length} items</small></h2>${hbars(Object.entries(todoBy).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({l: k, v, c: css("--" + tone(k))})))}
         <h2 style="margin-top:14px">Test tiers</h2>${hbars(D.tiers.map(t => t.passed == null ? {l: "tier " + t.tier, v: 0, t: t.status, c: css("--na")} : {l: "tier " + t.tier + " " + t.name, v: t.passed, t: `${t.passed}/${t.passed + t.failed}`, c: css(t.failed ? "--bad" : "--ok"), tip: `${t.name}: ${t.passed} passed, ${t.failed} failed, ${t.skipped ?? 0} skipped @ ${t.commit || "-"}`}))}</div>
     </div>
+    <div class="card" style="margin-top:12px"><h2>Integrated architecture<small>OCMA-Research &rarr; JaxFNE &rarr; JaxFNE-Research</small></h2>
+      <div class="tbl"><table><thead><tr><th>Layer</th><th>System</th><th>Repository</th><th>Version</th><th>SHA</th></tr></thead>
+      <tbody>${D.ecosystem.map(e => `<tr><td>${esc(e.layer)}</td><td><b>${esc(e.name)}</b></td><td class="code">${esc(e.repo)}</td><td>${esc(e.ver)}</td><td class="code">${esc(e.sha)}</td></tr>`).join("")}</tbody></table></div>
+      <p class="mut small" style="margin:8px 0 0">Scientific Atlas: <a href="../index.html">Atlas Home</a> &middot; <a href="../propofol.html">Multiscale Propofol (v8) Page</a> &middot; Three-tier epistemic separation: <b>Computational verification</b> &ne; <b>Empirical correspondence</b> &ne; <b>Mechanistic identification</b>.</p></div>
     <div class="card" style="margin-top:12px"><h2>Where the project stands</h2>
       <p class="note small"><b>${esc(S.next)}</b> ${esc(S.next_note)}</p>
       ${S.stopped ? `<p class="small"><b>Stopped because:</b> ${esc(typeof S.stopped === "string" ? S.stopped : JSON.stringify(S.stopped))}</p>` : ""}
@@ -239,6 +243,30 @@ const TABS = [
   ["results", "Results", () => `<div class="card"><h2>Results inventory<small>results/*.json · sealed and verdict fields</small></h2><div id="t-res"></div>
     <p class="mut small">${D.firewall.hidden.results} files withheld by the omission firewall.</p></div>`,
     () => table($("#t-res"), [{k: "path", h: "file", cls: "code"}, {k: "verdict", h: "verdict / status", f: v => v === "-" ? '<span class="mut">-</span>' : chip(v)}, {k: "sealed", h: "sealed", f: v => v ? chip("SEALED") : ""}, {k: "bytes", h: "bytes"}], D.results.map(r => ({...r, sealed: r.sealed})), {initial: {k: "path", d: 1}})],
+  ["propofol", "Propofol v8", () => {
+    const P = D.propofol;
+    return `
+    <div class="grid kpis">
+      ${kpi(P.v8_commit, "Propofol v8 commit")}
+      ${kpi(P.models.find(m => m.id === "M5a_endog_tc_openloop").rmse.toFixed(4), "M5a RMSE (R_bp " + P.models.find(m => m.id === "M5a_endog_tc_openloop").r_bp.toFixed(3) + ")")}
+      ${kpi(P.xanimal.a50_m2j.toFixed(3) + " / " + P.xanimal.a50_j2m.toFixed(3), "b=0.50 M->J / J->M")}
+      ${kpi(P.protocols.find(x => x.id === "P7b_dopt_6seg").k05.toFixed(2) + " / " + P.protocols.find(x => x.id === "P7b_dopt_6seg").k456.toFixed(2), "P7b log det(F) both ridges")}
+    </div>
+    <p class="note small" style="margin-top:10px"><b>Scope:</b> Non-clinical macaque modeling on public Bastos et al. (2021) <i>eLife</i> (${esc(P.source_class)}, ${esc(P.schedule_provenance)}). Manuscript PDF held (<code>PENDING_OWNER_MANUSCRIPT_RELEASE</code>). Open the full narrative &amp; Figures 16&ndash;17 at <a href="../propofol.html">Scientific Atlas &rarr; Multiscale Propofol</a>.</p>
+    <div class="grid two" style="margin-top:12px">
+      <div class="card"><h2>Three-tier verification</h2><div class="tbl"><table><thead><tr><th>Tier</th><th>Status &amp; Key Evidence</th></tr></thead><tbody>
+        <tr><td><b>Computational verification</b></td><td class="small">PK mass balance <code>${P.checks.pk_30s.toExponential(2)}</code> (30 s); M5b SDE mean <code>${P.checks.m5b_sde_mean.toExponential(2)}</code>; zero-drive null <code>${P.checks.m5b_zero_null.toExponential(2)}</code>.</td></tr>
+        <tr><td><b>Empirical correspondence</b></td><td class="small">Empirical peak <code>${P.emp_f_pk.toFixed(2)} Hz</code>, <code>R_bp=${P.emp_r_bp.toFixed(3)}</code>. Allometry <code>b=0.50</code>: M&rarr;J <code>${P.xanimal.a50_m2j}</code>, J&rarr;M <code>${P.xanimal.a50_j2m}</code> (EC50 <code>${P.xanimal.ec50_m}/${P.xanimal.ec50_j}</code>). +1-scalar EC50: <code>${P.xanimal.one_m2j}/${P.xanimal.one_j2m}</code>.</td></tr>
+        <tr><td><b>Mechanistic identification</b></td><td class="small">Endogenous TC&ndash;RE rebound separates sharply from cortical-only M4; however M5b vs M5a is indistinguishable on cortical-only coherence (diff <code>+${P.m5b_vs_m5a.diff}</code>, t-CI <code>[${P.m5b_vs_m5a.t_lo}, ${P.m5b_vs_m5a.t_hi}]</code>, <code>p_sf=${P.m5b_vs_m5a.p_sf}</code>), proving <b>R1</b> (simultaneous thalamus) is needed.</td></tr>
+      </tbody></table></div></div>
+      <div class="card"><h2>Bandpass ladder (24 unseen seeds)</h2><div class="tbl"><table><thead><tr><th>Model</th><th>RMSE</th><th>&Delta;SW</th><th>r_sw</th><th>f_pk</th><th>R_bp</th></tr></thead><tbody>
+        ${P.models.map(m => `<tr><td class="code">${esc(m.id)}</td><td>${m.rmse.toFixed(4)}</td><td>${m.dsw.toFixed(4)}</td><td>${m.r_sw.toFixed(3)}</td><td>${m.f_pk ?? "-"}</td><td>${m.r_bp ?? "-"}</td></tr>`).join("")}
+      </tbody></table></div></div>
+    </div>
+    <div class="card" style="margin-top:12px"><h2>Cross-ridge 4-param FIM D-optimality (P1&ndash;P7b)</h2><div class="tbl"><table><thead><tr><th>Protocol</th><th>k_e0=0.05</th><th>k_e0=0.456</th><th>Mean</th></tr></thead><tbody>
+      ${P.protocols.map(x => `<tr><td class="code">${esc(x.id)}</td><td>${x.k05.toFixed(2)} (${esc(x.k05_reg)})</td><td>${x.k456.toFixed(2)} (${esc(x.k456_reg)})</td><td>${x.mean.toFixed(2)}</td></tr>`).join("")}
+    </tbody></table></div><p class="mut small">P7b B=30 suppression 95% CI: <code>[${P.p7b_ci95_dB[0]}, ${P.p7b_ci95_dB[1]}] dB</code>. Residual data request: <b>R1</b> simultaneous thalamus, <b>R2</b> continuous pump logs + weights, <b>R3</b> raw unbinned cortical LFP, <b>R4</b> optional plasma assays.</p></div>`;
+  }],
   ["boat", "Fixation boat", () => `<p class="mut small" style="margin:0 0 8px">LIF laminar fixation-boat task: <span class="code">dashboards/jaxfne_fixation_boat/index.html</span>, embedded unchanged. <a href="../jaxfne_fixation_boat/index.html" target="_blank" rel="noopener">Open alone ↗</a></p><div class="boatwrap" id="boat"></div>`,
     () => { const b = $("#boat"); if (!b.firstChild) b.appendChild(el("iframe", {src: "../jaxfne_fixation_boat/index.html", title: "fixation boat", loading: "lazy"})); }],
 ];

@@ -131,6 +131,83 @@ def seals() -> list[dict]:
     return out
 
 
+def propofol_v8() -> dict:
+    v8 = jload("results/propofol/propofol_v8_automata_qual_v1.json")
+    b4 = jload("results/propofol/propofol_v7_block4_exact_checks_v1.json")
+    b1 = v8["block1_endog_bandpass"]
+    b2 = v8["block2_cross_animal_decomp"]
+    b3 = v8["block3_identifiability_and_p7b_oed"]
+    models = []
+    for mid in ("M0_indep", "M4_endog_cort_exc_adapt", "M1c_exog_res", "M5a_endog_tc_openloop", "M5b_endog_tc_closedloop"):
+        m = b1["models"][mid]
+        bp = m.get("bandpass_metrics") or {}
+        models.append({
+            "id": mid,
+            "rmse": round(float(m["inband_rmse_seedavg"]), 4),
+            "ci_lo": round(float(m["inband_rmse_session_ci95"][0]), 4),
+            "ci_hi": round(float(m["inband_rmse_session_ci95"][1]), 4),
+            "dsw": round(float(m["delta_slow_mean"]), 4),
+            "r_sw": round(float(m["r_pair_slow"]), 3),
+            "f_pk": round(float(bp["peak_freq_hz"]), 2) if "peak_freq_hz" in bp else None,
+            "r_bp": round(float(bp["bandpass_prominence_ratio"]), 3) if "bandpass_prominence_ratio" in bp else None,
+        })
+    protos = []
+    for pid, p in b3["protocols_cross_ridge"].items():
+        k05, k456 = p["at_ke0_0p05"], p["at_ke0_0p456"]
+        protos.append({
+            "id": pid,
+            "k05": round(float(k05["fim_logdet_norm"]), 2),
+            "k05_reg": k05["domain_regime"],
+            "k456": round(float(k456["fim_logdet_norm"]), 2),
+            "k456_reg": k456["domain_regime"],
+            "mean": round(0.5 * (float(k05["fim_logdet_norm"]) + float(k456["fim_logdet_norm"])), 2),
+        })
+    a50 = b2["allometric_ablation_causal_anchored"]["exp_0.50"]
+    deg = b1["primary_contrasts_m3_holm"]["M5b_minus_M5a"]
+    return {
+        "schema": v8["schema_version"],
+        "v7_commit": "092fcb32",
+        "v8_spec_commit": "298ecf65",
+        "v8_commit": "519fa1cf",
+        "source_class": v8["data_source_class"],
+        "schedule_provenance": v8["dosing_schedule_provenance"],
+        "emp_f_pk": float(b1["emp_heldout_bandpass_metrics"]["peak_freq_hz"]),
+        "emp_r_bp": round(float(b1["emp_heldout_bandpass_metrics"]["bandpass_prominence_ratio"]), 3),
+        "models": models,
+        "m5b_vs_m5a": {
+            "diff": round(float(deg["mean_diff_seedavg"]), 4),
+            "t_lo": round(float(deg["paired_t_ci95"][0]), 5),
+            "t_hi": round(float(deg["paired_t_ci95"][1]), 5),
+            "p_sf": round(float(deg["exact_sign_flip_p"]), 5),
+        },
+        "xanimal": {
+            "v7_m2j": round(float(b2["v7_global_hb_baseline"]["mary_to_mrjones"]["oos_loss_mean"]), 3),
+            "v7_j2m": round(float(b2["v7_global_hb_baseline"]["mrjones_to_mary"]["oos_loss_mean"]), 3),
+            "a50_m2j": round(float(a50["mary_to_mrjones"]["oos_loss_mean"]), 3),
+            "a50_j2m": round(float(a50["mrjones_to_mary"]["oos_loss_mean"]), 3),
+            "ec50_m": round(float(a50["ec50_mary"]), 2),
+            "ec50_j": round(float(a50["ec50_mrjones"]), 2),
+            "one_m2j": round(float(b2["one_scalar_ec50_transfer"]["mary_to_mrjones_ec50_only"]["oos"]["oos_loss_mean"]), 3),
+            "one_j2m": round(float(b2["one_scalar_ec50_transfer"]["mrjones_to_mary_ec50_only"]["oos"]["oos_loss_mean"]), 3),
+        },
+        "protocols": protos,
+        "p7b_ci95_dB": [round(float(x), 2) for x in b3["p7b_suppression_dB_boot_ci95_b30"]],
+        "checks": {
+            "pk_30s": float(b4["exact_pk_mass_balance_k_plus_3"]["dt_30s"]["exact_mass_balance_rel_err"]),
+            "m5b_sde_mean": float(b1["exact_controls_M5b"]["paired_brownian_sde_abs_mean_diff"]),
+            "m5b_zero_null": float(b1["exact_controls_M5b"]["matched_prng_zero_drive_null_max_abs_dcoh"]),
+        },
+    }
+
+
+def ecosystem() -> list[dict]:
+    return [
+        {"layer": "Methodology", "name": "OCMA-Research", "repo": "HNXJ/ocma", "ver": "v0.1.0", "sha": "a9eb7217"},
+        {"layer": "Computational Framework", "name": "JaxFNE", "repo": "HNXJ/jaxfne", "ver": "v0.5.17 / v0.5.18 dev", "sha": "13d516db"},
+        {"layer": "Scientific Application", "name": "JaxFNE-Research", "repo": "HNXJ/jaxfne-research", "ver": "0.1.0 (jomission)", "sha": "dev"},
+    ]
+
+
 def data() -> dict:
     rows = checklist_rows()
     check_checklist_summary(rows)
@@ -150,6 +227,8 @@ def data() -> dict:
         "tiers": rec["tiers"],
         **sections,
         "lansa": {"cost": cost(), "m3": m3(), "reviews": reviews(), "seals": seals()},
+        "ecosystem": ecosystem(),
+        "propofol": propofol_v8(),
     }
     if hit({k: v for k, v in out.items() if k != "built"}):
         raise ValueError("omission firewall: a hit survived filtering")
