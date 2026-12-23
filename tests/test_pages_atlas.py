@@ -182,13 +182,23 @@ def test_propofol_v8_atlas_page_and_bundle(tmp_path):
     prop_html = (out / "propofol.html").read_text(encoding="utf-8")
     assert "<h1>Multiscale Propofol</h1>" in prop_html
     assert "PENDING_OWNER_MANUSCRIPT_RELEASE" in prop_html
-    assert "assets/media/propofol/fig16_v7_automata_qualification.png" in prop_html
-    assert "assets/media/propofol/fig17_v8_endog_bandpass_xanimal_oed.png" in prop_html
+    assert "<svg " in prop_html
+    assert "https://jaxfne.readthedocs.io/en/latest/" in prop_html
+    assert "https://github.com/HNXJ/ocma" in prop_html
 
-    for name in ("fig16_v7_automata_qualification.png", "fig17_v8_endog_bandpass_xanimal_oed.png"):
-        built = out / "assets/media/propofol" / name
-        src = REPO / "results/propofol" / name
-        assert built.is_file()
+    expected_media = [
+        ("paper/jomission_propofol_multiscale/figures/fig1_component_qual_and_pe_dissection.png", "paper/jomission_propofol_multiscale/figures/fig1_component_qual_and_pe_dissection.png"),
+        ("paper/jomission_propofol_multiscale/figures/fig6_closed_loop_pac_popsize_eeg_audit.png", "paper/jomission_propofol_multiscale/figures/fig6_closed_loop_pac_popsize_eeg_audit.png"),
+        ("propofol/fig9_v2_silencing_and_m0_m4_coherence_ladder.png", "results/propofol/fig9_v2_silencing_and_m0_m4_coherence_ladder.png"),
+        ("propofol/fig12_v4_heterog_suppression_and_6model_ladder.png", "results/propofol/fig12_v4_heterog_suppression_and_6model_ladder.png"),
+        ("propofol/fig16_v7_automata_qualification.png", "results/propofol/fig16_v7_automata_qualification.png"),
+        ("propofol/fig17_v8_endog_bandpass_xanimal_oed.png", "results/propofol/fig17_v8_endog_bandpass_xanimal_oed.png"),
+    ]
+    for rel_media, rel_src in expected_media:
+        assert f"assets/media/{rel_media}" in prop_html
+        built = out / "assets/media" / rel_media
+        src = REPO / rel_src
+        assert built.is_file(), f"Missing built media: {built}"
         assert built.read_bytes() == src.read_bytes()
 
     bundle = json.loads((out / "data/atlas/atlas_bundle.json").read_text(encoding="utf-8"))

@@ -14,10 +14,10 @@
   urlcolor=blue!50!black
 }
 
-\title{Mass-Conserving Multiscale Propofol Modeling Separates\\
-Cortical Slowing from Unestablished Closed-Loop Thalamic PAC}
+\title{Multiscale Macaque Propofol Modeling Links Endogenous Thalamocortical\\
+Rebound to Cortical Slow-Wave Coherence While Exposing Open-Loop Degeneracy}
 \author{HN}
-\date{Exploratory Draft --- December 2026}
+\date{Working Draft --- December 2026}
 
 \begin{document}
 \maketitle
@@ -81,8 +81,22 @@ matched fast Ornstein--Uhlenbeck rival even at exact equalized in-band power
 ($\Delta=-0.0761$ $[-0.0897, -0.0601]$). Active closed-loop thalamocortical
 models yield weak debiased cortico-thalamic slow coherence ($0.036$--$0.048$),
 and all recovery predictions remain model extrapolation because zero of 21
-released sessions span drug offset or behavioral recovery. No human clinical
-claims are made.
+released sessions span drug offset or behavioral recovery. Extending the
+circuit with propofol-dependent T-current rebound self-excitation
+($\alpha_T=1.25$, $f_d=1.62\,\mathrm{Hz}$, $Q_{\mathrm{LOC}}=1.21$, driven
+solely by white noise) reproduces the held-out $1.6$--$1.8\,\mathrm{Hz}$
+bandpass peak (open-loop RMSE $0.0122$, $R_{\mathrm{bp}}=1.159$; closed-loop
+$0.0158$, $1.141$ vs.\ empirical $1.199$), whereas purely cortical
+excitation--adaptation fails ($0.1101$, $\Delta_{\mathrm{sw}}=-0.0118$).
+Open- and closed-loop thalamocortical dynamics remain statistically
+indistinguishable on cortical-only coherence ($\Delta=+0.0035$,
+$p_{\mathrm{sf}}=0.09375$), demonstrating why simultaneous thalamic recordings
+are required. Causal pre-drug awake anchoring with allometric scaling
+($b=0.50$) lowers both cross-animal transfer directions ($3.111\to 1.531$ and
+$11.723\to 7.091$), and a constrained six-segment infusion schedule achieves
+the highest normalized four-parameter Fisher information across both
+$k_{e0}$ ridges ($17.70$ and $15.78$, interpolation on both). No human
+clinical claims are made.
 \end{abstract}
 
 \section{Introduction}
@@ -95,7 +109,7 @@ coupling a three-compartment pharmacokinetic (PK) and effect-site model
 \cite{soplata2017}, and cortical neural mass dynamics \cite{liang2015} to
 macaque propofol recordings \cite{bastos2021,eisen2024,xiong2024}.
 
-Here we evaluate four scientific questions within a strictly noncompensatory
+Here we evaluate four scientific questions under strict held-out and conservation criteria:
 qualification framework: (1) whether each component satisfies exact physical
 conservation and reproduces its reference dynamics; (2) whether genuine
 closed-loop TC--RE feedback produces a robust cortical phase-amplitude coupling
@@ -382,7 +396,7 @@ $\operatorname{tr}(\mathbf{F}_{\mathrm{cov}}^{\mathrm{unb}})=4233.6$ exceeds
 the null 95th percentile ($92.2$) by $46\times$.
 
 \subsection{Agent-Native Reproducibility}
-We provide both a rapid receipt-inspection notebook ($<1\,\mathrm{s}$) and a
+We provide both a rapid archived-summary inspection notebook ($<1\,\mathrm{s}$) and a
 full from-scratch computational reproduction pipeline (reads zero archived
 result files; runs in $\approx 11\,\mathrm{s}$ CPU \texttt{float64}). A fresh
 independent agent executing solely from documented public interfaces verified
@@ -541,7 +555,7 @@ macaque modeling predictions.
 Evaluated under identical held-out Bastos~(2021) metrics (Figure~\ref{fig:fig10}C--D),
 held-out error decreases monotonically from the legacy prototype reconstruction
 (Arm~1: $\mathrm{RMSE}=2.925\,\mathrm{Hz}$, $R^2=0.263$, $-2.27\,\mathrm{dB}$,
-$0/9$ defects caught) to the uncriticized v1 baseline (Arm~2: $2.160\,\mathrm{Hz}$,
+$0/9$ defects caught) to the uncriticized baseline (Arm~2: $2.160\,\mathrm{Hz}$,
 $R^2=0.598$, $-3.92\,\mathrm{dB}$, $3/9$) and the dual-gate residual-driven
 workflow (Arm~3: $1.681\,\mathrm{Hz}$, $R^2=0.757$, $-9.66\,\mathrm{dB}$, $9/9$).
 Because token and API costs were not metered across historical runs, they are
@@ -552,7 +566,7 @@ than a randomized human-engineer trial.
 \centering
 \includegraphics[width=\textwidth]{figures/fig9_v2_silencing_and_m0_m4_coherence_ladder.png}
 \caption{Residual-driven mechanistic discovery: (A) held-out four-area firing-rate
-trajectory comparing v1 sigmoid and v2 tonic $\mathrm{GABA_A}$ models; (B) regional
+trajectory comparing initial sigmoid and tonic $\mathrm{GABA_A}$ models; (B) regional
 silencing floor repair across PFC, FEF, PPC, and STG; (C) 21-session DBS timing
 audit (full $[120,900]\,\mathrm{s}$ vs.\ strictly pre-DBS); (D) five-model
 (\texttt{M0}--\texttt{M4}) competing ladder across five unseen evaluation seeds.}
@@ -579,11 +593,11 @@ dimensions of the same 42 public Bastos~(2021) \cite{bastos2021} files
 (Figure~\ref{fig:fig11}):
 
 \begin{enumerate}
-  \item \textbf{Statistical caveats on v2:} Treating $4{,}260$ serially
-  correlated $5\,\mathrm{s}$ bins as independent in the v2 profile likelihood
+  \item \textbf{Statistical caveats on the initial empirical fit:} Treating $4{,}260$ serially
+  correlated $5\,\mathrm{s}$ bins as independent in the profile likelihood
   understates uncertainty (the Part~C $\mathrm{EC}_{50}$ and $n_H$ intervals
-  exclude Part~A point estimates); v2 Fisher conditioning ($2.37\times 10^{8}$)
-  is far stiffer than v1 ($2.58\times 10^{4}$); zero of eight paired five-seed
+  exclude Part~A point estimates); tonic-$\mathrm{GABA_A}$ Fisher conditioning ($2.37\times 10^{8}$)
+  is far stiffer than the sigmoid baseline ($2.58\times 10^{4}$); zero of eight paired five-seed
   \texttt{M0}--\texttt{M4} contrasts exclude zero (short $4\,\mathrm{s}$
   coherence windows); and the \texttt{P1} bolus reaches LOC in $0/50$ bootstrap
   and $4/27$ PK members, reflecting the pinned $k_{e0}=0.08\,\mathrm{min}^{-1}$.
@@ -633,7 +647,7 @@ dimensions of the same 42 public Bastos~(2021) \cite{bastos2021} files
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig11_v3_slowwave_topography_and_joint_identifiability.png}
-\caption{Extended v3 diagnostics on untapped public data dimensions:
+\caption{Extended spectral and population diagnostics on public data dimensions:
 (A) full 42-bin $\Delta\mathrm{coh}(f)$ spectrum showing the narrowband
 $1.80\,\mathrm{Hz}$ peak; (B) per-unit silence fraction ($<0.1\,\mathrm{Hz}$)
 and across-unit CV; (C) widened-box $k_{e0}$ falsifier under consistent
@@ -642,7 +656,7 @@ $W^{0.75}$ PK scaling; (D) Soplata \texttt{G4} thalamic slow-wave gate
 \label{fig:fig11}
 \end{figure}
 
-\section{Joint Mechanistic Empirical Qualification (v4)}
+\section{Joint Mechanistic Empirical Qualification}
 \label{sec:v4_joint_qual}
 
 Following independent mathematical and empirical review of
@@ -673,7 +687,7 @@ from the released \texttt{.mat} files); canonical SUA order is therefore
 preserved without blind permutation.
 
 Auditing timestamps against the released LOC-locked window
-$[-900, +1200]\,\mathrm{s}$ resolves the empty ROC-aligned output from v3:
+$[-900, +1200]\,\mathrm{s}$ resolves the earlier empty ROC-aligned output:
 $0/21$ sessions contain behavioral ROC (min $+2937.7\,\mathrm{s}$, median
 $+3334.8\,\mathrm{s}$) or drug offset (min $+2668.9\,\mathrm{s}$, median
 $+2933.7\,\mathrm{s}$). Consequently, every offset and recovery prediction
@@ -769,7 +783,7 @@ mechanically takes $61$--$81\%$ of the total spread.
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig12_v4_heterog_suppression_and_6model_ladder.png}
-\caption{Joint v4 empirical qualification: (A) descriptive area-order
+\caption{Joint empirical qualification: (A) descriptive area-order
 harmonization with Fisher-$z$ 95\% CIs ($n=6$ pairs); (B) heterogeneous
 cortical suppression (\texttt{S0}--\texttt{S3}; \texttt{S1*} selected by
 parsimony); (C) 42-bin $\Delta\mathrm{coh}(f)$ ($L=33$ debiased Welch) across
@@ -781,7 +795,7 @@ correlations across six unseen seeds.}
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig13_v4_identifiability_4way_dosing_and_extrapolation.png}
-\caption{v4 identifiability and dosing map: (A) unclamped quasi-profile
+\caption{Identifiability and dosing map: (A) unclamped quasi-profile
 likelihood ($n_{\mathrm{eff}}=15$); (B) normalized bootstrap SVD ($B=40$);
 (C) illustrative four-way spreads with assumed $\sigma=0.85\,\mathrm{dB}$
 observation noise (\texttt{I}=interpolation, \texttt{E}=extrapolation);
@@ -790,10 +804,10 @@ $k_{e0}=0.05$-conditional \texttt{P1} bolus failure.}
 \label{fig:fig13}
 \end{figure}
 
-\subsection{v5 Resolution: Poisson Counting Noise and Calibrated 1.80 Hz Generator}
+\subsection{Poisson Counting Noise and Calibrated 1.80 Hz Generator}
 \label{sec:v5_poisson_resonant}
 Two targeted parameter-free follow-ups resolve the main boundary artifacts of
-v4 (Figure~\ref{fig:fig14}). First, replacing deterministic firing-rate CV and
+the boundary artifacts above (Figure~\ref{fig:fig14}). First, replacing deterministic firing-rate CV and
 hard-threshold silence with the exact $5\,\mathrm{s}$ Poisson observation model
 ($\mathrm{Var}_{\mathrm{obs}}=\mathrm{Var}_{\mathrm{true}}+\bar{q}/\Delta t$,
 $P(r_{\mathrm{obs}}<0.1\,\mathrm{Hz})=\mathbb{E}[e^{-q\Delta t}]$, zero extra
@@ -807,12 +821,12 @@ bounds into interior minima. At the literature effect-site rate
 interior minimum at $10.0\,\mathrm{mV}$ ($n_H=3.08$), and \texttt{P1} bolus
 prediction flips from $1.14\,\mu\mathrm{g\,mL^{-1}}$ ($-0.80\,\mathrm{dB}$, no
 LOC) to $6.80\,\mu\mathrm{g\,mL^{-1}}$ ($-14.43\,\mathrm{dB}$, LOC reached),
-confirming that the v4 \texttt{P1} failure was a $k_{e0}=0.05$ boundary
+confirming that the earlier \texttt{P1} failure was a $k_{e0}=0.05$ boundary
 artifact (with higher trajectory loss $4.210$ vs.\ $2.991$, indicating an
 effect-site lag or schedule mismatch in the metadata dosing logs).
 
 Second, calibrating shared-generator amplitude strictly on training coherence
-sessions and evaluating on 12 unseen seeds reverses the v4 \texttt{M0} win:
+sessions and evaluating on 12 unseen seeds reverses the earlier \texttt{M0} win:
 all three calibrated generators lower mean held-out 42-bin RMSE relative to
 \texttt{M0} ($0.0627\pm 0.0065$): \texttt{M1} rank-1 OU
 ($0.0595\pm 0.0070$, $\Delta_{\mathrm{sw}}=+0.0082$), \texttt{M1b} rank-2 OU
@@ -827,7 +841,7 @@ exclude zero at $n=12$ seeds.
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig14_v5_poisson_obs_and_slowwave_generators.png}
-\caption{v5 resolution of v4 boundary artifacts: (A) 1D $\sigma_h$ sweep
+\caption{Resolution of boundary artifacts: (A) 1D $\sigma_h$ sweep
 comparing deterministic vs.\ exact $5\,\mathrm{s}$ Poisson observation models
 ($k_{e0}=0.456\,\mathrm{min}^{-1}$); (B) strict OOS loss and \texttt{P1} bolus
 outcome across free vs.\ literature $k_{e0}$; (C) training-calibrated 42-bin
@@ -836,9 +850,9 @@ relative to \texttt{M0}.}
 \label{fig:fig14}
 \end{figure}
 
-\subsection{v6 Adversarial Falsifiers: 2x3 Observation Factorial, Lag Pre-Test, and Non-Peeked Slow-Wave Generator}
+\subsection{Adversarial Falsifiers: 2x3 Observation Factorial, Lag Pre-Test, and Non-Peeked Slow-Wave Generator}
 \label{sec:v6_opus_falsifiers}
-Adversarial review of v5 proposed three decisive falsifiers, which we executed
+To test these findings directly, we executed three decisive falsifiers
 verbatim (Figure~\ref{fig:fig15}):
 
 \begin{enumerate}
@@ -901,7 +915,7 @@ verbatim (Figure~\ref{fig:fig15}):
   \texttt{M1d\_ou\_fast}'s $0.5$--$4\,\mathrm{Hz}$ shared-drive power exactly
   to \texttt{M1c\_res\_fit} ($\sigma_{\mathrm{OU}}=0.324$ vs.\
   $\sigma_{\mathrm{res}}=0.250$, relative error $0.00$) yields nearly identical
-  LOC slow-wave tetrad ratios ($1.20$ vs.\ $1.10$, confirming the v5 tetrad gap
+  LOC slow-wave tetrad ratios ($1.20$ vs.\ $1.10$, confirming the earlier tetrad gap
   was SNR) while \emph{widening} the spectral-shape advantage of
   \texttt{M1c\_res\_fit} ($0.0132$ $[0.0088, 0.0208]$ vs.\ $0.0893$
   $[0.0809, 0.0984]$, $\Delta=-0.0761$ $[-0.0897, -0.0601]$;
@@ -911,7 +925,7 @@ verbatim (Figure~\ref{fig:fig15}):
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig15_v6_opus_falsifiers.png}
-\caption{v6 execution of adversarial falsifiers: (A) $2\times 3$ observation
+\caption{Adversarial falsifiers: (A) $2\times 3$ observation
 factorial with session-bootstrap 95\% CIs ($T=5.001\,\mathrm{s}$, fixed
 $F=3.31$); (B) non-circular \texttt{B1} lag pre-test confirming
 $k_{e0}=0.05$ as an LOC-alignment artifact ($b_{\mathrm{latency}}=+0.85\pm 0.13$);
@@ -921,11 +935,10 @@ with session-bootstrap 95\% CIs.}
 \label{fig:fig15}
 \end{figure}
 
-\subsection{v7 OCMA Automata Qualification: Leakage-Free Observation Model, 3-Mechanism Slow-Wave Ladder, and 4-Parameter OED}
+\subsection{Leakage-Free Observation Model, Three-Mechanism Slow-Wave Ladder, and Four-Parameter OED}
 \label{sec:v7_automata_qual}
-A sealed four-block qualification (\texttt{SPEC\_PROPOFOL\_V7\_AUTOMATA\_QUAL\_V1.md},
-selected via OCMA Automata panel vote, mean $93.0/100$, zero vetoes) remedies
-held-out dispersion leakage and observation-model mismatch from v6 while
+A pre-specified four-part evaluation remedies earlier held-out dispersion leakage
+and observation-model mismatch while
 evaluating endogenous cortical adaptation, closed-loop thalamocortical feedback,
 optimal experimental design (\texttt{P7}), and exact numerical convergence
 (Figure~\ref{fig:fig16}).
@@ -958,7 +971,7 @@ optimal experimental design (\texttt{P7}), and exact numerical convergence
   $p_{\mathrm{sf}}=0.03125$), and improves directionally on
   \texttt{det\_\_sigmoid} in $5/6$ sessions ($\Delta=-0.597$, boot CI
   $[-1.097,-0.148]$, $t$-CI $[-1.248,+0.055]$, $p_{\mathrm{sf}}=0.0625$).
-  As in v6, $k_{e0}$ remains on its lower box bound ($0.050\,\mathrm{min}^{-1}$)
+  As before, $k_{e0}$ remains on its lower box bound ($0.050\,\mathrm{min}^{-1}$)
   and zero-shot cross-animal transfer is asymmetric
   (\texttt{Mary$\to$MrJones}: $2.260$, $\mathrm{EC}_{50,M}=6.37$;
   \texttt{MrJones$\to$Mary}: $9.600$, $\mathrm{EC}_{50,J}=4.79$).
@@ -1001,10 +1014,9 @@ optimal experimental design (\texttt{P7}), and exact numerical convergence
   conditioning ($\mathrm{cond}=627$), whereas \texttt{P1\_bolus\_2p5} is
   uninformative for 4-parameter identification ($\log\det F=-6.36$,
   $\mathrm{cond}=1.07\times 10^7$, $-0.73\,\mathrm{dB}$ $[-1.09,-0.57]$).
-  \item \textbf{Exact convergence and matched-PRNG null checks (Block 4b):}
-  An additive exact-verification receipt
-  (\texttt{propofol\_v7\_block4\_exact\_checks\_v1.json}) resolves three
-  finite-discretization diagnostics from the primary v7 run: augmenting the
+  \item \textbf{Exact convergence and matched-PRNG null checks:}
+  Additional exact-verification calculations resolve three
+  finite-discretization diagnostics: augmenting the
   matrix exponential to $(K+3)\times(K+3)$ verifies exact PK mass balance to
   $1.41\times 10^{-14}$ ($\Delta t=1\,\mathrm{s}$) and $1.56\times 10^{-15}$
   ($\Delta t=30\,\mathrm{s}$; \texttt{expm} vs.\ \texttt{rk4} diff
@@ -1021,29 +1033,28 @@ optimal experimental design (\texttt{P7}), and exact numerical convergence
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig16_v7_automata_qualification.png}
-\caption{Propofol v7 OCMA Automata qualification (public Bastos et al.\ 2021;
-non-clinical macaque model): (A) leakage-free 5-cell observation comparison with
+\caption{Leakage-free observation model, slow-wave ladder, OED, and exact checks
+(public Bastos et al.\ 2021; non-clinical macaque model): (A) leakage-free 5-cell observation comparison with
 train-only Fano factors and session-bootstrap 95\% CIs; (B) 3-mechanism
 $2\,\mathrm{Hz}$-smoothed slow-wave ladder ($n=24$ unseen seeds; \texttt{M2}
 combines shared broadband OU with cortical adaptation and is monotonically
 low-pass); (C) normalized 4-parameter FIM $\log\det F$ vs.\ peak cortical
 suppression across \texttt{P1}--\texttt{P7} ($B=30$ bootstrap CIs); (D) exact
-Block~4b convergence and matched-PRNG null residuals.}
+convergence and matched-PRNG null residuals.}
 \label{fig:fig16}
 \end{figure}
 
-\subsection{v8 OCMA Automata Qualification: Endogenous 1.6--1.8 Hz Bandpass Mechanism, Cross-Animal Decomposition, and Robust D-Optimal OED}
+\subsection{Endogenous 1.6--1.8 Hz Bandpass Mechanism, Cross-Animal Decomposition, and Robust D-Optimal OED}
 \label{sec:v8_automata_qual}
-Continuing in OCMA Automata mode (\texttt{SPEC\_PROPOFOL\_V8\_AUTOMATA\_QUAL\_V1.md},
-panel vote mean $94.0/100$, zero vetoes), v8 targets the three remaining
-public-data-addressable deficiencies from v7: endogenous bandpass peak
+Building on the preceding diagnostics, we next target three remaining
+public-data-addressable questions: endogenous bandpass peak
 generation, asymmetric cross-animal generalization, and cross-ridge D-optimal
 protocol design (Figure~\ref{fig:fig17}).
 
 \begin{enumerate}
   \item \textbf{Endogenous $1.6$--$1.8\,\mathrm{Hz}$ bandpass mechanism and
   open- vs.\ closed-loop TC--RE degeneracy ($n=24$ unseen seeds, $2\,\mathrm{Hz}$
-  smoothing):} An exact $2\times 2$ Jacobian eigenvalue audit explains why v7
+  smoothing):} An exact $2\times 2$ Jacobian eigenvalue audit explains why the earlier
   \texttt{M3} was monotonically low-pass: although complex-conjugate, its
   quality factor sits below the resonant peak threshold
   ($Q=0.573 < 1/\sqrt{2}\approx 0.707$). Introducing propofol-dependent
@@ -1080,7 +1091,7 @@ protocol design (Figure~\ref{fig:fig17}).
   $|\Delta|=6.27\times 10^{-4}$ (max $1.02\times 10^{-3}$), and the
   matched-PRNG zero-drive null is exact zero ($0.00\times 10^0$).
   \item \textbf{Causal cross-animal decomposition (\texttt{Mary} $\leftrightarrow$
-  \texttt{MrJones}):} Decomposing v7 baseline error shows the
+  \texttt{MrJones}):} Decomposing the global baseline error shows the
   \texttt{MrJones$\to$Mary} loss ($9.597$ vs.\ \texttt{Mary$\to$MrJones}
   $2.247$) is dominated by LOC-epoch CV ($10.32$) and silence ($6.59$) rather
   than mean rate ($2.29$). Causal per-session pre-drug awake anchoring
@@ -1119,11 +1130,12 @@ protocol design (Figure~\ref{fig:fig17}).
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig17_v8_endog_bandpass_xanimal_oed.png}
-\caption{Propofol v8 OCMA Automata qualification (public Bastos et al.\ 2021;
+\caption{Endogenous bandpass mechanism, cross-animal scaling, and cross-ridge
+D-optimal OED (public Bastos et al.\ 2021;
 non-clinical macaque model): (A) endogenous $1.6\,\mathrm{Hz}$ bandpass peak
 ladder ($n=24$ unseen seeds, $2\,\mathrm{Hz}$ smoothing; \texttt{M5a}/\texttt{M5b}
 driven solely by white noise vs.\ \texttt{M4} cortical E--adaptation failure);
-(B) cross-animal transfer decomposition from v7 global $h_{\mathrm{base}}$ through
+(B) cross-animal transfer decomposition from global $h_{\mathrm{base}}$ through
 causal awake anchoring ($b\in\{0.00, 0.25, 0.50\}$) and single-scalar
 $\mathrm{EC}_{50}$ transfer; (C) exact 1D profile-loss curves; (D) cross-ridge
 normalized 4-parameter FIM $\log\det F$ across \texttt{P1}--\texttt{P7} and

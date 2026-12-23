@@ -49,7 +49,7 @@ def main() -> None:
     fig, axes = plt.subplots(2, 2, figsize=(11.8, 8.3), dpi=300)
     fig.subplots_adjust(hspace=0.38, wspace=0.28, left=0.07, right=0.98, top=0.91, bottom=0.10)
     fig.suptitle(
-        "Propofol v8 OCMA Automata Qualification: Endogenous Bandpass, Cross-Animal & Robust OED",
+        "Multiscale Propofol: Endogenous Bandpass, Cross-Animal Scaling & Cross-Ridge OED",
         fontsize=11.0,
         fontweight="bold",
     )
@@ -89,7 +89,7 @@ def main() -> None:
 
     # Panel B: Block 2 cross-animal generalization waterfall
     ax = axes[0, 1]
-    labels_b = ["v7 glob\nh_base", "Causal\na=0.00", "Causal\na=0.25", "Causal\na=0.50", "+1-scalar\nEC50"]
+    labels_b = ["Global\nh_base", "Causal\nb=0.00", "Causal\nb=0.25", "Causal\nb=0.50", "+1-scalar\nEC50"]
     m2j = [
         b2["v7_global_hb_baseline"]["mary_to_mrjones"]["oos_loss_mean"],
         b2["allometric_ablation_causal_anchored"]["exp_0.00"]["mary_to_mrjones"]["oos_loss_mean"],

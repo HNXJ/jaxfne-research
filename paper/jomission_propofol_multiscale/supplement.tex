@@ -67,7 +67,7 @@ $\sigma_{\mathrm{OU}}=30\,\mathrm{pA}$ & 512 & 578.7 & 421.6 & 27.9 & --- \\
 \section*{S3. Fresh Independent Agent Reproduction Summary}
 
 A fresh independent executor invoked with only the public workflow guide and
-read-only engine pin executed both the rapid receipt-inspection notebook and
+read-only engine pin executed both the rapid summary-inspection notebook and
 the full from-scratch reproduction script and notebook from clean isolated
 working directories. On the first pass it caught a step-size mismatch
 ($\Delta t=30\,\mathrm{s}$ instead of $1\,\mathrm{s}$) in the RK4-versus-exponential
@@ -123,13 +123,13 @@ P6 steady + recovery & $-19.70$ & 61\% & 3\% & 36\% \\
 \end{tabular}
 \end{table}
 
-\section*{S5. Extended v3 Diagnostics Summary}
+\section*{S5. Extended Spectral and Population Diagnostics Summary}
 
 \begin{table}[h]
 \centering
 \small
-\caption{Key quantitative findings from the extended v3 diagnostic suite
-(\texttt{propofol\_v3\_slowwave\_and\_identifiability\_v1.json}).}
+\caption{Key quantitative findings from the extended spectral and population
+diagnostic suite.}
 \label{tab:s_v3_diag}
 \begin{tabular}{lc}
 \toprule
@@ -148,13 +148,13 @@ Bugfixed \texttt{P6} $\Delta_{\mathrm{sw}}$ param.\ var. & $1.571\times 10^{-8}$
 \end{tabular}
 \end{table}
 
-\section*{S6. Joint Mechanistic Empirical Qualification (v4) Summary}
+\section*{S6. Joint Mechanistic Empirical Qualification Summary}
 
 \begin{table}[h]
 \centering
 \scriptsize
 \setlength{\tabcolsep}{4pt}
-\caption{v4 active six-model slow-wave ladder (\texttt{L=33} debiased Welch,
+\caption{Active six-model slow-wave ladder (\texttt{L=33} debiased Welch,
 6 unseen seeds, harmonized 42-bin target) and cortical suppression variants
 (\texttt{S0}--\texttt{S3}; $n_{\mathrm{iter}}=20$; \texttt{S1} selected by
 parsimony). Thalamic $\mathrm{GABA_B}$ ($g_B=0.04$) is held constant across
@@ -178,7 +178,7 @@ M5 Mixed two-gen. & $0.0692\pm 0.0149$ & $-0.0091$ & $-0.152$ & $0.0214$ & $0.16
 \centering
 \scriptsize
 \setlength{\tabcolsep}{3pt}
-\caption{v4 dosing extrapolation map (\texttt{P1}--\texttt{P6}, $6.6\,\mathrm{kg}$
+\caption{Dosing extrapolation map (\texttt{P1}--\texttt{P6}, $6.6\,\mathrm{kg}$
 macaque reference; empirical peak-$C_e$ envelope $[3.32, 5.63]\,\mu\mathrm{g\,mL^{-1}}$;
 non-clinical). Four-way shares reflect incommensurable analyst-chosen spreads
 with \emph{assumed} $\sigma=0.85\,\mathrm{dB}$ observation noise.}
@@ -197,16 +197,16 @@ P6 steady + rec. & Extrap.\ (rec.\ unobs.) & $5.94$ & $-15.90$ & $-3.91$ & $40/4
 \end{tabular}
 \end{table}
 
-\section*{S7. v5, v6, and v6b Observation Factorial, Lag Pre-Test, and Equal-Power Generator Summary}
+\section*{S7. Observation Factorial, Lag Pre-Test, and Equal-Power Generator Summary}
 
 \begin{table}[h]
 \centering
 \scriptsize
 \setlength{\tabcolsep}{2.2pt}
-\caption{v6 $2\times 3$ observation-model factorial ($T=5.001\,\mathrm{s}$,
+\caption{The $2\times 3$ observation-model factorial ($T=5.001\,\mathrm{s}$,
 $99.03\%$ on-grid, empirical combined Fano $F=3.31$), unclamped \texttt{B1}
 lag regression, and non-peeked $2\,\mathrm{Hz}$-smoothed slow-wave generator
-comparison (\texttt{v6/v6b}, $n=30$ unseen seeds, training-fitted
+comparison ($n=30$ unseen seeds, training-fitted
 $\mathbf{w}=[1.149,1.245,0.663,1.055]$). Unseen target: awake
 $\sigma_{\log r}=1.060$.}
 \label{tab:s_v6_summary}
@@ -219,10 +219,10 @@ A ($2\times 3$) & \texttt{poisson\_\_sigmoid} & OOS $3.208$ & $[1.80, 4.57]$ & $
 A ($2\times 3$) & \texttt{poisson\_\_exp} & OOS $3.195$ & $[1.77, 4.59]$ & $\sigma_h=9.93$ & $\sigma_{\log r}=1.243$ \\
 A ($2\times 3$) & \texttt{fano\_\_exp} ($F=3.31$) & OOS $3.564$ & $[2.09, 4.94]$ & $\sigma_h=8.34$ & $\sigma_{\log r}=1.047$ \\
 B1 (unclamped) & $[-600,+1200]\,\mathrm{s}$ & $b_{\mathrm{lat}}=+0.975$ & SE $0.139$ & $b_{\mathrm{J}}=-85.9$ & $R^2=0.938$ \\
-C (\texttt{v6}) & \texttt{M0\_indep} & $0.0965$ & $[0.087, 0.105]$ & $\Delta_{\mathrm{sw}}=+0.002$ & $r_{\mathrm{sw}}=-0.186$ \\
-C (\texttt{v6}) & \texttt{M1d\_ou\_fast} ($70\,\mathrm{ms}$) & $0.0382$ & $[0.031, 0.047]$ & $\Delta_{\mathrm{sw}}=+0.127$ & $r_{\mathrm{sw}}=+0.821$ \\
-C (\texttt{v6}) & \texttt{M1c\_res\_fit} ($1.6\,\mathrm{Hz}$) & $0.0132$ & $[0.009, 0.021]$ & $\Delta_{\mathrm{sw}}=+0.086$ & $r_{\mathrm{sw}}=+0.842$ \\
-C (\texttt{v6}) & \texttt{M1e} ($0.5\times/2\times f_0$) & $0.038 / 0.102$ & excl.\ 0 & --- & $+0.82/+0.77$ \\
+C (unsmoothed/2 Hz) & \texttt{M0\_indep} & $0.0965$ & $[0.087, 0.105]$ & $\Delta_{\mathrm{sw}}=+0.002$ & $r_{\mathrm{sw}}=-0.186$ \\
+C (unsmoothed/2 Hz) & \texttt{M1d\_ou\_fast} ($70\,\mathrm{ms}$) & $0.0382$ & $[0.031, 0.047]$ & $\Delta_{\mathrm{sw}}=+0.127$ & $r_{\mathrm{sw}}=+0.821$ \\
+C (unsmoothed/2 Hz) & \texttt{M1c\_res\_fit} ($1.6\,\mathrm{Hz}$) & $0.0132$ & $[0.009, 0.021]$ & $\Delta_{\mathrm{sw}}=+0.086$ & $r_{\mathrm{sw}}=+0.842$ \\
+C (unsmoothed/2 Hz) & \texttt{M1e} ($0.5\times/2\times f_0$) & $0.038 / 0.102$ & excl.\ 0 & --- & $+0.82/+0.77$ \\
 C4 (\texttt{v6b}) & \texttt{M1d\_eq\_pwr} ($\sigma=0.324$) & $0.0893$ & $[0.081, 0.098]$ & $\Delta_{\mathrm{sw}}=+0.179$ & tet.\ $1.10/1.20$ \\
 \bottomrule
 \end{tabular}

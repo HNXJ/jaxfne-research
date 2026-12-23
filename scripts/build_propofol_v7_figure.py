@@ -51,7 +51,7 @@ def main() -> None:
     fig, axes = plt.subplots(2, 2, figsize=(11.5, 8.2), dpi=300)
     fig.subplots_adjust(hspace=0.36, wspace=0.28, left=0.07, right=0.98, top=0.91, bottom=0.09)
     fig.suptitle(
-        "Propofol v7 OCMA Automata Qualification (Public Bastos et al. 2021; Non-Clinical Macaque Model)",
+        "Multiscale Propofol: Leakage-Free Observation, Slow-Wave Ladder, OED & Exact Checks",
         fontsize=11.0,
         fontweight="bold",
     )

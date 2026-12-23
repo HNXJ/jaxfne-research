@@ -250,19 +250,19 @@
     "propofol-epistemic-summary": {
       "content_kind": "derived",
       "evidence_class": "DERIVED",
-      "fig_id": "Propofol v8",
+      "fig_id": "Verification",
       "note": "Explicitly separates computational verification, empirical correspondence (public Bastos et al. 2021 eLife data with stepped session metadata schedules), and mechanistic identification.",
       "page": "propofol",
       "source": "results/propofol/propofol_v8_automata_qual_v1.json",
-      "title": "Three-tier epistemic separation and headline v8 metrics",
+      "title": "Three-tier verification summary and headline metrics",
       "type": "interactive",
       "widget": "propofol_overview"
     },
     "propofol-bandpass-table": {
       "content_kind": "empirical",
       "evidence_class": "OBSERVED",
-      "fig_id": "Block 1",
-      "note": "n = 24 unseen seeds, 2.0 Hz FWHM Gaussian smoothing, white noise only in M4/M5a/M5b. M5b vs M5a is indistinguishable on cortical-only coherence (p_sf = 0.09375).",
+      "fig_id": "Bandpass",
+      "note": "n = 24 unseen seeds, 2.0 Hz FWHM Gaussian smoothing, white noise only in M4/M5a/M5b. Closed-loop M5b vs open-loop M5a is indistinguishable on cortical-only coherence (p_sf = 0.09375).",
       "page": "propofol",
       "source": "results/propofol/propofol_v8_automata_qual_v1.json",
       "title": "Endogenous 1.6-1.8 Hz bandpass ladder, eigenvalue audit, and open/closed-loop degeneracy",
@@ -272,7 +272,7 @@
     "propofol-xanimal-oed": {
       "content_kind": "empirical",
       "evidence_class": "OBSERVED",
-      "fig_id": "Blocks 2-3",
+      "fig_id": "Scaling & OED",
       "note": "Allometric scaling (b = 0.50) with causal awake anchoring lowers both transfer directions. P7b_dopt_6seg achieves the highest normalized 4-parameter FIM log det(F) across both k_e0 ridges while staying strictly in INTERPOLATION.",
       "page": "propofol",
       "source": "results/propofol/propofol_v8_automata_qual_v1.json",
@@ -280,28 +280,64 @@
       "type": "interactive",
       "widget": "propofol_xanimal_oed"
     },
+    "propofol-fig1": {
+      "caption": "Component verification and preserved negative result: (A) restoring volume-ratio factors (V_j/V_i) reduces maximum PK mass-balance error from 97.6% to 0.058%; (B) Liang (2015) permutation entropy remains flat across awake, LOC, and recovery under bandpass filtering and non-adiabatic second-order synaptic PSPs.",
+      "evidence_class": "OBSERVED",
+      "media": "paper/jomission_propofol_multiscale/figures/fig1_component_qual_and_pe_dissection.png",
+      "page": "propofol",
+      "source": "paper/jomission_propofol_multiscale/figures/fig1_component_qual_and_pe_dissection.png",
+      "title": "Figure 1 — PK Mass Conservation & Permutation-Entropy Dissection",
+      "type": "media"
+    },
+    "propofol-fig6": {
+      "caption": "Closed-loop controls, population scaling, EEG source factorization, and covariance-Fisher convergence: (A) five-seed cortical Tort PAC MI across closed-loop TC-RE and matched surrogate controls (0/4 CIs exclude zero); (B) invariance across N_TC = N_RE in {10, 20, 50}; (C) spherical-leadfield proxy-to-physical alpha power ratio (8.33e8 = 3.21e5 dipole scale x 2.60e3 depth gain); (D) split-half unbiased covariance-Fisher trace eliminating O(1/R) Wishart bias.",
+      "evidence_class": "OBSERVED",
+      "media": "paper/jomission_propofol_multiscale/figures/fig6_closed_loop_pac_popsize_eeg_audit.png",
+      "page": "propofol",
+      "source": "paper/jomission_propofol_multiscale/figures/fig6_closed_loop_pac_popsize_eeg_audit.png",
+      "title": "Figure 6 — Closed-Loop Surrogates, EEG Factorization & Covariance-Fisher Convergence",
+      "type": "media"
+    },
+    "propofol-fig9": {
+      "caption": "Empirical firing-rate silencing repair and slow-wave coherence ladder (public Bastos et al. 2021): (A) held-out four-area firing-rate trajectory comparing the initial sigmoid floor (R^2 = 0.598) with extrasynaptic tonic GABA_A conductance (R^2 = 0.757); (B) regional silencing depth (-9.66 dB vs -10.47 dB observed); (C) DBS timing audit confirming pre-DBS slow-wave surge (+0.0947 vs +0.0948); (D) five-model slow-wave coherence ladder.",
+      "evidence_class": "OBSERVED",
+      "media": "propofol/fig9_v2_silencing_and_m0_m4_coherence_ladder.png",
+      "page": "propofol",
+      "source": "results/propofol/fig9_v2_silencing_and_m0_m4_coherence_ladder.png",
+      "title": "Figure 9 — Tonic GABA_A Silencing Repair & DBS Timing Audit",
+      "type": "media"
+    },
+    "propofol-fig12": {
+      "caption": "Area-order harmonization, heterogeneous cortical suppression, and spatial topography: (A) descriptive effect of harmonizing 10/21 transposed Mary coherence sessions; (B) heterogeneous excitability S1 selected by parsimony over homogeneous S0; (C) 42-bin debiased Welch delta coherence across models; (D) six-pair spatial correlation with held-out data.",
+      "evidence_class": "OBSERVED",
+      "media": "propofol/fig12_v4_heterog_suppression_and_6model_ladder.png",
+      "page": "propofol",
+      "source": "results/propofol/fig12_v4_heterog_suppression_and_6model_ladder.png",
+      "title": "Figure 12 — Area Harmonization & Heterogeneous Cortical Suppression",
+      "type": "media"
+    },
     "propofol-fig16": {
-      "caption": "Propofol v7 OCMA Automata qualification (public Bastos et al. 2021; non-clinical macaque model): (A) leakage-free 5-cell observation model with train-only Fano factors; (B) 3-mechanism 2 Hz-smoothed slow-wave ladder; (C) 4-parameter FIM log det(F) vs peak cortical suppression across P1-P7; (D) exact Block 4b convergence and matched-PRNG null residuals.",
+      "caption": "Leakage-free observation model, three-mechanism slow-wave ladder, OED, and exact checks (public Bastos et al. 2021; non-clinical macaque model): (A) five-cell observation comparison with train-only Fano factors; (B) three-mechanism 2 Hz-smoothed slow-wave ladder (M2 combines shared broadband OU with cortical adaptation and is monotonically low-pass); (C) normalized 4-parameter FIM log det(F) vs peak cortical suppression across P1-P7 (B=30 bootstrap CIs); (D) exact convergence and matched-PRNG null residuals.",
       "evidence_class": "OBSERVED",
       "media": "propofol/fig16_v7_automata_qualification.png",
       "page": "propofol",
       "source": "results/propofol/fig16_v7_automata_qualification.png",
-      "title": "Figure 16 — Propofol v7 OCMA Automata Qualification",
+      "title": "Figure 16 — Leakage-Free Observation, Slow-Wave Ladder, OED & Exact Checks",
       "type": "media"
     },
     "propofol-fig17": {
-      "caption": "Propofol v8 OCMA Automata qualification (public Bastos et al. 2021; non-clinical macaque model): (A) endogenous 1.6-1.8 Hz bandpass ladder (white noise only, zero exogenous resonant oscillator in M4/M5a/M5b); (B) cross-animal transfer decomposition (Mary <-> MrJones); (C) exact 1D profile-loss curves; (D) cross-ridge D-optimality across P1-P7b*.",
+      "caption": "Endogenous bandpass mechanism, cross-animal scaling, and cross-ridge D-optimal OED (public Bastos et al. 2021; non-clinical macaque model): (A) endogenous 1.6-1.8 Hz bandpass ladder (white noise only, zero exogenous resonant oscillator in M4/M5a/M5b); (B) cross-animal transfer decomposition (Mary <-> MrJones); (C) exact 1D profile-loss curves; (D) cross-ridge D-optimality across P1-P7b*.",
       "evidence_class": "OBSERVED",
       "media": "propofol/fig17_v8_endog_bandpass_xanimal_oed.png",
       "page": "propofol",
       "source": "results/propofol/fig17_v8_endog_bandpass_xanimal_oed.png",
-      "title": "Figure 17 — Propofol v8 Endogenous Bandpass, Cross-Animal Scaling & D-Optimal P7b",
+      "title": "Figure 17 — Endogenous Bandpass, Cross-Animal Scaling & Cross-Ridge OED",
       "type": "media"
     },
     "propofol-exact-checks": {
       "content_kind": "derived",
       "evidence_class": "OBSERVED",
-      "fig_id": "Block 4b",
+      "fig_id": "Invariants",
       "note": "Exact numerical invariants confirm conservation, integration convergence, and zero-drive nulls independently of biological interpretation.",
       "page": "propofol",
       "source": "results/propofol/propofol_v7_block4_exact_checks_v1.json",
@@ -1922,6 +1958,18 @@
     }
   },
   "media_allowlist": {
+    "paper/jomission_propofol_multiscale/figures/fig1_component_qual_and_pe_dissection.png": {
+      "evidence_class": "OBSERVED"
+    },
+    "paper/jomission_propofol_multiscale/figures/fig6_closed_loop_pac_popsize_eeg_audit.png": {
+      "evidence_class": "OBSERVED"
+    },
+    "propofol/fig9_v2_silencing_and_m0_m4_coherence_ladder.png": {
+      "evidence_class": "OBSERVED"
+    },
+    "propofol/fig12_v4_heterog_suppression_and_6model_ladder.png": {
+      "evidence_class": "OBSERVED"
+    },
     "propofol/fig16_v7_automata_qualification.png": {
       "evidence_class": "OBSERVED"
     },
