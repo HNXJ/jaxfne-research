@@ -41,9 +41,16 @@ def test_public_allowlist_schema_auto_derivation_and_drive_urls():
 
         resolved = bp._resolve_allowlist_artifact(art)
         local_file = REPO / art["local_path"]
-        assert local_file.is_file(), f"Missing allowlisted file: {art['local_path']}"
-        assert resolved["sha256"] == hashlib.sha256(local_file.read_bytes()).hexdigest()
-        assert resolved["bytes"] == local_file.stat().st_size
+        if local_file.is_file():
+            assert resolved["sha256"] == hashlib.sha256(local_file.read_bytes()).hexdigest()
+            assert resolved["bytes"] == local_file.stat().st_size
+        else:
+            # Gitignored metadata-only held baselines are absent in fresh checkouts.
+            assert not art.get("hosted", True) and art.get("expected_sha256"), (
+                f"Missing allowlisted file: {art['local_path']}"
+            )
+            assert resolved["sha256"] == art["expected_sha256"]
+            assert resolved["bytes"] is None
         assert len(resolved["source_commit"]) >= 7
 
         if art["authorization_status"] in {"PENDING_OWNER_MANUSCRIPT_RELEASE", "HELD_FROZEN_BASELINE"}:
@@ -69,7 +76,7 @@ def test_public_allowlist_schema_auto_derivation_and_drive_urls():
             assert resolved["sha256"] == "abb150e591655215baf69b32583e7332a62866cc5933d0305bbcc488a841d8f4"
 
     assert len(authorized_figs) == 6
-    assert pending_manuscripts == {"lansa-v2-manuscript", "fixation-v1-manuscript"}
+    assert pending_manuscripts == {"lansa-v2-manuscript", "fixation-v1-manuscript", "propofol-v8-manuscript"}
 
 
 def test_atlas_js_has_no_hardcoded_derived_constants():
@@ -147,9 +154,51 @@ def test_six_new_atlas_pages_present(tmp_path):
     for nav_label in ("Dashboard", "LANSA", "Anatomy", "Circuitry", "Biophysics", "Fixation", "Publications"):
         assert nav_label in idx_html, f"Unified nav label {nav_label!r} missing from index.html"
 
-    for slug in ("lansa-profiles", "chen2023-anatomy", "network-equations", "dipole-explorer", "fixation-dynamics", "manuscripts"):
+    for slug in ("lansa-profiles", "chen2023-anatomy", "network-equations", "dipole-explorer", "fixation-dynamics", "propofol", "manuscripts"):
         p = out / f"{slug}.html"
         assert p.is_file()
         html_txt = p.read_text(encoding="utf-8")
         assert 'src="atlas.js"' in html_txt
         assert "nav-toggle" in html_txt
+
+
+def test_propofol_v8_atlas_page_and_bundle(tmp_path):
+    old = os.environ.get("JOMISSION_PAGES_COMMIT")
+    os.environ["JOMISSION_PAGES_COMMIT"] = "testsha00"
+    try:
+        out = tmp_path / "site"
+        bp.build(str(out))
+    finally:
+        if old is None:
+            os.environ.pop("JOMISSION_PAGES_COMMIT", None)
+        else:
+            os.environ["JOMISSION_PAGES_COMMIT"] = old
+
+    idx_html = (out / "index.html").read_text(encoding="utf-8")
+    assert "Multiscale Propofol" in idx_html
+    assert 'href="propofol.html"' in idx_html
+    assert 'data-widget="ecosystem_architecture"' in idx_html
+
+    prop_html = (out / "propofol.html").read_text(encoding="utf-8")
+    assert "<h1>Multiscale Propofol</h1>" in prop_html
+    assert "PENDING_OWNER_MANUSCRIPT_RELEASE" in prop_html
+    assert "assets/media/propofol/fig16_v7_automata_qualification.png" in prop_html
+    assert "assets/media/propofol/fig17_v8_endog_bandpass_xanimal_oed.png" in prop_html
+
+    for name in ("fig16_v7_automata_qualification.png", "fig17_v8_endog_bandpass_xanimal_oed.png"):
+        built = out / "assets/media/propofol" / name
+        src = REPO / "results/propofol" / name
+        assert built.is_file()
+        assert built.read_bytes() == src.read_bytes()
+
+    bundle = json.loads((out / "data/atlas/atlas_bundle.json").read_text(encoding="utf-8"))
+    assert "ecosystem_architecture" in bundle
+    assert "propofol_v8" in bundle
+    pv = bundle["propofol_v8"]
+    v8_raw = json.loads((REPO / "results/propofol/propofol_v8_automata_qual_v1.json").read_text(encoding="utf-8"))
+    assert abs(pv["block1_endog_bandpass"]["models"]["M5b_endog_tc_closedloop"]["inband_rmse_seedavg"]
+               - v8_raw["block1_endog_bandpass"]["models"]["M5b_endog_tc_closedloop"]["inband_rmse_seedavg"]) < 1e-5
+    assert pv["block1_endog_bandpass"]["exact_controls_M5b"]["matched_prng_zero_drive_null_max_abs_dcoh"] == 0.0
+    p7b = pv["block3_robust_oed"]["protocols_cross_ridge"]["P7b_dopt_6seg"]
+    assert p7b["interp_both"] is True
+    assert abs(p7b["ke0_0p05_logdet"] - v8_raw["block3_identifiability_and_p7b_oed"]["protocols_cross_ridge"]["P7b_dopt_6seg"]["at_ke0_0p05"]["fim_logdet_norm"]) < 1e-3

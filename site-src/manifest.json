@@ -5,7 +5,8 @@
     "plotly_subdir": "assets/plotly",
     "results_subdir": "data/results",
     "svg_subdir": "assets/svg",
-    "viz_subdir": "assets/viz"
+    "viz_subdir": "assets/viz",
+    "media_subdir": "assets/media"
   },
   "evidence_classes": [
     "OBSERVED",
@@ -209,6 +210,7 @@
     "network-equations",
     "dipole-explorer",
     "fixation-dynamics",
+    "propofol",
     "manuscripts",
     "dashboard",
     "network",
@@ -233,6 +235,79 @@
       "title": "Project overview and scientific progress",
       "type": "interactive",
       "widget": "dashboard_overview"
+    },
+    "atlas-ecosystem-architecture": {
+      "content_kind": "derived",
+      "evidence_class": "DERIVED",
+      "fig_id": "Architecture",
+      "note": "Integrated three-layer methodology, computational framework, and scientific application stack with SHA-bound provenance and explicit three-tier epistemic separation.",
+      "page": "index",
+      "source": "manifests/current_state.json",
+      "title": "Integrated Architecture: OCMA-Research -> JaxFNE -> JaxFNE-Research",
+      "type": "interactive",
+      "widget": "ecosystem_architecture"
+    },
+    "propofol-epistemic-summary": {
+      "content_kind": "derived",
+      "evidence_class": "DERIVED",
+      "fig_id": "Propofol v8",
+      "note": "Explicitly separates computational verification, empirical correspondence (public Bastos et al. 2021 eLife data with stepped session metadata schedules), and mechanistic identification.",
+      "page": "propofol",
+      "source": "results/propofol/propofol_v8_automata_qual_v1.json",
+      "title": "Three-tier epistemic separation and headline v8 metrics",
+      "type": "interactive",
+      "widget": "propofol_overview"
+    },
+    "propofol-bandpass-table": {
+      "content_kind": "empirical",
+      "evidence_class": "OBSERVED",
+      "fig_id": "Block 1",
+      "note": "n = 24 unseen seeds, 2.0 Hz FWHM Gaussian smoothing, white noise only in M4/M5a/M5b. M5b vs M5a is indistinguishable on cortical-only coherence (p_sf = 0.09375).",
+      "page": "propofol",
+      "source": "results/propofol/propofol_v8_automata_qual_v1.json",
+      "title": "Endogenous 1.6-1.8 Hz bandpass ladder, eigenvalue audit, and open/closed-loop degeneracy",
+      "type": "interactive",
+      "widget": "propofol_bandpass"
+    },
+    "propofol-xanimal-oed": {
+      "content_kind": "empirical",
+      "evidence_class": "OBSERVED",
+      "fig_id": "Blocks 2-3",
+      "note": "Allometric scaling (b = 0.50) with causal awake anchoring lowers both transfer directions. P7b_dopt_6seg achieves the highest normalized 4-parameter FIM log det(F) across both k_e0 ridges while staying strictly in INTERPOLATION.",
+      "page": "propofol",
+      "source": "results/propofol/propofol_v8_automata_qual_v1.json",
+      "title": "Cross-animal transfer (Mary <-> MrJones) and robust cross-ridge D-optimal OED (P7b)",
+      "type": "interactive",
+      "widget": "propofol_xanimal_oed"
+    },
+    "propofol-fig16": {
+      "caption": "Propofol v7 OCMA Automata qualification (public Bastos et al. 2021; non-clinical macaque model): (A) leakage-free 5-cell observation model with train-only Fano factors; (B) 3-mechanism 2 Hz-smoothed slow-wave ladder; (C) 4-parameter FIM log det(F) vs peak cortical suppression across P1-P7; (D) exact Block 4b convergence and matched-PRNG null residuals.",
+      "evidence_class": "OBSERVED",
+      "media": "propofol/fig16_v7_automata_qualification.png",
+      "page": "propofol",
+      "source": "results/propofol/fig16_v7_automata_qualification.png",
+      "title": "Figure 16 — Propofol v7 OCMA Automata Qualification",
+      "type": "media"
+    },
+    "propofol-fig17": {
+      "caption": "Propofol v8 OCMA Automata qualification (public Bastos et al. 2021; non-clinical macaque model): (A) endogenous 1.6-1.8 Hz bandpass ladder (white noise only, zero exogenous resonant oscillator in M4/M5a/M5b); (B) cross-animal transfer decomposition (Mary <-> MrJones); (C) exact 1D profile-loss curves; (D) cross-ridge D-optimality across P1-P7b*.",
+      "evidence_class": "OBSERVED",
+      "media": "propofol/fig17_v8_endog_bandpass_xanimal_oed.png",
+      "page": "propofol",
+      "source": "results/propofol/fig17_v8_endog_bandpass_xanimal_oed.png",
+      "title": "Figure 17 — Propofol v8 Endogenous Bandpass, Cross-Animal Scaling & D-Optimal P7b",
+      "type": "media"
+    },
+    "propofol-exact-checks": {
+      "content_kind": "derived",
+      "evidence_class": "OBSERVED",
+      "fig_id": "Block 4b",
+      "note": "Exact numerical invariants confirm conservation, integration convergence, and zero-drive nulls independently of biological interpretation.",
+      "page": "propofol",
+      "source": "results/propofol/propofol_v7_block4_exact_checks_v1.json",
+      "title": "Computational verification invariants (conservation, SDE convergence, matched-PRNG nulls)",
+      "type": "interactive",
+      "widget": "propofol_exact_checks"
     },
     "atlas-lansa-profiles": {
       "content_kind": "empirical",
@@ -1846,6 +1921,14 @@
       "note": "r_proto 0.418, r_ab 0.886, r_gm 0.480, crossing True; w e_e:Mx2 e_sst:Sx0.5 pv_e:Mx1.5"
     }
   },
+  "media_allowlist": {
+    "propofol/fig16_v7_automata_qualification.png": {
+      "evidence_class": "OBSERVED"
+    },
+    "propofol/fig17_v8_endog_bandpass_xanimal_oed.png": {
+      "evidence_class": "OBSERVED"
+    }
+  },
   "viz_allowlist": {
     "SCI-WS-OSC-1/jaxfne_network_hspice.png": {
       "evidence_class": "OBSERVED"
@@ -2372,6 +2455,7 @@
         "network-equations",
         "dipole-explorer",
         "fixation-dynamics",
+        "propofol",
         "manuscripts"
       ]
     },

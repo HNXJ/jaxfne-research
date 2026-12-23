@@ -760,8 +760,321 @@
     render();
   }
 
+  /* ---- Ecosystem Architecture: OCMA-Research -> JaxFNE -> JaxFNE-Research ---- */
+  function mountEcosystemArchitecture(host, bundle) {
+    const eco = bundle.ecosystem_architecture;
+    if (!eco) { host.textContent = "Ecosystem architecture data unavailable."; return; }
+    const flow = el("div", { class: "arch-flow" });
+    eco.layers.forEach((lyr, i) => {
+      if (i > 0) flow.appendChild(el("div", { class: "arch-arrow", "aria-hidden": "true" }, ["\u2192"]));
+      flow.appendChild(el("div", { class: "arch-node" }, [
+        el("span", { class: "arch-role", text: lyr.layer }),
+        el("strong", {}, [el("a", { href: lyr.url, target: "_blank", rel: "noopener noreferrer", text: lyr.name })]),
+        el("code", { text: `${lyr.repo} \u00b7 ${lyr.version}` }),
+        el("span", { class: "muted", text: lyr.ref }),
+        el("span", { class: "small-note", text: lyr.role }),
+      ]));
+    });
+    const tierGrid = el("div", { class: "tier-grid" }, eco.epistemic_tiers.map((t) =>
+      el("div", { class: "tier-card" }, [
+        el("h4", { text: t.tier }),
+        el("p", { class: "small-note" }, [el("strong", { text: "Establishes: " }), t.establishes]),
+        el("p", { class: "small-note muted" }, [el("strong", { text: "Does not establish: " }), t.does_not_establish]),
+      ])
+    ));
+    const progRows = eco.programmes.map((p) =>
+      el("tr", {}, [
+        el("td", {}, [el("strong", { text: p.name })]),
+        el("td", {}, [el("span", { class: `gate-${p.state.split(" ")[0]}`, text: p.state })]),
+        el("td", {}, [el("code", { text: p.sha })]),
+        el("td", { text: p.tier_note }),
+      ])
+    );
+    const progTbl = el("div", { class: "table-wrap" }, [
+      el("table", { class: "data" }, [
+        el("thead", {}, [el("tr", {}, [
+          el("th", { text: "Programme" }),
+          el("th", { text: "Status" }),
+          el("th", { text: "SHA" }),
+          el("th", { text: "Verification & Scope Summary" }),
+        ])]),
+        el("tbody", {}, progRows),
+      ]),
+    ]);
+    host.replaceChildren(flow, el("h4", { text: "Three-Tier Epistemic Separation" }), tierGrid, progTbl);
+  }
+
+  /* ---- Multiscale Propofol v8 Overview ---- */
+  function mountPropofolOverview(host, bundle) {
+    const pv = bundle.propofol_v8;
+    if (!pv) { host.textContent = "Propofol v8 bundle unavailable."; return; }
+    const prov = pv.provenance;
+    const b1 = pv.block1_endog_bandpass;
+    const b2 = pv.block2_cross_animal;
+    const b3 = pv.block3_robust_oed;
+    const ex = pv.exact_checks_v7_block4;
+    const m5a = b1.models.M5a_endog_tc_openloop;
+    const m5b = b1.models.M5b_endog_tc_closedloop;
+    const a50 = b2.allometric_ablation_causal_anchored["exp_0.50"];
+    const p7b = b3.protocols_cross_ridge.P7b_dopt_6seg;
+    const deg = b1.primary_contrasts_m3_holm.M5b_minus_M5a;
+
+    const kpis = el("div", { class: "kpi-strip" }, [
+      el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label", text: "M5a / M5b RMSE" }), el("div", { class: "kpi-val", text: `${m5a.inband_rmse_seedavg.toFixed(4)} / ${m5b.inband_rmse_seedavg.toFixed(4)}` })]),
+      el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label", text: "R_bp (M5a / emp)" }), el("div", { class: "kpi-val", text: `${m5a.bandpass_prominence_ratio.toFixed(3)} / ${b1.empirical_heldout.bandpass_prominence_ratio.toFixed(3)}` })]),
+      el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label", text: "Allometry b=0.50" }), el("div", { class: "kpi-val", text: `${a50.mary_to_mrjones.toFixed(3)} / ${a50.mrjones_to_mary.toFixed(3)}` })]),
+      el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label", text: "P7b log det(F)" }), el("div", { class: "kpi-val", text: `${p7b.ke0_0p05_logdet.toFixed(2)} / ${p7b.ke0_0p456_logdet.toFixed(2)}` })]),
+    ]);
+
+    const tiers = el("div", { class: "tier-grid" }, [
+      el("div", { class: "tier-card" }, [
+        el("h4", { text: "Computational Verification" }),
+        el("p", { class: "small-note", text: `Augmented PK mass balance: ${ex.pk_mass_balance_dt_30s.toExponential(2)} (30 s). M5b paired-Brownian SDE mean: ${b1.exact_controls_M5b.paired_brownian_sde_abs_mean_diff.toExponential(2)}. Matched-PRNG zero-drive null: ${b1.exact_controls_M5b.matched_prng_zero_drive_null_max_abs_dcoh.toExponential(2)}.` }),
+      ]),
+      el("div", { class: "tier-card" }, [
+        el("h4", { text: "Empirical Correspondence" }),
+        el("p", { class: "small-note", text: `Public Bastos et al. (2021) eLife (${prov.n_sua_sessions} SUA + ${prov.n_coherence_sessions} coherence sessions, n=${prov.n_animals} animals, ${prov.n_recovery_observations} recovery). Train-only F_local=${pv.v7_observation.train_fano_local_combined.toFixed(3)} + NB loss=${pv.v7_observation.cells_5.fano_local_train__nb.strict_oos_loss_mean.toFixed(3)}.` }),
+      ]),
+      el("div", { class: "tier-card" }, [
+        el("h4", { text: "Mechanistic Identification" }),
+        el("p", { class: "small-note", text: `Endogenous TC-RE rebound (M5a/M5b) separates sharply from cortical-only M4 (RMSE ${b1.models.M4_endog_cort_exc_adapt.inband_rmse_seedavg.toFixed(4)}). However, M5b vs M5a remains degenerate on cortical-only coherence (diff +${deg.mean_diff_seedavg.toFixed(4)}, p_sf=${deg.exact_sign_flip_p.toFixed(5)}).` }),
+      ]),
+    ]);
+
+    const provLine = el("p", { class: "muted" }, [
+      `Provenance: v8 @ `, el("code", { text: prov.v8_commit }),
+      ` \u00b7 v7 @ `, el("code", { text: prov.v7_commit }),
+      ` \u00b7 spec @ `, el("code", { text: prov.v8_spec_commit }),
+      ` \u00b7 source class: `, el("code", { text: prov.data_source_class }),
+      ` \u00b7 schedule: `, el("code", { text: prov.dosing_schedule_provenance }),
+      ` \u00b7 manuscript: `, el("code", { text: prov.manuscript_status }),
+    ]);
+
+    host.replaceChildren(kpis, tiers, provLine);
+  }
+
+  /* ---- Multiscale Propofol v8 Bandpass Ladder & Eigenvalue Audit ---- */
+  function mountPropofolBandpass(host, bundle) {
+    const b1 = bundle.propofol_v8.block1_endog_bandpass;
+    const emp = b1.empirical_heldout;
+    const order = ["M0_indep", "M4_endog_cort_exc_adapt", "M1c_exog_res", "M5a_endog_tc_openloop", "M5b_endog_tc_closedloop"];
+    const mRows = order.map((id) => {
+      const m = b1.models[id];
+      return el("tr", {}, [
+        el("td", {}, [el("code", { text: id })]),
+        el("td", { text: m.inband_rmse_seedavg.toFixed(4) }),
+        el("td", { text: `[${m.inband_rmse_session_ci95[0].toFixed(4)}, ${m.inband_rmse_session_ci95[1].toFixed(4)}]` }),
+        el("td", { text: m.delta_slow_mean.toFixed(4) }),
+        el("td", { text: m.r_pair_slow.toFixed(3) }),
+        el("td", { text: m.peak_freq_hz !== null ? `${m.peak_freq_hz.toFixed(2)} Hz` : "-" }),
+        el("td", { text: m.bandpass_prominence_ratio !== null ? m.bandpass_prominence_ratio.toFixed(3) : "-" }),
+      ]);
+    });
+    mRows.push(el("tr", { class: "emp-row" }, [
+      el("td", {}, [el("strong", { text: "Held-out empirical (n=6)" })]),
+      el("td", { text: "-" }),
+      el("td", { text: "-" }),
+      el("td", { text: emp.delta_slow.toFixed(4) }),
+      el("td", { text: "-" }),
+      el("td", { text: `${emp.peak_freq_hz.toFixed(2)} Hz` }),
+      el("td", { text: emp.bandpass_prominence_ratio.toFixed(3) }),
+    ]));
+
+    const modelTbl = el("div", { class: "table-wrap" }, [
+      el("table", { class: "data" }, [
+        el("thead", {}, [el("tr", {}, [
+          el("th", { text: "Model" }),
+          el("th", { text: "In-band RMSE" }),
+          el("th", { text: "Session 95% CI" }),
+          el("th", { text: "Delta SW" }),
+          el("th", { text: "r_pair" }),
+          el("th", { text: "f_pk" }),
+          el("th", { text: "R_bp" }),
+        ])]),
+        el("tbody", {}, mRows),
+      ]),
+    ]);
+
+    const cRows = Object.entries(b1.primary_contrasts_m3_holm).map(([k, c]) =>
+      el("tr", {}, [
+        el("td", {}, [el("code", { text: k })]),
+        el("td", { text: c.mean_diff_seedavg.toFixed(5) }),
+        el("td", { text: `[${c.paired_t_ci95[0].toFixed(5)}, ${c.paired_t_ci95[1].toFixed(5)}]` }),
+        el("td", { text: c.exact_sign_flip_p.toFixed(5) }),
+        el("td", { text: c.p_holm_m3.toFixed(5) }),
+      ])
+    );
+    const sec = b1.secondary_contrast_M5b_minus_M1c;
+    cRows.push(el("tr", {}, [
+      el("td", {}, [el("code", { text: "M5b_minus_M1c (sec)" })]),
+      el("td", { text: sec.mean_diff_seedavg.toFixed(5) }),
+      el("td", { text: `[${sec.paired_t_ci95[0].toFixed(5)}, ${sec.paired_t_ci95[1].toFixed(5)}]` }),
+      el("td", { text: sec.exact_sign_flip_p.toFixed(5) }),
+      el("td", { text: "-" }),
+    ]));
+
+    const conTbl = el("div", { class: "table-wrap" }, [
+      el("table", { class: "data" }, [
+        el("thead", {}, [el("tr", {}, [
+          el("th", { text: "Contrast (m=3 Holm)" }),
+          el("th", { text: "Mean Diff" }),
+          el("th", { text: "Paired t 95% CI" }),
+          el("th", { text: "Exact p_sf" }),
+          el("th", { text: "p_Holm" }),
+        ])]),
+        el("tbody", {}, cRows),
+      ]),
+    ]);
+
+    const eigRows = Object.entries(b1.eigenvalue_audit).map(([k, e]) =>
+      el("tr", {}, [
+        el("td", {}, [el("code", { text: k })]),
+        el("td", { text: `${e.f0_hz.toFixed(3)} Hz` }),
+        el("td", { text: `${e.fd_hz.toFixed(3)} Hz` }),
+        el("td", { text: e.Q_factor.toFixed(3) }),
+        el("td", { text: e.alpha_t_occ !== null ? e.alpha_t_occ.toFixed(3) : "-" }),
+      ])
+    );
+    const eigTbl = el("div", { class: "table-wrap" }, [
+      el("table", { class: "data" }, [
+        el("thead", {}, [el("tr", {}, [
+          el("th", { text: "System Mode" }),
+          el("th", { text: "f0" }),
+          el("th", { text: "f_d" }),
+          el("th", { text: "Q factor" }),
+          el("th", { text: "alpha_T*occ" }),
+        ])]),
+        el("tbody", {}, eigRows),
+      ]),
+    ]);
+
+    host.replaceChildren(
+      el("h4", { text: `Model Comparison (${b1.n_eval_seeds} unseen seeds, ${b1.smoothing_fwhm_hz.toFixed(1)} Hz FWHM)` }),
+      modelTbl,
+      el("h4", { text: "Primary & Secondary Paired Contrasts" }),
+      conTbl,
+      el("h4", { text: "Analytical 2x2 Jacobian Eigenvalue Audit (Peak Threshold Q > 0.707)" }),
+      eigTbl
+    );
+  }
+
+  /* ---- Multiscale Propofol v8 Cross-Animal Transfer & D-Optimal OED ---- */
+  function mountPropofolXAnimalOed(host, bundle) {
+    const b2 = bundle.propofol_v8.block2_cross_animal;
+    const b3 = bundle.propofol_v8.block3_robust_oed;
+
+    const xRows = [
+      el("tr", {}, [
+        el("td", { text: "v7 global h_base" }),
+        el("td", { text: b2.v7_global_hb_baseline.mary_to_mrjones.toFixed(3) }),
+        el("td", { text: b2.v7_global_hb_baseline.mrjones_to_mary.toFixed(3) }),
+        el("td", { text: "-" }),
+      ]),
+      ...Object.entries(b2.allometric_ablation_causal_anchored).map(([, a]) =>
+        el("tr", {}, [
+          el("td", { text: `Causal awake + allometry b=${a.allometric_exp.toFixed(2)}` }),
+          el("td", { text: a.mary_to_mrjones.toFixed(3) }),
+          el("td", { text: a.mrjones_to_mary.toFixed(3) }),
+          el("td", { text: `${a.ec50_mary.toFixed(2)} / ${a.ec50_mrjones.toFixed(2)} (${a.ec50_ratio_m_over_j.toFixed(2)}x)` }),
+        ])
+      ),
+      el("tr", {}, [
+        el("td", { text: "Causal b=0.50 + 1-scalar target EC50" }),
+        el("td", { text: b2.one_scalar_ec50_transfer.mary_to_mrjones_ec50_only.oos_loss_mean.toFixed(3) }),
+        el("td", { text: b2.one_scalar_ec50_transfer.mrjones_to_mary_ec50_only.oos_loss_mean.toFixed(3) }),
+        el("td", { text: `${b2.one_scalar_ec50_transfer.mary_to_mrjones_ec50_only.ec50_target.toFixed(2)} / ${b2.one_scalar_ec50_transfer.mrjones_to_mary_ec50_only.ec50_target.toFixed(2)}` }),
+      ]),
+    ];
+
+    const xTbl = el("div", { class: "table-wrap" }, [
+      el("table", { class: "data" }, [
+        el("thead", {}, [el("tr", {}, [
+          el("th", { text: "Transfer Configuration" }),
+          el("th", { text: "Mary -> MrJones" }),
+          el("th", { text: "MrJones -> Mary" }),
+          el("th", { text: "EC50 (M / J, ug/mL)" }),
+        ])]),
+        el("tbody", {}, xRows),
+      ]),
+    ]);
+
+    const pRows = Object.entries(b3.protocols_cross_ridge).map(([pid, p]) =>
+      el("tr", {}, [
+        el("td", {}, [el("code", { text: pid })]),
+        el("td", { text: `${p.ke0_0p05_logdet.toFixed(2)} (${p.ke0_0p05_regime})` }),
+        el("td", { text: `${p.ke0_0p456_logdet.toFixed(2)} (${p.ke0_0p456_regime})` }),
+        el("td", { text: p.mean_logdet.toFixed(2) }),
+        el("td", { text: p.interp_both ? "YES" : "NO" }),
+      ])
+    );
+
+    const pTbl = el("div", { class: "table-wrap" }, [
+      el("table", { class: "data" }, [
+        el("thead", {}, [el("tr", {}, [
+          el("th", { text: "Protocol" }),
+          el("th", { text: "k_e0 = 0.05 min^-1" }),
+          el("th", { text: "k_e0 = 0.456 min^-1" }),
+          el("th", { text: "Mean log det(F)" }),
+          el("th", { text: "Interp Both?" }),
+        ])]),
+        el("tbody", {}, pRows),
+      ]),
+    ]);
+
+    const segText = el("p", { class: "muted" }, [
+      `P7b_dopt_6seg (6 x 10 min mg/kg/min): `,
+      el("code", { text: `[${b3.p7b_segments_mg_kg_min.map((x) => x.toFixed(3)).join(", ")}]` }),
+      ` \u00b7 B=30 suppression 95% CI: `,
+      el("code", { text: `[${b3.p7b_suppression_dB_boot_ci95_b30[0].toFixed(2)}, ${b3.p7b_suppression_dB_boot_ci95_b30[1].toFixed(2)}] dB` }),
+      ` \u00b7 training peak C_e p95: `,
+      el("code", { text: `${b3.train_ce_p95_ug_ml.toFixed(2)} ug/mL` }),
+    ]);
+
+    host.replaceChildren(
+      el("h4", { text: "Cross-Animal Transfer Decomposition (Strict Held-Out OOS Loss)" }),
+      xTbl,
+      el("h4", { text: "Cross-Ridge 4-Parameter FIM D-Optimality (P1-P7b)" }),
+      pTbl,
+      segText
+    );
+  }
+
+  /* ---- Multiscale Propofol Computational Verification Invariants ---- */
+  function mountPropofolExactChecks(host, bundle) {
+    const ex = bundle.propofol_v8.exact_checks_v7_block4;
+    const m5b = bundle.propofol_v8.block1_endog_bandpass.exact_controls_M5b;
+    const rows = [
+      ["Augmented PK mass balance (dt = 1 s)", ex.pk_mass_balance_dt_1s.toExponential(2), "PASS (< 1e-12)"],
+      ["Augmented PK mass balance (dt = 30 s)", ex.pk_mass_balance_dt_30s.toExponential(2), "PASS (< 1e-12)"],
+      ["v7 M3 paired-Brownian SDE (0.5 vs 0.25 ms, mean / max)", `${ex.sde_m3_abs_mean_diff.toExponential(2)} / ${ex.sde_m3_max_abs_diff.toExponential(2)}`, "PASS"],
+      ["v7 M3 matched-PRNG zero-drive null (occ=0, sigma=0)", ex.matched_prng_zero_drive_null_m3.toExponential(2), "PASS (exact 0)"],
+      ["v7 M3 pure tonic conductance shift (sigma=0)", ex.tonic_only_max_abs_dcoh.toFixed(4), "DIAGNOSTIC"],
+      ["v7 M2 adapt-only ablation (no shared OU, dSW)", ex.m2_adapt_only_no_shared_dsw.toFixed(4), "NEGATIVE PRESERVED"],
+      ["v8 M5b paired-Brownian SDE (0.5 vs 0.25 ms, mean / max)", `${m5b.paired_brownian_sde_abs_mean_diff.toExponential(2)} / ${m5b.paired_brownian_sde_max_abs_diff.toExponential(2)}`, "PASS"],
+      ["v8 M5b matched-PRNG zero-drive null (occ=0, sigma=0)", m5b.matched_prng_zero_drive_null_max_abs_dcoh.toExponential(2), "PASS (exact 0)"],
+    ];
+    const tbl = el("div", { class: "table-wrap" }, [
+      el("table", { class: "data" }, [
+        el("thead", {}, [el("tr", {}, [
+          el("th", { text: "Check" }),
+          el("th", { text: "Measured Residual / Value" }),
+          el("th", { text: "Disposition" }),
+        ])]),
+        el("tbody", {}, rows.map(([k, v, d]) =>
+          el("tr", {}, [el("td", { text: k }), el("td", {}, [el("code", { text: v })]), el("td", { text: d })])
+        )),
+      ]),
+    ]);
+    host.replaceChildren(tbl);
+  }
+
   const REGISTRY = {
     dashboard_overview: mountDashboardOverview,
+    ecosystem_architecture: mountEcosystemArchitecture,
+    propofol_overview: mountPropofolOverview,
+    propofol_bandpass: mountPropofolBandpass,
+    propofol_xanimal_oed: mountPropofolXAnimalOed,
+    propofol_exact_checks: mountPropofolExactChecks,
     lansa_profiles: mountLansaProfiles,
     chen2023_anatomy: mountChen2023,
     network_architecture: mountNetworkArchitecture,

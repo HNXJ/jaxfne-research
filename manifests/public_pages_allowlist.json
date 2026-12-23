@@ -164,10 +164,28 @@
       "title": "LANSA v1 Frozen Baseline (metadata record only)",
       "track": "LANSA",
       "units": "PDF (35 pages)"
+    },
+    {
+      "authorization_status": "PENDING_OWNER_MANUSCRIPT_RELEASE",
+      "content_kind": "derived",
+      "evidence_class": "DERIVED",
+      "figure_or_doc_id": "MS-PROPOFOL-V8",
+      "gdrive_file_id": null,
+      "hosted": false,
+      "id": "propofol-v8-manuscript",
+      "license": "Unpublished working draft (author copyright; metadata-only until owner release)",
+      "local_path": "paper/jomission_propofol_multiscale/main.pdf",
+      "public_safe": false,
+      "public_url": null,
+      "restrictions": "Metadata-only pending owner manuscript release. Non-clinical macaque modeling on public Bastos et al. (2021) eLife data with stepped session metadata schedules; NO human clinical dosing claims; R1-R4 primary data still blocked.",
+      "storage": "metadata_only",
+      "title": "Multiscale Propofol v8 Draft Manuscript (Figures 1-17, Tables S1-S7)",
+      "track": "Propofol",
+      "units": "PDF (working draft)"
     }
   ],
   "excluded_and_protected": [
-    "Unpublished manuscript candidate PDFs (MS-LANSA-V2, MS-FIXATION-V1): kept metadata-only and Drive-restricted pending explicit owner manuscript release.",
+    "Unpublished manuscript candidate PDFs (MS-LANSA-V2, MS-FIXATION-V1, MS-PROPOFOL-V8): kept metadata-only and Drive-restricted pending explicit owner manuscript release.",
     "Omission firewall: all omission, oxm, and blind outputs and ReadOnly/misc/oxm0818_units.npy are excluded.",
     "Held-out Fixation seed 2026: used once on 2026-12-20 and retired; its results are not published here.",
     "Frozen LANSA v1 PDF (paper/_archive/jomission_lansa/main.pdf, sha256 abb150e591655215baf69b32583e7332a62866cc5933d0305bbcc488a841d8f4): preserved untouched, not redistributed.",
@@ -253,6 +271,51 @@
       "license": "Preprint",
       "title": "Biorealistic mouse V1 model and laminar spectrolaminar LFP mechanisms",
       "year": 2026
+    },
+    {
+      "authors": "Bastos, A. M., Donoghue, J. A., Brincat, S. L., Mahnke, M., Yanar, J., Correa, J., Waite, A. S., Lundqvist, M., Roy, J., Brown, E. N., & Miller, E. K.",
+      "doi": "10.7554/eLife.60824",
+      "id": "Bastos2021",
+      "journal": "eLife",
+      "license": "CC BY 4.0 (public preprocessed SUA & coherence dataset)",
+      "title": "Neural effects of propofol-induced unconsciousness and its reversal using thalamic stimulation",
+      "year": 2021
+    },
+    {
+      "authors": "Soplata, A. E., McCarthy, M. M., Sherfey, J., Lee, S., Purdon, P. L., Brown, E. N., & Kopell, N.",
+      "doi": "10.1371/journal.pcbi.1005879",
+      "id": "Soplata2017",
+      "journal": "PLOS Computational Biology",
+      "license": "CC BY 4.0",
+      "title": "Thalamocortical control of propofol phase-amplitude coupling",
+      "year": 2017
+    },
+    {
+      "authors": "Liang, Z., Ren, Y., Yan, J., Li, D., Voss, L. J., Sleigh, J. W., & Li, X.",
+      "doi": "10.3389/fncom.2015.00016",
+      "id": "Liang2015",
+      "journal": "Frontiers in Computational Neuroscience",
+      "license": "CC BY 4.0",
+      "title": "A comparison of different synchronization measures in electroencephalogram during propofol anesthesia",
+      "year": 2015
+    },
+    {
+      "authors": "Eisen, A. J., Kozachkov, L., Bastos, A. M., Donoghue, J. A., Mahnke, M. K., Brincat, S. L., Chandra, S., Tauber, J., Brown, E. N., Fiete, I. R., & Miller, E. K.",
+      "doi": "10.1016/j.neuron.2024.06.011",
+      "id": "Eisen2024",
+      "journal": "Neuron",
+      "license": "Published article (code/methodology reference)",
+      "title": "Propofol anesthesia destabilizes neural dynamics across cortex",
+      "year": 2024
+    },
+    {
+      "authors": "Tauber, J., Bastos, A. M., Donoghue, J. A., Mahnke, M. K., Brincat, S. L., Brown, E. N., & Miller, E. K.",
+      "doi": "10.1152/jn.00338.2023",
+      "id": "Tauber2024",
+      "journal": "Journal of Neurophysiology",
+      "license": "Published article (code/methodology reference)",
+      "title": "Propofol alters sensory responsiveness in primate cortex",
+      "year": 2024
     }
   ],
   "schema": "jomission.public_pages_allowlist.v1"

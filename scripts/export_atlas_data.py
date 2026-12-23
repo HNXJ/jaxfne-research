@@ -350,6 +350,239 @@ def _extract_project_status(repo: Path, sources: dict[str, str]) -> dict[str, An
     }
 
 
+def _extract_propofol_v8(repo: Path, sources: dict[str, str]) -> dict[str, Any]:
+    v7_path = repo / "results/propofol/propofol_v7_automata_qual_v1.json"
+    b4_path = repo / "results/propofol/propofol_v7_block4_exact_checks_v1.json"
+    v8_path = repo / "results/propofol/propofol_v8_automata_qual_v1.json"
+    for p in (v7_path, b4_path, v8_path):
+        sources[str(p.relative_to(repo)).replace("\\", "/")] = _sha256_prefix(p)
+
+    v7 = _load(v7_path)
+    b4 = _load(b4_path)
+    v8 = _load(v8_path)
+
+    b1 = v8["block1_endog_bandpass"]
+    models_out = {}
+    for mid, m in b1["models"].items():
+        bp = m.get("bandpass_metrics") or {}
+        models_out[mid] = {
+            "inband_rmse_seedavg": round(float(m["inband_rmse_seedavg"]), 6),
+            "inband_rmse_session_ci95": [round(float(x), 6) for x in m["inband_rmse_session_ci95"]],
+            "delta_slow_mean": round(float(m["delta_slow_mean"]), 6),
+            "r_pair_slow": round(float(m["r_pair_slow"]), 6),
+            "tetrad_ratio_loc_slow": round(float(m["tetrad_ratio_loc_slow"]), 6),
+            "peak_freq_hz": round(float(bp["peak_freq_hz"]), 4) if "peak_freq_hz" in bp else None,
+            "bandpass_prominence_ratio": round(float(bp["bandpass_prominence_ratio"]), 6)
+            if "bandpass_prominence_ratio" in bp
+            else None,
+            "params": m.get("params", {}),
+        }
+
+    eig_out = {}
+    for k, e in b1["eigenvalue_audit"].items():
+        eig_out[k] = {
+            "f0_hz": round(float(e["f0_hz"]), 4),
+            "fd_hz": round(float(e["fd_hz"]), 4),
+            "Q_factor": round(float(e["Q_factor"]), 4),
+            "alpha_t_occ": round(float(e["alpha_t_occ"]), 4) if e.get("alpha_t_occ") is not None else None,
+            "stable": bool(e.get("stable", True)),
+        }
+
+    b2 = v8["block2_cross_animal_decomp"]
+    v7_base = b2["v7_global_hb_baseline"]
+    allo_out = {}
+    for k, a in b2["allometric_ablation_causal_anchored"].items():
+        allo_out[k] = {
+            "allometric_exp": float(a["allometric_exp"]),
+            "pooled_oos_mean": round(float(a["pooled_oos"]["oos_loss_mean"]), 4),
+            "mary_to_mrjones": round(float(a["mary_to_mrjones"]["oos_loss_mean"]), 4),
+            "mrjones_to_mary": round(float(a["mrjones_to_mary"]["oos_loss_mean"]), 4),
+            "ec50_mary": round(float(a["ec50_mary"]), 4),
+            "ec50_mrjones": round(float(a["ec50_mrjones"]), 4),
+            "ec50_ratio_m_over_j": round(float(a["ec50_ratio_m_over_j"]), 4),
+        }
+
+    one_scalar = {}
+    for k, s in b2["one_scalar_ec50_transfer"].items():
+        one_scalar[k] = {
+            "ec50_target": round(float(s["ec50_target"]), 4),
+            "oos_loss_mean": round(float(s["oos"]["oos_loss_mean"]), 4),
+        }
+
+    b3 = v8["block3_identifiability_and_p7b_oed"]
+    protos_out = {}
+    for pid, p in b3["protocols_cross_ridge"].items():
+        k05 = p["at_ke0_0p05"]
+        k456 = p["at_ke0_0p456"]
+        protos_out[pid] = {
+            "ke0_0p05_logdet": round(float(k05["fim_logdet_norm"]), 4),
+            "ke0_0p05_supp_dB": round(float(k05["suppression_dB_point"]), 4),
+            "ke0_0p05_regime": k05["domain_regime"],
+            "ke0_0p456_logdet": round(float(k456["fim_logdet_norm"]), 4),
+            "ke0_0p456_supp_dB": round(float(k456["suppression_dB_point"]), 4),
+            "ke0_0p456_regime": k456["domain_regime"],
+            "mean_logdet": round(0.5 * (float(k05["fim_logdet_norm"]) + float(k456["fim_logdet_norm"])), 4),
+            "interp_both": bool(k05["domain_regime"] == "INTERPOLATION" and k456["domain_regime"] == "INTERPOLATION"),
+        }
+
+    v7_b1 = v7["block1_leakage_free_obs_and_audit"]
+    obs_cells = {}
+    for cid, c in v7_b1["cells_5"].items():
+        obs_cells[cid] = {
+            "fano_used_train_only": round(float(c["fano_used_train_only"]), 4),
+            "strict_oos_loss_mean": round(float(c["strict_oos_loss_mean"]), 4),
+            "strict_oos_loss_ci95_boot": [round(float(x), 4) for x in c["strict_oos_loss_ci95_boot"]],
+        }
+
+    return {
+        "evidence_class": "OBSERVED",
+        "content_kind": "empirical",
+        "provenance": {
+            "schema_version": v8["schema_version"],
+            "v7_commit": "092fcb32",
+            "v8_spec_commit": "298ecf65",
+            "v8_commit": "519fa1cf",
+            "research_sha": v8["research_sha"],
+            "data_source_class": v8["data_source_class"],
+            "dosing_schedule_provenance": v8["dosing_schedule_provenance"],
+            "disclaimer": v8["disclaimer"],
+            "n_sua_sessions": 21,
+            "n_coherence_sessions": 21,
+            "n_animals": 2,
+            "n_recovery_observations": 0,
+            "manuscript_status": "PENDING_OWNER_MANUSCRIPT_RELEASE",
+        },
+        "v7_observation": {
+            "zero_heldout_leakage": bool(v7_b1["zero_heldout_leakage"]),
+            "train_fano_local_combined": round(float(v7_b1["train_dispersion_and_nonstat"]["fano_local_combined_median"]), 4),
+            "train_nonstat_loc_frac": round(float(v7_b1["train_dispersion_and_nonstat"]["nonstat_frac_abs_spearman_gt_0p3_loc"]), 4),
+            "heldout_nonstat_loc_frac": round(float(v7_b1["heldout_dispersion_and_nonstat_diagnostic_only"]["nonstat_frac_abs_spearman_gt_0p3_loc"]), 4),
+            "cells_5": obs_cells,
+        },
+        "block1_endog_bandpass": {
+            "n_eval_seeds": int(b1["n_eval_seeds"]),
+            "smoothing_fwhm_hz": float(b1["smoothing_fwhm_hz"]),
+            "empirical_heldout": {
+                "peak_freq_hz": float(b1["emp_heldout_bandpass_metrics"]["peak_freq_hz"]),
+                "bandpass_prominence_ratio": round(float(b1["emp_heldout_bandpass_metrics"]["bandpass_prominence_ratio"]), 4),
+                "delta_slow": round(float(b1["emp_heldout_delta_slow"]), 4),
+                "tetrad_ratio": round(float(b1["emp_heldout_tetrad_ratio"]), 4),
+            },
+            "eigenvalue_audit": eig_out,
+            "models": models_out,
+            "primary_contrasts_m3_holm": {
+                k: {
+                    "mean_diff_seedavg": round(float(c["mean_diff_seedavg"]), 6),
+                    "paired_t_ci95": [round(float(x), 6) for x in c["paired_t_ci95"]],
+                    "exact_sign_flip_p": round(float(c["exact_sign_flip_p"]), 6),
+                    "p_holm_m3": round(float(c["p_holm_m3"]), 6),
+                }
+                for k, c in b1["primary_contrasts_m3_holm"].items()
+            },
+            "secondary_contrast_M5b_minus_M1c": {
+                "mean_diff_seedavg": round(float(b1["secondary_contrast_M5b_minus_M1c"]["mean_diff_seedavg"]), 6),
+                "paired_t_ci95": [round(float(x), 6) for x in b1["secondary_contrast_M5b_minus_M1c"]["paired_t_ci95"]],
+                "exact_sign_flip_p": round(float(b1["secondary_contrast_M5b_minus_M1c"]["exact_sign_flip_p"]), 6),
+            },
+            "exact_controls_M5b": {
+                "paired_brownian_sde_abs_mean_diff": float(b1["exact_controls_M5b"]["paired_brownian_sde_abs_mean_diff"]),
+                "paired_brownian_sde_max_abs_diff": float(b1["exact_controls_M5b"]["paired_brownian_sde_max_abs_diff"]),
+                "matched_prng_zero_drive_null_max_abs_dcoh": float(b1["exact_controls_M5b"]["matched_prng_zero_drive_null_max_abs_dcoh"]),
+            },
+        },
+        "block2_cross_animal": {
+            "v7_global_hb_baseline": {
+                "pooled_oos_mean": round(float(v7_base["pooled_oos"]["oos_loss_mean"]), 4),
+                "mary_to_mrjones": round(float(v7_base["mary_to_mrjones"]["oos_loss_mean"]), 4),
+                "mrjones_to_mary": round(float(v7_base["mrjones_to_mary"]["oos_loss_mean"]), 4),
+            },
+            "allometric_ablation_causal_anchored": allo_out,
+            "one_scalar_ec50_transfer": one_scalar,
+        },
+        "block3_robust_oed": {
+            "train_ce_p95_ug_ml": round(float(b3["train_ce_p95_ug_ml"]), 4),
+            "p7b_segments_mg_kg_min": [round(float(x), 4) for x in b3["p7b_segments_mg_kg_min"]],
+            "p7b_suppression_dB_boot_ci95_b30": [round(float(x), 4) for x in b3["p7b_suppression_dB_boot_ci95_b30"]],
+            "protocols_cross_ridge": protos_out,
+        },
+        "exact_checks_v7_block4": {
+            "pk_mass_balance_dt_1s": float(b4["exact_pk_mass_balance_k_plus_3"]["dt_1s"]["exact_mass_balance_rel_err"]),
+            "pk_mass_balance_dt_30s": float(b4["exact_pk_mass_balance_k_plus_3"]["dt_30s"]["exact_mass_balance_rel_err"]),
+            "sde_m3_abs_mean_diff": float(b4["paired_brownian_sde_convergence_m3"]["slow_band_abs_mean_diff"]),
+            "sde_m3_max_abs_diff": float(b4["paired_brownian_sde_convergence_m3"]["slow_band_max_abs_diff"]),
+            "matched_prng_zero_drive_null_m3": float(b4["matched_prng_null_controls"]["exact_zero_drive_occ0_sig0_max_abs_dcoh"]),
+            "tonic_only_max_abs_dcoh": float(b4["matched_prng_null_controls"]["tonic_conductance_only_occloc_sig0_max_abs_dcoh"]),
+            "m2_adapt_only_no_shared_dsw": round(float(b4["m2_adapt_only_no_shared_ablation"]["delta_slow_mean_no_shared"]), 4),
+        },
+        "residual_data_request": [
+            {"id": "R1", "item": "Simultaneous thalamic LFP/MUA paired with cortical arrays", "unlocks": "Breaks M5b (closed-loop) vs M5a (open-loop) degeneracy (p_sf = 0.09375)", "priority": "Essential"},
+            {"id": "R2", "item": "Raw continuous IV pump-flow logs + exact session body weights", "unlocks": "Resolves k_e0 ridge (0.05 vs 0.456 min^-1) and replaces stepped session metadata", "priority": "Essential"},
+            {"id": "R3", "item": "Raw continuous unbinned cortical LFP (+ laminar coords if U-probe), 2-3 sessions/animal", "unlocks": "Exact CSD/spectrolaminar coupling, single-trial phase-amplitude coupling, and awake baseline", "priority": "Essential"},
+            {"id": "R4", "item": "Sparse blood/plasma propofol concentration assays", "unlocks": "Independent PK clearance calibration beyond allometric scaling (b = 0.50)", "priority": "Optional"},
+        ],
+    }
+
+
+def _extract_ecosystem_architecture(repo: Path) -> dict[str, Any]:
+    state = _load(repo / "manifests/current_state.json")
+    return {
+        "layers": [
+            {
+                "layer": "Methodology",
+                "name": "OCMA-Research",
+                "repo": "HNXJ/ocma",
+                "url": "https://github.com/HNXJ/ocma",
+                "version": "v0.1.0",
+                "ref": "main@a9eb7217 / dev@a2ef60f9",
+                "role": "Epistemic protocol: PREE/GDSS, automata qualification cycles, noncompensatory gating, evidence-class vs status-label separation, firewalls & immutable seals.",
+            },
+            {
+                "layer": "Computational Framework",
+                "name": "JaxFNE",
+                "repo": "HNXJ/jaxfne",
+                "url": "https://github.com/HNXJ/jaxfne",
+                "version": f"v{state.get('jaxfne_version', '0.5.17')} (pinned); v0.5.18 (dev tag)",
+                "ref": "13d516db (v0.5.17) / d03407ab (v0.5.18)",
+                "role": "JAX-native mathematical biophysics substrate: conductance LIF/AdEx, Soplata TC-RE, NMM, volume-conserved PK-PD, exact exponential & hybrid AD, CRN optimization.",
+            },
+            {
+                "layer": "Scientific Application",
+                "name": "JaxFNE-Research",
+                "repo": "HNXJ/jaxfne-research",
+                "url": "https://github.com/HNXJ/jaxfne-research",
+                "version": "0.1.0 (pkg: jomission)",
+                "ref": "dev@43d8ae02 / main@b5bb1ba7",
+                "role": "Mechanistic neuroscience models, public empirical calibration, Lean 4 proofs, manuscripts, Scientific Atlas, and interactive dashboard.",
+            },
+        ],
+        "epistemic_tiers": [
+            {
+                "tier": "Computational Verification",
+                "establishes": "Numerical & mathematical fidelity (conservation, convergence, quadrature, matched-PRNG nulls, Lean 4 proofs).",
+                "does_not_establish": "Biological validity or empirical fit.",
+            },
+            {
+                "tier": "Empirical Correspondence",
+                "establishes": "Out-of-sample fit to public/empirical datasets under strict leakage-free train/held-out splits.",
+                "does_not_establish": "Unique causal mechanism among degenerate generators.",
+            },
+            {
+                "tier": "Mechanistic Identification",
+                "establishes": "Causal model discrimination & honest nonidentifiability boundaries under matched budgets.",
+                "does_not_establish": "Claims beyond recorded observables or cross-species clinical translation.",
+            },
+        ],
+        "programmes": [
+            {"name": "LANSA (v6)", "state": "FROZEN", "sha": "a540020a", "tier_note": "28 Lean 4 theorems; 9/9 cross-area positive r; P11 local-column theta gap held."},
+            {"name": "LANSA-SCZ", "state": "QUALIFIED", "sha": "4fb2dc60", "tier_note": "M1-M4 & M3b verified; M2b NULL_OR_INCONCLUSIVE; blocked on media-2.xlsx."},
+            {"name": "Fixation-GLO", "state": "FROZEN", "sha": "2f8b1ac9", "tier_note": "2x2 double dissociation & 5/6 Tier-2 predictions; P3 FAILED; D1-D4 held."},
+            {"name": "AGSDR", "state": "QUALIFIED", "sha": "4fb2dc60", "tier_note": "Lean 4 theorems + P0-P5e (0/5 Beat-All negative preserved)."},
+            {"name": "Fixation-OGLO", "state": "FIREWALLED", "sha": "fedfd70a", "tier_note": "Strict empirical firewall active; owner auth required for confirmation seeds."},
+            {"name": "Multiscale Propofol", "state": "V8 DRAFT", "sha": "519fa1cf", "tier_note": "Computational + public empirical v8; M5b vs M5a degenerate; R1-R4 blocked."},
+        ],
+    }
+
+
 def build_bundle(repo: Path, manifest: dict[str, Any]) -> dict[str, Any]:
     """Build the sanitized, deterministic atlas data bundle from verified repo JSONs."""
     sources: dict[str, str] = {}
@@ -361,6 +594,8 @@ def build_bundle(repo: Path, manifest: dict[str, Any]) -> dict[str, Any]:
     chen2023 = _extract_chen2023_anatomy(repo, sources)
     dipole_adm = _extract_dipole_and_admittance(repo, sources, lansa_profiles)
     fixation = _extract_fixation_dynamics(repo, sources)
+    propofol_v8 = _extract_propofol_v8(repo, sources)
+    ecosystem = _extract_ecosystem_architecture(repo)
     project_status = _extract_project_status(repo, sources)
 
     bundle: dict[str, Any] = {
@@ -368,10 +603,12 @@ def build_bundle(repo: Path, manifest: dict[str, Any]) -> dict[str, Any]:
         "zero_new_simulations": True,
         "source_files": sources,
         "project_status": project_status,
+        "ecosystem_architecture": ecosystem,
         "lansa_profiles": lansa_profiles,
         "chen2023_anatomy": chen2023,
         "dipole_and_admittance": dipole_adm,
         "fixation_dynamics": fixation,
+        "propofol_v8": propofol_v8,
         "allowlist_summary": {
             "gdrive_folder_url": allowlist["gdrive_root_folder"]["url"],
             "n_artifacts": len(allowlist["artifacts"]),
