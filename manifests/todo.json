@@ -316,7 +316,7 @@
     ],
     "procedure": "Acquire central fixation autonomously on seed 2025 (k_v=0.0), run continuous 960-reward GLO session (AAAB/AAAA and BBBA/BBBB blocks + RRRR control), report full behavioral/neural/GLO metrics",
     "acceptance": "Owner-assigned 100/100 assessment across sensory encoding, GLO faithfulness, 960 valid rewards, autonomous local learning, retention, robustness, and neural dynamics",
-    "stop_condition": "Any access to seed 2026 before owner 100/100 on G-FIXATION-GLO, or any omission condition inside Fixation-GLO work (omission work belongs to G-FIXATION-OGLO, authorized 2026-12-21)",
+    "stop_condition": "Any rerun or reuse of seed 2026 (retired 2026-12-20), or any omission condition inside Fixation-GLO work (omission work belongs to G-FIXATION-OGLO, authorized 2026-12-21)",
     "artifacts_expected": [
      "scripts/run_fixation_glo_benchmark_v1.py",
      "results/fixation_boat/fixation_glo_benchmark_2025_v1.json"
@@ -342,11 +342,11 @@
     "frozen": [
      "all empirical omission outcomes (omission firewall)",
      "G-FIXATION-GLO substrate (owner 80/100+, 2026-12-21)",
-     "OGLO5_CONF_SEEDS_8 and seed 2026 (each locked until a separate owner ruling)"
+     "OGLO5_CONF_SEEDS_8 (locked until a separate owner ruling); seed 2026 (retired, no rerun or reuse)"
     ],
     "procedure": "Freeze the G-FIXATION-GLO substrate; introduce omissions preserving identical temporal geometry",
     "acceptance": "Emergent stimulus- and history-dependent omission responses surviving stationary, motor, and novelty controls",
-    "stop_condition": "Any access to empirical omission data, OGLO5_CONF_SEEDS_8 or seed 2026 without a separate owner ruling",
+    "stop_condition": "Any access to empirical omission data or OGLO5_CONF_SEEDS_8 without a separate owner ruling, or any rerun or reuse of seed 2026",
     "artifacts_expected": [],
     "downstream_unlock": [],
     "retired_because": ""

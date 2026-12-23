@@ -44,7 +44,8 @@ def test_manuscript_compiled_and_disclosures_present() -> None:
     # Negative and unconfirmed results of the confirmation runs stay in the text
     assert r"\texttt{P3} & \textbf{FAILED}" in tex
     assert r"\texttt{P10} & \textbf{INCONCLUSIVE}" in tex
-    assert "UNCONFIRMED" in tex and "0.0625" in tex  # prediction P-D
+    assert r"\textbf{P-D} [\textbf{UNCONFIRMED}]" in tex and "0.0625" in tex
+    assert "0.1016" in tex  # nonsignificant change in P3
     assert "0.885 < 0.900" in tex  # the regime that missed its threshold on seed 2026
 
     # Lean 4 table and explicit Methods equations
@@ -52,9 +53,9 @@ def test_manuscript_compiled_and_disclosures_present() -> None:
     assert "Tsodyks--Markram" in tex
     assert "W_{\\mathrm{pred}}" in tex
 
-    # Every citation resolves (the frozen refs.bib also holds one uncited entry)
+    # Every citation resolves and every entry is cited, except one left in the frozen refs.bib
     bib_text = (MS_DIR / "refs.bib").read_text(encoding="utf-8")
     bib_keys = set(re.findall(r"@\w+\{([^,\s]+),", bib_text))
     cited_groups = re.findall(r"\\cite\w*\{([^}]+)\}", tex)
     cited_keys = {k.strip() for grp in cited_groups for k in grp.split(",")}
-    assert cited_keys and cited_keys <= bib_keys, f"undefined citations: {cited_keys - bib_keys}"
+    assert cited_keys == bib_keys - {"Vogels2011"}, f"uncited={bib_keys - cited_keys}, undefined={cited_keys - bib_keys}"

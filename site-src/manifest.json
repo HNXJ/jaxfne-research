@@ -293,7 +293,7 @@
       "content_kind": "prospective",
       "evidence_class": "DERIVED",
       "fig_id": "Fig. A5a",
-      "note": "Pure discrete-time Fixation Boat plant matching jomission/fixation_boat/env.py (dt = 0.02 s, beta = 0.5). Held-out seed 2026 remains LOCKED.",
+      "note": "Pure discrete-time Fixation Boat plant matching jomission/fixation_boat/env.py (dt = 0.02 s, beta = 0.5). Held-out seed 2026 is not used here.",
       "page": "fixation-dynamics",
       "source": "results/fixation_boat/closed_loop_theory_and_qualification.json",
       "status": "LOCKED",

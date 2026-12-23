@@ -15,3 +15,7 @@ No delay-free form remains in the main text or supplement of a current manuscrip
 
 **Not changed.** The first manuscript keeps the old formula in `paper/_archive/jomission_lansa/`, because archived versions
 stay byte-identical. Do not reuse that equation from it.
+
+**Non-writer review (2026-12-22, `reviewer` agent, on `b0e60c96`).** D-1 is closed for v6: the equation and its label are as
+quoted, and no delay-free form is left in a current `.tex` under `paper/`. `A(ω)` is named but not written out, which the
+ruling's "labelled as an approximation" branch allows.

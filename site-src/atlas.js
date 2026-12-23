@@ -165,7 +165,7 @@
       el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["Next authorized task"]), el("div", { class: "kpi-val" }, [ps.next_authorized_task])]),
       el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, [`Gate: ${ps.current_gate}`]), el("div", { class: "kpi-val" }, [ps.current_gate_status])]),
       el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["Active TODOs / Open rows"]), el("div", { class: "kpi-val" }, [`${ps.active_todo_count} / ${ps.open_items_count}`])]),
-      el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["Firewall withheld / Seed 2026"]), el("div", { class: "kpi-val" }, [`${ps.firewall_withheld_count} / ${bundle.fixation_dynamics.held_out_seed_2026_touched ? "TOUCHED" : "LOCKED"}`])]),
+      el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["Firewall withheld / Seed 2026"]), el("div", { class: "kpi-val" }, [`${ps.firewall_withheld_count} / RETIRED`])]),
     ]);
     const rows = (ps.key_open_rows || []).map((r) =>
       el("tr", {}, [
@@ -681,7 +681,7 @@
         el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["Final radius r(4s)"]), el("div", { class: "kpi-val" }, [`${finalR.toFixed(3)} rad`])]),
         el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["Target |r| <= 1.0 rad"]), el("div", { class: "kpi-val" }, [finalR <= 1.0 ? "ACQUIRED" : "OUTSIDE"])]),
         el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["Nominal tau_max"]), el("div", { class: "kpi-val" }, [`${fxStab.nominal_critical_delay_s.toFixed(4)} s`])]),
-        el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["Held-out seed 2026"]), el("div", { class: "kpi-val" }, [bundle.fixation_dynamics.held_out_seed_2026_touched ? "TOUCHED" : "LOCKED"])])
+        el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["Seed 2026 in these analyses"]), el("div", { class: "kpi-val" }, [bundle.fixation_dynamics.held_out_seed_2026_touched ? "USED" : "NOT USED"])])
       );
 
       const w = 720, h = 300;
