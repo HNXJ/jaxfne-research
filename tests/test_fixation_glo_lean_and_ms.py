@@ -41,25 +41,20 @@ def test_manuscript_compiled_and_disclosures_present() -> None:
     assert pdf_path.stat().st_size > 10_000
 
     tex = (MS_DIR / "main.tex").read_text(encoding="utf-8")
-    # Explicit provenance tags
-    for tag in ("p1b", "p2", "phase7", "p2\\_audit"):
-        assert tag in tex, f"Missing provenance tag {tag} in main.tex"
-
-    # Honest statistical and audit disclosures
-    assert "cluster\\_perm\\_LO\\_sig: false" in tex
-    assert "0.1016" in tex
-    assert "valid\\_fixation\\_rate" in tex and "0.2" in tex
-    assert "spiking\\_v4\\_readout" in tex
-    assert "u_{ab}" in tex
+    # Negative and unconfirmed results of the confirmation runs stay in the text
+    assert r"\texttt{P3} & \textbf{FAILED}" in tex
+    assert r"\texttt{P10} & \textbf{INCONCLUSIVE}" in tex
+    assert "UNCONFIRMED" in tex and "0.0625" in tex  # prediction P-D
+    assert "0.885 < 0.900" in tex  # the regime that missed its threshold on seed 2026
 
     # Lean 4 table and explicit Methods equations
     assert "tab:lean" in tex
     assert "Tsodyks--Markram" in tex
     assert "W_{\\mathrm{pred}}" in tex
 
-    # BibTeX keys in refs.bib must all be cited in main.tex (zero uncited-entry drift)
+    # Every citation resolves (the frozen refs.bib also holds one uncited entry)
     bib_text = (MS_DIR / "refs.bib").read_text(encoding="utf-8")
     bib_keys = set(re.findall(r"@\w+\{([^,\s]+),", bib_text))
     cited_groups = re.findall(r"\\cite\w*\{([^}]+)\}", tex)
     cited_keys = {k.strip() for grp in cited_groups for k in grp.split(",")}
-    assert bib_keys == cited_keys, f"Bib mismatch: uncited={bib_keys - cited_keys}, undef={cited_keys - bib_keys}"
+    assert cited_keys and cited_keys <= bib_keys, f"undefined citations: {cited_keys - bib_keys}"

@@ -1,7 +1,6 @@
 """Contract and receipt-parity tests for P3 reference-driven manuscripts (LANSA v4 & Fixation GLO v2)."""
 from __future__ import annotations
 
-import json
 import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -45,16 +44,13 @@ def test_p3_tex_locks_and_receipt_parity() -> None:
     glo_tex = (GLO_DIR / "main.tex").read_text(encoding="utf-8")
 
     # No undefined references or forbidden omission-data paths
+    assert "Anonymous Author(s)" in lansa_tex
+    assert "\\author{}" in glo_tex  # active drafts keep a blank author until the owner supplies one
     for tex in (lansa_tex, glo_tex):
-        assert "Anonymous Author(s)" in tex
         assert "??" not in tex
         for forbidden in ("/mnt/f/nwb-omission", "/mnt/f/passiveGLO_new", "STIMULUS_OMITTED"):
             assert forbidden not in tex
 
     assert "2026" in glo_tex and "k_v = 0.0" in glo_tex
 
-    # Fixation GLO v2 receipt parity (LANSA v4 P4 receipt parity is tested in test_p4_lansa_natural_motif.py)
-    gp2 = json.loads((ROOT / "results" / "fixation_boat" / "fixation_glo_p2_multiarea_laminar_v1.json").read_text(encoding="utf-8"))
-
-    assert f"{gp2['dual_protocol_3area_hierarchy']['westerberg_xiong_500ms']['areas']['PFC']['E_GO']['mean']:.2f}" in glo_tex
-    assert f"{gp2['stepwise_hierarchical_ablations']['M2_3area_plastic']['V1']['late_120_500ms_go_hz']['mean']:.2f}" in glo_tex
+    # Receipt parity: LANSA v4 in test_p4_lansa_natural_motif.py; the frozen GLO v2 bytes in test_fixation_glo_orig_replication.py

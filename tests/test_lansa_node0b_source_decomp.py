@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / "scripts") not in sys.path:
@@ -60,6 +61,7 @@ def test_c4_synthetic_factor_isolation_positive_controls():
     assert np.max(np.abs(S_ni[:, :, 0:3, 3:9])) == 0.0
 
 
+@pytest.mark.skipif(not Path("/proc").is_dir(), reason="needs /proc")
 def test_proc_vmhwm_reader():
     vmhwm_mb = n0b.read_proc_vmhwm_mb()
     assert 0.0 < vmhwm_mb < 1000.0
