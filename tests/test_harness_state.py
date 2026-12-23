@@ -98,7 +98,9 @@ def test_test_tiers_consistent():
             and writes.search(text)
             # test_open38_status writes only a fake repo under tmp_path (2026-11-17)
             and rel not in ("tests/test_harness_guards.py", "tests/test_seal_write_guard.py",
-                            "tests/test_open38_status.py")
+                            "tests/test_open38_status.py",
+                            # reads results/propofol, builds the site under tmp_path (2026-12-22)
+                            "tests/test_pages_atlas.py")
         ):
             assert rel in t3, f"{rel} writes results but is not tier 3"
 
