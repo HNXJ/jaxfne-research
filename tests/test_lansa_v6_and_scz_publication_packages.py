@@ -25,7 +25,12 @@ def test_package_files_match_manifest(paper: str) -> None:
     """Needs no external tool, so frozen bytes are checked on every machine."""
     manifest = json.loads((REPO_ROOT / "paper" / paper / "PUBLICATION_MANIFEST.json").read_text(encoding="utf-8"))
     pinned = {rel: meta["sha256"] for rel, meta in manifest["files"].items()}
-    assert {f"paper/{paper}/main.tex", f"paper/{paper}/main.pdf"} <= set(pinned)
+    on_disk = {
+        p.relative_to(REPO_ROOT).as_posix()
+        for p in (REPO_ROOT / "paper" / paper).rglob("*")
+        if p.suffix in {".tex", ".bib", ".pdf", ".png"}
+    }
+    assert on_disk and on_disk <= set(pinned), f"not pinned: {sorted(on_disk - set(pinned))}"
     found = {
         rel: hashlib.sha256((REPO_ROOT / rel).read_bytes()).hexdigest() if (REPO_ROOT / rel).is_file() else "missing"
         for rel in pinned
