@@ -214,12 +214,13 @@
     "frozen": [
      "paper/_archive/jomission_lansa/main.pdf (sha256 abb150e591655215baf69b32583e7332a62866cc5933d0305bbcc488a841d8f4)",
      "held-out Fixation seed 2026",
+     "held-out Fixation seed 1377 (docs/AUTHORITY_RULING_2026-12-22_FIXATION_HELDOUT_SEED.md)",
      "all experimental holds (H_CL1_T4 execution, Auth C, GEOM-R2, PVE-KIN-2, EPH-2, main push)",
      "full portal count CSVs in external open38 staging (_sources_open38/chen2023_portal/)"
     ],
     "procedure": "1) update canonical stacks; 2) extract mmc1-6 + monkey_f001 distributions with uncertainty and animal replication tags; 3) GDSS audit vs LANSA/Fixation/JaxFNE; 4) transfer CC BY 4.0 population constraints to JaxFNE; 5) update LANSA v2, Fixation foundation, rubric scoring, and OCMA-1; 6) independent peer review + gates",
     "acceptance": "unit tests pass on jomission + jaxfne, verify_lansa_v2_m3.py passes, project_check.py --offline --no-tests -> PROJECT_CHECK_PASS, both independent reviewers return VERDICT: ACCEPT",
-    "stop_condition": "any simulation execution, held-out seed 2026 access, login bypass, or RNA-to-weight overclaim",
+    "stop_condition": "any simulation execution, access to held-out seed 1377 or 2026, login bypass, or RNA-to-weight overclaim",
     "artifacts_expected": [
      "jomission/anatomy/chen2023.py",
      "scripts/extract_chen2023_anatomy.py",
@@ -245,12 +246,13 @@
     "frozen": [
      "paper/_archive/jomission_lansa/main.pdf (sha256 abb150e591655215baf69b32583e7332a62866cc5933d0305bbcc488a841d8f4)",
      "held-out Fixation seed 2026",
+     "held-out Fixation seed 1377 (docs/AUTHORITY_RULING_2026-12-22_FIXATION_HELDOUT_SEED.md)",
      "all experimental holds (H_CL1_T4 execution, Auth C, GEOM-R2, PVE-KIN-2, EPH-2, main push)",
      "JaxFNE generic defaults (builders.CANONICAL_LAYER_CELL_TYPE_FRACTIONS, _construct_population._SUITE2_*)"
     ],
     "procedure": "1) update stacks; 2) build 6-layer/SMD tensors + FactorizedCorticalArchitecture; 3) quantify discrepancies & derive prospective theorems; 4) add JaxFNE macaque presets; 5) build Fixation v1-pre-execution candidate, refine LANSA v2, update OCMA-1; 6) independent peer reviews + gates",
     "acceptance": "all unit/verifier tests pass in jomission/jaxfne/ocma, project_check.py --offline --no-tests -> PROJECT_CHECK_PASS, both independent reviewers return VERDICT: ACCEPT",
-    "stop_condition": "any simulation execution, held-out seed 2026 access, silent edit of generic JaxFNE defaults, or treating H_CL1_T4 as a population-ratio sweep",
+    "stop_condition": "any simulation execution, access to held-out seed 1377 or 2026, silent edit of generic JaxFNE defaults, or treating H_CL1_T4 as a population-ratio sweep",
     "artifacts_expected": [
      "jomission/anatomy/macaque_tensor.py",
      "jomission/anatomy/prospective_analysis.py",
