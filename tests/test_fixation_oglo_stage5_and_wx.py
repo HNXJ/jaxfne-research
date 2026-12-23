@@ -1,0 +1,78 @@
+"""Invariant and receipt verification tests for Fixation-OGLO Stage 5 & GLO WX-Corresp v1."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+
+from jomission.fixation_boat.glo_wx_corresp_v1 import (
+    WX_EXT_DEV_8,
+    validate_wx_ext_dev_seeds,
+)
+from jomission.fixation_oglo.oglo_5area import OGLO5_CONF_SEEDS_8, OGLO5_DEV_SEEDS_8
+from jomission.fixation_oglo.oglo_5area_stage5 import (
+    STAGE5_FF_FEF_PFC,
+    STAGE5_ON_TH,
+    STAGE5_REFR_FRAC,
+)
+
+ROOT = Path(__file__).resolve().parents[1]
+DIAG_JSON = ROOT / "results" / "fixation_oglo" / "fixation_oglo_5area_stage4_ioi_diag_v1.json"
+S5_JSON = ROOT / "results" / "fixation_oglo" / "fixation_oglo_5area_stage5_v1.json"
+
+
+def test_wx_ext_seed_guard_enforces_disjointness() -> None:
+    validate_wx_ext_dev_seeds(WX_EXT_DEV_8)
+    assert len(WX_EXT_DEV_8) == 8
+    assert min(WX_EXT_DEV_8) == 2050 and max(WX_EXT_DEV_8) == 2057
+    for bad in (2018, 2026, 2027, 2034, 2035, 2042, 3018, 3027, 3034, 4018, 4027, 4034):
+        with pytest.raises(RuntimeError, match="forbidden"):
+            validate_wx_ext_dev_seeds([bad])
+
+
+def test_stage5_constants_and_diag_receipt() -> None:
+    assert STAGE5_ON_TH == 0.80
+    assert STAGE5_REFR_FRAC == 0.55
+    assert STAGE5_FF_FEF_PFC == 2.35
+
+    diag = json.loads(DIAG_JSON.read_text(encoding="utf-8"))
+    assert diag["empirical_omission_data_accessed"] is False
+    assert diag["seed_2026_executed"] is False
+    assert diag["oglo5_dev_seeds_8"] == OGLO5_DEV_SEEDS_8
+    assert diag["oglo5_conf_seeds_8_locked"] == OGLO5_CONF_SEEDS_8
+    for arm_name, d in diag["arms"].items():
+        assert d["accepted_ioi_summary"]["frac_short_lt_85pct_soa"] > 0.20, arm_name
+        assert d["t_hat_rel_bias"] < -0.09, arm_name
+    a2_drv = diag["arms"]["A5_S3_A2_SchmittIOI_Sin_SOA1000"]["p4_pfc_excitatory_drive_mean_per_neuron"]
+    total_drv = sum(a2_drv.values())
+    assert a2_drv["ff_pfc_mean"] / total_drv > 0.85
+
+
+def test_stage5_receipt_invariants_and_targets() -> None:
+    r = json.loads(S5_JSON.read_text(encoding="utf-8"))
+    assert r["empirical_omission_data_accessed"] is False
+    assert r["seed_2026_executed"] is False
+    assert r["use_is_stim_flag"] is False
+    assert r["v4_direct_bypass"] == 0.0
+    assert r["zero_u_ab_oracle_in_pfc"] is True
+    assert r["k_v"] == 0.0
+    assert r["oglo5_dev_seeds_8"] == OGLO5_DEV_SEEDS_8
+    assert r["oglo5_conf_seeds_8_locked"] == OGLO5_CONF_SEEDS_8
+    assert r["primary_family_size_m"] == 4
+
+    t = r["stage5_repair_targets"]
+    assert t["all_arms_admissible"] is True
+    assert t["all_adaptive_abs_rel_bias_lt_0p03"] is True
+    assert t["all_adaptive_short_ioi_lt_0p05"] is True
+    # Preserved verbatim: A2 hit 19.12 Hz vs < 19.0 Hz target
+    assert t["a2_p4_pfc_e_lt_19_0_hz"] is False
+
+    for k in ("A5_S5_A2_CalSchmitt_SOA1000", "A5_S5_A3_CalSchmitt_SOA1200", "A5_S5_A4_CalSchmitt_SOA1500"):
+        arm = r["spiking_arms"][k]
+        assert abs(arm["t_hat_rel_bias"]) < 0.005, k
+        assert arm["short_ioi_frac_lt_85pct_soa"] < 0.005, k
+        assert arm["admissibility"]["all_pass"] is True, k
+
+    for k, p_holm in r["primary_holm_p_sf"].items():
+        assert p_holm < 0.05, (k, p_holm)

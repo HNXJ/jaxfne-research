@@ -1,4 +1,5 @@
 import FixationGloLean.ClosedLoopStability
+import FixationGloLean.OgloTheorems
 
 #print axioms FixationGloLean.lyapunovEnergy_nonneg
 #print axioms FixationGloLean.lyapunovEnergy_eq_zero_iff
@@ -22,3 +23,14 @@ import FixationGloLean.ClosedLoopStability
 #print axioms FixationGloLean.homogPoolVar_lockstep_invariant
 #print axioms FixationGloLean.homogPoolVar_strictly_monotone_rho
 #print axioms FixationGloLean.homogPoolVar_cov_share
+#print axioms FixationGloLean.linear_l1_blind_vs_quadratic_sharpness
+#print axioms FixationGloLean.divnorm_nonneg
+#print axioms FixationGloLean.divnorm_lt_one
+#print axioms FixationGloLean.divnorm_strictMono
+#print axioms FixationGloLean.ampSeq_pos
+#print axioms FixationGloLean.envSeq_ge_geom
+#print axioms FixationGloLean.ampSeq_closed
+#print axioms FixationGloLean.relenv_iti_quench_ratio_bound
+#print axioms FixationGloLean.relenv_iti_quench_scale_invariant
+#print axioms FixationGloLean.ema_ioi_clean_contraction
+#print axioms FixationGloLean.ema_ioi_stationary_downward_bias

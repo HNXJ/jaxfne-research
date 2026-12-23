@@ -1,10 +1,10 @@
-# Fixation-GLO Lean 4 Formalization Verification Receipt
+# Fixation-GLO & Fixation-OGLO Lean 4 Formalization Verification Receipt
 
-- **Date:** 2026-12-20
-- **Toolchain:** Lean 4 (`lake build` inside `formal/fixation_glo_lean`)
-- **Build result:** `Build completed successfully (3104 jobs).`
+- **Date:** 2026-12-23
+- **Toolchain:** Lean 4.28.0 (`lake build` inside `formal/fixation_glo_lean`)
+- **Build result:** `Build completed successfully (3105 jobs).`
 - **Sorry / admit / custom axiom count:** `0`
-- **Theorem count:** `22` (17 prior closed-loop/plasticity/decoupling/integrator theorems + 5 new homogeneous motor-pool covariance–variance floor theorems)
+- **Theorem count:** `33` (`22` prior closed-loop/plasticity/decoupling/integrator/covariance-floor theorems in `ClosedLoopStability.lean` + `11` new Fixation-OGLO theorems `OGLO-1..4` in `OgloTheorems.lean`)
 
 ## Axiom Check Output (`lake env lean FixationGloLean/AxiomCheck.lean`)
 
@@ -31,4 +31,15 @@
 'FixationGloLean.homogPoolVar_lockstep_invariant' depends on axioms: [propext, Classical.choice, Quot.sound]
 'FixationGloLean.homogPoolVar_strictly_monotone_rho' depends on axioms: [propext, Classical.choice, Quot.sound]
 'FixationGloLean.homogPoolVar_cov_share' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixationGloLean.linear_l1_blind_vs_quadratic_sharpness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixationGloLean.divnorm_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixationGloLean.divnorm_lt_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixationGloLean.divnorm_strictMono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixationGloLean.ampSeq_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixationGloLean.envSeq_ge_geom' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixationGloLean.ampSeq_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixationGloLean.relenv_iti_quench_ratio_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixationGloLean.relenv_iti_quench_scale_invariant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixationGloLean.ema_ioi_clean_contraction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixationGloLean.ema_ioi_stationary_downward_bias' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
