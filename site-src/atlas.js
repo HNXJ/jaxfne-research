@@ -804,10 +804,10 @@
     host.replaceChildren(flow, el("h4", { text: "Three-Tier Epistemic Separation" }), tierGrid, progTbl);
   }
 
-  /* ---- Multiscale Propofol v8 Overview ---- */
+  /* ---- Multiscale Propofol Overview ---- */
   function mountPropofolOverview(host, bundle) {
     const pv = bundle.propofol_v8;
-    if (!pv) { host.textContent = "Propofol v8 bundle unavailable."; return; }
+    if (!pv) { host.textContent = "Propofol summary bundle unavailable."; return; }
     const prov = pv.provenance;
     const b1 = pv.block1_endog_bandpass;
     const b2 = pv.block2_cross_animal;
@@ -842,8 +842,8 @@
     ]);
 
     const provLine = el("p", { class: "muted" }, [
-      `Provenance: v8 @ `, el("code", { text: prov.v8_commit }),
-      ` \u00b7 v7 @ `, el("code", { text: prov.v7_commit }),
+      `Provenance: latest @ `, el("code", { text: prov.v8_commit }),
+      ` \u00b7 prior @ `, el("code", { text: prov.v7_commit }),
       ` \u00b7 spec @ `, el("code", { text: prov.v8_spec_commit }),
       ` \u00b7 source class: `, el("code", { text: prov.data_source_class }),
       ` \u00b7 schedule: `, el("code", { text: prov.dosing_schedule_provenance }),
@@ -853,7 +853,7 @@
     host.replaceChildren(kpis, tiers, provLine);
   }
 
-  /* ---- Multiscale Propofol v8 Bandpass Ladder & Eigenvalue Audit ---- */
+  /* ---- Multiscale Propofol Bandpass Ladder & Eigenvalue Audit ---- */
   function mountPropofolBandpass(host, bundle) {
     const b1 = bundle.propofol_v8.block1_endog_bandpass;
     const emp = b1.empirical_heldout;
@@ -958,14 +958,14 @@
     );
   }
 
-  /* ---- Multiscale Propofol v8 Cross-Animal Transfer & D-Optimal OED ---- */
+  /* ---- Multiscale Propofol Cross-Animal Transfer & D-Optimal OED ---- */
   function mountPropofolXAnimalOed(host, bundle) {
     const b2 = bundle.propofol_v8.block2_cross_animal;
     const b3 = bundle.propofol_v8.block3_robust_oed;
 
     const xRows = [
       el("tr", {}, [
-        el("td", { text: "v7 global h_base" }),
+        el("td", { text: "Global h_base baseline" }),
         el("td", { text: b2.v7_global_hb_baseline.mary_to_mrjones.toFixed(3) }),
         el("td", { text: b2.v7_global_hb_baseline.mrjones_to_mary.toFixed(3) }),
         el("td", { text: "-" }),
@@ -1046,12 +1046,12 @@
     const rows = [
       ["Augmented PK mass balance (dt = 1 s)", ex.pk_mass_balance_dt_1s.toExponential(2), "PASS (< 1e-12)"],
       ["Augmented PK mass balance (dt = 30 s)", ex.pk_mass_balance_dt_30s.toExponential(2), "PASS (< 1e-12)"],
-      ["v7 M3 paired-Brownian SDE (0.5 vs 0.25 ms, mean / max)", `${ex.sde_m3_abs_mean_diff.toExponential(2)} / ${ex.sde_m3_max_abs_diff.toExponential(2)}`, "PASS"],
-      ["v7 M3 matched-PRNG zero-drive null (occ=0, sigma=0)", ex.matched_prng_zero_drive_null_m3.toExponential(2), "PASS (exact 0)"],
-      ["v7 M3 pure tonic conductance shift (sigma=0)", ex.tonic_only_max_abs_dcoh.toFixed(4), "DIAGNOSTIC"],
-      ["v7 M2 adapt-only ablation (no shared OU, dSW)", ex.m2_adapt_only_no_shared_dsw.toFixed(4), "NEGATIVE PRESERVED"],
-      ["v8 M5b paired-Brownian SDE (0.5 vs 0.25 ms, mean / max)", `${m5b.paired_brownian_sde_abs_mean_diff.toExponential(2)} / ${m5b.paired_brownian_sde_max_abs_diff.toExponential(2)}`, "PASS"],
-      ["v8 M5b matched-PRNG zero-drive null (occ=0, sigma=0)", m5b.matched_prng_zero_drive_null_max_abs_dcoh.toExponential(2), "PASS (exact 0)"],
+      ["M3 paired-Brownian SDE (0.5 vs 0.25 ms, mean / max)", `${ex.sde_m3_abs_mean_diff.toExponential(2)} / ${ex.sde_m3_max_abs_diff.toExponential(2)}`, "PASS"],
+      ["M3 matched-PRNG zero-drive null (occ=0, sigma=0)", ex.matched_prng_zero_drive_null_m3.toExponential(2), "PASS (exact 0)"],
+      ["M3 pure tonic conductance shift (sigma=0)", ex.tonic_only_max_abs_dcoh.toFixed(4), "DIAGNOSTIC"],
+      ["M2 adapt-only ablation (no shared OU, dSW)", ex.m2_adapt_only_no_shared_dsw.toFixed(4), "NEGATIVE PRESERVED"],
+      ["M5b paired-Brownian SDE (0.5 vs 0.25 ms, mean / max)", `${m5b.paired_brownian_sde_abs_mean_diff.toExponential(2)} / ${m5b.paired_brownian_sde_max_abs_diff.toExponential(2)}`, "PASS"],
+      ["M5b matched-PRNG zero-drive null (occ=0, sigma=0)", m5b.matched_prng_zero_drive_null_max_abs_dcoh.toExponential(2), "PASS (exact 0)"],
     ];
     const tbl = el("div", { class: "table-wrap" }, [
       el("table", { class: "data" }, [

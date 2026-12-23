@@ -1,84 +1,144 @@
 <h1>Multiscale Propofol</h1>
-<p class="page-subtitle">Endogenous 1.6&ndash;1.8 Hz TC&ndash;RE bandpass, cross-animal scaling, robust D-optimal OED, and residual primary-data requirements (v8)</p>
+<p class="page-subtitle">PK &rarr; PD &rarr; TC&ndash;RE &amp; cortical dynamics &rarr; observation operators &rarr; empirical comparison &rarr; identifiability &amp; optimal experimental design</p>
 
 <div class="warn-box">
-  <strong>Scope &amp; Release Hold:</strong> Non-clinical macaque modeling built on the public Bastos et al. (2021) <em>eLife</em> dataset (<code>public_preprocessed_empirical</code>, <code>session_metadata_schedule</code> stepped dosing schedules; 21 SUA + 21 disjoint coherence sessions, <em>n</em> = 2 animals, 0/21 recovery observations). <strong>No human clinical dosing claims.</strong> Manuscript PDF (<code>MS-PROPOFOL-V8</code>) remains <code>PENDING_OWNER_MANUSCRIPT_RELEASE</code> (metadata-only). Collaborator drafts are <code>DRAFT FOR OWNER REVIEW ONLY</code>.
+  <strong>Scope &amp; Release Status:</strong> Non-clinical macaque modeling study calibrated on publicly released preprocessed cortical recordings (Bastos et al., 2021, <em>eLife</em>: 21 firing-rate and 21 disjoint coherence sessions, <em>n</em> = 2 animals, stepped session-metadata dosing schedules, 0/21 recovery observations). <strong>No human clinical dosing claims.</strong> Working manuscript (<code>MS-PROPOFOL-V8</code>) remains <code>PENDING_OWNER_MANUSCRIPT_RELEASE</code> (metadata-only).
 </div>
 
-<h2>1. Integrated Architecture &amp; Multiscale Pipeline</h2>
-<div class="arch-flow" aria-label="Integrated OCMA-Research to JaxFNE to JaxFNE-Research architecture">
-  <div class="arch-node">
-    <span class="arch-role">Methodology</span>
-    <strong>OCMA-Research</strong>
-    <code>HNXJ/ocma v0.1.0</code>
-    <span class="muted">PREE/GDSS, automata cycles, noncompensatory gating, evidence-class vs status-label separation</span>
-  </div>
-  <div class="arch-arrow" aria-hidden="true">&rarr;</div>
-  <div class="arch-node">
-    <span class="arch-role">Computational Framework</span>
-    <strong>JaxFNE</strong>
-    <code>v0.5.17 pinned / v0.5.18 dev</code>
-    <span class="muted">Volume-conserved PK&ndash;PD, Soplata TC&ndash;RE, cortical NMM, exact expm &amp; hybrid AD, CRN OED</span>
-  </div>
-  <div class="arch-arrow" aria-hidden="true">&rarr;</div>
-  <div class="arch-node">
-    <span class="arch-role">Scientific Application</span>
-    <strong>JaxFNE-Research</strong>
-    <code>jomission 0.1.0 &middot; v8 @ 519fa1cf</code>
-    <span class="muted">Public empirical calibration, Lean 4 proofs, Figures 1&ndash;17, Scientific Atlas &amp; dashboard</span>
-  </div>
+<div class="ctrl-bar" aria-label="Direct documentation and repository links">
+  <strong>Links:</strong>
+  <a class="btn-opt" href="https://jaxfne.readthedocs.io/en/latest/" target="_blank" rel="noopener noreferrer">JaxFNE Docs</a>
+  <a class="btn-opt" href="https://github.com/HNXJ/jaxfne" target="_blank" rel="noopener noreferrer">JaxFNE Repo</a>
+  <a class="btn-opt" href="https://github.com/HNXJ/jaxfne-research" target="_blank" rel="noopener noreferrer">JaxFNE-Research</a>
+  <a class="btn-opt" href="https://github.com/HNXJ/ocma" target="_blank" rel="noopener noreferrer">OCMA-Research</a>
+  <a class="btn-opt" href="https://hnxj.github.io/jaxfne-research/dashboard/#propofol" target="_blank" rel="noopener noreferrer">Tabbed Dashboard</a>
+  <a class="btn-opt" href="manuscripts.html">Publications Catalog</a>
 </div>
 
-<div class="eq-block">
-  IV Dosing Schedule (<code>sessionInfo</code>) &rarr; 3-Compartment Volume-Conserved PK &rarr; Hill PD Occupancy &rarr; Soplata (2017) TC&ndash;RE Rebound Oscillator (&alpha;<sub>T</sub>&middot;occ) &rarr; 4-Area Macaque Cortical NMM (vlPFC, FEF, 7b, CPB) &rarr; Poisson SUA / Debiased Welch Coherence / Kirchhoff-Conserved Dipolar EEG
+<h2>1. Complete Multiscale Architecture</h2>
+<p>The model links intravenous propofol administration to macroscopic electric potentials across six explicitly typed stages, preserving exact mass conservation, current conservation, and separation between simulation outputs and empirical observations.</p>
+
+<div class="svg-wrap" role="region" aria-label="Complete multiscale propofol pipeline diagram">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 220" width="960" height="220" role="img" aria-label="PK to PD to TC-RE and cortical dynamics to observation operators to empirical comparison to identifiability and OED">
+    <defs>
+      <marker id="arr-pf" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" style="fill: var(--accent);" />
+      </marker>
+    </defs>
+    <!-- Stage boxes -->
+    <rect x="12" y="24" width="138" height="122" rx="8" style="fill: var(--card-bg); stroke: var(--accent); stroke-width: 1.6;" />
+    <text x="81" y="47" text-anchor="middle" font-size="11" font-weight="700" style="fill: var(--accent);">1. PHARMACOKINETICS</text>
+    <text x="81" y="70" text-anchor="middle" font-size="12" font-weight="600" style="fill: var(--text);">3-Comp. Schnider PK</text>
+    <text x="81" y="90" text-anchor="middle" font-size="10.5" style="fill: var(--muted);">Volume-ratio V&#x2C7C;/V&#x1D62;</text>
+    <text x="81" y="106" text-anchor="middle" font-size="10.5" style="fill: var(--muted);">Effect-site C&#x2091;(t), k&#x2091;&#x2080;</text>
+    <text x="81" y="128" text-anchor="middle" font-size="10" style="fill: var(--ok);">err 1.56&#x00D7;10&#x207B;&#x00B9;&#x2075; (30 s)</text>
+
+    <line x1="150" y1="85" x2="168" y2="85" stroke-width="1.8" style="stroke: var(--accent);" marker-end="url(#arr-pf)" />
+
+    <rect x="172" y="24" width="130" height="122" rx="8" style="fill: var(--card-bg); stroke: var(--border); stroke-width: 1.4;" />
+    <text x="237" y="47" text-anchor="middle" font-size="11" font-weight="700" style="fill: var(--accent);">2. PHARMACODYN.</text>
+    <text x="237" y="70" text-anchor="middle" font-size="12" font-weight="600" style="fill: var(--text);">Hill Occupancy</text>
+    <text x="237" y="90" text-anchor="middle" font-size="10.5" style="fill: var(--muted);">EC&#x2085;&#x2080;, Hill n&#x2095;</text>
+    <text x="237" y="106" text-anchor="middle" font-size="10.5" style="fill: var(--muted);">Allometry b = 0.50</text>
+    <text x="237" y="128" text-anchor="middle" font-size="10" style="fill: var(--muted);">M/J: 3.82 / 3.30 &#x00B5;g/mL</text>
+
+    <line x1="302" y1="85" x2="320" y2="85" stroke-width="1.8" style="stroke: var(--accent);" marker-end="url(#arr-pf)" />
+
+    <rect x="324" y="24" width="152" height="122" rx="8" style="fill: var(--card-bg); stroke: var(--accent); stroke-width: 1.6;" />
+    <text x="400" y="47" text-anchor="middle" font-size="11" font-weight="700" style="fill: var(--accent);">3. CIRCUIT DYNAMICS</text>
+    <text x="400" y="70" text-anchor="middle" font-size="12" font-weight="600" style="fill: var(--text);">TC&#x2013;RE + 4-Area NMM</text>
+    <text x="400" y="90" text-anchor="middle" font-size="10.5" style="fill: var(--muted);">Rebound &#x03B1;_T&#x00B7;occ (Q=1.21)</text>
+    <text x="400" y="106" text-anchor="middle" font-size="10.5" style="fill: var(--muted);">vlPFC, FEF, 7b, CPB</text>
+    <text x="400" y="128" text-anchor="middle" font-size="10" style="fill: var(--ok);">Tonic GABA_A + heterog.</text>
+
+    <line x1="476" y1="85" x2="494" y2="85" stroke-width="1.8" style="stroke: var(--accent);" marker-end="url(#arr-pf)" />
+
+    <rect x="498" y="24" width="142" height="122" rx="8" style="fill: var(--card-bg); stroke: var(--border); stroke-width: 1.4;" />
+    <text x="569" y="47" text-anchor="middle" font-size="11" font-weight="700" style="fill: var(--accent);">4. OBSERVATION</text>
+    <text x="569" y="70" text-anchor="middle" font-size="12" font-weight="600" style="fill: var(--text);">Typed Forward Ops</text>
+    <text x="569" y="90" text-anchor="middle" font-size="10.5" style="fill: var(--muted);">Poisson / NB SUA (5 s)</text>
+    <text x="569" y="106" text-anchor="middle" font-size="10.5" style="fill: var(--muted);">Debiased Welch coh.</text>
+    <text x="569" y="128" text-anchor="middle" font-size="10" style="fill: var(--muted);">Kirchhoff dipole EEG</text>
+
+    <line x1="640" y1="85" x2="658" y2="85" stroke-width="1.8" style="stroke: var(--accent);" marker-end="url(#arr-pf)" />
+
+    <rect x="662" y="24" width="138" height="122" rx="8" style="fill: var(--card-bg); stroke: var(--border); stroke-width: 1.4;" />
+    <text x="731" y="47" text-anchor="middle" font-size="11" font-weight="700" style="fill: var(--accent);">5. EMPIRICAL FIT</text>
+    <text x="731" y="70" text-anchor="middle" font-size="12" font-weight="600" style="fill: var(--text);">Bastos et al. (2021)</text>
+    <text x="731" y="90" text-anchor="middle" font-size="10.5" style="fill: var(--muted);">21 SUA + 21 coh. sess.</text>
+    <text x="731" y="106" text-anchor="middle" font-size="10.5" style="fill: var(--muted);">Strict 15 / 6 split</text>
+    <text x="731" y="128" text-anchor="middle" font-size="10" style="fill: var(--warn);">M5b &#x2248; M5a (R1 needed)</text>
+
+    <line x1="800" y1="85" x2="818" y2="85" stroke-width="1.8" style="stroke: var(--accent);" marker-end="url(#arr-pf)" />
+
+    <rect x="822" y="24" width="126" height="122" rx="8" style="fill: var(--card-bg); stroke: var(--accent); stroke-width: 1.6;" />
+    <text x="885" y="47" text-anchor="middle" font-size="11" font-weight="700" style="fill: var(--accent);">6. IDENT. &amp; OED</text>
+    <text x="885" y="70" text-anchor="middle" font-size="12" font-weight="600" style="fill: var(--text);">Profiles &amp; FIM</text>
+    <text x="885" y="90" text-anchor="middle" font-size="10.5" style="fill: var(--muted);">1D loss profiles</text>
+    <text x="885" y="106" text-anchor="middle" font-size="10.5" style="fill: var(--muted);">Cross-ridge D-opt</text>
+    <text x="885" y="128" text-anchor="middle" font-size="10" style="fill: var(--ok);">P7b: 17.70 / 15.78</text>
+
+    <!-- Bottom ecosystem ribbon -->
+    <rect x="12" y="166" width="936" height="38" rx="6" style="fill: var(--panel); stroke: var(--border); stroke-width: 1;" />
+    <text x="480" y="189" text-anchor="middle" font-size="11.5" style="fill: var(--text);">
+      <tspan font-weight="700" style="fill: var(--accent);">OCMA-Research</tspan> (methodology, controls &amp; preserved negatives)
+      &#x2003;&#x2192;&#x2003;
+      <tspan font-weight="700" style="fill: var(--accent);">JaxFNE</tspan> (differentiable biophysical engine)
+      &#x2003;&#x2192;&#x2003;
+      <tspan font-weight="700" style="fill: var(--accent);">JaxFNE-Research</tspan> (empirical propofol application)
+    </text>
+  </svg>
 </div>
 
-<h2>2. Three-Tier Epistemic Separation &amp; Principal Findings</h2>
-<p>Every result below separates <strong>computational verification</strong> (numerical invariants), <strong>empirical correspondence</strong> (held-out fit to public data), and <strong>mechanistic identification</strong> (causal discrimination and honest nonidentifiability boundaries).</p>
-<div class="panel-slot" data-panel="propofol-epistemic-summary"></div>
+<h2>2. PK&ndash;PD Conservation &amp; Component Verification</h2>
+<p>Source-grounded auditing repaired two defects in an earlier prototype: omitted volume-ratio factors (<em>V<sub>j</sub>/V<sub>i</sub></em>) in concentration-coordinate pharmacokinetics reduced maximum mass-balance error from 97.6% to 0.058% (augmented exact exponential error <code>1.56e-15</code> at 30 s), and corrected thalamic channel gating eliminated spurious awake firing (<code>1.16</code> &rarr; <code>0.00 Hz</code>). In contrast, the reported permutation-entropy drop of Liang et al. (2015) did not reproduce across five controls (including non-adiabatic second-order synaptic PSPs) and is preserved as a negative result.</p>
+<div class="panel-slot" data-panel="propofol-fig1"></div>
+<div class="panel-slot" data-panel="propofol-exact-checks"></div>
 
-<h2>3. Endogenous 1.6&ndash;1.8 Hz Bandpass &amp; Open/Closed-Loop Degeneracy</h2>
+<h2>3. TC&ndash;RE, Cortical Dynamics &amp; Observation Operators</h2>
+<p>Five-seed matched comparisons with exact bit-for-bit open-loop replay and amplitude-preserving surrogates (FFT phase-shuffled, IAAFT, matched-DC, and cortex-only) show that closed-loop cortical-to-thalamic feedback shifts the thalamic alpha peak (<code>10.67 &rarr; 11.07 Hz</code> at gain <code>0.06</code>; <code>12.00 Hz</code> at <code>0.25</code>) but does <em>not</em> establish a statistically robust cortical phase-amplitude coupling advantage (all paired 95% CIs include zero). Spherical-leadfield auditing factorizes the raw <code>8.33e8</code> proxy-to-physical alpha power ratio into a <code>3.21e5</code> dipole-moment scale mismatch times a <code>2.60e3</code> radial depth gain, while a split-half unbiased covariance-Fisher estimator removes <em>O</em>(1/<em>R</em>) Wishart bias.</p>
+<div class="panel-slot" data-panel="propofol-fig6"></div>
+
+<h2>4. Empirical Comparison (Bastos et al., 2021 <em>eLife</em>)</h2>
+<p>On the publicly released preprocessed macaque dataset (21 firing-rate and 21 disjoint coherence sessions across <em>Mary</em> and <em>MrJones</em>), adding extrasynaptic tonic GABA<sub>A</sub> conductance (<em>E</em><sub>Cl</sub> = &minus;75 mV) closes the initial sigmoid silencing floor (<code>&minus;3.9 dB</code> &rarr; <code>&minus;9.66 dB</code> vs. <code>&minus;10.47 dB</code> observed; <em>R</em><sup>2</sup>: <code>0.598 &rarr; 0.757</code>). Harmonizing 10/21 transposed cortical area labels and introducing Gauss&ndash;Hermite excitability heterogeneity resolve the cross-session topography and unit-level CV mismatch, while a DBS timing audit confirms zero awake DBS trials and equivalent pre-DBS slow-wave coherence (<code>+0.0947</code> vs. <code>+0.0948</code>).</p>
+<div class="panel-slot" data-panel="propofol-fig9"></div>
+<div class="panel-slot" data-panel="propofol-fig12"></div>
 <div class="panel-slot" data-panel="propofol-bandpass-table"></div>
 
-<h2>4. Cross-Animal Allometric Transfer &amp; Robust D-Optimal OED (P7b)</h2>
+<h2>5. Verification Summary, Cross-Animal Scaling &amp; Robust D-Optimal OED</h2>
+<p>Causal per-session pre-drug awake anchoring combined with body-weight allometric scaling (<em>b</em> = 0.50) reduces cross-animal transfer error monotonically in both directions and aligns per-animal EC<sub>50</sub> estimates (<code>3.82</code> vs. <code>3.30 &mu;g/mL</code>, <code>1.16&times;</code>). Across two practically nonidentifiable <em>k</em><sub>e0</sub> ridges (<code>0.05</code> and <code>0.456 min<sup>&minus;1</sup></code>), the constrained six-segment infusion schedule <code>P7b_dopt_6seg</code> achieves the highest normalized four-parameter Fisher information while remaining strictly inside the training interpolation envelope on both ridges.</p>
+<div class="panel-slot" data-panel="propofol-epistemic-summary"></div>
 <div class="panel-slot" data-panel="propofol-xanimal-oed"></div>
-
-<h2>5. Publication Figures 16 &amp; 17</h2>
 <div class="panel-slot" data-panel="propofol-fig16"></div>
 <div class="panel-slot" data-panel="propofol-fig17"></div>
 
-<h2>6. Computational Verification Invariants</h2>
-<div class="panel-slot" data-panel="propofol-exact-checks"></div>
-
-<h2>7. Honest Limitations &amp; Preserved Negative Results</h2>
+<h2>6. Remaining Scientific Limitations &amp; Residual Data Requirements</h2>
 <ul class="limitation-list">
-  <li><strong>Open- vs. closed-loop TC&ndash;RE degeneracy:</strong> On cortical-only coherence, bidirectional closed-loop <code>M5b</code> and open-loop <code>M5a</code> are statistically indistinguishable (paired difference <code>+0.0035</code>, 95% <em>t</em>-CI <code>[-0.00005, +0.0043]</code>, exact sign-flip <code>p = 0.09375</code>). This directly establishes why simultaneous thalamic recordings (<code>R1</code>) are required.</li>
-  <li><strong>Purely cortical adaptation fails:</strong> <code>M4</code> (no shared thalamic drive, no exogenous resonant oscillator) fails completely on held-out slow-wave coherence (<code>RMSE = 0.1101</code>, <code>&Delta;SW = &minus;0.0118</code>, worse than independent <code>M0</code> at <code>0.1039</code>).</li>
-  <li><strong>Preserved Liang (2015) permutation-entropy negative:</strong> Under the adiabatic 1st-order SDE and all five tested controls (bandpass, embedding/sampling, noise sweep, and 2nd-order synaptic PSPs), permutation entropy remained flat across awake, LOC, and recovery epochs.</li>
-  <li><strong>Small animal count &amp; missing recovery:</strong> Public dataset comprises <em>n</em> = 2 macaques (<code>Mary</code>, <code>MrJones</code>), disjoint SUA (21) and coherence (21) sessions, and 0/21 recovery observations; cross-animal transfer does not establish population-level generalization.</li>
-  <li><strong>Stepped dosing metadata &amp; structural <code>k<sub>e0</sub></code> ridge:</strong> Public <code>sessionInfo</code> logs provide stepped schedules rather than continuous pump-flow recordings, leaving the effect-site equilibration rate <code>k<sub>e0</sub></code> practically nonidentifiable (<code>0.05</code> vs. <code>0.456 min<sup>&minus;1</sup></code>).</li>
-  <li><strong>Non-clinical scope:</strong> All predictions and D-optimal schedules (<code>P7b_dopt_6seg</code>) apply solely to the macaque model envelope (<code>INTERPOLATION</code> on both ridges); no human clinical dosing claims are made.</li>
+  <li><strong>Open- vs. closed-loop TC&ndash;RE degeneracy:</strong> On cortical-only coherence, bidirectional closed-loop <code>M5b</code> and open-loop <code>M5a</code> are statistically indistinguishable (paired difference <code>+0.0035</code>, 95% <em>t</em>-CI <code>[&minus;0.00005, +0.0043]</code>, exact sign-flip <code>p = 0.09375</code>). Simultaneous thalamic recordings (<code>R1</code>) are required to separate these mechanisms.</li>
+  <li><strong>Purely cortical adaptation fails:</strong> <code>M4</code> (no shared thalamic drive, no exogenous resonant oscillator) fails on held-out slow-wave coherence (<code>RMSE = 0.1101</code>, <code>&Delta;SW = &minus;0.0118</code>, worse than independent <code>M0</code> at <code>0.1039</code>).</li>
+  <li><strong>Preserved negative results:</strong> Liang (2015) permutation entropy remains flat across all five tested controls; the earlier single-seed <code>1.73&times;</code> open-loop PAC advantage does not replicate across five independent seeds.</li>
+  <li><strong>Sample size &amp; missing recovery:</strong> Public recordings include <em>n</em> = 2 macaques, disjoint SUA and coherence sessions, and 0/21 recovery/drug-offset observations; all recovery predictions are model extrapolation.</li>
+  <li><strong>Stepped dosing metadata &amp; non-clinical scope:</strong> Public session logs contain stepped schedules rather than continuous pump-flow logs, leaving <em>k</em><sub>e0</sub> structurally ridged (<code>0.05</code> vs. <code>0.456 min<sup>&minus;1</sup></code>). No human clinical dosing claims are made.</li>
 </ul>
 
-<h2>8. Residual Primary-Data Requirements (R1&ndash;R4)</h2>
 <div class="table-wrap">
   <table class="data">
     <thead>
       <tr><th>ID</th><th>Priority</th><th>Requested Measurement</th><th>Model Question Unlocked</th></tr>
     </thead>
     <tbody>
-      <tr><td><code>R1</code></td><td>Essential</td><td>Simultaneous thalamic LFP/MUA paired with cortical arrays</td><td>Breaks <code>M5b</code> (closed-loop) vs. <code>M5a</code> (open-loop) cortical-only degeneracy (<code>p_sf = 0.09375</code>)</td></tr>
-      <tr><td><code>R2</code></td><td>Essential</td><td>Raw continuous IV pump-flow logs + exact session body weights</td><td>Resolves the <code>k<sub>e0</sub></code> ridge (<code>0.05</code> vs. <code>0.456 min<sup>&minus;1</sup></code>) and tests allometric scaling (<code>b = 0.50</code>)</td></tr>
-      <tr><td><code>R3</code></td><td>Essential</td><td>Raw continuous unbinned cortical LFP (+ laminar coordinates if U-probe), 2&ndash;3 sessions/animal</td><td>Enables CSD/spectrolaminar coupling, single-trial phase-amplitude coupling, and awake baseline validation</td></tr>
+      <tr><td><code>R1</code></td><td>Essential</td><td>Simultaneous thalamic LFP/MUA paired with cortical arrays</td><td>Breaks <code>M5b</code> (closed-loop) vs. <code>M5a</code> (open-loop) cortical-only degeneracy (<code>p = 0.09375</code>)</td></tr>
+      <tr><td><code>R2</code></td><td>Essential</td><td>Raw continuous IV pump-flow logs + exact session body weights</td><td>Resolves the <em>k</em><sub>e0</sub> ridge (<code>0.05</code> vs. <code>0.456 min<sup>&minus;1</sup></code>) and tests allometric scaling (<em>b</em> = 0.50)</td></tr>
+      <tr><td><code>R3</code></td><td>Essential</td><td>Raw continuous unbinned cortical LFP (+ laminar coordinates if U-probe), 2&ndash;3 sessions/animal</td><td>Enables physical CSD/spectrolaminar coupling, single-trial PAC, and awake baseline validation</td></tr>
       <tr><td><code>R4</code></td><td>Optional</td><td>Sparse blood/plasma propofol concentration assays</td><td>Provides independent PK clearance calibration beyond body-weight allometry</td></tr>
     </tbody>
   </table>
 </div>
 
-<h2>9. Authorized Artifacts, Repositories &amp; Collaborator Package</h2>
+<h2>7. Documentation, Methodology &amp; Provenance</h2>
 <ul>
-  <li><strong>Ecosystem repositories:</strong> <a href="https://github.com/HNXJ/ocma" target="_blank" rel="noopener noreferrer">HNXJ/ocma</a> (<code>v0.1.0</code>) &middot; <a href="https://github.com/HNXJ/jaxfne" target="_blank" rel="noopener noreferrer">HNXJ/jaxfne</a> (<code>v0.5.17</code> pinned / <code>v0.5.18</code> dev tag) &middot; <a href="https://github.com/HNXJ/jaxfne-research" target="_blank" rel="noopener noreferrer">HNXJ/jaxfne-research</a> (<code>v8 @ 519fa1cf</code>, <code>v7 @ 092fcb32</code>, spec <code>298ecf65</code>).</li>
-  <li><strong>Atlas &amp; Dashboard:</strong> <a href="index.html">Atlas Home</a> &middot; <a href="manuscripts.html">Publications &amp; Allowlist Catalog</a> (<code>MS-PROPOFOL-V8</code> metadata-only record) &middot; <a href="https://hnxj.github.io/jaxfne-research/dashboard/" target="_blank" rel="noopener noreferrer">Interactive Tabbed Dashboard</a>.</li>
-  <li><strong>Three-Document Collaborator Package (<code>DRAFT FOR OWNER REVIEW ONLY</code> in <code>docs/programme/</code>):</strong> <code>EMAIL_REPLY_DRAFT_JASON_ANDRE_PROPOFOL_V8.md</code> &middot; <code>COLLABORATOR_TECHNICAL_PACKAGE_PROPOFOL_V1.md</code> &middot; <code>RESIDUAL_DATA_REQUEST_ANDRE_PROPOFOL_V2.md</code> (with companion <code>TRACEABILITY_JASON_PROPOFOL_REQUESTS.md</code>).</li>
-  <li><strong>Reproducibility entry points:</strong> <code>notebooks/propofol_multiscale_workflow.ipynb</code> (rapid receipt inspection) and <code>scripts/run_propofol_full_reproduction.py</code> / <code>notebooks/propofol_full_reproduction.ipynb</code> (from-scratch reproduction, 0 human dependencies).</li>
+  <li><strong>Framework &amp; Documentation:</strong> <a href="https://jaxfne.readthedocs.io/en/latest/" target="_blank" rel="noopener noreferrer">JaxFNE Documentation (ReadTheDocs)</a> &middot; <a href="https://github.com/HNXJ/jaxfne" target="_blank" rel="noopener noreferrer">HNXJ/jaxfne</a> (<code>v0.5.17</code> pinned execution authority; <code>v0.5.18</code> tagged on <code>dev</code>).</li>
+  <li><strong>Scientific Application &amp; Reproducibility:</strong> <a href="https://github.com/HNXJ/jaxfne-research" target="_blank" rel="noopener noreferrer">HNXJ/jaxfne-research</a> &middot; <a href="https://hnxj.github.io/jaxfne-research/dashboard/#propofol" target="_blank" rel="noopener noreferrer">Interactive Tabbed Dashboard</a> &middot; <a href="manuscripts.html">Publications Catalog</a> (<code>MS-PROPOFOL-V8</code> held metadata-only, <code>PENDING_OWNER_MANUSCRIPT_RELEASE</code>).</li>
+  <li><strong>Methodology:</strong> <a href="https://github.com/HNXJ/ocma" target="_blank" rel="noopener noreferrer">OCMA-Research (HNXJ/ocma)</a> — pre-specified hypotheses, conservation &amp; null controls, strict held-out splits, and preserved negative results.</li>
+  <li><strong>Reproducibility notebooks:</strong> <code>notebooks/propofol_multiscale_workflow.ipynb</code> (rapid summary inspection) and <code>notebooks/propofol_full_reproduction.ipynb</code> / <code>scripts/run_propofol_full_reproduction.py</code> (from-scratch simulation).</li>
 </ul>

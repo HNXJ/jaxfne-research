@@ -473,8 +473,13 @@ def build(out_dir, commit=None):
             raise FileNotFoundError(f"viz allowlist missing: {key}")
     for key in manifest.get("media_allowlist", {}):
         if ".." in key or os.path.isabs(key):
-            raise ValueError(f"media allowlist escapes results: {key!r}")
-        p = os.path.join(REPO, "results", key)
+            raise ValueError(f"media allowlist escapes allowed roots: {key!r}")
+        if key.startswith("paper/"):
+            if not key.startswith("paper/jomission_propofol_multiscale/figures/"):
+                raise ValueError(f"media allowlist paper path outside allowed figure dir: {key!r}")
+            p = os.path.join(REPO, key)
+        else:
+            p = os.path.join(REPO, "results", key)
         if not os.path.isfile(p):
             raise FileNotFoundError(f"media allowlist missing: {key}")
     if os.path.exists(out_dir):
@@ -511,7 +516,7 @@ def build(out_dir, commit=None):
         else:
             shutil.copy(src, dst)
     for key in manifest.get("media_allowlist", {}):
-        src = os.path.join(REPO, "results", key)
+        src = os.path.join(REPO, key) if key.startswith("paper/") else os.path.join(REPO, "results", key)
         dst = os.path.join(out_dir, manifest["build"]["media_subdir"], key)
         os.makedirs(os.path.dirname(dst), exist_ok=True)
         shutil.copy(src, dst)
@@ -618,7 +623,7 @@ def render_panel(panel, ctx):
             raise ValueError(f"panel {panel.get('id')}: media {key!r} not allowlisted")
         rel = ctx["manifest"]["build"]["media_subdir"] + "/" + key
         cap = f'<figcaption class="muted">{esc(panel["caption"])}</figcaption>' if panel.get("caption") else ""
-        inner = f'<figure><img src="{rel}" alt="{esc(panel.get("title", ""))}" loading="lazy">{cap}</figure>'
+        inner = f'<figure><img src="{rel}" alt="{esc(panel.get("title", ""))}">{cap}</figure>'
         if panel.get("note"):
             inner += f'<div class="status-note">{esc(panel["note"])}</div>'
         return panel_html(panel, inner, ctx["commit"])
