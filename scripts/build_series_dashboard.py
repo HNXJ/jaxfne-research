@@ -307,21 +307,6 @@ def hdp() -> dict:
     return {"title": title, "status": status, "source": HDP_PROPOSAL, "sections": secs, "todo": rel, "open": opens}
 
 
-HOST_PATH = re.compile(r"""[^\s`"'(),;|]*(?:/(?:home|mnt|tmp)/|\b[A-Z]:[\\/])[^\s`"'(),;|]*""")
-
-
-def without_host_paths(x):
-    """The same data with every absolute host path in a string cut to its last component: the stacks may name a
-    machine's folders, the page must not."""
-    if isinstance(x, dict):
-        return {k: without_host_paths(v) for k, v in x.items()}
-    if isinstance(x, list):
-        return [without_host_paths(v) for v in x]
-    if isinstance(x, str):
-        return HOST_PATH.sub(lambda m: re.split(r"[\\/]", m.group().rstrip("\\/"))[-1], x)
-    return x
-
-
 def prohibited() -> list[str]:
     return _json("site-src/manifest.json")["prohibited_strings"]
 
@@ -509,7 +494,7 @@ WRAP = ('<!doctype html><html lang="en"><head><meta charset="utf-8">'
 def build(out: Path, standalone: bool = False) -> Path:
     """Write index.html. Default is the fragment the Artifact publish step wraps; --standalone adds the
     document skeleton for opening the file directly."""
-    data = without_host_paths(collect())
+    data = collect()
     blob = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     html = PAGE.replace("__DATA__", blob)
     if standalone:

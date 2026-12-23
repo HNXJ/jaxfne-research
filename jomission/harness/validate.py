@@ -87,13 +87,13 @@ def _git(*args):
 
 @functools.lru_cache(maxsize=None)
 def _object_checker(root):
-    return subprocess.Popen(["git", "cat-file", "--batch-check=%(objecttype)"], cwd=root, text=True, bufsize=1,
-                            stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+    return subprocess.Popen(["git", "cat-file", "--batch-check=%(objecttype)"], cwd=root, encoding="utf-8",
+                            bufsize=1, stdin=subprocess.PIPE, stdout=subprocess.PIPE)
 
 
 def _object_exists(spec: str) -> bool:
     """`git cat-file -e spec`, answered by one long-lived process instead of one process per question."""
-    if not spec or "\n" in spec:
+    if not spec or any(c in spec for c in "\n\r\0"):  # each would break the one-line-per-question protocol
         return False
     p = _object_checker(ROOT)
     p.stdin.write(spec + "\n")

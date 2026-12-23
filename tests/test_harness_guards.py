@@ -85,6 +85,16 @@ def test_lineage_registry_valid_and_preexecution_sealed():
         assert v.validate_lineage(rec) == [], rec["lineage_id"]
 
 
+def test_existence_checks_say_no_as_well_as_yes():
+    # interleaved: one process answers every question, so an answer must never be read for the next one
+    assert v.commit_exists("a488348") and not v.commit_exists("0" * 40)
+    assert v.artifact_exists("a488348:docs/HANDOFF_CURRENT.md")
+    assert not v.artifact_exists("a488348:docs/no such file.md")
+    assert not v.commit_exists("a488348:docs/HANDOFF_CURRENT.md")
+    assert not v.artifact_exists("HEAD:a\rb") and not v.artifact_exists("HEAD:does-not-exist")
+    assert v.artifact_exists("HEAD:AGENTS.md") and not v.artifact_exists("no-such-ref:AGENTS.md")
+
+
 def test_lineage_validator_rejects_defects():
     rec = copy.deepcopy(v.load("manifests/lineage_registry.json")["lineages"][2])
     rec["preexecution_spec"]["commit"], rec["commit"] = (
