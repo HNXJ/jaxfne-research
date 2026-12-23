@@ -24,6 +24,7 @@
     "tests/test_series_dashboard.py",
     "tests/test_e0_verdict.py",
     "tests/test_lansa_density.py",
+    "tests/test_lansa_v6_and_scz_publication_packages.py",
     "tests/test_project_memory.py",
     "tests/test_propagation_causal.py",
     "tests/test_seal_write_guard.py",

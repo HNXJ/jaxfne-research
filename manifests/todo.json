@@ -293,7 +293,7 @@
      "results/lansa_divergence/lansa_herrera_reconstruction_v1.json"
     ],
     "downstream_unlock": [],
-    "progress": "dev@d0eb836 (jaxfne 0.5.17): LANSA v5 frozen at 94/100; P11-P15 closed (superficial theta, interareal theta/loop theory, factorial/OCMA triad, NMDA kinetics, closure); Phases 1-7 sealed through 8ed4488; awaiting owner submission/release decision",
+    "progress": "LANSA v6 is the current manuscript (owner 2026-12-22): paper/jomission_lansa_v6, frozen, files pinned in its PUBLICATION_MANIFEST.json (b8d9aca7). Earlier: dev@d0eb836 (jaxfne 0.5.17): LANSA v5 frozen at 94/100; P11-P15 closed (superficial theta, interareal theta/loop theory, factorial/OCMA triad, NMDA kinetics, closure); Phases 1-7 sealed through 8ed4488; awaiting owner submission/release decision",
     "retired_because": ""
    },
    {

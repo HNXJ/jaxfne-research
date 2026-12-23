@@ -220,7 +220,8 @@ Primary references: Westerberg, Xiong, Bastos et al. (local–global oddball / G
 
 ## 9. Updated Manuscript & Programme Index (`paper/README.md`)
 - Full paper catalog: [`paper/README.md`](../paper/README.md).
-- **LANSA v5 (`paper/jomission_lansa_v5/main.pdf`):** **Frozen (`94/100`)**, Lean `T1–T19`, Campbell + collective covariance + anatomical intervention theory.
+- **LANSA v6 (`paper/jomission_lansa_v6/main.pdf`):** Current manuscript, frozen; files pinned in its `PUBLICATION_MANIFEST.json`; submission and release held (`OPEN-81`, `OPEN-88`).
+- **LANSA v5 (`paper/_archive/jomission_lansa_v5/main.pdf`):** Historical, **frozen (`94/100`)**, Lean `T1–T19`, Campbell + collective covariance + anatomical intervention theory.
 - **LANSA-SCZ (`paper/jomission_scz/main.pdf`):** Prospective interneuron pathology pipeline (`SPEC_LANSA_SCZ_P0_P3.md`, `SCZ-P0–P2` blocked on `media-2.xlsx`) + unblocked healthy stimulus-gamma `SCZ-H0–H3` track.
 - **Fixation-GLO v2 (`paper/jomission_fixation_glo_v2_wx/main.pdf`):** Active (`83/100`, `dt=0.25 ms` refinement & M1/M2 decomposition integrated; `seed 2026` held; `G-FIXATION-OGLO` unlocked 2026-12-21).
 - **AGSDR (`paper/jomission_agsdr/main.pdf`):** Active (`80/100`, `P0–P5a` & Lean `T1–T25` 41 theorems verified; `P5b–P5d` prospective).
