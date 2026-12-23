@@ -67,16 +67,19 @@ def checkout_at(root):
     return ck
 
 
-def real_venv_imports_this_checkout():
+def real_probe():
+    """This interpreter's probe when it is a venv that imports this checkout's jomission, else None."""
     if sys.prefix == sys.base_prefix:
-        return False
+        return None
     try:
-        return envbind.probe(Path(sys.executable))["jomission_file"] == str(OWN)
+        probed = envbind.probe(Path(sys.executable))
     except RuntimeError:
-        return False
+        return None
+    return probed if probed["jomission_file"] == str(OWN) else None
 
 
-REAL = pytest.mark.skipif(not real_venv_imports_this_checkout(),
+REAL_PROBE = real_probe()
+REAL = pytest.mark.skipif(REAL_PROBE is None,
                           reason="sys.prefix is not a venv that imports this checkout's jomission")
 
 
@@ -508,17 +511,17 @@ def test_bind_dry_run_names_the_writes_and_writes_nothing(tmp_path):
     assert not (tmp_path / "bind").exists() and not (ck / envbind.POINTER).exists()
 
 
-def test_live_process_blocks_rebind_through_bind_until_it_stops(tmp_path):
+def test_live_process_blocks_rebind_through_bind_until_it_stops(tmp_path, monkeypatch):
     ck = checkout_at(tmp_path)
     other = tmp_path / "other"
     other.mkdir()
     bind_dir = tmp_path / "bind"
     write_binding(bind_dir, bound_record(other.resolve()))
     venv = fake_venv(tmp_path, jomission_file=ck / "jomission" / "__init__.py")
-    with open(venv / "held.log", "w", encoding="utf-8") as out, \
-            running(["sleep", "30"], stdout=out):
-        rc, msgs = envbind.bind(ck, venv, rebind=True, binding_dir=bind_dir, pointer_dir=ck)
-        assert rc == 2 and "live processes" in msgs[0], msgs
+    monkeypatch.setattr(envbind, "live_pids_in", lambda v: [4242] if v == venv.resolve() else [])
+    rc, msgs = envbind.bind(ck, venv, rebind=True, binding_dir=bind_dir, pointer_dir=ck)
+    assert rc == 2 and "live processes" in msgs[0], msgs
+    monkeypatch.setattr(envbind, "live_pids_in", lambda v: [])
     rc2, msgs2 = envbind.bind(ck, venv, rebind=True, binding_dir=bind_dir, pointer_dir=ck)
     assert rc2 == 0, msgs2
     assert json.loads((bind_dir / envbind.BINDING).read_text())["checkout"] == str(ck.resolve())
@@ -526,6 +529,7 @@ def test_live_process_blocks_rebind_through_bind_until_it_stops(tmp_path):
 
 def test_rebind_to_another_checkout_takes_the_time_of_the_rebind(tmp_path, monkeypatch):
     monkeypatch.setattr(envbind, "now", lambda: "2026-12-05T12:00:00Z")
+    monkeypatch.setattr(envbind, "live_pids_in", lambda v: [])
     ck = checkout_at(tmp_path)
     other = tmp_path / "other"
     other.mkdir()
@@ -562,7 +566,8 @@ def test_same_checkout_drift_is_refused_and_lists_the_differences(tmp_path):
     assert (bind_dir / envbind.BINDING).read_bytes() == before and not (ck / envbind.POINTER).exists()
 
 
-def test_accept_drift_rewrites_this_checkout_and_prints_old_to_new(tmp_path):
+def test_accept_drift_rewrites_this_checkout_and_prints_old_to_new(tmp_path, monkeypatch):
+    monkeypatch.setattr(envbind, "live_pids_in", lambda v: [])
     ck = checkout_at(tmp_path)
     venv = fake_venv(tmp_path, jomission_file=ck / "jomission" / "__init__.py",
                      versions=dict(VERS, numpy="2.6.0"))
@@ -576,15 +581,16 @@ def test_accept_drift_rewrites_this_checkout_and_prints_old_to_new(tmp_path):
     assert rec["adopted"] is False and rec["fingerprint"] == envbind.fingerprint(rec["versions"])
 
 
-def test_drift_is_refused_while_a_live_process_runs_from_the_venv(tmp_path):
+def test_drift_is_refused_while_a_live_process_runs_from_the_venv(tmp_path, monkeypatch):
     ck = checkout_at(tmp_path)
     venv = fake_venv(tmp_path, jomission_file=ck / "jomission" / "__init__.py",
                      versions=dict(VERS, numpy="2.6.0"))
     bind_dir = tmp_path / "bind"
     write_binding(bind_dir, bound_record(ck.resolve()))
-    with open(venv / "held.log", "w", encoding="utf-8") as out, running(["sleep", "30"], stdout=out):
-        rc, msgs = envbind.bind(ck, venv, accept_drift=True, binding_dir=bind_dir, pointer_dir=ck)
-        assert rc == 2 and "live processes" in msgs[0], msgs
+    monkeypatch.setattr(envbind, "live_pids_in", lambda v: [4242] if v == venv.resolve() else [])
+    rc, msgs = envbind.bind(ck, venv, accept_drift=True, binding_dir=bind_dir, pointer_dir=ck)
+    assert rc == 2 and "live processes" in msgs[0], msgs
+    monkeypatch.setattr(envbind, "live_pids_in", lambda v: [])
     rc2, msgs2 = envbind.bind(ck, venv, accept_drift=True, binding_dir=bind_dir, pointer_dir=ck)
     assert rc2 == 0, msgs2
 
@@ -677,6 +683,8 @@ def test_a_venv_that_does_not_import_this_checkout_gets_the_pip_install_command_
     rc, msgs = envbind.bind(ck, venv, binding_dir=tmp_path / "bind", pointer_dir=ck)
     pip = f'cd {ck.resolve()} && {venv.resolve() / "bin" / "python"} -m pip install -e ".[dev]"'
     assert rc == 2 and msgs[-1] == pip and not any(" -m venv " in m for m in msgs), msgs
+    assert "not bound to this checkout" in msgs[0], msgs
+    assert not (tmp_path / "bind" / envbind.BINDING).exists() and not (ck / envbind.POINTER).exists()
 
 
 def test_install_commands_print_only_the_pip_line_when_the_venv_has_an_interpreter(tmp_path):
@@ -717,28 +725,16 @@ def test_reference_from_prints_the_manifest_shape_and_writes_nothing(tmp_path):
 
 # --- bind() on the interpreter running the tests ---------------------------------------------------------
 
-def test_bind_refuses_a_checkout_the_venv_does_not_import_and_writes_nothing(tmp_path):
-    not_a_checkout = tmp_path / "empty_checkout"
-    not_a_checkout.mkdir()
-    bind_dir = tmp_path / "bind"
-    rc, msgs = envbind.bind(not_a_checkout, Path(sys.prefix), binding_dir=bind_dir, pointer_dir=not_a_checkout)
-    assert rc == 2 and "not bound to this checkout" in msgs[0]
-    assert not (bind_dir / envbind.BINDING).exists()
-    assert not (not_a_checkout / envbind.POINTER).exists()
-
-
 @REAL
-def test_bind_writes_once_then_leaves_identical_bytes(tmp_path):
+def test_bind_records_what_an_independent_probe_of_this_interpreter_reads(tmp_path):
+    """Two real probes agree, so a rerun finds nothing changed; the no-op itself is
+    test_bind_is_idempotent_on_bytes_and_keeps_recorded_created_and_adopted."""
     bind_dir, ptr = tmp_path / "bind", tmp_path / "ptr"
     rc, msgs = envbind.bind(REPO, Path(sys.prefix), adopt=True, binding_dir=bind_dir, pointer_dir=ptr)
     assert rc == 0, msgs
-    first = (bind_dir / envbind.BINDING).read_bytes(), (ptr / envbind.POINTER).read_bytes()
-    rec = json.loads(first[0])
+    rec = json.loads((bind_dir / envbind.BINDING).read_text(encoding="utf-8"))
     assert rec["checkout"] == str(REPO.resolve()) and rec["adopted"] is True
-    assert rec["fingerprint"] == envbind.fingerprint(rec["versions"])
-    rc2, msgs2 = envbind.bind(REPO, Path(sys.prefix), adopt=False, binding_dir=bind_dir, pointer_dir=ptr)
-    assert rc2 == 0 and msgs2 and all(m.endswith("unchanged") for m in msgs2), msgs2
-    assert ((bind_dir / envbind.BINDING).read_bytes(), (ptr / envbind.POINTER).read_bytes()) == first
+    assert envbind.differences(rec, REAL_PROBE) == [] and (ptr / envbind.POINTER).is_file()
 
 
 def test_resolve_compat_env_and_explicit_conflict_rejection(tmp_path):
@@ -760,21 +756,12 @@ def test_resolve_compat_env_and_explicit_conflict_rejection(tmp_path):
 
 
 def test_project_check_fails_explicitly_on_conflicting_compat_env(tmp_path):
-    other = tmp_path / "other_checkout"
-    other.mkdir()
-    for env_over in (
-        {"JAXFNE_RESEARCH_CHECKOUT": str(REPO), "JOMISSION_CHECKOUT": str(other)},
-        {"JAXFNE_RESEARCH_REMOTE": "git@github.com:HNXJ/jaxfne-research.git",
-         "JOMISSION_REMOTE": "git@github.com:HNXJ/jomission.git"},
-    ):
-        env = dict(os.environ, **env_over)
-        r = subprocess.run(
-            [sys.executable, str(REPO / "scripts" / "project_check.py"), "--offline", "--no-tests"],
-            cwd=REPO,
-            env=env,
-            capture_output=True,
-            text=True,
-            timeout=60,
-        )
-        assert r.returncode != 0
-        assert "conflicting" in r.stdout
+    """One run with both conflicts: each has its own FAIL row, so neither can hide behind the other."""
+    env = dict(os.environ, JAXFNE_RESEARCH_CHECKOUT=str(REPO), JOMISSION_CHECKOUT=str(tmp_path),
+               JAXFNE_RESEARCH_REMOTE="git@github.com:HNXJ/jaxfne-research.git",
+               JOMISSION_REMOTE="git@github.com:HNXJ/jomission.git")
+    r = subprocess.run([sys.executable, str(REPO / "scripts" / "project_check.py"), "--offline", "--no-tests"],
+                       cwd=REPO, env=env, capture_output=True, text=True, timeout=120)
+    assert r.returncode != 0
+    for row in ("checkout env", "remote env"):
+        assert re.search(rf"^\[FAIL\] {row}: conflicting ", r.stdout, re.M), (row, r.stdout[-2000:])

@@ -366,8 +366,10 @@ def test_temp_branch_thirty_behind_with_authority_unchanged_passes(world):
     git(world.repo, "switch", "-q", "-c", "_temp_z")
     commit(world.repo, "z")
     git(world.repo, "push", "-q", "origin", "_temp_z")
+    git(world.other, "pull", "-q", "--ff-only", "origin", "dev")
     for i in range(30):
-        upstream(world, f"upstream {i}")
+        git(world.other, "commit", "-q", "--allow-empty", "-m", f"upstream {i}")
+    git(world.other, "push", "-q", "origin", "dev")
     found = rows(world)
     assert no_fail(found)
     assert "behind origin dev 30" in status_of(found, "integration freshness")[1]

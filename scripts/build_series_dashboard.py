@@ -19,7 +19,6 @@ import importlib.util
 import json
 import re
 import subprocess
-import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -155,7 +154,7 @@ def figures() -> dict:
     return out
 
 
-LANSA_DIR = "paper/jomission_lansa"
+LANSA_DIR = "paper/_archive/jomission_lansa"
 HANDOUT = "docs/laminar_motif/HANDOUT_CURSOR_LANSA_100.md"
 HDP_PROPOSAL = "docs/designs/OMISSION_SPECTROLAMINAR_HDP_PROPOSAL_2026-11-10.md"
 T8_ARMS = {"ref": "reference", "dflat": "density flat", "drev": "density S<->D",
@@ -308,6 +307,21 @@ def hdp() -> dict:
     return {"title": title, "status": status, "source": HDP_PROPOSAL, "sections": secs, "todo": rel, "open": opens}
 
 
+HOST_PATH = re.compile(r"""[^\s`"'(),;|]*(?:/(?:home|mnt|tmp)/|\b[A-Z]:[\\/])[^\s`"'(),;|]*""")
+
+
+def without_host_paths(x):
+    """The same data with every absolute host path in a string cut to its last component: the stacks may name a
+    machine's folders, the page must not."""
+    if isinstance(x, dict):
+        return {k: without_host_paths(v) for k, v in x.items()}
+    if isinstance(x, list):
+        return [without_host_paths(v) for v in x]
+    if isinstance(x, str):
+        return HOST_PATH.sub(lambda m: re.split(r"[\\/]", m.group().rstrip("\\/"))[-1], x)
+    return x
+
+
 def prohibited() -> list[str]:
     return _json("site-src/manifest.json")["prohibited_strings"]
 
@@ -395,8 +409,8 @@ P.lansa = s => {
   s.append(el('h2','','Road map'));
   L.phases.forEach(ph=>{ s.append(el('h2','',ph.phase)); s.append(table(['step','what, check, blocked by'], ph.steps, r=>[{id:r.id}, r.text])); });
   s.append(el('h2','','Decisions only the owner makes'), table(['decision'], L.owner, d=>[d]));
-  s.append(el('h2','','Reviews and responses'), table(['file'], [...L.reviews.map(x=>'docs/reviews/'+x), ...L.responses.map(x=>'paper/jomission_lansa/'+x)], x=>[x]));
-  s.append(el('p','note','Source: paper/jomission_lansa/main.md (message); '+L.handout+'; paper/jomission_lansa/data (t8_summary.json, readout_joint.json, readout_joint_check.json, mid_gamma.json); seals in docs/laminar_motif; E0, E1, ladder and T1 run records are read on the build machine (hashed in D6, not version-controlled).'));
+  s.append(el('h2','','Reviews and responses'), table(['file'], [...L.reviews.map(x=>'docs/reviews/'+x), ...L.responses.map(x=>'paper/_archive/jomission_lansa/'+x)], x=>[x]));
+  s.append(el('p','note','Source: paper/_archive/jomission_lansa/main.md (message); '+L.handout+'; paper/_archive/jomission_lansa/data (t8_summary.json, readout_joint.json, readout_joint_check.json, mid_gamma.json); seals in docs/laminar_motif; E0, E1, ladder and T1 run records are read on the build machine (hashed in D6, not version-controlled).'));
 };
 P.hdp = s => {
   const H=D.hdp, k=el('div','kpis');
@@ -495,7 +509,7 @@ WRAP = ('<!doctype html><html lang="en"><head><meta charset="utf-8">'
 def build(out: Path, standalone: bool = False) -> Path:
     """Write index.html. Default is the fragment the Artifact publish step wraps; --standalone adds the
     document skeleton for opening the file directly."""
-    data = collect()
+    data = without_host_paths(collect())
     blob = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     html = PAGE.replace("__DATA__", blob)
     if standalone:

@@ -146,3 +146,10 @@ def test_no_innerhtml_and_no_absolute_paths(built):
     html, _ = built
     assert "innerHTML" not in html
     assert not re.search(r"[A-Z]:[\\/]|/home/|/mnt/|/tmp/", html)
+
+
+def test_host_paths_are_cut_to_their_last_component():
+    planted = {"a": ["see `/mnt/f/data-x`) and D:\\runs\\y.json, then /home/u/z/"], "n": 3}
+    assert bsd.without_host_paths(planted) == {"a": ["see `data-x`) and y.json, then z"], "n": 3}
+    kept = "https://example.org/a/b docs/OPEN.md results/x.json 2:1 ratio"
+    assert bsd.without_host_paths(kept) == kept

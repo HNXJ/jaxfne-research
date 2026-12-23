@@ -7,6 +7,7 @@ references are "path" (working tree) or "ref:path" (git object).
 
 from __future__ import annotations
 
+import functools
 import json
 import math
 import re
@@ -84,6 +85,25 @@ def _git(*args):
     return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True)
 
 
+@functools.lru_cache(maxsize=None)
+def _object_checker(root):
+    return subprocess.Popen(["git", "cat-file", "--batch-check=%(objecttype)"], cwd=root, text=True, bufsize=1,
+                            stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+
+
+def _object_exists(spec: str) -> bool:
+    """`git cat-file -e spec`, answered by one long-lived process instead of one process per question."""
+    if not spec or "\n" in spec:
+        return False
+    p = _object_checker(ROOT)
+    p.stdin.write(spec + "\n")
+    p.stdin.flush()
+    reply = p.stdout.readline().strip()
+    if not reply:
+        raise RuntimeError(f"git cat-file --batch-check gave no answer for {spec!r}")
+    return reply in ("blob", "tree", "commit", "tag")
+
+
 def load(rel):
     return json.load(open(ROOT / rel, encoding="utf-8"))
 
@@ -96,12 +116,12 @@ def vocabulary():
 def artifact_exists(ref: str) -> bool:
     if ":" in ref and not re.match(r"^[A-Za-z]:[\\/]", ref):
         rev, path = ref.split(":", 1)
-        return _git("cat-file", "-e", f"{rev}:{path}").returncode == 0
+        return _object_exists(f"{rev}:{path}")
     return (ROOT / ref).exists()
 
 
 def commit_exists(c: str) -> bool:
-    return _git("cat-file", "-e", f"{c}^{{commit}}").returncode == 0
+    return _object_exists(f"{c}^{{commit}}")
 
 
 def is_ancestor(a: str, b: str) -> bool:

@@ -3304,6 +3304,251 @@
    "path": "results/lansa_divergence/lansa_p2_herrera_full_battery_v1.json",
    "blob": "14cc634ccdd9d9d3cca78285fe0c4b3430e63144",
    "sealed_in": "43cb478"
+  },
+  {
+   "path": "results/agsdr/agsdr_f0_adex_gradient_audit_v1.json",
+   "blob": "3016c352fecf361a20ccbc45aa058a5142d17d4a",
+   "sealed_in": "ddeef9c"
+  },
+  {
+   "path": "results/agsdr/agsdr_f0_bounded_closure_checks_v1.json",
+   "blob": "6039e858f190b199099bbb2f54c55bd2b40ecf07",
+   "sealed_in": "95c1ffc"
+  },
+  {
+   "path": "results/agsdr/aspb_scp_adamw_cancellation_audit_v1.json",
+   "blob": "eba013827c68613268a9924c40b6b4267e91b6ca",
+   "sealed_in": "ddeef9c"
+  },
+  {
+   "path": "results/agsdr/jacobian_fusion_qualification_v1.json",
+   "blob": "0f8520e10fc0eab5af2d452dceed5deedc6a0d03",
+   "sealed_in": "ddeef9c"
+  },
+  {
+   "path": "results/biophysics/adex_biophys_identifiability_v1.json",
+   "blob": "e43a8feab70a07bae972b52cd9f6bb2af3658d52",
+   "sealed_in": "660f4fd"
+  },
+  {
+   "path": "results/biophysics/biophys_block1_inverse_qual_v1.json",
+   "blob": "c7315f535e19cb8ea4c259f695c0c4debb410eed",
+   "sealed_in": "9dc0375"
+  },
+  {
+   "path": "results/biophysics/biophys_block1b_event_lm_crlb_v1.json",
+   "blob": "9f129837599a4f8ebeeddf72e877305c3dbb69d4",
+   "sealed_in": "9dc0375"
+  },
+  {
+   "path": "results/biophysics/biophys_block2_oed_v1.json",
+   "blob": "d018fdf0f1d78d0c14b4e477def5b71af4989f9a",
+   "sealed_in": "9dc0375"
+  },
+  {
+   "path": "results/biophysics/biophys_block3_practical_multiscale_v1.json",
+   "blob": "02eaf99db6305395c173539bf42675938601863d",
+   "sealed_in": "9dc0375"
+  },
+  {
+   "path": "results/biophysics/biophys_block4_recovery_dissection_v1.json",
+   "blob": "7df2546c87a7224e89bf592ea3b3413be8327e3f",
+   "sealed_in": "7d2c175"
+  },
+  {
+   "path": "results/biophysics/biophys_block5_recoverability_oed_v1.json",
+   "blob": "862b5593556371643cb4c58930f75970bf3c5d16",
+   "sealed_in": "7d2c175"
+  },
+  {
+   "path": "results/biophysics/biophys_block6_crn_wishart_convergence_v1.json",
+   "blob": "c88221c45b77afe2ec93c4fa6742619b6aa8fc58",
+   "sealed_in": "341ea62"
+  },
+  {
+   "path": "results/biophysics/biophys_block6_stochastic_heterogeneous_v1.json",
+   "blob": "04f843aa53e7bb4e7deee622824ba04e2978cbff",
+   "sealed_in": "7d2c175"
+  },
+  {
+   "path": "results/biophysics/biophys_block7_circuit_discrimination_v1.json",
+   "blob": "33a447d91219563beb312bb8d5c28cbc576669e6",
+   "sealed_in": "7d2c175"
+  },
+  {
+   "path": "results/biophysics/biophys_lane_b_symmetry_and_cov_audit_v1.json",
+   "blob": "0f8827e75860273b5db8156e14831797aab45e11",
+   "sealed_in": "fe77325"
+  },
+  {
+   "path": "results/fixation_boat/fixation_glo_block10_predictions_confirm_v1.json",
+   "blob": "c829277825ba94532ca949cfbc03a23a8868c6bd",
+   "sealed_in": "02a5072"
+  },
+  {
+   "path": "results/fixation_boat/fixation_glo_block10_seedaware_qual_v1.json",
+   "blob": "2740ebbc357d160e91dbfe82d8266261f2c35d52",
+   "sealed_in": "60ae8c6"
+  },
+  {
+   "path": "results/fixation_oglo/fixation_oglo_5area_stage0_v1.json",
+   "blob": "6c410653001b0019efd7c0235e65fb875f58305f",
+   "sealed_in": "f13f72b"
+  },
+  {
+   "path": "results/fixation_oglo/fixation_oglo_5area_stage1_v1.json",
+   "blob": "6675e67eb0d6e284700c643298840b5eada96555",
+   "sealed_in": "0ecdb6f"
+  },
+  {
+   "path": "results/fixation_oglo/fixation_oglo_5area_stage2_v1.json",
+   "blob": "9cf66598624facd952960aa60e8cf91e78be1ee8",
+   "sealed_in": "1686005"
+  },
+  {
+   "path": "results/fixation_oglo/fixation_oglo_5area_stage3_v1.json",
+   "blob": "a860a65e37d262631a1827e6535aeb0f2a5b4a0e",
+   "sealed_in": "260141d"
+  },
+  {
+   "path": "results/fixation_oglo/fixation_oglo_5area_stage4_v1.json",
+   "blob": "e66ca4d6e73987a7f0a278bd0fa92a81fc06399b",
+   "sealed_in": "8426b18"
+  },
+  {
+   "path": "results/fixation_oglo/fixation_oglo_prospective_confirm_v1.json",
+   "blob": "8aa34d8a80254c9ac335eb7d81886b32fd040cf2",
+   "sealed_in": "f13f72b"
+  },
+  {
+   "path": "results/fixation_oglo/fixation_oglo_stage0_blind_screen_v1.json",
+   "blob": "0e41d4e58542689ce063a6cf29751a1f19eda6c9",
+   "sealed_in": "e385ab3"
+  },
+  {
+   "path": "results/fixation_oglo/fixation_oglo_stage1_blind_screen_v1.json",
+   "blob": "3a35923c73227fa32d3dcd536d1119c6333e35b3",
+   "sealed_in": "94ec334"
+  },
+  {
+   "path": "results/fixation_oglo/fixation_oglo_stage2_blind_screen_v1.json",
+   "blob": "8ac1a6b24d54ae486e33397ea8ab600e8620b830",
+   "sealed_in": "bed7f95"
+  },
+  {
+   "path": "results/fixation_oglo/fixation_oglo_stage3_blind_screen_v1.json",
+   "blob": "8e15dd05daabb182700c5558c5691993c00b6759",
+   "sealed_in": "b2562e9"
+  },
+  {
+   "path": "results/fixation_oglo/fixation_oglo_stage4_dev_qual_v1.json",
+   "blob": "9e4fa81a3146187e8d7ecfb529479a4db79b472a",
+   "sealed_in": "669ce28"
+  },
+  {
+   "path": "results/propofol/propofol_empirical_calibration_v1.json",
+   "blob": "95518d4b20640ad4858d4592f1d622aaf9ce4912",
+   "sealed_in": "a56b196"
+  },
+  {
+   "path": "results/propofol/propofol_final_closure_controls_v1.json",
+   "blob": "18fb4600762d5ccdaf1cbcfd8cdd9fbfd1ce1e3b",
+   "sealed_in": "341ea62"
+  },
+  {
+   "path": "results/propofol/propofol_fresh_agent_reproduction_receipt_v1.json",
+   "blob": "463d15839c096e8643f71443e0d1079cd4ee3d5f",
+   "sealed_in": "341ea62"
+  },
+  {
+   "path": "results/propofol/propofol_lane_a_audit_and_dynamic_tc_v1.json",
+   "blob": "58d2607603ec379484387afd2ed40e6490679bf2",
+   "sealed_in": "fe77325"
+  },
+  {
+   "path": "results/propofol/propofol_public_data_inventory_v1.json",
+   "blob": "f5cee3eaaacde67ba5ac3729c1867676756b378a",
+   "sealed_in": "a56b196"
+  },
+  {
+   "path": "results/propofol/propofol_stage1_component_qual_v1.json",
+   "blob": "1b8cf7f190586e95cb48b549ea05c3b53c39e791",
+   "sealed_in": "3e30e5b"
+  },
+  {
+   "path": "results/propofol/propofol_stage2_empirical_targets_v1.json",
+   "blob": "63642d7520be89bcc8b01084ceb5b0d6e6be133e",
+   "sealed_in": "3e30e5b"
+  },
+  {
+   "path": "results/propofol/propofol_stage3_multiscale_calibration_v1.json",
+   "blob": "7d0e6fadbf2423f69e2f7dd5e835fae5fea8fda9",
+   "sealed_in": "3e30e5b"
+  },
+  {
+   "path": "results/propofol/propofol_stage4_mechanistic_discrimination_v1.json",
+   "blob": "6a6269da148956a1ce3c8be41d9ea01c41935371",
+   "sealed_in": "3e30e5b"
+  },
+  {
+   "path": "results/propofol/propofol_stage5_dosing_predictions_v1.json",
+   "blob": "c7b0954f799ff5c2359033f30d3ea8f46a6663af",
+   "sealed_in": "3e30e5b"
+  },
+  {
+   "path": "results/propofol/propofol_v2_agentic_workflow_comparison_v1.json",
+   "blob": "4bddfd7b76b1a37377cae2493519fbf1e672831f",
+   "sealed_in": "6b60e92"
+  },
+  {
+   "path": "results/propofol/propofol_v2_bootstrap_and_dosing_v1.json",
+   "blob": "f1f9f1a39c4423427c87deefc13bea3fc717a391",
+   "sealed_in": "6b60e92"
+  },
+  {
+   "path": "results/propofol/propofol_v2_mechanistic_discovery_v1.json",
+   "blob": "6945533f7af6cc9d94de4d10e95ae10478bbebe7",
+   "sealed_in": "6b60e92"
+  },
+  {
+   "path": "results/propofol/propofol_v3_slowwave_and_identifiability_v1.json",
+   "blob": "71c5707082d2f028269e40e9ef7196544e99638a",
+   "sealed_in": "52c4428"
+  },
+  {
+   "path": "results/propofol/propofol_v4_joint_empirical_qual_v1.json",
+   "blob": "8fe8a4e1b18e7c4e2533442130a263841f5bf68d",
+   "sealed_in": "f763993"
+  },
+  {
+   "path": "results/propofol/propofol_v5_poisson_obs_and_slowwave_v1.json",
+   "blob": "e85b31f0a9eaf00cad4bac989e9951967ab05fba",
+   "sealed_in": "6cb253e"
+  },
+  {
+   "path": "results/propofol/propofol_v6_opus_falsifiers_v1.json",
+   "blob": "f9d87d81c1e05f4aacf40aaf1a2bc1fe53f93815",
+   "sealed_in": "546a732"
+  },
+  {
+   "path": "results/propofol/propofol_v6b_b1_unclamped_and_c4_v1.json",
+   "blob": "c696a5ed6f3fdf1f237323fb52a722d97a648900",
+   "sealed_in": "299072d"
+  },
+  {
+   "path": "results/propofol/propofol_v7_automata_qual_v1.json",
+   "blob": "6b61738f1706bda636f21d82bdb2c050a2088570",
+   "sealed_in": "092fcb3"
+  },
+  {
+   "path": "results/propofol/propofol_v7_block4_exact_checks_v1.json",
+   "blob": "0396bedb522b4fe3c0ca84b4be7fd344193548f6",
+   "sealed_in": "092fcb3"
+  },
+  {
+   "path": "results/propofol/propofol_v8_automata_qual_v1.json",
+   "blob": "dd0305c6bcd57817da129f6943fda27a9a25586d",
+   "sealed_in": "519fa1c"
   }
  ]
 }

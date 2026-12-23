@@ -266,19 +266,28 @@ def test_warn_line_when_archive_would_move(tmp_path):
 
 
 def test_warn_never_changes_exit_status(monkeypatch, capsys):
-    # R5: the same project_check run returns the same status with and without the warn line.
+    # R5: the warn line is the only difference between the two runs: same status, same rows. Comparing the rows
+    # keeps the check able to fail on a checkout whose project_check already returns 1. The interpreter probe runs
+    # once and the lineage registry is left to tests/test_harness_guards.py.
     sys.path.insert(0, str(ROOT / "scripts"))
     import project_check as pc
 
+    from jomission.harness import envbind, validate
+
+    probed = envbind.probe(Path(sys.executable))
+    monkeypatch.setattr(envbind, "probe", lambda py: probed)
+    monkeypatch.setattr(validate, "validate_lineage", lambda rec: [])
     monkeypatch.setattr(sys, "argv", ["project_check.py", "--offline", "--no-tests", "--allow-dirty"])
     monkeypatch.setattr(pc, "archive_warn", lambda root: None)
-    rc_quiet = pc.main()
-    monkeypatch.setattr(pc, "archive_warn", lambda root: "[warn] todo archive: 1 finished items in manifests/todo.json")
     capsys.readouterr()
+    rc_quiet = pc.main()
+    quiet = capsys.readouterr().out.splitlines()
+    line = "[warn] todo archive: 1 finished items in manifests/todo.json"
+    monkeypatch.setattr(pc, "archive_warn", lambda root: line)
     rc_warn = pc.main()
-    out = capsys.readouterr().out
+    warned = capsys.readouterr().out.splitlines()
     assert rc_warn == rc_quiet
-    assert "[warn] todo archive:" in out
+    assert warned.count(line) == 1 and [x for x in warned if x != line] == quiet
 
 
 # D2-F1: the dashboard builders load todo_store by path. Importing the jomission package imports jaxfne,
