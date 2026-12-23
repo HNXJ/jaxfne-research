@@ -150,7 +150,7 @@ independent review before the parent merges.
 | W4 | Current-based CSD with forward φ, post hoc on saved npz | CSD sums to 0 over depth; planted dipole recovered at r ≥ 0.9; rank > 3 |
 | W5 | Tilted and offset probe readout, post hoc | Identical units give M = 0 and Δr = 0 at every θ; θ 0 reproduces the current map to 1e-12 |
 | W6 | Drivers: ladder, T1 axis search, T4 hooks, S↔D swaps, g and rho scale; 0.5 s smoke each | Smoke JSON written; silenced count 0; edges unchanged |
-| W7 | LaTeX skeleton in SLM order with stubs (flow-article) | Compiles; every panel cites a result file or "pending" |
+| W7 | LaTeX skeleton in SLM order with stubs (flow-scientific-writing) | Compiles; every panel cites a result file or "pending" |
 
 Order:
 1. W0 and W1.
