@@ -431,7 +431,7 @@ def check_vocabulary(manifest):
 
     for pid, panel in manifest.get("panels", {}).items():
         check(f"panel {pid}", panel.get("evidence_class"), panel.get("status"))
-    for section in ("results_allowlist", "results_manifests_allowlist", "plotly_allowlist", "viz_allowlist"):
+    for section in ("results_allowlist", "results_manifests_allowlist", "plotly_allowlist", "viz_allowlist", "media_allowlist"):
         for fn, e in manifest.get(section, {}).items():
             check(f"{section} {fn}", e.get("evidence_class"), e.get("status"))
     for g in manifest.get("gates", []) + manifest.get("gates_historical", []):
@@ -471,6 +471,12 @@ def build(out_dir, commit=None):
         p = os.path.join(REPO, "results", "viz", key)
         if not os.path.exists(p):
             raise FileNotFoundError(f"viz allowlist missing: {key}")
+    for key in manifest.get("media_allowlist", {}):
+        if ".." in key or os.path.isabs(key):
+            raise ValueError(f"media allowlist escapes results: {key!r}")
+        p = os.path.join(REPO, "results", key)
+        if not os.path.isfile(p):
+            raise FileNotFoundError(f"media allowlist missing: {key}")
     if os.path.exists(out_dir):
         shutil.rmtree(out_dir)
     os.makedirs(out_dir)
@@ -504,6 +510,11 @@ def build(out_dir, commit=None):
             shutil.copytree(src, dst, ignore=shutil.ignore_patterns("manifest.json"))
         else:
             shutil.copy(src, dst)
+    for key in manifest.get("media_allowlist", {}):
+        src = os.path.join(REPO, "results", key)
+        dst = os.path.join(out_dir, manifest["build"]["media_subdir"], key)
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        shutil.copy(src, dst)
     os.makedirs(os.path.join(out_dir, manifest["build"]["svg_subdir"]), exist_ok=True)
     pages = manifest["pages"]
     titles = {}
@@ -601,6 +612,16 @@ def render_panel(panel, ctx):
         if panel.get("note"):
             inner += f'<div class="status-note">{esc(panel["note"])}</div>'
         return panel_html(panel, inner, ctx["commit"])
+    if ptype == "media":
+        key = panel.get("media", "")
+        if key not in ctx["manifest"].get("media_allowlist", {}):
+            raise ValueError(f"panel {panel.get('id')}: media {key!r} not allowlisted")
+        rel = ctx["manifest"]["build"]["media_subdir"] + "/" + key
+        cap = f'<figcaption class="muted">{esc(panel["caption"])}</figcaption>' if panel.get("caption") else ""
+        inner = f'<figure><img src="{rel}" alt="{esc(panel.get("title", ""))}" loading="lazy">{cap}</figure>'
+        if panel.get("note"):
+            inner += f'<div class="status-note">{esc(panel["note"])}</div>'
+        return panel_html(panel, inner, ctx["commit"])
     if ptype == "atlas":
         key = panel.get("atlas", "")
         if key not in ctx["manifest"].get("viz_allowlist", {}):
@@ -678,7 +699,8 @@ def render_panel(panel, ctx):
             f'<button type="button" class="btn-filter active" data-track="ALL">All</button> '
             f'<button type="button" class="btn-filter" data-track="LANSA">LANSA</button> '
             f'<button type="button" class="btn-filter" data-track="Anatomy">Anatomy</button> '
-            f'<button type="button" class="btn-filter" data-track="Fixation">Fixation</button>'
+            f'<button type="button" class="btn-filter" data-track="Fixation">Fixation</button> '
+            f'<button type="button" class="btn-filter" data-track="Propofol">Propofol</button>'
             f"</div>"
             f'<div class="table-wrap"><table class="data" id="allowlist-artifacts-table">'
             f"<thead><tr><th>ID</th><th>Artifact &amp; Restrictions</th><th>Track</th><th>Epistemic Class</th><th>Units &amp; Size</th><th>Checksum &amp; SHA</th><th>Drive Link</th></tr></thead>"

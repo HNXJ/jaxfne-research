@@ -99,3 +99,12 @@ def test_page_is_self_contained():
     assert 'src: "../jaxfne_fixation_boat/index.html"' in html
     assert (ROOT / "dashboards/jaxfne_fixation_boat/index.html").is_file()
     assert not re.search(r'<(script|link|img|iframe)[^>]+(src|href)="https?:', html)
+
+
+def test_propofol_and_ecosystem_embedded():
+    d = embedded()
+    assert len(d["ecosystem"]) == 3
+    assert d["propofol"]["v8_commit"] == "519fa1cf"
+    assert d["propofol"]["checks"]["m5b_zero_null"] == 0.0
+    assert not build_dash.hit(d["propofol"])
+    assert not build_dash.hit(d["ecosystem"])

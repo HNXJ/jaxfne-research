@@ -1,6 +1,8 @@
 {
  "note": "Curated, newest first. Each entry is a tracked image; the dashboard embeds it. Titles state what is drawn, not a verdict beyond the cited source.",
  "entries": [
+  {"date": "2026-12-22", "path": "results/propofol/fig17_v8_endog_bandpass_xanimal_oed.png", "title": "Propofol v8 Fig. 17: endogenous 1.6-1.8 Hz TC-RE bandpass, cross-animal scaling, 1D profiles, and cross-ridge D-optimal P7b*", "source": "scripts/build_propofol_v8_figure.py; results/propofol/propofol_v8_automata_qual_v1.json"},
+  {"date": "2026-12-22", "path": "results/propofol/fig16_v7_automata_qualification.png", "title": "Propofol v7 Fig. 16: leakage-free observation model, 3-mechanism slow-wave ladder, P7 OED, and exact Block 4b checks", "source": "scripts/build_propofol_v7_figure.py; results/propofol/propofol_v7_automata_qual_v1.json"},
   {"date": "2026-11-19", "path": "docs/laminar_motif/open51_viz/SCI-LAMINAR-E1/v1v2/raster_initial_1000ms.png", "title": "OPEN-51 E1 V1: first 1000 ms per SST/PV ratio, seed 1, count-validated reconstructed raster", "source": "scripts/open51_v1v2.py; OPEN51_A1_RESULT_2026-11-19.md"},
   {"date": "2026-11-19", "path": "docs/laminar_motif/open51_viz/SCI-LAMINAR-E1/v1v2/raster_final.png", "title": "OPEN-51 E1 V2: last 1000 ms per SST/PV ratio, seed 1, count-validated reconstructed raster", "source": "scripts/open51_v1v2.py; OPEN51_A1_RESULT_2026-11-19.md"},
   {"date": "2026-11-19", "path": "docs/laminar_motif/open51_viz/SCI-LAMINAR-MOTIF-1/v1v2/raster_initial_1000ms.png", "title": "OPEN-51 E0 V1: first 1000 ms, seed 1, count-validated reconstructed raster", "source": "scripts/open51_v1v2.py; OPEN51_A1_RESULT_2026-11-19.md"},
