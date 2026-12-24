@@ -573,3 +573,233 @@ def evaluate_dms_contest2b_candidate(
         "gates": gates,
         "passed": bool(all_finite and all(gates.values())),
     }
+
+
+# ---------------------------------------------------------------------------
+# Contest 2c (v3): Tsodyks-Markram feedforward short-term synaptic depression
+# (x_ff) exploiting the 500 ms S->D vs 1000 ms T->S_{t+1} temporal asymmetry.
+# All v1 and v2 definitions above remain untouched for backward compatibility.
+# ---------------------------------------------------------------------------
+
+CONTEST2C_PUBLIC_SEEDS: list[int] = [9121, 9122]
+
+_CONTEST2C_FLOAT_BOUNDS: dict[str, tuple[float, float]] = {
+    **_CONTEST2B_FLOAT_BOUNDS,
+    "u_ff_std": (0.0, 0.02),
+    "tau_ff_rec_ms": (200.0, 2500.0),
+}
+_CONTEST2C_ALLOWED_KEYS: frozenset[str] = frozenset(_CONTEST2C_FLOAT_BOUNDS) | _CONTEST2B_BOOL_KEYS
+
+
+def validate_contest2c_genome(genome: dict[str, Any]) -> None:
+    """Enforce strict physical admissibility bounds on a Contest 2c DMS genome."""
+    if not isinstance(genome, dict):
+        raise ValueError(f"Contest 2c genome must be a dict, got {type(genome).__name__}")
+    unknown = set(genome) - _CONTEST2C_ALLOWED_KEYS
+    if unknown:
+        raise ValueError(f"Contest 2c genome contains unknown key(s): {sorted(unknown)}")
+    for k, v in genome.items():
+        if k in _CONTEST2B_BOOL_KEYS:
+            if not isinstance(v, bool):
+                raise ValueError(f"Contest 2c parameter {k!r} must be bool, got {type(v).__name__}")
+        else:
+            if isinstance(v, bool) or not isinstance(v, (int, float)):
+                raise ValueError(f"Contest 2c parameter {k!r} must be numeric, got {type(v).__name__}")
+            fv = float(v)
+            lo, hi = _CONTEST2C_FLOAT_BOUNDS[k]
+            if not np.isfinite(fv) or not (lo <= fv <= hi):
+                raise ValueError(
+                    f"Contest 2c parameter {k!r}={fv} outside admissible bounds [{lo}, {hi}]"
+                )
+
+
+def _simulate_dms_wm_batch_v3(
+    seeds: list[int],
+    stim_arr: np.ndarray,
+    genome: dict[str, Any],
+    *,
+    scale_n: float = 1.0,
+) -> np.ndarray:
+    """Vectorized 4-channel DMS working-memory circuit with Tsodyks-Markram
+    feedforward short-term synaptic depression (``x_ff``), optional NMDA Hill
+    nonlinearity, and continuous slow adaptation (zero trial-boundary resets
+    or oracle signals).
+
+    When ``u_ff_std == 0.0``, ``x_ff`` remains identically ``1.0`` and dynamics
+    reduce bit-identically to v2 ``_simulate_dms_wm_batch_v2``.
+    """
+    validate_contest2c_genome(genome)
+    stims = jnp.asarray(stim_arr, dtype=jnp.float32)  # (S, T, 4)
+    dt_ms = 5.0
+    g_nmda = jnp.float32(genome.get("g_nmda", 0.0))
+    use_stf = jnp.float32(1.0 if genome.get("use_stf", False) else 0.0)
+    self_nmda_boost = jnp.float32(genome.get("self_nmda_boost", 1.0))
+    lat_inh = jnp.float32(genome.get("lat_inh", 0.18))
+    da_d1_gate = jnp.float32(genome.get("da_d1_gate", 0.0))
+    tau_nmda_ms = float(genome.get("tau_nmda_ms", 480.0))
+    tau_stf_ms = float(genome.get("tau_stf_ms", 1600.0))
+    nmda_hill_n = float(genome.get("nmda_hill_n", 1.0))
+    nmda_half = float(genome.get("nmda_half", 0.50))
+    g_adapt = jnp.float32(genome.get("g_adapt", 0.0))
+    tau_adapt_ms = float(genome.get("tau_adapt_ms", 1200.0))
+    u_ff_std = jnp.float32(genome.get("u_ff_std", 0.0))
+    tau_ff_rec_ms = float(genome.get("tau_ff_rec_ms", 900.0))
+    balanced_scale = bool(genome.get("balanced_1_over_sqrt_n", True))
+
+    use_hill = nmda_hill_n > 1.0
+    hill_n_j = jnp.float32(nmda_hill_n)
+    half_pow = jnp.float32(nmda_half ** nmda_hill_n)
+
+    dec_e = jnp.float32(np.exp(-dt_ms / 18.0))
+    dec_nmda = jnp.float32(np.exp(-dt_ms / max(50.0, tau_nmda_ms)))
+    dec_stf = jnp.float32(np.exp(-dt_ms / max(100.0, tau_stf_ms)))
+    dec_adapt = jnp.float32(np.exp(-dt_ms / max(400.0, tau_adapt_ms)))
+    dec_ff = jnp.float32(np.exp(-dt_ms / max(200.0, tau_ff_rec_ms)))
+    ff_dep_step = jnp.float32(dt_ms) * u_ff_std
+    noise_sd = jnp.float32(0.55 / np.sqrt(scale_n) if balanced_scale else 0.55 * np.sqrt(scale_n))
+
+    def _single(key: jax.Array, st: jax.Array) -> jax.Array:
+        init = (
+            jnp.full((4,), 4.5, dtype=jnp.float32),
+            jnp.zeros((4,), dtype=jnp.float32),
+            jnp.full((4,), 0.15, dtype=jnp.float32),
+            jnp.zeros((4,), dtype=jnp.float32),
+            jnp.float32(1.0),
+            key,
+        )
+
+        def _step(carry, u_t):
+            r_f, s_n, u_stf, a_n, x_ff, rng = carry
+            rng, k1 = jax.random.split(rng)
+            nz = jax.random.normal(k1, (4,), dtype=jnp.float32) * noise_sd
+
+            stf_factor = jnp.where(use_stf > 0.5, 0.35 + 0.65 * u_stf, 1.0)
+            wm_strength = jnp.max(u_stf)
+            input_gate = 1.0 - da_d1_gate * jnp.clip((wm_strength - 0.35) / 0.45, 0.0, 0.65)
+            stim_on = jnp.clip(jnp.max(u_t), 0.0, 1.0)
+            ff_in = 9.5 * u_t * x_ff * jnp.where(jnp.max(u_t) > 0.5, input_gate, 1.0)
+
+            if use_hill:
+                s_pos = jnp.maximum(s_n, 0.0)
+                s_pow = jnp.power(s_pos, hill_n_j)
+                rec_drive = s_pow / (s_pow + half_pow)
+            else:
+                rec_drive = s_n
+
+            mean_other = (jnp.sum(r_f) - r_f) / 3.0
+            rec = g_nmda * self_nmda_boost * rec_drive * stf_factor * 7.5
+            inh = lat_inh * jnp.maximum(0.0, mean_other - 4.5)
+            adapt = g_adapt * a_n * 6.0
+            target = jnp.clip(4.0 + ff_in + rec - inh - adapt + nz, 0.5, 19.5)
+            r_n = target + (r_f - target) * dec_e
+
+            act = jnp.clip((r_n - 4.5) / 12.0, 0.0, 1.4)
+            sn_n = jnp.clip(s_n * dec_nmda + (1.0 - dec_nmda) * act * 1.15, 0.0, 1.4)
+            stf_n = jnp.clip(u_stf * dec_stf + (1.0 - dec_stf) * (0.15 + 0.85 * act), 0.1, 1.0)
+            a_next = jnp.clip(a_n * dec_adapt + (1.0 - dec_adapt) * act, 0.0, 1.4)
+            x_ff_next = jnp.clip(1.0 + (x_ff - 1.0) * dec_ff - ff_dep_step * stim_on * x_ff, 0.05, 1.0)
+            return (r_n, sn_n, stf_n, a_next, x_ff_next, rng), r_n
+
+        _, r_seq = jax.lax.scan(_step, init, st)
+        return r_seq
+
+    keys = jnp.stack([jax.random.PRNGKey(int(s)) for s in seeds], axis=0)
+    return np.asarray(jax.jit(jax.vmap(_single))(keys, stims), dtype=np.float64)
+
+
+def evaluate_dms_contest2c_candidate(
+    cand: DmsContestCandidate,
+    seeds: list[int],
+    *,
+    n_trials: int = 32,
+    check_scaleup: bool = True,
+) -> dict[str, Any]:
+    """Evaluate a Contest 2c candidate under all 7 noncompensatory gates."""
+    validate_contest2c_genome(cand.genome)
+    for s in seeds:
+        if _is_forbidden_seed(int(s)):
+            raise RuntimeError(f"Contest 2c: seed {s} forbidden")
+
+    clean_s, clean_t, clean_m = [], [], []
+    dist_s, dist_t, dist_m = [], [], []
+    for sv in seeds:
+        tc = _gen_dms_safe(n_trials, sv + 1000, False)
+        sc, mc = encode_dms_stream(tc, dt_ms=5.0)
+        clean_s.append(sc)
+        clean_t.append(tc)
+        clean_m.append(mc)
+        td = _gen_dms_safe(n_trials, sv + 2000, True)
+        sd, md = encode_dms_stream(td, dt_ms=5.0)
+        dist_s.append(sd)
+        dist_t.append(td)
+        dist_m.append(md)
+
+    clean_arr = np.stack(clean_s, axis=0)
+    dist_arr = np.stack(dist_s, axis=0)
+
+    r_clean = _simulate_dms_wm_batch_v3(seeds, clean_arr, cand.genome, scale_n=1.0)
+    r_dist = _simulate_dms_wm_batch_v3(seeds, dist_arr, cand.genome, scale_n=1.0)
+    all_finite = bool(np.all(np.isfinite(r_clean)) and np.all(np.isfinite(r_dist)))
+
+    c_accs, d_accs, d_aucs, sh_aucs, d_ovw, d_carry = [], [], [], [], [], []
+    for si in range(len(seeds)):
+        cd = _trial_diagnostics(r_clean[si], clean_t[si], clean_m[si])
+        dd = _trial_diagnostics(r_dist[si], dist_t[si], dist_m[si])
+        sh = _trial_diagnostics(r_dist[si], dist_t[si], dist_m[si], shuffle=True, rng_seed=seeds[si] + 555)
+        c_accs.append(cd["acc"])
+        d_accs.append(dd["acc"])
+        d_aucs.append(dd["roc_auc"])
+        sh_aucs.append(sh["roc_auc"])
+        d_ovw.append(dd["distractor_overwrite_rate"])
+        d_carry.append(dd["prev_trial_carryover_rate"])
+
+    mean_rate = float(np.mean(r_dist))
+    ff_scale4 = 1.0
+    t_scale4 = 0.0
+    if check_scaleup:
+        r_s4 = _simulate_dms_wm_batch_v3(seeds, dist_arr, cand.genome, scale_n=4.0)
+        all_finite = all_finite and bool(np.all(np.isfinite(r_s4)))
+        nb = r_s4.shape[1] // 10
+        binned = np.mean(r_s4[:, : nb * 10, :].reshape(len(seeds), nb, 10, 4), axis=2) * 0.5
+        ff_per = np.var(binned, axis=1) / np.maximum(1e-6, np.mean(binned, axis=1))
+        ff_scale4 = float(np.mean(ff_per))
+        t_list = [
+            _trial_diagnostics(r_s4[si], dist_t[si], dist_m[si])["paired_t"]
+            for si in range(len(seeds))
+        ]
+        t_scale4 = float(np.mean(t_list))
+
+    clean_acc = float(np.mean(c_accs))
+    dist_acc = float(np.mean(d_accs))
+    dist_auc = float(np.mean(d_aucs))
+    shuf_auc = float(np.mean(sh_aucs))
+    n_bytes, n_nums = score_genome_bytes(cand.genome)
+
+    gates = {
+        "clean_acc_ge_0p70": bool(clean_acc >= 0.70),
+        "dist_acc_ge_0p45": bool(dist_acc >= 0.45),
+        "dist_auc_ge_0p75": bool(dist_auc >= 0.75),
+        "shuf_auc_in_0p40_0p60": bool(0.40 <= shuf_auc <= 0.60),
+        "calm_rates_1_20_hz": bool(1.0 <= mean_rate <= 20.0),
+        "scaleup_ff_lt_8": bool(ff_scale4 < 8.0),
+        "scaleup_paired_t_ge_4": bool(t_scale4 >= 4.0),
+    }
+    return {
+        "name": cand.name,
+        "parent": cand.parent,
+        "notes": cand.notes,
+        "structural_bytes": n_bytes,
+        "n_numeric_constants": n_nums,
+        "clean_acc_mean": clean_acc,
+        "dist_acc_mean": dist_acc,
+        "dist_auc_mean": dist_auc,
+        "shuf_auc_mean": shuf_auc,
+        "distractor_overwrite_rate_mean": float(np.mean(d_ovw)),
+        "prev_trial_carryover_rate_mean": float(np.mean(d_carry)),
+        "mean_rate_hz": mean_rate,
+        "scaleup_ff_scale4": ff_scale4,
+        "scaleup_paired_t_scale4": t_scale4,
+        "all_finite": all_finite,
+        "gates": gates,
+        "passed": bool(all_finite and all(gates.values())),
+    }
