@@ -127,10 +127,16 @@ def _simulate_dms_wm_batch(
     tau_nmda_ms = float(genome.get("tau_nmda_ms", 480.0))
     tau_stf_ms = float(genome.get("tau_stf_ms", 1600.0))
     balanced_scale = bool(genome.get("balanced_1_over_sqrt_n", True))
+    # Contest 2b optional biophysical working-memory extensions (default False/0 -> exact v1 parity)
+    bistable_attractor = bool(genome.get("bistable_attractor", False))
+    sensory_buffer = bool(genome.get("sensory_buffer", False))
+    stf_reinstate_gain = jnp.float32(genome.get("stf_reinstate_gain", 0.0))
+    wta_self_protect = jnp.float32(genome.get("wta_self_protect", 0.0))
 
     dec_e = jnp.float32(np.exp(-dt_ms / 18.0))
     dec_nmda = jnp.float32(np.exp(-dt_ms / max(50.0, tau_nmda_ms)))
     dec_stf = jnp.float32(np.exp(-dt_ms / max(100.0, tau_stf_ms)))
+    dec_adapt = jnp.float32(np.exp(-dt_ms / 1400.0))
     noise_sd = jnp.float32(0.55 / np.sqrt(scale_n) if balanced_scale else 0.55 * np.sqrt(scale_n))
 
     def _single(key: jax.Array, st: jax.Array) -> jax.Array:
@@ -138,31 +144,55 @@ def _simulate_dms_wm_batch(
             jnp.full((4,), 4.5, dtype=jnp.float32),
             jnp.zeros((4,), dtype=jnp.float32),
             jnp.full((4,), 0.15, dtype=jnp.float32),
+            jnp.zeros((4,), dtype=jnp.float32),
+            jnp.zeros((4,), dtype=jnp.float32),  # slow endogenous WM adaptation (no trial resets)
             key,
         )
 
         def _step(carry, u_t):
-            r_f, s_n, u_stf, rng = carry
+            r_f, s_n, u_stf, r_sens, w_wm, rng = carry
             rng, k1 = jax.random.split(rng)
             nz = jax.random.normal(k1, (4,), dtype=jnp.float32) * noise_sd
 
+            # Fast transient sensory buffer (does not overwrite persistent attractor directly)
+            r_sens_n = r_sens * dec_e + (1.0 - dec_e) * u_t
+
             # Selective self-NMDA stabilization protects active sample slot against mid-delay distractor
             stf_factor = jnp.where(use_stf > 0.5, 0.35 + 0.65 * u_stf, 1.0)
-            # Distractor gating: when a strong memory trace already exists (high u_stf), D1 gates down conflicting input
             wm_strength = jnp.max(u_stf)
             input_gate = 1.0 - da_d1_gate * jnp.clip((wm_strength - 0.35) / 0.45, 0.0, 0.65)
-            ff_in = 9.5 * u_t * jnp.where(jnp.max(u_t) > 0.5, input_gate, 1.0)
+            ff_raw = r_sens_n if sensory_buffer else u_t
 
+            if bistable_attractor:
+                # Brunel-Wang (2001) UP-state basin shielding with endogenous slow adaptation:
+                # holds sample through the 1.5 s delay while shielding distractors, then relaxes
+                # naturally across the ITI+FX gap before the next trial's sample arrives.
+                s_eff = jnp.maximum(0.0, s_n - 0.55 * w_wm)
+                wm_up = jnp.max(s_eff) > 0.28
+                is_active_slot = s_eff == jnp.max(s_eff)
+                shield = jnp.where(wm_up & (~is_active_slot), 1.0 - jnp.clip(wta_self_protect, 0.0, 0.98), 1.0)
+                ff_in = 11.0 * ff_raw * input_gate * shield
+                bistable_gate = jax.nn.sigmoid((s_eff - 0.25) / 0.10)
+                rec = g_nmda * self_nmda_boost * bistable_gate * s_eff * stf_factor * 11.0
+                # Endogenous adaptation builds up slowly on the sustained UP slot so it self-terminates after delay
+                adapt_term = 6.2 * w_wm
+            else:
+                ff_in = 9.5 * ff_raw * jnp.where(jnp.max(u_t) > 0.5, input_gate, 1.0)
+                rec = g_nmda * self_nmda_boost * s_n * stf_factor * 7.5
+                adapt_term = jnp.float32(0.0)
+
+            # Mongillo-Barak-Tsodyks (2008) silent-calcium reinstatement drive
+            reinstate = stf_reinstate_gain * jnp.maximum(0.0, u_stf - 0.25) * 4.5
             mean_other = (jnp.sum(r_f) - r_f) / 3.0
-            rec = g_nmda * self_nmda_boost * s_n * stf_factor * 7.5
             inh = lat_inh * jnp.maximum(0.0, mean_other - 4.5)
-            target = jnp.clip(4.0 + ff_in + rec - inh + nz, 0.5, 19.5)
+            target = jnp.clip(4.0 + ff_in + rec + reinstate - inh - adapt_term + nz, 0.5, 19.5)
             r_n = target + (r_f - target) * dec_e
 
             act = jnp.clip((r_n - 4.5) / 12.0, 0.0, 1.4)
             sn_n = jnp.clip(s_n * dec_nmda + (1.0 - dec_nmda) * act * 1.15, 0.0, 1.4)
             stf_n = jnp.clip(u_stf * dec_stf + (1.0 - dec_stf) * (0.15 + 0.85 * act), 0.1, 1.0)
-            return (r_n, sn_n, stf_n, rng), r_n
+            w_wm_n = jnp.clip(w_wm * dec_adapt + (1.0 - dec_adapt) * jnp.maximum(0.0, act - 0.25) * 1.25, 0.0, 1.2)
+            return (r_n, sn_n, stf_n, r_sens_n, w_wm_n, rng), r_n
 
         _, r_seq = jax.lax.scan(_step, init, st)
         return r_seq
