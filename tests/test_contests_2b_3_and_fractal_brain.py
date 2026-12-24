@@ -47,8 +47,8 @@ def test_receipts_if_present() -> None:
     if p2b.exists():
         r = json.loads(p2b.read_text(encoding="utf-8"))
         assert r["empirical_omission_data_accessed"] is False
-        c0 = next(x for x in r["public_results"] if x["name"] == "C0_NoWM_Control")
-        c1 = next(x for x in r["public_results"] if x["name"] == "C1_V1_SoftGate_NegCtrl")
+        c0 = next(x for x in r["public_results"] if x["name"] == "C2B_0_NoWM_Control")
+        c1 = next(x for x in r["public_results"] if x["name"] == "C2B_1_V1_C5_Baseline")
         assert c0["passed"] is False
         assert c1["passed"] is False
 

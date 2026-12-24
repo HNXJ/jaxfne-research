@@ -203,7 +203,7 @@ def propofol_v8() -> dict:
 def ecosystem() -> list[dict]:
     return [
         {"layer": "Methodology", "name": "OCMA-Research", "repo": "HNXJ/ocma", "ver": "v0.1.0", "sha": "a9eb7217"},
-        {"layer": "Computational Framework", "name": "JaxFNE", "repo": "HNXJ/jaxfne", "ver": "v0.5.18 (published)", "sha": "b065907a"},
+        {"layer": "Computational Framework", "name": "JaxFNE", "repo": "HNXJ/jaxfne", "ver": "v0.5.19 (published)", "sha": "835f816a"},
         {"layer": "Scientific Application", "name": "JaxFNE-Research", "repo": "HNXJ/jaxfne-research", "ver": "0.1.0 (jomission)", "sha": "dev"},
     ]
 

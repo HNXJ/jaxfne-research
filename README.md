@@ -1,6 +1,6 @@
 # JaxFNE-Research (Internal Package: `jomission`)
 
-Mechanistic computational neuroscience research, cortical circuit models, formal proofs, simulations, and manuscripts built upon the **JaxFNE** modeling library (`jaxfne==0.5.18` execution authority; historical `0.5.8`/`0.5.17` receipts preserved version-conditioned).
+Mechanistic computational neuroscience research, cortical circuit models, formal proofs, simulations, and manuscripts built upon the **JaxFNE** modeling library (`jaxfne==0.5.19` execution authority; historical `0.5.8`/`0.5.17`/`0.5.18` receipts preserved version-conditioned).
 
 - **Repository:** `https://github.com/HNXJ/jaxfne-research` (formerly `HNXJ/jomission`)
 - **Scientific Atlas & Dashboard:** `https://hnxj.github.io/jaxfne-research/` · [Multiscale Propofol v8 Atlas page (`site-src/pages/propofol.html`)](site-src/pages/propofol.html) · [Interactive Tabbed Dashboard (`dashboards/jomission/index.html`)](dashboards/jomission/index.html)
@@ -11,7 +11,7 @@ Mechanistic computational neuroscience research, cortical circuit models, formal
 | Layer | Repository | Version / SHA | Role |
 | --- | --- | --- | --- |
 | **Methodology** | [`HNXJ/ocma`](https://github.com/HNXJ/ocma) (`OCMA-Research`) | `v0.1.0` (`main@a9eb7217` / `dev@a2ef60f9`) | Epistemic protocol: PREE/GDSS, automata qualification cycles, noncompensatory gating, evidence-class vs status-label separation, firewalls & immutable seals |
-| **Computational Framework** | [`HNXJ/jaxfne`](https://github.com/HNXJ/jaxfne) (`JaxFNE`) | `v0.5.18` pinned authority (`cf206c26`, [`results/jaxfne_0518_migration.json`](results/jaxfne_0518_migration.json)); `v0.5.19` dev watchlist at `26153e68` | JAX-native mathematical biophysics substrate: conductance LIF/AdEx, Soplata TC–RE, NMM, volume-conserved PK–PD, exact exponential & hybrid AD, JDNA, CRN optimization |
+| **Computational Framework** | [`HNXJ/jaxfne`](https://github.com/HNXJ/jaxfne) (`JaxFNE`) | `v0.5.19` published authority (`v0.5.19@835f816a`, `main@2a361d86`, [`results/jaxfne_0519_migration.json`](results/jaxfne_0519_migration.json)) | JAX-native mathematical biophysics substrate: conductance LIF/AdEx, Soplata TC–RE, NMM, volume-conserved PK–PD, exact exponential & hybrid AD, JDNA, CRN optimization |
 | **Scientific Application** | [`HNXJ/jaxfne-research`](https://github.com/HNXJ/jaxfne-research) (`jomission`) | `0.1.0` (`dev` base `43d8ae02` / `main@b5bb1ba7`) | Mechanistic neuroscience models, public empirical calibration, Lean 4 formalizations, manuscripts, Scientific Atlas (`site-src/`), and interactive dashboard |
 
 Companion data-analysis repository: [`HNXJ/jnwb`](https://github.com/HNXJ/jnwb) (NWB standardization and analysis of synthetic and experimental neuroscience data).
