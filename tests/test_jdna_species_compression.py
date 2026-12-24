@@ -55,3 +55,33 @@ def test_species_bridges_to_four_modality_integrated_column() -> None:
 def test_unknown_species_raises() -> None:
     with pytest.raises(ValueError, match="Unknown species"):
         build_species_pseudogenome("alien")
+
+
+def test_cell_type_counts_are_nonzero_sum_exact_and_species_distinct() -> None:
+    by_sp = {}
+    for sp in ("mouse", "macaque", "human"):
+        d1 = decompress_species_genome(sp, scale_n=1.0, dev_seed=7100)
+        d2 = decompress_species_genome(sp, scale_n=2.0, dev_seed=7100)
+        ct1 = d1["cell_type_counts"]
+        ct2 = d2["cell_type_counts"]
+        assert sum(ct1.values()) == d1["total_neurons"] == 500
+        assert sum(ct2.values()) == d2["total_neurons"] == 1000
+        assert ct1["E"] > ct1["PV"] > 0
+        assert ct1["SST"] > 0
+        assert ct1["VIP"] > 0
+        by_sp[sp] = d1
+
+    hum_ct = by_sp["human"]["cell_type_counts"]
+    mou_ct = by_sp["mouse"]["cell_type_counts"]
+    assert hum_ct["VIP"] / 500.0 > mou_ct["VIP"] / 500.0
+    assert hum_ct["E"] / 500.0 < mou_ct["E"] / 500.0
+
+    cfg_m = species_tensor_to_integrated_column_config(by_sp["mouse"], target_column_neurons=60)
+    cfg_h = species_tensor_to_integrated_column_config(by_sp["human"], target_column_neurons=60)
+    assert cfg_m.n_e > 20 and cfg_h.n_e > 20
+    assert (cfg_m.n_e, cfg_m.n_pv, cfg_m.n_sst, cfg_m.n_vip) != (
+        cfg_h.n_e,
+        cfg_h.n_pv,
+        cfg_h.n_sst,
+        cfg_h.n_vip,
+    )

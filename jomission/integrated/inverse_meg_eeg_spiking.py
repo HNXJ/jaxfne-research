@@ -32,6 +32,11 @@ from jaxfne.fields.head import eeg_sphere_leadfield, meg_sphere_leadfield, spher
 from jaxfne.multiscale.observation import conserved_dipole_sources, laminar_csd_from_dipole
 from jomission.integrated.core import AugmentationConfig, build_tiled_head_forward
 from jomission.integrated.jdna_species import decompress_species_genome
+from jomission.integrated.pharmacology import (
+    ReceptorModulation,
+    ketamine_nmda_modulation,
+    propofol_gabaa_modulation,
+)
 
 INVERSE_MEG_DEV_8: list[int] = [8018, 8019, 8020, 8021, 8022, 8023, 8024, 8025]
 INVERSE_MEG_LOCKED_8: list[int] = [8027, 8028, 8029, 8030, 8031, 8032, 8033, 8034]
@@ -187,17 +192,25 @@ def _simulate_smooth_laminar(
     bio: SpeciesBiophysics,
     *,
     dt_ms: float = 2.0,
+    pharm: ReceptorModulation | None = None,
+    tau_scale_nmda_sst: float = 1.0,
 ) -> dict[str, jax.Array]:
     """Differentiable laminar E/PV/SST/VIP rate + synaptic-current forward model."""
     i_ext_s, g_pv_s, g_sst_s, g_nmda_s = theta[0], theta[1], theta[2], theta[3]
+
+    p_g_ga = jnp.float32(pharm.g_gabaa_mult) if pharm is not None else jnp.float32(1.0)
+    p_tau_ga = float(pharm.tau_gabaa_mult) if pharm is not None else 1.0
+    p_g_ne = jnp.float32(pharm.g_nmda_e_mult) if pharm is not None else jnp.float32(1.0)
+    p_g_npv = jnp.float32(pharm.g_nmda_pv_mult) if pharm is not None else jnp.float32(1.0)
+    t_scale = float(tau_scale_nmda_sst)
 
     dec_e = jnp.float32(np.exp(-dt_ms / 16.0))
     dec_pv = jnp.float32(np.exp(-dt_ms / 8.0))
     dec_sst = jnp.float32(np.exp(-dt_ms / 24.0))
     dec_ampa = jnp.float32(np.exp(-dt_ms / 5.0))
-    dec_nmda = jnp.float32(np.exp(-dt_ms / 75.0))
-    dec_ga = jnp.float32(np.exp(-dt_ms / 8.0))
-    dec_gb = jnp.float32(np.exp(-dt_ms / 110.0))
+    dec_nmda = jnp.float32(np.exp(-dt_ms / (75.0 * t_scale)))
+    dec_ga = jnp.float32(np.exp(-dt_ms / (8.0 * p_tau_ga)))
+    dec_gb = jnp.float32(np.exp(-dt_ms / (110.0 * t_scale)))
 
     # Species-weighted coupling normalized to human baseline so JDNA fractions modulate dynamics
     e_w = jnp.float32(bio.frac_e / 0.74)
@@ -219,14 +232,14 @@ def _simulate_smooth_laminar(
         r_e, r_pv, r_sst, s_a, s_n, s_ga, s_gb = carry
         # Recurrent excitatory, fast PV, slow SST, and slow NMDA currents
         i_ampa = 0.55 * e_w * s_a
-        i_nmda = 1.65 * e_w * g_nmda_s * s_n
-        i_pv_inh = 1.35 * pv_w * g_pv_s * s_ga
+        i_nmda = 1.65 * e_w * p_g_ne * g_nmda_s * s_n
+        i_pv_inh = 1.35 * pv_w * p_g_ga * g_pv_s * s_ga
         i_sst_inh = 1.15 * sst_w * g_sst_s * s_gb
         i_ext = 4.2 + 9.5 * i_ext_s * u_t
 
         t_e = 28.0 * jax.nn.sigmoid((i_ext + 4.8 * (i_ampa + i_nmda) - 5.2 * (i_pv_inh + i_sst_inh) - 6.8) / 3.8)
-        t_pv = 38.0 * jax.nn.sigmoid((3.0 + 7.2 * i_ext_s * u_t + 6.5 * s_a + 1.8 * g_nmda_s * s_n - 8.2) / 3.6)
-        t_sst = 26.0 * jax.nn.sigmoid((2.2 + 3.8 * i_ext_s * u_t + 4.2 * s_a + 5.6 * g_nmda_s * s_n - 6.5) / 4.2)
+        t_pv = 38.0 * jax.nn.sigmoid((3.0 + 7.2 * i_ext_s * u_t + 6.5 * s_a + 1.8 * p_g_npv * g_nmda_s * s_n - 8.2) / 3.6)
+        t_sst = 26.0 * jax.nn.sigmoid((2.2 + 3.8 * i_ext_s * u_t + 4.2 * s_a + 5.6 * p_g_ne * g_nmda_s * s_n - 6.5) / 4.2)
 
         r_e_n = t_e + (r_e - t_e) * dec_e
         r_pv_n = t_pv + (r_pv - t_pv) * dec_pv
@@ -302,9 +315,13 @@ def forward_laminar_observables(
     bio: SpeciesBiophysics,
     *,
     dt_ms: float = 2.0,
+    pharm: ReceptorModulation | None = None,
+    tau_scale_nmda_sst: float = 1.0,
 ) -> dict[str, jax.Array]:
     """Differentiable forward map theta -> (r_E, r_PV, r_SST, i_ax, meg_t, eeg_t, feat_meg, feat_eeg)."""
-    sim = _simulate_smooth_laminar(theta, drive_t, bio, dt_ms=dt_ms)
+    sim = _simulate_smooth_laminar(
+        theta, drive_t, bio, dt_ms=dt_ms, pharm=pharm, tau_scale_nmda_sst=tau_scale_nmda_sst
+    )
     i_ax = sim["i_ax_nA"]
     # 8 folded macroscale cortical patches (each ~1e4 coherent columns -> realistic fT/uV fields)
     col_weights = jnp.array([1.00, 0.85, 0.70, 0.55, 0.45, 0.60, 0.75, 0.90], dtype=jnp.float32)
@@ -381,13 +398,13 @@ def compute_modal_identifiability_fim(
     sched = build_domain_drive_schedule(domain, dt_ms=dt_ms)
     bio = build_species_biophysics("human")
     if radial_only:
-        dp_pos = jnp.array([[0.0, 0.0, bio.radius_m]], dtype=jnp.float64)
-        dp_nrm = jnp.array([[0.0, 0.0, 1.0]], dtype=jnp.float64)
+        dp_pos = jnp.array([[0.0, 0.0, bio.radius_m]], dtype=jnp.float32)
+        dp_nrm = jnp.array([[0.0, 0.0, 1.0]], dtype=jnp.float32)
         eeg_pos, _ = sphere_sensor_cap(16, radius_m=bio.eeg_radius_m)
         meg_pos, meg_nrm = sphere_sensor_cap(16, radius_m=bio.meg_radius_m)
-        w_meg = meg_sphere_leadfield(meg_pos.astype(jnp.float64), meg_nrm.astype(jnp.float64), dp_pos, dp_nrm)
+        w_meg = meg_sphere_leadfield(meg_pos.astype(jnp.float32), meg_nrm.astype(jnp.float32), dp_pos, dp_nrm)
         w_eeg = eeg_sphere_leadfield(
-            eeg_pos.astype(jnp.float64), dp_pos, dp_nrm,
+            eeg_pos.astype(jnp.float32), dp_pos, dp_nrm,
             conductivity_s_per_m=bio.conductivity_s_per_m, average_reference=True,
         )
         head_ops = {
@@ -541,11 +558,11 @@ def _macaque_invasive_observables(
         dt_ms=dt_ms,
     )
     i_ax = np.asarray(sim["i_ax_nA"], dtype=np.float64)
-    dip = conserved_dipole_sources(jnp.asarray(i_ax, dtype=jnp.float64), -0.5 * mac_bio.dz_m, 0.5 * mac_bio.dz_m)
-    kirchhoff_err = float(jnp.max(jnp.abs(dip["net_current_nA"])))
+    dip = conserved_dipole_sources(jnp.asarray(i_ax, dtype=jnp.float32), -0.5 * mac_bio.dz_m, 0.5 * mac_bio.dz_m)
+    kirchhoff_err = float(np.max(np.abs(np.asarray(dip["net_current_nA"], dtype=np.float64))))
     dz_bin = mac_bio.dz_m / max(1, mac_bio.idx_dend - mac_bio.idx_soma)
     phi_t, csd_t, _ = laminar_csd_from_dipole(
-        jnp.asarray(i_ax, dtype=jnp.float64),
+        jnp.asarray(i_ax, dtype=jnp.float32),
         dz_bin,
         mac_bio.n_csd_bins,
         mac_bio.idx_soma,
@@ -748,5 +765,449 @@ def run_three_domain_inverse_benchmark(
         "failure_mode_stress": {
             "snr_sweep_sensory": snr_stress,
             "skull_conductivity_2x_misspecification": skull_stress,
+        },
+    }
+
+
+def _fim_stats_from_jacobian(j_np: np.ndarray, *, sigma: float = 0.05) -> dict[str, Any]:
+    """Compute FIM rank, condition number, log-det, and CRLB SDs from a Jacobian."""
+    fim = (j_np.T @ j_np) / (sigma**2)
+    eigs = np.linalg.eigvalsh(fim)
+    rank = int(np.sum(eigs > 1e-6 * max(1.0, float(np.max(eigs)))))
+    cond = float(np.max(eigs) / max(1e-18, np.min(eigs))) if np.max(eigs) > 0 else float("inf")
+    sign, logdet = np.linalg.slogdet(fim + 1e-9 * np.eye(4))
+    crlb_sd = np.sqrt(np.maximum(0.0, np.diag(np.linalg.inv(fim + 1e-9 * np.eye(4)))))
+    return {
+        "rank": rank,
+        "condition_number": cond,
+        "log_det_fim": float(logdet) if sign > 0 else -1e9,
+        "worst_crlb_sd": float(np.max(crlb_sd)),
+        "crlb_sd": {PARAM_NAMES[i]: float(crlb_sd[i]) for i in range(4)},
+    }
+
+
+def build_perturbation_oed_protocol() -> list[ReceptorModulation]:
+    """3-condition District 1 pharmacological perturbation protocol for OED."""
+    return [
+        ReceptorModulation.identity(label="baseline"),
+        propofol_gabaa_modulation(1.0, label="propofol_1p0"),
+        ketamine_nmda_modulation(0.25, label="ketamine_0p25"),
+    ]
+
+
+def compute_perturbation_oed_fim(
+    domain: str,
+    *,
+    dt_ms: float = 2.0,
+    protocol: list[ReceptorModulation] | None = None,
+) -> dict[str, Any]:
+    """Compare single-condition Passive Joint MEG/EEG vs multi-condition Pharmacology OED FIM."""
+    sched = build_domain_drive_schedule(domain, dt_ms=dt_ms)
+    bio = build_species_biophysics("human")
+    head_ops = _build_head_ops(bio)
+    proto = list(protocol) if protocol is not None else build_perturbation_oed_protocol()
+
+    theta_star = jnp.asarray(sched["theta_true"], dtype=jnp.float32)
+    drive_j = jnp.asarray(sched["drive_t"], dtype=jnp.float32)
+
+    def _f_passive(th: jax.Array) -> jax.Array:
+        return forward_laminar_observables(th, drive_j, head_ops, bio, dt_ms=dt_ms, pharm=None)["feat_joint"]
+
+    def _f_oed(th: jax.Array) -> jax.Array:
+        feats = [
+            forward_laminar_observables(th, drive_j, head_ops, bio, dt_ms=dt_ms, pharm=p)["feat_joint"]
+            for p in proto
+        ]
+        return jnp.concatenate(feats, axis=0)
+
+    passive_s = _fim_stats_from_jacobian(np.asarray(jax.jacfwd(_f_passive)(theta_star), dtype=np.float64))
+    oed_s = _fim_stats_from_jacobian(np.asarray(jax.jacfwd(_f_oed)(theta_star), dtype=np.float64))
+    return {
+        "domain": domain,
+        "protocol_labels": [p.label for p in proto],
+        "Passive_Joint_MEG_EEG": passive_s,
+        "Perturbation_OED_MEG_EEG": oed_s,
+        "delta_log_det_fim": float(oed_s["log_det_fim"] - passive_s["log_det_fim"]),
+        "oed_beats_passive_logdet": bool(oed_s["log_det_fim"] > passive_s["log_det_fim"]),
+        "oed_improves_worst_crlb": bool(oed_s["worst_crlb_sd"] < passive_s["worst_crlb_sd"]),
+    }
+
+
+def invert_meg_eeg_perturbation_oed(
+    obs_feat_stacked: np.ndarray,
+    drive_t: np.ndarray,
+    head_ops: dict[str, Any],
+    bio: SpeciesBiophysics,
+    protocol: list[ReceptorModulation] | None = None,
+    *,
+    dt_ms: float = 2.0,
+    n_iter: int = 35,
+    prior_weight: float = 1e-3,
+) -> dict[str, Any]:
+    """Damped LM inversion across a stacked multi-condition pharmacology protocol."""
+    proto = list(protocol) if protocol is not None else build_perturbation_oed_protocol()
+    y_obs = jnp.asarray(obs_feat_stacked, dtype=jnp.float32)
+    drive_j = jnp.asarray(drive_t, dtype=jnp.float32)
+
+    def _residual(th: jax.Array) -> jax.Array:
+        preds = [
+            forward_laminar_observables(th, drive_j, head_ops, bio, dt_ms=dt_ms, pharm=p)["feat_joint"]
+            for p in proto
+        ]
+        data_res = jnp.concatenate(preds, axis=0) - y_obs
+        prior_res = jnp.float32(np.sqrt(prior_weight)) * (th - _THETA_PRIOR)
+        return jnp.concatenate([data_res, prior_res], axis=0)
+
+    res_and_jac = jax.jit(lambda th: (_residual(th), jax.jacfwd(_residual)(th)))
+    th = _THETA_PRIOR
+    lam = 1e-2
+    r_vec, j_mat = res_and_jac(th)
+    loss = float(jnp.sum(r_vec**2))
+    for _ in range(int(n_iter)):
+        jtj = j_mat.T @ j_mat
+        jtr = j_mat.T @ r_vec
+        step = -jnp.linalg.solve(jtj + lam * jnp.eye(4, dtype=jnp.float32), jtr)
+        th_cand = jnp.clip(th + step, _THETA_MIN, _THETA_MAX)
+        r_cand, j_cand = res_and_jac(th_cand)
+        loss_cand = float(jnp.sum(r_cand**2))
+        if loss_cand < loss:
+            th, r_vec, j_mat, loss = th_cand, r_cand, j_cand, loss_cand
+            lam = max(1e-5, lam * 0.5)
+        else:
+            lam = min(1e4, lam * 5.0)
+    pred_base = forward_laminar_observables(th, drive_j, head_ops, bio, dt_ms=dt_ms, pharm=None)
+    return {
+        "theta_hat": np.asarray(th, dtype=np.float64),
+        "final_loss": float(loss),
+        "r_e_hat": np.asarray(pred_base["r_e"], dtype=np.float64),
+        "r_pv_hat": np.asarray(pred_base["r_pv"], dtype=np.float64),
+        "r_sst_hat": np.asarray(pred_base["r_sst"], dtype=np.float64),
+        "i_ax_hat_nA": np.asarray(pred_base["i_ax_nA"], dtype=np.float64),
+    }
+
+
+def _summarize_inverse_runs(
+    th_list: list[np.ndarray],
+    th_true: np.ndarray,
+    e_r2s: list[float],
+    pv_r2s: list[float],
+    sst_r2s: list[float],
+    e_rmses: list[float],
+    pv_rmses: list[float],
+    sst_rmses: list[float],
+) -> dict[str, Any]:
+    th_arr = np.asarray(th_list, dtype=np.float64)
+    abs_err = np.abs(th_arr - th_true[None, :])
+    return {
+        "theta_hat_mean": [float(x) for x in np.mean(th_arr, axis=0)],
+        "theta_hat_sd": [float(x) for x in np.std(th_arr, axis=0)],
+        "theta_param_mae": {PARAM_NAMES[i]: float(np.mean(abs_err[:, i])) for i in range(4)},
+        "theta_mean_rel_err": float(np.mean(abs_err / th_true[None, :])),
+        "r_E_r2_mean": float(np.mean(e_r2s)),
+        "r_PV_r2_mean": float(np.mean(pv_r2s)),
+        "r_SST_r2_mean": float(np.mean(sst_r2s)),
+        "r_E_rmse_mean": float(np.mean(e_rmses)),
+        "r_PV_rmse_mean": float(np.mean(pv_rmses)),
+        "r_SST_rmse_mean": float(np.mean(sst_rmses)),
+    }
+
+
+def run_three_domain_inverse_v2_benchmark(
+    seeds: list[int] | None = None,
+    *,
+    snr_db_default: float = 10.0,
+    dt_ms: float = 2.0,
+) -> dict[str, Any]:
+    """Run District 5 v2 benchmark (fixed JDNA fractions + pharmacology OED + mismatch stress)."""
+    t0 = time.perf_counter()
+    seeds = list(seeds) if seeds is not None else list(INVERSE_MEG_DEV_8)
+    validate_inverse_meg_seeds(seeds)
+
+    hum_bio = build_species_biophysics("human", conductivity_s_per_m=0.33)
+    mac_bio = build_species_biophysics("macaque", conductivity_s_per_m=0.33)
+    hum_head = _build_head_ops(hum_bio)
+    protocol = build_perturbation_oed_protocol()
+
+    # Exact zero-dose identity check (pharm=None vs ReceptorModulation.identity())
+    sens_chk = build_domain_drive_schedule("sensory", dt_ms=dt_ms)
+    out_none = forward_laminar_observables(
+        jnp.asarray(sens_chk["theta_true"], dtype=jnp.float32),
+        jnp.asarray(sens_chk["drive_t"], dtype=jnp.float32),
+        hum_head,
+        hum_bio,
+        dt_ms=dt_ms,
+        pharm=None,
+    )
+    out_id = forward_laminar_observables(
+        jnp.asarray(sens_chk["theta_true"], dtype=jnp.float32),
+        jnp.asarray(sens_chk["drive_t"], dtype=jnp.float32),
+        hum_head,
+        hum_bio,
+        dt_ms=dt_ms,
+        pharm=ReceptorModulation.identity("baseline"),
+    )
+    zero_dose_delta = float(
+        jnp.max(jnp.abs(out_none["feat_joint"] - out_id["feat_joint"]))
+    )
+
+    perm_proof = verify_single_unit_permutation_unidentifiability(seed=seeds[0])
+    fim_report = {
+        dom: compute_modal_identifiability_fim(dom, dt_ms=dt_ms, radial_only=False)
+        for dom in DOMAINS
+    }
+    fim_radial = compute_modal_identifiability_fim("sensory", dt_ms=dt_ms, radial_only=True)
+    oed_fim_report = {
+        dom: compute_perturbation_oed_fim(dom, dt_ms=dt_ms, protocol=protocol)
+        for dom in DOMAINS
+    }
+
+    domain_results: dict[str, Any] = {}
+    for dom_idx, dom in enumerate(DOMAINS):
+        sched = build_domain_drive_schedule(dom, dt_ms=dt_ms)
+        th_true = sched["theta_true"]
+        drive_t = sched["drive_t"]
+        th_j = jnp.asarray(th_true, dtype=jnp.float32)
+        drv_j = jnp.asarray(drive_t, dtype=jnp.float32)
+
+        gt_conds = [
+            forward_laminar_observables(th_j, drv_j, hum_head, hum_bio, dt_ms=dt_ms, pharm=p)
+            for p in protocol
+        ]
+        gt_hum = gt_conds[0]
+        gt_mac = _macaque_invasive_observables(th_true, drive_t, mac_bio, dt_ms=dt_ms)
+        gt_hum_vs_mac_diff = float(
+            max(
+                np.max(np.abs(np.asarray(gt_hum["r_e"]) - gt_mac["r_e"])),
+                np.max(np.abs(np.asarray(gt_hum["r_pv"]) - gt_mac["r_pv"])),
+                np.max(np.abs(np.asarray(gt_hum["r_sst"]) - gt_mac["r_sst"])),
+            )
+        )
+        gt_e = np.asarray(gt_hum["r_e"], dtype=np.float64)
+        gt_pv = np.asarray(gt_hum["r_pv"], dtype=np.float64)
+        gt_sst = np.asarray(gt_hum["r_sst"], dtype=np.float64)
+
+        p_th, p_er2, p_pvr2, p_sstr2, p_ermse, p_pvrmse, p_sstrmse = [], [], [], [], [], [], []
+        o_th, o_er2, o_pvr2, o_sstr2, o_ermse, o_pvrmse, o_sstrmse = [], [], [], [], [], [], []
+        mne_er2, mne_pvr2, mne_sstr2 = [], [], []
+        mac_lfp_p, mac_lfp_o, mac_lfp_naive = [], [], []
+        mac_csd_p, mac_csd_o = [], []
+        mac_e_o, mac_pv_o, mac_sst_o = [], [], []
+        kirch_max = gt_mac["kirchhoff_max_abs_net_nA"]
+
+        for s in seeds:
+            rng = np.random.default_rng(int(s) + 31 * dom_idx)
+            stacked_feats = []
+            meg_base_n = None
+            eeg_base_n = None
+            for ci, gt_c in enumerate(gt_conds):
+                meg_n = _add_snr_noise(np.asarray(gt_c["meg_t"], dtype=np.float64), snr_db_default, rng)
+                eeg_n = _add_snr_noise(np.asarray(gt_c["eeg_t"], dtype=np.float64), snr_db_default, rng)
+                if ci == 0:
+                    meg_base_n, eeg_base_n = meg_n, eeg_n
+                fm_n, fe_n = _extract_feature_vector(
+                    jnp.asarray(meg_n, dtype=jnp.float32),
+                    jnp.asarray(eeg_n, dtype=jnp.float32),
+                    dt_ms=dt_ms,
+                )
+                stacked_feats.append(np.concatenate([np.asarray(fm_n), np.asarray(fe_n)], axis=0))
+
+            obs_base = stacked_feats[0]
+            obs_stack = np.concatenate(stacked_feats, axis=0)
+
+            inv_p = invert_meg_eeg_to_spiking(obs_base, drive_t, hum_head, hum_bio, dt_ms=dt_ms, n_iter=35)
+            inv_o = invert_meg_eeg_perturbation_oed(
+                obs_stack, drive_t, hum_head, hum_bio, protocol, dt_ms=dt_ms, n_iter=35
+            )
+
+            mp_e, mp_pv, mp_sst = _corr_r2_rmse(inv_p["r_e_hat"], gt_e), _corr_r2_rmse(inv_p["r_pv_hat"], gt_pv), _corr_r2_rmse(inv_p["r_sst_hat"], gt_sst)
+            p_th.append(inv_p["theta_hat"])
+            p_er2.append(mp_e["r2"]); p_pvr2.append(mp_pv["r2"]); p_sstr2.append(mp_sst["r2"])
+            p_ermse.append(mp_e["rmse"]); p_pvrmse.append(mp_pv["rmse"]); p_sstrmse.append(mp_sst["rmse"])
+
+            mo_e, mo_pv, mo_sst = _corr_r2_rmse(inv_o["r_e_hat"], gt_e), _corr_r2_rmse(inv_o["r_pv_hat"], gt_pv), _corr_r2_rmse(inv_o["r_sst_hat"], gt_sst)
+            o_th.append(inv_o["theta_hat"])
+            o_er2.append(mo_e["r2"]); o_pvr2.append(mo_pv["r2"]); o_sstr2.append(mo_sst["r2"])
+            o_ermse.append(mo_e["rmse"]); o_pvrmse.append(mo_pv["rmse"]); o_sstrmse.append(mo_sst["rmse"])
+
+            mne = _linear_mne_baseline(
+                meg_base_n, eeg_base_n, hum_head, float(np.mean(gt_e)), float(np.mean(gt_pv)), float(np.mean(gt_sst))
+            )
+            mne_er2.append(_corr_r2_rmse(mne["r_e"], gt_e)["r2"])
+            mne_pvr2.append(_corr_r2_rmse(mne["r_pv"], gt_pv)["r2"])
+            mne_sstr2.append(_corr_r2_rmse(mne["r_sst"], gt_sst)["r2"])
+
+            pred_mac_p = _macaque_invasive_observables(inv_p["theta_hat"], drive_t, mac_bio, dt_ms=dt_ms)
+            pred_mac_o = _macaque_invasive_observables(inv_o["theta_hat"], drive_t, mac_bio, dt_ms=dt_ms)
+            pred_mac_naive = _macaque_invasive_observables(inv_o["theta_hat"], drive_t, hum_bio, dt_ms=dt_ms)
+            kirch_max = max(kirch_max, pred_mac_p["kirchhoff_max_abs_net_nA"], pred_mac_o["kirchhoff_max_abs_net_nA"])
+            mac_lfp_p.append(_corr_r2_rmse(pred_mac_p["lfp_V"], gt_mac["lfp_V"])["r2"])
+            mac_lfp_o.append(_corr_r2_rmse(pred_mac_o["lfp_V"], gt_mac["lfp_V"])["r2"])
+            mac_lfp_naive.append(_corr_r2_rmse(pred_mac_naive["lfp_V"], gt_mac["lfp_V"])["r2"])
+            mac_csd_p.append(_corr_r2_rmse(pred_mac_p["csd_A_m3"], gt_mac["csd_A_m3"])["r2"])
+            mac_csd_o.append(_corr_r2_rmse(pred_mac_o["csd_A_m3"], gt_mac["csd_A_m3"])["r2"])
+            mac_e_o.append(_corr_r2_rmse(pred_mac_o["r_e"], gt_mac["r_e"])["r2"])
+            mac_pv_o.append(_corr_r2_rmse(pred_mac_o["r_pv"], gt_mac["r_pv"])["r2"])
+            mac_sst_o.append(_corr_r2_rmse(pred_mac_o["r_sst"], gt_mac["r_sst"])["r2"])
+
+        domain_results[dom] = {
+            "theta_true": [float(x) for x in th_true],
+            "human_vs_macaque_gt_rate_max_abs_diff_hz": gt_hum_vs_mac_diff,
+            "passive_lm_inverse": _summarize_inverse_runs(
+                p_th, th_true, p_er2, p_pvr2, p_sstr2, p_ermse, p_pvrmse, p_sstrmse
+            ),
+            "perturbation_oed_lm_inverse": _summarize_inverse_runs(
+                o_th, th_true, o_er2, o_pvr2, o_sstr2, o_ermse, o_pvrmse, o_sstrmse
+            ),
+            "human_linear_mne_baseline": {
+                "r_E_r2_mean": float(np.mean(mne_er2)),
+                "r_PV_r2_mean": float(np.mean(mne_pvr2)),
+                "r_SST_r2_mean": float(np.mean(mne_sstr2)),
+            },
+            "macaque_cross_species_transfer": {
+                "passive_scaled_lfp_r2_mean": float(np.mean(mac_lfp_p)),
+                "oed_scaled_lfp_r2_mean": float(np.mean(mac_lfp_o)),
+                "naive_unscaled_lfp_r2_mean": float(np.mean(mac_lfp_naive)),
+                "passive_scaled_csd_r2_mean": float(np.mean(mac_csd_p)),
+                "oed_scaled_csd_r2_mean": float(np.mean(mac_csd_o)),
+                "oed_macaque_r_E_r2_mean": float(np.mean(mac_e_o)),
+                "oed_macaque_r_PV_r2_mean": float(np.mean(mac_pv_o)),
+                "oed_macaque_r_SST_r2_mean": float(np.mean(mac_sst_o)),
+                "kirchhoff_max_abs_net_nA": float(kirch_max),
+            },
+        }
+
+    # Stress tests on sensory domain
+    sens = build_domain_drive_schedule("sensory", dt_ms=dt_ms)
+    th_s = sens["theta_true"]
+    drv_s = sens["drive_t"]
+    th_sj = jnp.asarray(th_s, dtype=jnp.float32)
+    drv_sj = jnp.asarray(drv_s, dtype=jnp.float32)
+    gt_s_conds = [
+        forward_laminar_observables(th_sj, drv_sj, hum_head, hum_bio, dt_ms=dt_ms, pharm=p)
+        for p in protocol
+    ]
+    gt_s = gt_s_conds[0]
+
+    snr_stress: list[dict[str, Any]] = []
+    for snr_db in (20.0, 10.0, 3.0, 0.0):
+        p_errs, o_errs, p_pv_r2, o_pv_r2 = [], [], [], []
+        for s in seeds[:4]:
+            rng = np.random.default_rng(int(s) + 999)
+            s_feats = []
+            for gt_c in gt_s_conds:
+                mn = _add_snr_noise(np.asarray(gt_c["meg_t"], dtype=np.float64), snr_db, rng)
+                en = _add_snr_noise(np.asarray(gt_c["eeg_t"], dtype=np.float64), snr_db, rng)
+                fmn, fen = _extract_feature_vector(
+                    jnp.asarray(mn, dtype=jnp.float32), jnp.asarray(en, dtype=jnp.float32), dt_ms=dt_ms
+                )
+                s_feats.append(np.concatenate([np.asarray(fmn), np.asarray(fen)]))
+            ip = invert_meg_eeg_to_spiking(s_feats[0], drv_s, hum_head, hum_bio, dt_ms=dt_ms, n_iter=35)
+            io = invert_meg_eeg_perturbation_oed(
+                np.concatenate(s_feats), drv_s, hum_head, hum_bio, protocol, dt_ms=dt_ms, n_iter=35
+            )
+            p_errs.append(float(np.mean(np.abs(ip["theta_hat"] - th_s) / th_s)))
+            o_errs.append(float(np.mean(np.abs(io["theta_hat"] - th_s) / th_s)))
+            p_pv_r2.append(_corr_r2_rmse(ip["r_pv_hat"], np.asarray(gt_s["r_pv"]))["r2"])
+            o_pv_r2.append(_corr_r2_rmse(io["r_pv_hat"], np.asarray(gt_s["r_pv"]))["r2"])
+        snr_stress.append({
+            "snr_db": float(snr_db),
+            "passive_theta_mean_rel_err": float(np.mean(p_errs)),
+            "oed_theta_mean_rel_err": float(np.mean(o_errs)),
+            "passive_r_PV_r2_mean": float(np.mean(p_pv_r2)),
+            "oed_r_PV_r2_mean": float(np.mean(o_pv_r2)),
+        })
+
+    # 2x skull conductivity misspecification (0.33 -> 0.66 S/m)
+    misspec_bio = build_species_biophysics("human", conductivity_s_per_m=0.66)
+    misspec_head = _build_head_ops(misspec_bio)
+    clean_stack = np.concatenate([np.asarray(c["feat_joint"], dtype=np.float64) for c in gt_s_conds], axis=0)
+    clean_base = np.asarray(gt_s["feat_joint"], dtype=np.float64)
+    inv_sk_p = invert_meg_eeg_to_spiking(clean_base, drv_s, misspec_head, misspec_bio, dt_ms=dt_ms, n_iter=35)
+    inv_sk_o = invert_meg_eeg_perturbation_oed(
+        clean_stack, drv_s, misspec_head, misspec_bio, protocol, dt_ms=dt_ms, n_iter=35
+    )
+    skull_stress = {
+        "true_conductivity_s_per_m": 0.33,
+        "assumed_conductivity_s_per_m": 0.66,
+        "theta_true": [float(x) for x in th_s],
+        "passive_theta_hat": [float(x) for x in inv_sk_p["theta_hat"]],
+        "passive_theta_mean_rel_err": float(np.mean(np.abs(inv_sk_p["theta_hat"] - th_s) / th_s)),
+        "oed_theta_hat": [float(x) for x in inv_sk_o["theta_hat"]],
+        "oed_theta_mean_rel_err": float(np.mean(np.abs(inv_sk_o["theta_hat"] - th_s) / th_s)),
+        "oed_r_E_r2": _corr_r2_rmse(inv_sk_o["r_e_hat"], np.asarray(gt_s["r_e"]))["r2"],
+        "oed_r_PV_r2": _corr_r2_rmse(inv_sk_o["r_pv_hat"], np.asarray(gt_s["r_pv"]))["r2"],
+    }
+
+    # Non-inverse-crime structural tau mismatch (true tau_scale_nmda_sst=1.4, assumed 1.0)
+    gt_mm_conds = [
+        forward_laminar_observables(
+            th_sj, drv_sj, hum_head, hum_bio, dt_ms=dt_ms, pharm=p, tau_scale_nmda_sst=1.4
+        )
+        for p in protocol
+    ]
+    gt_mm_base = gt_mm_conds[0]
+    mm_stack = np.concatenate([np.asarray(c["feat_joint"], dtype=np.float64) for c in gt_mm_conds], axis=0)
+    inv_mm_p = invert_meg_eeg_to_spiking(
+        np.asarray(gt_mm_base["feat_joint"], dtype=np.float64), drv_s, hum_head, hum_bio, dt_ms=dt_ms, n_iter=35
+    )
+    inv_mm_o = invert_meg_eeg_perturbation_oed(
+        mm_stack, drv_s, hum_head, hum_bio, protocol, dt_ms=dt_ms, n_iter=35
+    )
+    tau_mismatch_stress = {
+        "true_tau_scale_nmda_sst": 1.4,
+        "assumed_tau_scale_nmda_sst": 1.0,
+        "theta_true": [float(x) for x in th_s],
+        "passive_theta_hat": [float(x) for x in inv_mm_p["theta_hat"]],
+        "passive_theta_mean_rel_err": float(np.mean(np.abs(inv_mm_p["theta_hat"] - th_s) / th_s)),
+        "passive_r_E_r2": _corr_r2_rmse(inv_mm_p["r_e_hat"], np.asarray(gt_mm_base["r_e"]))["r2"],
+        "passive_r_PV_r2": _corr_r2_rmse(inv_mm_p["r_pv_hat"], np.asarray(gt_mm_base["r_pv"]))["r2"],
+        "passive_r_SST_r2": _corr_r2_rmse(inv_mm_p["r_sst_hat"], np.asarray(gt_mm_base["r_sst"]))["r2"],
+        "oed_theta_hat": [float(x) for x in inv_mm_o["theta_hat"]],
+        "oed_theta_mean_rel_err": float(np.mean(np.abs(inv_mm_o["theta_hat"] - th_s) / th_s)),
+        "oed_r_E_r2": _corr_r2_rmse(inv_mm_o["r_e_hat"], np.asarray(gt_mm_base["r_e"]))["r2"],
+        "oed_r_PV_r2": _corr_r2_rmse(inv_mm_o["r_pv_hat"], np.asarray(gt_mm_base["r_pv"]))["r2"],
+        "oed_r_SST_r2": _corr_r2_rmse(inv_mm_o["r_sst_hat"], np.asarray(gt_mm_base["r_sst"]))["r2"],
+    }
+
+    return {
+        "schema": "jaxfne_integrated_inverse_meg_spiking_v2",
+        "spec": "docs/programme/SPEC_JAXFNE_INTEGRATED_INVERSE_MEG_SPIKING_V2.md",
+        "supersedes_sealed_v1": "results/integrated_city/integrated_inverse_meg_spiking_v1.json",
+        "v1_bug_disclosure": (
+            "District 5 v1 silently ran with frac_e=frac_pv=frac_sst=0.0 because "
+            "jomission/integrated/jdna_species.py:_count_cell_types read nonexistent "
+            "layer.cell_type_fractions instead of layer.neuron_types. Fixed in v2 using "
+            "exact largest-remainder allocation from layer.neuron_types; sealed v1 preserved verbatim."
+        ),
+        "inverse_meg_dev_seeds_8": seeds,
+        "inverse_meg_locked_seeds_8": list(INVERSE_MEG_LOCKED_8),
+        "empirical_omission_data_accessed": False,
+        "empirical_human_or_macaque_data_accessed": False,
+        "snr_db_default": float(snr_db_default),
+        "elapsed_s": float(time.perf_counter() - t0),
+        "human_jdna_fractions": {
+            "E": hum_bio.frac_e,
+            "PV": hum_bio.frac_pv,
+            "SST": hum_bio.frac_sst,
+            "VIP": hum_bio.frac_vip,
+            "l23_share": hum_bio.l23_share,
+        },
+        "macaque_jdna_fractions": {
+            "E": mac_bio.frac_e,
+            "PV": mac_bio.frac_pv,
+            "SST": mac_bio.frac_sst,
+            "VIP": mac_bio.frac_vip,
+            "l23_share": mac_bio.l23_share,
+        },
+        "zero_dose_identity_max_abs_delta": zero_dose_delta,
+        "single_unit_permutation_proof": perm_proof,
+        "modal_identifiability_fim": fim_report,
+        "modal_identifiability_radial_only": fim_radial,
+        "perturbation_oed_fim": oed_fim_report,
+        "domains": domain_results,
+        "failure_mode_stress": {
+            "snr_sweep_sensory": snr_stress,
+            "skull_conductivity_2x_misspecification": skull_stress,
+            "structural_tau_mismatch_1p4x": tau_mismatch_stress,
         },
     }

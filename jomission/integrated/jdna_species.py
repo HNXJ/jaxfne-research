@@ -9,6 +9,7 @@ optional ``jaxfne.augment.ScaleN`` cardinality scaling, and bridges directly int
 from __future__ import annotations
 
 import json
+import math
 from typing import Any
 
 from jaxfne.augment import AugmentationSpec, ScaleN, augment
@@ -128,15 +129,51 @@ def _compact_genome_bytes(pg: PseudoGenome) -> int:
     return len(json.dumps(structural, separators=(",", ":"), sort_keys=True).encode("utf-8"))
 
 
+def _layer_cell_type_fractions(layer: Any) -> dict[str, float]:
+    """Read normalized per-type fractions from a developed jaxfne Layer."""
+    neuron_types = list(getattr(layer, "neuron_types", None) or ())
+    if neuron_types:
+        if all(nt is not None and getattr(nt, "fraction", None) is not None for nt in neuron_types):
+            raw = {str(nt.name): max(0.0, float(nt.fraction)) for nt in neuron_types}
+            tot = sum(raw.values())
+            if tot > 0.0:
+                return {k: v / tot for k, v in raw.items()}
+        names = [str(nt.name) for nt in neuron_types if nt is not None]
+        if names:
+            even = 1.0 / len(names)
+            return {name: even for name in names}
+    fallback = getattr(layer, "cell_type_fractions", None) or {}
+    if fallback:
+        raw = {str(k): max(0.0, float(v)) for k, v in fallback.items()}
+        tot = sum(raw.values())
+        if tot > 0.0:
+            return {k: v / tot for k, v in raw.items()}
+    return {}
+
+
+def _allocate_counts_largest_remainder(n_total: int, fracs: dict[str, float]) -> dict[str, int]:
+    """Allocate integer neuron counts per cell type summing exactly to n_total."""
+    if n_total <= 0 or not fracs:
+        return {}
+    exact = {k: float(n_total) * float(v) for k, v in fracs.items()}
+    floored = {k: int(math.floor(val)) for k, val in exact.items()}
+    rem = int(n_total) - sum(floored.values())
+    if rem > 0:
+        order = sorted(exact.keys(), key=lambda k: (exact[k] - floored[k], k), reverse=True)
+        for k in order[:rem]:
+            floored[k] += 1
+    return floored
+
+
 def _count_cell_types(tensor: Any) -> dict[str, int]:
     counts: dict[str, int] = {"E": 0, "PV": 0, "SST": 0, "VIP": 0}
     for area in tensor.areas:
         for layer in area.layers:
             n_ly = int(layer.n_neurons)
-            fracs = getattr(layer, "cell_type_fractions", None) or {}
-            for ct in counts:
-                if ct in fracs:
-                    counts[ct] += int(round(n_ly * float(fracs[ct])))
+            fracs = _layer_cell_type_fractions(layer)
+            alloc = _allocate_counts_largest_remainder(n_ly, fracs)
+            for ct, cnt in alloc.items():
+                counts[ct] = counts.get(ct, 0) + int(cnt)
     return counts
 
 
