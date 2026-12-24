@@ -28,7 +28,7 @@ The contestant gets recordings of **one circuit in two states**, before and afte
 inhibitory cells. The question is what changed. The pairing matters: circuits differ from each other by more than the hidden change, as animals do, and the unchanged state shows how.
 
 **Candidates**: excitation onto excitatory cells, excitation onto inhibitory cells, inhibition onto excitatory cells, inhibition onto inhibitory cells, spike-frequency adaptation, inhibitory time constant, and no
-change. The conduction delay was a seventh candidate until gate G2 showed that its change is hardly visible. Each goes up or down by a size drawn from a continuous range. All other parameters are jittered from circuit to circuit and are not told. Candidates that gate G2 cannot separate are merged before the contest opens. "Not
+change. The conduction delay was a seventh candidate until the first run of gate G2 showed that its change is hard to tell from no change. Each goes up or down by a size drawn from a continuous range. All other parameters are jittered from circuit to circuit and are not told. Candidates that gate G2 cannot separate are merged before the contest opens. "Not
 identifiable" is no answer option: probabilities already say it, and the option can be farmed.
 
 **Answer**, per task: a probability for each candidate; an interval for the size of the change *for each candidate* (the one of the true candidate is scored); a prediction of the response to an intervention of a kind that the
@@ -100,7 +100,7 @@ A **finding** is a mechanism that survives all three steps and that passed a rec
 | G4 | Do the light trials carry a signal? | On the four development mice: tagged cells respond, untagged cells change reliably between halves of the trials, and the change is no artefact of the light |
 | G5 | What does it cost? | Measured tokens, simulator hours and memory per run; the owner opens the contest with these numbers |
 
-Also fixed: cue times are random and trials without a cue are scored; no value is clipped before scoring; every criterion is tested on all final seeds; the final adds another circuit size; the hash of the referee is published before opening,
+Also fixed: the criteria of a gate are published before its data exist; leaks are searched for directly, by training a classifier on the nominal labels of sham pairs and on the state before the change; cue times are random and trials without a cue are scored; no value is clipped before scoring; every criterion is tested on all final seeds; the final adds another circuit size; the hash of the referee is published before opening,
 and the final seeds mix it with a public random number of a date named in advance.
 
 ## 8. Gate G2

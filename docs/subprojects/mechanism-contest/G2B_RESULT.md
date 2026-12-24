@@ -23,11 +23,11 @@
 
 ## Review
 
-A reviewer who did not write the code recomputed every number of both runs, and could not refute the pass.
+A reviewer who did not write the code recomputed every number of both runs from the saved statistics, and could not refute the pass. No circuit was simulated again.
 
-- Six other random starts of the solver give 225 to 230 right at size 1.4, 197 to 205 at 1.2, and 1 to 4 false alarms: all would pass.
+- Five other random starts of the solver give 225 to 230 right at size 1.4, 197 to 205 at 1.2, and 1 to 4 false alarms: all would pass.
 - B4 has a looser limit than in the first run (0.25, was 0.20); the result meets the old one too.
 - **B5 is weak**: a nominal label can only be named in a pair that is called changed, and only 5 were. A direct search for a leak found none: classifiers trained on the nominal labels inside the sham set reached 0.18 and 0.20 (a constant answer gives 0.17), and a classifier that sees only the state before the change reached 0.16 (constant 0.20). Later gates use this search instead of B5.
-- That the criteria came before the data rests on commit and file times of one machine. Later gates publish the criteria first.
+- That the criteria came before the data rests on commit and file times of one machine. The commits named here and in [the first result](G2_RESULT.md) (`d5340d3d`, `062e421e`, `e2f277dc`) are local and not published: this folder was published as one commit after the review. The hashes of the code in the second result file match the files here; the first run used an earlier `g2_run.py`. Later gates publish the criteria first.
 
-The statistics of all pairs (114 files) are kept outside the repository; [their hashes](results/g2_data_sha256.txt) are here, and `code/g2_run.py` recreates them.
+The statistics of all pairs (114 files) are kept outside the repository; [their hashes](results/g2_data_sha256.txt) are here, and `code/g2_run.py` generated them.
