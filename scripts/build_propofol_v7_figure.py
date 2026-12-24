@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate Figure 16: Propofol v7 OCMA Automata Qualification (4 panels, 300 DPI).
+"""Generate Figure 16: Propofol observation, slow-wave, OED, and invariant checks (4 panels, 300 DPI).
 
 Panels:
   (A) Block 1: Leakage-free 5-cell observation comparison (held-out n=6 OOS loss, boot 95% CI)
@@ -148,7 +148,7 @@ def main() -> None:
     ax.set_title("C. Dosing Protocols & P7 OED Identifiability")
     ax.legend(loc="best", frameon=True)
 
-    # Panel D: Exact Block 4b convergence & null controls (log10 error)
+    # Panel D: Exact convergence & null controls (log10 error)
     ax = axes[1, 1]
     pk = b4["pk_expm_vs_rk4"]
     pke = b4b["exact_pk_mass_balance_k_plus_3"]
