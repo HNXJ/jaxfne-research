@@ -1,0 +1,170 @@
+{
+  "doc_contract_notes": {
+    "adex_jax_0_11_2_note": "11 of 192 seeds exceed 1e-4 mV by up to 2.3e-4 mV; spikes and RNG draws exact",
+    "gpu_determinism_note": "On GPU, runs do not repeat bit for bit",
+    "homeostasis_note": "k_gain=0 is a null control only when eta=0; with eta!=0 weights still change and preserve sign",
+    "hosted_ci_reference": "Python 3.11 (10,356 tests) and 3.15 (10,368 tests), 0 failed",
+    "seed_batch_membrane_potential_contract_mV": 0.0001
+  },
+  "elapsed_s": 7.3588299410184845,
+  "empirical_omission_data_accessed": false,
+  "exposure_scan": {
+    "c2s_refs_post0519_only": true,
+    "c2s_symbol_ref_count": 7,
+    "counts": {
+      "cross_to_self_power_ratio": 7,
+      "izhikevich_edge_hdp_route": 12,
+      "pkpd_modulation": 0,
+      "simulate_adex_seed_batch": 0,
+      "simulate_edge_recurrent_izhikevich_homeostatic": 0,
+      "simulate_lif_seed_batch": 0
+    },
+    "hdp_refs_qualification": "All 12 direct refs are in scripts/test_h_boundary_isolated.py (tests 1-11 use empty EdgeList with 0 edges; test 12 DISPATCH_TRACES uses build_laminar_column(n=80, ei_profile='canonical') only to verify r_bar_trace/I_H_trace shapes).",
+    "hdp_refs_zero_edge_isolated_only": true,
+    "hdp_symbol_ref_count": 12,
+    "historical_receipts_exposed": false,
+    "hits": {
+      "cross_to_self_power_ratio": [
+        {
+          "line": 10,
+          "path": "jomission/integrated/dendritic_laminar_circuit.py",
+          "snippet": "``jaxfne.analysis.cross_to_self_power_ratio`` (note: uses a simplified"
+        },
+        {
+          "line": 12,
+          "path": "jomission/integrated/dendritic_laminar_circuit.py",
+          "snippet": "``cross_to_self_power_ratio`` in ``float32``, rather than the full"
+        },
+        {
+          "line": 24,
+          "path": "jomission/integrated/dendritic_laminar_circuit.py",
+          "snippet": "from jaxfne.analysis import cross_to_self_power_ratio"
+        },
+        {
+          "line": 352,
+          "path": "jomission/integrated/dendritic_laminar_circuit.py",
+          "snippet": "# Build float32 phi_contrib[K=1, P=2, M=half_n_e, C=2, F=n_freq, R=1] for cross_to_self_power_ratio"
+        },
+        {
+          "line": 377,
+          "path": "jomission/integrated/dendritic_laminar_circuit.py",
+          "snippet": "c2s = cross_to_self_power_ratio(jnp.asarray(phi_6d), layer_masks, band_masks)"
+        },
+        {
+          "line": 414,
+          "path": "jomission/integrated/dendritic_laminar_circuit.py",
+          "snippet": "\"\"\"Verify cross_to_self_power_ratio stays finite in float32 for weak channel beside strong channel.\"\"\""
+        },
+        {
+          "line": 422,
+          "path": "jomission/integrated/dendritic_laminar_circuit.py",
+          "snippet": "out = cross_to_self_power_ratio(jnp.asarray(phi), layer_masks, band_masks)"
+        }
+      ],
+      "izhikevich_edge_hdp_route": [
+        {
+          "line": 28,
+          "path": "scripts/test_h_boundary_isolated.py",
+          "snippet": "simulate_edge_recurrent_izhikevich_hdp,"
+        },
+        {
+          "line": 76,
+          "path": "scripts/test_h_boundary_isolated.py",
+          "snippet": "_, _, _, diag = simulate_edge_recurrent_izhikevich_hdp("
+        },
+        {
+          "line": 96,
+          "path": "scripts/test_h_boundary_isolated.py",
+          "snippet": "_, _, _, diag_hypo = simulate_edge_recurrent_izhikevich_hdp("
+        },
+        {
+          "line": 145,
+          "path": "scripts/test_h_boundary_isolated.py",
+          "snippet": "_, _, _, diag_tr = simulate_edge_recurrent_izhikevich_hdp("
+        },
+        {
+          "line": 165,
+          "path": "scripts/test_h_boundary_isolated.py",
+          "snippet": "_, _, _, diag_rec = simulate_edge_recurrent_izhikevich_hdp("
+        },
+        {
+          "line": 194,
+          "path": "scripts/test_h_boundary_isolated.py",
+          "snippet": "_, _, _, diag_osc = simulate_edge_recurrent_izhikevich_hdp("
+        },
+        {
+          "line": 218,
+          "path": "scripts/test_h_boundary_isolated.py",
+          "snippet": "v_full, s_full, _, d_full = simulate_edge_recurrent_izhikevich_hdp("
+        },
+        {
+          "line": 222,
+          "path": "scripts/test_h_boundary_isolated.py",
+          "snippet": "v1, s1, _, d1 = simulate_edge_recurrent_izhikevich_hdp("
+        },
+        {
+          "line": 231,
+          "path": "scripts/test_h_boundary_isolated.py",
+          "snippet": "v2, s2, _, d2 = simulate_edge_recurrent_izhikevich_hdp("
+        },
+        {
+          "line": 247,
+          "path": "scripts/test_h_boundary_isolated.py",
+          "snippet": "_, _, _, d_leak = simulate_edge_recurrent_izhikevich_hdp("
+        },
+        {
+          "line": 256,
+          "path": "scripts/test_h_boundary_isolated.py",
+          "snippet": "v1, s1, _, d1 = simulate_edge_recurrent_izhikevich_hdp("
+        },
+        {
+          "line": 260,
+          "path": "scripts/test_h_boundary_isolated.py",
+          "snippet": "v2, s2, _, d2 = simulate_edge_recurrent_izhikevich_hdp("
+        }
+      ],
+      "pkpd_modulation": [],
+      "simulate_adex_seed_batch": [],
+      "simulate_edge_recurrent_izhikevich_homeostatic": [],
+      "simulate_lif_seed_batch": []
+    },
+    "scanned_files": 819,
+    "silent_0518_bug_exposed_count": 0
+  },
+  "imported_jax_version": "0.10.2",
+  "imported_jaxfne_version": "0.5.19",
+  "imported_jnwb_version": null,
+  "jnwb_requirement_py312_plus": "jnwb>=0.3.5",
+  "live_checks": {
+    "cross_to_self_power_ratio_float32_weak_beside_strong": {
+      "M_values": [
+        [
+          1.0,
+          1.0
+        ],
+        [
+          -1.0,
+          -1.0
+        ]
+      ],
+      "all_finite": true,
+      "exported_in_jaxfne_analysis": true,
+      "pass": true,
+      "strong_layer_equals_plus1": true,
+      "weak_antiphase_layer_equals_minus1": true
+    },
+    "fractal_jdna_smoke": {
+      "n_cells": 40,
+      "n_modules": 4,
+      "n_steps": 50,
+      "overflow_range": 0,
+      "overflow_spikes": 0,
+      "pass": true,
+      "total_spikes": 0
+    }
+  },
+  "overall_pass": true,
+  "release_commit": "835f816a5eb3a06c744b062118cdd89c1b735a79",
+  "release_tag": "v0.5.19",
+  "schema": "jaxfne_0519_release_audit_v1"
+}

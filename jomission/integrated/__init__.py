@@ -1,4 +1,4 @@
-"""Constructive multi-modality, multi-pharmacology cortical city atop jaxfne==0.5.17."""
+"""Constructive multi-modality, multi-pharmacology cortical city atop jaxfne==0.5.19."""
 from .core import (
     INTEGRATED_CITY_DEV_8,
     INTEGRATED_CITY_LOCKED_8,
@@ -33,6 +33,15 @@ from .jdna_species import (
     decompress_species_genome,
     species_tensor_to_integrated_column_config,
 )
+from .dendritic_laminar_circuit import (
+    DendriticLaminarConfig,
+    run_dendritic_laminar_validation,
+)
+from .fractal_contest4 import (
+    CONTEST4_PUBLIC_SEEDS,
+    derive_c4_hidden_seeds,
+    evaluate_contest4_candidate,
+)
 from .pharmacology import (
     ReceptorModulation,
     ach_modulation,
@@ -41,18 +50,38 @@ from .pharmacology import (
     propofol_gabaa_modulation,
     verify_pk_mass_conservation,
 )
+from .receptors_v2 import (
+    ExtendedReceptorModulation,
+    ach_v2,
+    ampakine_modulation,
+    da_v2,
+    endocannabinoid_cb1_modulation,
+    gabab_baclofen_modulation,
+    hcn_ih_blocker_modulation,
+    ketamine_v2,
+    norepinephrine_ne_modulation,
+    propofol_v2,
+    serotonin_5ht1a_modulation,
+    serotonin_5ht2a_modulation,
+    simulate_pkpd_bolus_infusion_trajectory,
+)
 
 __all__ = [
+    "CONTEST4_PUBLIC_SEEDS",
     "INTEGRATED_CITY_DEV_8",
     "INTEGRATED_CITY_LOCKED_8",
     "INVERSE_MEG_DEV_8",
     "INVERSE_MEG_LOCKED_8",
     "SPECIES_SCAFFOLDS",
     "AugmentationConfig",
+    "DendriticLaminarConfig",
+    "ExtendedReceptorModulation",
     "IntegratedColumnConfig",
     "ReceptorModulation",
     "SpeciesBiophysics",
     "ach_modulation",
+    "ach_v2",
+    "ampakine_modulation",
     "build_domain_drive_schedule",
     "build_perturbation_oed_protocol",
     "build_species_biophysics",
@@ -62,15 +91,28 @@ __all__ = [
     "compute_modal_identifiability_fim",
     "compute_perturbation_oed_fim",
     "da_modulation",
+    "da_v2",
     "decompress_species_genome",
+    "derive_c4_hidden_seeds",
+    "endocannabinoid_cb1_modulation",
+    "evaluate_contest4_candidate",
     "forward_laminar_observables",
+    "gabab_baclofen_modulation",
+    "hcn_ih_blocker_modulation",
     "invert_meg_eeg_perturbation_oed",
     "invert_meg_eeg_to_spiking",
     "ketamine_nmda_modulation",
+    "ketamine_v2",
+    "norepinephrine_ne_modulation",
     "propofol_gabaa_modulation",
+    "propofol_v2",
+    "run_dendritic_laminar_validation",
     "run_three_domain_inverse_benchmark",
     "run_three_domain_inverse_v2_benchmark",
+    "serotonin_5ht1a_modulation",
+    "serotonin_5ht2a_modulation",
     "simulate_integrated_column_batch",
+    "simulate_pkpd_bolus_infusion_trajectory",
     "species_tensor_to_integrated_column_config",
     "validate_integrated_city_seeds",
     "validate_inverse_meg_seeds",
