@@ -3604,6 +3604,26 @@
    "path": "results/integrated_city/integrated_inverse_meg_spiking_v1.json",
    "blob": "ab12592deefea4cec99856e50f9533912f0f771d",
    "sealed_in": "4400ee63"
+  },
+  {
+   "path": "results/jaxfne_0519_migration.json",
+   "blob": "161cf22d28392200701e7d2f2a9cb9d978486515",
+   "sealed_in": "3f9766df"
+  },
+  {
+   "path": "results/integrated_city/jaxfne_integrated_city_v2_pharm_tcre_fim.json",
+   "blob": "2c17b9876d90a401c9436e5bcba3c8c5f94a30db",
+   "sealed_in": "3f9766df"
+  },
+  {
+   "path": "results/integrated_city/jdna_contest2_dms_v1.json",
+   "blob": "e9930f4e6667c92f72b49d443d858bfbe8e0a6c5",
+   "sealed_in": "3f9766df"
+  },
+  {
+   "path": "results/integrated_city/integrated_inverse_meg_spiking_v2.json",
+   "blob": "48cf3951ef8cbd9c1058e23b7ea1ec8aef697b6a",
+   "sealed_in": "631fa7c9"
   }
  ]
 }
