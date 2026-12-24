@@ -3629,6 +3629,11 @@
    "path": "results/integrated_city/jdna_contest2b_dms_v2.json",
    "blob": "4837b2435fec77a31d207589a139996f6e0b534c",
    "sealed_in": "3347fe16"
+  },
+  {
+   "path": "results/integrated_city/jdna_contest2c_dms_v3.json",
+   "blob": "d726eb18419d5cba6cddbcf62476948e4e2d3a60",
+   "sealed_in": "8c38098b"
   }
  ]
 }
