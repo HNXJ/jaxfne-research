@@ -25,6 +25,7 @@
     "tests/test_e0_verdict.py",
     "tests/test_jdna_contest2b_dms.py",
     "tests/test_jdna_contest2c_dms.py",
+    "tests/test_contests_2b_3_and_fractal_brain.py",
     "tests/test_lansa_density.py",
     "tests/test_lansa_v6_and_scz_publication_packages.py",
     "tests/test_project_memory.py",
