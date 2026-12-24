@@ -3644,6 +3644,26 @@
    "path": "results/integrated_city/jdna_contest3_pharm_v1.json",
    "blob": "365ae7cc2e6d45ec6a7cd4942ee9f0e86169b69e",
    "sealed_in": "760e748c"
+  },
+  {
+   "path": "results/fixation_fourglo/fixation_fourglo_v2.json",
+   "blob": "b6c4dcad538417b6ded527965c01663f4e79f563",
+   "sealed_in": "ab5e2956"
+  },
+  {
+   "path": "results/fixation_dms/fixation_dms_v2.json",
+   "blob": "b7dfee9d65c337caaf3656e10f58fc2e736d056b",
+   "sealed_in": "ab5e2956"
+  },
+  {
+   "path": "results/fixation_oglo/fixation_oglo_7area_stage6c_v1.json",
+   "blob": "b0a6f2df1e241610eff235892cfe5ae32850dfe5",
+   "sealed_in": "ab5e2956"
+  },
+  {
+   "path": "results/fixation_boat/fixation_unified_parity_v1.json",
+   "blob": "4411d805960990d2287084b5ae42ce3585588f28",
+   "sealed_in": "ab5e2956"
   }
  ]
 }
