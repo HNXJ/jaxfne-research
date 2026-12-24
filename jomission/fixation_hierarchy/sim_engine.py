@@ -30,6 +30,8 @@ def simulate_7area_trial_batch(
     use_adaptive_ioi: bool = False,
     enable_omission_gate: bool = False,
     fixed_ioi_s: float = 1.0,
+    use_first_beat_init: bool = False,
+    use_causal_omit_kernel: bool = False,
 ) -> dict[str, np.ndarray]:
     """Run a batch of seeds in parallel via ``jax.vmap`` + ``jax.lax.scan``.
 
@@ -75,7 +77,7 @@ def simulate_7area_trial_batch(
     dec_std = jnp.float32(np.exp(-dt_ms / 950.0))
     dec_nmda = jnp.float32(np.exp(-dt_ms / 480.0))
     dec_stf = jnp.float32(np.exp(-dt_ms / 1600.0))
-    dec_env = jnp.float32(np.exp(-dt_ms / 350.0))
+    dec_env = jnp.float32(np.exp(-dt_ms / (850.0 if use_causal_omit_kernel else 350.0)))
     dec_ctx = jnp.float32(np.exp(-dt_ms / 2400.0))
 
     noise_sd = jnp.float32(0.55 / np.sqrt(max(0.25, cfg.scale_n)))
@@ -85,6 +87,8 @@ def simulate_7area_trial_batch(
     use_ctx = jnp.float32(1.0 if cfg.use_context_pe else 0.0)
     use_oglo = jnp.float32(1.0 if enable_omission_gate else 0.0)
     use_adapt = jnp.float32(1.0 if use_adaptive_ioi else 0.0)
+    use_first_beat = jnp.float32(1.0 if use_first_beat_init else 0.0)
+    use_causal_omit = jnp.float32(1.0 if use_causal_omit_kernel else 0.0)
 
     # Receptor modulations (exact identity at baseline)
     g_nmda_mod = jnp.float32(mod.g_nmda_e_mult * mod.g_da_d1_nmda_mult)
@@ -117,11 +121,12 @@ def simulate_7area_trial_batch(
                 t_init,
                 jnp.float32(0.0),
                 jnp.float32(0.0),
+                jnp.float32(0.0),
                 k,
             )
 
             def _step(carry, u_t):
-                r_e, r_pv, r_f, x_std, s_nmda, u_stf, ctx_p, env_v0, hi, el_s, t_hat, prev_ev, ph_s, rng = carry
+                r_e, r_pv, r_f, x_std, s_nmda, u_stf, ctx_p, env_v0, hi, el_s, t_hat, prev_ev, ph_s, n_valid, rng = carry
                 rng, k_e, k_pv, k_f = jax.random.split(rng, 4)
 
                 u_sum = jnp.sum(u_t)
@@ -136,16 +141,32 @@ def simulate_7area_trial_batch(
                 falling = (hi > 0.5) & (ev0 <= off_th)
                 hi_n = jnp.where(rising, 1.0, jnp.where(falling, 0.0, hi))
                 # Reject skipped-stimulus 2*SOA omission gaps once locked (el_s <= 1.45 * t_hat)
-                unlocked = t_hat <= (t_init + 0.02)
+                unlocked_legacy = t_hat <= (t_init + 0.02)
+                unlocked_first_beat = n_valid < 0.5
+                unlocked = jnp.where(use_first_beat > 0.5, unlocked_first_beat, unlocked_legacy)
                 max_valid_ioi = jnp.where(unlocked, jnp.float32(1.65), jnp.minimum(2.40, 1.45 * t_hat))
                 valid_ioi = rising & (el_s >= 0.45) & (el_s <= max_valid_ioi)
-                t_hat_adapt = jnp.where(valid_ioi, (1.0 - eta_t) * t_hat + eta_t * el_s, t_hat)
+                t_hat_ema = (1.0 - eta_t) * t_hat + eta_t * el_s
+                t_hat_update = jnp.where(
+                    (use_first_beat > 0.5) & unlocked_first_beat,
+                    el_s,
+                    t_hat_ema,
+                )
+                t_hat_adapt = jnp.where(valid_ioi, t_hat_update, t_hat)
                 t_hat_n = jnp.where(use_adapt > 0.5, t_hat_adapt, fixed_t)
+                n_valid_n = jnp.where(valid_ioi, n_valid + 1.0, n_valid)
                 el_s_n = jnp.where(rising, 0.0, el_s + dt_s)
                 ph_s_n = jnp.where(rising, 0.0, ph_s + dt_s)
 
                 phase_frac = (ph_s_n % jnp.maximum(0.4, t_hat_n)) / jnp.maximum(0.4, t_hat_n)
-                win_pred = jnp.exp(-0.5 * ((jnp.minimum(phase_frac, 1.0 - phase_frac)) / 0.14) ** 2)
+                win_legacy = jnp.exp(-0.5 * ((jnp.minimum(phase_frac, 1.0 - phase_frac)) / 0.14) ** 2)
+                in_post_onset = (phase_frac >= 0.04) & (phase_frac <= 0.48)
+                win_causal = jnp.where(
+                    in_post_onset,
+                    jnp.exp(-0.5 * ((phase_frac - 0.24) / 0.11) ** 2),
+                    0.0,
+                ) * jnp.where(ph_s_n >= 0.85 * jnp.maximum(0.4, t_hat_n), 1.0, 0.0)
+                win_pred = jnp.where(use_causal_omit > 0.5, win_causal, win_legacy)
                 rel_env = env_v0_n / jnp.maximum(0.05, jnp.maximum(env_v0_n, 0.25))
                 silent_factor = jnp.clip(1.0 - 2.0 * ev0, 0.0, 1.0)
                 gate_omit = use_oglo * jnp.clip(
@@ -254,6 +275,7 @@ def simulate_7area_trial_batch(
                     t_hat_n,
                     ev0,
                     ph_s_n,
+                    n_valid_n,
                     rng,
                 ), (r_e_arr, r_pv_arr, r_f_arr, gate_omit, t_hat_n)
 

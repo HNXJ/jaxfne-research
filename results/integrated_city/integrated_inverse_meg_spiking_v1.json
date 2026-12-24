@@ -1,0 +1,340 @@
+{
+  "schema": "jaxfne_integrated_inverse_meg_spiking_v1",
+  "spec": "docs/programme/SPEC_JAXFNE_INTEGRATED_INVERSE_MEG_SPIKING_V1.md",
+  "inverse_meg_dev_seeds_8": [
+    8018,
+    8019,
+    8020,
+    8021,
+    8022,
+    8023,
+    8024,
+    8025
+  ],
+  "inverse_meg_locked_seeds_8": [
+    8027,
+    8028,
+    8029,
+    8030,
+    8031,
+    8032,
+    8033,
+    8034
+  ],
+  "empirical_omission_data_accessed": false,
+  "empirical_human_or_macaque_data_accessed": false,
+  "snr_db_default": 10.0,
+  "elapsed_s": 99.4771101679653,
+  "single_unit_permutation_proof": {
+    "max_abs_delta_meg_T": 0.0,
+    "max_abs_delta_eeg_V": 0.0,
+    "unit_spike_disagreement_frac": 0.0745,
+    "permutation_nullity_verified": true,
+    "interpretation": "Single-unit spike rasters are strictly unidentifiable up to within-class permutation from macroscopic MEG/EEG alone; inference targets population/laminar rates."
+  },
+  "modal_identifiability_fim": {
+    "sensory": {
+      "domain": "sensory",
+      "radial_only": false,
+      "MEG_only": {
+        "rank": 1,
+        "condition_number": 2.3640079644438793e+20,
+        "log_det_fim": -56.70426885625464,
+        "crlb_sd": {
+          "i_ext_scale": 0.06503925116303748,
+          "g_pv_scale": 31622.776601683792,
+          "g_sst_scale": 31622.776601683792,
+          "g_nmda_scale": 31622.776601683792
+        }
+      },
+      "EEG_only": {
+        "rank": 1,
+        "condition_number": 7.06502942504171e+21,
+        "log_det_fim": -53.30688505082585,
+        "crlb_sd": {
+          "i_ext_scale": 0.011897152062251927,
+          "g_pv_scale": 31622.776601683792,
+          "g_sst_scale": 31622.776601683792,
+          "g_nmda_scale": 31622.776601683792
+        }
+      },
+      "Joint_MEG_EEG": {
+        "rank": 1,
+        "condition_number": 7.301430221486099e+21,
+        "log_det_fim": -53.273971982141056,
+        "crlb_sd": {
+          "i_ext_scale": 0.011702968348582036,
+          "g_pv_scale": 31622.776601683792,
+          "g_sst_scale": 31622.776601683792,
+          "g_nmda_scale": 31622.776601683792
+        }
+      },
+      "joint_beats_meg_logdet": true,
+      "joint_beats_eeg_logdet": true
+    },
+    "motor": {
+      "domain": "motor",
+      "radial_only": false,
+      "MEG_only": {
+        "rank": 1,
+        "condition_number": 1.2267046221301604e+20,
+        "log_det_fim": -57.36029591985502,
+        "crlb_sd": {
+          "i_ext_scale": 0.09028799298130412,
+          "g_pv_scale": 31622.776601683792,
+          "g_sst_scale": 31622.776601683792,
+          "g_nmda_scale": 31622.776601683792
+        }
+      },
+      "EEG_only": {
+        "rank": 1,
+        "condition_number": 4.783126393054952e+21,
+        "log_det_fim": -53.69694784203119,
+        "crlb_sd": {
+          "i_ext_scale": 0.01445919355716358,
+          "g_pv_scale": 31622.776601683792,
+          "g_sst_scale": 31622.776601683792,
+          "g_nmda_scale": 31622.776601683792
+        }
+      },
+      "Joint_MEG_EEG": {
+        "rank": 1,
+        "condition_number": 4.905796855267969e+21,
+        "log_det_fim": -53.67162469428354,
+        "crlb_sd": {
+          "i_ext_scale": 0.014277271549654823,
+          "g_pv_scale": 31622.776601683792,
+          "g_sst_scale": 31622.776601683792,
+          "g_nmda_scale": 31622.776601683792
+        }
+      },
+      "joint_beats_meg_logdet": true,
+      "joint_beats_eeg_logdet": true
+    },
+    "cognitive": {
+      "domain": "cognitive",
+      "radial_only": false,
+      "MEG_only": {
+        "rank": 1,
+        "condition_number": 5.398906636558975e+19,
+        "log_det_fim": -58.18101595946851,
+        "crlb_sd": {
+          "i_ext_scale": 0.13609654223824091,
+          "g_pv_scale": 31622.776601683792,
+          "g_sst_scale": 31622.776601683792,
+          "g_nmda_scale": 31622.776601683792
+        }
+      },
+      "EEG_only": {
+        "rank": 1,
+        "condition_number": 5.641999138237441e+21,
+        "log_det_fim": -53.53180377201774,
+        "crlb_sd": {
+          "i_ext_scale": 0.013313231756340232,
+          "g_pv_scale": 31622.776601683792,
+          "g_sst_scale": 31622.776601683792,
+          "g_nmda_scale": 31622.776601683792
+        }
+      },
+      "Joint_MEG_EEG": {
+        "rank": 1,
+        "condition_number": 5.69598820460303e+21,
+        "log_det_fim": -53.522280128570486,
+        "crlb_sd": {
+          "i_ext_scale": 0.013249987219261973,
+          "g_pv_scale": 31622.776601683792,
+          "g_sst_scale": 31622.776601683792,
+          "g_nmda_scale": 31622.776601683792
+        }
+      },
+      "joint_beats_meg_logdet": true,
+      "joint_beats_eeg_logdet": true
+    }
+  },
+  "modal_identifiability_radial_only": {
+    "domain": "sensory",
+    "radial_only": true,
+    "MEG_only": {
+      "rank": 0,
+      "condition_number": Infinity,
+      "log_det_fim": -82.89306334778564,
+      "crlb_sd": {
+        "i_ext_scale": 31622.776601683792,
+        "g_pv_scale": 31622.776601683792,
+        "g_sst_scale": 31622.776601683792,
+        "g_nmda_scale": 31622.776601683792
+      }
+    },
+    "EEG_only": {
+      "rank": 1,
+      "condition_number": 4.019770630663432e+21,
+      "log_det_fim": -53.870817387902626,
+      "crlb_sd": {
+        "i_ext_scale": 0.015772457418266505,
+        "g_pv_scale": 31622.776601683792,
+        "g_sst_scale": 31622.776601683792,
+        "g_nmda_scale": 31622.776601683792
+      }
+    },
+    "Joint_MEG_EEG": {
+      "rank": 1,
+      "condition_number": 4.019770630663432e+21,
+      "log_det_fim": -53.870817387902626,
+      "crlb_sd": {
+        "i_ext_scale": 0.015772457418266505,
+        "g_pv_scale": 31622.776601683792,
+        "g_sst_scale": 31622.776601683792,
+        "g_nmda_scale": 31622.776601683792
+      }
+    },
+    "joint_beats_meg_logdet": true,
+    "joint_beats_eeg_logdet": false
+  },
+  "domains": {
+    "sensory": {
+      "theta_true": [
+        1.149999976158142,
+        1.25,
+        0.8999999761581421,
+        0.8500000238418579
+      ],
+      "theta_hat_mean": [
+        1.3913678377866745,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "theta_mean_rel_err": 0.17436669930033144,
+      "human_lm_inverse": {
+        "r_E_r2_mean": 0.986550738309907,
+        "r_PV_r2_mean": 0.9968777752932014,
+        "r_SST_r2_mean": 0.9822289345394851
+      },
+      "human_linear_mne_baseline": {
+        "r_E_r2_mean": -0.29249239959731177,
+        "r_PV_r2_mean": 0.0,
+        "r_SST_r2_mean": 0.0
+      },
+      "macaque_cross_species_transfer": {
+        "allometry_scaled_lfp_r2_mean": 0.9033150826772081,
+        "naive_unscaled_lfp_r2_mean": -3.2326887243217386,
+        "allometry_scaled_csd_r2_mean": 0.0,
+        "macaque_r_E_r2_mean": 0.986550738309907,
+        "macaque_r_PV_r2_mean": 0.9968777752932014,
+        "macaque_r_SST_r2_mean": 0.9822289345394851,
+        "kirchhoff_max_abs_net_nA": 0.0
+      }
+    },
+    "motor": {
+      "theta_true": [
+        1.0499999523162842,
+        0.949999988079071,
+        1.350000023841858,
+        0.800000011920929
+      ],
+      "theta_hat_mean": [
+        1.3737967610359192,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "theta_mean_rel_err": 0.21756719323540483,
+      "human_lm_inverse": {
+        "r_E_r2_mean": 0.9415661340955892,
+        "r_PV_r2_mean": 0.9218416373103159,
+        "r_SST_r2_mean": 0.8715228399323165
+      },
+      "human_linear_mne_baseline": {
+        "r_E_r2_mean": -0.48691400554903275,
+        "r_PV_r2_mean": 0.0,
+        "r_SST_r2_mean": 0.0
+      },
+      "macaque_cross_species_transfer": {
+        "allometry_scaled_lfp_r2_mean": 0.8228673160628069,
+        "naive_unscaled_lfp_r2_mean": -4.38451436235804,
+        "allometry_scaled_csd_r2_mean": -2.5149019922879177,
+        "macaque_r_E_r2_mean": 0.9415661340955892,
+        "macaque_r_PV_r2_mean": 0.9218416373103159,
+        "macaque_r_SST_r2_mean": 0.8715228399323165,
+        "kirchhoff_max_abs_net_nA": 0.0
+      }
+    },
+    "cognitive": {
+      "theta_true": [
+        0.949999988079071,
+        1.149999976158142,
+        0.8500000238418579,
+        1.399999976158142
+      ],
+      "theta_hat_mean": [
+        1.2354394793510437,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "theta_mean_rel_err": 0.22327055488223516,
+      "human_lm_inverse": {
+        "r_E_r2_mean": 0.9214867034425459,
+        "r_PV_r2_mean": 0.986143654680031,
+        "r_SST_r2_mean": 0.9407287076628598
+      },
+      "human_linear_mne_baseline": {
+        "r_E_r2_mean": -0.5319178681452488,
+        "r_PV_r2_mean": 0.0,
+        "r_SST_r2_mean": 0.0
+      },
+      "macaque_cross_species_transfer": {
+        "allometry_scaled_lfp_r2_mean": 0.8239552836399682,
+        "naive_unscaled_lfp_r2_mean": -5.4086231307938535,
+        "allometry_scaled_csd_r2_mean": 0.0,
+        "macaque_r_E_r2_mean": 0.9214867034425459,
+        "macaque_r_PV_r2_mean": 0.986143654680031,
+        "macaque_r_SST_r2_mean": 0.9407287076628598,
+        "kirchhoff_max_abs_net_nA": 0.0
+      }
+    }
+  },
+  "failure_mode_stress": {
+    "snr_sweep_sensory": [
+      {
+        "snr_db": 20.0,
+        "theta_mean_rel_err": 0.13680071890082687,
+        "r_PV_r2_mean": 0.9980171424618803
+      },
+      {
+        "snr_db": 10.0,
+        "theta_mean_rel_err": 0.18603424720873182,
+        "r_PV_r2_mean": 0.9965433617339708
+      },
+      {
+        "snr_db": 3.0,
+        "theta_mean_rel_err": 0.24797124893332745,
+        "r_PV_r2_mean": 0.995159973649256
+      },
+      {
+        "snr_db": 0.0,
+        "theta_mean_rel_err": 0.2795352973907644,
+        "r_PV_r2_mean": 0.9946921510788188
+      }
+    ],
+    "skull_conductivity_2x_misspecification": {
+      "true_conductivity_s_per_m": 0.33,
+      "assumed_conductivity_s_per_m": 0.66,
+      "theta_true": [
+        1.149999976158142,
+        1.25,
+        0.8999999761581421,
+        0.8500000238418579
+      ],
+      "theta_hat_misspecified": [
+        2.3404979705810547,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "theta_mean_rel_err": 0.3806993411420258,
+      "r_E_r2_misspecified": 0.9238123071112244,
+      "r_PV_r2_misspecified": 0.9938254975631938
+    }
+  }
+}

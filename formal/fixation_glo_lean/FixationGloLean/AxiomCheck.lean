@@ -34,3 +34,7 @@ import FixationGloLean.OgloTheorems
 #print axioms FixationGloLean.relenv_iti_quench_scale_invariant
 #print axioms FixationGloLean.ema_ioi_clean_contraction
 #print axioms FixationGloLean.ema_ioi_stationary_downward_bias
+#print axioms FixationGloLean.ema_capture_boundary_iff
+#print axioms FixationGloLean.ema_stage6_1p50_trapped
+#print axioms FixationGloLean.first_beat_init_captures_all
+#print axioms FixationGloLean.causal_omit_kernel_separates_delay
