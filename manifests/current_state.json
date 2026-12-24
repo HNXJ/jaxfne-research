@@ -1,6 +1,6 @@
 {
  "schema": "jomission.current_state.v1",
- "updated": "2026-12-17",
+ "updated": "2026-12-23",
  "repository_identity": {
   "github": "HNXJ/jaxfne-research",
   "former_github": "HNXJ/jomission",
@@ -19,9 +19,9 @@
  },
  "execution_authority": {
   "engine": "jaxfne",
-  "evidence": "results/jaxfne_0517_migration.json"
+  "evidence": "results/jaxfne_0518_migration.json"
  },
- "jaxfne_version": "0.5.17",
+ "jaxfne_version": "0.5.18",
  "jaxfne_minimum": "0.5.8",
  "jaxfne_minimum_ruling": "docs/AUTHORITY_RULING_2026-11-24.md",
  "jaxfne_family_admission_ruling": "docs/AUTHORITY_RULING_2026-11-25_JAXFNE059.md",

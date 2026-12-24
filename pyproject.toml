@@ -15,7 +15,7 @@ dependencies = [
     "jaxlib>=0.4.25",
     "numpy>=1.24",
     "scipy>=1.10",
-    "jaxfne>=0.5.17",  # floor tracks the latest jaxfne on PyPI (HN 2026-12-20)
+    "jaxfne>=0.5.18",  # floor tracks the latest jaxfne on PyPI (HN 2026-12-23)
 ]
 keywords = ["neuroscience", "omission", "laminar", "jaxfne", "predictive coding"]
 

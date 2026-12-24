@@ -1,10 +1,10 @@
 {
  "schema": "jomission-jaxfne-reference/1",
- "jaxfne_version": "0.5.17",
- "source": "PyPI jaxfne-0.5.17-py3-none-any.whl, read with zipfile (never installed or imported)",
- "wheel_sha256": "8990b5ea239d62d300169a96c07cba49d95677fbb3c7bf61ebd067ef1193cbaa",
- "py_files": 160,
- "digest": "c0a211045f9587e5f55e6c69542c14a976d650482286310f01ddde72547e508f",
+ "jaxfne_version": "0.5.18",
+ "source": "jaxfne-0.5.18-py3-none-any.whl, read with zipfile (never installed or imported)",
+ "wheel_sha256": "514e79b0ff8c93d9a857c5f6194e439b13d1441d0c77dd96183e9acbbb618992",
+ "py_files": 163,
+ "digest": "71dd28ba52153f5420968352703e45760e10e06b68ee1edc19a187b1e35f40ab",
  "digest_algorithm": "jomission/harness/envbind.py PROBE: sha256 over the jaxfne/**/*.py members sorted by posix relpath (string order), one line each: posix relpath, NUL, sha256 of the file bytes, LF",
- "computed": "2026-12-17"
+ "computed": "2026-12-24"
 }
