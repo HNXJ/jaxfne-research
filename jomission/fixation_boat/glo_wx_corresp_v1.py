@@ -19,6 +19,7 @@ from jomission.paradigm.glo_protocols import generate_glo_block_sequences
 
 WX_EXT_DEV_8: list[int] = [2050, 2051, 2052, 2053, 2054, 2055, 2056, 2057]
 _FORBIDDEN_SEED_RANGES: tuple[tuple[int, int], ...] = (
+    (1377, 1377),  # Fixation S1-S8 held-out seed (locked)
     (2018, 2042),  # GLO dev, seed 2026, CONF_SEEDS_8, PRED_CONF_SEEDS_8
     (3018, 3034),  # 3-area OGLO dev & retired confirm
     (4018, 4034),  # 5-area OGLO dev & locked confirm

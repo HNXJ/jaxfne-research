@@ -160,4 +160,61 @@ theorem ema_ioi_stationary_downward_bias {q tStar iSp : ℝ}
   have h2 : ((1 - q) * tStar + q * iSp) - tStar < 0 := by nlinarith
   exact ⟨h1, h2⟩
 
+/-! ## 5. Theorem OGLO-5: EMA Cold-Prior Capture Boundary & First-Beat Initialization -/
+
+theorem ema_capture_boundary_iff {η γ t0 s : ℝ}
+    (hγη : γ * η < 1) :
+    s ≤ γ * ((1 - η) * t0 + η * s) ↔ s ≤ (γ * (1 - η) / (1 - γ * η)) * t0 := by
+  have hden : 0 < 1 - γ * η := by linarith
+  constructor
+  · intro h
+    have hmul : s * (1 - γ * η) ≤ γ * (1 - η) * t0 := by linarith
+    have hdiv : s ≤ (γ * (1 - η) * t0) / (1 - γ * η) := (le_div_iff₀ hden).mpr hmul
+    calc
+      s ≤ (γ * (1 - η) * t0) / (1 - γ * η) := hdiv
+      _ = (γ * (1 - η) / (1 - γ * η)) * t0 := by ring
+  · intro h
+    have hdiv : s ≤ (γ * (1 - η) * t0) / (1 - γ * η) := by
+      calc
+        s ≤ (γ * (1 - η) / (1 - γ * η)) * t0 := h
+        _ = (γ * (1 - η) * t0) / (1 - γ * η) := by ring
+    have hmul : s * (1 - γ * η) ≤ γ * (1 - η) * t0 := (le_div_iff₀ hden).mp hdiv
+    linarith
+
+theorem ema_stage6_1p50_trapped :
+    let γ : ℝ := 145 / 100
+    let η : ℝ := 35 / 100
+    let t0 : ℝ := 70 / 100
+    let s : ℝ := 150 / 100
+    γ * ((1 - η) * t0 + η * s) < s := by
+  norm_num
+
+theorem first_beat_init_captures_all {s γ : ℝ}
+    (hs : 0 < s) (hγ1 : 1 < γ) (hγ2 : γ < 2) :
+    s < γ * s ∧ γ * s < 2 * s := by
+  constructor <;> nlinarith
+
+/-! ## 6. Theorem OGLO-6: Causal Post-Onset Omission Window vs Symmetric Leakage -/
+
+def symDist (φ : ℝ) : ℝ := min φ (1 - φ)
+
+noncomputable def causalWindow (φ : ℝ) : ℝ :=
+  if 0 < φ ∧ φ < 1 / 2 then 1 else 0
+
+theorem causal_omit_kernel_separates_delay :
+    (∀ φ : ℝ, symDist (1 - φ) = symDist φ) ∧
+    (∀ φ : ℝ, 1 / 2 ≤ φ → causalWindow φ = 0) ∧
+    (∀ φ : ℝ, 0 < φ → φ < 1 / 2 → causalWindow φ = 1) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro φ
+    unfold symDist
+    have : 1 - (1 - φ) = φ := by ring
+    rw [this, min_comm]
+  · intro φ hφ
+    unfold causalWindow
+    rw [if_neg (by intro h; linarith)]
+  · intro φ h0 h1
+    unfold causalWindow
+    rw [if_pos ⟨h0, h1⟩]
+
 end FixationGloLean

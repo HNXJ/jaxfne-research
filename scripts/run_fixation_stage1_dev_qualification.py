@@ -53,8 +53,12 @@ ITI_STEPS = 100     # 2.0 s
 
 
 def _guard_seed(seed: int) -> None:
-    if seed == 2026:
+    if int(seed) == 2026:
         raise ValueError("Held-out seed 2026 is strictly locked and must never be used in Stage 1.")
+    if int(seed) == 1377:
+        raise ValueError(
+            "Held-out seed 1377 is strictly locked (docs/AUTHORITY_RULING_2026-12-22_FIXATION_HELDOUT_SEED.md)."
+        )
 
 
 def _dev_starts_2025(n_starts: int = 20, radius: float = 5.0) -> list[np.ndarray]:

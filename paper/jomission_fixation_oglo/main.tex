@@ -1,0 +1,190 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.88in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{microtype}
+\usepackage{array}
+\usepackage[numbers,sort&compress]{natbib}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!60!black,
+    citecolor=blue!60!black,
+    urlcolor=blue!60!black
+}
+
+\title{\textbf{Phase-Gated Prediction Error and Adaptive Interval Tracking Generate Selective Cortical Omission Responses Without Empirical Tuning}}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+When an expected visual stimulus is omitted from a rhythmic sequence, higher-order cortex must signal the missing event without firing falsely during silent inter-stimulus delays or fixation baselines. We present a \textbf{blind, pre-unblinding computational study} (\texttt{empirical\_omission\_data\_accessed = false}) of a canonical 12-condition visual local--global omission paradigm (\texttt{AAAB/AXAB/AAXB/AAAX}, \texttt{BBBA/BXBA/BBXA/BBBX}, \texttt{RRRR/RXRR/RRXR/RRRX}) implemented inside a conductance-based leaky integrate-and-fire (LIF) cortical hierarchy without slot clocks, trial resets, sensory bypasses, or empirical omission tuning. Three-area development (\texttt{V1}$\to$\texttt{V4}$\to$\texttt{PFC}, $288$ neurons) exposed two structural failure modes: a sensory-gating paradox ($g_O = 0.012$ in the frozen oddball baseline) and a blank-delay false-alarm trap ($g_D = 1.000$ under ungated negative prediction error). Combining convex quadratic negative prediction error, scale-free relative-envelope intertrial quenching, and divisive basis normalization resolved both paradoxes while preserving local oddball (LO) responses. In a single-shot blind confirmation on eight fresh, now retired networks (\texttt{OGLO\_CONF\_SEEDS\_8 = [3027..3034]}), all $7/7$ arms passed physiological admissibility checks: temporal omission (\textbf{F1}: $g_{\mathrm{fx}} = 0.0001$, selectivity $+0.5264$, \texttt{PFC} $O_{\mathrm{temp,fx}} = +1.525\text{ Hz}$, $O_{\mathrm{temp,del}} = +1.243\text{ Hz}$, both $p_{\mathrm{Holm}} = 0.0156$), identity omission (\textbf{F2}: $p2 = +0.700$, $p3 = -0.547$, $p4 = +0.513$, pooled $+0.222\text{ Hz}$, $p_{\mathrm{Holm}} \le 0.0469$), and intact LO (\textbf{F3}: \texttt{V1} $+1.734\text{ Hz}$, $p_{\mathrm{Holm}} = 0.0234$) were confirmed, while all $7/7$ mechanistic ablations (\textbf{F4}) reached unanimous $8/8$ direction ($p_{\mathrm{sf}} = 0.00781$, global $q_{\mathrm{BH}} = 0.00833$) against the exact discrete Holm floor ($7/128 = 0.05469$ at $m=7, n=8$). Rate-matched static short-term depression (STD) flipped \texttt{p3} identity omission from $-0.547$ to $+0.560\text{ Hz}$ while collapsing \texttt{V1 LO} ($+1.734 \to +0.046\text{ Hz}$), reproducing the same STD antagonism observed in non-omission oddball tasks. Scaling to five areas (\texttt{V1}$\to$\texttt{V4}$\to$\texttt{TEO}$\to$\texttt{FEF}$\to$\texttt{PFC}, $480$ neurons, development seeds \texttt{OGLO5\_DEV\_SEEDS\_8 = [4018..4025]}) revealed a $-9.46\%$ to $-17.77\%$ downward bias in adaptive period tracking driven by bimodal short-IOI contamination ($21.93\%$--$41.92\%$) and delay noise crossings ($>0.16$), plus feedforward-dominated \texttt{PFC} firing ($90.61\%$ of excitatory drive). Calibrating the phenomenological causal Schmitt-IOI trigger (\texttt{ON\_TH} $= 0.80$, $r_{\mathrm{eff}} = \max(0.35, 0.55\hat{T})$, matched \texttt{FEF}$\to$\texttt{PFC} $= 2.35$) reduced period-tracking bias to $-0.090\% / -0.067\% / -0.047\%$ ($\hat{T} = 0.9991 / 1.1992 / 1.4993\text{ s}$), collapsed short-IOI contamination to $0.042\%$--$0.083\%$, and cleared $4/4$ primary contrasts ($m = 4$ exact sign-flip Holm $< 0.05$; borderline parametric $t$-test $p = 0.05001$ on pooled \texttt{PFC} $O_{\mathrm{ident}}$). Eleven new Lean~4.28.0 theorems (\texttt{OGLO-1..4}, $33/33$ total, zero \texttt{sorry}) formally verify sharpness detection, divisive-norm bounds, scale-free quenching, and EMA IOI bias. Five-area confirmation seeds (\texttt{OGLO5\_CONF\_SEEDS\_8}) and empirical omission recordings remain locked pending owner authorization.
+\end{abstract}
+
+\section{Introduction}
+Expectation violations in rhythmic sensory sequences can occur either when a stimulus arrives with the wrong identity (an oddball) or when an expected stimulus is completely absent (an omission) \citep{Bekinschtein2009,Westerberg2024,Bastos2020}. Modeling stimulus omissions in a continuous-time spiking hierarchy exposes a sharper computational constraint than oddball detection alone: a negative prediction error signal must fire selectively at \emph{expected but absent} stimulus slots while remaining silent during \emph{unscheduled} blank inter-stimulus delays and baseline fixation periods, without receiving privileged stimulus-present flags or trial-boundary resets.
+
+This manuscript reports a strictly blind, pre-unblinding computational investigation (\texttt{empirical\_omission\_data\_accessed = false}) built on the \texttt{jaxfne 0.5.17} modeling substrate \citep{JaxFNE,Jomission}. All architectural choices, controls, and statistical criteria were sealed before execution and evaluated on disjoint seed banks without reading any empirical omission dataset. Throughout, we separate four distinct tiers of evidence:
+\begin{enumerate}
+\item \textbf{Three-area prospectively confirmed:} Single-shot blind confirmation of frozen architecture \texttt{S3\_C\_RelEnv\_DivNormH\_Quad} (\texttt{V1}$\to$\texttt{V4}$\to$\texttt{PFC}, $288$ neurons) on eight fresh, now retired seeds (\texttt{OGLO\_CONF\_SEEDS\_8 = [3027..3034]}), testing four pre-registered families (\textbf{F1--F4}) with exact Holm--Bonferroni multiplicity control.
+\item \textbf{Five-area developmentally discovered:} Scaling to five cortical areas (\texttt{V1}$\to$\texttt{V4}$\to$\texttt{TEO}$\to$\texttt{FEF}$\to$\texttt{PFC}, $480$ neurons) across Stages~0--5 on disjoint development seeds (\texttt{OGLO5\_DEV\_SEEDS\_8 = [4018..4025]}), including root-cause diagnosis of Stage~4 period-tracking bias and Stage~5 calibrated Schmitt-IOI repair.
+\item \textbf{Machine-checked mathematical invariants:} Four core theorems (\texttt{OGLO-1..4}, $11$ declarations in Lean~4.28.0 alongside $22$ prior closed-loop theorems; $33/33$ verified with zero \texttt{sorry}, zero \texttt{admit}, and standard axioms only).
+\item \textbf{Preserved limitations and locked holds:} Unmet Stage~5 headroom target ($19.119\text{ Hz}$ vs.\ $<19.0\text{ Hz}$), negative \texttt{p3} identity omission under dynamic STD, slow-tempo attenuation at $1500\text{ ms}$ SOA, borderline parametric pooled identity contrast ($p = 0.05001$), the phenomenological status of the Schmitt-IOI oscillator, locked confirmation seeds \texttt{OGLO5\_CONF\_SEEDS\_8 = [4027..4034]}, and locked empirical omission recordings.
+\end{enumerate}
+
+\section{Results}
+
+\subsection{Three-Area Development: Gating Paradox, Quenching, and Basis Normalization}
+Evaluating the frozen oddball baseline (\texttt{B8\_A}) on the blind 12-condition omission paradigm (\texttt{OGLO\_DEV\_SEEDS\_8 = [3018..3025]}) immediately revealed two failure modes (Figure~\ref{fig:fig1}A). First, under sensory-gated error (\texttt{M0\_Frozen\_B8A}), silence at an omitted slot suppresses the negative-PE gate itself ($g_D = 0.034$, $g_O = 0.012$, selectivity $-0.023$), producing the \emph{sensory-gating paradox}. Second, removing sensory gating (\texttt{M1\_Ungated\_NegPE}) turns on the gate maximally during every blank inter-stimulus delay ($g_D = 1.000$, $g_O = 1.000$, selectivity $0.000$), producing the \emph{blank-delay false-alarm trap}. Introducing a causal phase-gated oscillator (\texttt{M2\_EntrainedOsc\_Gate}) or cascade-ratio gate (\texttt{M3\_CascadeRatio\_Gate}) broke both traps simultaneously while preserving intact local oddball responses.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_oglo_1_paradox_and_mechanisms.png}
+\caption{\textbf{Three-area developmental resolution of the gating paradox, fixation carryover, and identity-omission scaling (\texttt{OGLO\_DEV\_SEEDS\_8}, $n=8$ independent networks).} (\textbf{A}) Stage~0 negative-PE gate activations during blank delays ($g_D$), omitted stimulus slots ($g_O$), and selectivity ($g_O - g_D$). (\textbf{B}) Stage~2$\to$3 scale-free relative-envelope quenching eliminates residual fixation gating ($g_{\mathrm{fx}}: 0.642 \to 0.000$) and flips \texttt{PFC} $O_{\mathrm{temp}}$ vs.\ fixation from negative to positive (mean $\pm$ 95\% CI). (\textbf{C}) Stage~3 paired \texttt{PFC} $\Delta O_{\mathrm{ident}}$ contrasts isolating divisive basis normalization (\texttt{S3\_C} $-$ \texttt{S3\_B}) and removing dynamic \texttt{STD} (\texttt{S3\_D} $-$ \texttt{S3\_C}).}
+\label{fig:fig1}
+\end{figure}
+
+Three subsequent developmental stages resolved secondary confounds without introducing trial resets or slot clocks. In Stage~2, symmetric exponential intertrial decay drove residual \texttt{V4} activity to zero at trial start, yet fixation gating remained high ($g_{\mathrm{fx}} = 0.642$, \texttt{PFC} $O_{\mathrm{temp,fx}} = -2.42\text{ Hz}$) because the damped oscillator returned in phase across the integer-multiple $2.0\text{ s}$ intertrial interval. Replacing the fixed amplitude threshold with a scale-free relative-envelope threshold (\texttt{S3\_B\_RelEnv\_Quad}, Theorem~\texttt{OGLO-3}) quenched fixation gating to $g_{\mathrm{fx}} = 0.000$ without resets and flipped \texttt{PFC} $O_{\mathrm{temp,fx}}$ positive (Figure~\ref{fig:fig1}B). Adding divisive radial-basis-function (RBF) normalization (\texttt{S3\_C\_RelEnv\_DivNormH\_Quad}, Theorem~\texttt{OGLO-2}) raised \texttt{PFC} $O_{\mathrm{ident}}$ across every slot relative to \texttt{S3\_B} ($p2$: $+0.183\text{ Hz}$, $p3$: $+0.625\text{ Hz}$, $p4$: $+0.749\text{ Hz}$, pooled: $+0.519\text{ Hz}$; all $8/8$ seeds, $p_{\mathrm{sf}} = 0.00781$; Figure~\ref{fig:fig1}C). Removing dynamic short-term depression (\texttt{S3\_D\_RelEnv\_DivNormH\_NoSTD}) further boosted $p2$ and $p3$ ($+1.233$ and $+1.433\text{ Hz}$), isolating dynamic \texttt{STD} as the source of the negative $p3$ identity response.
+
+\subsection{Three-Area Prospective Blind Confirmation (\texttt{OGLO\_CONF\_SEEDS\_8})}
+Frozen \texttt{S3\_C\_RelEnv\_DivNormH\_Quad} was executed once without retuning on eight previously unseen confirmation seeds (\texttt{OGLO\_CONF\_SEEDS\_8 = [3027..3034]}, now permanently retired; Figure~\ref{fig:fig2} and Table~\ref{tab:confirm3}). All $7/7$ arms passed physiological admissibility checks, including the rate-preserving static-STD control \texttt{S4\_B} ($x_{\mathrm{std}} = 0.7517, x_{\mathrm{ms}} = 0.4361$; active \texttt{P1--P4} rates within $\sim 0.11\text{ Hz}$ of \texttt{S4\_A}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_oglo_2_3area_blind_confirm.png}
+\caption{\textbf{Single-shot three-area prospective blind confirmation (\texttt{OGLO\_CONF\_SEEDS\_8 = [3027..3034]}, permanently retired; $7/7$ arms admissible).} (\textbf{A}) Entrainment-frequency tuning ($0.75 / 1.00 / 1.25 / 1.50\text{ Hz}$), amplitude/duty-matched no-phase control (\texttt{S4\_F}), and $531\text{ ms}$ canonical grid robustness (\texttt{S4\_G}; mean $\pm$ 95\% CI). (\textbf{B}) Rate-matched static-STD (\texttt{S4\_B}) versus dynamic-STD (\texttt{S4\_A}): static STD collapses \texttt{V1 LO} ($+1.734 \to +0.046\text{ Hz}$) while reversing $p3$ identity omission ($-0.547 \to +0.560\text{ Hz}$). (\textbf{C}) All $7/7$ \textbf{F4} paired ablation contrasts reached $8/8$ unanimous direction ($p_{\mathrm{sf}} = 0.00781$, global $q_{\mathrm{BH}} = 0.00833$); boxed note records the exact discrete Holm floor ($7/128 = 0.05469$) for $m = 7, n = 8$.}
+\label{fig:fig2}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{\textbf{Three-area blind prospective confirmation (\texttt{OGLO\_CONF\_SEEDS\_8}, $n=8$).} Exact two-sided paired sign-flip $p_{\mathrm{sf}}$, within-family Holm $p_{\mathrm{Holm}}$, and key arm means.}
+\label{tab:confirm3}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{p{1.2cm}p{2.3cm}p{9.8cm}}
+\toprule
+Family & Verdict & Verbatim \texttt{OGLO\_CONF\_SEEDS\_8} Results \\
+\midrule
+\textbf{F1} & \textbf{CONFIRMED} & $g_{\mathrm{fx}} = 0.0001$, $g_D = 0.1238$, $g_O = 0.6503$, selectivity $+0.5264$; \texttt{PFC} $O_{\mathrm{temp,fx}} = +1.525\text{ Hz}$, $O_{\mathrm{temp,del}} = +1.243\text{ Hz}$ (both $p_{\mathrm{Holm}} = 0.0156$). \\
+\textbf{F2} & \textbf{CONFIRMED} & \texttt{PFC} $O_{\mathrm{ident}}$: $p2 = +0.700$, $p3 = -0.547$, $p4 = +0.513$, pooled $+0.222\text{ Hz}$ ($p_{\mathrm{Holm}} = 0.0313 / 0.0313 / 0.0313 / 0.0469$). Negative $p3$ preserved verbatim. \\
+\textbf{F3} & \textbf{CONFIRMED} & Intact LO: \texttt{V1} $= +1.734$, \texttt{V4} $= +3.899$, \texttt{PFC} $= +6.424\text{ Hz}$ (all $p_{\mathrm{Holm}} = 0.0234$); $7/7$ arms \texttt{all\_pass = true}. \\
+\textbf{F4} & \textbf{Holm-floor note} & All $7/7$ contrasts hit $8/8$ unanimous $p_{\mathrm{sf}} = 0.0078125$ (global $q_{\mathrm{BH}} = 0.00833$): matched STD $p3$ $+1.1071\text{ Hz}$, pool $+0.6584\text{ Hz}$; $0.75/1.25/1.50\text{ Hz}$ sel.\ $+0.1047/+0.9495/+0.7697$; no-phase sel.\ $+0.5271$, $O_{\mathrm{del}} = +1.3691\text{ Hz}$. Discrete Holm floor at $m=7, n=8$ is $7/128 = 0.05469$. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The blind confirmation established two mechanistic results. First, dynamic STD mediates a direct trade-off between local and global omission computations at matched active firing rates (Figure~\ref{fig:fig2}B): disabling dynamic STD (\texttt{S4\_B} $-$ \texttt{S4\_A}) reduced \texttt{V1 LO} by $-1.6873\text{ Hz}$ ($95\%$ CI $[-1.7657, -1.6088]$, $0/8$ positive) while flipping $p3$ identity omission from $-0.547$ to $+0.560\text{ Hz}$ ($+1.1071\text{ Hz}$, $8/8$ positive) and raising pooled \texttt{PFC} $O_{\mathrm{ident}}$ by $+0.6584\text{ Hz}$ ($8/8$ positive). Second, entrainment selectivity peaked sharply at the $1.00\text{ Hz}$ stimulus rate ($0.75\text{ Hz}: +0.4217 < 1.00\text{ Hz}: +0.5264 > 1.25\text{ Hz}: -0.4231 / 1.50\text{ Hz}: -0.2433$), collapsed to $-0.0006$ under the amplitude/duty-matched no-phase control (\texttt{S4\_F}), and persisted on the canonical $531\text{ ms}$ ($532/500\text{ ms}$) grid (\texttt{S4\_G}: $g_{\mathrm{fx}} = 0.0002$, selectivity $+0.3362$, \texttt{V1 LO} $= +1.660\text{ Hz}$).
+
+\subsection{Five-Area Scaling, Stage 4 IOI Diagnosis, and Stage 5 Repair}
+Scaling to five cortical areas (\texttt{V1}$\to$\texttt{V4}$\to$\texttt{TEO}$\to$\texttt{FEF}$\to$\texttt{PFC}, $480$ neurons, disjoint \texttt{OGLO5\_DEV\_SEEDS\_8 = [4018..4025]}) introduced a causal Schmitt-trigger adaptive inter-onset-interval (IOI) period tracker (\texttt{t\_hat}) to generalize beyond a hard-coded $1.00\text{ Hz}$ oscillator. In Stage~4 (\texttt{strict\_on\_dur\_reset = true}, \texttt{ON\_TH} $= 0.16$, fixed $r = 0.35\text{ s}$, \texttt{FEF}$\to$\texttt{PFC} $= 2.50$), resetting \texttt{on\_dur} strictly inside the hysteresis band shifted $\hat{T}$ by only $+0.002\text{ s}$ relative to Stage~3, falsifying hysteresis freezing as the cause of a persistent $-9.46\% / -15.39\% / -17.77\%$ downward bias ($\hat{T} = 0.905 / 1.015 / 1.233\text{ s}$ vs.\ true $1.00 / 1.20 / 1.50\text{ s}$).
+
+A read-only instrumented replay of Stage~4 (\texttt{fixation\_oglo\_5area\_stage4\_ioi\_diag\_v1.json}, Figure~\ref{fig:fig3}A) identified the exact causes of both the period-tracking bias and the narrow \texttt{A2} headroom ($19.81\text{ Hz}$, max seed $23.09\text{ Hz}$):
+\begin{itemize}
+\item \textbf{Bimodal short-IOI contamination:} $21.93\% / 33.57\% / 41.92\%$ of accepted IOIs fell below $0.85 \times \mathrm{SOA}$, produced jointly by intra-stimulus double-triggers (\texttt{p1} edges $990 / 1068 / 1110$ vs.\ $960$ seed-trials while $r = 0.35\text{ s}$ was shorter than the $0.50\text{--}0.75\text{ s}$ stimulus slot) and delay-slot noise crossings (\texttt{d1..d4} peak $e_{\mathrm{v0}}$ mean: \texttt{A2} $0.173\text{--}0.244$, \texttt{A3} $0.133\text{--}0.168$, \texttt{A4} $0.103\text{--}0.156$; exceeding $\theta_{\mathrm{on}} = 0.16$ on $\sim 28\%\text{--}34\%$ of delay slots). The clean mode was already accurate to $\pm 6\text{ ms}$ ($p_{50} = 0.998 / 1.196 / 1.494\text{ s}$).
+\item \textbf{Feedforward-dominated \texttt{A2} firing:} At $1000\text{ ms}$ SOA, \texttt{ff\_pfc\_mean} ($0.07127$) accounted for $90.61\%$ of excitatory drive entering \texttt{PFC} (\texttt{err\_pos}: $5.11\%$, \texttt{err\_neg}: $2.88\%$, \texttt{NMDA}: $1.40\%$).
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_oglo_3_5area_ioi_bias_and_repair.png}
+\caption{\textbf{Five-area Stage~4 root-cause diagnosis and Stage~5 calibrated Schmitt-IOI repair (\texttt{OGLO5\_DEV\_SEEDS\_8}, $n=8$).} (\textbf{A}) Bimodal Stage~4 accepted IOI distributions across $1.00 / 1.20 / 1.50\text{ s}$ SOAs separating spurious short-IOI triggers ($21.9\% / 33.6\% / 41.9\%$) from the $\pm 6\text{ ms}$ clean mode. Inset: \texttt{A2} intact $p4$ \texttt{PFC} excitatory drive share ($90.61\%$ feedforward \texttt{FF}). (\textbf{B}) Stage~4$\to$5 relative $\hat{T}$ bias drops from $-9.5\% / -15.4\% / -17.8\%$ to $-0.09\% / -0.07\% / -0.05\%$ (dotted line: pre-registered $-3\%$ bound). (\textbf{C}) Gate selectivity ($g_O - g_D$; mean $\pm$ 95\% CI) increases $1.5\text{--}2.8\times$ across all three SOAs.}
+\label{fig:fig3}
+\end{figure}
+
+In Stage~5 (pre-registered specification \texttt{OPT\_B\_ONTH080\_REFR055\_FF2P35}), raising \texttt{ON\_TH} to $0.80$, setting adaptive causal refractory $r_{\mathrm{eff}} = \max(0.35, 0.55\hat{T})$, and trimming \texttt{FEF}$\to$\texttt{PFC} uniformly across all four arms (including fixed-$1.00\text{ Hz}$ control \texttt{A1}) from $2.50$ to $2.35$ eliminated the bias and sharpened gating across every SOA (Figure~\ref{fig:fig3}B,C and Table~\ref{tab:stage5}): $\hat{T} = 0.9991 / 1.1992 / 1.4993\text{ s}$ (relative bias $-0.090\% / -0.067\% / -0.047\%$), short-IOI share $0.042\% / 0.083\% / 0.083\%$, and gate selectivity $+0.7409 / +0.7691 / +0.3379$.
+
+\begin{table}[htbp]
+\centering
+\caption{\textbf{Five-area Stage~5 arm metrics and pre-registered $m = 4$ primary contrasts (\texttt{OGLO5\_DEV\_SEEDS\_8}, $n=8$).} Exact sign-flip Holm floor at $m = 4, n = 8$ is $4/128 = 0.03125$. All arms share \texttt{FEF}$\to$\texttt{PFC} $= 2.35$.}
+\label{tab:stage5}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Arm / Contrast & SOA (s) & $\hat{T}$ (s) & Short IOI & $g_{\mathrm{fx}} / g_D / g_O$ & Sel. & \texttt{PFC} $O_{\mathrm{del}}$ / $O_{\mathrm{id}}$ & $p4$ \texttt{PFC E} & Status / $p_{\mathrm{Holm}}$ \\
+\midrule
+\texttt{A1\_Fixed1Hz} & $1.20$ & $1.0000$ & $19.384\%$ & $0.0004/0.4694/0.1733$ & $-0.2962$ & $-0.941 / +0.164$ & $16.135$ & admissible \\
+\texttt{A2\_CalSchmitt} & $1.00$ & $0.9991$ & $0.042\%$ & $0.0000/0.0139/0.7548$ & $+0.7409$ & $+3.118 / +0.917$ & $19.119$ & $<19.0$ \textbf{FAIL} \\
+\texttt{A3\_CalSchmitt} & $1.20$ & $1.1992$ & $0.083\%$ & $0.0011/0.0005/0.7696$ & $+0.7691$ & $+1.832 / +0.496$ & $16.713$ & admissible \\
+\texttt{A4\_CalSchmitt} & $1.50$ & $1.4993$ & $0.083\%$ & $0.0012/0.0001/0.3380$ & $+0.3379$ & $+0.287 / +0.073$ & $13.761$ & admissible \\
+\midrule
+\texttt{A3$-$A1} sel. & \multicolumn{6}{l}{mean $+1.0653$, $95\%$ CI $[+1.0349, +1.0956]$, $8/8$, $p_{\mathrm{sf}} = 0.00781$, $t$-test $p = 9.80\times 10^{-12}$} & & $p_H = \mathbf{0.03125}$ \\
+\texttt{A3$-$A1} \texttt{PFC} $O_{\mathrm{del}}$ & \multicolumn{6}{l}{mean $+2.7730\text{ Hz}$, $95\%$ CI $[+1.4509, +4.0952]$, $8/8$, $p_{\mathrm{sf}} = 0.00781$, $t$-test $p = 0.00164$} & & $p_H = \mathbf{0.03125}$ \\
+\texttt{A3$-$A1} \texttt{FEF} $O_{\mathrm{del}}$ & \multicolumn{6}{l}{mean $+1.1962\text{ Hz}$, $95\%$ CI $[+0.4690, +1.9234]$, $8/8$, $p_{\mathrm{sf}} = 0.00781$, $t$-test $p = 0.00598$} & & $p_H = \mathbf{0.03125}$ \\
+\texttt{A3$-$A1} \texttt{PFC} $O_{\mathrm{id}}$ & \multicolumn{6}{l}{mean $+0.3315\text{ Hz}$, $95\%$ CI $[-1.26\times 10^{-5}, +0.6631]$, $7/8$, $p_{\mathrm{sf}} = 0.03906$, $t$-test $p = \mathbf{0.05001}$} & & $p_H = \mathbf{0.03906}$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_oglo_4_5area_stage5_contrasts_and_limits.png}
+\caption{\textbf{Five-area Stage~5 primary contrasts, position asymmetry, and preserved headroom limit (\texttt{OGLO5\_DEV\_SEEDS\_8}, $n=8$).} (\textbf{A}) Fixed $m = 4$ primary family (\texttt{A3} $-$ \texttt{A1} at $1200\text{ ms}$, mean $\pm$ 95\% CI); all $4/4$ clear exact sign-flip Holm $< 0.05$, while pooled \texttt{PFC} $O_{\mathrm{ident}}$ remains borderline under parametric $t$-test ($p = 0.05001$). (\textbf{B}) Position-resolved \texttt{PFC} $O_{\mathrm{ident}}$ across \texttt{A2/A3/A4}, exposing negative $p3$ ($-0.551 / -0.429 / -0.102\text{ Hz}$) and \texttt{A4} slow-tempo attenuation. (\textbf{C}) Mean intact $p4$ \texttt{PFC E} rate versus the $20.0\text{ Hz}$ admissibility ceiling and pre-registered $19.0\text{ Hz}$ Stage~5 target (\texttt{A2} $= 19.119\text{ Hz}$, target \textbf{FAIL}).}
+\label{fig:fig4}
+\end{figure}
+
+Three pre-registered repair targets passed (\texttt{all\_arms\_admissible}, \texttt{abs\_rel\_bias < 0.03}, \texttt{short\_ioi < 0.05}) and one failed verbatim (\texttt{a2\_p4\_pfc\_e\_lt\_19\_0\_hz = false}, Figure~\ref{fig:fig4}C): \texttt{A2} fell from $19.81$ to $19.119\text{ Hz}$ ($+0.119\text{ Hz}$ above the $19.0\text{ Hz}$ target, $0.881\text{ Hz}$ below the $20.0\text{ Hz}$ admissibility ceiling). Position-resolved inspection further showed that pooled \texttt{PFC} $O_{\mathrm{ident}}$ masks negative $p3$ values across all three adaptive SOAs (\texttt{A2}: $+2.005 / -0.551 / +1.298\text{ Hz}$; \texttt{A3}: $+1.553 / -0.429 / +0.364\text{ Hz}$; \texttt{A4}: $+0.369 / -0.102 / -0.049\text{ Hz}$; Figure~\ref{fig:fig4}B), and that slow-tempo sensitivity attenuates at $1500\text{ ms}$ SOA (\texttt{A4}: $g_O = 0.3380$, \texttt{PFC} $O_{\mathrm{del}} = +0.287\text{ Hz}$).
+
+\subsection{Machine-Checked Mathematical Invariants (Lean 4.28.0)}
+Four core theorems governing Fixation-OGLO (\texttt{OGLO-1..4}, $11$ declarations in \texttt{OgloTheorems.lean}) were formalized in Lean~4.28.0 alongside the $22$ prior closed-loop theorems ($33/33$ total, \texttt{Build completed successfully (3105 jobs)}, zero \texttt{sorry}, zero \texttt{admit}, and depending strictly on \texttt{[propext, Classical.choice, Quot.sound]}; Table~\ref{tab:lean}).
+
+\begin{table}[htbp]
+\centering
+\caption{\textbf{Machine-checked Lean~4.28.0 Fixation-OGLO theorems (\texttt{formal/fixation\_glo\_lean/FixationGloLean/OgloTheorems.lean}).}}
+\label{tab:lean}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{p{1.15cm}>{\raggedright\arraybackslash}p{6.05cm}>{\raggedright\arraybackslash}p{7.15cm}}
+\toprule
+ID & Formal Declaration(s) & Verified Mathematical Property \\
+\midrule
+\texttt{OGLO-1} & \texttt{linear\_l1\_blind\_vs\_quadratic\_sharpness} & Equal-mass linear $L_1$ difference vanishes while $(p_A^2+p_B^2)-(q_A^2+q_B^2) = ((p_A-p_B)^2-(q_A-q_B)^2)/2 > 0$. \\
+\addlinespace[2pt]
+\texttt{OGLO-2} & \texttt{divnorm\_nonneg}, \texttt{divnorm\_lt\_one}, \texttt{divnorm\_strictMono} & For $x \ge 0, \varepsilon > 0$, $x/(x+\varepsilon) \in [0,1)$ and is strictly increasing in $x$. \\
+\addlinespace[2pt]
+\texttt{OGLO-3} & \texttt{ampSeq\_pos}, \texttt{envSeq\_ge\_geom}, \texttt{ampSeq\_closed}, \texttt{relenv\_iti\_quench\_ratio\_bound}, \texttt{relenv\_iti\_quench\_scale\_invariant} & Under $0 < r_a < r_e < 1$, amplitude-to-envelope ratio obeys $a_k/e_k \le (r_a/r_e)^k (a_0/e_0)$ and is invariant to positive rescaling $(a_0, e_0) \mapsto (c a_0, c e_0)$. \\
+\addlinespace[2pt]
+\texttt{OGLO-4} & \texttt{ema\_ioi\_clean\_contraction}, \texttt{ema\_ioi\_stationary\_downward\_bias} & Clean EMA contracts geometrically by $(1-\eta)^k$; spurious short-IOI contamination rate $q > 0$ yields exact negative bias $-q(T^* - I_{\mathrm{sp}}) < 0$. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion}
+Three findings emerge prior to empirical unblinding. First, in continuous-time spiking hierarchies without privileged stimulus flags, omission responses require explicit separation of \emph{when} an event is expected from \emph{whether} input arrived. Both the sensory-gating paradox (\texttt{M0}) and the blank-delay trap (\texttt{M1}) follow directly from conflating these two signals. Second, the same dynamic presynaptic depression (\texttt{STD}) that generates local oddball responses (\texttt{V1 LO}) also depresses the ascending representation of repeated stimuli and thereby reduces or inverts $p3$ identity-omission contrasts ($-0.547 \to +0.560\text{ Hz}$ under rate-matched static STD in \texttt{OGLO\_CONF\_SEEDS\_8}), demonstrating mechanistic continuity with the antagonistic \texttt{STD} $\times$ \texttt{Context} interaction documented in non-omission local--global oddball networks. Third, diagnostic instrumentation of adaptive interval tracking proved that downward bias in five-area Stage~4 arose strictly from bimodal short-IOI triggers predicted analytically by \texttt{OGLO-4}, rather than from hysteresis freezing or finite-trial convergence.
+
+Key limitations must remain explicit before any biological interpretation:
+\begin{itemize}
+\item \textbf{Phenomenological clock:} The damped oscillator $(o_x, o_y)$, relative envelope, and calibrated Schmitt-IOI tracker (\texttt{ON\_TH} $= 0.80$, $r_{\mathrm{eff}} = \max(0.35, 0.55\hat{T})$) are strictly causal (driven solely by running sensory-evoked activity and prior $\hat{T}$), but remain \textbf{phenomenological} macroscopic operators rather than emergent spiking rhythms.
+\item \textbf{Headroom and position-asymmetry risks:} Stage~5 missed its pre-registered $19.0\text{ Hz}$ \texttt{A2} target ($19.119\text{ Hz}$, $0.881\text{ Hz}$ below ceiling; per-seed SD $\approx 2.36\text{ Hz}$ in Stage~4). Pooled \texttt{PFC} $O_{\mathrm{ident}}$ masks negative $p3$ across all SOAs and sits at $p = 0.05001$ parametrically. Any five-area prospective confirmation must pre-register per-seed min/max \texttt{p4 PFC E} and position-resolved $O_{\mathrm{ident}}$ secondary endpoints.
+\item \textbf{Slow-tempo attenuation:} At $1500\text{ ms}$ SOA (\texttt{A4}), omission gating drops from $0.7696$ to $0.3380$ (\texttt{PFC} $O_{\mathrm{del}} = +0.287\text{ Hz}$), bounding the effective tempo window of the current tracker.
+\item \textbf{Strict pre-unblinding holds:} Five-area confirmation seeds (\texttt{OGLO5\_CONF\_SEEDS\_8 = [4027..4034]}), \texttt{seed 2026}, and empirical omission recordings remain locked pending explicit owner authorization.
+\end{itemize}
+
+\section{Methods}
+
+\paragraph{12-Condition Paradigm and Disjoint Seed Ledger.}
+Each block comprises stratified, counterbalanced sequences of length four with single-position omissions at $p2$, $p3$, or $p4$ (\texttt{AAAB/AXAB/AAXB/AAAX}, \texttt{BBBA/BXBA/BBXA/BBBX}, and control \texttt{RRRR/RXRR/RRXR/RRRX}) plus intervening blank delay slots (\texttt{D1--D3}) and fixation (\texttt{FX}). All simulations enforce \texttt{use\_is\_stim\_flag = false}, \texttt{v4\_direct\_bypass = 0.0}, \texttt{zero\_u\_ab\_oracle\_in\_pfc = true}, \texttt{k\_v = 0.0}, symmetric exponential ITI decay, and continuous envelope ITI decay. Seed banks are mechanically disjoint: \texttt{OGLO\_DEV\_SEEDS\_8 = [3018..3025]}, \texttt{OGLO\_CONF\_SEEDS\_8 = [3027..3034]} (retired after single-shot confirmation), \texttt{OGLO5\_DEV\_SEEDS\_8 = [4018..4025]}, and \texttt{OGLO5\_CONF\_SEEDS\_8 = [4027..4034]} (locked, unexecuted).
+
+\paragraph{Spiking Hierarchy and Phenomenological Error Gate.}
+Neurons follow conductance-based LIF dynamics integrated at $\Delta t = 2.0\text{ ms}$ in \texttt{jaxfne 0.5.17} with exact exponential membrane/synaptic updates (AMPA $\tau = 5\text{ ms}$, PV $\tau = 5\text{ ms}$, SST $\tau = 12\text{ ms}$, NMDA $\tau = 100\text{ ms}$), $96$ neurons per area ($24$ each of layers \texttt{M}, \texttt{S}, \texttt{D}; $12$ PV; $12$ SST; $288$ total in 3-area, $480$ total in 5-area), Tsodyks--Markram STD ($\tau_{\mathrm{STD}} = 0.65\text{ s}$) \citep{TsodyksMarkram1997}, and three-factor delta-rule plasticity on $W_{\mathrm{pred}}$ \citep{FremauxGerstner2016}. The sensory-evoked trace $e_{\mathrm{v0}}$ drives the divisive RBF basis $h_i = \tilde{h}_i / (\|\tilde{h}\|_2 + \varepsilon)$ and the causal negative-PE gate $g_{\mathrm{neg}} = \mathbb{I}[\sum \hat{r} > \theta_{\mathrm{p}}]\,\mathbb{I}[a > \max(a_0, \rho\,\bar{a})]\,\mathbb{I}[\mathrm{proj} > \cos\theta_0]$ multiplying the convex quadratic error $e_{\mathrm{neg}} = g_{\mathrm{neg}}\,g_n\,g_q\,[\hat{r} - r]_+^2$.
+
+\paragraph{Calibrated Schmitt-IOI Period Tracker (5-Area Stage 5).}
+At each timestep, the tracker updates sustained onset duration $d_{\mathrm{on}} = (d_{\mathrm{on}} + \Delta t)\,\mathbb{I}[e_{\mathrm{v0}} > \theta_{\mathrm{on}}]$ (\texttt{strict\_on\_dur\_reset = true}, $\theta_{\mathrm{on}} = 0.80$, $\theta_{\mathrm{off}} = 0.04$, sustain $0.040\text{ s}$) and triggers an edge when inactive, sustained, and past adaptive refractory $r_{\mathrm{eff}} = \max(0.35, 0.55\hat{T})$. Accepted intervals in $[0.35, 1.80]\text{ s}$ update $\hat{T} \leftarrow (1 - \eta_T)\hat{T} + \eta_T I$ ($\eta_T = 0.35$, $T_{\mathrm{init}} = 0.70\text{ s}$).
+
+\paragraph{Statistical Inference.}
+The primary inferential unit is the independent network realization ($n = 8$). All contrasts use exact two-sided paired sign-flip permutations ($p_{\mathrm{sf}} \ge 2/2^8 = 0.0078125$) with Holm--Bonferroni family-wise adjustment (discrete floor $m/128$ at $n = 8$: $0.05469$ for $m = 7$, $0.03125$ for $m = 4$), reported alongside parametric 95\% CIs and paired $t$-test $p$-values.
+
+\bibliographystyle{unsrtnat}
+\bibliography{refs}
+
+\end{document}

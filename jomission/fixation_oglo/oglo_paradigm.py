@@ -31,9 +31,9 @@ TOKEN_X: int = 2
 OGLO_DEV_SEEDS_8: list[int] = [3018, 3019, 3020, 3021, 3022, 3023, 3024, 3025]
 OGLO_CONF_SEEDS_8: list[int] = [3027, 3028, 3029, 3030, 3031, 3032, 3033, 3034]
 
-# Permanently locked/retired Fixation-GLO seeds — forbidden in Fixation-OGLO.
+# Permanently locked/retired Fixation-GLO & S1-S8 seeds — forbidden in Fixation-OGLO.
 _FORBIDDEN_GLO_SEEDS: frozenset[int] = frozenset(
-    list(range(2018, 2026)) + [2026] + list(range(2027, 2035)) + list(range(2035, 2043))
+    [1377] + list(range(2018, 2026)) + [2026] + list(range(2027, 2035)) + list(range(2035, 2043))
 )
 
 # Omission code per trial: 0 = intact, 1 = p2, 2 = p3, 3 = p4.

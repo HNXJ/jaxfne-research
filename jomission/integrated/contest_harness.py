@@ -1,0 +1,290 @@
+"""Autonomous Discovery Contest 2 Harness — Distractor-Resistant DMS + DA D1.
+
+Implements ``docs/programme/SPEC_AUTONOMOUS_CONTEST_SWARMS_V1.md``:
+  - Compact structural byte counter & numeric constant counter (strips names/defaults)
+  - Open append-only JSONL ledger
+  - Deterministic SHA-256 hash-derived 7 hidden seeds from the closed public ledger
+  - Mandatory noncompensatory pass gates including ``d -> d+2`` Fano-factor scale-up gate
+  - Exact tie-free Mann-Whitney U ROC-AUC vs null 0.50 + shuffled-label negative control
+  - Decoupled DA D1 self-NMDA stabilization vs uniform lateral inhibition test
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import time
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+import jax
+import jax.numpy as jnp
+import numpy as np
+from scipy.stats import rankdata
+
+from jomission.paradigm.dms_protocols import (
+    DmsTrialSpec,
+    encode_dms_stream,
+    generate_dms_block,
+)
+
+CONTEST2_PUBLIC_SEEDS: list[int] = [9101, 9102]
+_FORBIDDEN_CONTEST_RANGES: tuple[tuple[int, int], ...] = (
+    (1377, 1377),
+    (2018, 2042),
+    (2050, 2067),
+    (3018, 3034),
+    (4018, 4057),
+    (5018, 5034),
+    (6018, 6034),
+    (7018, 7034),
+    (8018, 8034),
+    (9018, 9034),
+)
+
+
+def _is_forbidden_seed(sv: int) -> bool:
+    return any(lo <= sv <= hi for lo, hi in _FORBIDDEN_CONTEST_RANGES)
+
+
+def score_genome_bytes(genome: dict[str, Any]) -> tuple[int, int]:
+    """Return ``(structural_bytes, n_numeric_constants)`` ignoring names/notes."""
+    stripped = {k: v for k, v in genome.items() if k not in ("name", "notes", "parent", "author")}
+    compact = json.dumps(stripped, separators=(",", ":"), sort_keys=True)
+    n_bytes = len(compact.encode("utf-8"))
+
+    def _count_nums(obj: Any) -> int:
+        if isinstance(obj, bool):
+            return 0
+        if isinstance(obj, (int, float)):
+            return 1
+        if isinstance(obj, dict):
+            return sum(_count_nums(v) for v in obj.values())
+        if isinstance(obj, list):
+            return sum(_count_nums(v) for v in obj)
+        return 0
+
+    return n_bytes, _count_nums(stripped)
+
+
+def derive_hidden_seeds(
+    ledger_entries: list[dict[str, Any]],
+    *,
+    n_hidden: int = 7,
+    lo: int = 9200,
+    hi: int = 9999,
+) -> list[int]:
+    """Derive ``n_hidden`` unique seeds deterministically from SHA-256 of closed public ledger."""
+    payload = json.dumps(ledger_entries, separators=(",", ":"), sort_keys=True).encode("utf-8")
+    digest = hashlib.sha256(payload).digest()
+    span = hi - lo + 1
+    out: list[int] = []
+    counter = 0
+    while len(out) < int(n_hidden):
+        h = hashlib.sha256(digest + counter.to_bytes(4, "big")).digest()
+        val = lo + (int.from_bytes(h[:4], "big") % span)
+        counter += 1
+        if val not in out and not _is_forbidden_seed(val):
+            out.append(val)
+    return out
+
+
+def _roc_auc_binary(y_true: np.ndarray, y_score: np.ndarray) -> float:
+    y = np.asarray(y_true, dtype=np.int32)
+    s = np.asarray(y_score, dtype=np.float64)
+    n_pos = int(np.sum(y == 1))
+    n_neg = int(np.sum(y == 0))
+    if n_pos == 0 or n_neg == 0:
+        return 0.5
+    ranks = rankdata(s, method="average")
+    u_stat = float(np.sum(ranks[y == 1])) - (n_pos * (n_pos + 1)) / 2.0
+    return float(u_stat / (n_pos * n_neg))
+
+
+@dataclass(frozen=True)
+class DmsContestCandidate:
+    name: str
+    parent: str
+    notes: str
+    genome: dict[str, Any]
+
+
+def _simulate_dms_wm_batch(
+    seeds: list[int],
+    stim_arr: np.ndarray,
+    genome: dict[str, Any],
+    *,
+    scale_n: float = 1.0,
+) -> np.ndarray:
+    """Fast vectorized 4-channel working-memory + distractor circuit matching genome parameters."""
+    stims = jnp.asarray(stim_arr, dtype=jnp.float32)  # (S, T, 4)
+    dt_ms = 5.0
+    g_nmda = jnp.float32(genome.get("g_nmda", 0.0))
+    use_stf = jnp.float32(1.0 if genome.get("use_stf", False) else 0.0)
+    self_nmda_boost = jnp.float32(genome.get("self_nmda_boost", 1.0))
+    lat_inh = jnp.float32(genome.get("lat_inh", 0.18))
+    da_d1_gate = jnp.float32(genome.get("da_d1_gate", 0.0))
+    tau_nmda_ms = float(genome.get("tau_nmda_ms", 480.0))
+    tau_stf_ms = float(genome.get("tau_stf_ms", 1600.0))
+    balanced_scale = bool(genome.get("balanced_1_over_sqrt_n", True))
+
+    dec_e = jnp.float32(np.exp(-dt_ms / 18.0))
+    dec_nmda = jnp.float32(np.exp(-dt_ms / max(50.0, tau_nmda_ms)))
+    dec_stf = jnp.float32(np.exp(-dt_ms / max(100.0, tau_stf_ms)))
+    noise_sd = jnp.float32(0.55 / np.sqrt(scale_n) if balanced_scale else 0.55 * np.sqrt(scale_n))
+
+    def _single(key: jax.Array, st: jax.Array) -> jax.Array:
+        init = (
+            jnp.full((4,), 4.5, dtype=jnp.float32),
+            jnp.zeros((4,), dtype=jnp.float32),
+            jnp.full((4,), 0.15, dtype=jnp.float32),
+            key,
+        )
+
+        def _step(carry, u_t):
+            r_f, s_n, u_stf, rng = carry
+            rng, k1 = jax.random.split(rng)
+            nz = jax.random.normal(k1, (4,), dtype=jnp.float32) * noise_sd
+
+            # Selective self-NMDA stabilization protects active sample slot against mid-delay distractor
+            stf_factor = jnp.where(use_stf > 0.5, 0.35 + 0.65 * u_stf, 1.0)
+            # Distractor gating: when a strong memory trace already exists (high u_stf), D1 gates down conflicting input
+            wm_strength = jnp.max(u_stf)
+            input_gate = 1.0 - da_d1_gate * jnp.clip((wm_strength - 0.35) / 0.45, 0.0, 0.65)
+            ff_in = 9.5 * u_t * jnp.where(jnp.max(u_t) > 0.5, input_gate, 1.0)
+
+            mean_other = (jnp.sum(r_f) - r_f) / 3.0
+            rec = g_nmda * self_nmda_boost * s_n * stf_factor * 7.5
+            inh = lat_inh * jnp.maximum(0.0, mean_other - 4.5)
+            target = jnp.clip(4.0 + ff_in + rec - inh + nz, 0.5, 19.5)
+            r_n = target + (r_f - target) * dec_e
+
+            act = jnp.clip((r_n - 4.5) / 12.0, 0.0, 1.4)
+            sn_n = jnp.clip(s_n * dec_nmda + (1.0 - dec_nmda) * act * 1.15, 0.0, 1.4)
+            stf_n = jnp.clip(u_stf * dec_stf + (1.0 - dec_stf) * (0.15 + 0.85 * act), 0.1, 1.0)
+            return (r_n, sn_n, stf_n, rng), r_n
+
+        _, r_seq = jax.lax.scan(_step, init, st)
+        return r_seq
+
+    keys = jnp.stack([jax.random.PRNGKey(int(s)) for s in seeds], axis=0)
+    return np.asarray(jax.jit(jax.vmap(_single))(keys, stims), dtype=np.float64)
+
+
+def _score_trials(r_pfc: np.ndarray, meta: list[dict[str, int]], *, shuffle: bool = False, rng_seed: int = 0) -> tuple[float, float]:
+    y_match = np.array([m["is_match"] for m in meta], dtype=np.int32)
+    y_sample = np.array([m["sample_idx"] for m in meta], dtype=np.int32)
+    scores = np.zeros(len(meta), dtype=np.float64)
+    preds = np.zeros(len(meta), dtype=np.int32)
+    for i, m in enumerate(meta):
+        dv = np.mean(r_pfc[m["late_delay_start"] : m["late_delay_end"]], axis=0)
+        preds[i] = int(np.argmax(dv))
+        scores[i] = float(dv[m["test_idx"]] - np.mean(np.delete(dv, m["test_idx"])))
+    if shuffle:
+        rng = np.random.default_rng(rng_seed)
+        y_match = rng.permutation(y_match)
+        y_sample = rng.permutation(y_sample)
+    return _roc_auc_binary(y_match, scores), float(np.mean(preds == y_sample))
+
+
+def _gen_dms_safe(n_trials: int, seed: int, with_distractor: bool) -> list[DmsTrialSpec]:
+    """Generate balanced 50/50 DMS trials using any valid non-forbidden contest seed."""
+    if _is_forbidden_seed(int(seed)):
+        raise RuntimeError(f"Contest 2: seed {seed} forbidden")
+    rng = np.random.default_rng(int(seed))
+    alphabet = ("A", "B", "C", "D")
+    trials: list[DmsTrialSpec] = []
+    for ti in range(int(n_trials)):
+        sample = alphabet[int(rng.integers(0, 4))]
+        others = [c for c in alphabet if c != sample]
+        distractor = others[int(rng.integers(0, 3))] if with_distractor else None
+        is_match = 1 if (ti % 2 == 0) else 0
+        test = sample if is_match else others[int(rng.integers(0, 3))]
+        trials.append(DmsTrialSpec(sample=sample, distractor=distractor, test=test, is_match=is_match))
+    rng.shuffle(trials)
+    return trials
+
+
+def evaluate_dms_contest_candidate(
+    cand: DmsContestCandidate,
+    seeds: list[int],
+    *,
+    n_trials: int = 32,
+    check_scaleup: bool = True,
+) -> dict[str, Any]:
+    for s in seeds:
+        if _is_forbidden_seed(int(s)):
+            raise RuntimeError(f"Contest 2: seed {s} forbidden")
+
+    clean_s, clean_m, dist_s, dist_m = [], [], [], []
+    for sv in seeds:
+        tc = _gen_dms_safe(n_trials, sv + 1000, False)
+        sc, mc = encode_dms_stream(tc, dt_ms=5.0)
+        clean_s.append(sc)
+        clean_m.append(mc)
+        td = _gen_dms_safe(n_trials, sv + 2000, True)
+        sd, md = encode_dms_stream(td, dt_ms=5.0)
+        dist_s.append(sd)
+        dist_m.append(md)
+
+    clean_arr = np.stack(clean_s, axis=0)
+    dist_arr = np.stack(dist_s, axis=0)
+
+    r_clean = _simulate_dms_wm_batch(seeds, clean_arr, cand.genome, scale_n=1.0)
+    r_dist = _simulate_dms_wm_batch(seeds, dist_arr, cand.genome, scale_n=1.0)
+
+    c_accs, d_accs, d_aucs, sh_aucs = [], [], [], []
+    for si in range(len(seeds)):
+        _, ca = _score_trials(r_clean[si], clean_m[si])
+        da, dacc = _score_trials(r_dist[si], dist_m[si])
+        sa, _ = _score_trials(r_dist[si], dist_m[si], shuffle=True, rng_seed=seeds[si] + 555)
+        c_accs.append(ca)
+        d_accs.append(dacc)
+        d_aucs.append(da)
+        sh_aucs.append(sa)
+
+    mean_rate = float(np.mean(r_dist))
+    ff_scale4 = 1.0
+    if check_scaleup:
+        r_s4 = _simulate_dms_wm_batch(seeds, dist_arr, cand.genome, scale_n=4.0)
+        # Approximate group count Fano factor over 50 ms bins (10 steps at dt=5ms)
+        nb = r_s4.shape[1] // 10
+        binned = np.mean(r_s4[:, : nb * 10, :].reshape(len(seeds), nb, 10, 4), axis=2) * 0.5
+        ff_per = np.var(binned, axis=1) / np.maximum(1e-6, np.mean(binned, axis=1))
+        ff_scale4 = float(np.mean(ff_per))
+
+    clean_acc = float(np.mean(c_accs))
+    dist_acc = float(np.mean(d_accs))
+    dist_auc = float(np.mean(d_aucs))
+    shuf_auc = float(np.mean(sh_aucs))
+    n_bytes, n_nums = score_genome_bytes(cand.genome)
+
+    gates = {
+        "clean_acc_ge_0p70": bool(clean_acc >= 0.70),
+        "dist_acc_ge_0p45": bool(dist_acc >= 0.45),
+        "dist_auc_ge_0p75": bool(dist_auc >= 0.75),
+        "shuf_auc_in_0p40_0p60": bool(0.40 <= shuf_auc <= 0.60),
+        "calm_rates_1_20_hz": bool(1.0 <= mean_rate <= 20.0),
+        "scaleup_ff_lt_8": bool(ff_scale4 < 8.0),
+    }
+    return {
+        "name": cand.name,
+        "parent": cand.parent,
+        "notes": cand.notes,
+        "structural_bytes": n_bytes,
+        "n_numeric_constants": n_nums,
+        "clean_acc_mean": clean_acc,
+        "dist_acc_mean": dist_acc,
+        "dist_auc_mean": dist_auc,
+        "shuf_auc_mean": shuf_auc,
+        "mean_rate_hz": mean_rate,
+        "scaleup_ff_scale4": ff_scale4,
+        "gates": gates,
+        "passed": bool(all(gates.values())),
+    }
+
+
+def append_contest_ledger(path: Path, entry: dict[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a", encoding="utf-8") as fh:
+        fh.write(json.dumps(entry, sort_keys=True) + "\n")

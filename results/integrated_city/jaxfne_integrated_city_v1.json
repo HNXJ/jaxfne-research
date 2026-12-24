@@ -1,0 +1,688 @@
+{
+  "schema": "jaxfne_integrated_city_v1",
+  "integrated_city_dev_seeds_8": [
+    7018,
+    7019,
+    7020,
+    7021,
+    7022,
+    7023,
+    7024,
+    7025
+  ],
+  "integrated_city_locked_seeds_8": [
+    7027,
+    7028,
+    7029,
+    7030,
+    7031,
+    7032,
+    7033,
+    7034
+  ],
+  "empirical_omission_data_accessed": false,
+  "elapsed_s": 34.57019948505331,
+  "invariants": {
+    "zero_dose_max_abs_delta": {
+      "propofol_0": 0.0,
+      "ketamine_0": 0.0,
+      "ach_0": 0.0,
+      "da_0": 0.0
+    },
+    "all_zero_dose_exact": true,
+    "radial_meg_vs_eeg": {
+      "max_abs_meg_radial_T_per_Am": 0.0,
+      "max_abs_meg_tangential_T_per_Am": 9.157904308074301e-06,
+      "max_abs_eeg_radial_V_per_Am": 321.34937539374624,
+      "radial_nullity_passed": true,
+      "eeg_sensitivity_passed": true,
+      "tangential_meg_sensitivity_passed": true,
+      "passed": true
+    },
+    "pk_open_mass_balance": {
+      "n_steps": 120,
+      "dt_s": 0.5,
+      "total_infused_mass": 10.0,
+      "retained_mass": 6.576659880376862,
+      "eliminated_mass": 3.4233309933107297,
+      "relative_mass_balance_error": 9.126312408014314e-07,
+      "final_c_effect": 0.6586510762153496,
+      "passed": true
+    },
+    "pk_closed_mass_balance": {
+      "init_mass": 10.0,
+      "final_mass": 10.000000000000002,
+      "relative_mass_balance_error": 1.7763568394002506e-16,
+      "passed": true
+    },
+    "kirchhoff_all_pass": true,
+    "parseval_all_pass": true,
+    "all_physics_pass": true
+  },
+  "conditions": {
+    "Baseline": {
+      "spk": {
+        "rate_e_hz_mean": 12.678125215927139,
+        "rate_e_hz_per_seed": [
+          12.725000215694308,
+          12.600000219419599,
+          12.375000206753612,
+          12.800000209361315,
+          12.800000222399829,
+          12.800000224262476,
+          12.325000198557973,
+          13.000000230967999
+        ],
+        "rate_pv_hz_mean": 34.08750053588301,
+        "rate_sst_hz_mean": 5.916666842997074,
+        "rate_vip_hz_mean": 1.875,
+        "fano_e_mean": 0.9541843614583583
+      },
+      "lfp": {
+        "rms_V": 3.912719018702042e-08,
+        "bands_V2": {
+          "delta": 4.539505622420452e-18,
+          "theta": 3.115343844478099e-18,
+          "alpha": 2.5200135085654502e-18,
+          "beta": 3.649947389691689e-18,
+          "gamma": 7.095262683189508e-18
+        },
+        "kirchhoff_max_abs_net_nA": 0.0,
+        "parseval_rel_err": 2.588232221393502e-16
+      },
+      "eeg": {
+        "rms_V": 1.4036230006970066e-12,
+        "bands_V2": {
+          "delta": 5.972719790682076e-26,
+          "theta": 2.8561614730503376e-26,
+          "alpha": 4.037998288802269e-26,
+          "beta": 4.2757090747510384e-26,
+          "gamma": 7.717329012335027e-26
+        }
+      },
+      "meg": {
+        "rms_T": 4.48186676698197e-19,
+        "bands_T2": {
+          "delta": 1.2189863552119436e-39,
+          "theta": 2.4506782783780606e-40,
+          "alpha": 1.8601168884604983e-40,
+          "beta": 1.6618083335669363e-40,
+          "gamma": 5.0109411091298866e-40
+        }
+      },
+      "modulation": {
+        "label": "Baseline",
+        "g_gabaa_mult": 1.0,
+        "tau_gabaa_mult": 1.0,
+        "g_nmda_e_mult": 1.0,
+        "g_nmda_pv_mult": 1.0,
+        "g_m_adapt_mult": 1.0,
+        "g_ee_lat_mult": 1.0,
+        "g_ff_l4_mult": 1.0,
+        "vip_drive_add": 0.0,
+        "g_da_d1_nmda_mult": 1.0,
+        "g_da_d1_gabaa_mult": 1.0,
+        "g_da_d2_gate_mult": 1.0
+      },
+      "delta_rate_e_hz_vs_baseline": 0.0
+    },
+    "Propofol_Low_1p5": {
+      "spk": {
+        "rate_e_hz_mean": 8.796875143190846,
+        "rate_e_hz_per_seed": [
+          8.875000149011612,
+          8.825000144541264,
+          8.625000149011612,
+          8.650000140070915,
+          8.625000137835741,
+          9.425000151619315,
+          8.275000128895044,
+          9.075000144541264
+        ],
+        "rate_pv_hz_mean": 33.537500529550016,
+        "rate_sst_hz_mean": 5.6666668355464935,
+        "rate_vip_hz_mean": 1.875,
+        "fano_e_mean": 1.151287489773428
+      },
+      "lfp": {
+        "rms_V": 5.765629084954474e-08,
+        "bands_V2": {
+          "delta": 3.52418432548698e-18,
+          "theta": 5.079920978789104e-18,
+          "alpha": 3.763033385196422e-18,
+          "beta": 8.81135204676222e-18,
+          "gamma": 2.067830547489259e-17
+        },
+        "kirchhoff_max_abs_net_nA": 0.0,
+        "parseval_rel_err": 2.457693779208882e-16
+      },
+      "eeg": {
+        "rms_V": 2.071626785518949e-12,
+        "bands_V2": {
+          "delta": 3.057950821046569e-26,
+          "theta": 4.272814090949009e-26,
+          "alpha": 5.108624984102047e-26,
+          "beta": 8.60877982263244e-26,
+          "gamma": 1.9756226799475496e-25
+        }
+      },
+      "meg": {
+        "rms_T": 6.538138484182628e-19,
+        "bands_T2": {
+          "delta": 1.4068001269762635e-39,
+          "theta": 3.1148581018532208e-40,
+          "alpha": 2.685802148686747e-40,
+          "beta": 2.9095856447926467e-40,
+          "gamma": 1.145416335965254e-39
+        }
+      },
+      "modulation": {
+        "label": "Propofol_Low_1p5",
+        "g_gabaa_mult": 1.5823529411764707,
+        "tau_gabaa_mult": 1.6617647058823528,
+        "g_nmda_e_mult": 1.0,
+        "g_nmda_pv_mult": 1.0,
+        "g_m_adapt_mult": 1.0,
+        "g_ee_lat_mult": 1.0,
+        "g_ff_l4_mult": 1.0,
+        "vip_drive_add": 0.0,
+        "g_da_d1_nmda_mult": 1.0,
+        "g_da_d1_gabaa_mult": 1.0,
+        "g_da_d2_gate_mult": 1.0
+      },
+      "delta_rate_e_hz_vs_baseline": -3.881250072736293
+    },
+    "Propofol_High_5p0": {
+      "spk": {
+        "rate_e_hz_mean": 0.08125000121071935,
+        "rate_e_hz_per_seed": [
+          0.025000000372529026,
+          0.05000000074505805,
+          0.05000000074505805,
+          0.12500000186264515,
+          0.07500000111758709,
+          0.07500000111758709,
+          0.17500000260770318,
+          0.07500000111758709
+        ],
+        "rate_pv_hz_mean": 32.612500512972474,
+        "rate_sst_hz_mean": 5.2500001564621925,
+        "rate_vip_hz_mean": 1.875,
+        "fano_e_mean": 1.0564285871705839
+      },
+      "lfp": {
+        "rms_V": 1.2044373200562512e-07,
+        "bands_V2": {
+          "delta": 1.3527099353669518e-17,
+          "theta": 1.80107719232211e-17,
+          "alpha": 1.0023456151518086e-17,
+          "beta": 4.5598821310146195e-17,
+          "gamma": 7.22454173814954e-17
+        },
+        "kirchhoff_max_abs_net_nA": 0.0,
+        "parseval_rel_err": 1.356012255183599e-16
+      },
+      "eeg": {
+        "rms_V": 4.136146985031593e-12,
+        "bands_V2": {
+          "delta": 1.367956744890459e-25,
+          "theta": 1.4938445257459957e-25,
+          "alpha": 1.0879992516395185e-25,
+          "beta": 3.4644014077090836e-25,
+          "gamma": 8.109105344044991e-25
+        }
+      },
+      "meg": {
+        "rms_T": 7.6029850035207335e-19,
+        "bands_T2": {
+          "delta": 4.7791606024583826e-40,
+          "theta": 7.518752546491568e-40,
+          "alpha": 5.2897957885381365e-40,
+          "beta": 1.4900524699360157e-39,
+          "gamma": 5.7785422338349335e-39
+        }
+      },
+      "modulation": {
+        "label": "Propofol_High_5p0",
+        "g_gabaa_mult": 2.7600000000000002,
+        "tau_gabaa_mult": 3.0,
+        "g_nmda_e_mult": 1.0,
+        "g_nmda_pv_mult": 1.0,
+        "g_m_adapt_mult": 1.0,
+        "g_ee_lat_mult": 1.0,
+        "g_ff_l4_mult": 1.0,
+        "vip_drive_add": 0.0,
+        "g_da_d1_nmda_mult": 1.0,
+        "g_da_d1_gabaa_mult": 1.0,
+        "g_da_d2_gate_mult": 1.0
+      },
+      "delta_rate_e_hz_vs_baseline": -12.59687521471642
+    },
+    "Ketamine_Subanes_0p25": {
+      "spk": {
+        "rate_e_hz_mean": 12.675000217277557,
+        "rate_e_hz_per_seed": [
+          12.775000210851431,
+          12.625000214204192,
+          12.375000206753612,
+          12.775000223889947,
+          12.750000230967999,
+          12.775000223889947,
+          12.400000203400849,
+          12.925000224262476
+        ],
+        "rate_pv_hz_mean": 33.850000533275306,
+        "rate_sst_hz_mean": 5.937500176951289,
+        "rate_vip_hz_mean": 1.875,
+        "fano_e_mean": 0.9891008596075055
+      },
+      "lfp": {
+        "rms_V": 3.899504205622402e-08,
+        "bands_V2": {
+          "delta": 5.3002580648112765e-18,
+          "theta": 3.119272615260025e-18,
+          "alpha": 2.1376345514193195e-18,
+          "beta": 3.617736689925476e-18,
+          "gamma": 8.414408123768435e-18
+        },
+        "kirchhoff_max_abs_net_nA": 0.0,
+        "parseval_rel_err": 0.0
+      },
+      "eeg": {
+        "rms_V": 1.387877471230134e-12,
+        "bands_V2": {
+          "delta": 6.460642332740735e-26,
+          "theta": 2.6474273324712485e-26,
+          "alpha": 3.15153361889886e-26,
+          "beta": 3.679570223553392e-26,
+          "gamma": 7.87039782770857e-26
+        }
+      },
+      "meg": {
+        "rms_T": 4.495386727762323e-19,
+        "bands_T2": {
+          "delta": 1.2706776540491163e-39,
+          "theta": 2.4858540876495567e-40,
+          "alpha": 1.856736243964076e-40,
+          "beta": 1.7019144753848627e-40,
+          "gamma": 4.936366967038542e-40
+        }
+      },
+      "modulation": {
+        "label": "Ketamine_Subanes_0p25",
+        "g_gabaa_mult": 1.0,
+        "tau_gabaa_mult": 1.0,
+        "g_nmda_e_mult": 0.9261913995685422,
+        "g_nmda_pv_mult": 0.575,
+        "g_m_adapt_mult": 1.0,
+        "g_ee_lat_mult": 1.0,
+        "g_ff_l4_mult": 1.0,
+        "vip_drive_add": 0.0,
+        "g_da_d1_nmda_mult": 1.0,
+        "g_da_d1_gabaa_mult": 1.0,
+        "g_da_d2_gate_mult": 1.0
+      },
+      "delta_rate_e_hz_vs_baseline": -0.003124998649582267
+    },
+    "Ketamine_Anes_2p5": {
+      "spk": {
+        "rate_e_hz_mean": 12.687500212574378,
+        "rate_e_hz_per_seed": [
+          12.575000204145908,
+          12.575000209733844,
+          12.400000203400849,
+          12.800000211223958,
+          12.925000216811895,
+          12.800000220537186,
+          12.425000203773378,
+          13.000000230967999
+        ],
+        "rate_pv_hz_mean": 33.662500529550016,
+        "rate_sst_hz_mean": 5.895833509042859,
+        "rate_vip_hz_mean": 1.875,
+        "fano_e_mean": 0.9752200910541342
+      },
+      "lfp": {
+        "rms_V": 3.8660700084460555e-08,
+        "bands_V2": {
+          "delta": 5.428330023125465e-18,
+          "theta": 2.9693216942806456e-18,
+          "alpha": 2.2545647044508152e-18,
+          "beta": 4.222626405374201e-18,
+          "gamma": 8.863301447655852e-18
+        },
+        "kirchhoff_max_abs_net_nA": 0.0,
+        "parseval_rel_err": 3.482228461029402e-16
+      },
+      "eeg": {
+        "rms_V": 1.4085617043703671e-12,
+        "bands_V2": {
+          "delta": 7.494991687800389e-26,
+          "theta": 2.96379747398099e-26,
+          "alpha": 3.2410585895023165e-26,
+          "beta": 4.1740703795655734e-26,
+          "gamma": 7.913683462938433e-26
+        }
+      },
+      "meg": {
+        "rms_T": 4.381320394164104e-19,
+        "bands_T2": {
+          "delta": 1.156728667232837e-39,
+          "theta": 2.3723051559392038e-40,
+          "alpha": 1.9534160352484917e-40,
+          "beta": 1.7730578890438611e-40,
+          "gamma": 4.6620911172804855e-40
+        }
+      },
+      "modulation": {
+        "label": "Ketamine_Anes_2p5",
+        "g_gabaa_mult": 1.0,
+        "tau_gabaa_mult": 1.0,
+        "g_nmda_e_mult": 0.3621270460747382,
+        "g_nmda_pv_mult": 0.17605541552695825,
+        "g_m_adapt_mult": 1.0,
+        "g_ee_lat_mult": 1.0,
+        "g_ff_l4_mult": 1.0,
+        "vip_drive_add": 0.0,
+        "g_da_d1_nmda_mult": 1.0,
+        "g_da_d1_gabaa_mult": 1.0,
+        "g_da_d2_gate_mult": 1.0
+      },
+      "delta_rate_e_hz_vs_baseline": 0.009374996647238731
+    },
+    "ACh_High_0p8": {
+      "spk": {
+        "rate_e_hz_mean": 31.528125638142228,
+        "rate_e_hz_per_seed": [
+          31.450000619515777,
+          31.600000655278563,
+          31.275000633671883,
+          31.50000064447522,
+          31.500000610947613,
+          31.825000619515777,
+          31.250000653788447,
+          31.825000667944554
+        ],
+        "rate_pv_hz_mean": 36.33750057313591,
+        "rate_sst_hz_mean": 5.958333510905504,
+        "rate_vip_hz_mean": 14.25,
+        "fano_e_mean": 0.4464963784328936
+      },
+      "lfp": {
+        "rms_V": 3.991756286526124e-08,
+        "bands_V2": {
+          "delta": 6.377387165862771e-18,
+          "theta": 2.0391367820451612e-18,
+          "alpha": 1.6055270450044572e-18,
+          "beta": 3.1723105991758865e-18,
+          "gamma": 5.023813845909208e-18
+        },
+        "kirchhoff_max_abs_net_nA": 0.0,
+        "parseval_rel_err": 0.0
+      },
+      "eeg": {
+        "rms_V": 1.4323745226286467e-12,
+        "bands_V2": {
+          "delta": 6.113570013638455e-26,
+          "theta": 1.6405686115326689e-26,
+          "alpha": 2.5456557127112207e-26,
+          "beta": 2.281078921377792e-26,
+          "gamma": 5.876447936309915e-26
+        }
+      },
+      "meg": {
+        "rms_T": 4.482028150012119e-19,
+        "bands_T2": {
+          "delta": 9.080129834773758e-40,
+          "theta": 3.903637849651423e-40,
+          "alpha": 2.0158693055887437e-40,
+          "beta": 2.057669749420545e-40,
+          "gamma": 3.2961056952763016e-40
+        }
+      },
+      "modulation": {
+        "label": "ACh_High_0p8",
+        "g_gabaa_mult": 1.0,
+        "tau_gabaa_mult": 1.0,
+        "g_nmda_e_mult": 1.0,
+        "g_nmda_pv_mult": 1.0,
+        "g_m_adapt_mult": 0.5717721250649255,
+        "g_ee_lat_mult": 0.736475153886108,
+        "g_ff_l4_mult": 1.329406057642365,
+        "vip_drive_add": 0.1647030288211825,
+        "g_da_d1_nmda_mult": 1.0,
+        "g_da_d1_gabaa_mult": 1.0,
+        "g_da_d2_gate_mult": 1.0
+      },
+      "delta_rate_e_hz_vs_baseline": 18.85000042221509
+    },
+    "DA_Optimal_D1_0p5": {
+      "spk": {
+        "rate_e_hz_mean": 20.556250375695527,
+        "rate_e_hz_per_seed": [
+          20.375000385567546,
+          20.600000388920307,
+          20.525000363588333,
+          20.600000388920307,
+          20.425000371411443,
+          20.850000366568565,
+          20.175000365823507,
+          20.900000374764204
+        ],
+        "rate_pv_hz_mean": 34.97500054910779,
+        "rate_sst_hz_mean": 6.250000186264515,
+        "rate_vip_hz_mean": 1.875,
+        "fano_e_mean": 0.7006289818010853
+      },
+      "lfp": {
+        "rms_V": 4.570452617858959e-08,
+        "bands_V2": {
+          "delta": 7.854327690765883e-18,
+          "theta": 3.3692017096975317e-18,
+          "alpha": 1.402218295429762e-18,
+          "beta": 4.691847131423008e-18,
+          "gamma": 1.1109181613869945e-17
+        },
+        "kirchhoff_max_abs_net_nA": 0.0,
+        "parseval_rel_err": 3.715134883044666e-16
+      },
+      "eeg": {
+        "rms_V": 1.6529099227679386e-12,
+        "bands_V2": {
+          "delta": 5.364461126670409e-26,
+          "theta": 2.7961674157606e-26,
+          "alpha": 2.3796485706982053e-26,
+          "beta": 4.2166240711255033e-26,
+          "gamma": 9.107230398931249e-26
+        }
+      },
+      "meg": {
+        "rms_T": 5.087189376078198e-19,
+        "bands_T2": {
+          "delta": 1.1705918819409729e-39,
+          "theta": 1.9236511283540526e-40,
+          "alpha": 1.3366021771006358e-40,
+          "beta": 2.897261314908218e-40,
+          "gamma": 6.7939262785141156e-40
+        }
+      },
+      "modulation": {
+        "label": "DA_Optimal_D1_0p5",
+        "g_gabaa_mult": 1.0,
+        "tau_gabaa_mult": 1.0,
+        "g_nmda_e_mult": 1.0,
+        "g_nmda_pv_mult": 1.0,
+        "g_m_adapt_mult": 1.0,
+        "g_ee_lat_mult": 1.0,
+        "g_ff_l4_mult": 1.0,
+        "vip_drive_add": 0.0,
+        "g_da_d1_nmda_mult": 1.45,
+        "g_da_d1_gabaa_mult": 1.3,
+        "g_da_d2_gate_mult": 1.1409881780357698
+      },
+      "delta_rate_e_hz_vs_baseline": 7.878125159768388
+    },
+    "DA_Excess_D1_1p8": {
+      "spk": {
+        "rate_e_hz_mean": 29.55937559227459,
+        "rate_e_hz_per_seed": [
+          29.525000574067235,
+          29.600000604987144,
+          29.27500057406723,
+          29.750000596046448,
+          29.425000596791506,
+          29.650000588968396,
+          29.475000608712435,
+          29.77500059455633
+        ],
+        "rate_pv_hz_mean": 36.075000571087,
+        "rate_sst_hz_mean": 6.604166863486171,
+        "rate_vip_hz_mean": 1.875,
+        "fano_e_mean": 0.5903890524683141
+      },
+      "lfp": {
+        "rms_V": 4.3901515774959846e-08,
+        "bands_V2": {
+          "delta": 7.130967400888083e-18,
+          "theta": 2.692930073709427e-18,
+          "alpha": 1.3937941422217638e-18,
+          "beta": 3.553063717356462e-18,
+          "gamma": 7.554745896942129e-18
+        },
+        "kirchhoff_max_abs_net_nA": 0.0,
+        "parseval_rel_err": 2.528611944219245e-16
+      },
+      "eeg": {
+        "rms_V": 1.5539489646183385e-12,
+        "bands_V2": {
+          "delta": 8.928578023823527e-26,
+          "theta": 2.998047081338356e-26,
+          "alpha": 2.873067681108384e-26,
+          "beta": 2.1786865889456877e-26,
+          "gamma": 7.668003566823367e-26
+        }
+      },
+      "meg": {
+        "rms_T": 4.979086692579902e-19,
+        "bands_T2": {
+          "delta": 1.2042237275507608e-39,
+          "theta": 2.37924429192367e-40,
+          "alpha": 1.115101599675439e-40,
+          "beta": 2.108274876334933e-40,
+          "gamma": 3.3117645553860967e-40
+        }
+      },
+      "modulation": {
+        "label": "DA_Excess_D1_1p8",
+        "g_gabaa_mult": 1.0,
+        "tau_gabaa_mult": 1.0,
+        "g_nmda_e_mult": 1.0,
+        "g_nmda_pv_mult": 1.0,
+        "g_m_adapt_mult": 1.0,
+        "g_ee_lat_mult": 1.0,
+        "g_ff_l4_mult": 1.0,
+        "vip_drive_add": 0.0,
+        "g_da_d1_nmda_mult": 1.0,
+        "g_da_d1_gabaa_mult": 1.0,
+        "g_da_d2_gate_mult": 1.3152194631204268
+      },
+      "delta_rate_e_hz_vs_baseline": 16.881250376347452
+    },
+    "Ket0p25+Prop1p5": {
+      "spk": {
+        "rate_e_hz_mean": 8.856250144075602,
+        "rate_e_hz_per_seed": [
+          8.875000147148967,
+          8.92500014603138,
+          8.625000149011612,
+          8.725000141188502,
+          8.725000139325857,
+          9.475000152364373,
+          8.40000013075769,
+          9.100000146776436
+        ],
+        "rate_pv_hz_mean": 33.42500053253025,
+        "rate_sst_hz_mean": 5.6666668355464935,
+        "rate_vip_hz_mean": 1.875,
+        "fano_e_mean": 1.1576550403993622
+      },
+      "lfp": {
+        "rms_V": 5.754876009687591e-08,
+        "bands_V2": {
+          "delta": 3.2487073507579927e-18,
+          "theta": 4.6454945289806805e-18,
+          "alpha": 3.493280832394573e-18,
+          "beta": 9.636754815442309e-18,
+          "gamma": 2.0758455389581135e-17
+        },
+        "kirchhoff_max_abs_net_nA": 0.0,
+        "parseval_rel_err": 3.706653920872463e-16
+      },
+      "eeg": {
+        "rms_V": 2.075914152514582e-12,
+        "bands_V2": {
+          "delta": 2.4006172077097994e-26,
+          "theta": 3.6280045042214973e-26,
+          "alpha": 4.7647665199223275e-26,
+          "beta": 8.742288129902227e-26,
+          "gamma": 2.0692006948356234e-25
+        }
+      },
+      "meg": {
+        "rms_T": 6.512085493117331e-19,
+        "bands_T2": {
+          "delta": 1.30875618039358e-39,
+          "theta": 3.8667590284682795e-40,
+          "alpha": 3.1222369650821903e-40,
+          "beta": 3.5062718881301578e-40,
+          "gamma": 1.2876182227883275e-39
+        }
+      },
+      "modulation": {
+        "label": "Ket0p25+Prop1p5",
+        "g_gabaa_mult": 1.5823529411764707,
+        "tau_gabaa_mult": 1.6617647058823528,
+        "g_nmda_e_mult": 0.9261913995685422,
+        "g_nmda_pv_mult": 0.575,
+        "g_m_adapt_mult": 1.0,
+        "g_ee_lat_mult": 1.0,
+        "g_ff_l4_mult": 1.0,
+        "vip_drive_add": 0.0,
+        "g_da_d1_nmda_mult": 1.0,
+        "g_da_d1_gabaa_mult": 1.0,
+        "g_da_d2_gate_mult": 1.0
+      },
+      "delta_rate_e_hz_vs_baseline": -3.8218750718515366
+    }
+  },
+  "augmentation_invariance": {
+    "scale_1": {
+      "scale_n": 1.0,
+      "rate_e_hz_mean": 12.678125215927139,
+      "rate_pv_hz_mean": 34.08750053588301,
+      "fano_e_mean": 0.9541843614583583,
+      "lfp_rms_V": 3.912719018702042e-08
+    },
+    "scale_2": {
+      "scale_n": 2.0,
+      "rate_e_hz_mean": 12.564062746241689,
+      "rate_pv_hz_mean": 34.0250005973503,
+      "fano_e_mean": 0.9425508612692278,
+      "lfp_rms_V": 4.0499209908566914e-08
+    },
+    "scale_4": {
+      "scale_n": 4.0,
+      "rate_e_hz_mean": 12.451562760223169,
+      "rate_pv_hz_mean": 34.07812570198439,
+      "fano_e_mean": 0.9419320613108622,
+      "lfp_rms_V": 4.060565811133639e-08
+    }
+  },
+  "qualitative_checks": {
+    "propofol_high_suppresses_e": true,
+    "ketamine_subanes_disinhibits_vs_anes": false,
+    "ketamine_subanes_delta_e_hz": -0.003124998649582267,
+    "ketamine_anes_delta_e_hz": 0.009374996647238731,
+    "propofol_high_delta_e_hz": -12.59687521471642
+  }
+}

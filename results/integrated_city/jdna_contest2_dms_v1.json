@@ -1,0 +1,161 @@
+{
+  "schema": "jdna_contest2_dms_v1",
+  "empirical_omission_data_accessed": false,
+  "public_seeds": [
+    9101,
+    9102
+  ],
+  "hidden_seeds_hash_derived": [
+    9389,
+    9571,
+    9457,
+    9725,
+    9664,
+    9494,
+    9989
+  ],
+  "elapsed_s": 12.215164413908496,
+  "public_results": [
+    {
+      "name": "C0_NoWM_Control",
+      "parent": "root",
+      "notes": "Negative control: zero NMDA/STF working memory.",
+      "structural_bytes": 75,
+      "n_numeric_constants": 2,
+      "clean_acc_mean": 0.1875,
+      "dist_acc_mean": 0.0,
+      "dist_auc_mean": 0.251953125,
+      "shuf_auc_mean": 0.41796875,
+      "mean_rate_hz": 4.882483985436016,
+      "scaleup_ff_scale4": 0.8639708899275509,
+      "gates": {
+        "clean_acc_ge_0p70": false,
+        "dist_acc_ge_0p45": false,
+        "dist_auc_ge_0p75": false,
+        "shuf_auc_in_0p40_0p60": true,
+        "calm_rates_1_20_hz": true,
+        "scaleup_ff_lt_8": true
+      },
+      "passed": false,
+      "submission_idx": 0
+    },
+    {
+      "name": "C1_NMDA_Only",
+      "parent": "C0_NoWM_Control",
+      "notes": "NMDA reverberation without STF facilitation.",
+      "structural_bytes": 94,
+      "n_numeric_constants": 3,
+      "clean_acc_mean": 1.0,
+      "dist_acc_mean": 0.0,
+      "dist_auc_mean": 0.59375,
+      "shuf_auc_mean": 0.4765625,
+      "mean_rate_hz": 5.741478924795187,
+      "scaleup_ff_scale4": 1.2282920711127328,
+      "gates": {
+        "clean_acc_ge_0p70": true,
+        "dist_acc_ge_0p45": false,
+        "dist_auc_ge_0p75": false,
+        "shuf_auc_in_0p40_0p60": true,
+        "calm_rates_1_20_hz": true,
+        "scaleup_ff_lt_8": true
+      },
+      "passed": false,
+      "submission_idx": 1
+    },
+    {
+      "name": "C2_NMDA_STF_Base",
+      "parent": "C1_NMDA_Only",
+      "notes": "Baseline DMS v1 NMDA + STF.",
+      "structural_bytes": 111,
+      "n_numeric_constants": 4,
+      "clean_acc_mean": 1.0,
+      "dist_acc_mean": 0.0,
+      "dist_auc_mean": 0.59375,
+      "shuf_auc_mean": 0.451171875,
+      "mean_rate_hz": 5.223885866937095,
+      "scaleup_ff_scale4": 1.03958601873636,
+      "gates": {
+        "clean_acc_ge_0p70": true,
+        "dist_acc_ge_0p45": false,
+        "dist_auc_ge_0p75": false,
+        "shuf_auc_in_0p40_0p60": true,
+        "calm_rates_1_20_hz": true,
+        "scaleup_ff_lt_8": true
+      },
+      "passed": false,
+      "submission_idx": 2
+    },
+    {
+      "name": "C3_NMDA_STF_DA_UniformInh",
+      "parent": "C2_NMDA_STF_Base",
+      "notes": "DMS v1 uniform lateral inhibition boost (expected acc/AUC trade-off).",
+      "structural_bytes": 98,
+      "n_numeric_constants": 3,
+      "clean_acc_mean": 1.0,
+      "dist_acc_mean": 0.0,
+      "dist_auc_mean": 0.59375,
+      "shuf_auc_mean": 0.453125,
+      "mean_rate_hz": 5.034765253205385,
+      "scaleup_ff_scale4": 1.2661448993908726,
+      "gates": {
+        "clean_acc_ge_0p70": true,
+        "dist_acc_ge_0p45": false,
+        "dist_auc_ge_0p75": false,
+        "shuf_auc_in_0p40_0p60": true,
+        "calm_rates_1_20_hz": true,
+        "scaleup_ff_lt_8": true
+      },
+      "passed": false,
+      "submission_idx": 3
+    },
+    {
+      "name": "C4_NMDA_STF_DA_SelectiveRec",
+      "parent": "C3_NMDA_STF_DA_UniformInh",
+      "notes": "DA D1 selective self-NMDA stabilization + active distractor gating.",
+      "structural_bytes": 150,
+      "n_numeric_constants": 6,
+      "clean_acc_mean": 1.0,
+      "dist_acc_mean": 0.0,
+      "dist_auc_mean": 0.59375,
+      "shuf_auc_mean": 0.466796875,
+      "mean_rate_hz": 5.381578732331151,
+      "scaleup_ff_scale4": 1.0083138015445143,
+      "gates": {
+        "clean_acc_ge_0p70": true,
+        "dist_acc_ge_0p45": false,
+        "dist_auc_ge_0p75": false,
+        "shuf_auc_in_0p40_0p60": true,
+        "calm_rates_1_20_hz": true,
+        "scaleup_ff_lt_8": true
+      },
+      "passed": false,
+      "submission_idx": 4
+    },
+    {
+      "name": "C5_Compact_ScaleBalanced_STF",
+      "parent": "C4_NMDA_STF_DA_SelectiveRec",
+      "notes": "Minimal-byte parameter-shared selective NMDA+STF + D1 distractor gate.",
+      "structural_bytes": 48,
+      "n_numeric_constants": 2,
+      "clean_acc_mean": 1.0,
+      "dist_acc_mean": 0.0,
+      "dist_auc_mean": 0.59375,
+      "shuf_auc_mean": 0.453125,
+      "mean_rate_hz": 5.3133943397551775,
+      "scaleup_ff_scale4": 0.9988708618722304,
+      "gates": {
+        "clean_acc_ge_0p70": true,
+        "dist_acc_ge_0p45": false,
+        "dist_auc_ge_0p75": false,
+        "shuf_auc_in_0p40_0p60": true,
+        "calm_rates_1_20_hz": true,
+        "scaleup_ff_lt_8": true
+      },
+      "passed": false,
+      "submission_idx": 5
+    }
+  ],
+  "finalists_selected": [],
+  "hidden_results": [],
+  "winner": null
+}

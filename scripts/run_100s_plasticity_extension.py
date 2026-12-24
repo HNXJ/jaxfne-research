@@ -8,6 +8,7 @@ from dataclasses import replace
 import jaxfne as jtfne
 from jaxfne import Simulation, RuntimeConfig
 import jaxfne.hdp_network as hdp
+from jomission.harness.seals import check_unsealed_overwrite
 from jomission.network.builder import build_jomission_model
 from jomission.paradigm.spec import JOMISSION_PARADIGM, condition_to_stimulus_schedule
 from jomission.dynamics.plasticity_trajectory import (
@@ -177,6 +178,7 @@ def run_100s_extension():
         summaries[t_sec] = sm
 
     os.makedirs('results', exist_ok=True)
+    check_unsealed_overwrite('results/plasticity_100s_weights.npz')
     np.savez('results/plasticity_100s_weights.npz', **{f"w_{k}": v for k, v in weights.items()})
 
     print("\n=== RUNNING FROZEN FUNCTIONAL PROBES AT t=0, 10, 30, 60, 100 s ===")
@@ -241,6 +243,7 @@ def run_100s_extension():
         "probe_results": probe_results,
     }
 
+    check_unsealed_overwrite('results/plasticity_100s_extension_results.json')
     with open('results/plasticity_100s_extension_results.json', 'w') as f:
         json.dump(full_output, f, indent=2)
 

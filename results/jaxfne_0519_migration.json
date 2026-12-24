@@ -1,0 +1,55 @@
+{
+  "schema": "jomission.jaxfne_migration.v1",
+  "date_utc": "2026-12-24",
+  "authority": "PROMOTED: jaxfne 0.5.19 is the JaxFNE-Research (jomission) execution authority (owner directive 2026-12-23/24: keep every project up to date to latest published jaxfne; historical 0.5.8/0.5.17/0.5.18 receipts preserved unchanged).",
+  "engine_identity": "jaxfne 0.5.19, jax 0.10.2, backend=cpu, venv=/home/hamm/.venvs/jomission0519gpu (0.5.17 and 0.5.18 venvs kept intact)",
+  "wheel_provenance": {
+    "wheel_name": "jaxfne-0.5.19-py3-none-any.whl",
+    "wheel_sha256": "8f5a368dc60b98f8f510f9e582fab406301b7bdaa7c1e7e1fc8cfe708a10c65f",
+    "reference_digest": "488a5900ba045fc30600a31aefd73ea295274239b08d095feb43b310c539f75b",
+    "reference_py_files": 164,
+    "reference_file": "manifests/harness/jaxfne_reference.json"
+  },
+  "parity_vs_0518": {
+    "config_hash_0518": "05f3d334451c53d2",
+    "config_hash_0519": "05f3d334451c53d2",
+    "config_hash_exact_match": true,
+    "canonical_jdna_total_neurons": 1000,
+    "jdna_develop_ok": true,
+    "fractal_jdna": {
+      "importable": true,
+      "has_region_levels": true
+    },
+    "version_conditioning": "Historical 0.5.8, 0.5.17, and 0.5.18 receipts are preserved version-conditioned without retroactive re-execution."
+  },
+  "physics_invariants": {
+    "radial_meg_vs_eeg": {
+      "max_abs_meg_radial_T_per_Am": 0.0,
+      "max_abs_meg_tangential_T_per_Am": 9.157904308074301e-06,
+      "max_abs_eeg_radial_V_per_Am": 321.34937539374624,
+      "radial_nullity_passed": true,
+      "eeg_sensitivity_passed": true,
+      "tangential_meg_sensitivity_passed": true,
+      "passed": true
+    },
+    "pk_open_mass_balance": {
+      "n_steps": 120,
+      "dt_s": 0.5,
+      "total_infused_mass": 10.0,
+      "retained_mass": 6.576659880376862,
+      "eliminated_mass": 3.4233309933107297,
+      "relative_mass_balance_error": 9.126312408014314e-07,
+      "final_c_effect": 0.6586510762153496,
+      "passed": true
+    },
+    "pk_closed_mass_balance": {
+      "init_mass": 10.0,
+      "final_mass": 10.000000000000002,
+      "relative_mass_balance_error": 1.7763568394002506e-16,
+      "passed": true
+    },
+    "all_pass": true
+  },
+  "elapsed_s": 4.482920330017805,
+  "verdict": "PASS"
+}

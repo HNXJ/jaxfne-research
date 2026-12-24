@@ -541,8 +541,8 @@ def _extract_ecosystem_architecture(repo: Path) -> dict[str, Any]:
                 "name": "JaxFNE",
                 "repo": "HNXJ/jaxfne",
                 "url": "https://github.com/HNXJ/jaxfne",
-                "version": f"v{state.get('jaxfne_version', '0.5.17')} (pinned); v0.5.18 (dev tag)",
-                "ref": "13d516db (v0.5.17) / d03407ab (v0.5.18)",
+                "version": f"v{state.get('jaxfne_version', '0.5.18')} (published)",
+                "ref": "b065907a (v0.5.18 main) / d03407ab (v0.5.18 PyPI)",
                 "role": "JAX-native mathematical biophysics substrate: conductance LIF/AdEx, Soplata TC-RE, NMM, volume-conserved PK-PD, exact exponential & hybrid AD, CRN optimization.",
             },
             {

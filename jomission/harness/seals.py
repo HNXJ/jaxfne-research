@@ -21,6 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 REGISTRY = ROOT / "manifests" / "sealed_artifacts.json"
 ENV = "JOMISSION_ALLOW_SEAL_WRITE"
+OVERWRITE_ENV = "JOMISSION_ALLOW_OVERWRITE"
 WRITE_MODES = ("w", "a", "x", "+")
 
 _original_open = None
@@ -28,6 +29,10 @@ _original_open = None
 
 class SealedArtifactWriteError(RuntimeError):
     """Raised instead of overwriting a registered sealed artifact."""
+
+
+class UnsealedOverwriteError(FileExistsError):
+    """Raised instead of overwriting an existing unsealed output without authorization."""
 
 
 def sealed_paths() -> set[str]:
@@ -63,6 +68,24 @@ def check_write(path) -> None:
         f"{rel} is a registered sealed artifact (manifests/sealed_artifacts.json) and this process is "
         f"not authorized to rewrite it. Sealed evidence is rerun only under an authorized lineage: set "
         f"{ENV}={rel} for that run, or write to a new path.")
+
+
+def check_unsealed_overwrite(path) -> None:
+    """Enforce sealed immutability and refuse to overwrite an existing unsealed output by default.
+
+    Set JOMISSION_ALLOW_OVERWRITE=1 to permit overwriting an existing unsealed output.
+    This flag never bypasses sealed-artifact protection.
+    """
+    check_write(path)
+    p = Path(path)
+    if not p.exists():
+        return
+    if os.environ.get(OVERWRITE_ENV, "").strip().lower() in ("1", "true", "yes"):
+        return
+    raise UnsealedOverwriteError(
+        f"{p} already exists; refusing to overwrite without {OVERWRITE_ENV}=1 "
+        "(OPEN-69 overwrite guard)."
+    )
 
 
 def _guarded_open(file, mode="r", *args, **kwargs):

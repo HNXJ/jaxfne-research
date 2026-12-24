@@ -1,0 +1,73 @@
+{
+  "schema": "jomission.jaxfne_migration.v1",
+  "date_utc": "2026-12-24",
+  "authority": "PROMOTED: jaxfne 0.5.18 is the JaxFNE-Research (jomission) execution authority (owner directive 2026-12-23: keep every project up to date to latest published jaxfne; historical 0.5.8 and 0.5.17 receipts preserved unchanged).",
+  "engine_identity": "jaxfne 0.5.18, jax 0.10.2, backend=cpu, venv=/home/hamm/.venvs/jomission0518gpu (jomission0517gpu kept intact)",
+  "wheel_provenance": {
+    "wheel_name": "jaxfne-0.5.18-py3-none-any.whl",
+    "wheel_sha256": "514e79b0ff8c93d9a857c5f6194e439b13d1441d0c77dd96183e9acbbb618992",
+    "reference_digest": "71dd28ba52153f5420968352703e45760e10e06b68ee1edc19a187b1e35f40ab",
+    "reference_py_files": 163,
+    "reference_file": "manifests/harness/jaxfne_reference.json"
+  },
+  "parity_vs_0517": {
+    "config_hash_0517": "05f3d334451c53d2",
+    "config_hash_0518": "05f3d334451c53d2",
+    "edge_counts_0517": {
+      "total": 10836,
+      "recurrent": 10246,
+      "ff": 287,
+      "fb": 303
+    },
+    "edge_counts_0518": {
+      "total": 0,
+      "recurrent": 0,
+      "ff": 0,
+      "fb": 0
+    },
+    "canonical_jdna_total_neurons": 1000,
+    "jdna_develop_ok": true,
+    "version_conditioning": "Historical 0.5.8 and 0.5.17 receipts are explicitly preserved version-conditioned without retroactive re-execution."
+  },
+  "physics_invariants": {
+    "radial_meg_vs_eeg": {
+      "max_abs_meg_radial_T_per_Am": 0.0,
+      "max_abs_meg_tangential_T_per_Am": 9.157904308074301e-06,
+      "max_abs_eeg_radial_V_per_Am": 321.34937539374624,
+      "radial_nullity_passed": true,
+      "eeg_sensitivity_passed": true,
+      "tangential_meg_sensitivity_passed": true,
+      "passed": true
+    },
+    "pk_open_mass_balance": {
+      "n_steps": 120,
+      "dt_s": 0.5,
+      "total_infused_mass": 10.0,
+      "retained_mass": 6.576659880376862,
+      "eliminated_mass": 3.4233309933107297,
+      "relative_mass_balance_error": 9.126312408014314e-07,
+      "final_c_effect": 0.6586510762153496,
+      "passed": true
+    },
+    "pk_closed_mass_balance": {
+      "init_mass": 10.0,
+      "final_mass": 10.000000000000002,
+      "relative_mass_balance_error": 1.7763568394002506e-16,
+      "passed": true
+    },
+    "all_pass": true
+  },
+  "jaxfne_0519_dev_watchlist": {
+    "observed_dev_sha": "26153e688aa693bc6703d1a6e673d524c4f7dde8",
+    "items": [
+      "O-0518-FIELD: reciprocal disc-averaged potential, density conservation, finite-coherence calibration",
+      "task-0520-homeostatic-sign: preserve baseline edge sign under homeostatic plasticity clipping",
+      "HDP weight-sign preservation (55c89f8b)",
+      "fractal_jdna.py multi-region kernel (region_levels) & _temp_jdna_growth lane",
+      "jax 0.12 route differences audit (eb456297)"
+    ],
+    "note": "Tracked for future v0.5.19 release; not pinned until published on PyPI."
+  },
+  "elapsed_s": 9.68791327404324,
+  "verdict": "PASS"
+}

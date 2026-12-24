@@ -184,8 +184,12 @@ def _train_three_factor_condition(
 
 def simulate_three_factor_learning_mechanisms(seed: int = 2025) -> dict[str, Any]:
     """Run S1-S7 reduced rate-plasticity suite on dev_starts_2025 (zero spiking sims, seed 2025 ONLY)."""
-    if seed == 2026:
+    if int(seed) == 2026:
         raise ValueError("Held-out seed 2026 must never be used.")
+    if int(seed) == 1377:
+        raise ValueError(
+            "Held-out seed 1377 is locked (docs/AUTHORITY_RULING_2026-12-22_FIXATION_HELDOUT_SEED.md)."
+        )
 
     specs = [
         ("S1_static", "case2", 0.0, 0.40, False, False),

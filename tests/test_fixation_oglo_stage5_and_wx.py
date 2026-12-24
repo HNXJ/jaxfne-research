@@ -76,3 +76,55 @@ def test_stage5_receipt_invariants_and_targets() -> None:
 
     for k, p_holm in r["primary_holm_p_sf"].items():
         assert p_holm < 0.05, (k, p_holm)
+
+
+def test_wx_corresp_v1_receipt_invariants() -> None:
+    wx_path = ROOT / "results" / "fixation_boat" / "fixation_glo_wx_corresp_v1.json"
+    r = json.loads(wx_path.read_text(encoding="utf-8"))
+    assert r["schema"] == "fixation_glo_wx_corresp_v1"
+    assert r["frozen_reference_sha"] == "2f8b1ac9"
+    assert r["wx_ext_dev_seeds_8"] == WX_EXT_DEV_8
+    assert r["zero_omissions_verified"] is True
+    assert r["empirical_omission_data_accessed"] is False
+
+    # Preserved verbatim: C0 passes, C1 fails PFC_tgt_dP4 < 30 Hz, C2 passes all guardrails
+    assert r["arms"]["WX_C0_Frozen_B8A_Ref"]["guardrails"]["all_pass"] is True
+    assert r["arms"]["WX_C1_V1_MS_Gain_Matched"]["guardrails"]["PFC_tgt_dP4_lt_30_hz"] is False
+    assert r["arms"]["WX_C1_V1_MS_Gain_Matched"]["guardrails"]["all_pass"] is False
+    assert r["arms"]["WX_C2_V1_SS_Recurrent"]["guardrails"]["all_pass"] is True
+
+    # Both paired m=2 contrasts clear exact Holm floor 2/128 = 0.015625
+    assert r["primary_holm_p_sf"]["c1_minus_c0_V1_S_minus_M"] == pytest.approx(0.015625)
+    assert r["primary_holm_p_sf"]["c2_minus_c0_V1_S_minus_M"] == pytest.approx(0.015625)
+    assert r["primary_contrasts_m2"]["c1_minus_c0_V1_S_minus_M"]["n_seeds_above_null"] == 8
+    assert r["primary_contrasts_m2"]["c2_minus_c0_V1_S_minus_M"]["n_seeds_above_null"] == 8
+
+
+def test_fixation_oglo_blind_manuscript_integrity() -> None:
+    import re
+
+    ms_dir = ROOT / "paper" / "jomission_fixation_oglo"
+    pdf_path = ms_dir / "main.pdf"
+    assert pdf_path.exists() and pdf_path.stat().st_size > 100_000
+
+    tex = (ms_dir / "main.tex").read_text(encoding="utf-8")
+    assert r"\author{}" in tex
+    assert r"\date{}" in tex
+    for token in ("0.05469", "-0.547", "19.119", "0.05001", "empirical\\_omission\\_data\\_accessed", "phenomenological"):
+        assert token in tex, f"Missing disclosure token: {token}"
+
+    for fig_name in (
+        "fig_oglo_1_paradox_and_mechanisms.png",
+        "fig_oglo_2_3area_blind_confirm.png",
+        "fig_oglo_3_5area_ioi_bias_and_repair.png",
+        "fig_oglo_4_5area_stage5_contrasts_and_limits.png",
+    ):
+        fp = ms_dir / "figures" / fig_name
+        assert fp.exists() and fp.stat().st_size > 50_000, fig_name
+        assert fig_name in tex
+
+    bib_text = (ms_dir / "refs.bib").read_text(encoding="utf-8")
+    bib_keys = set(re.findall(r"@\w+\{([^,\s]+),", bib_text))
+    cited_groups = re.findall(r"\\cite\w*\{([^}]+)\}", tex)
+    cited_keys = {k.strip() for grp in cited_groups for k in grp.split(",")}
+    assert cited_keys == bib_keys, f"uncited={bib_keys - cited_keys}, undefined={cited_keys - bib_keys}"

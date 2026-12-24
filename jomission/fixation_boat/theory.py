@@ -265,8 +265,12 @@ def qualify_statistical_design(
     seed: int = 2025,
 ) -> dict[str, Any]:
     """Qualify paired-bootstrap + Holm engine (seed 2025 ONLY) for FWER, power, and MDE."""
-    if seed == 2026:
+    if int(seed) == 2026:
         raise ValueError("Held-out seed 2026 must never be used for statistical qualification.")
+    if int(seed) == 1377:
+        raise ValueError(
+            "Held-out seed 1377 is locked (docs/AUTHORITY_RULING_2026-12-22_FIXATION_HELDOUT_SEED.md)."
+        )
     rng = np.random.default_rng(seed)
 
     # 1. Empirical FWER under global null (Delta = 0 across all m=7 contrasts)
@@ -354,8 +358,12 @@ def qualify_sign_flip_vs_bootstrap(
     seed: int = 2025,
 ) -> dict[str, Any]:
     """Compare paired sign-flip permutation + Holm vs percentile bootstrap + Holm (seed 2025 ONLY)."""
-    if seed == 2026:
+    if int(seed) == 2026:
         raise ValueError("Held-out seed 2026 must never be used for statistical qualification.")
+    if int(seed) == 1377:
+        raise ValueError(
+            "Held-out seed 1377 is locked (docs/AUTHORITY_RULING_2026-12-22_FIXATION_HELDOUT_SEED.md)."
+        )
     rng = np.random.default_rng(seed)
 
     boot_false = 0
@@ -430,8 +438,12 @@ def noisy_closed_loop_margins(
     seed: int = 2025,
 ) -> dict[str, Any]:
     """Steady-state RMS fixation error under delayed PD + opponent decoder noise & actuator saturation."""
-    if seed == 2026:
+    if int(seed) == 2026:
         raise ValueError("Held-out seed 2026 must never be used.")
+    if int(seed) == 1377:
+        raise ValueError(
+            "Held-out seed 1377 is locked (docs/AUTHORITY_RULING_2026-12-22_FIXATION_HELDOUT_SEED.md)."
+        )
     delay_steps = max(0, int(round(tau_delay_s / dt_s)))
     n_steps = int(round(12.0 / dt_s))
     tail_start = int(round(4.0 / dt_s))

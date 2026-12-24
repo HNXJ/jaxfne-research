@@ -42,8 +42,14 @@ THETA_SIGMA = 0.055
 
 
 def guard_seed(seed: int) -> None:
-    if int(seed) == 2026:
+    s = int(seed)
+    if s == 2026:
         raise RuntimeError("Seed 2026 strictly locked")
+    if s == 1377:
+        raise RuntimeError(
+            "Seed 1377 strictly locked (Fixation S1-S8 held-out seed; "
+            "docs/AUTHORITY_RULING_2026-12-22_FIXATION_HELDOUT_SEED.md)"
+        )
 
 
 def assert_omission_free(streams_per_seed: list[list[tuple[str, str, str, str]]]) -> None:
