@@ -15,7 +15,7 @@ Top-level `paper/` keeps **one active folder per drafted programme**; all 22 old
 
 ## Integrated Ecosystem & Collaborator Package
 
-- **Architecture:** `OCMA-Research` (`HNXJ/ocma`, `v0.1.0`, methodology) → `JaxFNE` (`HNXJ/jaxfne`, `v0.5.17` pinned authority / `v0.5.18` tagged on `dev`, computational framework) → `JaxFNE-Research` (`HNXJ/jaxfne-research`, `jomission==0.1.0`, scientific application).
+- **Architecture:** `OCMA-Research` (`HNXJ/ocma`, `v0.1.0`, methodology) → `JaxFNE` (`HNXJ/jaxfne`, `v0.5.18` published execution authority, `main@b065907a` / PyPI `d03407ab`; historical `0.5.8`/`0.5.17` receipts preserved version-conditioned, computational framework) → `JaxFNE-Research` (`HNXJ/jaxfne-research`, `jomission==0.1.0`, scientific application).
 - **Multiscale Propofol v8 Three-Document Collaborator Package (`DRAFT FOR OWNER REVIEW ONLY — DO NOT SEND EXTERNALLY`):**
   1. [Executive Update & Email Draft (`EMAIL_REPLY_DRAFT_JASON_ANDRE_PROPOFOL_V8.md`)](../docs/programme/EMAIL_REPLY_DRAFT_JASON_ANDRE_PROPOFOL_V8.md)
   2. [Consolidated Technical Package (`COLLABORATOR_TECHNICAL_PACKAGE_PROPOFOL_V1.md`)](../docs/programme/COLLABORATOR_TECHNICAL_PACKAGE_PROPOFOL_V1.md)
