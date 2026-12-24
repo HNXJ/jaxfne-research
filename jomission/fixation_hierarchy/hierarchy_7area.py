@@ -75,6 +75,9 @@ class Hierarchy7Config:
     use_nmda: bool = True
     use_stf: bool = False
     use_context_pe: bool = True
+    # Backward-compatible Fixation Automata v2 upgrades (default False -> exact v1/Stage6/6b parity)
+    use_transition_predictor: bool = False
+    use_wm_hierarchy_gate: bool = False
     # Calibrated causal Schmitt-IOI tracker (for OGLO)
     schmitt_on_th: float = 0.80
     schmitt_off_th: float = 0.04

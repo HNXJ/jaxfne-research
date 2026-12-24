@@ -1,2 +1,3 @@
 import FixationGloLean.ClosedLoopStability
 import FixationGloLean.OgloTheorems
+import FixationGloLean.FixationV2Theorems
