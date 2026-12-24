@@ -1,0 +1,39 @@
+all eight classes: n=1280
+  plain     mlp a0.1       logloss 0.745 acc(>1.3) 0.895 false alarm 0.406 as {'w_ee': 1, 'w_ei': 3, 'b_pA': 10, 'tau_i_ms': 1, 'delay_ms': 50}
+  plain     mlp a0.3       logloss 0.645 acc(>1.3) 0.908 false alarm 0.412 as {'w_ee': 1, 'w_ei': 2, 'b_pA': 5, 'delay_ms': 58}
+  plain     mlp a1.0       logloss 0.610 acc(>1.3) 0.915 false alarm 0.419 as {'w_ei': 1, 'b_pA': 4, 'delay_ms': 62}
+  plain     mlp a3.0       logloss 0.696 acc(>1.3) 0.886 false alarm 0.362 as {'b_pA': 2, 'delay_ms': 56}
+  plain     logistic C0.003 logloss 1.958 acc(>1.3) 0.398 false alarm 0.794 as {'w_ee': 4, 'w_ei': 7, 'w_ie': 9, 'w_ii': 9, 'b_pA': 37, 'tau_i_ms': 26, 'delay_ms': 35}
+  plain     logistic C0.01 logloss 1.910 acc(>1.3) 0.424 false alarm 0.806 as {'w_ee': 4, 'w_ei': 12, 'w_ie': 12, 'w_ii': 13, 'b_pA': 37, 'tau_i_ms': 22, 'delay_ms': 29}
+  plain     logistic C0.03 logloss 1.889 acc(>1.3) 0.414 false alarm 0.825 as {'w_ee': 6, 'w_ei': 21, 'w_ie': 12, 'w_ii': 12, 'b_pA': 43, 'tau_i_ms': 16, 'delay_ms': 22}
+  plain     logistic C0.1  logloss 1.932 acc(>1.3) 0.409 false alarm 0.869 as {'w_ee': 9, 'w_ei': 21, 'w_ie': 15, 'w_ii': 11, 'b_pA': 43, 'tau_i_ms': 20, 'delay_ms': 20}
+  plain     logistic C0.3  logloss 2.072 acc(>1.3) 0.411 false alarm 0.856 as {'w_ee': 9, 'w_ei': 23, 'w_ie': 13, 'w_ii': 11, 'b_pA': 39, 'tau_i_ms': 22, 'delay_ms': 20}
+  direction mlp a0.1       logloss 0.623 acc(>1.3) 0.917 false alarm 0.375 as {'w_ee': 3, 'w_ei': 2, 'b_pA': 4, 'tau_i_ms': 3, 'delay_ms': 48}
+  direction mlp a0.3       logloss 0.561 acc(>1.3) 0.915 false alarm 0.312 as {'w_ee': 3, 'w_ei': 2, 'b_pA': 3, 'tau_i_ms': 1, 'delay_ms': 41}
+  direction mlp a1.0       logloss 0.548 acc(>1.3) 0.926 false alarm 0.275 as {'w_ee': 3, 'w_ei': 1, 'b_pA': 2, 'tau_i_ms': 1, 'delay_ms': 37}
+  direction mlp a3.0       logloss 0.633 acc(>1.3) 0.912 false alarm 0.194 as {'b_pA': 1, 'tau_i_ms': 2, 'delay_ms': 28}
+  direction logistic C0.003 logloss 1.399 acc(>1.3) 0.836 false alarm 0.406 as {'delay_ms': 65}
+  direction logistic C0.01 logloss 1.045 acc(>1.3) 0.892 false alarm 0.350 as {'delay_ms': 56}
+  direction logistic C0.03 logloss 0.802 acc(>1.3) 0.906 false alarm 0.344 as {'w_ee': 2, 'delay_ms': 53}
+  direction logistic C0.1  logloss 0.660 acc(>1.3) 0.908 false alarm 0.331 as {'w_ee': 2, 'w_ii': 1, 'b_pA': 2, 'delay_ms': 48}
+  direction logistic C0.3  logloss 0.631 acc(>1.3) 0.905 false alarm 0.369 as {'w_ee': 2, 'w_ii': 1, 'b_pA': 3, 'delay_ms': 53}
+
+without delay: n=1120
+  plain     mlp a0.1       logloss 0.586 acc(>1.3) 0.922 false alarm 0.163 as {'w_ee': 3, 'w_ei': 5, 'w_ie': 1, 'b_pA': 17}
+  plain     mlp a0.3       logloss 0.470 acc(>1.3) 0.938 false alarm 0.100 as {'w_ee': 2, 'w_ei': 2, 'b_pA': 11, 'tau_i_ms': 1}
+  plain     mlp a1.0       logloss 0.418 acc(>1.3) 0.944 false alarm 0.056 as {'w_ee': 1, 'w_ei': 1, 'b_pA': 7}
+  plain     mlp a3.0       logloss 0.459 acc(>1.3) 0.947 false alarm 0.044 as {'w_ei': 1, 'b_pA': 6}
+  plain     logistic C0.003 logloss 1.831 acc(>1.3) 0.400 false alarm 0.725 as {'w_ee': 5, 'w_ei': 8, 'w_ie': 10, 'w_ii': 11, 'b_pA': 50, 'tau_i_ms': 32}
+  plain     logistic C0.01 logloss 1.784 acc(>1.3) 0.432 false alarm 0.744 as {'w_ee': 5, 'w_ei': 15, 'w_ie': 12, 'w_ii': 18, 'b_pA': 45, 'tau_i_ms': 24}
+  plain     logistic C0.03 logloss 1.762 acc(>1.3) 0.425 false alarm 0.756 as {'w_ee': 5, 'w_ei': 24, 'w_ie': 13, 'w_ii': 16, 'b_pA': 43, 'tau_i_ms': 20}
+  plain     logistic C0.1  logloss 1.804 acc(>1.3) 0.434 false alarm 0.819 as {'w_ee': 11, 'w_ei': 26, 'w_ie': 14, 'w_ii': 15, 'b_pA': 44, 'tau_i_ms': 21}
+  plain     logistic C0.3  logloss 1.951 acc(>1.3) 0.427 false alarm 0.812 as {'w_ee': 10, 'w_ei': 27, 'w_ie': 16, 'w_ii': 18, 'b_pA': 38, 'tau_i_ms': 21}
+  direction mlp a0.1       logloss 0.457 acc(>1.3) 0.951 false alarm 0.081 as {'w_ee': 3, 'w_ei': 4, 'w_ii': 2, 'b_pA': 3, 'tau_i_ms': 1}
+  direction mlp a0.3       logloss 0.376 acc(>1.3) 0.959 false alarm 0.037 as {'w_ee': 2, 'w_ei': 3, 'b_pA': 1}
+  direction mlp a1.0       logloss 0.357 acc(>1.3) 0.958 false alarm 0.025 as {'w_ee': 2, 'w_ei': 2}
+  direction mlp a3.0       logloss 0.404 acc(>1.3) 0.959 false alarm 0.013 as {'w_ei': 1, 'tau_i_ms': 1}
+  direction logistic C0.003 logloss 1.292 acc(>1.3) 0.857 false alarm 0.019 as {'b_pA': 3}
+  direction logistic C0.01 logloss 0.944 acc(>1.3) 0.929 false alarm 0.025 as {'w_ee': 3, 'b_pA': 1}
+  direction logistic C0.03 logloss 0.702 acc(>1.3) 0.952 false alarm 0.037 as {'w_ee': 5, 'b_pA': 1}
+  direction logistic C0.1  logloss 0.551 acc(>1.3) 0.949 false alarm 0.081 as {'w_ee': 5, 'w_ei': 1, 'w_ii': 1, 'b_pA': 6}
+  direction logistic C0.3  logloss 0.498 acc(>1.3) 0.949 false alarm 0.094 as {'w_ee': 5, 'w_ei': 1, 'w_ii': 1, 'b_pA': 8}
