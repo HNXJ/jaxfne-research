@@ -1,0 +1,148 @@
+{
+  "schema": "fixation_oglo_7area_stage6_v1",
+  "oglo_7area_dev_seeds_8": [
+    4050,
+    4051,
+    4052,
+    4053,
+    4054,
+    4055,
+    4056,
+    4057
+  ],
+  "oglo5_conf_seeds_8_locked": [
+    4027,
+    4028,
+    4029,
+    4030,
+    4031,
+    4032,
+    4033,
+    4034
+  ],
+  "empirical_omission_data_accessed": false,
+  "use_is_stim_flag": false,
+  "elapsed_s": 45.472472566063516,
+  "arms": {
+    "A7_S6_A1_Fixed1Hz_SOA1200": {
+      "true_soa_s": 1.2,
+      "t_hat_mean_s": 1.0,
+      "t_hat_rel_bias": -0.16666666666666663,
+      "gate_selectivity_mean": -0.45664023377169444,
+      "pfc_o_temp_delay_hz_mean": -1.5831599745195772,
+      "fef_o_temp_delay_hz_mean": -0.6267748380866316,
+      "p4_pfc_e_hz_mean": 6.436973247293827,
+      "p4_pfc_e_hz_max": 6.445083730677028,
+      "admissibility_lt_18_hz": true,
+      "all_finite": true
+    },
+    "A7_S6_A2_CalSchmitt_SOA1000": {
+      "true_soa_s": 1.0,
+      "t_hat_mean_s": 0.9949991106987,
+      "t_hat_rel_bias": -0.005000889301300049,
+      "gate_selectivity_mean": -0.11615694104577456,
+      "pfc_o_temp_delay_hz_mean": -0.1595782166504197,
+      "fef_o_temp_delay_hz_mean": -0.09314789237081988,
+      "p4_pfc_e_hz_mean": 6.552125517622924,
+      "p4_pfc_e_hz_max": 6.5682871234269795,
+      "admissibility_lt_18_hz": true,
+      "all_finite": true
+    },
+    "A7_S6_A3_CalSchmitt_SOA1200": {
+      "true_soa_s": 1.2,
+      "t_hat_mean_s": 1.194998860359192,
+      "t_hat_rel_bias": -0.0041676163673400515,
+      "gate_selectivity_mean": -0.19535476408586536,
+      "pfc_o_temp_delay_hz_mean": -0.5501951405557768,
+      "fef_o_temp_delay_hz_mean": -0.23761723990379668,
+      "p4_pfc_e_hz_mean": 6.472182278537456,
+      "p4_pfc_e_hz_max": 6.480793414267983,
+      "admissibility_lt_18_hz": true,
+      "all_finite": true
+    },
+    "A7_S6_A4_CalSchmitt_SOA1500": {
+      "true_soa_s": 1.5,
+      "t_hat_mean_s": 0.9799995422363281,
+      "t_hat_rel_bias": -0.34666697184244794,
+      "gate_selectivity_mean": -0.4018058061260122,
+      "pfc_o_temp_delay_hz_mean": -1.4754991487088027,
+      "fef_o_temp_delay_hz_mean": -0.5719743787922241,
+      "p4_pfc_e_hz_mean": 6.353962709025591,
+      "p4_pfc_e_hz_max": 6.363690230012431,
+      "admissibility_lt_18_hz": true,
+      "all_finite": true
+    },
+    "A7_S6_A5_Aug2x_SOA1200": {
+      "true_soa_s": 1.2,
+      "t_hat_mean_s": 1.194998860359192,
+      "t_hat_rel_bias": -0.0041676163673400515,
+      "gate_selectivity_mean": -0.19535476408586536,
+      "pfc_o_temp_delay_hz_mean": -0.5504136579345774,
+      "fef_o_temp_delay_hz_mean": -0.23730009462684387,
+      "p4_pfc_e_hz_mean": 6.4716447033969215,
+      "p4_pfc_e_hz_max": 6.47795815659158,
+      "admissibility_lt_18_hz": true,
+      "all_finite": true
+    }
+  },
+  "contrasts_m4": {
+    "a3_minus_a1_selectivity": {
+      "n": 8,
+      "n_pos": 8,
+      "mean": 0.2612854696858291,
+      "sd": 0.007824626191350912,
+      "se": 0.002766423120077049,
+      "ci95": [
+        0.2547439184859279,
+        0.2678270208857303
+      ],
+      "p_sf": 0.0078125,
+      "paired_t_p": 3.9295135805185435e-12
+    },
+    "a3_minus_a1_pfc_o_temp_delay": {
+      "n": 8,
+      "n_pos": 8,
+      "mean": 1.0329648339638005,
+      "sd": 0.03201646194804457,
+      "se": 0.011319528676531687,
+      "ci95": [
+        1.0061984019386736,
+        1.0597312659889273
+      ],
+      "p_sf": 0.0078125,
+      "paired_t_p": 4.998498520670626e-12
+    },
+    "a3_minus_a1_fef_o_temp_delay": {
+      "n": 8,
+      "n_pos": 8,
+      "mean": 0.3891575981828349,
+      "sd": 0.012007408948769772,
+      "se": 0.004245260146077569,
+      "ci95": [
+        0.37911915308709954,
+        0.3991960432785703
+      ],
+      "p_sf": 0.0078125,
+      "paired_t_p": 4.842857547596984e-12
+    },
+    "a5_aug2x_minus_a3_selectivity": {
+      "n": 8,
+      "n_pos": 0,
+      "mean": 0.0,
+      "sd": 0.0,
+      "se": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "p_sf": 1.0,
+      "paired_t_p": 1.0
+    }
+  },
+  "holm_p_sf_m4": {
+    "a3_minus_a1_selectivity": 0.03125,
+    "a3_minus_a1_pfc_o_temp_delay": 0.03125,
+    "a3_minus_a1_fef_o_temp_delay": 0.03125,
+    "a5_aug2x_minus_a3_selectivity": 1.0
+  }
+}
