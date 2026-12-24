@@ -11,6 +11,8 @@ import numpy as np
 
 import jax
 import jax.numpy as jnp
+from jomission.harness.drive import check_additive_schedule
+from jomission.harness.seals import check_unsealed_overwrite
 from jomission.network.builder import build_jomission_model, simulation_with_background_poisson
 from jaxfne._signals import _make_poisson_drive
 from jaxfne._pipeline import compile_step_fn, continuation_state_from_model, run_continuation
@@ -120,6 +122,7 @@ def audit_synaptic_scaling_chain():
     step_fn, _ = compile_step_fn(model, dt_ms=dt_ms, kernel='baseline', record_edge_current=True, record_current_trace=True)
     init_state = continuation_state_from_model(model, seed=0)
 
+    check_additive_schedule(drive_arr, poisson_arr, class_labels)
     state, outs = run_continuation(step_fn, init_state, jnp.asarray(poisson_arr, dtype=jnp.float32))
     v_trace = np.asarray(outs[0])
     s_trace = np.asarray(outs[1])
@@ -203,6 +206,7 @@ def audit_synaptic_scaling_chain():
     }
 
     os.makedirs("results", exist_ok=True)
+    check_unsealed_overwrite("results/synaptic_scaling_chain_audit.json")
     with open("results/synaptic_scaling_chain_audit.json", "w") as f:
         json.dump(output_payload, f, indent=2)
     print("\nSaved complete audit receipts to results/synaptic_scaling_chain_audit.json")

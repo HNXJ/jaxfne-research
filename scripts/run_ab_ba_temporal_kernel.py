@@ -9,6 +9,7 @@ import jaxfne as jtfne
 from jaxfne import Simulation, RuntimeConfig
 import jaxfne.hdp_network as hdp
 from jaxfne._signals import StimulusSchedule
+from jomission.harness.seals import check_unsealed_overwrite
 from jomission.network.builder import build_jomission_model
 from jomission.network.rf import RFConfig, RFOperator
 from jomission.dynamics.plasticity_trajectory import EdgePartition
@@ -150,6 +151,7 @@ def run_temporal_kernel_assay():
         }
 
     os.makedirs('results', exist_ok=True)
+    check_unsealed_overwrite('results/ab_ba_temporal_kernel_results.json')
     with open('results/ab_ba_temporal_kernel_results.json', 'w') as f:
         json.dump(results, f, indent=2)
 

@@ -1016,6 +1016,7 @@ def run_oglo_5area_stage5_arm(
 
     p_slots = [SLOT_P1, SLOT_P2, SLOT_P3, SLOT_P4]
     mean_rates_active_p1p4, mean_rates_intact_p4, mean_rates_by_pos_intact_hz = {}, {}, {}
+    p4_intact_e_per_seed: dict[str, dict[str, Any]] = {}
     for a in AREAS_5:
         idx_e = area5_group_indices(a, "E")
         mean_rates_active_p1p4[a] = _seed_stat([
@@ -1028,6 +1029,17 @@ def run_oglo_5area_stage5_arm(
                 for si in range(S)
             ]))
             for p_nm, sl_i in zip(("p1", "p2", "p3", "p4"), p_slots)
+        }
+        p4_e_vals = [
+            float(np.mean(m_rm_n[si, m_om[si] == OMIT_CODE_INTACT][:, SLOT_P4][:, idx_e]))
+            for si in range(S)
+        ]
+        p4_intact_e_per_seed[a] = {
+            "per_seed": p4_e_vals,
+            "min": float(min(p4_e_vals)),
+            "mean": float(np.mean(p4_e_vals)),
+            "max": float(max(p4_e_vals)),
+            "n_gt_20_hz": int(sum(1 for v in p4_e_vals if v > 20.0)),
         }
         mean_rates_intact_p4[a] = {
             g: float(np.mean([
@@ -1131,6 +1143,7 @@ def run_oglo_5area_stage5_arm(
         "mean_rates_active_p1p4_hz": mean_rates_active_p1p4,
         "mean_rates_by_pos_intact_hz": mean_rates_by_pos_intact_hz,
         "mean_rates_intact_p4_hz": mean_rates_intact_p4,
+        "p4_intact_E_per_seed_hz": p4_intact_e_per_seed,
         "admissibility": admissibility,
         "PFC_tgt_dP4_intact_hz": tgt_inf,
         "blank_delay_diagnostics": {

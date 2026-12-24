@@ -2,6 +2,7 @@ import jax, jax.numpy as jnp, numpy as np
 import jaxfne as jtfne
 from jaxfne import Simulation, RuntimeConfig
 import jaxfne.hdp_network as hdp
+from jomission.harness.seals import check_unsealed_overwrite
 from jomission.network.builder import build_jomission_model
 from jomission.paradigm.spec import JOMISSION_PARADIGM, condition_to_stimulus_schedule
 from jomission.dynamics.plasticity_trajectory import EdgePartition, compute_subset_metrics, summarize_plasticity_trajectory
@@ -66,5 +67,6 @@ for pt, sm in sum_20['by_projection_type'].items():
 
 import os
 os.makedirs('results', exist_ok=True)
+check_unsealed_overwrite('results/hdp_system_id_weights.npz')
 np.savez('results/hdp_system_id_weights.npz', w0=w0, w10=weights[10], w20=weights[20], all_weights=np.array(weights), times=np.array(times))
 print('Saved full weights history to results/hdp_system_id_weights.npz')

@@ -97,8 +97,12 @@ def qualify_sign_flip_assumptions(
     seed: int = 2025,
 ) -> dict[str, Any]:
     """Qualify sign-flip, bootstrap, and paired-t FWER across 4 null regimes (seed 2025 ONLY)."""
-    if seed == 2026:
+    if int(seed) == 2026:
         raise ValueError("Held-out seed 2026 must never be used for statistical qualification.")
+    if int(seed) == 1377:
+        raise ValueError(
+            "Held-out seed 1377 is locked (docs/AUTHORITY_RULING_2026-12-22_FIXATION_HELDOUT_SEED.md)."
+        )
 
     rng = np.random.default_rng(seed)
 

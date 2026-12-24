@@ -138,8 +138,12 @@ def analyze_stochastic_escape_and_regimes(
     seed: int = 2025,
 ) -> dict[str, Any]:
     """Quantify escape probability, time outside, FPT, and the 3-regime separation (seed 2025 ONLY)."""
-    if seed == 2026:
+    if int(seed) == 2026:
         raise ValueError("Held-out seed 2026 must never be used.")
+    if int(seed) == 1377:
+        raise ValueError(
+            "Held-out seed 1377 is locked (docs/AUTHORITY_RULING_2026-12-22_FIXATION_HELDOUT_SEED.md)."
+        )
 
     rng = np.random.default_rng(seed)
     sigma_grid = (0.1, 0.25, 0.5, 1.0, 2.0, 3.0, 4.0, 6.0, 8.0, 12.0, 16.0)

@@ -9,6 +9,7 @@ import jaxfne as jtfne
 from jaxfne import Simulation, RuntimeConfig
 import jaxfne.hdp_network as hdp
 from jaxfne._signals import StimulusSchedule
+from jomission.harness.seals import check_unsealed_overwrite
 from jomission.network.builder import build_jomission_model
 from jomission.network.rf import RFConfig, RFOperator
 from jomission.dynamics.plasticity_trajectory import EdgePartition, compute_subset_metrics
@@ -188,9 +189,11 @@ def run_sequence_specificity_control():
     }
 
     os.makedirs('results', exist_ok=True)
+    check_unsealed_overwrite('results/sequence_specificity_control_results.json')
     with open('results/sequence_specificity_control_results.json', 'w') as f:
         json.dump(output, f, indent=2)
 
+    check_unsealed_overwrite('results/sequence_specificity_weights.npz')
     np.savez('results/sequence_specificity_weights.npz', w0=w0, w_aaab=w_aaab, w_scrambled=w_scrambled)
     print("\nSaved receipts to results/sequence_specificity_control_results.json and results/sequence_specificity_weights.npz")
 

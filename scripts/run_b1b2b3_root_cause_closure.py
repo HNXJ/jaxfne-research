@@ -8,6 +8,8 @@ import jaxfne as jtfne
 from jaxfne import Simulation, RuntimeConfig
 from jaxfne._signals import _make_poisson_drive
 from jaxfne._pipeline import compile_step_fn, continuation_state_from_model, run_continuation
+from jomission.harness.drive import check_additive_schedule
+from jomission.harness.seals import check_unsealed_overwrite
 from jomission.network.builder import build_jomission_model, simulation_with_background_poisson
 
 
@@ -115,6 +117,7 @@ def run_b1b2b3_root_cause_closure():
     step_fn, _ = compile_step_fn(model, dt_ms=dt_ms, kernel='baseline', record_edge_current=True, record_current_trace=True)
     init_state_canon = continuation_state_from_model(model, seed=0)
 
+    check_additive_schedule(np.asarray(model.params['emitter'].drive), poisson_arr, cell_types)
     state_canon, outs_canon = run_continuation(step_fn, init_state_canon, jnp.asarray(poisson_arr, dtype=jnp.float32))
     v_canon = np.asarray(outs_canon[0])
     spikes_canon = np.asarray(outs_canon[1])
@@ -259,6 +262,7 @@ def run_b1b2b3_root_cause_closure():
     }
 
     os.makedirs('results', exist_ok=True)
+    check_unsealed_overwrite('results/b1b2b3_root_cause_closure_results.json')
     with open('results/b1b2b3_root_cause_closure_results.json', 'w') as f:
         json.dump(full_output, f, indent=2)
 

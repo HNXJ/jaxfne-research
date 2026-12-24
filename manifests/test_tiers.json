@@ -44,7 +44,8 @@
     "tests/test_dashboard_build.py",
     "tests/test_e1_verdict.py",
     "tests/test_checkin_freshness.py",
-    "tests/test_env_binding.py"
+    "tests/test_env_binding.py",
+    "tests/test_fixation_seed1377_and_guards.py"
    ]
   },
   "1": {
@@ -196,6 +197,7 @@
      "tests/test_fixation_glo_dt_provenance_controls.py",
      "tests/test_fixation_glo_hierarchy_audit.py",
      "tests/test_fixation_glo_lean_and_ms.py",
+     "tests/test_fixation_oglo_stage5_and_wx.py",
      "tests/test_fixation_glo_p0_p1_emergent_context.py",
      "tests/test_fixation_glo_p0_rf_analysis.py",
      "tests/test_fixation_glo_p1_drive_confound_closure.py",

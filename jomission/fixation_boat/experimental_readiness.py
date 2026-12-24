@@ -16,8 +16,12 @@ from jomission.fixation_boat.theory import critical_loop_delay_s
 
 
 def _guard_seed(seed: int) -> None:
-    if seed == 2026:
+    if int(seed) == 2026:
         raise ValueError("Held-out seed 2026 is locked and must never be used.")
+    if int(seed) == 1377:
+        raise ValueError(
+            "Held-out seed 1377 is locked (docs/AUTHORITY_RULING_2026-12-22_FIXATION_HELDOUT_SEED.md)."
+        )
 
 
 def critical_delay_pure_proportional_s(kp: float, beta: float = 0.5) -> float:
