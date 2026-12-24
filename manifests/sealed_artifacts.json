@@ -3624,6 +3624,11 @@
    "path": "results/integrated_city/integrated_inverse_meg_spiking_v2.json",
    "blob": "48cf3951ef8cbd9c1058e23b7ea1ec8aef697b6a",
    "sealed_in": "631fa7c9"
+  },
+  {
+   "path": "results/integrated_city/jdna_contest2b_dms_v2.json",
+   "blob": "4837b2435fec77a31d207589a139996f6e0b534c",
+   "sealed_in": "3347fe16"
   }
  ]
 }
