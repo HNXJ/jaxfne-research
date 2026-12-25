@@ -367,6 +367,7 @@
      "tests/test_omission_math_spec.py",
      "tests/test_omission_protocol.py",
      "tests/test_omission_spiking_v1.py",
+     "tests/test_omission_spk1_pilot.py",
      "tests/test_open38_construction_check.py",
      "tests/test_open38_laminar_composition.py",
      "tests/test_open38_provenance.py",

@@ -53,8 +53,8 @@ Approved by HN on 2026-12-25 through stage 2. The sealed version, with stop rule
 | Stage | Content | State |
 |---|---|---|
 | 0. Build | Spiking circuit `jomission/omission/spiking_v1.py`; schematic and first raster before the operating point was set | done |
-| 1. Seal | Arms, comparisons, stop rules and verdict sentences, reviewed and pushed before any run | second version sealed after two reviews; outside acceptance pending |
-| 2. Pilot | Seed 8018, all arms: memory, run time and stability; no claim | approved; after the review |
+| 1. Seal | Arms, comparisons, stop rules and verdict sentences, reviewed and pushed before any run | second version sealed at `8928c7a6`; accepted by an outside reviewer |
+| 2. Pilot | Seed 8018, all arms: memory, run time and stability; no claim | done 2026-12-25, no stop rule met: [result](OM_SPK_1_PILOT_RESULT_2026-12-25.md) |
 | 3. Development | Seeds 8018–8025, all arms | **not approved**; HN decides after the pilot |
 
 Per seed and arm: 16 training blocks (8 in the first plan; with 8 fast-learning blocks the circuit forgot one context, see the seal, section 2) with plasticity on, then 4 test blocks and one random control block with weights frozen. That is 840 trials, or 5,564 s of simulated time.
