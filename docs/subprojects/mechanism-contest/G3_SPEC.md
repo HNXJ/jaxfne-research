@@ -1,6 +1,6 @@
 # Gate G3: difficulty, spread and cost with agents
 
-Draft 4, 2026-12-25, revised after two critiques of draft 1 and the reviews of the tools. Not run. The run needs the owner's approval of the cost below.
+Draft 4, 2026-12-25, revised after two critiques of draft 1 and the reviews of the tools. The run needs the owner's approval of the cost below; the decision and the state of the run are in [G3_RUN.md](G3_RUN.md).
 
 **Questions.** (1) Do single agents find the hidden change neither always nor never? (2) How much does the Brier score of two workflows differ from task to task, roughly? (3) What does one run cost? The pilot does not decide which workflow is better, and its tasks are not used again.
 

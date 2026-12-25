@@ -29,3 +29,17 @@ Tools at `4c5f7c51`, after 105 of 105 tests passed in the pilot's environment. A
 - The memory check tested nothing: the stream has no field for memory files.
 
 The check was kept as it is. The launcher now switches these six plugins off, and the smoke call plants its code word in an `AGENTS.md` as well, because one of the plugins handles such files. By the plan, a failed smoke call only delays the pilot; no task was given out.
+
+## 2026-12-25: second smoke call, PASS
+
+Launcher as committed in `c8f73ed9`, same agent program, model and account, `--cap 2250000`. One call, 2.3 s, 530 tokens. All six checks passed: exactly the two tools; no other server or plugin; no memory; no project instructions; usage recorded; the call of `run` worked and none was denied. The memory check again tested nothing, for the reason above.
+
+The call does no analysis, so its cost says nothing about the cost of a task. The two smoke calls used 2,368 tokens together.
+
+## 2026-12-25: corrections after an independent review
+
+A reviewer who did not write the change found the launcher change right and these statements above incomplete or wrong.
+
+- The total is not "held" at 2.25 million tokens. `--cap` counts only the calls recorded in one runs directory. It starts no run, and no repeat, that could take that total past the cap by the planned shares; a run can still use more than its share. The smoke calls have directories of their own, so the flag did nothing on them. Stage 2 is therefore started with `--cap 2247000`, which leaves room for their 2,368 tokens. The flag is not stored: it has to be given again on every restart, or the limit goes back to 4 million.
+- Waiting at a usage limit is a rule for the operator, not something the launcher does. A limit reached before a call has used any tokens stops the launcher. A limit reached later counts as a crash: the call is charged its whole share and takes one of the two repeats.
+- The launcher asks for a configuration directory that is empty apart from the sign-in. The one used here is in ordinary use and has instructions, skills and settings of its own. The recorded stream of the first smoke call shows no skill, tool or server from it, and about 1,800 input tokens in all; the planted code word does not test this directory.

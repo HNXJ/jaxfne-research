@@ -920,7 +920,8 @@ def test_command_offers_only_the_two_tools(tmp_path):
     assert Path(a[a.index("--gpu-lock") + 1]).resolve() == (tmp_path.parent / "gpu.lock").resolve()  # one for all calls
     assert cmd[cmd.index("--tools") + 1] == "" and cmd[cmd.index("--allowedTools") + 1] == "mcp__sim__run,mcp__sim__simulate"
     plugins = json.loads(cmd[cmd.index("--settings") + 1])["enabledPlugins"]  # those that ship with the agent program
-    assert "cc-plugin-agents-md@builtin" in plugins and not any(plugins.values())
+    names = ("agents-md", "privacy", "plugin-authoring", "flag-gate", "flag", "verbs")
+    assert plugins == {f"cc-plugin-{n}@builtin": False for n in names}
     env = gl.environment(tmp_path, "critic", None, dict(PATH="/usr/bin", CLAUDECODE="1", CLAUDE_CODE_X="1", ANTHROPIC_API_KEY="k"))
     assert "CLAUDECODE" not in env and "CLAUDE_CODE_X" not in env and env["ANTHROPIC_API_KEY"] == "k"
     assert env["HOME"].startswith(str(tmp_path)) and env["CLAUDE_CONFIG_DIR"].startswith(str(tmp_path))
@@ -1177,6 +1178,12 @@ def test_the_cap_of_a_stage_can_be_lowered_but_not_raised(pilot):
     for cap in ("0", str(gl.CAP + 1)):
         with pytest.raises(SystemExit):
             pilot("--arm", "a", "--go", "--cap", cap)
+
+
+@pytest.mark.parametrize("cap, calls", [("299999", 1), ("300000", 2)])
+def test_a_crash_is_repeated_only_if_the_repeat_fits_under_the_lowered_cap(pilot, cap, calls):
+    state = pilot("--arm", "a", "--go", "--tasks", "task_01", "--cap", cap, plan=dict(writer="crash"))
+    assert [c["outcome"] for c in state["calls"]] == ["crash"] * calls
 
 
 def test_a_call_that_never_reached_the_model_stops_the_pilot_and_is_not_counted(pilot):
