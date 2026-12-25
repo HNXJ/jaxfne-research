@@ -34,12 +34,14 @@ The archive records what was run; it is not a package that repeats every run. Th
 |---|---|
 | `run_lansa_p0_*`, `P0` | takes stock of older files: reference runs in `results/laminar_e2/` and figures of version 2.12 |
 | `run_lansa_p1_*`, `run_lansa_p1b_*`, `run_lansa_p2_*`, `run_lansa_phase8_p0_p3_*` | record the checksum of a plan that also covers unrelated studies and is not here |
+| `run_lansa_p8_scientific_closure.py` | asks git for the commit after its runs and, outside a git checkout, stops before it saves anything; run `git init` and `git commit --allow-empty -m archive` in this folder first |
 | `run_lansa_p9_campbell_anatomy.py`, `build_lansa_v6_p17_figures.py` | save figures into folders of older versions; create `paper/_archive/jomission_lansa_v5/figures/` and `paper/jomission_lansa_v6/figures/` first |
-| `P14`, `P16`, `P17a`, `P17b`, `P17c`, `P18`, `P19` | start their runs through a queue program of our GPU machine that is in neither place. `--seed N` (`P14`, `P16`, `P17b`, `P17c`, `P19`) or `--worker` (`P17a`, `P18`) starts one run without it. `P14`, `P16`, `P17b`, `P17c` and `P19` keep unfinished work in a folder set by `CKPT_DIR`, which has to be changed |
+| `P14`, `P16`, `P17a`, `P17b`, `P17c`, `P18`, `P19` | start their runs through a queue program of our GPU machine that is in neither place. `--seed N` (`P14`, `P16`, `P17b`, `P17c`, `P19`) or `--worker` (`P17a`, `P18`) starts one run without it; `P14` needs `--calibrate-ext` once before that. `P14`, `P16`, `P17b`, `P17c` and `P19` keep unfinished work in a folder set by `CKPT_DIR`, which has to be changed |
 | `build_lansa_v6_1.py`, `verify_lansa_v6_publication_package.py` | read manuscript version 6 |
+| `build_lansa_archive.py`, `build_lansa_biorxiv_upload.py` | made this archive and the upload PDF; need the repository |
 | `extract_chen2023_anatomy.py` | reads the tables of Chen et al. from folders on our machine; set others with `--source-dir` and `--portal-csv` |
 
-This list comes from reading the code, not from running it.
+This list comes from reading the code, not from running it, so it may miss something.
 
 ## Licence
 
