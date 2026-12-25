@@ -38,7 +38,8 @@ def test_the_context_label_never_reaches_the_circuit() -> None:
 
 
 def test_training_reduces_the_error_only_where_there_is_a_force() -> None:
-    out = run((("AAAA", "AAAA"),) * 6, True)
+    fast = op.replace(C, eta=5.0)  # the sealed rate needs many blocks
+    out = m.run_trials(P, fast, [("AAAA", "AAAA")] * 6, [True] * 6, wiring_seed=0, arms=ARMS)[1]
     for arm in ("cue_and_force", "force_only"):
         r = out["err2"][ARMS.index(arm)] / out["force2"][ARMS.index(arm)]
         assert r[-1] < 0.7 * r[0]
@@ -47,15 +48,18 @@ def test_training_reduces_the_error_only_where_there_is_a_force() -> None:
     assert (out["rate_e_hz"] > 0.5).all() and (out["rate_e_hz"] < 30).all()
 
 
-def synthetic(d: float) -> dict:
+def synthetic(d: float, edit=None) -> dict:
     trials, _, phase = m.session(P, 8018)
     n = len(trials)
     rng = np.random.default_rng(1)
     out = {k: np.full((len(ARMS), n), v) for k, v in (
-        ("sat_slot4", 0.0), ("rate_e_hz", 8.0), ("rate_pv_hz", 30.0), ("err2", 0.1), ("force2", 1.0),
+        ("sat_slot4", 0.0), ("rate_e_hz", 8.0), ("rate_pv_hz", 30.0), ("err2", 0.1), ("force2", 1.0), ("err2_slot4", 0.025), ("force2_slot4", 0.25),
+        ("peak_e_hz", 20.0), ("peak_pv_hz", 60.0),
         ("ctx_slot4", 0.0), ("max_abs_x", 0.2), ("W_norm", 1.0))}
     ctx_a = np.array([t[1] == "AAAA" for t in trials])
     out["E"] = rng.normal(0, 0.01, (len(ARMS), n, 2)) + d * np.stack([ctx_a, ~ctx_a], axis=1)
+    if edit:
+        edit(out, np.array(phase), ctx_a)
     return m.summarise(P, C, 8018, trials, phase, ARMS, out)["arms"]
 
 
@@ -72,17 +76,74 @@ def test_contrasts_and_leak_rule_on_planted_values() -> None:
 
 @pytest.mark.parametrize("change, rule", [
     ({"finite": False}, "S1"), ({"rate_e_hz": [0.1, 5.0]}, "S2"), ({"rate_pv_hz": [20.0, 90.0]}, "S2"),
-    ({"sat_slot4_mean": 0.06}, "S3"), ({"intact_residual_by_block": [0.9] * 13}, "S5"), ({"W_norm_end": 1.1}, "S6"),
+    ({"sat_slot4_mean": 0.06}, "S3"), ({"W_norm_end": 1.1}, "S6"),
 ])
 def test_every_other_stop_rule_fires(change: dict, rule: str) -> None:
     r = synthetic(0.0)["force_only"] | change
     assert [h[:2] for h in m.stop_rules("force_only", r)] == [rule]
 
 
-def test_guards() -> None:
-    for seed in (0, 2026, 8017, 8026):
-        with pytest.raises(RuntimeError):
-            m.run_seed(seed)
+def slot4_never_learned(out: dict, phase: np.ndarray, ctx_a: np.ndarray) -> None:
+    out["err2"][:], out["err2_slot4"][:] = 0.25, 0.25
+
+
+def first_context_forgotten(out: dict, phase: np.ndarray, ctx_a: np.ndarray) -> None:
+    out["err2"][:, ctx_a], out["err2_slot4"][:, ctx_a] = 1.0, 0.25
+
+
+@pytest.mark.parametrize("edit", [slot4_never_learned, first_context_forgotten])
+def test_learning_rule_sees_slot_4_and_each_context(edit) -> None:
+    arms = synthetic(0.0, edit)
+    for arm in ("cue_and_force", "force_only"):
+        assert [h[:2] for h in arms[arm]["stop"]] == ["S5"]
+
+
+@pytest.fixture
+def armed(monkeypatch, tmp_path):
+    """The runner with every guard but one open. The circuit is stubbed: no test may ever start the session."""
+    import jax
+    import jaxfne
+
+    def never(*a, **k):
+        raise AssertionError("a test reached the circuit through the pilot runner")
+
+    monkeypatch.setattr(runner.m, "run_trials", never)
+    monkeypatch.setattr(jax, "default_backend", lambda: "gpu")
+    monkeypatch.setattr(jaxfne, "__version__", "0.5.19")
+    monkeypatch.setattr(runner, "git", lambda *a: "")
+    monkeypatch.setattr(runner, "OUT", tmp_path / "out.json")
+    monkeypatch.setattr(runner, "START", tmp_path / "start.json")
+    monkeypatch.setenv("OM_SPK1_GO", "abc")
+    return monkeypatch, tmp_path
+
+
+def test_pilot_guards_each_refuse(armed) -> None:
+    import jax
+
+    mp, tmp = armed
+    with pytest.raises(AssertionError, match="reached the circuit"):  # positive control: all guards open
+        runner.pilot("abc")
+    assert not (tmp / "start.json").exists()  # the preflight comes before the start record
+    with pytest.raises(SystemExit, match="OM_SPK1_GO"):
+        runner.pilot("other")
+    for name in ("start.json", "out.json"):
+        (tmp / name).write_text("{}")
+        with pytest.raises(SystemExit, match="runs once"):
+            runner.pilot("abc")
+        (tmp / name).unlink()
+    with mp.context() as c:
+        c.setattr(runner, "git", lambda *a: "jomission/x.py")
+        with pytest.raises(SystemExit, match="sealed files differ"):
+            runner.pilot("abc")
+    with mp.context() as c:
+        c.setattr(jax, "default_backend", lambda: "cpu")
+        with pytest.raises(SystemExit, match="GPU"):
+            runner.pilot("abc")
+
+
+def test_pilot_is_locked_by_default(monkeypatch) -> None:
+    monkeypatch.delenv("OM_SPK1_GO", raising=False)
+    monkeypatch.setattr(runner.m, "run_trials", lambda *a, **k: pytest.fail("reached the circuit"))
     assert runner.PILOT_SEED == 8018
-    with pytest.raises(SystemExit):
-        runner.pilot("HEAD")  # not the vlix GPU, or sealed files not committed
+    with pytest.raises(SystemExit, match="OM_SPK1_GO"):
+        runner.pilot("HEAD")

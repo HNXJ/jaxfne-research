@@ -23,7 +23,7 @@ ARMS: dict[str, dict[str, float]] = {
     "cue_only": {"cue": 1.0, "force": 0.0, "memory": 1.0},
     "cue_and_force_no_memory": {"cue": 1.0, "force": 1.0, "memory": 0.0},
 }
-N_TRAIN_BLOCKS, N_TEST_BLOCKS = 8, 4
+N_TRAIN_BLOCKS, N_TEST_BLOCKS = 16, 4
 
 
 @dataclass(frozen=True)
@@ -45,7 +45,8 @@ class SpikingConfig:
     ref_ms: float = 2.0
     tau_ampa_ms: float = 5.0
     tau_gaba_ms: float = 5.0
-    bg_hz: float = 60.0
+    bg_n: int = 10  # background inputs per cell
+    bg_hz: float = 60.0  # each
     bg_g: float = 0.05
     p_conn: float = 0.2
     g_ee: float = 0.004
@@ -55,7 +56,8 @@ class SpikingConfig:
     enc_bias: float = 0.03
     enc_gain: float = 0.07
     tau_read_ms: float = 30.0
-    eta: float = 0.5  # normalised delta rule, 1/s
+    read_unit_hz: float = 10.0  # a readout trace of 1 means this rate
+    eta: float = 0.1  # normalised delta rule, 1/s; at 5.0 each block overwrote the other context
     kp: float = 4.0
     kd: float = 3.0
     beta: float = 0.5
@@ -148,7 +150,7 @@ def _trial(p: op.OmissionProtocol, c: SpikingConfig, w: dict[str, jnp.ndarray], 
 
         # LIF E and PV cells, exact-exponential conductance update.
         drive = jnp.maximum(0.0, c.enc_bias + c.enc_gain * (w["enc"] @ feat))
-        bg = c.bg_g * jax.random.poisson(k2, c.bg_hz * dt * 10.0, (n,)).astype(jnp.float32)  # ten 60 Hz inputs
+        bg = c.bg_g * jax.random.poisson(k2, c.bg_n * c.bg_hz * dt, (n,)).astype(jnp.float32)
         ga = s["ga"] * d_ampa + bg
         gi = s["gi"] * d_gaba
         g_exc = ga.at[: c.n_e].add(drive)
@@ -167,7 +169,7 @@ def _trial(p: op.OmissionProtocol, c: SpikingConfig, w: dict[str, jnp.ndarray], 
         gi = gi + si @ w["pve"]
 
         # Readout, command and plant.
-        r = d_read * s["r"] + (1.0 - d_read) * se / dt / 10.0  # 1.0 is 10 Hz
+        r = d_read * s["r"] + (1.0 - d_read) * se / dt / c.read_unit_hz
         r1 = jnp.append(r, 1.0)
         pred = s["W"] @ r1
         raw = -(c.kp * s["x"] + c.kd * s["xv"]) - pred
@@ -177,7 +179,7 @@ def _trial(p: op.OmissionProtocol, c: SpikingConfig, w: dict[str, jnp.ndarray], 
 
         # Delta rule on the felt error, which arrives one latency later with its own presynaptic trace.
         old = s["r_hist"][0]
-        W = s["W"] + plastic * c.eta * dt * jnp.outer(s["err"][0], old) / (1.0 + old @ old) * 10.0
+        W = s["W"] + plastic * c.eta * dt * jnp.outer(s["err"][0], old) / (1.0 + old @ old)
         new = {
             "v": v, "ref": ref, "ga": ga, "gi": gi, "z": z, "ctx": ctx, "r": r, "x": x, "xv": xv, "W": W,
             "sense": jnp.vstack([s["sense"][1:], x_now]), "err": jnp.vstack([s["err"][1:], force - pred]),
@@ -191,12 +193,21 @@ def _trial(p: op.OmissionProtocol, c: SpikingConfig, w: dict[str, jnp.ndarray], 
     keys = jax.random.split(key, ev.shape[0])
     st, (summ, rec) = jax.lax.scan(step, st, (ev, keys, s4))
     imp, sat, re_, ri, err, f2, ctx, xm = summ
-    n4 = s4.sum()
+    n4, e2 = s4.sum(), jnp.stack([err, f2])
+    w50 = round(50.0 / dt_ms)
+
+    def peak50(r: jnp.ndarray) -> jnp.ndarray:
+        """Highest population rate in any 50 ms window, which a trial mean hides."""
+        cs = jnp.cumsum(jnp.pad(r, (1, 0)))
+        return (cs[w50:] - cs[:-w50]).max() / (w50 * dt)
+
     i4 = imp.sum(axis=0)
     out = {
         "E": jnp.stack([-va @ i4, -vb @ i4]), "sat_slot4": sat.sum() / n4,
         "rate_e_hz": re_.mean() / dt, "rate_pv_hz": ri.mean() / dt,
-        "err2": err.sum(), "force2": f2.sum(), "ctx_slot4": ctx.sum() / n4, "max_abs_x": xm.max(),
+        "peak_e_hz": peak50(re_), "peak_pv_hz": peak50(ri),
+        "err2": err.sum(), "force2": f2.sum(), "err2_slot4": (e2[0] * s4).sum(), "force2_slot4": (e2[1] * s4).sum(),
+        "ctx_slot4": ctx.sum() / n4, "max_abs_x": xm.max(),
         "W_norm": jnp.linalg.norm(st["W"]),
     }
     if record:
@@ -231,7 +242,7 @@ def run_trials(p: op.OmissionProtocol, c: SpikingConfig, trials: list[tuple[str,
 
 
 def session(p: op.OmissionProtocol, seed: int) -> tuple[list[tuple[str, str]], list[bool], list[str]]:
-    """Trials, plasticity flags and phase labels: 8 training blocks, 4 test blocks, 1 random control."""
+    """Trials, plasticity flags and phase labels: 16 training blocks, 4 test blocks, 1 random control."""
     blocks = op.generate_blocks(p, N_TRAIN_BLOCKS + N_TEST_BLOCKS, seed=seed)
     trials = [(s, b[0]) for b in blocks for s in b]
     phase = ["train" if i < N_TRAIN_BLOCKS else "test" for i, b in enumerate(blocks) for _ in b]
@@ -251,7 +262,12 @@ def summarise(p: op.OmissionProtocol, c: SpikingConfig, seed: int, trials: list[
         M = {k: E[(ph == "test") & omitted & (ctx == k)] for k in p.contexts}
         (aa, bb) = (M[k] for k in p.contexts)
         test = ph == "test"
-        f2 = out["force2"][i]
+
+        def left(m: np.ndarray, part: str) -> float | None:
+            """Squared error over squared push, summed over the trials ``m``."""
+            den = out["force2" + part][i][m].sum()
+            return float(out["err2" + part][i][m].sum() / den) if den > 0 else None
+
         res["arms"][arm] = {
             "M": [aa.mean(axis=0).tolist(), bb.mean(axis=0).tolist()],
             "M_trial_sd": [aa.std(axis=0, ddof=1).tolist(), bb.std(axis=0, ddof=1).tolist()],
@@ -264,10 +280,12 @@ def summarise(p: op.OmissionProtocol, c: SpikingConfig, seed: int, trials: list[
             "sat_slot4_mean": float(out["sat_slot4"][i][test].mean()),
             "max_abs_x_test": float(out["max_abs_x"][i][test].max()),
             "intact_residual_by_block": [
-                float(out["err2"][i][m].sum() / f2[m].sum()) if f2[m].sum() > 0 else None
+                left((np.arange(len(ph)) // p.block_trials == b) & ~omitted, "")
                 for b in range(N_TRAIN_BLOCKS + N_TEST_BLOCKS)
-                for m in [(np.arange(len(ph)) // p.block_trials == b) & ~omitted]
             ],
+            # Frozen test blocks, intact trials: [whole trial, slot 4] per context.
+            "test_residual": {k: [left(test & ~omitted & (ctx == k), part) for part in ("", "_slot4")] for k in p.contexts},
+            "peak_50ms_hz": [float(out[k][i][test].max()) for k in ("peak_e_hz", "peak_pv_hz")],
             "W_norm_end_train": float(out["W_norm"][i][ph == "train"][-1]),
             "W_norm_end": float(out["W_norm"][i][-1]),
             "finite": bool(all(np.isfinite(v[i]).all() for v in out.values())),
@@ -290,17 +308,8 @@ def stop_rules(arm: str, r: dict[str, Any]) -> list[str]:
         se = np.sqrt(sd[0] ** 2 / n[0] + sd[1] ** 2 / n[1])
         if abs(r["d_A"]) > 3.0 * se[0] or abs(r["d_B"]) > 3.0 * se[1]:
             hit.append("S4 context difference without memory")
-    elif ARMS[arm]["force"] and not r["intact_residual_by_block"][N_TRAIN_BLOCKS - 1] < 0.5:
-        hit.append("S5 force not learned")
+    elif ARMS[arm]["force"] and not all(v is not None and v < 0.5 for k in r["test_residual"].values() for v in k):
+        hit.append("S5 push not learned in a context or in slot 4")
     if r["W_norm_end"] != r["W_norm_end_train"]:
         hit.append("S6 weights moved after training")
     return hit
-
-
-def run_seed(seed: int, *, arms: list[str] | None = None) -> dict[str, Any]:
-    """One sealed session. The seed guard admits omission development seeds only."""
-    op.validate_omission_seed(seed)
-    p, c, names = op.OmissionProtocol(), SpikingConfig(), arms or list(ARMS)
-    trials, plastic, phase = session(p, seed)
-    _, out = run_trials(p, c, trials, plastic, wiring_seed=seed, arms=names)
-    return summarise(p, c, seed, trials, phase, names, out)

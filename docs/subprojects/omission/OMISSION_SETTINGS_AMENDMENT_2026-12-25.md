@@ -1,6 +1,6 @@
 # Omission (Paper III): settings amendment and run plan, 2026-12-25
 
-Amends section 5 of [`OMISSION_MATHEMATICAL_SPEC_2026-12-09.md`](OMISSION_MATHEMATICAL_SPEC_2026-12-09.md) (OPEN-86). The theorems and the sealed results of 2026-12-09 and 2026-12-10 are unchanged; their files still list `D-OM-1..3` as reserved, which was true when they were sealed. No empirical omission data were used, and no trained spiking model had been run when this was written.
+Amends section 5 of [`OMISSION_MATHEMATICAL_SPEC_2026-12-09.md`](OMISSION_MATHEMATICAL_SPEC_2026-12-09.md) (OPEN-86). The theorems and the sealed results of 2026-12-09 and 2026-12-10 are unchanged; their files still list `D-OM-1..3` as reserved, which was true when they were sealed. No empirical omission data were used, and no trained spiking model had been run on an omitted trial when this was written.
 
 Code: `jomission/paradigm/omission_protocol.py`. Smoke case: `scripts/verify_omission_settings.py`, written to `results/omission_theory/omission_settings_smoke_2026-12-25.json`. Tests: `tests/test_omission_protocol.py`.
 
@@ -53,11 +53,11 @@ Approved by HN on 2026-12-25 through stage 2. The sealed version, with stop rule
 | Stage | Content | State |
 |---|---|---|
 | 0. Build | Spiking circuit `jomission/omission/spiking_v1.py`; schematic and first raster before the operating point was set | done |
-| 1. Seal | Arms, comparisons, stop rules and verdict sentences, reviewed and pushed before any run | written; outside review pending |
+| 1. Seal | Arms, comparisons, stop rules and verdict sentences, reviewed and pushed before any run | second version drafted after two reviews; time limit and acceptance pending |
 | 2. Pilot | Seed 8018, all arms: memory, run time and stability; no claim | approved; after the review |
 | 3. Development | Seeds 8018–8025, all arms | **not approved**; HN decides after the pilot |
 
-Per seed and arm: 8 training blocks with plasticity on, then 4 test blocks and one random control block with weights frozen. That is 520 trials, or 3,444 s of simulated time.
+Per seed and arm: 16 training blocks (8 in the first plan; with 8 fast-learning blocks the circuit forgot one context, see the seal, section 2) with plasticity on, then 4 test blocks and one random control block with weights frozen. That is 840 trials, or 5,564 s of simulated time.
 
 Arms: cue and force (HN's design); force only; cue only; cue and force with the slow memory removed.
 

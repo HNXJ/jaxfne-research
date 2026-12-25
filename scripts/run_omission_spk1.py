@@ -2,13 +2,14 @@
 """Lineage OM-SPK-1: figures of the construction (V0, V1) and the sealed pilot session (OPEN-86).
 
     python scripts/run_omission_spk1.py viz [NAME]   # V0, and V1 as raster_NAME.png; build seed 0, one intact trial
-    python scripts/run_omission_spk1.py pilot SHA    # seed 8018, all arms; SHA is the reviewed seal commit
+    OM_SPK1_GO=SHA python scripts/run_omission_spk1.py pilot SHA    # seed 8018, all arms; SHA is the reviewed seal commit
 
 The pilot refuses to start unless HEAD holds the sealed code and plan of SHA. Plan: docs/subprojects/omission/SEAL_OM_SPK_1.md.
 """
 from __future__ import annotations
 
 import json
+import os
 import platform
 import subprocess
 import sys
@@ -30,8 +31,9 @@ from jomission.paradigm import omission_protocol as op  # noqa: E402
 VIZ = ROOT / "results" / "viz" / "OM-SPK-1"
 OUT = ROOT / "results" / "omission_theory" / "om_spk1_pilot_seed8018.json"
 PILOT_SEED, BUILD_SEED = 8018, 0
-SEALED = ("jomission/omission/spiking_v1.py", "jomission/paradigm/omission_protocol.py",
-          "scripts/run_omission_spk1.py", "docs/subprojects/omission/SEAL_OM_SPK_1.md")
+MAX_RUNTIME_S = 5400  # stop rule S7; the board kills the job at the same limit
+START = OUT.with_name("om_spk1_pilot_seed8018_start.json")
+SEALED = ("jomission", "scripts/run_omission_spk1.py", "docs/subprojects/omission/SEAL_OM_SPK_1.md")
 
 
 def git(*a: str) -> str:
@@ -111,6 +113,8 @@ def viz(name: str) -> None:
 
 
 def pilot(seal: str) -> dict[str, Any]:
+    if not seal or os.environ.get("OM_SPK1_GO") != seal:
+        raise SystemExit("set OM_SPK1_GO to the reviewed commit; only the approved pilot may do so")
     import jax
     import jaxfne
 
@@ -120,25 +124,35 @@ def pilot(seal: str) -> dict[str, Any]:
         raise SystemExit("wrong jomission checkout or jaxfne version")
     if git("status", "--porcelain", "--", *SEALED) or git("diff", "--name-only", seal, "HEAD", "--", *SEALED):
         raise SystemExit("sealed files differ from the seal commit; the pilot will not start")
-    if OUT.exists():
-        raise SystemExit(f"{OUT} exists; the pilot runs once")
+    if OUT.exists() or START.exists():
+        raise SystemExit(f"{OUT.name} or {START.name} exists; the pilot runs once")
     if jax.default_backend() != "gpu":
         raise SystemExit("the pilot runs on the vlix GPU")
-    t0 = time.time()
     op.validate_omission_seed(PILOT_SEED)
     p, c, arms = op.OmissionProtocol(), m.SpikingConfig(), list(m.ARMS)
     trials, plastic, phase = m.session(p, PILOT_SEED)
+    # Same arms and compiled path on two intact trials with the build seed: memory or compile faults show up here,
+    # before the one approved session is spent.
+    m.run_trials(p, c, [("AAAA", "AAAA"), ("AAAB", "AAAB")], [True, False], wiring_seed=BUILD_SEED, arms=arms)
+    t0 = time.time()
+    with START.open("x", encoding="utf-8") as f:  # fails if it exists
+        json.dump({"seal_commit": git("rev-parse", seal), "head": git("rev-parse", "HEAD"), "seed": PILOT_SEED,
+                   "host": platform.node(), "started_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}, f, indent=1)
+    print("session started", flush=True)
     st, out = m.run_trials(p, c, trials, plastic, wiring_seed=PILOT_SEED, arms=arms)
     res = m.summarise(p, c, PILOT_SEED, trials, phase, arms, out)
     res |= {
         "schema": "om_spk1_pilot_v1", "seal_commit": git("rev-parse", seal), "head": git("rev-parse", "HEAD"),
         "scope": "one pilot seed; memory, run time and stability only; no claim",
         "empirical_omission_data_accessed": False, "omission_firewall_preserved": True,
-        "runtime_s": round(time.time() - t0, 1), "host": platform.node(), "jax": jax.__version__, "jaxfne": jaxfne.__version__, "matmul_precision": "highest",
+        "runtime_s": round(time.time() - t0, 1), "host": platform.node(), "jax": jax.__version__,
+        "jaxfne": jaxfne.__version__, "matmul_precision": "highest",
         "device": str(jax.devices()[0]), "peak_bytes": (jax.devices()[0].memory_stats() or {}).get("peak_bytes_in_use"),
-        "per_trial": {k: np.round(out[k], 5).tolist() for k in ("E", "sat_slot4", "rate_e_hz", "rate_pv_hz", "ctx_slot4")},
+        "per_trial": {k: np.round(out[k], 5).tolist() for k in ("E", "sat_slot4", "rate_e_hz", "rate_pv_hz", "peak_e_hz",
+                                                                    "peak_pv_hz", "ctx_slot4")},
         "trials": ["/".join(t) for t in trials], "phase": phase,
     }
+    res["S7_runtime_exceeded"] = res["runtime_s"] > MAX_RUNTIME_S
     OUT.write_text(json.dumps(res, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     _, rec = m.run_trials(p, c, [("AAAA", "AAAA")], [False], wiring_seed=PILOT_SEED, arms=arms, record=True, state=st)
     VIZ.mkdir(parents=True, exist_ok=True)
@@ -153,7 +167,7 @@ def main(argv: list[str]) -> int:
         res = pilot(argv[1])
         for arm, r in res["arms"].items():
             print(f"{arm:26s} d_A {r['d_A']:+.3f} d_B {r['d_B']:+.3f} E {r['rate_e_hz']} sat {r['sat_slot4_mean']:.3f} stop {r['stop']}")
-        print("runtime_s", res["runtime_s"], "peak_bytes", res["peak_bytes"])
+        print("runtime_s", res["runtime_s"], "S7", res["S7_runtime_exceeded"], "peak_bytes", res["peak_bytes"])
     else:
         print(__doc__)
         return 2
