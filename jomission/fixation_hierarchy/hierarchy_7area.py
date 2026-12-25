@@ -82,6 +82,9 @@ class Hierarchy7Config:
     use_dual_pathway_pe: bool = False
     use_dms_calibrated_gate: bool = False
     use_omit_persev_cancel: bool = False
+    # Backward-compatible Fixation Automata v4 upgrades (default False -> exact v1/v2/v3 parity)
+    use_dms_dynamic_gate: bool = False
+    use_stf_aware_omit_v4: bool = False
     # Calibrated causal Schmitt-IOI tracker (for OGLO)
     schmitt_on_th: float = 0.80
     schmitt_off_th: float = 0.04

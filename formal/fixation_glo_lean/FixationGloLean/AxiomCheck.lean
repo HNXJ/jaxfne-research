@@ -2,6 +2,7 @@ import FixationGloLean.ClosedLoopStability
 import FixationGloLean.OgloTheorems
 import FixationGloLean.FixationV2Theorems
 import FixationGloLean.FixationV3Theorems
+import FixationGloLean.FixationV4Theorems
 
 #print axioms FixationGloLean.lyapunovEnergy_nonneg
 #print axioms FixationGloLean.lyapunovEnergy_eq_zero_iff
@@ -45,3 +46,6 @@ import FixationGloLean.FixationV3Theorems
 #print axioms FixationGloLean.timescale_gap_enables_distractor_gate_and_iti_reset
 #print axioms FixationGloLean.refractory_rep_reset_prevents_p1_contamination
 #print axioms FixationGloLean.predictive_omission_cancels_perseveration
+#print axioms FixationGloLean.dynamic_silence_gate_separates_distractor_from_sample
+#print axioms FixationGloLean.soa_robust_high_rep_window
+#print axioms FixationGloLean.stf_aware_omission_cancels_wm_perseveration

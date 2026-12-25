@@ -1,0 +1,152 @@
+{
+  "schema": "fixation_oglo_7area_stage6e_v1",
+  "spec": "docs/programme/SPEC_FIXATION_AUTOMATA_V4.md",
+  "oglo_7area_dev_seeds_8": [
+    4050,
+    4051,
+    4052,
+    4053,
+    4054,
+    4055,
+    4056,
+    4057
+  ],
+  "oglo5_conf_seeds_8_locked": [
+    4027,
+    4028,
+    4029,
+    4030,
+    4031,
+    4032,
+    4033,
+    4034
+  ],
+  "empirical_omission_data_accessed": false,
+  "use_is_stim_flag": false,
+  "elapsed_s": 126.05007856909651,
+  "arms": {
+    "A7_S6E_A2_SOA1000": {
+      "soa_s": 1.0,
+      "dt_ms": 5.0,
+      "scale_n": 1.0,
+      "t_hat_mean_s": 0.9949992299079895,
+      "t_hat_rel_bias_pct": -0.5000770092010498,
+      "selectivity_mean": 0.5196058850093849,
+      "pfc_o_temp_delay_hz_mean": 1.680801510019435,
+      "pfc_o_ident_hz_mean": -10.282422553052506,
+      "p4_intact_pfc_e_hz_mean": 6.892989350778085,
+      "all_finite": true
+    },
+    "A7_S6E_A3_SOA1200": {
+      "soa_s": 1.2,
+      "dt_ms": 5.0,
+      "scale_n": 1.0,
+      "t_hat_mean_s": 1.194999098777771,
+      "t_hat_rel_bias_pct": -0.41674176851907996,
+      "selectivity_mean": 0.5197044429726279,
+      "pfc_o_temp_delay_hz_mean": 1.7356323565059788,
+      "pfc_o_ident_hz_mean": -10.811221546307205,
+      "p4_intact_pfc_e_hz_mean": 6.735235617564294,
+      "all_finite": true
+    },
+    "A7_S6E_A4_SOA1500": {
+      "soa_s": 1.5,
+      "dt_ms": 5.0,
+      "scale_n": 1.0,
+      "t_hat_mean_s": 1.494998812675476,
+      "t_hat_rel_bias_pct": -0.33341248830159503,
+      "selectivity_mean": 0.5020662723172594,
+      "pfc_o_temp_delay_hz_mean": 1.7424518969235596,
+      "pfc_o_ident_hz_mean": -9.90349079993036,
+      "p4_intact_pfc_e_hz_mean": 6.224984691187188,
+      "all_finite": true
+    },
+    "A7_S6E_A5_Aug2x_SOA1200": {
+      "soa_s": 1.2,
+      "dt_ms": 5.0,
+      "scale_n": 2.0,
+      "t_hat_mean_s": 1.194999098777771,
+      "t_hat_rel_bias_pct": -0.41674176851907996,
+      "selectivity_mean": 0.5197044429726279,
+      "pfc_o_temp_delay_hz_mean": 1.7353511318150494,
+      "pfc_o_ident_hz_mean": -10.83656185047908,
+      "p4_intact_pfc_e_hz_mean": 6.734683694144703,
+      "all_finite": true
+    },
+    "A7_S6E_A6_DT2p5_SOA1200": {
+      "soa_s": 1.2,
+      "dt_ms": 2.5,
+      "scale_n": 1.0,
+      "t_hat_mean_s": 1.197503685951233,
+      "t_hat_rel_bias_pct": -0.20802617073058713,
+      "selectivity_mean": 0.5204509595834167,
+      "pfc_o_temp_delay_hz_mean": 1.7343117521537674,
+      "pfc_o_ident_hz_mean": -10.902863520135481,
+      "p4_intact_pfc_e_hz_mean": 6.725514880130872,
+      "all_finite": true
+    }
+  },
+  "contrasts_m4": {
+    "a3_selectivity_vs_0": {
+      "n": 8,
+      "n_pos": 8,
+      "mean": 0.5197044429726279,
+      "sd": 9.656583398270551e-05,
+      "se": 3.414117802005271e-05,
+      "ci95": [
+        0.5196237119151037,
+        0.519785174030152
+      ],
+      "p_sf": 0.0078125,
+      "paired_t_p": 1.394535799779606e-27
+    },
+    "a3_pfc_o_temp_delay_vs_0": {
+      "n": 8,
+      "n_pos": 8,
+      "mean": 1.7356323565059788,
+      "sd": 0.02769465411440685,
+      "se": 0.009791538863456501,
+      "ci95": [
+        1.7124790462490362,
+        1.7587856667629214
+      ],
+      "p_sf": 0.0078125,
+      "paired_t_p": 4.799839559980696e-14
+    },
+    "a3_pfc_o_ident_vs_0": {
+      "n": 8,
+      "n_pos": 1,
+      "mean": -10.811221546307205,
+      "sd": 7.951829289201963,
+      "se": 2.811396206616256,
+      "ci95": [
+        -17.45911719730796,
+        -4.16332589530645
+      ],
+      "p_sf": 0.0234375,
+      "paired_t_p": 0.006329250288746074
+    },
+    "a4_soa1500_o_ident_vs_0": {
+      "n": 8,
+      "n_pos": 0,
+      "mean": -9.90349079993036,
+      "sd": 6.242650603270926,
+      "se": 2.2071102870755817,
+      "ci95": [
+        -15.122477310689192,
+        -4.684504289171528
+      ],
+      "p_sf": 0.0078125,
+      "paired_t_p": 0.002842004158818415
+    }
+  },
+  "holm_p_sf_m4": {
+    "a3_selectivity_vs_0": 0.03125,
+    "a3_pfc_o_temp_delay_vs_0": 0.03125,
+    "a4_soa1500_o_ident_vs_0": 0.03125,
+    "a3_pfc_o_ident_vs_0": 0.03125
+  },
+  "all_m4_holm_lt_0p05": true,
+  "aug2x_t_hat_diff_s": 0.0,
+  "dt_conv_t_hat_diff_s": 0.002504587173461914
+}

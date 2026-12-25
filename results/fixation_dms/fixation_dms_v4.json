@@ -1,0 +1,163 @@
+{
+  "schema": "fixation_dms_v4",
+  "spec": "docs/programme/SPEC_FIXATION_AUTOMATA_V4.md",
+  "dms_dev_seeds_8": [
+    6018,
+    6019,
+    6020,
+    6021,
+    6022,
+    6023,
+    6024,
+    6025
+  ],
+  "dms_locked_seeds_8": [
+    6027,
+    6028,
+    6029,
+    6030,
+    6031,
+    6032,
+    6033,
+    6034
+  ],
+  "empirical_omission_data_accessed": false,
+  "use_is_stim_flag": false,
+  "zero_omissions_verified": true,
+  "elapsed_s": 58.37780321505852,
+  "arms": {
+    "DMS4_A0_NoNMDA_Clean": {
+      "roc_auc_mean": 0.5224609375,
+      "shuffled_roc_auc_mean": 0.42724609375,
+      "delay_decode_acc_mean": 0.26171875,
+      "switch_trial_acc_mean": 0.2522231082885131,
+      "pfc_mean_e_hz": 5.644063540633679,
+      "all_finite": true
+    },
+    "DMS4_A1_DynGate_Clean": {
+      "roc_auc_mean": 0.99560546875,
+      "shuffled_roc_auc_mean": 0.5361328125,
+      "delay_decode_acc_mean": 0.94921875,
+      "switch_trial_acc_mean": 0.9332753575135508,
+      "pfc_mean_e_hz": 5.644063540633679,
+      "all_finite": true
+    },
+    "DMS4_A2_DynGate_Dist_DA0p0": {
+      "roc_auc_mean": 0.76806640625,
+      "shuffled_roc_auc_mean": 0.4990234375,
+      "delay_decode_acc_mean": 0.41015625,
+      "switch_trial_acc_mean": 0.29457521645021645,
+      "pfc_mean_e_hz": 5.804208280354561,
+      "all_finite": true
+    },
+    "DMS4_A3_DynGate_Dist_DA0p5": {
+      "roc_auc_mean": 0.5185546875,
+      "shuffled_roc_auc_mean": 0.4892578125,
+      "delay_decode_acc_mean": 0.27734375,
+      "switch_trial_acc_mean": 0.2090449134199134,
+      "pfc_mean_e_hz": 5.962540986328164,
+      "all_finite": true
+    },
+    "DMS4_A4_DynGate_Dist_DA1p5": {
+      "roc_auc_mean": 0.81103515625,
+      "shuffled_roc_auc_mean": 0.50146484375,
+      "delay_decode_acc_mean": 0.3046875,
+      "switch_trial_acc_mean": 0.23609036796536795,
+      "pfc_mean_e_hz": 6.414995433845158,
+      "all_finite": true
+    },
+    "DMS4_A5_Legacy_Dist_DA0p5": {
+      "roc_auc_mean": 0.65771484375,
+      "shuffled_roc_auc_mean": 0.494140625,
+      "delay_decode_acc_mean": 0.34375,
+      "switch_trial_acc_mean": 0.24602002164502162,
+      "pfc_mean_e_hz": 5.947399691836465,
+      "all_finite": true
+    },
+    "DMS4_A6_Aug2x_Dist_DA0p5": {
+      "roc_auc_mean": 0.52099609375,
+      "shuffled_roc_auc_mean": 0.48974609375,
+      "delay_decode_acc_mean": 0.27734375,
+      "switch_trial_acc_mean": 0.20336309523809523,
+      "pfc_mean_e_hz": 5.962684435816038,
+      "all_finite": true
+    }
+  },
+  "contrasts_m4": {
+    "a1_clean_acc_vs_0p25": {
+      "n": 8,
+      "n_pos": 8,
+      "mean": 0.69921875,
+      "sd": 0.03314563036811941,
+      "se": 0.011718749999999998,
+      "ci95": [
+        0.6715083095516471,
+        0.7269291904483529
+      ],
+      "p_sf": 0.0078125,
+      "paired_t_p": 9.749866593732006e-11
+    },
+    "a3_da0p5_dist_acc_vs_0p25": {
+      "n": 8,
+      "n_pos": 4,
+      "mean": 0.02734375,
+      "sd": 0.06346905003621844,
+      "se": 0.022439697838039174,
+      "ci95": [
+        -0.025717703706241594,
+        0.0804052037062416
+      ],
+      "p_sf": 0.375,
+      "paired_t_p": 0.26248680690316245
+    },
+    "a3_minus_a5_dyngate_gain": {
+      "n": 8,
+      "n_pos": 2,
+      "mean": -0.06640625,
+      "sd": 0.10622045282437034,
+      "se": 0.03755460124640901,
+      "ci95": [
+        -0.15520877086615534,
+        0.022396270866155338
+      ],
+      "p_sf": 0.15625,
+      "paired_t_p": 0.12034210108631284
+    },
+    "a3_da0p5_minus_a4_da1p5": {
+      "n": 8,
+      "n_pos": 2,
+      "mean": -0.02734375,
+      "sd": 0.09802386166315395,
+      "se": 0.0346566686500541,
+      "ci95": [
+        -0.10929374916933328,
+        0.05460624916933328
+      ],
+      "p_sf": 0.5,
+      "paired_t_p": 0.4560047671835792
+    }
+  },
+  "holm_p_sf_m4": {
+    "a1_clean_acc_vs_0p25": 0.03125,
+    "a3_minus_a5_dyngate_gain": 0.46875,
+    "a3_da0p5_dist_acc_vs_0p25": 0.75,
+    "a3_da0p5_minus_a4_da1p5": 0.75
+  },
+  "all_m4_holm_lt_0p05": false,
+  "secondary": {
+    "a3_da0p5_minus_a2_da0p0": {
+      "n": 8,
+      "n_pos": 1,
+      "mean": -0.1328125,
+      "sd": 0.09704046928251855,
+      "se": 0.034308986939596865,
+      "ci95": [
+        -0.21394036256495086,
+        -0.051684637435049155
+      ],
+      "p_sf": 0.015625,
+      "paired_t_p": 0.00612320852113989
+    },
+    "aug2x_acc_diff": 0.0
+  }
+}
