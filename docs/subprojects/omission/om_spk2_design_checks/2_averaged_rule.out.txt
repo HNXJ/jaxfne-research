@@ -1,0 +1,63 @@
+$ report choose (wiring 0)
+constant 0.05      blocks 16: largest error whole 0.277 slot4 0.588; largest change with order 0.143
+constant 0.05      blocks 24: largest error whole 0.249 slot4 0.519; largest change with order 0.123
+constant 0.05      blocks 32: largest error whole 0.233 slot4 0.478; largest change with order 0.111
+constant 0.1       blocks 16: largest error whole 0.248 slot4 0.545; largest change with order 0.208
+constant 0.1       blocks 24: largest error whole 0.228 slot4 0.488; largest change with order 0.182
+constant 0.1       blocks 32: largest error whole 0.216 slot4 0.454; largest change with order 0.168
+falling from 0.2   blocks 16: largest error whole 0.253 slot4 0.523; largest change with order 0.091
+falling from 0.2   blocks 24: largest error whole 0.242 slot4 0.486; largest change with order 0.060
+falling from 0.2   blocks 32: largest error whole 0.236 slot4 0.465; largest change with order 0.045
+falling from 0.5   blocks 16: largest error whole 0.222 slot4 0.473; largest change with order 0.157
+falling from 0.5   blocks 24: largest error whole 0.209 slot4 0.423; largest change with order 0.102
+falling from 0.5   blocks 32: largest error whole 0.203 slot4 0.398; largest change with order 0.076
+falling from 1.0   blocks 16: largest error whole 0.217 slot4 0.481; largest change with order 0.232
+falling from 1.0   blocks 24: largest error whole 0.200 slot4 0.414; largest change with order 0.152
+falling from 1.0   blocks 32: largest error whole 0.192 slot4 0.379; largest change with order 0.113
+falling from 2.0   blocks 16: largest error whole 0.234 slot4 0.532; largest change with order 0.334
+falling from 2.0   blocks 24: largest error whole 0.208 slot4 0.442; largest change with order 0.231
+falling from 2.0   blocks 32: largest error whole 0.195 slot4 0.395; largest change with order 0.175
+
+$ report show "falling from 0.5" 32 (wiring 0)
+cue_and_force  blocks, B last             P after AAAA [0.04 0.4 ] AAAB [-0.03  0.49] | d_A +0.07 d_B +0.09 c_A -0.35 c_B +0.52 | intact [2.08 0.26] [0.06 1.94] err [[0.07, 0.06], [0.09, 0.11]]
+cue_and_force  blocks, A last             P after AAAA [0.11 0.27] AAAB [0.02 0.39] | d_A +0.09 d_B +0.12 c_A -0.16 c_B +0.37 | intact [2.14 0.14] [0.1  1.84] err [[0.07, 0.05], [0.09, 0.13]]
+cue_and_force  mixed                      P after AAAA [0.05 0.45] AAAB [0.09 0.33] | d_A -0.04 d_B -0.13 c_A -0.40 c_B +0.24 | intact [2.17 0.26] [0.08 1.83] err [[0.07, 0.06], [0.09, 0.13]]
+force_only     blocks, B last             P after AAAA [0.56 0.5 ] AAAB [-0.01  0.88] | d_A +0.58 d_B +0.38 c_A +0.06 c_B +0.90 | intact [1.48 0.66] [0.5  1.42] err [[0.18, 0.27], [0.19, 0.32]]
+force_only     blocks, A last             P after AAAA [0.72 0.3 ] AAAB [0.12 0.71] | d_A +0.60 d_B +0.42 c_A +0.42 c_B +0.59 | intact [1.61 0.47] [0.62 1.27] err [[0.16, 0.2], [0.2, 0.4]]
+force_only     mixed                      P after AAAA [0.6  0.59] AAAB [0.27 0.53] | d_A +0.33 d_B -0.06 c_A +0.01 c_B +0.26 | intact [1.47 0.78] [0.81 1.03] err [[0.19, 0.3], [0.23, 0.53]]
+
+$ report choose (wiring 1)
+constant 0.05      blocks 16: largest error whole 0.275 slot4 0.569; largest change with order 0.136
+constant 0.05      blocks 24: largest error whole 0.247 slot4 0.506; largest change with order 0.117
+constant 0.05      blocks 32: largest error whole 0.232 slot4 0.468; largest change with order 0.107
+constant 0.1       blocks 16: largest error whole 0.246 slot4 0.536; largest change with order 0.206
+constant 0.1       blocks 24: largest error whole 0.227 slot4 0.484; largest change with order 0.184
+constant 0.1       blocks 32: largest error whole 0.216 slot4 0.453; largest change with order 0.171
+falling from 0.2   blocks 16: largest error whole 0.252 slot4 0.514; largest change with order 0.093
+falling from 0.2   blocks 24: largest error whole 0.241 slot4 0.478; largest change with order 0.062
+falling from 0.2   blocks 32: largest error whole 0.235 slot4 0.458; largest change with order 0.047
+falling from 0.5   blocks 16: largest error whole 0.221 slot4 0.470; largest change with order 0.161
+falling from 0.5   blocks 24: largest error whole 0.208 slot4 0.419; largest change with order 0.105
+falling from 0.5   blocks 32: largest error whole 0.202 slot4 0.394; largest change with order 0.078
+falling from 1.0   blocks 16: largest error whole 0.225 slot4 0.487; largest change with order 0.244
+falling from 1.0   blocks 24: largest error whole 0.202 slot4 0.414; largest change with order 0.159
+falling from 1.0   blocks 32: largest error whole 0.192 slot4 0.378; largest change with order 0.117
+falling from 2.0   blocks 16: largest error whole 0.254 slot4 0.557; largest change with order 0.366
+falling from 2.0   blocks 24: largest error whole 0.220 slot4 0.454; largest change with order 0.249
+falling from 2.0   blocks 32: largest error whole 0.203 slot4 0.401; largest change with order 0.186
+
+$ report show "falling from 0.5" 32 (wiring 1)
+cue_and_force  blocks, B last             P after AAAA [0.27 0.29] AAAB [0.1 0.5] | d_A +0.17 d_B +0.21 c_A -0.02 c_B +0.40 | intact [2.11 0.24] [0.09 1.99] err [[0.07, 0.06], [0.08, 0.1]]
+cue_and_force  blocks, A last             P after AAAA [0.3  0.21] AAAB [0.15 0.43] | d_A +0.16 d_B +0.23 c_A +0.09 c_B +0.29 | intact [2.13 0.16] [0.12 1.92] err [[0.06, 0.05], [0.08, 0.11]]
+cue_and_force  mixed                      P after AAAA [0.28 0.38] AAAB [0.22 0.37] | d_A +0.06 d_B -0.01 c_A -0.10 c_B +0.15 | intact [2.15 0.21] [0.1  1.95] err [[0.07, 0.05], [0.08, 0.1]]
+force_only     blocks, B last             P after AAAA [0.63 0.49] AAAB [-0.01  0.91] | d_A +0.64 d_B +0.42 c_A +0.14 c_B +0.93 | intact [1.4  0.72] [0.57 1.47] err [[0.2, 0.31], [0.19, 0.33]]
+force_only     blocks, A last             P after AAAA [0.75 0.31] AAAB [0.1  0.76] | d_A +0.65 d_B +0.45 c_A +0.44 c_B +0.66 | intact [1.54 0.54] [0.71 1.32] err [[0.18, 0.24], [0.2, 0.41]]
+force_only     mixed                      P after AAAA [0.63 0.55] AAAB [0.17 0.65] | d_A +0.46 d_B +0.10 c_A +0.08 c_B +0.48 | intact [1.39 0.75] [0.82 1.18] err [[0.19, 0.32], [0.22, 0.47]]
+
+$ report show "constant 0.1" 16 (wiring 1)
+cue_and_force  blocks, B last             P after AAAA [0.29 0.46] AAAB [0.05 0.64] | d_A +0.24 d_B +0.18 c_A -0.17 c_B +0.59 | intact [2.03 0.41] [0.15 1.74] err [[0.09, 0.09], [0.11, 0.16]]
+cue_and_force  blocks, A last             P after AAAA [0.35 0.21] AAAB [0.13 0.42] | d_A +0.22 d_B +0.21 c_A +0.14 c_B +0.29 | intact [2.06 0.17] [0.21 1.52] err [[0.08, 0.06], [0.12, 0.22]]
+cue_and_force  mixed                      P after AAAA [0.32 0.4 ] AAAB [0.17 0.42] | d_A +0.15 d_B +0.02 c_A -0.07 c_B +0.25 | intact [2.06 0.28] [0.17 1.6 ] err [[0.08, 0.07], [0.11, 0.19]]
+force_only     blocks, B last             P after AAAA [0.52 0.73] AAAB [-0.04  1.01] | d_A +0.56 d_B +0.28 c_A -0.21 c_B +1.05 | intact [1.23 0.88] [0.55 1.41] err [[0.24, 0.4], [0.21, 0.34]]
+force_only     blocks, A last             P after AAAA [0.81 0.25] AAAB [0.26 0.59] | d_A +0.55 d_B +0.34 c_A +0.56 c_B +0.33 | intact [1.5  0.44] [0.84 1.02] err [[0.19, 0.23], [0.25, 0.55]]
+force_only     mixed                      P after AAAA [0.68 0.52] AAAB [0.24 0.59] | d_A +0.44 d_B +0.07 c_A +0.16 c_B +0.35 | intact [1.36 0.7 ] [0.86 1.01] err [[0.21, 0.31], [0.25, 0.55]]
