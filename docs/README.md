@@ -34,7 +34,7 @@ Machine-readable series registry: [`manifests/series_catalog.json`](../manifests
 - **Manuscript Catalog (6 active + 22 archived):** [`paper/README.md`](../paper/README.md)
 - **Portfolio Evaluation & Coverage:** [`PROGRAMME_COVERAGE_MATRIX.md`](PROGRAMME_COVERAGE_MATRIX.md) · [`programme/PORTFOLIO_EVALUATION_RECONCILIATION_2026-12-21.md`](programme/PORTFOLIO_EVALUATION_RECONCILIATION_2026-12-21.md)
 - **Dashboards & Atlas:** [`docs/DASHBOARD.html`](DASHBOARD.html) · [`dashboards/jomission/index.html`](../dashboards/jomission/index.html) · [`site-src/pages/index.html`](../site-src/pages/index.html)
-- **Current Handoff & Open Stack:** [`HANDOFF_CURRENT.md`](HANDOFF_CURRENT.md) · [`OPEN.md`](OPEN.md)
+- **Current Handoff & Open Stack:** [`HANDOFF_CURRENT.md`](HANDOFF_CURRENT.md) · [`OPEN.md`](OPEN.md) · [`programme/OWNER_DECISION_PACKET_STATE_ALIGNMENT_2026-12-25.md`](programme/OWNER_DECISION_PACKET_STATE_ALIGNMENT_2026-12-25.md)
 
 ## Historical & Archived Documentation
 

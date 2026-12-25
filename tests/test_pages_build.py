@@ -210,3 +210,18 @@ def test_links_resolve(site_a):
                 continue
             target = os.path.normpath(os.path.join(os.path.dirname(rel), url)).replace(os.sep, "/")
             assert target in files, f"{rel} -> missing {url}"
+
+
+def test_atlas_bundle_series_catalog():
+    from pathlib import Path
+
+    sys.path.insert(0, os.path.join(REPO, "scripts"))
+    import export_atlas_data as ead
+
+    man = json.load(open(os.path.join(REPO, "site-src", "manifest.json"), encoding="utf-8"))
+    bundle = ead.build_bundle(Path(REPO), man)
+    sc = bundle["series_catalog"]
+    assert sc["n_series"] == 8
+    assert len(sc["series"]) == 8
+    assert sc["empirical_omission_data_accessed"] is False
+    assert "manifests/series_catalog.json" in bundle["source_files"]
