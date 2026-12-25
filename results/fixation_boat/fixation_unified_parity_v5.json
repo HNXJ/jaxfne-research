@@ -1,0 +1,101 @@
+{
+  "schema": "fixation_unified_parity_v5",
+  "spec": "docs/programme/SPEC_FIXATION_AUTOMATA_V6.md",
+  "frozen_unified_params": {
+    "dt_ms": 5.0,
+    "v1_ms_scale": 1.35,
+    "v1_ss_scale": 1.6,
+    "use_std": true,
+    "use_nmda": true,
+    "use_stf": true,
+    "use_context_pe": true,
+    "use_transition_predictor": true,
+    "use_wm_hierarchy_gate": false,
+    "use_dual_pathway_pe": true,
+    "use_dms_calibrated_gate": false,
+    "use_omit_persev_cancel": false,
+    "use_dms_dynamic_gate": true,
+    "use_stf_aware_omit_v4": true,
+    "use_subcritical_wm_v5": true,
+    "use_subcritical_gate_v6": true
+  },
+  "empirical_omission_data_accessed": false,
+  "use_is_stim_flag": false,
+  "elapsed_s": 124.4258324180264,
+  "tasks": {
+    "GLO_7area": {
+      "seeds": [
+        2060,
+        2061,
+        2062,
+        2063,
+        2064,
+        2065,
+        2066,
+        2067
+      ],
+      "v1_S_minus_M_hz_mean": 0.9363984524204001,
+      "pfc_GO_hz_mean": 2.207347156906563,
+      "pfc_mean_e_hz": 5.70505626745591,
+      "all_finite": true
+    },
+    "FourGLO": {
+      "seeds": [
+        5018,
+        5019,
+        5020,
+        5021,
+        5022,
+        5023,
+        5024,
+        5025
+      ],
+      "pure_ssa_V1_hz_mean": -3.4211478431957394,
+      "global_repeat_GO_PFC_hz_mean": 1.8149261317046843,
+      "novel_identity_GO_PFC_hz_mean": 1.6573707359420173,
+      "pfc_mean_e_hz": 5.864380285596682,
+      "all_finite": true
+    },
+    "DMS": {
+      "seeds": [
+        6018,
+        6019,
+        6020,
+        6021,
+        6022,
+        6023,
+        6024,
+        6025
+      ],
+      "clean_acc_mean": 1.0,
+      "clean_auc_mean": 1.0,
+      "clean_sw_acc_mean": 1.0,
+      "distractor_da0p5_acc_mean": 1.0,
+      "distractor_da0p5_auc_mean": 1.0,
+      "pfc_mean_e_hz": 6.429170273174753,
+      "all_finite": true
+    },
+    "OGLO_7area_SOA1200": {
+      "soa_s": 1.2,
+      "dt_ms": 5.0,
+      "scale_n": 1.0,
+      "t_hat_mean_s": 1.194999098777771,
+      "t_hat_rel_bias_pct": -0.41674176851907996,
+      "selectivity_mean": 0.5197044429726279,
+      "pfc_o_temp_delay_hz_mean": 1.7355642146327432,
+      "pfc_o_ident_hz_mean": 2.8168201717651553,
+      "p4_intact_pfc_e_hz_mean": 6.7352505406725065,
+      "all_finite": true,
+      "seeds": [
+        4050,
+        4051,
+        4052,
+        4053,
+        4054,
+        4055,
+        4056,
+        4057
+      ]
+    }
+  }
+}

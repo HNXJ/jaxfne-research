@@ -40,6 +40,7 @@ def simulate_7area_trial_batch(
     use_dms_dynamic_gate: bool | None = None,
     use_stf_aware_omit_v4: bool | None = None,
     use_subcritical_wm_v5: bool | None = None,
+    use_subcritical_gate_v6: bool | None = None,
 ) -> dict[str, np.ndarray]:
     """Run a batch of seeds in parallel via ``jax.vmap`` + ``jax.lax.scan``.
 
@@ -107,12 +108,14 @@ def simulate_7area_trial_batch(
     flag_dms_dyn = bool(cfg.use_dms_dynamic_gate if use_dms_dynamic_gate is None else use_dms_dynamic_gate)
     flag_omit_v4 = bool(cfg.use_stf_aware_omit_v4 if use_stf_aware_omit_v4 is None else use_stf_aware_omit_v4)
     flag_wm_v5 = bool(cfg.use_subcritical_wm_v5 if use_subcritical_wm_v5 is None else use_subcritical_wm_v5)
+    flag_gate_v6 = bool(cfg.use_subcritical_gate_v6 if use_subcritical_gate_v6 is None else use_subcritical_gate_v6)
     use_dual_pe = jnp.float32(1.0 if flag_dual_pe else 0.0)
     use_dms_cal = jnp.float32(1.0 if flag_dms_cal else 0.0)
     use_omit_cancel = jnp.float32(1.0 if flag_omit_cancel else 0.0)
     use_dms_dyn = jnp.float32(1.0 if flag_dms_dyn else 0.0)
     use_omit_v4 = jnp.float32(1.0 if flag_omit_v4 else 0.0)
     use_wm_v5 = jnp.float32(1.0 if flag_wm_v5 else 0.0)
+    use_gate_v6 = jnp.float32(1.0 if flag_gate_v6 else 0.0)
 
     # Hierarchical NMDA timescales (Murray et al. 2014: V1 ~180 ms -> PFC ~750 ms) when WM gate enabled
     h_weights = np.array([(kk / max(1, n_k - 1)) ** 2 for kk in range(n_k)], dtype=np.float32)
@@ -133,11 +136,11 @@ def simulate_7area_trial_batch(
     g_nmda_mod = jnp.float32(g_nmda_base * g_da_nmda)
     g_gabaa_mod = jnp.float32(g_gabaa_base * g_da_gabaa)
     g_nmda_k_arr = jnp.asarray(
-        [g_nmda_base * (1.0 + float(h_weights[kk]) * (g_da_nmda - 1.0)) if (flag_wm_gate or flag_dms_cal or flag_dms_dyn or flag_wm_v5) else (g_nmda_base * g_da_nmda) for kk in range(n_k)],
+        [g_nmda_base * (1.0 + float(h_weights[kk]) * (g_da_nmda - 1.0)) if (flag_wm_gate or flag_dms_cal or flag_dms_dyn or flag_wm_v5 or flag_gate_v6) else (g_nmda_base * g_da_nmda) for kk in range(n_k)],
         dtype=jnp.float32,
     )
     g_gabaa_k_arr = jnp.asarray(
-        [g_gabaa_base * (1.0 + float(h_weights[kk]) * (g_da_gabaa - 1.0)) if (flag_wm_gate or flag_dms_cal or flag_dms_dyn or flag_wm_v5) else (g_gabaa_base * g_da_gabaa) for kk in range(n_k)],
+        [g_gabaa_base * (1.0 + float(h_weights[kk]) * (g_da_gabaa - 1.0)) if (flag_wm_gate or flag_dms_cal or flag_dms_dyn or flag_wm_v5 or flag_gate_v6) else (g_gabaa_base * g_da_gabaa) for kk in range(n_k)],
         dtype=jnp.float32,
     )
     d2_gate = jnp.float32(mod.g_da_d2_gate_mult)
@@ -369,6 +372,7 @@ def simulate_7area_trial_batch(
 
                     m_act = jnp.max(s_nmda[kk])
                     is_dom = s_nmda[kk] >= (m_act - 0.04)
+                    is_dom_eff = jnp.where(use_gate_v6 > 0.5, s_nmda[kk] >= (m_act - 0.015), is_dom)
                     gate_ff_raw = jnp.clip(
                         d2_gate / (1.0 + hk * 10.0 * g_ga_k * jnp.maximum(0.0, m_act - 0.18)),
                         0.05,
@@ -385,6 +389,11 @@ def simulate_7area_trial_batch(
                         0.03,
                         1.0,
                     )
+                    gate_ff_v6 = jnp.clip(
+                        (d2_gate ** 2) / (1.0 + hk * (25.0 + 1200.0 * d1_boost) * jnp.maximum(0.0, m_act - 0.01)),
+                        0.01,
+                        1.0,
+                    )
                     ff_f_gated = jnp.where(
                         (use_wm_gate > 0.5) & (use_nmda > 0.5) & (~is_dom),
                         ff_f * gate_ff_raw,
@@ -392,9 +401,13 @@ def simulate_7area_trial_batch(
                             (use_dms_cal > 0.5) & (use_nmda > 0.5) & (~is_dom),
                             ff_f * gate_ff_cal,
                             jnp.where(
-                                (use_dms_dyn > 0.5) & (use_nmda > 0.5) & (g_block_n > 0.5) & (~is_dom),
-                                ff_f * gate_ff_dyn,
-                                ff_f,
+                                (use_gate_v6 > 0.5) & (use_dms_dyn > 0.5) & (use_nmda > 0.5) & (g_block_n > 0.5) & (~is_dom_eff),
+                                ff_f * gate_ff_v6,
+                                jnp.where(
+                                    (use_dms_dyn > 0.5) & (use_nmda > 0.5) & (g_block_n > 0.5) & (~is_dom),
+                                    ff_f * gate_ff_dyn,
+                                    ff_f,
+                                ),
                             ),
                         ),
                     )

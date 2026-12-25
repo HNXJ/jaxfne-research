@@ -4,6 +4,7 @@ import FixationGloLean.FixationV2Theorems
 import FixationGloLean.FixationV3Theorems
 import FixationGloLean.FixationV4Theorems
 import FixationGloLean.FixationV5Theorems
+import FixationGloLean.FixationV6Theorems
 
 #print axioms FixationGloLean.lyapunovEnergy_nonneg
 #print axioms FixationGloLean.lyapunovEnergy_eq_zero_iff
@@ -53,3 +54,5 @@ import FixationGloLean.FixationV5Theorems
 #print axioms FixationGloLean.subcritical_wm_prevents_attractor_lockin
 #print axioms FixationGloLean.d1_d2_inverted_u_distractor_gate
 #print axioms FixationGloLean.upstream_and_wm_omission_cancel_preserves_identity
+#print axioms FixationGloLean.subcritical_gate_beats_distractor_threshold
+#print axioms FixationGloLean.lower_deadzone_strictly_strengthens_subcritical_gate
