@@ -3704,6 +3704,11 @@
    "path": "results/omission_theory/omission_settings_smoke_2026-12-25.json",
    "blob": "c2e298fb3cf1dbd58923b6106af36797cb04ce22",
    "sealed_in": "d42aa10c"
+  },
+  {
+   "path": "results/omission_theory/omission_felt_force_rate_check_2026-12-25.json",
+   "blob": "ef6dae1d601bc3721a6b39bda832a08b3f96571c",
+   "sealed_in": "c98c2906"
   }
  ]
 }
