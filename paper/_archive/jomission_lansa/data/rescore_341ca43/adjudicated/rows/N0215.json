@@ -1,1 +1,0 @@
-{"id": "N0215", "verdict": "NA", "kind": "index", "source": "", "source_value": "", "note": "Token \"1\" in \"Re-running E0 seed 1 under jax 0.10.1\" (sections/methods.tex line 43) is a seed number, an index. Not a result, parameter, count or statistic. The adjacent 0.10.1 is a version and is not this token."}

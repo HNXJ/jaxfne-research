@@ -474,8 +474,8 @@ def build(out_dir, commit=None):
     for key in manifest.get("media_allowlist", {}):
         if ".." in key or os.path.isabs(key):
             raise ValueError(f"media allowlist escapes allowed roots: {key!r}")
-        if key.startswith("paper/"):
-            if not key.startswith("paper/jomission_propofol_multiscale/figures/"):
+        if key.startswith("works/"):
+            if not key.startswith("works/propofol/paper/figures/"):
                 raise ValueError(f"media allowlist paper path outside allowed figure dir: {key!r}")
             p = os.path.join(REPO, key)
         else:
@@ -516,7 +516,7 @@ def build(out_dir, commit=None):
         else:
             shutil.copy(src, dst)
     for key in manifest.get("media_allowlist", {}):
-        src = os.path.join(REPO, key) if key.startswith("paper/") else os.path.join(REPO, "results", key)
+        src = os.path.join(REPO, key) if key.startswith("works/") else os.path.join(REPO, "results", key)
         dst = os.path.join(out_dir, manifest["build"]["media_subdir"], key)
         os.makedirs(os.path.dirname(dst), exist_ok=True)
         shutil.copy(src, dst)
@@ -728,9 +728,9 @@ def _resolve_allowlist_artifact(art):
     local_rel = art["local_path"]
     p = Path(REPO) / local_rel
     if not p.is_file():
-        # Gitignored metadata-only held baselines (e.g., frozen paper/_archive/jomission_lansa/main.pdf)
+        # Held/retired metadata baselines (absent from tree after single-version works/ consolidation)
         # are absent in fresh CI checkouts; fall back to their recorded expected_sha256.
-        if not art.get("hosted", True) and art.get("expected_sha256"):
+        if (not art.get("hosted", True) or art.get("retired_from_tree")) and art.get("expected_sha256"):
             return {
                 **art,
                 "sha256": art["expected_sha256"],

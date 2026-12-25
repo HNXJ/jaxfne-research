@@ -10,15 +10,15 @@ Machine-readable series registry: [`manifests/series_catalog.json`](../manifests
 
 | ID | Series | Short Name | Primary Manuscript | Key Docs & Code |
 |---|---|---|---|---|
-| **S1** | Laminar Spectrolaminar Cortex | `LANSA` | [`paper/jomission_lansa_v6/main.pdf`](../paper/jomission_lansa_v6/main.pdf) | [`jomission/laminar/`](../jomission/laminar/), [`formal/lansa_lean/`](../formal/lansa_lean/), [`docs/laminar_motif/`](laminar_motif/) |
-| **S2** | Laminar Cortical Pathophysiology | `LANSA-SCZ` | [`paper/jomission_scz/main.pdf`](../paper/jomission_scz/main.pdf) | [`jomission/lansa_scz.py`](../jomission/lansa_scz.py), [`formal/scz_lean/`](../formal/scz_lean/), [`SPEC_LANSA_SCZ_P0_P3.md`](programme/SPEC_LANSA_SCZ_P0_P3.md) |
-| **S3** | Multiscale Propofol Anesthesia | `SCI-PROPOFOL-MULTISCALE` | [`paper/jomission_propofol_multiscale/main.pdf`](../paper/jomission_propofol_multiscale/main.pdf) | [`jomission/propofol_multiscale.py`](../jomission/propofol_multiscale.py), [`COLLABORATOR_TECHNICAL_PACKAGE_PROPOFOL_V1.md`](programme/COLLABORATOR_TECHNICAL_PACKAGE_PROPOFOL_V1.md), [`WORKFLOW_GUIDE_AGENT_NATIVE_PROPOFOL.md`](programme/WORKFLOW_GUIDE_AGENT_NATIVE_PROPOFOL.md) |
+| **S1** | Laminar Spectrolaminar Cortex | `LANSA` | [`works/lansa/paper/main.pdf`](../works/lansa/paper/main.pdf) | [`jomission/laminar/`](../jomission/laminar/), [`formal/lansa_lean/`](../formal/lansa_lean/), [`docs/laminar_motif/`](laminar_motif/) |
+| **S2** | Laminar Cortical Pathophysiology | `LANSA-SCZ` | [`works/lansa-scz/paper/main.pdf`](../works/lansa-scz/paper/main.pdf) | [`jomission/lansa_scz.py`](../jomission/lansa_scz.py), [`formal/scz_lean/`](../formal/scz_lean/), [`SPEC_LANSA_SCZ_P0_P3.md`](programme/SPEC_LANSA_SCZ_P0_P3.md) |
+| **S3** | Multiscale Propofol Anesthesia | `SCI-PROPOFOL-MULTISCALE` | [`works/propofol/paper/main.pdf`](../works/propofol/paper/main.pdf) | [`jomission/propofol_multiscale.py`](../jomission/propofol_multiscale.py), [`COLLABORATOR_TECHNICAL_PACKAGE_PROPOFOL_V1.md`](programme/COLLABORATOR_TECHNICAL_PACKAGE_PROPOFOL_V1.md), [`WORKFLOW_GUIDE_AGENT_NATIVE_PROPOFOL.md`](programme/WORKFLOW_GUIDE_AGENT_NATIVE_PROPOFOL.md) |
 
 ### Pillar 2 — Mechanistic Insights
 
 | ID | Series | Short Name | Primary Manuscript | Key Docs & Code |
 |---|---|---|---|---|
-| **S4** | Fixation & Predictive Sequence Dynamics | `Fixation-GLO`, `Fixation-OGLO`, `FourGLO`, `DMS`, Unified 4-Task, Automata R3–R6 | [`paper/jomission_fixation_glo_v2_wx/main.pdf`](../paper/jomission_fixation_glo_v2_wx/main.pdf), [`paper/jomission_fixation_oglo/main.pdf`](../paper/jomission_fixation_oglo/main.pdf) | [`jomission/fixation_boat/`](../jomission/fixation_boat/), [`jomission/fixation_oglo/`](../jomission/fixation_oglo/), [`formal/fixation_glo_lean/`](../formal/fixation_glo_lean/), [`SYNTHESIS_FIXATION_AUTOMATA_V6.md`](programme/SYNTHESIS_FIXATION_AUTOMATA_V6.md) |
+| **S4** | Fixation & Predictive Sequence Dynamics | `Fixation-GLO`, `Fixation-OGLO`, `FourGLO`, `DMS`, Unified 4-Task, Automata R3–R6 | [`works/fixation-glo/paper/main.pdf`](../works/fixation-glo/paper/main.pdf), [`works/fixation-oglo/paper/main.pdf`](../works/fixation-oglo/paper/main.pdf) | [`jomission/fixation_boat/`](../jomission/fixation_boat/), [`jomission/fixation_oglo/`](../jomission/fixation_oglo/), [`formal/fixation_glo_lean/`](../formal/fixation_glo_lean/), [`SYNTHESIS_FIXATION_AUTOMATA_V6.md`](programme/SYNTHESIS_FIXATION_AUTOMATA_V6.md) |
 | **S5** | Omission Theory & Core Substrate | `Gen-2`, `TFNE`, `OMISSION_FIREWALL` | — | [`jomission/paradigm/`](../jomission/paradigm/), [`jomission/tfne/`](../jomission/tfne/), [`docs/tfne/`](tfne/), [`AUTHORITY_RULING_2026-12-21_OGLO_CONFIRM.md`](AUTHORITY_RULING_2026-12-21_OGLO_CONFIRM.md) |
 
 ### Pillar 3 — Autonomous Discovery & Methods
@@ -26,12 +26,12 @@ Machine-readable series registry: [`manifests/series_catalog.json`](../manifests
 | ID | Series | Short Name | Primary Manuscript | Key Docs & Code |
 |---|---|---|---|---|
 | **S6** | Biophysical Identifiability & Optimal Experimental Design | `SCI-BIOPHYS-IDENT-OED-1/2`, District 5 MEG/EEG→Spiking | — | [`jomission/biophysics_identifiability.py`](../jomission/biophysics_identifiability.py), [`NOTE_BIOPHYS_IDENTIFIABILITY_AND_OED2_SYNTHESIS.md`](programme/NOTE_BIOPHYS_IDENTIFIABILITY_AND_OED2_SYNTHESIS.md), [`SYNTHESIS_JAXFNE_INTEGRATED_INVERSE_MEG_SPIKING_V2.md`](programme/SYNTHESIS_JAXFNE_INTEGRATED_INVERSE_MEG_SPIKING_V2.md) |
-| **S7** | Adaptive Optimization & Learning | `AGSDR`, `ASPB-SCP`, `JF-GN` | [`paper/jomission_agsdr/main.pdf`](../paper/jomission_agsdr/main.pdf) | [`jomission/agsdr_theory.py`](../jomission/agsdr_theory.py), [`jomission/aspb_scp.py`](../jomission/aspb_scp.py), [`jomission/jacobian_fusion_gn.py`](../jomission/jacobian_fusion_gn.py), [`formal/agsdr_lean/`](../formal/agsdr_lean/) |
+| **S7** | Adaptive Optimization & Learning | `AGSDR`, `ASPB-SCP`, `JF-GN` | [`works/agsdr/paper/main.pdf`](../works/agsdr/paper/main.pdf) | [`jomission/agsdr_theory.py`](../jomission/agsdr_theory.py), [`jomission/aspb_scp.py`](../jomission/aspb_scp.py), [`jomission/jacobian_fusion_gn.py`](../jomission/jacobian_fusion_gn.py), [`formal/agsdr_lean/`](../formal/agsdr_lean/) |
 | **S8** | Integrated Multiscale Cortical City & Autonomous Contests | `JDNA Contests 1–4C`, 14-receptor pharmacology, dendritic v2/v3, fractal brains | — | [`jomission/integrated/`](../jomission/integrated/), [`docs/subprojects/jdna-contest/README.md`](subprojects/jdna-contest/README.md), [`SYNTHESIS_JDNA_CONTEST2C_DMS_V3.md`](programme/SYNTHESIS_JDNA_CONTEST2C_DMS_V3.md), [`SYNTHESIS_JDNA_CONTEST3D_PHARM_V4.md`](programme/SYNTHESIS_JDNA_CONTEST3D_PHARM_V4.md), [`SYNTHESIS_JDNA_CONTEST4C_FRACTAL_BRAINS_V3.md`](programme/SYNTHESIS_JDNA_CONTEST4C_FRACTAL_BRAINS_V3.md) |
 
 ## Manuscripts, Dashboards & Cross-Cutting References
 
-- **Manuscript Catalog (6 active + 22 archived):** [`paper/README.md`](../paper/README.md)
+- **Single-Version Portfolio (8 works):** [`works/README.md`](../works/README.md)
 - **Portfolio Evaluation & Coverage:** [`PROGRAMME_COVERAGE_MATRIX.md`](PROGRAMME_COVERAGE_MATRIX.md) · [`programme/PORTFOLIO_EVALUATION_RECONCILIATION_2026-12-21.md`](programme/PORTFOLIO_EVALUATION_RECONCILIATION_2026-12-21.md)
 - **Dashboards & Atlas:** [`docs/DASHBOARD.html`](DASHBOARD.html) · [`dashboards/jomission/index.html`](../dashboards/jomission/index.html) · [`site-src/pages/index.html`](../site-src/pages/index.html)
 - **Current Handoff & Open Stack:** [`HANDOFF_CURRENT.md`](HANDOFF_CURRENT.md) · [`OPEN.md`](OPEN.md) · [`programme/OWNER_DECISION_PACKET_STATE_ALIGNMENT_2026-12-25.md`](programme/OWNER_DECISION_PACKET_STATE_ALIGNMENT_2026-12-25.md)

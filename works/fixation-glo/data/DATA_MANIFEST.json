@@ -1,0 +1,11 @@
+{
+  "work": "fixation-glo",
+  "series": "S4a",
+  "layout_version": "works.v1",
+  "engine_authority": "jaxfne==0.5.19",
+  "sealed_legacy_roots": [
+    "results/fixation_boat/",
+    "formal/fixation_glo_lean/"
+  ],
+  "note": "Legacy sealed receipts stay at their original paths behind manifests/sealed_artifacts.json for immutable audit provenance."
+}

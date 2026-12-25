@@ -45,8 +45,8 @@ def test_public_allowlist_schema_auto_derivation_and_drive_urls():
             assert resolved["sha256"] == hashlib.sha256(local_file.read_bytes()).hexdigest()
             assert resolved["bytes"] == local_file.stat().st_size
         else:
-            # Gitignored metadata-only held baselines are absent in fresh checkouts.
-            assert not art.get("hosted", True) and art.get("expected_sha256"), (
+            # Retired single-version archived artifacts or metadata-only held baselines are absent from tree.
+            assert (not art.get("hosted", True) or art.get("retired_from_tree")) and art.get("expected_sha256"), (
                 f"Missing allowlisted file: {art['local_path']}"
             )
             assert resolved["sha256"] == art["expected_sha256"]
@@ -187,8 +187,8 @@ def test_propofol_v8_atlas_page_and_bundle(tmp_path):
     assert "https://github.com/HNXJ/ocma" in prop_html
 
     expected_media = [
-        ("paper/jomission_propofol_multiscale/figures/fig1_component_qual_and_pe_dissection.png", "paper/jomission_propofol_multiscale/figures/fig1_component_qual_and_pe_dissection.png"),
-        ("paper/jomission_propofol_multiscale/figures/fig6_closed_loop_pac_popsize_eeg_audit.png", "paper/jomission_propofol_multiscale/figures/fig6_closed_loop_pac_popsize_eeg_audit.png"),
+        ("works/propofol/paper/figures/fig1_component_qual_and_pe_dissection.png", "works/propofol/paper/figures/fig1_component_qual_and_pe_dissection.png"),
+        ("works/propofol/paper/figures/fig6_closed_loop_pac_popsize_eeg_audit.png", "works/propofol/paper/figures/fig6_closed_loop_pac_popsize_eeg_audit.png"),
         ("propofol/fig9_v2_silencing_and_m0_m4_coherence_ladder.png", "results/propofol/fig9_v2_silencing_and_m0_m4_coherence_ladder.png"),
         ("propofol/fig12_v4_heterog_suppression_and_6model_ladder.png", "results/propofol/fig12_v4_heterog_suppression_and_6model_ladder.png"),
         ("propofol/fig16_v7_automata_qualification.png", "results/propofol/fig16_v7_automata_qualification.png"),
