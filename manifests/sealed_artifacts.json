@@ -3784,6 +3784,16 @@
    "path": "results/jaxfne_0519_release_audit_v2.json",
    "blob": "69e8d942741ba0ffeba5610f6b561661a713ffb0",
    "sealed_in": "31bd080c"
+  },
+  {
+   "path": "results/omission_theory/om_spk1_pilot_seed8018.json",
+   "blob": "d95727a71fd612ad2133de67f18a96a54d2e1896",
+   "sealed_in": "ef60d0c3"
+  },
+  {
+   "path": "results/omission_theory/om_spk1_pilot_seed8018_start.json",
+   "blob": "2b4af751a2b9623b2ad5acd3e1d88746db179cf2",
+   "sealed_in": "ef60d0c3"
   }
  ]
 }

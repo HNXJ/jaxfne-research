@@ -4218,6 +4218,131 @@
     "V3": "results/viz/eph1/atlas_stage_b.png"
    },
    "visualization_note": "V2 is a300 seed 1 at 7000-8000 ms (last second of the last executed condition), drawn after the STOP from the saved npz with the frozen V1 script; V3 is the stage B atlas (scripts/eph1_stageb_atlas.py, descriptive), not the contract's membrane, H, A or plasticity panels"
+  },
+  {
+   "lineage_id": "OM-SPK-1",
+   "parent": null,
+   "principal_delta": "first spiking circuit for the two-context omission task: Poisson afferents, slow synaptic memory, 400 E and 100 PV LIF cells, plastic linear readout, boat",
+   "preexecution_spec": {
+    "path": "docs/subprojects/omission/SEAL_OM_SPK_1.md",
+    "commit": "8928c7a6"
+   },
+   "authority": "HN, 2026-12-25, relayed by another session: run plan approved through one pilot seed on vlix, no scientific claim; outside reviewer's ACCEPT of 8928c7a6. The eight-seed run is not approved",
+   "inputs": [
+    "docs/subprojects/omission/SEAL_OM_SPK_1.md",
+    "jomission/omission/spiking_v1.py",
+    "jomission/paradigm/omission_protocol.py",
+    "scripts/run_omission_spk1.py"
+   ],
+   "frozen": [
+    "everything in jomission/, the runner and the seal at 8928c7a6",
+    "seed 8018; one session; four arms sharing schedule, wiring and noise",
+    "JaxFNE 0.5.19, vlix GPU, matmul precision highest"
+   ],
+   "executed": true,
+   "introduces_mechanism": true,
+   "qualification": {
+    "mechanism": "context carried by a 12 s synaptic trace of B events, read out through spiking cells with one set of weights",
+    "configured": "SpikingConfig in jomission/omission/spiking_v1.py, stored under config in the result",
+    "realized": "context trace in slot 4 stored per trial (ctx_slot4); zero in the arm without memory",
+    "executed": "one session of 840 trials, rc 0, clean tree at 8928c7a6, no stop rule met",
+    "effective": "not established: one seed, and after AAAA the predicted force is larger along B than along A"
+   },
+   "observations": [
+    {
+     "claim": "run time in seconds, from the start record",
+     "evidence_class": "OBSERVED",
+     "receipt": "results/omission_theory/om_spk1_pilot_seed8018.json",
+     "check": {
+      "path": "results/omission_theory/om_spk1_pilot_seed8018.json",
+      "json_pointer": "/runtime_s",
+      "expected": 1841.2,
+      "tol": 1e-09
+     }
+    },
+    {
+     "claim": "cue_and_force d_A, one seed",
+     "evidence_class": "OBSERVED",
+     "receipt": "results/omission_theory/om_spk1_pilot_seed8018.json",
+     "check": {
+      "path": "results/omission_theory/om_spk1_pilot_seed8018.json",
+      "json_pointer": "/arms/cue_and_force/d_A",
+      "expected": 0.13769371807575226,
+      "tol": 1e-09
+     }
+    },
+    {
+     "claim": "cue_and_force d_B, one seed",
+     "evidence_class": "OBSERVED",
+     "receipt": "results/omission_theory/om_spk1_pilot_seed8018.json",
+     "check": {
+      "path": "results/omission_theory/om_spk1_pilot_seed8018.json",
+      "json_pointer": "/arms/cue_and_force/d_B",
+      "expected": 0.05674784630537033,
+      "tol": 1e-09
+     }
+    },
+    {
+     "claim": "force_only d_A, one seed",
+     "evidence_class": "OBSERVED",
+     "receipt": "results/omission_theory/om_spk1_pilot_seed8018.json",
+     "check": {
+      "path": "results/omission_theory/om_spk1_pilot_seed8018.json",
+      "json_pointer": "/arms/force_only/d_A",
+      "expected": 0.044649187475442886,
+      "tol": 1e-09
+     }
+    },
+    {
+     "claim": "force_only d_B, one seed",
+     "evidence_class": "OBSERVED",
+     "receipt": "results/omission_theory/om_spk1_pilot_seed8018.json",
+     "check": {
+      "path": "results/omission_theory/om_spk1_pilot_seed8018.json",
+      "json_pointer": "/arms/force_only/d_B",
+      "expected": 0.046577781438827515,
+      "tol": 1e-09
+     }
+    }
+   ],
+   "derived": [],
+   "inferred": [
+    {
+     "claim": "the circuit is stable, learns the push on intact trials and fits on the GPU in about 31 minutes, so an eight-seed run can be proposed",
+     "evidence_class": "INFERRED"
+    }
+   ],
+   "verdict": {
+    "label": "OM_SPK_1_PILOT_NO_STOP_RULE_MET",
+    "status": "FEASIBLE",
+    "status_note": "The pilot is not evidence for or against prediction. HN decides on the eight-seed run"
+   },
+   "acceptance": "stop rules S1-S7 of the seal, section 6; receipt docs/subprojects/omission/OM_SPK_1_PILOT_RESULT_2026-12-25.md",
+   "fail_boundary": "any of S1-S7; none was met",
+   "supersedes": [],
+   "retired": [],
+   "artifacts": [
+    "docs/subprojects/omission/OM_SPK_1_PILOT_RESULT_2026-12-25.md",
+    "results/omission_theory/om_spk1_pilot_seed8018.json",
+    "results/omission_theory/om_spk1_pilot_seed8018_start.json",
+    "results/viz/OM-SPK-1/jaxfne_network_hspice.png",
+    "results/viz/OM-SPK-1/raster_initial_1000ms.png",
+    "results/viz/OM-SPK-1/raster_calibrated_1000ms.png",
+    "results/viz/OM-SPK-1/raster_final.png",
+    "results/viz/OM-SPK-1/atlas.png"
+   ],
+   "tests": [
+    "tests/test_omission_spiking_v1.py",
+    "tests/test_omission_spk1_pilot.py"
+   ],
+   "commit": "ef60d0c3",
+   "visualization": {
+    "V0": "results/viz/OM-SPK-1/jaxfne_network_hspice.png",
+    "V1": "results/viz/OM-SPK-1/raster_initial_1000ms.png",
+    "V2": "results/viz/OM-SPK-1/raster_final.png",
+    "V3": "results/viz/OM-SPK-1/atlas.png"
+   },
+   "visualization_note": "V3 is drawn from the stored per-trial values (scripts/omission_spk1_atlas.py): rates and slot-4 responses. Membrane, H, field and weight panels are absent because the session did not store them"
   }
  ],
  "records_note": "Result files named by path so that results_coverage passes. These are records, not lineages: no pre-execution spec, verdict or acceptance fields. Added 2026-11-28 with the LANSA draft-v1 record set. first_tracked_commit is the commit on this branch that first added the file. 2026-12-01: the 24 LANSA T1 control and rerun JSON files added as records. Both directories are described in results/laminar_e2_confirm_rerun_01891ac/PROVENANCE.md, which cites docs/laminar_motif/SEAL_T1.md (committed 2026-11-10, before the first T1 run) as the protocol. This registry does not link that protocol and does not register these files as sealed outputs. The registry records carry no verdict, spec or acceptance fields; the six verdict files contain their own pass fields.",
