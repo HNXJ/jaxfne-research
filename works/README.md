@@ -5,7 +5,7 @@ Every work lives in one folder (`works/<work>/`) containing `paper/`, `info/`, `
 
 | Work | Series | Status | Latest Score |
 | --- | :---: | --- | --- |
-| [`lansa/`](lansa/README.md) | `S1` | ACTIVE_QUALIFICATION (single canonical version from v6.1) | Historical v6: qualified (`a540020a` / `v6.1` at `fc99b63e`); post-polish rescore pending in Milestone 2B |
+| [`lansa/`](lansa/README.md) | `S1` | QUALIFIED (`jaxfne==0.5.19` 10-seed verified, single canonical version) | **94/100** (critic `2e9c5fe2` `VERDICT: ACCEPT`; `10/10` positive, repeat `max_rel_diff = 0.0`) |
 | [`lansa-scz/`](lansa-scz/README.md) | `S2` | QUALIFIED (`4fb2dc60`, verifier `b8d9aca7`, 10 pp.) | Historical: 99.25 (99/99/100/99) at `4fb2dc60` (not a current quality estimate) |
 | [`propofol/`](propofol/README.md) | `S3` | v8 QUALIFIED DRAFT (`519fa1cf`, 23 pp., Figs. 1-17) | 88.8/100 diagnostic assessment (v7 baseline; v8 draft pending owner release) |
 | [`fixation-glo/`](fixation-glo/README.md) | `S4a` | FROZEN (`2f8b1ac9`, 25/25 SHA-256 manifest, 15 pp.) | Unscored post-freeze (stale pre-overhaul: 77.3 at `0eb0d40`) |
