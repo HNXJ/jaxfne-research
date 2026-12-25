@@ -6,7 +6,7 @@ Every work lives in one folder (`works/<work>/`) containing `paper/`, `info/`, `
 | Work | Series | Status | Latest Score |
 | --- | :---: | --- | --- |
 | [`lansa/`](lansa/README.md) | `S1` | QUALIFIED (`jaxfne==0.5.19` 10-seed verified, single canonical version) | **94/100** (critic `2e9c5fe2` `VERDICT: ACCEPT`; `10/10` positive, repeat `max_rel_diff = 0.0`) |
-| [`lansa-scz/`](lansa-scz/README.md) | `S2` | QUALIFIED (`4fb2dc60`, verifier `b8d9aca7`, 10 pp.) | Historical: 99.25 (99/99/100/99) at `4fb2dc60` (not a current quality estimate) |
+| [`lansa-scz/`](lansa-scz/README.md) | `S2` | QUALIFIED (`jaxfne==0.5.19` 10-seed verified, 10 pp.) | **94/100** (critic `b39c1cce` `VERDICT: ACCEPT`; `10/10` unanimous, repeat `max_rel_diff = 0.0`) |
 | [`propofol/`](propofol/README.md) | `S3` | v8 QUALIFIED DRAFT (`519fa1cf`, 23 pp., Figs. 1-17) | 88.8/100 diagnostic assessment (v7 baseline; v8 draft pending owner release) |
 | [`fixation-glo/`](fixation-glo/README.md) | `S4a` | FROZEN (`2f8b1ac9`, 25/25 SHA-256 manifest, 15 pp.) | Unscored post-freeze (stale pre-overhaul: 77.3 at `0eb0d40`) |
 | [`fixation-oglo/`](fixation-oglo/README.md) | `S4b` | ACTIVE (BLIND FIREWALL) · R1-R6 SEALED (`76734053`) | Milestone tracking only (no inferred numeric score): 50/50 Lean 4.28.0 theorems; Unified Parity v5 passes all 4 tasks (`GLO`, `FourGLO v3`, `DMS v6`, `OGLO Stage 6f`) |
