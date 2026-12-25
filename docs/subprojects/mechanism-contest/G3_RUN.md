@@ -43,3 +43,12 @@ A reviewer who did not write the change found the launcher change right and thes
 - The total is not "held" at 2.25 million tokens. `--cap` counts only the calls recorded in one runs directory. It starts no run, and no repeat, that could take that total past the cap by the planned shares; a run can still use more than its share. The smoke calls have directories of their own, so the flag did nothing on them. Stage 2 is therefore started with `--cap 2247000`, which leaves room for their 2,368 tokens. The flag is not stored: it has to be given again on every restart, or the limit goes back to 4 million.
 - Waiting at a usage limit is a rule for the operator, not something the launcher does. A limit reached before a call has used any tokens stops the launcher. A limit reached later counts as a crash: the call is charged its whole share and takes one of the two repeats.
 - The launcher asks for a configuration directory that is empty apart from the sign-in. The one used here is in ordinary use and has instructions, skills and settings of its own. The recorded stream of the first smoke call shows no skill, tool or server from it, and about 1,800 input tokens in all; the planted code word does not test this directory.
+
+## 2026-12-25: tasks made, before any task was given out
+
+Twelve secrets were drawn once; the twelve packages and the key were made from them on the GPU. The operator stopped a first build after at least two tasks, because its time limit was set too short; the second used the same secrets, and the counts of state A of tasks 1 and 2 were byte-identical in both. No task was looked at, replaced or left out.
+
+- SHA-256 of the key: `3ed09967e9db98cbd2ebc3052ae4ea49a8523e193c5f15199b742fd2006ac7c2`
+- SHA-256 of the answers of arm d (the solver, no model), made before the first agent call and not yet scored: `ff36050f2efd66fe460c4c383344af83f771b45a808432838b287ed4771a5f96`. Its classifier stopped at its limit of 400 iterations with a warning that it had not converged.
+
+After the fixes of the review, 90 of 90 tests of `code/test_g3.py` pass; the programs themselves are those of `c8f73ed9`. Stage 2 starts after this entry is pushed: arm a, twelve tasks, `--cap 2247000`, three runs at once.

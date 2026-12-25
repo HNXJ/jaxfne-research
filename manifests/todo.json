@@ -561,7 +561,7 @@
      "docs/subprojects/mechanism-contest/G3_RESULT.md"
     ],
     "downstream_unlock": [],
-    "progress": "2026-12-25: first smoke call failed one check (built-in plugins of the agent program); launcher changed, repeat pending",
+    "progress": "2026-12-25: first smoke call failed one check (built-in plugins of the agent program); launcher changed, second call passed; twelve tasks made and the key's SHA-256 recorded in G3_RUN.md before any task was given out; stage 2 next",
     "retired_because": ""
    }
      ]
