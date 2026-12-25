@@ -10,7 +10,7 @@ This is the second version. The first (`5e06afa1`) went to two reviewers, who as
 
 Question for the lineage: after learning `AAAA` and `AAAB` in separate blocks with one set of weights, does a spiking circuit answer the same omitted trial `AAAO` differently in the two contexts?
 
-Claim the pilot is to support: **the circuit is stable, learns the push, and fits on the GPU in a known time, so an eight-seed run can be proposed.** "Learns the push" means a low error on intact trials. It does not mean that the sequence is learned: a readout that only repeats the felt push 80 ms late already leaves an error of about 0.20 (the reviewer's calculation). The pilot supports no claim about prediction or omission responses. One seed gives no test.
+Claim the pilot is to support: **the circuit is stable, learns the push, and fits on the GPU in a known time, so an eight-seed run can be proposed.** "Learns the push" means a low error on intact trials; it checks that the model works and is not a scientific claim. It does not mean that the sequence is learned: a readout that only repeats the felt push 80 ms late already leaves an error of about 0.20 (the reviewer's calculation). The pilot supports no claim about prediction or omission responses. One seed gives no test.
 
 ## 2. What was known when this was written
 
@@ -75,7 +75,7 @@ In `cue_only` there is no push, so the error and the weights stay at zero and `d
 `E_A` and `E_B` are the motor impulses against A and B during slot 4 of an omitted trial (specification section 3). They include the feedback left from slots 1–3. That part drops out of the differences only as far as the predictions in slots 1–3 are equal in both contexts, which the check of section 2 shows to be only roughly true. The part that comes from the prediction alone is therefore saved as well (below). `M` is their mean per test context (12 omitted trials each).
 
 - `d_A = M_AA − M_BA`, `d_B = M_BB − M_AB`. Expected sign if the circuit predicts from context: both positive.
-- Beside them, and not in their place: the same two differences for the predicted force alone, integrated over slot 4 along A and B. They leave out the feedback, and equal `d_A` and `d_B` if the feedback is the same in both contexts and the command stays inside its limit.
+- Beside them, and not in their place: the same two differences for the predicted force alone, integrated over slot 4 along A and B. They leave out the feedback. The gap between them and `d_A`, `d_B` contains two parts: the feedback left from slots 1–3, and the reaction within slot 4, where the predicted push moves the boat and the feedback pushes back. `d_A` and `d_B` will therefore usually be the smaller ones in size, even with identical slots 1–3.
 - Also reported: the highest population rate in any 50 ms, `M`, its spread over trials, the control block with its context state, rates, share of slot 4 with the command at its limit, error on intact trials per block, run time and GPU memory.
 
 ## 6. Stop rules
