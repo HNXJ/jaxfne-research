@@ -50,6 +50,46 @@ def schedules(p: op.OmissionProtocol, seed: int) -> tuple[dict[str, Trials], lis
             ["train"] * n + ["test"] * n_test + ["control"] * len(control))
 
 
+def intact_only(orders: dict[str, Trials], p: op.OmissionProtocol) -> dict[str, Trials]:
+    """The same schedules without omissions or control block, for the check before the first seed.
+
+    After blocks an omitted trial becomes its context's intact trial; in mixed training, A and B in turn.
+    """
+    n = (N_TRAIN_BLOCKS + N_TEST_BLOCKS) * p.block_trials
+    res = {}
+    for name, trials in orders.items():
+        turn, out = 0, []
+        for i, (s, ctx) in enumerate(trials[:n]):
+            if s[3] == "O" and name == "mixed" and i < N_TRAIN_BLOCKS * p.block_trials:
+                ctx, turn = p.contexts[turn], 1 - turn
+            out.append((ctx, ctx) if s[3] == "O" else (s, ctx))
+        res[name] = out
+    return res
+
+
+def check_limits(p: op.OmissionProtocol, orders: dict[str, Trials], conditions: list[str], out: dict[str, np.ndarray]) -> dict[str, Any]:
+    """Rates, saturation and errors on the frozen blocks of an intact-only session, and the limits missed."""
+    test = np.arange(len(orders["blocks"])) >= N_TRAIN_BLOCKS * p.block_trials
+    ctx = np.array([t[1] for t in orders["blocks"]])
+    res = {}
+    for i, name in enumerate(conditions):
+        err = {k: [float(out["err2" + q][i][test & (ctx == k)].sum() / out["force2" + q][i][test & (ctx == k)].sum())
+                   for q in ("", "_slot4")] for k in p.contexts}
+        e, pv, sat = out["rate_e_hz"][i][test], out["rate_pv_hz"][i][test], float(out["sat_slot4"][i][test].mean())
+        miss = []
+        if not all(np.isfinite(v[i]).all() for v in out.values()):
+            miss.append("S1")
+        if not (0.5 <= e.min() and e.max() <= 30.0 and 5.0 <= pv.min() and pv.max() <= 80.0):
+            miss.append("S2")
+        if sat > 0.05:
+            miss.append("S3")
+        if not all(v < 0.5 for k in err.values() for v in (k[:1] if CONDITIONS[name][0] == "mixed" else k)):
+            miss.append("S5")
+        res[name] = {"error": err, "rate_e_hz": [float(e.min()), float(e.max())], "rate_pv_hz": [float(pv.min()), float(pv.max())],
+                     "sat_slot4_mean": sat, "missed": miss}
+    return res
+
+
 def run(p: op.OmissionProtocol, c: m.SpikingConfig, orders: dict[str, Trials], rate: list[float], *, wiring_seed: int,
         conditions: list[str]) -> tuple[Any, dict[str, np.ndarray]]:
     """``spiking_v1.run_trials`` with one trial list per condition and a learning rate per trial.
@@ -110,11 +150,11 @@ def sign_flip(x: np.ndarray) -> dict[str, Any]:
     return {"mean": mean, "ci95": [mean - half, mean + half], "p": float((flips >= abs(mean) - 1e-12).mean()), "values": x.tolist()}
 
 
-def claims(per_seed: list[dict[str, Any]], alpha: float = 0.05) -> dict[str, Any]:
+def claims(per_seed: list[dict[str, Any]], first: list[str], alpha: float = 0.05) -> dict[str, Any]:
     """The two sealed claims on the push-only arm, and every measure of every condition for description.
 
     A claim needs all its parts, so its p is the largest of theirs (1 if a mean is not positive) and needs no
-    correction. Claim 2 contains claim 1, so it cannot hold alone.
+    correction. Claim 2 contains claim 1, so it cannot hold alone. ``first`` is the context each seed learned first.
     """
     def col(name: str, key: str) -> np.ndarray:
         return np.array([s[name][key] for s in per_seed])
@@ -123,7 +163,7 @@ def claims(per_seed: list[dict[str, Any]], alpha: float = 0.05) -> dict[str, Any
     parts = {k: sign_flip(col(b, k)) for k in ("s_A", "s_B", "c_A", "c_B")}
     parts |= {f"{k}_minus_mixed": sign_flip(col(b, k) - col(x, k)) for k in ("s_A", "s_B")}
     need = {"learned_context_effect": ["s_A", "s_B", "s_A_minus_mixed", "s_B_minus_mixed"]}
-    need["right_prediction"] = [*need["learned_context_effect"], "c_A", "c_B"]
+    need["right_direction"] = [*need["learned_context_effect"], "c_A", "c_B"]
     leak = {k: sign_flip(col("blocks/no_memory", k)) for k in ("s_A", "s_B")}
     leaked = any(v["p"] <= 0.02 for v in leak.values())
     stops = sorted({f"{k}: {h}" for s in per_seed for k in TESTED for h in s[k]["stop"]})
@@ -131,5 +171,12 @@ def claims(per_seed: list[dict[str, Any]], alpha: float = 0.05) -> dict[str, Any
     for claim, keys in need.items():
         p = max(parts[k]["p"] if parts[k]["mean"] > 0 else 1.0 for k in keys)
         res["claims"][claim] = {"p": p, "supported": bool(p <= alpha and not leaked and not stops)}
-    res["described"] = {n: {k: sign_flip(col(n, k)) for k in ("s_A", "s_B", "c_A", "c_B", "d_A", "d_B")} for n in CONDITIONS}
+    keys = ("s_A", "s_B", "c_A", "c_B", "d_A", "d_B")
+
+    def described(x: np.ndarray) -> dict[str, Any]:
+        return sign_flip(x) | {"mean_by_first_context": {k: float(x[np.array(first) == k].mean()) for k in sorted(set(first))}}
+
+    res["described"] = {n: {k: described(col(n, k)) for k in keys} for n in CONDITIONS}
+    res["blocks_minus_mixed"] = {arm: {k: described(col(f"blocks/{arm}", k) - col(f"mixed/{arm}", k)) for k in keys}
+                                 for arm in ("force_only", "cue_and_force")}
     return res

@@ -18,7 +18,7 @@ from jomission.paradigm.epochs import DELAY_SLOT_MS, FIXATION_DURATION_MS, STIMU
 from jomission.paradigm.fourglo_protocols import _FORBIDDEN_RANGES
 
 OMISSION_DEV_SEEDS_8: list[int] = [8018, 8019, 8020, 8021, 8022, 8023, 8024, 8025]
-# Lineage OM-SPK-2: 8018 is spent on the OM-SPK-1 pilot, 8026 takes its place. 8027 and above are locked elsewhere.
+# Lineage OM-SPK-2: 8018 is spent on the OM-SPK-1 pilot, 8026 takes its place. 8027-8034 are locked by another programme.
 OM_SPK_2_SEEDS: list[int] = [8019, 8020, 8021, 8022, 8023, 8024, 8025, 8026]
 
 RULED: dict[str, str] = {

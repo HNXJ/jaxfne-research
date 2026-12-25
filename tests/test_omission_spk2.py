@@ -57,8 +57,10 @@ def test_claims_need_every_part() -> None:
         for x in s:
             if edit:
                 edit(x)
-        r = mc.claims(s)["claims"]
-        return [r["learned_context_effect"]["supported"], r["right_prediction"]["supported"]]
+        full = mc.claims(s, ["AAAB", "AAAA"] * 4)
+        assert set(full["blocks_minus_mixed"]) == {"force_only", "cue_and_force"}
+        r = full["claims"]
+        return [r["learned_context_effect"]["supported"], r["right_direction"]["supported"]]
 
     full = {"s_A": 0.2, "s_B": 0.2, "c_A": 0.2, "c_B": 0.2}
     assert verdict(**full) == [True, True]
@@ -106,6 +108,9 @@ def armed(monkeypatch, tmp_path):
     monkeypatch.setattr(runner, "git", lambda *a: "")
     monkeypatch.setattr(runner, "OUT", tmp_path / "out")
     monkeypatch.setattr(runner, "HOST", tmp_path / "host")
+    monkeypatch.setattr(runner, "VIZ", tmp_path / "viz")
+    monkeypatch.setattr(runner.m, "run_trials", lambda *a, **k: (None, {"spikes": np.eye(1000, 500, dtype=bool)[None, None].repeat(5, 0)}))
+    runner.write_new(tmp_path / "out" / "check.json", {"passed": True, "seal_commit": ""})
     monkeypatch.setenv("OM_SPK2_GO", "abc")
     return monkeypatch, tmp_path
 
@@ -117,11 +122,17 @@ def test_run_guards_each_refuse(armed) -> None:
     with pytest.raises(AssertionError, match="reached the circuit"):  # positive control: all guards open
         runner.run("abc")
     assert not (tmp / "host").exists()  # the preflight comes before any start record
+    passed = (tmp / "out" / "check.json").read_text()
+    for bad in ({"passed": False, "seal_commit": ""}, {"passed": True, "seal_commit": "other"}):
+        (tmp / "out" / "check.json").write_text(json.dumps(bad))
+        with pytest.raises(SystemExit, match="no passed check"):
+            runner.run("abc")
+    (tmp / "out" / "check.json").write_text(passed)
     with pytest.raises(SystemExit, match="OM_SPK2_GO"):
         runner.run("other")
     for d in ("out", "host"):
         runner.write_new(tmp / d / "seed8020_start.json", {})
-        with pytest.raises(SystemExit, match="8020.*HN decides"):
+        with pytest.raises(SystemExit, match="8020.*S7"):
             runner.run("abc")
         (tmp / d / "seed8020_start.json").unlink()
     with mp.context() as c:
@@ -147,21 +158,29 @@ def test_seeds_run_once_and_the_analysis_waits_for_all(armed) -> None:
 
     rng = np.random.default_rng(0)
     mp.setattr(runner.mc, "run", fake)
-    mp.setattr(runner, "VIZ", tmp / "viz")
-    mp.setattr(runner.m, "run_trials", lambda *a, **k: (None, {"spikes": np.ones((5, 1, 1000, 500), bool)}))
     mp.setattr(runner.mc, "summarise", lambda *a: {k: v | {"finite": True} for k, v in fake_seed(rng).items()})
     runner.run("abc")
     assert seen == [0, *op.OM_SPK_2_SEEDS] and (tmp / "viz" / "raster_final.png").exists()
     runner.run("abc")
     assert seen[9:] == [0]  # nothing runs twice
     last = tmp / "out" / "seed8026.json"
-    kept = last.read_text()
+    kept, starts = last.read_text(), [tmp / d / "seed8026_start.json" for d in ("out", "host")]
     last.unlink()
-    with pytest.raises(FileNotFoundError):
+    [f.rename(f.with_suffix(".x")) for f in starts]
+    with pytest.raises(SystemExit, match="7 of 8 seeds"):
         runner.analyse()
-    last.write_text(kept)
-    assert set(runner.analyse()["claims"]) == {"learned_context_effect", "right_prediction"}
-    assert json.loads((tmp / "out" / "analysis.json").read_text())["seeds"] == op.OM_SPK_2_SEEDS
+    [f.with_suffix(".x").rename(f) for f in starts]
+    slow = json.loads(kept) | {"S7_runtime_exceeded": True}
+    for text, why in ((None, "no result"), (json.dumps(slow), "S7")):  # a killed and a slow last seed: no claim
+        if text:
+            last.write_text(text)
+        r = runner.analyse()
+        assert r["claims"] is None and why in r["run_ended_by"][0]
+        (tmp / "out" / "analysis.json").unlink()
+    last.write_text(json.dumps(json.loads(kept) | {"head": "moved"}))  # a commit between two seeds is allowed
+    r = runner.analyse()
+    assert set(r["claims"]) == {"learned_context_effect", "right_direction"} and r["seeds"] == op.OM_SPK_2_SEEDS
+    assert set(r["described"]["blocks/force_only"]["c_A"]["mean_by_first_context"]) == {"AAAA", "AAAB"}
 
 
 def test_a_stop_rule_in_a_tested_condition_ends_the_run(armed) -> None:
@@ -175,4 +194,29 @@ def test_a_stop_rule_in_a_tested_condition_ends_the_run(armed) -> None:
         runner.run("abc")
     assert (tmp / "out" / "seed8019.json").exists() and not (tmp / "host" / "seed8020_start.json").exists()
     with pytest.raises(SystemExit, match="the run has ended"):  # a second call does not go on
+        runner.run("abc")
+    assert (tmp / "viz" / "raster_final.png").exists()
+    r = runner.analyse()
+    assert r["claims"] is None and r["seeds"] == [8019] and r["run_ended_by"] == ["seed 8019: mixed/force_only: S5 push not learned"]
+
+
+def test_check_uses_intact_trials_and_runs_once(armed) -> None:
+    mp, tmp = armed
+    (tmp / "out" / "check.json").unlink()
+    seen = []
+
+    def fake(p, c, orders, rate, *, wiring_seed, conditions):
+        assert all(t[0][3] != "O" for o in orders.values() for t in o) and len(rate) == len(orders["blocks"]) == 1440
+        seen.append((wiring_seed, orders["blocks"][0][1]))
+        val = {"err2": 0.1, "force2": 1.0, "err2_slot4": 0.1 + 0.03 * wiring_seed, "force2_slot4": 0.25, "sat_slot4": 0.0, "rate_e_hz": 8.0, "rate_pv_hz": 30.0}
+        return None, {k: np.full((len(conditions), len(rate)), v) for k, v in val.items()}
+
+    mp.setattr(runner.mc, "run", fake)
+    r = runner.check("abc")
+    assert seen == [(0, "AAAA"), (1, "AAAB")]  # both block orders, build seeds only
+    assert r["builds"]["build0"]["blocks/force_only"]["missed"] == [] and r["builds"]["build1"]["blocks/force_only"]["missed"] == ["S5"]
+    assert r["builds"]["build1"]["mixed/force_only"]["missed"] == [] and not r["passed"]
+    with pytest.raises(SystemExit, match="runs once"):
+        runner.check("abc")
+    with pytest.raises(SystemExit, match="no passed check"):
         runner.run("abc")

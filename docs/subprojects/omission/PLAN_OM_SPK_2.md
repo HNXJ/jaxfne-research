@@ -30,7 +30,7 @@ The check saw predictions on omitted trials for the two build seeds. The numbers
 
 **The old eight-seed plan would probably have stopped.** With `AAAA` learned last (odd seeds) its computed slot 4 error is 0.55 and 0.54, above the limit of 0.5 (S5).
 
-**A falling learning rate repairs both.** Eighteen rules were compared on build seed 0 by their error on intact trials only: two constant rates and four falling ones, each over 16, 24 and 32 blocks. The rule chosen changes least with the block order among those with a slot 4 error below 0.45: rate 0.5 per second in the first pair of blocks, 0.5/k in pair k, 32 blocks. The cut of 0.45 was set with the errors in view, and the omission predictions of the constant rates were already known. The chosen rule's own predictions on omitted trials were read after the choice, and build seed 1 was a check with nothing changed after it.
+**A falling learning rate reduces both.** Eighteen rules were compared on build seed 0 by their error on intact trials only: two constant rates and four falling ones, each over 16, 24 and 32 blocks. The rule chosen changes least with the block order among those with a slot 4 error below 0.45: rate 0.5 per second in the first pair of blocks, 0.5/k in pair k, 32 blocks. The cut of 0.45 was set with the errors in view, and the omission predictions of the constant rates were already known. The chosen rule's own predictions on omitted trials were read after the choice, and build seed 1 was a check with nothing changed after it. The cut left out one rule that changes even less with the order (rate from 0.2, 32 blocks: 0.045 against 0.076), because its slot 4 error of 0.47 is close to the S5 limit.
 
 Push only, chosen rule, computed:
 
@@ -45,10 +45,11 @@ Push only, chosen rule, computed:
 
 - **The control matters.** Mixed learning, which cannot know the context, still gives `s_A` of 0.33 and 0.46. More than half of the difference along A is therefore not a learned prediction. Read alone, `s_A` would overstate the result.
 - **The direction alone is not enough either.** Mixed learning can give small positive `c_A` and `c_B`.
-- **The weakest part is `c_A` with `AAAB` last** (0.06 and 0.14). Its error within one session was about 0.03 in the pilot. This is the likeliest way for claim 2 to fail.
+- **The block order still matters.** `c_A` is 0.06 and 0.14 with `AAAB` last, against 0.42 and 0.44 with `AAAA` last. Four seeds begin with each context, and every measure is also reported for the two halves.
+- **The weakest part is `c_A` with `AAAB` last.** Its error within one session was about 0.03 in the pilot. This is the likeliest way for claim 2 to fail.
 - **The cue design cannot carry the claim.** With cue and push, even the best shared readout of this circuit (least squares, build seed 0) gives 0.07, 0.14 after `AAAA`: little prediction, in the wrong direction. This agrees with the amendment, section 3: the cue makes memory unnecessary. The claims therefore rest on the push-only comparison. HN's design runs beside it and is described.
 
-Limits of the check: the averaged rule ignores learning noise; the mixed values use three blocks from each of two runs; the two build seeds are two wirings, not a sample.
+Limits of the check: **the chosen rule has not yet run in the spiking circuit**, which is why section 4 begins with a check. The averaged rule ignores learning noise and repeats a few recorded blocks (two per context, six mixed). The two build seeds are two wirings, not a sample.
 
 ## 3. Model
 
@@ -57,6 +58,8 @@ The circuit of [`SEAL_OM_SPK_1.md`](SEAL_OM_SPK_1.md), section 3, with its code 
 The construction figure and the first raster of OM-SPK-1 (`results/viz/OM-SPK-1/jaxfne_network_hspice.png`, `raster_calibrated_1000ms.png`) are those of this circuit before learning, and serve as V0 and V1. The final raster (V2) and the atlas (V3) follow the run.
 
 ## 4. Session
+
+**First step: a check without omissions.** The full learning session of section 4 is run once with build seeds 0 and 1, on intact trials only, one seed for each block order. It must meet S1, S2, S3 and S5 (section 7) in both push-only conditions. If it does not, no omission seed starts and this plan ends; there is no second try. It uses the block order of seeds 8020 and 8019, but not their wiring or noise. It shows errors and rates, and no omission response.
 
 HN's settings and the choices of OM-SPK-1 stay: 15% omitted, omitted trials without cue and push, 531 ms on and 500 ms off, blocks of 40 with 6 omissions and none in the first 8, impulse 2.5, 2 s between trials.
 
@@ -70,11 +73,13 @@ Per seed and condition: 32 training blocks, 4 test blocks and 1 control block wi
 | `mixed/cue_and_force` | mixed | yes | yes | yes | described |
 | `blocks/no_memory` | separate blocks | yes | yes | no | leak check |
 
-**Mixed learning** has the same trials as blocks: 544 `AAAA`, 544 `AAAB` and 192 omitted, with the omissions in the same places. Only the order of the 1,088 delivered fourth events is shuffled over the whole training phase, so the last trials say nothing about the next one. After training, all conditions get the same test blocks, with the contexts in separate blocks. All conditions of a seed share the wiring and the noise.
+The leak check keeps the cue. Without cue and memory the cells receive no signal at all, since the felt push reaches them only through the memory, so a push-only version could not show a leak.
+
+**Mixed learning** has the same trials as blocks: 544 `AAAA`, 544 `AAAB` and 192 omitted, with the omissions in the same places. Only the order of the 1,088 delivered fourth events is shuffled over the whole training phase, so the last trials say nothing about the next one. After training, all conditions get the same test blocks, with the contexts in separate blocks. In these blocks the 12 s memory of B sits nearer its extremes than during mixed learning. The control therefore removes an effect of the memory only as far as mixed learning has shaped the response to such states. All conditions of a seed share the wiring and the noise.
 
 `cue_only` is left out. Without a push nothing is learned and all its values are zero.
 
-**Seeds: 8019–8026.** Seed 8018 is spent on the pilot. 8026 takes its place, so that eight seeds remain and four begin with each context. 8026 was not named before, so HN's approval of this plan includes it. Seeds 8027 and above are locked by another programme.
+**Seeds: 8019–8026.** Seed 8018 is spent on the pilot. 8026 takes its place, so that eight seeds remain and four begin with each context. 8026 was not named before, so HN's approval of this plan includes it. Seeds 8027–8034 are locked by another programme. The numbers 8018–8025 are also used there, for a different model.
 
 ## 5. Measures
 
@@ -100,11 +105,13 @@ Both claims concern `blocks/force_only`.
 | Claim | Parts, all required |
 |---|---|
 | 1. Learned context effect | `s_A` > 0, `s_B` > 0, and each larger than in `mixed/force_only` |
-| 2. Right prediction | claim 1, and `c_A` > 0, `c_B` > 0 |
+| 2. Right direction | claim 1, and `c_A` > 0, `c_B` > 0 |
 
 - Each part is an exact two-sided sign-flip test over the eight seed values, with a positive mean required. For the comparison with mixed learning the value is the difference within a seed. The smallest possible p is 0.008.
 - A claim needs every part at p ≤ 0.05. Its p is the largest of its parts. This needs no further correction: a false claim needs a false part to pass. Claim 2 contains claim 1, so there is no choice between them.
-- All other comparisons are described with mean, 95% interval and all seed values, without a claim.
+- **What claim 2 does not say.** Claim 1 shows that `s_A + s_B`, which equals `c_A + c_B`, is larger than after mixed learning. It does not show this for `c_A` and `c_B` one by one. Since mixed learning can give small positive values of both, each is compared with its mixed value and reported beside the claim, with its interval, but is not required: with `AAAB` last the computed gain of `c_A` is only 0.05 and 0.06, about the error of one session.
+- All other measures, and their differences between blocks and mixed learning in both arms, are described with mean, 95% interval, all seed values and the mean for each first context, without a claim.
+- **Changed from section 8 of the OM-SPK-1 seal:** four comparisons of `d_A` and `d_B` in two arms with Holm's correction are replaced by the two claims above, on the predicted force in the push-only arm. The change was made after the pilot and the design check.
 - **Leak check:** `s_A` and `s_B` in `blocks/no_memory`. If either has p ≤ 0.02, no claim is made and the leak is looked for first. By chance this happens in about 3% of runs. Not finding a leak does not prove that there is none.
 
 ## 7. Stop rules
@@ -120,13 +127,15 @@ Checked after each seed. If one is met in a push-only condition (the first two r
 | S6 | the readout weights change after training |
 | S7 | a seed crashes, is killed, or takes more than 2 hours |
 
+If the run ends early, the values of the finished seeds are listed, without tests and without a claim.
+
 S4 of OM-SPK-1 is replaced by the leak check over seeds. After mixed learning the slot 4 error has no limit, because the fourth push cannot be known in advance (0.53 and 0.47 computed). A rule met in one of the other three conditions is reported with that condition and does not end the run.
 
 No seed is replaced or repeated. The runner prints no omission measure before the last seed is done.
 
 ## 8. Verdict sentences, written before the run
 
-- **Claim 2 holds:** "In this circuit, over eight seeds, the prediction on omitted trials depended on the learned context and pointed to the push that was due in both contexts. With the contexts mixed during learning the difference was smaller."
+- **Claim 2 holds:** "In this circuit, over eight seeds, the prediction on omitted trials depended on the learned context, more than after mixed learning, and pointed to the push that was due in both contexts." Then always: "Compared with mixed learning, the pointing towards A after `AAAA` changed by x [interval] and towards B after `AAAB` by y [interval]." If an interval includes zero: "That this pointing was itself learned is not shown for [A / B]."
 - **Claim 1 holds, claim 2 does not:** "The prediction on omitted trials depended on the learned context, more than after mixed learning. It did not reliably point to the push that was due [after `AAAA` / after `AAAB` / in either context]."
 - **Neither holds:** "No learned context effect on omitted trials was shown in this circuit with eight seeds." The parts that failed are named with their intervals. If the `s` parts pass and the comparison with mixed learning does not, this is added: "The contexts differed, but not more than after mixed learning, so the difference cannot be called learned."
 - **Leak found, or a stop rule met:** "No claim is made: [rule, condition, seed]."
@@ -137,15 +146,16 @@ Nothing is adjusted after the first seed. A changed model is a new lineage.
 
 ## 9. Execution
 
-- Host: vlix GPU through its resource board, one job. The pilot took 31 minutes for 840 trials and four conditions, so 1,480 trials take about 54 minutes if the fifth condition costs little: **about 7.5 hours for eight seeds** on a busy machine. The pilot used 0.04 GB of GPU memory. Suggested board limits: `--vram-gb 2 --max-s 61200`.
-- Command: `OM_SPK2_GO=<reviewed commit> python -u scripts/run_omission_spk2.py run <reviewed commit>`, then `python scripts/run_omission_spk2.py analyse`.
-- The runner refuses if the variable is missing, the sealed files differ from the reviewed commit, JaxFNE is not 0.5.19, the backend is not a GPU, or a seed has started before without a result. Start records are also kept outside the clone. It first runs two intact trials with build seed 0.
-- If the job stops between two seeds, the same command goes on with the next seed. A seed that stopped halfway is S7.
-- Output: `results/omission_theory/om_spk2/seed<N>.json`, their start records, `analysis.json`, and `results/viz/OM-SPK-2/raster_final.png`.
+- Host: vlix GPU through its resource board, one job. The pilot took 31 minutes for 840 trials and four conditions, so 1,480 trials take about 54 minutes if the fifth condition costs little: **about 7.5 hours for eight seeds and 2 hours for the check** on a busy machine. The pilot used 0.04 GB of GPU memory. Suggested board limits: `--vram-gb 2 --max-s 61200`.
+- Commands, in this order: `OM_SPK2_GO=<reviewed commit> python -u scripts/run_omission_spk2.py check <reviewed commit>`, the same with `run`, then `python scripts/run_omission_spk2.py analyse`.
+- The runner refuses if the variable is missing, the sealed files differ from the reviewed commit, JaxFNE is not 0.5.19, the backend is not a GPU, the check has not passed at the same plan commit, or a stop rule was met. Start records are also kept outside the clone. It first runs two intact trials with build seed 0.
+- If the job stops between two seeds, the same command goes on with the next seed. Results may be committed in between; the sealed files may not change. A seed that stopped halfway is S7.
+- Output: `results/omission_theory/om_spk2/check.json` and `seed<N>.json`, their start records, `analysis.json`, and `results/viz/OM-SPK-2/raster_final.png`.
 - Tests: `tests/test_omission_spk2.py`. The circuit is stubbed in every test of the runner.
 - No empirical omission data are read. Nothing from this lineage appears on public pages.
 
 ## 10. For HN
 
-1. **Approve or decline the run:** eight seeds, 8019–8026, about 7.5 hours on vlix.
+1. **Approve or decline the run:** first the check on build seeds without omissions (about 2 hours), then, only if it passes, eight seeds, 8019–8026 (about 7.5 hours), all on vlix.
 2. **The claims rest on the push-only comparison, not on the cue design.** This follows from the ruling that cue and push come together. If the claim should be about a cued circuit, the cue has to change (late, less reliable, or once per trial), which is a new ruling on `D-OM-2`.
+3. **Claim 2 asks whether the prediction points the right way, not whether each direction by itself was learned** (section 6). Requiring the second as well would be stricter, and by the design check it would probably fail.
