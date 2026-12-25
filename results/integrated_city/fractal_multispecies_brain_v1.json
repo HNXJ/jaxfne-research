@@ -1,0 +1,175 @@
+{
+  "schema": "fractal_multispecies_brain_v1",
+  "jaxfne_version_target": "0.5.19",
+  "empirical_omission_data_accessed": false,
+  "qualitative_laminar_scaffolds_only": true,
+  "sim_ms": 300.0,
+  "elapsed_s": 17.103038628934883,
+  "within_region_invariance": {
+    "species": "macaque",
+    "region0_d3_synapses": 288,
+    "region0_d4_subblock_synapses": 288,
+    "n_cells_d3": 400,
+    "n_cells_d4": 800,
+    "exact_within_region_invariance": true
+  },
+  "species_4region_simulations": {
+    "mouse": {
+      "d3": {
+        "n_regions": 4,
+        "n_modules": 8,
+        "n_cells": 400,
+        "n_synapses": 1600,
+        "genome_bytes": 1533,
+        "bytes_per_neuron": 3.8325,
+        "bytes_per_synapse": 0.958125,
+        "rates_hz": {
+          "E": 15.8125,
+          "PV": 21.166666666666668,
+          "SOM": 8.055555555555557,
+          "VIP": 14.583333333333334
+        },
+        "e_fano_50ms": 63.744433299899704,
+        "overflow_spikes": 0,
+        "overflow_range": 0,
+        "zero_overflows": true,
+        "all_finite": true
+      },
+      "d4": {
+        "n_regions": 4,
+        "n_modules": 16,
+        "n_cells": 800,
+        "n_synapses": 3200,
+        "genome_bytes": 1533,
+        "bytes_per_neuron": 1.91625,
+        "bytes_per_synapse": 0.4790625,
+        "rates_hz": {
+          "E": 15.84375,
+          "PV": 20.916666666666668,
+          "SOM": 8.125,
+          "VIP": 14.479166666666668
+        },
+        "e_fano_50ms": 125.09468405215647,
+        "overflow_spikes": 0,
+        "overflow_range": 0,
+        "zero_overflows": true,
+        "all_finite": true
+      }
+    },
+    "macaque": {
+      "d3": {
+        "n_regions": 4,
+        "n_modules": 8,
+        "n_cells": 400,
+        "n_synapses": 1152,
+        "genome_bytes": 1533,
+        "bytes_per_neuron": 3.8325,
+        "bytes_per_synapse": 1.3307291666666667,
+        "rates_hz": {
+          "E": 17.916666666666668,
+          "PV": 21.428571428571427,
+          "SOM": 8.020833333333334,
+          "VIP": 14.583333333333334
+        },
+        "e_fano_50ms": 28.122672064777323,
+        "overflow_spikes": 0,
+        "overflow_range": 0,
+        "zero_overflows": true,
+        "all_finite": true
+      },
+      "d4": {
+        "n_regions": 4,
+        "n_modules": 16,
+        "n_cells": 800,
+        "n_synapses": 2304,
+        "genome_bytes": 1533,
+        "bytes_per_neuron": 1.91625,
+        "bytes_per_synapse": 0.6653645833333334,
+        "rates_hz": {
+          "E": 17.771990740740744,
+          "PV": 21.33928571428571,
+          "SOM": 8.125,
+          "VIP": 14.305555555555557
+        },
+        "e_fano_50ms": 58.34809160305343,
+        "overflow_spikes": 0,
+        "overflow_range": 0,
+        "zero_overflows": true,
+        "all_finite": true
+      }
+    },
+    "human": {
+      "d3": {
+        "n_regions": 4,
+        "n_modules": 8,
+        "n_cells": 400,
+        "n_synapses": 792,
+        "genome_bytes": 1533,
+        "bytes_per_neuron": 3.8325,
+        "bytes_per_synapse": 1.9356060606060606,
+        "rates_hz": {
+          "E": 17.94191919191919,
+          "PV": 20.78125,
+          "SOM": 7.916666666666667,
+          "VIP": 14.25
+        },
+        "e_fano_50ms": 29.043093922651934,
+        "overflow_spikes": 0,
+        "overflow_range": 0,
+        "zero_overflows": true,
+        "all_finite": true
+      },
+      "d4": {
+        "n_regions": 4,
+        "n_modules": 16,
+        "n_cells": 800,
+        "n_synapses": 1584,
+        "genome_bytes": 1533,
+        "bytes_per_neuron": 1.91625,
+        "bytes_per_synapse": 0.9678030303030303,
+        "rates_hz": {
+          "E": 17.88510101010101,
+          "PV": 20.390625,
+          "SOM": 8.072916666666668,
+          "VIP": 14.208333333333334
+        },
+        "e_fano_50ms": 54.86152149944873,
+        "overflow_spikes": 0,
+        "overflow_range": 0,
+        "zero_overflows": true,
+        "all_finite": true
+      }
+    }
+  },
+  "species_8region_d5_compilation": {
+    "mouse": {
+      "n_regions": 8,
+      "n_modules": 32,
+      "n_cells": 1600,
+      "n_synapses": 6400,
+      "genome_bytes": 1533,
+      "bytes_per_neuron": 0.958125,
+      "bytes_per_synapse": 0.23953125
+    },
+    "macaque": {
+      "n_regions": 8,
+      "n_modules": 32,
+      "n_cells": 1600,
+      "n_synapses": 4608,
+      "genome_bytes": 1533,
+      "bytes_per_neuron": 0.958125,
+      "bytes_per_synapse": 0.3326822916666667
+    },
+    "human": {
+      "n_regions": 8,
+      "n_modules": 32,
+      "n_cells": 1600,
+      "n_synapses": 3168,
+      "genome_bytes": 1533,
+      "bytes_per_neuron": 0.958125,
+      "bytes_per_synapse": 0.48390151515151514
+    }
+  },
+  "all_zero_overflows": true,
+  "all_finite": true
+}

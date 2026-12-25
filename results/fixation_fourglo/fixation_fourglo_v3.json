@@ -1,0 +1,161 @@
+{
+  "schema": "fixation_fourglo_v3",
+  "spec": "docs/programme/SPEC_FIXATION_AUTOMATA_V3.md",
+  "fourglo_dev_seeds_8": [
+    5018,
+    5019,
+    5020,
+    5021,
+    5022,
+    5023,
+    5024,
+    5025
+  ],
+  "fourglo_locked_seeds_8": [
+    5027,
+    5028,
+    5029,
+    5030,
+    5031,
+    5032,
+    5033,
+    5034
+  ],
+  "empirical_omission_data_accessed": false,
+  "use_is_stim_flag": false,
+  "zero_omissions_verified": true,
+  "elapsed_s": 165.726008192054,
+  "arms": {
+    "FG3_A0_UnigramRef": {
+      "effects_hz": {
+        "pure_ssa_V1": -2.3266829321698435,
+        "expected_change_LO_V1": 0.05349687515614865,
+        "global_repeat_GO_PFC": -1.5034614268183604,
+        "novel_identity_GO_PFC": 0.09957796506692296
+      },
+      "admissibility": {
+        "pfc_mean_e_hz": 5.586954074428521,
+        "v1_mean_e_hz": 6.043332719541465,
+        "all_finite": true,
+        "within_2_20_hz": true
+      }
+    },
+    "FG3_A1_DualPath": {
+      "effects_hz": {
+        "pure_ssa_V1": -2.3303554681514873,
+        "expected_change_LO_V1": 0.06187623238646012,
+        "global_repeat_GO_PFC": 1.8149672977559006,
+        "novel_identity_GO_PFC": 1.6573694819535132
+      },
+      "admissibility": {
+        "pfc_mean_e_hz": 5.8644116811781295,
+        "v1_mean_e_hz": 6.053981565354806,
+        "all_finite": true,
+        "within_2_20_hz": true
+      }
+    },
+    "FG3_A2_NoSTD_DualPath": {
+      "effects_hz": {
+        "pure_ssa_V1": -1.2393904229371366,
+        "expected_change_LO_V1": 0.07289490394187026,
+        "global_repeat_GO_PFC": 1.815093863560223,
+        "novel_identity_GO_PFC": 1.6573676585756414
+      },
+      "admissibility": {
+        "pfc_mean_e_hz": 5.864645173679623,
+        "v1_mean_e_hz": 7.318524181934487,
+        "all_finite": true,
+        "within_2_20_hz": true
+      }
+    },
+    "FG3_A3_NoContext_STD": {
+      "effects_hz": {
+        "pure_ssa_V1": -0.6829498630841526,
+        "expected_change_LO_V1": -0.005366054441358181,
+        "global_repeat_GO_PFC": 8.822250473627946e-05,
+        "novel_identity_GO_PFC": 0.005062009218039343
+      },
+      "admissibility": {
+        "pfc_mean_e_hz": 5.364248907088612,
+        "v1_mean_e_hz": 5.771086763896669,
+        "all_finite": true,
+        "within_2_20_hz": true
+      }
+    },
+    "FG3_A4_DualPath_Aug2x": {
+      "effects_hz": {
+        "pure_ssa_V1": -2.3323971688953264,
+        "expected_change_LO_V1": 0.06142763374376514,
+        "global_repeat_GO_PFC": 1.8149150165065897,
+        "novel_identity_GO_PFC": 1.655858167138741
+      },
+      "admissibility": {
+        "pfc_mean_e_hz": 5.864168925785977,
+        "v1_mean_e_hz": 6.053930123345099,
+        "all_finite": true,
+        "within_2_20_hz": true
+      }
+    }
+  },
+  "contrasts_m4": {
+    "a1_pure_ssa_v1_lt_0": {
+      "n": 8,
+      "n_pos": 8,
+      "mean": 2.3303554681514873,
+      "sd": 0.03378587927334507,
+      "se": 0.01194511217126616,
+      "ci95": [
+        2.302109766223315,
+        2.3586011700796594
+      ],
+      "p_sf": 0.0078125,
+      "paired_t_p": 2.4541614958135188e-14
+    },
+    "a1_go_rep_pfc_gt_0": {
+      "n": 8,
+      "n_pos": 8,
+      "mean": 1.8149672977559006,
+      "sd": 0.5411435130725862,
+      "se": 0.19132312384436842,
+      "ci95": [
+        1.3625599992230173,
+        2.267374596288784
+      ],
+      "p_sf": 0.0078125,
+      "paired_t_p": 3.0253643921680547e-05
+    },
+    "a1_go_nov_pfc_gt_0": {
+      "n": 8,
+      "n_pos": 8,
+      "mean": 1.6573694819535132,
+      "sd": 0.35489705183311404,
+      "se": 0.12547505598715428,
+      "ci95": [
+        1.3606681215963259,
+        1.9540708423107005
+      ],
+      "p_sf": 0.0078125,
+      "paired_t_p": 3.330967013225729e-06
+    },
+    "a1_minus_a0_go_rep_gain": {
+      "n": 8,
+      "n_pos": 8,
+      "mean": 3.318428724574261,
+      "sd": 0.5138254480394332,
+      "se": 0.1816647293274496,
+      "ci95": [
+        2.888859899947535,
+        3.747997549200987
+      ],
+      "p_sf": 0.0078125,
+      "paired_t_p": 3.6482495395244877e-07
+    }
+  },
+  "holm_p_sf_m4": {
+    "a1_pure_ssa_v1_lt_0": 0.03125,
+    "a1_go_rep_pfc_gt_0": 0.03125,
+    "a1_go_nov_pfc_gt_0": 0.03125,
+    "a1_minus_a0_go_rep_gain": 0.03125
+  },
+  "all_m4_holm_lt_0p05": true
+}

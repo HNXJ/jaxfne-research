@@ -1,0 +1,153 @@
+{
+  "schema": "jdna_contest3_pharm_v1",
+  "empirical_omission_data_accessed": false,
+  "public_seeds": [
+    9501,
+    9502
+  ],
+  "hidden_seeds_hash_derived": [
+    9640,
+    9626,
+    9632,
+    9674,
+    9660,
+    9608,
+    9651
+  ],
+  "elapsed_s": 47.48729969991837,
+  "public_results": [
+    {
+      "name": "P0_CityV1_WeakNMDA_NegCtrl",
+      "parent": "root",
+      "notes": "City v1 style weak NMDA coupling (expected Ketamine fail).",
+      "structural_bytes": 106,
+      "n_numeric_constants": 7,
+      "baseline_e_hz": 3.3214286262435575,
+      "baseline_pv_hz": 28.214286166642395,
+      "delta_e_prop_hz": -3.3214286262435575,
+      "delta_e_ket_sub_hz": 0.500000011441962,
+      "delta_e_ket_anes_hz": 0.30357143309499524,
+      "delta_e_ach_hz": 13.375000225912247,
+      "lfp_gamma_ket_sub_V2": 4.252968841344003e-16,
+      "lfp_gamma_ket_anes_V2": 3.430809601127801e-16,
+      "gates": {
+        "all_physics_pass": true,
+        "calm_baseline_e": false,
+        "propofol_suppresses_e": true,
+        "ketamine_subanes_disinhibits_e": true,
+        "ketamine_subanes_boosts_gamma_vs_anes": true,
+        "ach_enhances_e": true,
+        "da_inverted_u": true
+      },
+      "passed": false,
+      "submission_idx": 0
+    },
+    {
+      "name": "P1_CityV2_WeakPVE_NegCtrl",
+      "parent": "P0_CityV1_WeakNMDA_NegCtrl",
+      "notes": "City v2 parameterization where subanesthetic Ketamine fails disinhibition.",
+      "structural_bytes": 107,
+      "n_numeric_constants": 7,
+      "baseline_e_hz": 8.821428733478697,
+      "baseline_pv_hz": 12.785714492201805,
+      "delta_e_prop_hz": -3.0357143562287074,
+      "delta_e_ket_sub_hz": 0.7500000284718631,
+      "delta_e_ket_anes_hz": 1.0535714442708688,
+      "delta_e_ach_hz": 7.750000142093217,
+      "lfp_gamma_ket_sub_V2": 7.608146650520267e-16,
+      "lfp_gamma_ket_anes_V2": 8.363425631416597e-16,
+      "gates": {
+        "all_physics_pass": true,
+        "calm_baseline_e": true,
+        "propofol_suppresses_e": true,
+        "ketamine_subanes_disinhibits_e": false,
+        "ketamine_subanes_boosts_gamma_vs_anes": false,
+        "ach_enhances_e": true,
+        "da_inverted_u": true
+      },
+      "passed": false,
+      "submission_idx": 1
+    },
+    {
+      "name": "P2_EPV_Disinhib_NMDA",
+      "parent": "P1_CityV2_WeakPVE_NegCtrl",
+      "notes": "Balanced strong E->PV AND E->E NMDA so subanesthetic Ketamine disinhibits while anesthetic dose suppresses.",
+      "structural_bytes": 106,
+      "n_numeric_constants": 7,
+      "baseline_e_hz": 7.267857263130802,
+      "baseline_pv_hz": 24.35714325734547,
+      "delta_e_prop_hz": -2.73214289785496,
+      "delta_e_ket_sub_hz": 1.517857189423271,
+      "delta_e_ket_anes_hz": 2.678571476468017,
+      "delta_e_ach_hz": 2.5357143301516754,
+      "lfp_gamma_ket_sub_V2": 3.0512012861554116e-15,
+      "lfp_gamma_ket_anes_V2": 3.3023333986513077e-15,
+      "gates": {
+        "all_physics_pass": true,
+        "calm_baseline_e": true,
+        "propofol_suppresses_e": true,
+        "ketamine_subanes_disinhibits_e": false,
+        "ketamine_subanes_boosts_gamma_vs_anes": false,
+        "ach_enhances_e": true,
+        "da_inverted_u": true
+      },
+      "passed": false,
+      "submission_idx": 2
+    },
+    {
+      "name": "P3_Strong_PV_TCRE_Balanced",
+      "parent": "P2_EPV_Disinhib_NMDA",
+      "notes": "Stronger E->E NMDA turning point + TC-RE rebound coupling.",
+      "structural_bytes": 107,
+      "n_numeric_constants": 7,
+      "baseline_e_hz": 6.446428676801068,
+      "baseline_pv_hz": 25.285714758293967,
+      "delta_e_prop_hz": -1.9285714360220076,
+      "delta_e_ket_sub_hz": 1.3571429159492263,
+      "delta_e_ket_anes_hz": 1.6250000202230055,
+      "delta_e_ach_hz": 2.7678572000669597,
+      "lfp_gamma_ket_sub_V2": 3.684198830376296e-15,
+      "lfp_gamma_ket_anes_V2": 3.308147497867081e-15,
+      "gates": {
+        "all_physics_pass": true,
+        "calm_baseline_e": true,
+        "propofol_suppresses_e": false,
+        "ketamine_subanes_disinhibits_e": false,
+        "ketamine_subanes_boosts_gamma_vs_anes": true,
+        "ach_enhances_e": true,
+        "da_inverted_u": true
+      },
+      "passed": false,
+      "submission_idx": 3
+    },
+    {
+      "name": "P4_Compact_KetProp_Minimal",
+      "parent": "P3_Strong_PV_TCRE_Balanced",
+      "notes": "Compact minimal-byte genome hitting inverted-U Ketamine + Propofol suppression.",
+      "structural_bytes": 89,
+      "n_numeric_constants": 6,
+      "baseline_e_hz": 6.750000143157584,
+      "baseline_pv_hz": 22.857143144522396,
+      "delta_e_prop_hz": -2.0357143839022935,
+      "delta_e_ket_sub_hz": 2.017857167603715,
+      "delta_e_ket_anes_hz": 2.660714302744184,
+      "delta_e_ach_hz": 3.3571428805589676,
+      "lfp_gamma_ket_sub_V2": 3.8542645106903066e-15,
+      "lfp_gamma_ket_anes_V2": 3.111054599168023e-15,
+      "gates": {
+        "all_physics_pass": true,
+        "calm_baseline_e": true,
+        "propofol_suppresses_e": true,
+        "ketamine_subanes_disinhibits_e": false,
+        "ketamine_subanes_boosts_gamma_vs_anes": true,
+        "ach_enhances_e": true,
+        "da_inverted_u": true
+      },
+      "passed": false,
+      "submission_idx": 4
+    }
+  ],
+  "finalists_selected": [],
+  "hidden_results": [],
+  "winner": null
+}

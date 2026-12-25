@@ -1,0 +1,83 @@
+{
+  "schema": "fixation_unified_parity_v1",
+  "frozen_unified_params": {
+    "dt_ms": 5.0,
+    "v1_ms_scale": 1.35,
+    "v1_ss_scale": 1.6,
+    "use_std": true,
+    "use_nmda": true,
+    "use_stf": true,
+    "use_context_pe": true,
+    "use_transition_predictor": true,
+    "use_wm_hierarchy_gate": false
+  },
+  "empirical_omission_data_accessed": false,
+  "use_is_stim_flag": false,
+  "elapsed_s": 70.21601205703337,
+  "tasks": {
+    "GLO_7area": {
+      "seeds": [
+        2060,
+        2061,
+        2062,
+        2063,
+        2064,
+        2065,
+        2066,
+        2067
+      ],
+      "v1_S_minus_M_hz_mean": 0.009577498229525805,
+      "pfc_GO_hz_mean": -0.144125060603979,
+      "pfc_mean_e_hz": 5.906316720138614,
+      "all_finite": true
+    },
+    "FourGLO": {
+      "seeds": [
+        5018,
+        5019,
+        5020,
+        5021,
+        5022,
+        5023,
+        5024,
+        5025
+      ],
+      "pure_ssa_V1_hz_mean": -1.0881573020908155,
+      "global_repeat_GO_PFC_hz_mean": 0.012364301287506319,
+      "novel_identity_GO_PFC_hz_mean": 1.2107190625550726,
+      "pfc_mean_e_hz": 6.0136072003379875,
+      "all_finite": true
+    },
+    "DMS": {
+      "seeds": [
+        6018,
+        6019,
+        6020,
+        6021,
+        6022,
+        6023,
+        6024,
+        6025
+      ],
+      "clean_acc_mean": 0.94921875,
+      "clean_auc_mean": 0.99560546875,
+      "clean_sw_acc_mean": 0.9332753575135508,
+      "distractor_da0p5_acc_mean": 0.34375,
+      "distractor_da0p5_auc_mean": 0.65771484375,
+      "pfc_mean_e_hz": 6.427040322673995,
+      "all_finite": true
+    },
+    "OGLO_7area_SOA1200": {
+      "soa_s": 1.2,
+      "dt_ms": 5.0,
+      "scale_n": 1.0,
+      "t_hat_mean_s": 1.1949992179870605,
+      "t_hat_rel_bias_pct": -0.41673183441161743,
+      "selectivity_mean": 0.5197045027744025,
+      "pfc_o_temp_delay_hz_mean": 1.7487007436308044,
+      "pfc_o_ident_hz_mean": -17.65328991363446,
+      "p4_intact_pfc_e_hz_mean": 6.559338757662493,
+      "all_finite": true
+    }
+  }
+}
