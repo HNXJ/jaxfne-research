@@ -31,8 +31,9 @@ from jomission.paradigm import omission_protocol as op  # noqa: E402
 VIZ = ROOT / "results" / "viz" / "OM-SPK-1"
 OUT = ROOT / "results" / "omission_theory" / "om_spk1_pilot_seed8018.json"
 PILOT_SEED, BUILD_SEED = 8018, 0
-MAX_RUNTIME_S = 5400  # stop rule S7; the board kills the job at the same limit
+MAX_RUNTIME_S = 5400  # stop rule S7, from the start record; the board's limit is 600 s longer, for the preflight
 START = OUT.with_name("om_spk1_pilot_seed8018_start.json")
+START_HOST = Path.home() / ".local/share/jomission" / START.name  # outside every clone
 SEALED = ("jomission", "scripts/run_omission_spk1.py", "docs/subprojects/omission/SEAL_OM_SPK_1.md")
 
 
@@ -124,20 +125,23 @@ def pilot(seal: str) -> dict[str, Any]:
         raise SystemExit("wrong jomission checkout or jaxfne version")
     if git("status", "--porcelain", "--", *SEALED) or git("diff", "--name-only", seal, "HEAD", "--", *SEALED):
         raise SystemExit("sealed files differ from the seal commit; the pilot will not start")
-    if OUT.exists() or START.exists():
-        raise SystemExit(f"{OUT.name} or {START.name} exists; the pilot runs once")
+    if found := [str(f) for f in (OUT, START, START_HOST) if f.exists()]:
+        raise SystemExit(f"the pilot runs once; found {found}")
     if jax.default_backend() != "gpu":
         raise SystemExit("the pilot runs on the vlix GPU")
     op.validate_omission_seed(PILOT_SEED)
     p, c, arms = op.OmissionProtocol(), m.SpikingConfig(), list(m.ARMS)
     trials, plastic, phase = m.session(p, PILOT_SEED)
-    # Same arms and compiled path on two intact trials with the build seed: memory or compile faults show up here,
-    # before the one approved session is spent.
+    # Two intact trials with the build seed show that the model compiles and fits before the one approved session is
+    # spent. The session itself compiles again.
     m.run_trials(p, c, [("AAAA", "AAAA"), ("AAAB", "AAAB")], [True, False], wiring_seed=BUILD_SEED, arms=arms)
     t0 = time.time()
-    with START.open("x", encoding="utf-8") as f:  # fails if it exists
-        json.dump({"seal_commit": git("rev-parse", seal), "head": git("rev-parse", "HEAD"), "seed": PILOT_SEED,
-                   "host": platform.node(), "started_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}, f, indent=1)
+    record = json.dumps({"seal_commit": git("rev-parse", seal), "head": git("rev-parse", "HEAD"), "seed": PILOT_SEED,
+                         "host": platform.node(), "started_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}, indent=1)
+    START_HOST.parent.mkdir(parents=True, exist_ok=True)
+    for f in (START_HOST, START):
+        with f.open("x", encoding="utf-8") as h:  # fails if it exists
+            h.write(record + "\n")
     print("session started", flush=True)
     st, out = m.run_trials(p, c, trials, plastic, wiring_seed=PILOT_SEED, arms=arms)
     res = m.summarise(p, c, PILOT_SEED, trials, phase, arms, out)
@@ -148,7 +152,7 @@ def pilot(seal: str) -> dict[str, Any]:
         "runtime_s": round(time.time() - t0, 1), "host": platform.node(), "jax": jax.__version__,
         "jaxfne": jaxfne.__version__, "matmul_precision": "highest",
         "device": str(jax.devices()[0]), "peak_bytes": (jax.devices()[0].memory_stats() or {}).get("peak_bytes_in_use"),
-        "per_trial": {k: np.round(out[k], 5).tolist() for k in ("E", "sat_slot4", "rate_e_hz", "rate_pv_hz", "peak_e_hz",
+        "per_trial": {k: np.round(out[k], 5).tolist() for k in ("E", "P", "sat_slot4", "rate_e_hz", "rate_pv_hz", "peak_e_hz",
                                                                     "peak_pv_hz", "ctx_slot4")},
         "trials": ["/".join(t) for t in trials], "phase": phase,
     }

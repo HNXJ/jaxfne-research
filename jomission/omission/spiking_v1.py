@@ -187,12 +187,12 @@ def _trial(p: op.OmissionProtocol, c: SpikingConfig, w: dict[str, jnp.ndarray], 
         }
         sat = jnp.any(jnp.abs(raw) > p.u_max).astype(jnp.float32)
         summ = (u * in_s4 * dt, sat * in_s4, se.mean(), si.mean(), jnp.sum((force - pred) ** 2), jnp.sum(force**2),
-                ctx * in_s4, jnp.abs(x).max())
+                ctx * in_s4, jnp.abs(x).max(), pred * in_s4 * dt)
         return new, (summ, (sp, u, pred, force, x) if record else None)
 
     keys = jax.random.split(key, ev.shape[0])
     st, (summ, rec) = jax.lax.scan(step, st, (ev, keys, s4))
-    imp, sat, re_, ri, err, f2, ctx, xm = summ
+    imp, sat, re_, ri, err, f2, ctx, xm, pr = summ
     n4, e2 = s4.sum(), jnp.stack([err, f2])
     w50 = round(50.0 / dt_ms)
 
@@ -201,9 +201,10 @@ def _trial(p: op.OmissionProtocol, c: SpikingConfig, w: dict[str, jnp.ndarray], 
         cs = jnp.cumsum(jnp.pad(r, (1, 0)))
         return (cs[w50:] - cs[:-w50]).max() / (w50 * dt)
 
-    i4 = imp.sum(axis=0)
+    i4, p4 = imp.sum(axis=0), pr.sum(axis=0)
     out = {
-        "E": jnp.stack([-va @ i4, -vb @ i4]), "sat_slot4": sat.sum() / n4,
+        "E": jnp.stack([-va @ i4, -vb @ i4]), "P": jnp.stack([va @ p4, vb @ p4]),  # P: part of E from the prediction
+        "sat_slot4": sat.sum() / n4,
         "rate_e_hz": re_.mean() / dt, "rate_pv_hz": ri.mean() / dt,
         "peak_e_hz": peak50(re_), "peak_pv_hz": peak50(ri),
         "err2": err.sum(), "force2": f2.sum(), "err2_slot4": (e2[0] * s4).sum(), "force2_slot4": (e2[1] * s4).sum(),
@@ -272,6 +273,7 @@ def summarise(p: op.OmissionProtocol, c: SpikingConfig, seed: int, trials: list[
             "M": [aa.mean(axis=0).tolist(), bb.mean(axis=0).tolist()],
             "M_trial_sd": [aa.std(axis=0, ddof=1).tolist(), bb.std(axis=0, ddof=1).tolist()],
             "n_omitted_per_context": [len(aa), len(bb)],
+            "prediction_only": prediction_differences(out["P"][i], (ph == "test") & omitted, ctx, p.contexts),
             "d_A": float(aa[:, 0].mean() - bb[:, 0].mean()), "d_B": float(bb[:, 1].mean() - aa[:, 1].mean()),
             "control_E": E[(ph == "control") & omitted].mean(axis=0).tolist(),
             "control_ctx_slot4": out["ctx_slot4"][i][(ph == "control") & omitted].tolist(),
@@ -292,6 +294,12 @@ def summarise(p: op.OmissionProtocol, c: SpikingConfig, seed: int, trials: list[
         }
         res["arms"][arm]["stop"] = stop_rules(arm, res["arms"][arm])
     return res
+
+
+def prediction_differences(P: np.ndarray, m: np.ndarray, ctx: np.ndarray, contexts: tuple[str, ...]) -> dict[str, Any]:
+    """``M`` and its two differences for the predicted force alone, without the feedback left from slots 1-3."""
+    a, b = (P[m & (ctx == k)].mean(axis=0) for k in contexts)
+    return {"M": [a.tolist(), b.tolist()], "d_A": float(a[0] - b[0]), "d_B": float(b[1] - a[1])}
 
 
 def stop_rules(arm: str, r: dict[str, Any]) -> list[str]:

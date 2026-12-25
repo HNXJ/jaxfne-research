@@ -29,7 +29,7 @@ def test_untrained_impulse_equals_the_protocol_plant() -> None:
     for arm in ("cue_and_force", "force_only", "cue_and_force_no_memory"):
         assert out["E"][ARMS.index(arm), 0] == pytest.approx(want, abs=2e-3)
     assert np.abs(out["E"][ARMS.index("cue_only"), 0]).max() < 1e-6
-    assert (out["W_norm"] == 0).all()
+    assert (out["W_norm"] == 0).all() and (out["P"] == 0).all()
 
 
 def test_the_context_label_never_reaches_the_circuit() -> None:
@@ -60,6 +60,7 @@ def synthetic(d: float, edit=None) -> dict:
     out["E"] = rng.normal(0, 0.01, (len(ARMS), n, 2)) + d * np.stack([ctx_a, ~ctx_a], axis=1)
     if edit:
         edit(out, np.array(phase), ctx_a)
+    out["P"] = out["E"] / 2
     return m.summarise(P, C, 8018, trials, phase, ARMS, out)["arms"]
 
 
@@ -68,6 +69,8 @@ def test_contrasts_and_leak_rule_on_planted_values() -> None:
     assert planted["force_only"]["d_A"] == pytest.approx(0.3, abs=0.02)
     assert planted["force_only"]["d_B"] == pytest.approx(0.3, abs=0.02)
     assert planted["force_only"]["n_omitted_per_context"] == [12, 12]
+    assert planted["force_only"]["prediction_only"]["d_A"] == pytest.approx(planted["force_only"]["d_A"] / 2)
+    assert planted["force_only"]["prediction_only"]["d_B"] == pytest.approx(planted["force_only"]["d_B"] / 2)
     assert planted["force_only"]["stop"] == []
     assert planted["cue_and_force_no_memory"]["stop"] == ["S4 context difference without memory"]
     assert abs(null["force_only"]["d_A"]) < 0.02
@@ -113,6 +116,7 @@ def armed(monkeypatch, tmp_path):
     monkeypatch.setattr(runner, "git", lambda *a: "")
     monkeypatch.setattr(runner, "OUT", tmp_path / "out.json")
     monkeypatch.setattr(runner, "START", tmp_path / "start.json")
+    monkeypatch.setattr(runner, "START_HOST", tmp_path / "host.json")
     monkeypatch.setenv("OM_SPK1_GO", "abc")
     return monkeypatch, tmp_path
 
@@ -123,10 +127,10 @@ def test_pilot_guards_each_refuse(armed) -> None:
     mp, tmp = armed
     with pytest.raises(AssertionError, match="reached the circuit"):  # positive control: all guards open
         runner.pilot("abc")
-    assert not (tmp / "start.json").exists()  # the preflight comes before the start record
+    assert not (tmp / "start.json").exists() and not (tmp / "host.json").exists()  # the preflight comes before the start record
     with pytest.raises(SystemExit, match="OM_SPK1_GO"):
         runner.pilot("other")
-    for name in ("start.json", "out.json"):
+    for name in ("start.json", "out.json", "host.json"):
         (tmp / name).write_text("{}")
         with pytest.raises(SystemExit, match="runs once"):
             runner.pilot("abc")

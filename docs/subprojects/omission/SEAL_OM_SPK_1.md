@@ -2,9 +2,9 @@
 
 **Status: DRAFT, not sealed.** Open: the time limit of S7 (90 minutes is a placeholder) until the run time on vlix is measured. The pilot may not start from this version.
 
-Authority: HN's rulings of 2026-12-24 and 2026-12-25, recorded in [`OMISSION_SETTINGS_AMENDMENT_2026-12-25.md`](OMISSION_SETTINGS_AMENDMENT_2026-12-25.md). HN approved the work through the pilot: **one session, seed 8018, on vlix**. The eight-seed development run is **not** approved. The pilot starts only after an outside reviewer accepts this file at a named commit.
+Authority: HN's rulings of 2026-12-24 and 2026-12-25, recorded in [`OMISSION_SETTINGS_AMENDMENT_2026-12-25.md`](OMISSION_SETTINGS_AMENDMENT_2026-12-25.md). HN approved the work through the pilot: **one pilot seed on vlix**, to measure memory, run time and stability, with no scientific claim. This plan chose seed 8018. The eight-seed development run is **not** approved. The pilot starts only after an outside reviewer accepts this file at a named commit.
 
-This is the second version. The first (`5e06afa1`) went to two reviewers, who asked for changes: the learning rule S5 missed slot 4 and one context, nothing enforced a single run, a test could have started the pilot on a GPU, and section 2 was incomplete. The pilot had not been started.
+This is the second version. The first (`5e06afa1`) went to two reviewers, who asked for changes: the learning check S5 missed slot 4 and one context, nothing enforced a single run, a test could have started the pilot on a GPU, and section 2 was incomplete. The pilot had not been started.
 
 ## 1. Question and claim
 
@@ -55,6 +55,9 @@ Settings ruled by HN are in the amendment, section 1. My choices, which were not
 | Block order | alternating; even seeds start with `AAAA` | equal shares; the first context is balanced over seeds |
 | Omitted slot | 4 | the contexts share `AAA`, so only slot 4 tests context |
 | Spacing | omissions never adjacent | each omission follows an intact trial |
+| Pilot seed | 8018 | first of the eight development seeds |
+| Session length | 840 trials per arm: 16 training, 4 test and 1 control block | section 2: 8 fast-learning blocks lost one context |
+| Learning rate | 0.1 per second | section 2 |
 
 Per arm: 16 training blocks (weights learn), 4 test blocks, then 1 random control block (weights frozen); 840 trials, 5,564 s of simulated time at 1 ms steps. Seed 8018 sets the schedule, the wiring and the noise. The four arms share all three.
 
@@ -69,9 +72,10 @@ In `cue_only` there is no push, so the error and the weights stay at zero and `d
 
 ## 5. Measures
 
-`E_A` and `E_B` are the motor impulses against A and B during slot 4 of an omitted trial (specification section 3). They include the feedback left from slots 1–3. That part drops out of the differences only as far as the predictions in slots 1–3 are equal in both contexts, which is assumed, not tested here. `M` is their mean per test context (12 omitted trials each).
+`E_A` and `E_B` are the motor impulses against A and B during slot 4 of an omitted trial (specification section 3). They include the feedback left from slots 1–3. That part drops out of the differences only as far as the predictions in slots 1–3 are equal in both contexts, which the check of section 2 shows to be only roughly true. The part that comes from the prediction alone is therefore saved as well (below). `M` is their mean per test context (12 omitted trials each).
 
 - `d_A = M_AA − M_BA`, `d_B = M_BB − M_AB`. Expected sign if the circuit predicts from context: both positive.
+- Beside them, and not in their place: the same two differences for the predicted force alone, integrated over slot 4 along A and B. They leave out the feedback, and equal `d_A` and `d_B` if the feedback is the same in both contexts and the command stays inside its limit.
 - Also reported: the highest population rate in any 50 ms, `M`, its spread over trials, the control block with its context state, rates, share of slot 4 with the command at its limit, error on intact trials per block, run time and GPU memory.
 
 ## 6. Stop rules
@@ -86,11 +90,11 @@ S1–S6 are checked by `stop_rules` in the model code, per arm, on the frozen te
 | S4 | in the arm without memory, `d_A` or `d_B` exceeds 3 standard errors, which would mean that context leaks in |
 | S5 | in an arm with memory and push, the squared error on intact trials is at least half of the squared push, in either context, over the whole trial or inside slot 4 |
 | S6 | the readout weights change after training |
-| S7 | the session is killed, crashes, or passes 90 minutes |
+| S7 | the session is killed, crashes, or passes 90 minutes from its start record |
 
 S4 tests two normal-like values at 3 standard errors, so it fires by chance in roughly 1% of sessions. If it fires, the leak is looked for before anything else, in the code and with build seed 0.
 
-**One run.** The runner first runs two intact trials with build seed 0, so that memory and compile faults appear before the session. It then writes a start record and begins. It refuses to begin if a start record or a result exists. A failure before the start record may be repeated; any failure after it is S7 and is not repeated without HN's word.
+**One run.** The runner first runs two intact trials with build seed 0, so that memory and compile faults appear before the session. It then writes a start record and begins. It refuses to begin if a start record or a result exists. A second start record lies outside every clone, in `~/.local/share/jomission/` on the host, so another clone cannot run the session again. The preflight shows that the model compiles and fits; the session itself compiles again. A failure before the start record may be repeated; any failure after it is S7 and is not repeated without HN's word.
 
 ## 7. Verdict sentences, written before the run
 
@@ -119,9 +123,9 @@ Not approved, and written here so that the pilot cannot shape them. Seeds 8018�
 
 ## 9. Execution
 
-- Host: vlix GPU, through its resource board, with the board's load noted beside the run time; one job. Environment `~/.venvs/jomission0519gpu` (JaxFNE 0.5.19), nothing installed into it. `PYTHONPATH` is the clone's root.
+- Host: vlix GPU, through its resource board, with the board's load noted beside the run time; one job. Two limits: S7 allows 90 minutes from the start record; the board kills the job 100 minutes after launch (`--max-s 6000`), which leaves 10 minutes for the preflight. Environment `~/.venvs/jomission0519gpu` (JaxFNE 0.5.19), nothing installed into it. `PYTHONPATH` is the clone's root.
 - Command: `OM_SPK1_GO=<reviewed commit> python -u scripts/run_omission_spk1.py pilot <reviewed commit>`. Without the variable the runner refuses. No test can reach the session: the circuit is stubbed in every test of the runner.
 - The runner sets `jax_default_matmul_precision` to `highest`. It prints the import path, the JaxFNE version and the backend. It stops if the import is from another checkout, the version is not 0.5.19, the backend is not a GPU, or anything in `jomission/`, the runner or this file differs from the reviewed commit.
-- Output: `results/omission_theory/om_spk1_pilot_seed8018.json`, its `_start.json`, and `results/viz/OM-SPK-1/raster_final.png`.
+- Output: `results/omission_theory/om_spk1_pilot_seed8018.json`, its `_start.json` (here and in the host folder), and `results/viz/OM-SPK-1/raster_final.png`.
 - A GPU run is a new realization of the model, not a bit-exact copy of a CPU run.
 - No empirical omission data are read. Nothing from this lineage appears on public pages.

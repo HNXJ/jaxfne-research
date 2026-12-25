@@ -15,7 +15,7 @@ Code: `jomission/paradigm/omission_protocol.py`. Smoke case: `scripts/verify_omi
 | What is omitted | both the cue and the push | 2026-12-25 |
 | Cue timing | same onset and duration as the push; HN was told that a push-only comparison runs beside it | 2026-12-25 |
 | Block | 40 trials: 34 intact, 6 omitted, none in the first 8 | 2026-12-25 |
-| Run plan | through the pilot: build, seal, one session with seed 8018 on vlix after an outside review, then back to HN. The eight development seeds are not approved | 2026-12-25 |
+| Run plan | through the pilot: build, seal, one pilot seed on vlix after an outside review, then back to HN. The plan chose seed 8018. The eight development seeds are not approved | 2026-12-25 |
 
 The rulings of 2026-12-25 were given by option button in the coordinating session and passed on to this one.
 
