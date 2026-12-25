@@ -41,8 +41,10 @@ def tex(s: str) -> str:
 def missing(f: dict[str, Any]) -> list[str]:
     """Names of the required fields that are still blank or provisional."""
     out = [] if f["authors_final"] is True else ["authors_final (names, order and every author's consent)"]
+    if f["ai_use_approved"] is not True:
+        out.append("ai_use_approved (HN's approval of the ai_use text)")
     for i, a in enumerate(f["authors"] or [{}], start=1):
-        out += [f"authors[{i}].{k}" for k in ("name", "affiliations") if not a.get(k) or not all(a[k])]
+        out += [f"authors[{i}].{k}" for k in ("name", "affiliations") if not a.get(k) or not all(s.strip() for s in ([a[k]] if k == "name" else a[k]))]
     if not any(a.get("corresponding") and a.get("email") for a in f["authors"]):
         out.append("one corresponding author with an email")
     out += [k for k, _ in STATEMENTS if k not in OPTIONAL and not f[k].strip()]
@@ -98,6 +100,8 @@ def build(f: dict[str, Any], out_pdf: Path) -> None:
 
 def main() -> int:
     f = json.loads(FIELDS.read_text(encoding="utf-8"))
+    if "/doi.org/" in f["archive_doi"]:
+        raise SystemExit("archive_doi takes the DOI alone, such as 10.5281/zenodo.123")
     blanks = missing(f)
     if blanks:
         print("NOT BUILT. Blank or provisional in AUTHOR_FIELDS.json:\n  " + "\n  ".join(blanks))

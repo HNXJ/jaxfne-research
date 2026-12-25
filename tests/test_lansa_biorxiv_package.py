@@ -20,6 +20,7 @@ from verify_lansa_v6_publication_package import verify_lansa_v6  # noqa: E402
 
 FILLED = {
     "authors_final": True,
+    "ai_use_approved": True,
     "authors": [
         {"name": "Test Author", "affiliations": ["Dept. A & B"], "corresponding": True, "email": "t_a@example.org"},
         {"name": "Other Author", "affiliations": ["Dept. A & B", "Institute C"]},
@@ -44,15 +45,17 @@ def test_supplement_copy_is_the_v6_1_file() -> None:
 def test_missing_names_every_blank_required_field() -> None:
     blank = {k: ([] if k == "authors" else "") for k in FILLED}
     assert {m.split(".")[-1].split(" (")[0] for m in b.missing(blank)} == {
-        "authors_final", "archive_doi",
+        "authors_final", "ai_use_approved", "archive_doi",
         "name", "affiliations", "one corresponding author with an email", "funding", "competing_interests",
         "ai_use", "licence", "subject_category", "article_type",
     }
     assert b.missing(FILLED) == []
     fields = json.loads(b.FIELDS.read_text(encoding="utf-8"))
     assert set(fields) - {"notes"} == set(FILLED)
-    provisional = FILLED | {"authors_final": False}
-    assert len(b.missing(provisional)) == 1 and b.missing(provisional)[0].startswith("authors_final")
+    for flag in ("authors_final", "ai_use_approved"):
+        (only,) = b.missing(FILLED | {flag: False})
+        assert only.startswith(flag)
+    assert b.missing(FILLED | {"authors": [FILLED["authors"][0] | {"name": " "}]}) == ["authors[1].name"]
 
 
 def test_compose_changes_only_the_author_line_and_statements() -> None:
@@ -117,8 +120,9 @@ def test_archive_selection_follows_imports_and_withholds_other_groups_tables() -
     paths = set(a.select(tracked, read))
     assert not paths & a.WITHHELD and a.WITHHELD <= tracked
     assert {"scripts/run_lansa_p19_mouse_allen_comparison.py", "results/lansa_divergence/lansa_p19_mouse_allen_v1.json",
-            "docs/laminar_motif/data/allen_v1_blocks.json", "scripts/import_lansa_lfp.py", "LICENSE", "THIRD_PARTY.md"} <= paths
+            "docs/laminar_motif/data/allen_v1_blocks.json", "scripts/import_lansa_lfp.py", "manifests/harness/jaxfne_reference.json",
+            "docs/programme/SPEC_P0_P1_REFERENCE_REORIENTATION_2026-12-14.md", "LICENSE", "THIRD_PARTY.md"} <= paths
     for p in paths:
         if p.endswith(".py"):
             assert a.imported(read[p], tracked, p) <= paths
-    assert not [p for p in paths if re.search(r"(?<!j)omission|fixation|oglo|propofol|paper/_archive|lansa_v6/", p)]
+    assert not [p for p in paths if re.search(r"(?<!j)omission|fixation|oglo|propofol|paper/_archive|lansa_v6/|generate_p[0-3]|/summary.json", p)]
