@@ -3664,6 +3664,26 @@
    "path": "results/fixation_boat/fixation_unified_parity_v1.json",
    "blob": "4411d805960990d2287084b5ae42ce3585588f28",
    "sealed_in": "ab5e2956"
+  },
+  {
+   "path": "results/fixation_fourglo/fixation_fourglo_v3.json",
+   "blob": "01066af8d8bb026152c892a00aca061bff359926",
+   "sealed_in": "09646d3a"
+  },
+  {
+   "path": "results/fixation_dms/fixation_dms_v3.json",
+   "blob": "060d3fe9c407e49f35e14fa02c30d358b6f8bc7b",
+   "sealed_in": "09646d3a"
+  },
+  {
+   "path": "results/fixation_oglo/fixation_oglo_7area_stage6d_v1.json",
+   "blob": "cf452092a3015ac039fff39e3f8300c51559fa5f",
+   "sealed_in": "09646d3a"
+  },
+  {
+   "path": "results/fixation_boat/fixation_unified_parity_v2.json",
+   "blob": "8227617d6178b99251a9367fc6aa0c0c2d72df02",
+   "sealed_in": "09646d3a"
   }
  ]
 }
