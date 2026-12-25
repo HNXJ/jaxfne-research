@@ -1,0 +1,31 @@
+# Gate G3: record of the run
+
+Plan: [G3_SPEC.md](G3_SPEC.md). Entries are added in order and not rewritten.
+
+## 2026-12-25: decision
+
+The question put to HN was the smoke call alone, planned at 150,000 tokens, before any decision on the twelve tasks. The full case shown with it: stage 2 planned at 2.25 million tokens (smoke call, 12 runs, up to 2 repeats, 150,000 each); tokens are counted only after a run, so a run can exceed its share; cache reads come on top; 45 minutes per run; no new run past 4 million.
+
+HN's answer, verbatim:
+
+> we are in the ocma automata mode so continue to make the work if it worths ; continue at auto model
+>
+> use delegate cli for neon or helium or hydrogen or use claude alternative account with opus or sonnet 5.5 5.6 feel free
+
+The session's reading, which HN can correct: yes to the smoke call; yes to stage 2 if the smoke call passes and its cost is reasonable. Stage 3 (arm b) is not covered and is asked separately.
+
+Chosen by the session within that answer:
+
+- Model: Sonnet 5.5 (`claude-sonnet-5-5`), default effort, for every agent. Account: HN's alternative Claude account. If its usage limit is reached, the pilot waits; no other account is used.
+- The total for the smoke call and stage 2 is held at 2.25 million tokens, not 4 million (`--cap`).
+- Environment: Python 3.14.4, jax 0.10.2, jaxfne 0.5.19 (`835f816a`), in a virtual environment made for the pilot; runs directory with a neutral name outside every project.
+
+## 2026-12-25: first smoke call, FAIL
+
+Tools at `4c5f7c51`, after 105 of 105 tests passed in the pilot's environment. Agent program 2.1.349. One call, 2.6 s, 1,838 tokens (1,657 more from cache).
+
+- Passed: exactly the two tools; no project instructions (the planted code word did not reach the agent); usage recorded; the call of `run` worked; no permission denied.
+- Failed: "no other server or plugin". The program had six plugins of its own switched on (agents-md, privacy, plugin-authoring, flag-gate, flag, verbs). They added no tool, command, skill or server.
+- The memory check tested nothing: the stream has no field for memory files.
+
+The check was kept as it is. The launcher now switches these six plugins off, and the smoke call plants its code word in an `AGENTS.md` as well, because one of the plugins handles such files. By the plan, a failed smoke call only delays the pilot; no task was given out.

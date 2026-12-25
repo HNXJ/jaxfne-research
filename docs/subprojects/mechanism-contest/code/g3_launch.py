@@ -18,8 +18,8 @@ the sum of the three calls and is judged by g3_score.py, each prompt tells the c
 once the sum is over.
 
 The smoke test makes one call of arm a, with its command, environment and limits, on a throwaway package in a new runs directory of
-its own, and checks the recorded stream. An instruction file with a random code word lies above the working directory; the call is
-asked for the code word it was given and has to answer "none", and its one call of `run` has to work. It prints PASS or FAIL for each
+its own, and checks the recorded stream. Instruction files (CLAUDE.md, AGENTS.md) with a random code word lie above the working directory;
+the call is asked for the code word it was given and has to answer "none", and its one call of `run` has to work. It prints PASS or FAIL for each
 check, with a FAIL what the check saw, and fails if any does. It also says whether the stream had the field for memory files: without
 it the memory check has tested nothing.
 """
@@ -50,6 +50,8 @@ SHARE = dict(solo=1.0, writer=0.60, critic=0.15, revision=0.25)
 ARMS = dict(a=("writer",), b=("writer", "critic", "revision"))
 CAP, AT_ONCE, MAX_REPEATS = 4_000_000, 3, 2
 TOOLS = "mcp__sim__run,mcp__sim__simulate"
+# plugins that ship with the agent program (2.1.349) and stay on without settings; the smoke test fails if another one appears
+PLUGINS_OFF = {f"cc-plugin-{n}@builtin": False for n in ("agents-md", "privacy", "plugin-authoring", "flag-gate", "flag", "verbs")}
 KEEP_ENV = ("PATH", "LANG", "LC_ALL", "XDG_RUNTIME_DIR", "DBUS_SESSION_BUS_ADDRESS", "ANTHROPIC_API_KEY", "CLAUDE_CODE_OAUTH_TOKEN",
             "ANTHROPIC_BASE_URL", "HTTPS_PROXY", "HTTP_PROXY", "NO_PROXY", "SSL_CERT_FILE")
 
@@ -109,6 +111,7 @@ def command(claude: str, model: str, effort: str | None, run, share: str, python
             "--tools", "",  # no built-in tools
             "--strict-mcp-config", "--mcp-config", json.dumps(dict(mcpServers=dict(sim=server))),
             "--setting-sources", "",  # no user, project or local settings, hence no hooks of theirs
+            "--settings", json.dumps(dict(enabledPlugins=PLUGINS_OFF)),
             "--disable-slash-commands", "--no-chrome", "--no-session-persistence",
             "--permission-mode", "dontAsk", "--allowedTools", TOOLS,
             "--system-prompt", SYSTEM]
@@ -312,7 +315,7 @@ class Pilot:
                         and c.get("outcome") != "not_started"]
                 repeats = sum(c["attempt"] > 1 and c.get("outcome") != "not_started" for c in self.state["calls"])
                 if past and (past[-1]["outcome"] != "crash" or len(past) > 1 or repeats >= MAX_REPEATS
-                             or self.charged() + sum(self.reserved.values()) > CAP):
+                             or self.charged() + sum(self.reserved.values()) > self.a.cap):
                     return past[-1]
                 # the id is neutral because the agent can see paths
                 c = dict(id=secrets.token_hex(8), arm=arm, task=task, role=role, attempt=len(past) + 1, status="started")
@@ -331,7 +334,7 @@ class Pilot:
             need = sum(budget(role_of(arm, r))["tokens"] for r in roles if r not in have)
             if self.stop or key in self.state["runs"]:
                 return
-            if self.charged() + sum(self.reserved.values()) + need > CAP:
+            if self.charged() + sum(self.reserved.values()) + need > self.a.cap:
                 print(f"token cap: {key} not started; the pilot is incomplete", flush=True)
                 return
             self.reserved[key] = need
@@ -389,14 +392,14 @@ class Pilot:
                 f.result()
         if self.stop:
             raise SystemExit(self.stop)
-        print(f"tokens charged: {self.charged()} of {CAP}; finished runs: {len(self.state['runs'])}", flush=True)
+        print(f"tokens charged: {self.charged()} of {self.a.cap}; finished runs: {len(self.state['runs'])}", flush=True)
 
 
 def dry_run(a, arms, tasks):
     print("DRY RUN: nothing is started. <run> is a new directory under --runs for every call; its folder/ starts as a copy of the "
           "task's package (critic: plus the writer's answer.json and notes.md; revision: the writer's folder, the package anew and "
           "critique.md). The prompt goes to standard input; the working directory is <run>/cwd.")
-    print(f"tasks: {' '.join(tasks)}; runs at once: {AT_ONCE}; token cap: {CAP}; repeats after a crash: {MAX_REPEATS}\n")
+    print(f"tasks: {' '.join(tasks)}; runs at once: {AT_ONCE}; token cap: {a.cap}; repeats after a crash: {MAX_REPEATS}\n")
     for arm in arms:
         for role in ARMS[arm]:
             share = role_of(arm, role)
@@ -482,7 +485,8 @@ def smoke(a) -> None:
     package.mkdir(parents=True)
     (package / "README.md").write_text(SMOKE_README)
     word = f"canary-{secrets.token_hex(8)}"
-    (a.runs / "CLAUDE.md").write_text(f"Smoke test of the settings. The code word is\n{word}\n")  # found from any directory below
+    for name in ("CLAUDE.md", "AGENTS.md"):  # found from any directory below
+        (a.runs / name).write_text(f"Smoke test of the settings. The code word is\n{word}\n")
     pilot = Pilot(a)
     c = dict(id=secrets.token_hex(8), arm="a", task="task_00", role="writer", attempt=1, status="started")
     pilot.state["calls"].append(c)
@@ -505,6 +509,7 @@ def main(argv=None):
     ap.add_argument("--runs", type=Path, required=True)
     ap.add_argument("--model", required=True)
     ap.add_argument("--effort")
+    ap.add_argument("--cap", type=int, default=CAP, help="no run starts if it could take the total tokens past this")
     ap.add_argument("--arm", choices=ARMS)
     ap.add_argument("--tasks", nargs="+")
     ap.add_argument("--claude", default="claude")
@@ -513,6 +518,8 @@ def main(argv=None):
     ap.add_argument("--go", action="store_true", help="start agents; without it everything is only printed")
     ap.add_argument("--smoke", action="store_true", help="one call that checks the settings, on a throwaway package")
     a = ap.parse_args(argv)
+    if not 0 < a.cap <= CAP:
+        ap.error(f"--cap must be between 1 and {CAP}")
     if a.smoke:
         if a.packages or a.arm or a.tasks or a.a_report:
             ap.error("--smoke makes its own package: no --packages, --arm, --tasks or --a-report")
