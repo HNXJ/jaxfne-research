@@ -21,6 +21,7 @@
     "tests/test_oscillation.py",
     "tests/test_oscillator_spec.py",
     "tests/test_pages_build.py",
+    "tests/test_series_catalog.py",
     "tests/test_series_dashboard.py",
     "tests/test_e0_verdict.py",
     "tests/test_jdna_contest2b_dms.py",

@@ -5,7 +5,7 @@
 **Companion Documents:** [Doc 1 of 3 — Executive Email Draft (`EMAIL_REPLY_DRAFT_JASON_ANDRE_PROPOFOL_V8.md`)](EMAIL_REPLY_DRAFT_JASON_ANDRE_PROPOFOL_V8.md) · [Doc 3 of 3 — Residual Data Request (`RESIDUAL_DATA_REQUEST_ANDRE_PROPOFOL_V2.md`)](RESIDUAL_DATA_REQUEST_ANDRE_PROPOFOL_V2.md) · [Traceability Matrix (`TRACEABILITY_JASON_PROPOFOL_REQUESTS.md`)](TRACEABILITY_JASON_PROPOFOL_REQUESTS.md)  
 **Prepared for:** Jason Sherfey, André Bastos, and Earl Miller Lab (upon owner approval)  
 **From:** HN (`HNXJ/jaxfne-research`)  
-**Ecosystem Provenance:** `HNXJ/ocma v0.1.0` (`main@a9eb7217` / `dev@a2ef60f9`) → `HNXJ/jaxfne v0.5.17` pinned authority (`13d516db`; read-only dev checkout `c9d1c144`; `v0.5.18` dev tag `d03407ab`) → `HNXJ/jaxfne-research` (`v7 @ 092fcb32`, v8 spec `298ecf65`, `v8 @ 519fa1cf`)
+**Ecosystem Provenance:** `HNXJ/ocma v0.1.0` (`main@a9eb7217` / `dev@a2ef60f9`) → `HNXJ/jaxfne v0.5.19` published authority (`v0.5.19@835f816a`, `main@2a361d86`; historical v7/v8 execution ran on `v0.5.17@13d516db` / dev `c9d1c144` / `v0.5.18` tag `d03407ab`) → `HNXJ/jaxfne-research` (`v7 @ 092fcb32`, v8 spec `298ecf65`, `v8 @ 519fa1cf`)
 
 ---
 

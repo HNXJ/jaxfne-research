@@ -1,4 +1,4 @@
-"""District 0: 4-modality (SPK + LFP/CSD + EEG + MEG) cortical column atop jaxfne==0.5.17.
+"""District 0: 4-modality (SPK + LFP/CSD + EEG + MEG) cortical column atop jaxfne>=0.5.19.
 
 Conserves Kirchhoff axial currents (sum(s_k) = 0), computes Sarvas (1987) MEG and
 Frank (1952) EEG sphere leadfields, Parseval-consistent one-sided bandpower, and

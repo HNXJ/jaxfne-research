@@ -1,0 +1,250 @@
+{
+  "schema": "jomission.series_catalog.v1",
+  "updated": "2026-12-25",
+  "repository": "HNXJ/jaxfne-research",
+  "python_package": "jomission",
+  "jaxfne_authority": "0.5.19",
+  "jaxfne_authority_evidence": "results/jaxfne_0519_migration.json",
+  "empirical_omission_data_accessed": false,
+  "pillars": [
+    {
+      "id": "models_of_data",
+      "name": "Models of Data",
+      "description": "Mechanistic models directly calibrated or benchmarked against public empirical datasets.",
+      "series_ids": ["S1", "S2", "S3"]
+    },
+    {
+      "id": "mechanistic_insights",
+      "name": "Mechanistic Insights",
+      "description": "Predictive-processing, fixation, working-memory, and blind stimulus-omission circuit models and formal theory.",
+      "series_ids": ["S4", "S5"]
+    },
+    {
+      "id": "autonomous_discovery_and_methods",
+      "name": "Autonomous Discovery & Methods",
+      "description": "Biophysical identifiability, optimal experimental design, adaptive optimization, and integrated multiscale cortical contests.",
+      "series_ids": ["S6", "S7", "S8"]
+    }
+  ],
+  "series": [
+    {
+      "id": "S1",
+      "pillar": "models_of_data",
+      "name": "Laminar Spectrolaminar Cortex",
+      "short_name": "LANSA",
+      "status": "frozen_manuscript",
+      "summary": "Forward-model, morphological, compartment-targeting, and signed-covariance account of the spectrolaminar motif relative to Mendoza-Halliday et al. (2024) and Herrera et al. (2026).",
+      "manuscript": "paper/jomission_lansa_v6",
+      "manuscript_pdf": "paper/jomission_lansa_v6/main.pdf",
+      "code_paths": [
+        "jomission/laminar",
+        "jomission/anatomy",
+        "jomission/visual"
+      ],
+      "formal_paths": [
+        "formal/lansa_lean"
+      ],
+      "doc_paths": [
+        "docs/laminar_motif",
+        "docs/programme/SPEC_LANSA_P11_SUPERFICIAL_THETA.md",
+        "docs/programme/SPEC_LANSA_P17C_CAUSAL_ABLATION.md"
+      ],
+      "atlas_pages": [
+        "site-src/pages/spectrolaminar.html",
+        "site-src/pages/lansa-profiles.html",
+        "site-src/pages/dipole-explorer.html"
+      ]
+    },
+    {
+      "id": "S2",
+      "pillar": "models_of_data",
+      "name": "Laminar Cortical Pathophysiology",
+      "short_name": "LANSA-SCZ",
+      "status": "qualified_manuscript_data_blocked_external",
+      "summary": "Schizophrenia interneuron neuropathology separating marker-positive cell-density scaling from synaptic/functional efficacy under Mulvey et al. (2025) cortical constraints.",
+      "manuscript": "paper/jomission_scz",
+      "manuscript_pdf": "paper/jomission_scz/main.pdf",
+      "code_paths": [
+        "jomission/lansa_scz.py"
+      ],
+      "formal_paths": [
+        "formal/scz_lean"
+      ],
+      "doc_paths": [
+        "docs/programme/SPEC_LANSA_SCZ_P0_P3.md",
+        "docs/programme/SPEC_SCZ_M1_M4_DISCRIMINATION.md",
+        "docs/programme/SPEC_SCZ_M2B_DUAL_AMPA_NMDA.md",
+        "docs/programme/SPEC_SCZ_M3B_DENSITY_FACTORIAL.md",
+        "docs/programme/NOTE_SCZ_M2B_CLOSURE_AND_CHARGE_ANALYSIS.md"
+      ],
+      "atlas_pages": []
+    },
+    {
+      "id": "S3",
+      "pillar": "models_of_data",
+      "name": "Multiscale Propofol Anesthesia",
+      "short_name": "SCI-PROPOFOL-MULTISCALE",
+      "status": "v8_qualified_draft_pending_owner_release",
+      "summary": "Non-clinical macaque multiscale model coupling volume-conserved PK/PD, Soplata (2017) TC-RE rebound oscillator, 4-area cortical NMM, and Kirchhoff-conserved EEG/LFP/SUA on public Bastos et al. (2021) data.",
+      "manuscript": "paper/jomission_propofol_multiscale",
+      "manuscript_pdf": "paper/jomission_propofol_multiscale/main.pdf",
+      "code_paths": [
+        "jomission/propofol_multiscale.py",
+        "jomission/propofol_primary_data.py",
+        "jomission/propofol_public_loaders.py"
+      ],
+      "formal_paths": [],
+      "doc_paths": [
+        "docs/programme/REF_PROPOFOL_MULTISCALE_CANONICAL.md",
+        "docs/programme/COLLABORATOR_TECHNICAL_PACKAGE_PROPOFOL_V1.md",
+        "docs/programme/WORKFLOW_GUIDE_AGENT_NATIVE_PROPOFOL.md",
+        "docs/programme/SPEC_PROPOFOL_V8_AUTOMATA_QUAL_V1.md"
+      ],
+      "atlas_pages": [
+        "site-src/pages/propofol.html"
+      ]
+    },
+    {
+      "id": "S4",
+      "pillar": "mechanistic_insights",
+      "name": "Fixation & Predictive Sequence Dynamics",
+      "short_name": "Fixation-GLO / OGLO / FourGLO / DMS",
+      "status": "active_blind_firewall_enforced",
+      "summary": "Closed-loop visual fixation and predictive sequence hierarchy spanning Fixation-GLO, blind Fixation-OGLO, FourGLO, DMS working memory, Unified 4-Task parity, and Fixation Automata R3-R6.",
+      "manuscript": "paper/jomission_fixation_glo_v2_wx",
+      "manuscript_pdf": "paper/jomission_fixation_glo_v2_wx/main.pdf",
+      "additional_manuscripts": [
+        "paper/jomission_fixation_oglo/main.pdf"
+      ],
+      "code_paths": [
+        "jomission/fixation_boat",
+        "jomission/fixation_oglo",
+        "jomission/fixation_fourglo",
+        "jomission/fixation_dms",
+        "jomission/fixation_hierarchy"
+      ],
+      "formal_paths": [
+        "formal/fixation_glo_lean"
+      ],
+      "doc_paths": [
+        "docs/programme/SYNTHESIS_FIXATION_GLO_PROSPECTIVE_CONFIRM_V1.md",
+        "docs/programme/SYNTHESIS_FIXATION_OGLO_5AREA_STAGE5_V1.md",
+        "docs/programme/SYNTHESIS_FIXATION_OGLO_7AREA_STAGE6B_V1.md",
+        "docs/programme/SYNTHESIS_FIXATION_AUTOMATA_V3.md",
+        "docs/programme/SYNTHESIS_FIXATION_AUTOMATA_V6.md"
+      ],
+      "atlas_pages": [
+        "site-src/pages/glo.html",
+        "site-src/pages/omission.html",
+        "site-src/pages/fixation-dynamics.html"
+      ]
+    },
+    {
+      "id": "S5",
+      "pillar": "mechanistic_insights",
+      "name": "Omission Theory & Core Substrate",
+      "short_name": "Gen-2 / TFNE / OMISSION_FIREWALL",
+      "status": "active_substrate_and_firewall",
+      "summary": "Authoritative oddball/omission paradigm geometry, Tensor-Factorized Neural Equations (TFNE) substrate, Gen-2 lineage specifications, and empirical omission firewall enforcement.",
+      "manuscript": null,
+      "manuscript_pdf": null,
+      "code_paths": [
+        "jomission/paradigm",
+        "jomission/tfne",
+        "jomission/dynamics",
+        "jomission/harness"
+      ],
+      "formal_paths": [],
+      "doc_paths": [
+        "docs/tfne",
+        "docs/subprojects/omission",
+        "docs/subprojects/oxm",
+        "docs/AUTHORITY_RULING_2026-12-21_OGLO_CONFIRM.md",
+        "docs/AUTHORITY_RULING_2026-12-22_FIXATION_HELDOUT_SEED.md"
+      ],
+      "atlas_pages": [
+        "site-src/pages/hdp.html",
+        "site-src/pages/lineage.html",
+        "site-src/pages/network-equations.html"
+      ]
+    },
+    {
+      "id": "S6",
+      "pillar": "autonomous_discovery_and_methods",
+      "name": "Biophysical Identifiability & Optimal Experimental Design",
+      "short_name": "SCI-BIOPHYS-IDENT-OED-1/2 & District 5",
+      "status": "active",
+      "summary": "Parameter identifiability, Fisher information analysis, optimal experimental design (OED-1/2), and District 5 MEG/EEG-to-spiking inverse inference.",
+      "manuscript": null,
+      "manuscript_pdf": null,
+      "code_paths": [
+        "jomission/biophysics_identifiability.py",
+        "jomission/integrated/inverse_meg_eeg_spiking.py"
+      ],
+      "formal_paths": [],
+      "doc_paths": [
+        "docs/programme/SPEC_BIOPHYS_IDENTIFIABILITY_AND_OED.md",
+        "docs/programme/SPEC_BIOPHYS_OED2_PROSPECTIVE_CONFIRM_V1.md",
+        "docs/programme/NOTE_BIOPHYS_IDENTIFIABILITY_AND_OED_SYNTHESIS.md",
+        "docs/programme/NOTE_BIOPHYS_IDENTIFIABILITY_AND_OED2_SYNTHESIS.md",
+        "docs/programme/SYNTHESIS_JAXFNE_INTEGRATED_INVERSE_MEG_SPIKING_V2.md"
+      ],
+      "atlas_pages": []
+    },
+    {
+      "id": "S7",
+      "pillar": "autonomous_discovery_and_methods",
+      "name": "Adaptive Optimization & Learning",
+      "short_name": "AGSDR / ASPB-SCP / JF-GN",
+      "status": "qualified_manuscript_and_successors",
+      "summary": "Adaptive Gradient-Supervised Dynamical Regularization (AGSDR), barrier-preconditioned optimization (ASPB-SCP), Jacobian-Fusion Gauss-Newton (JF-GN), and CRN best-iterate selection.",
+      "manuscript": "paper/jomission_agsdr",
+      "manuscript_pdf": "paper/jomission_agsdr/main.pdf",
+      "code_paths": [
+        "jomission/agsdr_theory.py",
+        "jomission/agsdr_optax.py",
+        "jomission/aspb_scp.py",
+        "jomission/jacobian_fusion_gn.py",
+        "jomission/crn_best_iterate.py"
+      ],
+      "formal_paths": [
+        "formal/agsdr_lean"
+      ],
+      "doc_paths": [
+        "docs/programme/SPEC_AGSDR_P0_P6.md",
+        "docs/programme/NOTE_AGSDR_P5E_CLOSURE_AND_INFORMATIONAL_UTILITY.md",
+        "docs/programme/NOTE_ASPB_SCP_THEORY_AND_QUALIFICATION.md",
+        "docs/programme/NOTE_JACOBIAN_FUSION_GN_THEORY.md"
+      ],
+      "atlas_pages": []
+    },
+    {
+      "id": "S8",
+      "pillar": "autonomous_discovery_and_methods",
+      "name": "Integrated Multiscale Cortical City & Autonomous Contests",
+      "short_name": "JDNA Contests 1-4C / Pharmacology / Fractal Brains",
+      "status": "active",
+      "summary": "4-modality (SPK + LFP/CSD + EEG + MEG) cortical city, 14-receptor pharmacology, dendritic v2/v3 laminar circuits, multispecies fractal JDNA brains, and autonomous discovery Contests 1-4C.",
+      "manuscript": null,
+      "manuscript_pdf": null,
+      "code_paths": [
+        "jomission/integrated/core.py",
+        "jomission/integrated/jdna_species.py",
+        "jomission/integrated/pharmacology.py",
+        "jomission/integrated/dendritic_pharmacology_v3.py",
+        "jomission/integrated/receptors_v3.py",
+        "jomission/integrated/fractal_multi_species.py"
+      ],
+      "formal_paths": [],
+      "doc_paths": [
+        "docs/subprojects/jdna-contest/README.md",
+        "docs/programme/SPEC_JAXFNE_INTEGRATED_CITY_BLUEPRINT_V1.md",
+        "docs/programme/SPEC_AUTONOMOUS_CONTEST_SWARMS_V1.md",
+        "docs/programme/SYNTHESIS_JDNA_CONTEST2C_DMS_V3.md",
+        "docs/programme/SYNTHESIS_JDNA_CONTEST3D_PHARM_V4.md",
+        "docs/programme/SYNTHESIS_JDNA_CONTEST4C_FRACTAL_BRAINS_V3.md"
+      ],
+      "atlas_pages": []
+    }
+  ]
+}

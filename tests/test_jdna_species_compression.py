@@ -1,4 +1,4 @@
-"""Unit tests for JDNA species compression/decompression (mouse, macaque, human) on jaxfne 0.5.18."""
+"""Unit tests for JDNA species compression/decompression (mouse, macaque, human) on jaxfne>=0.5.19."""
 from __future__ import annotations
 
 import pytest
