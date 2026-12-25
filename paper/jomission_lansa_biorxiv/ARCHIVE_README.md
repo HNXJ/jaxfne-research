@@ -7,7 +7,7 @@ Code, stored results, Lean proofs and manuscript source for "Spectrolaminar Emer
 | `scripts/`, `jomission/` | the scripts of the simulations and analyses `P0`–`P19`, the figure builders, and the modules they import |
 | `results/lansa_divergence/` | stored results of the simulations |
 | `formal/lansa_lean/` | Lean 4.28.0 proofs, `T1`–`T14` |
-| `paper/jomission_lansa_v6_1/` | manuscript v6.1 (LaTeX, figures, PDFs); `paper/jomission_lansa_v6/` is the version it corrects |
+| `paper/jomission_lansa_v6_1/` | manuscript v6.1 (LaTeX, figures, PDFs) |
 | `SHA256SUMS` | checksum of every file |
 
 The simulations ran in [JaxFNE](https://doi.org/10.5281/zenodo.21448155) 0.5.8 (`P0`–`P10`) and 0.5.17 (`P11`–`P19`).
@@ -21,6 +21,8 @@ These tables come from other groups under terms that do not clearly allow passin
 | `docs/laminar_motif/data/lansa_lfp_Y.json` | run `scripts/import_lansa_lfp.py` on `spectrolaminar_data.mat` from https://github.com/aidanmulvey-17/LANSA (needs the next file) |
 | `docs/laminar_motif/data/lansa_density_X.json` | run `scripts/import_lansa_density.py` on `LANSA_processed_cyto.mat` from the same repository |
 | `results/anatomy/chen2023_summary.json`, `results/anatomy/macaque_population_tensor.json` | derived from Chen et al. (2023), https://doi.org/10.1016/j.cell.2023.06.009, and its data portal |
+
+`scripts/build_lansa_v6_1.py` corrected v6.1 from version 6, which is in the GitHub repository and not here.
 
 ## Licence
 

@@ -121,4 +121,4 @@ def test_archive_selection_follows_imports_and_withholds_other_groups_tables() -
     for p in paths:
         if p.endswith(".py"):
             assert a.imported(read[p], tracked, p) <= paths
-    assert not [p for p in paths if re.search(r"(?<!j)omission|fixation|oglo|propofol|scz|paper/_archive", p)]
+    assert not [p for p in paths if re.search(r"(?<!j)omission|fixation|oglo|propofol|paper/_archive|lansa_v6/", p)]

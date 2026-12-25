@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ROOT_SCRIPTS = re.compile(
     r"scripts/((run|analyze)_lansa_(p\d|v5_)|build_lansa_v[56]|generate_(lansa_v5|p\d)|verify_lansa_v6"
     r"|import_lansa_|allen_v1_import|extract_chen2023)\w*\.py")
-WHOLE_FOLDERS = ("results/lansa_divergence/", "formal/lansa_lean/", "paper/jomission_lansa_v6/", "paper/jomission_lansa_v6_1/")
+WHOLE_FOLDERS = ("results/lansa_divergence/", "formal/lansa_lean/", "paper/jomission_lansa_v6_1/")
 SINGLE_FILES = ("LICENSE", "THIRD_PARTY.md", "pyproject.toml", "manifests/environment.json",
                 "scripts/build_lansa_archive.py", "scripts/build_lansa_biorxiv_upload.py")
 WITHHELD = {
