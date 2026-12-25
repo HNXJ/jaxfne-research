@@ -4,3 +4,4 @@ import FixationGloLean.FixationV2Theorems
 import FixationGloLean.FixationV3Theorems
 import FixationGloLean.FixationV4Theorems
 import FixationGloLean.FixationV5Theorems
+import FixationGloLean.FixationV6Theorems
