@@ -1,3 +1,5 @@
+> **Historical Snapshot:** Current execution authority is jaxfne >= 0.5.19; see docs/README.md and manifests/current_state.json.
+
 # Authority ruling 2026-11-24: JaxFNE minimum version
 
 Status: ruling recorded. Additive reconciliation only. Historical records, sealed artifacts and results are unchanged.

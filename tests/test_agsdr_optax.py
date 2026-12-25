@@ -5,8 +5,9 @@ from pathlib import Path
 
 import jax
 import jax.numpy as jnp
-import optax
+import pytest
 
+optax = pytest.importorskip("optax")
 from jomission.agsdr_optax import agsdr_optax_transform
 
 REPO_ROOT = Path(__file__).resolve().parents[1]

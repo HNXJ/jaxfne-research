@@ -1,7 +1,7 @@
 # Agent-Native Multiscale Modeling Workflow Guide (`WORKFLOW_GUIDE_AGENT_NATIVE_PROPOFOL`)
 
 **Programme:** `SCI-PROPOFOL-MULTISCALE`
-**Engine:** Read-only `HNXJ/jaxfne@dev@c9d1c144`
+**Engine:** Installed `jaxfne>=0.5.19` (`HNXJ/jaxfne`, `v0.5.19@835f816a`, `main@2a361d86`; historical execution note: `c9d1c144`)
 **Research Repo:** `HNXJ/jaxfne-research` (`dev`)
 
 This guide allows any fresh researcher or agent — with zero hidden implementation context — to inspect archived evidence **or** execute full computational reproduction from scratch using only public interfaces and documented commands.
@@ -25,7 +25,7 @@ This guide allows any fresh researcher or agent — with zero hidden implementat
    ```
 2. **Full from-scratch reproduction script:**
    ```bash
-   python scripts/run_propofol_full_reproduction.py --out-json /tmp/propofol_repro_receipt.json
+   python scripts/run_propofol_full_reproduction.py --out-json ~/.cache/claude-tmp/propofol_repro_receipt.json
    ```
 3. **Both rapid and full notebooks from isolated clean CWD:**
    ```bash

@@ -1,6 +1,17 @@
-# Programme Reference Coverage Matrix (`JaxFNE-Research`: `G-LANSA`, `G-LANSA-SCZ`, `G-FIXATION-GLO`, `G-FIXATION-OGLO`, `G-AGSDR`)
+# Programme Reference Coverage Matrix (`JaxFNE-Research`: 8 Series / 3 Pillars)
 
-Generated: 2026-12-12 (updated through Phase 7: 2026-12-13, `8ed4488`). Reconciles the five-programme research portfolio with primary literature, canonical paradigm code (`jomission/paradigm/`), and existing sealed holds.
+Updated: 2026-12-25 (`jaxfne >= 0.5.19`, `results/jaxfne_0519_migration.json`; prior Phase 7 snapshot: 2026-12-13, `8ed4488`). Cross-links the full 8-series registry in [`manifests/series_catalog.json`](../manifests/series_catalog.json) and [`docs/README.md`](README.md).
+
+| ID | Pillar | Series | Scope / Programmes |
+|---|---|---|---|
+| **S1** | Models of Data | Laminar Spectrolaminar Cortex | `LANSA`, `paper/jomission_lansa_v6` |
+| **S2** | Models of Data | Laminar Cortical Pathophysiology | `LANSA-SCZ`, `paper/jomission_scz` |
+| **S3** | Models of Data | Multiscale Propofol Anesthesia | `SCI-PROPOFOL-MULTISCALE`, `paper/jomission_propofol_multiscale` |
+| **S4** | Mechanistic Insights | Fixation & Predictive Sequence Dynamics | `Fixation-GLO`, `Fixation-OGLO`, `FourGLO`, `DMS`, Unified 4-Task, Automata R3–R6 |
+| **S5** | Mechanistic Insights | Omission Theory & Core Substrate | `Gen-2`, `TFNE`, `OMISSION_FIREWALL` |
+| **S6** | Autonomous Discovery & Methods | Biophysical Identifiability & OED | `SCI-BIOPHYS-IDENT-OED-1/2`, District 5 MEG/EEG→Spiking inverse |
+| **S7** | Autonomous Discovery & Methods | Adaptive Optimization & Learning | `AGSDR`, `ASPB-SCP`, `JF-GN` |
+| **S8** | Autonomous Discovery & Methods | Integrated Multiscale Cortical City & Contests | `JDNA Contests 1–4C`, 14-receptor pharmacology, dendritic v2/v3, multispecies fractal brains |
 
 ---
 

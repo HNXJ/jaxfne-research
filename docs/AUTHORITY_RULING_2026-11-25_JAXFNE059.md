@@ -1,3 +1,5 @@
+> **Historical Snapshot:** Current execution authority is jaxfne >= 0.5.19; see docs/README.md and manifests/current_state.json.
+
 # Authority ruling 2026-11-25: JaxFNE 0.5.9 admissibility for T1, O38 and E1
 
 Status: ruling recorded. Additive to `docs/AUTHORITY_RULING_2026-11-24.md`; that file, sealed artifacts and results are
