@@ -46,4 +46,4 @@ These files are kept as provenance snapshots; current execution authority is `ja
 - [`AUTHORITY_RULING_2026-11-25_JAXFNE059.md`](AUTHORITY_RULING_2026-11-25_JAXFNE059.md) — `0.5.9` admissibility ruling for T1/O38/E1
 - [`subprojects/PLAN.md`](subprojects/PLAN.md) — November 2026 subproject build plan
 - [`CLOUD_HANDOUT.md`](CLOUD_HANDOUT.md) — historical pointer (replaced corrupted interleaved-character file)
-- [`archive_jaxfne_b2_0510/`](archive_jaxfne_b2_0510/) and [`archive_jaxfne_pre0510/`](archive_jaxfne_pre0510/) — archived pre-0.5.10 references
+- Removed archives (`archive_jaxfne_b2_0510/`, `archive_jaxfne_pre0510/`): see [`LINEAGE_INDEX.md`](LINEAGE_INDEX.md)

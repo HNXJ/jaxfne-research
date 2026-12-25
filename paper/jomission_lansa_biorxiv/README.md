@@ -109,5 +109,5 @@ None describes v6 or v6.1, so none is reused as evidence here.
 | File | Describes |
 |---|---|
 | `artifacts/lansa_biorxiv_stage15_review.md` | `jomission_lansa` (v1) at `c4c9c6b1`; its L18 and L22 (author fields, archive, licence) still apply and are covered above |
-| `docs/laminar_motif/LANSA_V2_1_…` to `LANSA_V2_6_…` | v2.1 to v2.6 |
+| `docs/laminar_motif/LANSA_V2_6_…` (v2.1 to v2.5 removed, see `docs/LINEAGE_INDEX.md`) | v2.1 to v2.6 |
 | `docs/laminar_motif/LANSA_V2_OPEN81_OWNER_REVIEW_PACKAGE_2026-12-09.md` | v2 |
