@@ -1,8 +1,8 @@
 """Omission (Paper III) two-context protocol and rate-level reference model (OPEN-86).
 
 Contexts ``AAAA`` (H_A) and ``AAAB`` (H_B) share the prefix ``AAA``; a trial omitted at slot 4 is
-``AAAO``. ``RULED`` names the fields set by HN on 2026-12-24; ``PROPOSED`` names the fields that
-still need a ruling, with the reason for each value. Specification:
+``AAAO``. ``RULED`` names the fields set by HN on 2026-12-24 and 2026-12-25; ``CHOSEN`` names the fields
+set by the agent, with the reason for each value. Specification:
 ``docs/subprojects/omission/OMISSION_SETTINGS_AMENDMENT_2026-12-25.md``.
 
 No spiking network and no empirical omission data are used here.
@@ -26,11 +26,11 @@ RULED: dict[str, str] = {
     "on_ms": "D-OM-3",
     "off_ms": "D-OM-3",
     "contexts": "equal shares, learned in separate blocks",
+    "block_trials": "40 trials, 6 omitted (2026-12-25)",
+    "lead_in_trials": "no omission in the first 8 trials (2026-12-25)",
+    "omission_removes": "an omitted slot delivers neither cue nor force (2026-12-25)",
 }
-PROPOSED: dict[str, str] = {
-    "block_trials": "a multiple of 20 (exact 15%) with room for the lead-in and 6 separated omissions",
-    "lead_in_trials": "a 12 s context memory is within 2.5% of steady state 8 trials after a switch",
-    "omission_removes": "an omitted slot delivers neither cue nor force",
+CHOSEN: dict[str, str] = {
     "impulse": "keeps the cancelling command inside the plant bound |u_i| <= 6",
     "iti_ms": "same inter-trial interval as FixationBoatConfig",
 }

@@ -19,9 +19,10 @@ def test_ruled_values_and_provenance_labels() -> None:
     assert (P.omitted_fraction, P.cue, P.force, P.on_ms, P.off_ms) == (0.15, True, True, 531.0, 500.0)
     assert P.contexts == ("AAAA", "AAAB")
     names = {f.name for f in fields(P)}
-    assert set(op.RULED) | set(op.PROPOSED) <= names
-    assert not set(op.RULED) & set(op.PROPOSED)
-    assert "block_trials" in op.PROPOSED and "omission_removes" in op.PROPOSED
+    assert set(op.RULED) | set(op.CHOSEN) <= names
+    assert not set(op.RULED) & set(op.CHOSEN)
+    assert {"block_trials", "lead_in_trials", "omission_removes"} <= set(op.RULED)
+    assert set(op.CHOSEN) == {"impulse", "iti_ms"}
 
 
 @pytest.mark.parametrize("seed", op.OMISSION_DEV_SEEDS_8)

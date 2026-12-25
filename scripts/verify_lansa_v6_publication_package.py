@@ -22,7 +22,6 @@ from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 PAPER_DIR = REPO_ROOT / "paper" / "jomission_lansa_v6"
-MANIFEST_PATH = PAPER_DIR / "PUBLICATION_MANIFEST.json"
 
 
 def _sha256(path: Path) -> str:
@@ -39,20 +38,21 @@ def _check_zero_type3_fonts(pdf_path: Path) -> tuple[bool, list[str]]:
     return len(type3) == 0, type3
 
 
-def verify_lansa_v6(*, write_manifest: bool = False) -> dict[str, Any]:
+def verify_lansa_v6(*, write_manifest: bool = False, paper_dir: Path = PAPER_DIR) -> dict[str, Any]:
+    manifest_path = paper_dir / "PUBLICATION_MANIFEST.json"
     errors: list[str] = []
     required_files = [
-        PAPER_DIR / "main.tex",
-        PAPER_DIR / "supplement.tex",
-        PAPER_DIR / "refs.bib",
-        PAPER_DIR / "main.pdf",
-        PAPER_DIR / "supplement.pdf",
+        paper_dir / "main.tex",
+        paper_dir / "supplement.tex",
+        paper_dir / "refs.bib",
+        paper_dir / "main.pdf",
+        paper_dir / "supplement.pdf",
     ]
     for p in required_files:
         if not p.exists() or p.stat().st_size == 0:
             errors.append(f"Missing or empty required file: {p.relative_to(REPO_ROOT)}")
 
-    main_tex = (PAPER_DIR / "main.tex").read_text(encoding="utf-8") if (PAPER_DIR / "main.tex").exists() else ""
+    main_tex = (paper_dir / "main.tex").read_text(encoding="utf-8") if (paper_dir / "main.tex").exists() else ""
     if "[?]" in main_tex or "??" in main_tex:
         errors.append("Undefined citation/reference marker ([?] or ??) found in main.tex")
     if ".json" in main_tex:
@@ -61,13 +61,13 @@ def verify_lansa_v6(*, write_manifest: bool = False) -> dict[str, Any]:
     # Verify all \includegraphics targets exist
     fig_refs = re.findall(r"\\includegraphics(?:\[[^\]]*\])?\{([^}]+)\}", main_tex)
     for fref in fig_refs:
-        fpath = PAPER_DIR / fref
+        fpath = paper_dir / fref
         if not fpath.exists() or fpath.stat().st_size == 0:
             errors.append(f"Missing figure referenced in main.tex: {fref}")
 
     # Zero Type 3 fonts
     for pdf_name in ("main.pdf", "supplement.pdf"):
-        ok, t3 = _check_zero_type3_fonts(PAPER_DIR / pdf_name)
+        ok, t3 = _check_zero_type3_fonts(paper_dir / pdf_name)
         if not ok:
             errors.append(f"Type 3 fonts in {pdf_name}: {t3}")
 
@@ -75,8 +75,8 @@ def verify_lansa_v6(*, write_manifest: bool = False) -> dict[str, Any]:
     tracked: dict[str, dict[str, Any]] = {}
     for p in sorted(
         list(required_files)
-        + sorted((PAPER_DIR / "figures").glob("*.png"))
-        + sorted((PAPER_DIR / "supplement_figures").glob("*.png"))
+        + sorted((paper_dir / "figures").glob("*.png"))
+        + sorted((paper_dir / "supplement_figures").glob("*.png"))
     ):
         if p.exists():
             rel = str(p.relative_to(REPO_ROOT))
@@ -84,7 +84,7 @@ def verify_lansa_v6(*, write_manifest: bool = False) -> dict[str, Any]:
 
     manifest = {
         "schema_version": "lansa_v6_publication_manifest_v1",
-        "paper_dir": "paper/jomission_lansa_v6",
+        "paper_dir": paper_dir.relative_to(REPO_ROOT).as_posix(),
         "figure_refs_in_main_tex": len(fig_refs),
         "zero_type3_fonts_verified": all("Type 3" not in e for e in errors),
         "zero_json_leaks_in_main_tex": ".json" not in main_tex,
@@ -94,9 +94,9 @@ def verify_lansa_v6(*, write_manifest: bool = False) -> dict[str, Any]:
     }
 
     if write_manifest and not errors:
-        MANIFEST_PATH.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
-    elif MANIFEST_PATH.exists():
-        pinned = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+        manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    elif manifest_path.exists():
+        pinned = json.loads(manifest_path.read_text(encoding="utf-8"))
         for rel, meta in pinned.get("files", {}).items():
             cur = tracked.get(rel)
             if cur is None or cur["sha256"] != meta["sha256"]:

@@ -2,7 +2,8 @@
 """Smoke case for the omission settings of OPEN-86 (rate level, zero NWB access, a few seconds).
 
 Compares what each source of information can produce on an omitted trial under HN's settings.
-Writes results/omission_theory/omission_settings_smoke_2026-12-25.json.
+Recomputes the sealed results/omission_theory/omission_settings_smoke_2026-12-25.json and fails on any difference.
+Its "ruled" and "proposed" lists are as of the morning of 2026-12-25, before HN's second set of rulings.
 """
 from __future__ import annotations
 
@@ -72,8 +73,6 @@ def run() -> dict[str, Any]:
         "empirical_omission_data_accessed": False,
         "omission_firewall_preserved": True,
         "settings": asdict(p),
-        "ruled": op.RULED,
-        "proposed": op.PROPOSED,
         "seeds": {"train": TRAIN_SEED, "test": TEST_SEED},
         "feedback_only_impulse": feedback.tolist(),
         "ideal_prediction": ideal,
@@ -94,9 +93,22 @@ def run() -> dict[str, Any]:
     }
 
 
+def same(a: Any, b: Any) -> bool:
+    """Equal up to floating-point rounding."""
+    if isinstance(a, dict):
+        return a.keys() == b.keys() and all(same(a[k], b[k]) for k in a)
+    if isinstance(a, list):
+        return len(a) == len(b) and all(map(same, a, b))
+    return bool(np.isclose(a, b, rtol=1e-9, atol=1e-9)) if isinstance(a, float) else bool(a == b)
+
+
 def main() -> None:
     out = run()
-    OUT_JSON.write_text(json.dumps(out, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    sealed = json.loads(OUT_JSON.read_text(encoding="utf-8"))
+    now = json.loads(json.dumps(out))
+    changed = [k for k in now if not same(now[k], sealed[k])]
+    if changed or set(sealed) - set(now) != {"ruled", "proposed"}:
+        raise SystemExit(f"differs from the sealed receipt: {changed}")
     for name, r in out["readouts"].items():
         print(f"{name:44s} M={np.round(r['M_minus_feedback'], 3).tolist()} "
               f"sep={r['context_separation']:.3f}")

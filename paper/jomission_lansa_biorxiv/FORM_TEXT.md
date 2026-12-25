@@ -1,6 +1,6 @@
-# Text for the bioRxiv form (LANSA v6)
+# Text for the bioRxiv form (LANSA v6.1)
 
-Taken from the frozen manuscript. Fields only HN can give are in [`README.md`](README.md).
+Taken from the v6.1 manuscript. Fields only HN can give are in [`README.md`](README.md).
 
 ## Title
 
@@ -15,7 +15,7 @@ If the form refuses the length, shorten it in the PDF as well: bioRxiv replaces 
 ## Data and code (from Methods 12, refs. 29 and 30, Note S6)
 
 - Simulation engine: JaxFNE 0.5.8 (`P0`–`P10`) and 0.5.17 (`P11`–`P19`), https://github.com/HNXJ/jaxfne, concept DOI https://doi.org/10.5281/zenodo.21448155
-- Receipts, analysis code and Lean proofs: https://github.com/HNXJ/jaxfne-research, branch `dev`; no archive DOI yet
+- Receipts, analysis code and Lean proofs: https://github.com/HNXJ/jaxfne-research, commit `284b28e402f7`; no archive DOI yet
 - Empirical template: Mendoza-Halliday et al. (2024), https://doi.org/10.1038/s41593-023-01554-7
 - Connectivity and mouse V1 counts: Billeh et al. (2020), https://doi.org/10.1016/j.neuron.2020.01.040
 - Macaque cell counts: Chen et al. (2023), https://doi.org/10.1016/j.cell.2023.06.009

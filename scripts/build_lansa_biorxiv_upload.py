@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Build the LANSA v6 main PDF for bioRxiv: the frozen manuscript plus HN's author fields.
+"""Build the LANSA v6.1 main PDF for bioRxiv: the pinned manuscript plus HN's author fields.
 
-Reads paper/jomission_lansa_v6_biorxiv/AUTHOR_FIELDS.json and refuses to build while a required
-field is blank. The frozen folder paper/jomission_lansa_v6/ is only read. Nothing is uploaded.
+Reads paper/jomission_lansa_biorxiv/AUTHOR_FIELDS.json and refuses to build while a required
+field is blank. The folder paper/jomission_lansa_v6_1/ is only read. Nothing is uploaded.
 
-    python scripts/build_lansa_v6_biorxiv_upload.py            # list blanks, or build upload/
+    python scripts/build_lansa_biorxiv_upload.py            # list blanks, or build upload/
 """
 from __future__ import annotations
 
@@ -18,8 +18,8 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
-FROZEN = ROOT / "paper" / "jomission_lansa_v6"
-PACKAGE = ROOT / "paper" / "jomission_lansa_v6_biorxiv"
+SOURCE = ROOT / "paper" / "jomission_lansa_v6_1"
+PACKAGE = ROOT / "paper" / "jomission_lansa_biorxiv"
 FIELDS = PACKAGE / "AUTHOR_FIELDS.json"
 STATEMENTS = (
     ("author_contributions", "Author Contributions"),
@@ -69,7 +69,7 @@ def replace_once(src: str, old: str, new: str) -> str:
 
 
 def compose(src: str, f: dict[str, Any]) -> str:
-    """Frozen main.tex with the author block filled and the statements placed before the references."""
+    """main.tex with the author block filled and the statements placed before the references."""
     said = "".join(f"\\section*{{{title}}}\n{tex(f[key].strip())}\n\n" for key, title in STATEMENTS if f[key].strip())
     return replace_once(
         replace_once(src, "\\author{}", author_block(f["authors"])),
@@ -81,8 +81,8 @@ def compose(src: str, f: dict[str, Any]) -> str:
 def build(f: dict[str, Any], out_pdf: Path) -> None:
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp) / "v6"
-        shutil.copytree(FROZEN, work, ignore=shutil.ignore_patterns("*.pdf"))
-        (work / "main.tex").write_text(compose((FROZEN / "main.tex").read_text(encoding="utf-8"), f), encoding="utf-8")
+        shutil.copytree(SOURCE, work, ignore=shutil.ignore_patterns("*.pdf"))
+        (work / "main.tex").write_text(compose((SOURCE / "main.tex").read_text(encoding="utf-8"), f), encoding="utf-8")
         r = subprocess.run(["latexmk", "-pdf", "-interaction=nonstopmode", "-halt-on-error", "main.tex"],
                            cwd=work, capture_output=True, text=True)
         log = (work / "main.log").read_text(encoding="utf-8", errors="replace") if (work / "main.log").exists() else ""
@@ -98,8 +98,8 @@ def main() -> int:
     if blanks:
         print("NOT BUILT. Blank in AUTHOR_FIELDS.json:\n  " + "\n  ".join(blanks))
         return 1
-    build(f, PACKAGE / "upload" / "LANSA_v6_main.pdf")
-    print(f"built {PACKAGE / 'upload' / 'LANSA_v6_main.pdf'}; read it through before uploading")
+    build(f, PACKAGE / "upload" / "LANSA_v6_1_main.pdf")
+    print(f"built {PACKAGE / 'upload' / 'LANSA_v6_1_main.pdf'}; read it through before uploading")
     return 0
 
 

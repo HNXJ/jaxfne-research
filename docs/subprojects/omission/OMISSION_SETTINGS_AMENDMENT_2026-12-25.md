@@ -1,30 +1,35 @@
 # Omission (Paper III): settings amendment and run plan, 2026-12-25
 
-Amends section 5 of [`OMISSION_MATHEMATICAL_SPEC_2026-12-09.md`](OMISSION_MATHEMATICAL_SPEC_2026-12-09.md) (OPEN-86). The theorems and the sealed results of 2026-12-09 and 2026-12-10 are unchanged; their files still list `D-OM-1..3` as reserved, which was true when they were sealed. No empirical omission data were used, and no spiking model has been run.
+Amends section 5 of [`OMISSION_MATHEMATICAL_SPEC_2026-12-09.md`](OMISSION_MATHEMATICAL_SPEC_2026-12-09.md) (OPEN-86). The theorems and the sealed results of 2026-12-09 and 2026-12-10 are unchanged; their files still list `D-OM-1..3` as reserved, which was true when they were sealed. No empirical omission data were used, and no trained spiking model had been run when this was written.
 
 Code: `jomission/paradigm/omission_protocol.py`. Smoke case: `scripts/verify_omission_settings.py`, written to `results/omission_theory/omission_settings_smoke_2026-12-25.json`. Tests: `tests/test_omission_protocol.py`.
 
-## 1. Ruled by HN, 2026-12-24
+## 1. Ruled by HN
 
-| Item | Ruling |
-|---|---|
-| `D-OM-1` | 15% omitted trials |
-| `D-OM-2` | a sensory cue together with the mechanical force. The recommended option was the cue without force (`k_v = 0.0`), so results are not directly comparable with Fixation-GLO and Fixation-OGLO |
-| `D-OM-3` | 531 ms on, 500 ms off |
-| Contexts | `AAAA` and `AAAB` in equal shares, learned in separate blocks |
-
-## 2. Proposed, not ruled
-
-| Item | Proposed | Reason |
+| Item | Ruling | Date |
 |---|---|---|
-| Block length | **40 trials**: 34 intact, 6 omitted | 15% is a whole number only in multiples of 20. With no omission in the first 8 trials, a 20-trial block would leave 12 trials for its 3 omissions; 40 leaves 32 for 6. Longer blocks give fewer context switches per trial |
-| Lead-in | no omission in the first 8 trials of a block; omissions never adjacent | the 12 s context memory of the 2026-12-10 circuit changes sign after 2 trials of a new context and is within 2.5% of its steady state after 8 |
+| `D-OM-1` | 15% omitted trials | 2026-12-24 |
+| `D-OM-2` | a sensory cue together with the mechanical force. The recommended option was the cue without force (`k_v = 0.0`), so results are not directly comparable with Fixation-GLO and Fixation-OGLO | 2026-12-24 |
+| `D-OM-3` | 531 ms on, 500 ms off | 2026-12-24 |
+| Contexts | `AAAA` and `AAAB` in equal shares, learned in separate blocks | 2026-12-24 |
+| What is omitted | both the cue and the push | 2026-12-25 |
+| Cue timing | same onset and duration as the push; HN was told that a push-only comparison runs beside it | 2026-12-25 |
+| Block | 40 trials: 34 intact, 6 omitted, none in the first 8 | 2026-12-25 |
+| Run plan | through the pilot: build, seal, one session with seed 8018 on vlix after an outside review, then back to HN. The eight development seeds are not approved | 2026-12-25 |
+
+The rulings of 2026-12-25 were given by option button in the coordinating session and passed on to this one.
+
+## 2. Chosen by the agent, not put to HN
+
+| Item | Value | Reason |
+|---|---|---|
+| Push impulse | `a_0 = 2.5` (the verification scripts used 3.0) | conflict 4 |
+| Interval between trials | 2 s | value of `FixationBoatConfig` |
 | Block order | alternating; the first context is counterbalanced over seeds | equal shares at every even block count |
 | Omitted slot | slot 4 | the contexts share only the prefix `AAA`, so only slot 4 tests context |
-| What is omitted | **both the cue and the force** | keeps Theorem 1 as a control (conflict 1) |
-| Cue timing | same onset and duration as the force | reading of "together"; a cue that comes earlier would be a different design |
-| Force impulse | `a_0 = 2.5` (the verification scripts used 3.0) | conflict 4 |
-| Inter-trial interval | 2 s | value of `FixationBoatConfig` |
+| Spacing | omissions never adjacent | each omission follows an intact trial |
+
+Why 40 trials was proposed: 15% is a whole number only in multiples of 20, and a 20-trial block would leave 12 trials for its 3 omissions after the lead-in. The lead-in is 8 trials because the 12 s context memory is within 2.5% of its steady state by then.
 
 ## 3. Conflicts between the rulings and the specification
 
@@ -41,18 +46,18 @@ Numbers are from the smoke case: a linear readout on the rate-level circuit, one
 7. **Separate blocks invite parameter memory** (Theorem 1, part 3). If weights keep changing inside each block, the contexts end with different weights. Both contexts must be tested with one set of weights, frozen after the last training block, with context carried by the activity.
 8. **The random control `R_3 O` is not matched in context state.** `omission_math_spec_verification.json` assumed that it predicts nothing. Here the weights are frozen before the control block, and the response follows the context state left by the last few random A or B events. Over eight control blocks the mean response along A ranges from 0.28 to 0.45, against 0.55 for `AAAA`, so `ΔE_A` depends on the schedule drawn. It is therefore secondary below. The comparison of `AAAA` with `AAAB` on the same `AAAO` trial has matched physical input by design.
 
-## 4. Run plan, waiting for HN
+## 4. Run plan
 
-Nothing below has started. It needs HN's approval of the plan and of section 2.
+Approved by HN on 2026-12-25 through stage 2. The sealed version, with stop rules and verdict sentences, is [`SEAL_OM_SPK_1.md`](SEAL_OM_SPK_1.md); where it differs from this section, the seal holds.
 
-| Stage | Content | Where |
+| Stage | Content | State |
 |---|---|---|
-| 0. Build | Spiking circuit with a cue input, a force on the boat, slow memory spanning 1.031 s and one plastic readout. No existing module joins these; `fixation_boat` has the plant and learning, and the LANSA and Fixation code has the spiking populations. V0 schematic and V1 1 s raster before any tuning | this Mac, one job at a time, under 32 GB |
-| 1. Seal | Arms, contrasts, exclusion rules, stop states and substrate written, reviewed and pushed before any run | no run |
-| 2. Pilot | One seed (8018), all arms, to measure memory, run time and stability; no claim | vlix |
-| 3. Development | Seeds 8018–8025, all arms | vlix |
+| 0. Build | Spiking circuit `jomission/omission/spiking_v1.py`; schematic and first raster before the operating point was set | done |
+| 1. Seal | Arms, comparisons, stop rules and verdict sentences, reviewed and pushed before any run | written; outside review pending |
+| 2. Pilot | Seed 8018, all arms: memory, run time and stability; no claim | approved; after the review |
+| 3. Development | Seeds 8018–8025, all arms | **not approved**; HN decides after the pilot |
 
-Per seed and arm: 8 training blocks with plasticity on, then 4 test blocks and one random control block with weights frozen. That is 520 trials, or 3,444 s of simulated time. Run time is unknown until the pilot.
+Per seed and arm: 8 training blocks with plasticity on, then 4 test blocks and one random control block with weights frozen. That is 520 trials, or 3,444 s of simulated time.
 
 Arms: cue and force (HN's design); force only; cue only; cue and force with the slow memory removed.
 
@@ -64,6 +69,6 @@ Not included: the internal-omission, substitution and jitter probes of spec sect
 
 An alternative for HN to consider: a cue that reaches the circuit late, or that marks the context before the trial and not each force, would leave prediction useful. Either changes `D-OM-2`.
 
-Stop: any seed outside `OMISSION_DEV_SEEDS_8`; runaway or silent populations; motor command at its bound for more than the sealed share of slot 4; context separation in the arm without memory, which would mean a leak.
+Stop rules: seal, section 6.
 
 Confirmation seeds are not chosen here. No locked or retired seed is used; the code refuses them.
