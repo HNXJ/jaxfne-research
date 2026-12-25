@@ -17,7 +17,7 @@ The simulations ran in [JaxFNE](https://doi.org/10.5281/zenodo.21448155) 0.5.8 (
 
 ## Left out
 
-These tables come from other groups under terms that do not clearly allow passing them on. Scripts that compare with the recordings or use the macaque counts need them.
+These tables come from other groups under terms that do not clearly allow passing them on. Nearly all simulation scripts read `lansa_lfp_Y.json` when they start, so they do not run until it is added; some also need the macaque counts. With the files put back, every script here loads and the version check passes (tested 2026-12-25 with JaxFNE 0.5.19).
 
 | File | Where to get it |
 |---|---|
