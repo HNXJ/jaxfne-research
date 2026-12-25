@@ -3699,6 +3699,11 @@
    "path": "results/fixation_boat/fixation_unified_parity_v3.json",
    "blob": "68668602feea71d3ca0bb7465963eb54b137890a",
    "sealed_in": "9de4355a"
+  },
+  {
+   "path": "results/omission_theory/omission_settings_smoke_2026-12-25.json",
+   "blob": "c2e298fb3cf1dbd58923b6106af36797cb04ce22",
+   "sealed_in": "d42aa10c"
   }
  ]
 }
