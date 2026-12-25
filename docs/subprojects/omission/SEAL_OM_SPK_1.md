@@ -1,6 +1,6 @@
 # Seal: OM-SPK-1, spiking omission circuit, pilot (OPEN-86), 2026-12-25
 
-**Status: DRAFT, not sealed.** Open: the time limit of S7 (90 minutes is a placeholder) until the run time on vlix is measured. The pilot may not start from this version.
+**Status: DRAFT, not sealed.** Open: the reviewer's paired leak test (section 2). The pilot may not start from this version.
 
 Authority: HN's rulings of 2026-12-24 and 2026-12-25, recorded in [`OMISSION_SETTINGS_AMENDMENT_2026-12-25.md`](OMISSION_SETTINGS_AMENDMENT_2026-12-25.md). HN approved the work through the pilot: **one pilot seed on vlix**, to measure memory, run time and stability, with no scientific claim. This plan chose seed 8018. The eight-seed development run is **not** approved. The pilot starts only after an outside reviewer accepts this file at a named commit.
 
@@ -15,7 +15,7 @@ Claim the pilot is to support: **the circuit is stable, learns the push, and fit
 ## 2. What was known when this was written
 
 - Intact trials only, build seed 0: firing rates and the learning curve over 40 trials (80 by one reviewer). The operating point (`g_pve`, `enc_bias`, `enc_gain`) was set on these to give E 1–20 Hz and PV 10–50 Hz in every arm. The first values gave E 13–33 Hz and PV 40–71 Hz.
-- Run time: 45 s for 40 intact trials and four arms on the Mac CPU, compilation included (build seed 0). "About 10 minutes per session" was extrapolated from this. Measured since, on the same busy Mac: 937 and 949 s for 800 trials, so about 16 minutes for 840.
+- Run time: 45 s for 40 intact trials and four arms on the Mac CPU, compilation included (build seed 0). "About 10 minutes per session" was extrapolated from this. Measured since, on the same busy Mac: 937 and 949 s for 800 trials, so about 16 minutes for 840. On vlix the reviewer measured whole calls of 1, 2 and 6 trials (build seed 0, intact trials, precision `highest`, first version of the model): 21.9, 13.9 and 21.4 s on the GPU, 14.4, 16.8 and 31.1 s on two CPUs. That extrapolates to about 27 minutes (GPU) and 50 minutes (CPU) for 840 trials, from one run each and at most 6 trials, with no other GPU job on the card. Peak GPU memory was 0.14 GB. The pilot therefore runs on the GPU.
 - Learning: two versions, full length (training blocks, then 4 frozen blocks), intact trials only. Values are the squared error over the squared push in the frozen blocks, larger of the two blocks, whole trial / slot 4.
 
   | Version | Build seed | Arm | `AAAA` | `AAAB` | S5 |
@@ -28,7 +28,7 @@ Claim the pilot is to support: **the circuit is stable, learns the push, and fit
   | | | `force_only` | 0.18 / 0.40 | 0.15 / 0.24 | not met |
 
   Version 1 re-learned every block and overwrote the other context. The limit of 0.5, and at most three further versions, were fixed before its result was read. Version 2 was fixed before it ran, from a diagnosis on the same kind of trials: a shared least-squares readout reaches 0.02–0.15, so the features can hold both contexts; and the averaged learning rule was computed for rates 0.02–5 per second and 8, 16 or 32 blocks. Seed 1 was run once, as a check, with nothing changed after it.
-- Omitted trials: only the untrained circuit (weights zero), in unit tests of the plant. **No omission response of a trained spiking circuit has been seen.**
+- Omitted trials: the untrained circuit (weights zero), in unit tests of the plant; and one probe by the reviewer with fixed random weights, no learning, build seed 0. The weights were drawn once (normal, SD 0.02, chosen freely) and used in all arms. One `AAAO` followed four intact `AAAA` or four intact `AAAB` trials, with the same noise. `E_A` and `E_B` after `AAAA` minus after `AAAB`: `cue_and_force` −0.232, −0.168; `force_only` −0.161, −0.081; `cue_only` −0.220, −0.110; without memory −0.008, +0.004. **No omission response of a trained spiking circuit has been seen.**
 - Rate level: the smoke case of the amendment, and `results/omission_theory/omission_felt_force_rate_check_2026-12-25.json`. In the push-only arm the circuit feels the push 50 ms after it starts, which works as a late cue. At rate level the context difference is then `d_A` 0.18 and `d_B` 0.14, with the memory times scaled to the new grid, and 0.10 and 0.08 without scaling. With 100 ms instead of 50 ms they are 0.22 and 0.16, and 0.15 and 0.10 without scaling. These values led to the scaled times. **The check used the trial schedule of seed 8018**, so one model choice was made on the pilot seed's own schedule, at rate level.
 
 ## 3. Model
@@ -74,7 +74,7 @@ In `cue_only` there is no push, so the error and the weights stay at zero and `d
 
 `E_A` and `E_B` are the motor impulses against A and B during slot 4 of an omitted trial (specification section 3). They include the feedback left from slots 1–3. That part drops out of the differences only as far as the predictions in slots 1–3 are equal in both contexts, which the check of section 2 shows to be only roughly true. The part that comes from the prediction alone is therefore saved as well (below). `M` is their mean per test context (12 omitted trials each).
 
-- `d_A = M_AA − M_BA`, `d_B = M_BB − M_AB`. Expected sign if the circuit predicts from context: both positive.
+- `d_A = M_AA − M_BA`, `d_B = M_BB − M_AB`. Expected sign if the circuit predicts from context: both positive. **Evidence for a context-specific prediction needs `d_A` and `d_B` both positive across seeds. One of them alone, or their size, is not evidence:** the memory changes the activity, so any readout, even a random one, turns it into some difference (section 2). If one context only raises the overall activity, both impulses move the same way and `d_A` and `d_B` take opposite signs.
 - Beside them, and not in their place: the same two differences for the predicted force alone, integrated over slot 4 along A and B. They leave out the feedback. The gap between them and `d_A`, `d_B` contains two parts: the feedback left from slots 1–3, and the reaction within slot 4, where the predicted push moves the boat and the feedback pushes back. `d_A` and `d_B` will therefore usually be the smaller ones in size, even with identical slots 1–3.
 - Also reported: the highest population rate in any 50 ms, `M`, its spread over trials, the control block with its context state, rates, share of slot 4 with the command at its limit, error on intact trials per block, run time and GPU memory.
 
@@ -109,12 +109,12 @@ Nothing is adjusted after the pilot within this lineage. The session runs once; 
 
 ## 8. Comparisons sealed for a later eight-seed run
 
-Not approved, and written here so that the pilot cannot shape them. Seeds 8018–8025. Four primary comparisons: `d_A` and `d_B`, in `cue_and_force` and in `force_only`. Each is an exact two-sided sign-flip test over the 8 seed values, Holm-corrected over the four; the smallest corrected p is 0.031. The report gives the mean, a 95% interval and all seed values.
+Not approved, and written here so that the pilot cannot shape them. Seeds 8018–8025. Four primary comparisons: `d_A` and `d_B`, in `cue_and_force` and in `force_only`. Each is an exact two-sided sign-flip test over the 8 seed values, Holm-corrected over the four; the smallest corrected p is 0.031. The report gives the mean, a 95% interval and all seed values. A claim of context-specific prediction in an arm needs both `d_A` and `d_B` of that arm to pass with positive sign.
 
 - In `cue_and_force`, no context difference is what good use of the cue produces. A null there is reported with its interval and says nothing about memory.
 - In `force_only`, a null means that no context difference was detected in this circuit with 8 seeds; it does not show that there is none. The felt push acts as a late cue and shrinks the difference.
 - Seed 8018 will already be known from the pilot, and its schedule was used in the rate-level check of section 2. The report must say so and give the result of the other seven seeds beside it (their smallest corrected p is 0.063). If anything in the model or session changes, the pilot seed cannot be reused as a development seed.
-- A context difference on `AAAO` can come only from the slow memory. It does not by itself separate a learned prediction from another effect of that memory.
+- A context difference on `AAAO` can come only from the slow memory. The test covers a random readout, whose sign varies from seed to seed. It does not cover a systematic effect of that memory which is not a prediction; proposal 1 below is meant for that.
 
 **Proposed, not approved, not run.** Each would add to HN's design and needs HN's word:
 
@@ -123,7 +123,7 @@ Not approved, and written here so that the pilot cannot shape them. Seeds 8018�
 
 ## 9. Execution
 
-- Host: vlix GPU, through its resource board, with the board's load noted beside the run time; one job. Two limits: S7 allows 90 minutes from the start record; the board kills the job 100 minutes after launch (`--max-s 6000`), which leaves 10 minutes for the preflight. Environment `~/.venvs/jomission0519gpu` (JaxFNE 0.5.19), nothing installed into it. `PYTHONPATH` is the clone's root.
+- Host: vlix GPU, through its resource board, with the board's load noted beside the run time; one job. Two limits: S7 allows 90 minutes from the start record; the board kills the job 100 minutes after launch (`--max-s 6000`, `--vram-gb 2`), which leaves 10 minutes for the preflight. Environment `~/.venvs/jomission0519gpu` (JaxFNE 0.5.19), nothing installed into it. `PYTHONPATH` is the clone's root.
 - Command: `OM_SPK1_GO=<reviewed commit> python -u scripts/run_omission_spk1.py pilot <reviewed commit>`. Without the variable the runner refuses. No test can reach the session: the circuit is stubbed in every test of the runner.
 - The runner sets `jax_default_matmul_precision` to `highest`. It prints the import path, the JaxFNE version and the backend. It stops if the import is from another checkout, the version is not 0.5.19, the backend is not a GPU, or anything in `jomission/`, the runner or this file differs from the reviewed commit.
 - Output: `results/omission_theory/om_spk1_pilot_seed8018.json`, its `_start.json` (here and in the host folder), and `results/viz/OM-SPK-1/raster_final.png`.
