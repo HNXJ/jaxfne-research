@@ -1,0 +1,15 @@
+E after AAAA minus after AAAB, omitted trial; 20 noise draws; t(19) 95% interval
+all equal       cue_and_force_no_memory  A +0.0000 ± 0.0000  B +0.0000 ± 0.0000  largest |d| 0.0000
+all equal       force_only               A +0.0000 ± 0.0000  B +0.0000 ± 0.0000  largest |d| 0.0000
+cells           cue_and_force_no_memory  A -0.0014 ± 0.0078  B +0.0026 ± 0.0079  largest |d| 0.0424
+cells           force_only               A +0.0042 ± 0.0071  B -0.0040 ± 0.0091  largest |d| 0.0491
+delays          cue_and_force_no_memory  A +0.0000 ± 0.0000  B +0.0000 ± 0.0000  largest |d| 0.0000
+delays          force_only               A +0.0000 ± 0.0000  B +0.0000 ± 0.0000  largest |d| 0.0000
+boat            cue_and_force_no_memory  A +0.0000 ± 0.0000  B -0.0000 ± 0.0000  largest |d| 0.0001
+boat            force_only               A +0.0002 ± 0.0000  B -0.0001 ± 0.0000  largest |d| 0.0002
+memory          cue_and_force_no_memory  A +0.0000 ± 0.0000  B +0.0000 ± 0.0000  largest |d| 0.0000
+memory          force_only               A -0.0665 ± 0.0105  B -0.0279 ± 0.0090  largest |d| 0.1215
+all but memory  cue_and_force_no_memory  A -0.0013 ± 0.0078  B +0.0026 ± 0.0079  largest |d| 0.0423
+all but memory  force_only               A +0.0044 ± 0.0071  B -0.0041 ± 0.0091  largest |d| 0.0492
+everything      cue_and_force_no_memory  A -0.0013 ± 0.0078  B +0.0026 ± 0.0079  largest |d| 0.0423
+everything      force_only               A -0.0677 ± 0.0083  B -0.0253 ± 0.0100  largest |d| 0.1007

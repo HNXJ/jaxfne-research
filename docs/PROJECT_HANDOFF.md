@@ -1,3 +1,5 @@
+> **Historical Snapshot:** Current execution authority is jaxfne >= 0.5.19; see docs/README.md and manifests/current_state.json.
+
 # Project Handoff: Recurrent Scaling System Identification & Phase C Closure
 
 **Date**: 2026-09-02  

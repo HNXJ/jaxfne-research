@@ -1,0 +1,25 @@
+"""Full-length build check, build seed 0, INTACT trials only: 8 training blocks, 4 frozen blocks. No omitted trial is run."""
+import sys
+import time
+from pathlib import Path
+
+sys.path.insert(0, str(Path.cwd()))
+from jomission.omission import spiking_v1 as m
+from jomission.paradigm import omission_protocol as op
+
+p, c, arms = op.OmissionProtocol(), m.SpikingConfig(), list(m.ARMS)
+trials = [(s, s) for b in range(12) for s in [p.contexts[b % 2]] * p.block_trials]
+assert not any("O" in s for s, _ in trials)
+t = time.time()
+_, o = m.run_trials(p, c, trials, [i < 8 * p.block_trials for i in range(len(trials))], wiring_seed=0, arms=arms)
+print("trials", len(trials), "seconds", round(time.time() - t))
+for i, a in enumerate(arms):
+    def res(b, part):
+        s = slice(b * p.block_trials, (b + 1) * p.block_trials)
+        d = o["force2" + part][i][s].sum()
+        return round(float(o["err2" + part][i][s].sum() / d), 3) if d else None
+    te = slice(8 * p.block_trials, None)
+    print(a, "\n  whole", [res(b, "") for b in range(12)], "\n  slot4", [res(b, "_slot4") for b in range(12)],
+          "\n  E", o["rate_e_hz"][i][te].min().round(1), o["rate_e_hz"][i][te].max().round(1), "PV", o["rate_pv_hz"][i][te].min().round(1),
+          o["rate_pv_hz"][i][te].max().round(1), "peak50", o["peak_e_hz"][i][te].max().round(0), o["peak_pv_hz"][i][te].max().round(0),
+          "sat4", o["sat_slot4"][i][te].mean().round(4), "W", o["W_norm"][i][::80].round(2).tolist())

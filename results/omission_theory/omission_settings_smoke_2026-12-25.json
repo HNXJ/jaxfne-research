@@ -1,0 +1,183 @@
+{
+  "empirical_omission_data_accessed": false,
+  "feedback_only_impulse": [
+    0.06282473659443906,
+    0.0
+  ],
+  "ideal_prediction": {
+    "certain": {
+      "E_A_omit": 1.0738207538485733,
+      "max_abs_x_intact": 0.0
+    },
+    "omitted_15pct": {
+      "E_A_omit": 0.9127476407712886,
+      "max_abs_x_intact": 0.051810220393649895
+    }
+  },
+  "omission_firewall_preserved": true,
+  "proposed": {
+    "block_trials": "a multiple of 20 (exact 15%) with room for the lead-in and 6 separated omissions",
+    "impulse": "keeps the cancelling command inside the plant bound |u_i| <= 6",
+    "iti_ms": "same inter-trial interval as FixationBoatConfig",
+    "lead_in_trials": "a 12 s context memory is within 2.5% of steady state 8 trials after a switch",
+    "omission_removes": "an omitted slot delivers neither cue nor force"
+  },
+  "random_control_E_A_per_block": {
+    "memory_and_cue": [
+      0.20005467161041246,
+      0.21243487558656482,
+      0.1909036627769371,
+      0.21053962898987322,
+      0.23877377059878485,
+      0.25514681967915837,
+      0.2402045759564475,
+      0.20345498432348635
+    ],
+    "memory_no_cue": [
+      0.29953466272692164,
+      0.3327114994335195,
+      0.27501151865323414,
+      0.32763256155993487,
+      0.4032952491468429,
+      0.4471722302349586,
+      0.4071295636542239,
+      0.3086469212850466
+    ]
+  },
+  "readouts": {
+    "cue_no_context_state": {
+      "M_minus_feedback": [
+        [
+          0.23608894683933257,
+          0.03957810493926878
+        ],
+        [
+          0.23608894683933257,
+          0.03957810493926878
+        ]
+      ],
+      "context_separation": 0.0
+    },
+    "cue_no_context_state_cue_kept_on_omission": {
+      "M_minus_feedback": [
+        [
+          0.8024094595965328,
+          0.007251329136398088
+        ],
+        [
+          -0.07659004676367066,
+          0.9492327570199972
+        ]
+      ],
+      "context_separation": 1.2883978976461836
+    },
+    "memory_and_cue": {
+      "M_minus_feedback": [
+        [
+          0.29505687404956904,
+          0.014152990766806981
+        ],
+        [
+          0.15455410404065656,
+          0.07204501059830007
+        ]
+      ],
+      "context_separation": 0.15196221352805883
+    },
+    "memory_gated_by_cue": {
+      "M_minus_feedback": [
+        [
+          -0.06232926671680037,
+          -0.0012602487061893384
+        ],
+        [
+          -0.0489284809329536,
+          -0.014249638869550925
+        ]
+      ],
+      "context_separation": 0.01866293965163539
+    },
+    "memory_no_cue": {
+      "M_minus_feedback": [
+        [
+          0.5541243741050503,
+          0.018763393454971782
+        ],
+        [
+          0.17760089626983344,
+          0.39323508441345084
+        ]
+      ],
+      "context_separation": 0.5310357583914945
+    },
+    "memory_no_cue_scaled_taus": {
+      "M_minus_feedback": [
+        [
+          0.765843204961788,
+          0.020825177327320015
+        ],
+        [
+          0.3479460792282014,
+          0.43644505904070513
+        ]
+      ],
+      "context_separation": 0.5893877278768547
+    },
+    "no_context_state": {
+      "M_minus_feedback": [
+        [
+          0.3685110024906848,
+          0.20336530336125072
+        ],
+        [
+          0.3685110024906848,
+          0.20336530336125072
+        ]
+      ],
+      "context_separation": 0.0
+    }
+  },
+  "ruled": {
+    "contexts": "equal shares, learned in separate blocks",
+    "cue": "D-OM-2",
+    "force": "D-OM-2",
+    "off_ms": "D-OM-3",
+    "omitted_fraction": "D-OM-1",
+    "on_ms": "D-OM-3"
+  },
+  "saturation": {
+    "2.5": {
+      "max_abs_x_with_exact_prediction": 0.0,
+      "peak_command_component": 5.229359108580886
+    },
+    "3.0": {
+      "max_abs_x_with_exact_prediction": 0.006161000827729851,
+      "peak_command_component": 6.275230930297064
+    }
+  },
+  "schema": "omission_settings_smoke_v1",
+  "scope": "rate-level smoke case; linear readout; not a result about a spiking network",
+  "seeds": {
+    "test": 8019,
+    "train": 8018
+  },
+  "settings": {
+    "block_trials": 40,
+    "contexts": [
+      "AAAA",
+      "AAAB"
+    ],
+    "cue": true,
+    "dt_ms": 1.0,
+    "fix_ms": 500.0,
+    "force": true,
+    "impulse": 2.5,
+    "iti_ms": 2000.0,
+    "lead_in_trials": 8,
+    "off_ms": 500.0,
+    "omission_removes": "cue_and_force",
+    "omitted_fraction": 0.15,
+    "on_ms": 531.0,
+    "u_max": 6.0
+  }
+}

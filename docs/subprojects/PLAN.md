@@ -1,3 +1,5 @@
+> **Historical Snapshot:** Current execution authority is jaxfne >= 0.5.19; see docs/README.md and manifests/current_state.json.
+
 # Plan: LANSA, then Fixation Sailor, then OXM (2026-11-20)
 
 Per-subproject reviews: `lansa/REVIEW.md`, `fixation-sailor/REVIEW.md`, `oxm/REVIEW.md`. Order: a minimal complete LANSA and a minimal complete Fixation Sailor, in parallel; OXM after both.

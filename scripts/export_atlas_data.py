@@ -523,6 +523,39 @@ def _extract_propofol_v8(repo: Path, sources: dict[str, str]) -> dict[str, Any]:
     }
 
 
+def _extract_series_catalog(repo: Path, sources: dict[str, str]) -> dict[str, Any]:
+    cat_path = repo / "manifests/series_catalog.json"
+    sources["manifests/series_catalog.json"] = _sha256_prefix(cat_path)
+    cat = _load(cat_path)
+    authority = str(cat["jaxfne_authority"])
+    pillars = [
+        {
+            "id": p["id"],
+            "name": p["name"],
+            "series_ids": list(p.get("series_ids", [])),
+        }
+        for p in cat.get("pillars", [])
+    ]
+    series = [
+        {
+            "id": s["id"],
+            "title": s.get("title") or s["name"],
+            "pillar": s["pillar"],
+            "status": s["status"],
+            "jaxfne_compat": s.get("jaxfne_compat", authority),
+        }
+        for s in cat.get("series", [])
+    ]
+    return {
+        "schema": cat["schema"],
+        "jaxfne_authority": authority,
+        "empirical_omission_data_accessed": bool(cat.get("empirical_omission_data_accessed", False)),
+        "pillars": pillars,
+        "n_series": len(series),
+        "series": series,
+    }
+
+
 def _extract_ecosystem_architecture(repo: Path) -> dict[str, Any]:
     state = _load(repo / "manifests/current_state.json")
     return {
@@ -551,7 +584,7 @@ def _extract_ecosystem_architecture(repo: Path) -> dict[str, Any]:
                 "repo": "HNXJ/jaxfne-research",
                 "url": "https://github.com/HNXJ/jaxfne-research",
                 "version": "0.1.0 (pkg: jomission)",
-                "ref": "dev@43d8ae02 / main@b5bb1ba7",
+                "ref": "dev@e2df53a0 / main@76734053",
                 "role": "Mechanistic neuroscience models, public empirical calibration, Lean 4 proofs, manuscripts, Scientific Atlas, and interactive dashboard.",
             },
         ],
@@ -579,6 +612,8 @@ def _extract_ecosystem_architecture(repo: Path) -> dict[str, Any]:
             {"name": "AGSDR", "state": "QUALIFIED", "sha": "4fb2dc60", "tier_note": "Lean 4 theorems + P0-P5e (0/5 Beat-All negative preserved)."},
             {"name": "Fixation-OGLO", "state": "FIREWALLED", "sha": "fedfd70a", "tier_note": "Strict empirical firewall active; owner auth required for confirmation seeds."},
             {"name": "Multiscale Propofol", "state": "V8 DRAFT", "sha": "519fa1cf", "tier_note": "Computational + public empirical v8; M5b vs M5a degenerate; R1-R4 blocked."},
+            {"name": "Biophysical OED (S6)", "state": "ACTIVE", "sha": "e2df53a0", "tier_note": "Identifiability, Fisher OED-1/2, and District 5 MEG/EEG-to-spiking inverse inference."},
+            {"name": "Integrated City & JDNA Contests (S8)", "state": "ACTIVE", "sha": "e2df53a0", "tier_note": "4-modality cortical city, 14-receptor pharmacology, fractal JDNA brains, Contests 1-4C."},
         ],
     }
 
@@ -596,6 +631,7 @@ def build_bundle(repo: Path, manifest: dict[str, Any]) -> dict[str, Any]:
     fixation = _extract_fixation_dynamics(repo, sources)
     propofol_v8 = _extract_propofol_v8(repo, sources)
     ecosystem = _extract_ecosystem_architecture(repo)
+    series_catalog = _extract_series_catalog(repo, sources)
     project_status = _extract_project_status(repo, sources)
 
     bundle: dict[str, Any] = {
@@ -604,6 +640,7 @@ def build_bundle(repo: Path, manifest: dict[str, Any]) -> dict[str, Any]:
         "source_files": sources,
         "project_status": project_status,
         "ecosystem_architecture": ecosystem,
+        "series_catalog": series_catalog,
         "lansa_profiles": lansa_profiles,
         "chen2023_anatomy": chen2023,
         "dipole_and_admittance": dipole_adm,

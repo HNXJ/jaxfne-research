@@ -70,9 +70,6 @@ Retired axes and interpretation rules: `docs/project-sources/SUBSTRATE_PROGRAM.m
 
 ### Latest evidence (observed, with receipts)
 
-- SCI-OPEN38-O38S: v1 arm: mean paired d = r_ab(ref) - r_ab(v1) 1.5759 over seeds 1-5 — `dc2acf7b9032a6efa729716d67d139c11f3261f9:results/laminar_e2/o38s_s6_analysis.json`
-- SCI-OPEN38-O38S: Holm-adjusted paired p for every arm 7.61e-8 (8 arms) — `dc2acf7b9032a6efa729716d67d139c11f3261f9:results/laminar_e2/o38s_s6_analysis.json`
-- SCI-OPEN38-O38S: ref r_ab mean over seeds 1-5 0.8478 (noise floor SD 0.0247) — `dc2acf7b9032a6efa729716d67d139c11f3261f9:results/laminar_e2/o38s_s6_analysis.json`
 - SCI-LANSA-T8B: check 1 determinism: t8b_ref s1 under 11-way load is bitwise equal to the solo port run (no differing npz array) — `1453925:results/laminar_e2/t8b_summary.json`
 - SCI-LANSA-T8B: check 2 synthetic checks pass on t8b_ref seeds 1-3 — `1453925:results/laminar_e2/t8b_summary.json`
 - SCI-LANSA-T8B: check 3: all five required cells keep T8's sign on vlix — `1453925:results/laminar_e2/t8b_summary.json`
@@ -87,6 +84,11 @@ Retired axes and interpretation rules: `docs/project-sources/SUBSTRATE_PROGRAM.m
 - SCI-LANSA-EPH-1: positive control interval D upper bound (mean -0.072, interval includes 0) — `62b323e:results/laminar_e2/eph1_stage_b.json`
 - SCI-LANSA-EPH-1: stage B STOP: positive control failed; stages C-F not run — `62b323e:results/laminar_e2/eph1_stage_b.json`
 - SCI-LANSA-EPH-1: alpha 0 seed-1 smoke pair before any run: 7 of 10 declared onset windows show an excursion (limitation of recovery specificity) — `62b323e:docs/laminar_motif/SEAL_EPH1.md`
+- OM-SPK-1: run time in seconds, from the start record — `ef60d0c3:results/omission_theory/om_spk1_pilot_seed8018.json`
+- OM-SPK-1: cue_and_force d_A, one seed — `ef60d0c3:results/omission_theory/om_spk1_pilot_seed8018.json`
+- OM-SPK-1: cue_and_force d_B, one seed — `ef60d0c3:results/omission_theory/om_spk1_pilot_seed8018.json`
+- OM-SPK-1: force_only d_A, one seed — `ef60d0c3:results/omission_theory/om_spk1_pilot_seed8018.json`
+- OM-SPK-1: force_only d_B, one seed — `ef60d0c3:results/omission_theory/om_spk1_pilot_seed8018.json`
 
 ### Next authorized task
 

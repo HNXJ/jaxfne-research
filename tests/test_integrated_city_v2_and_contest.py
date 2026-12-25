@@ -2,8 +2,11 @@
 from __future__ import annotations
 
 import json
+import math
+import warnings
 from pathlib import Path
 
+import jax
 import jax.numpy as jnp
 import pytest
 
@@ -11,7 +14,21 @@ from jomission.integrated.contest_harness import (
     derive_hidden_seeds,
     score_genome_bytes,
 )
-from jomission.integrated.pharmacology import ReceptorModulation, propofol_gabaa_modulation
+from jomission.integrated.core import (
+    AugmentationConfig,
+    IntegratedColumnConfig,
+    compute_four_modality_observables,
+    simulate_integrated_column_batch,
+    verify_radial_meg_nullity_and_eeg_sensitivity,
+)
+from jomission.integrated.pharmacology import (
+    ReceptorModulation,
+    ach_modulation,
+    da_modulation,
+    ketamine_nmda_modulation,
+    propofol_gabaa_modulation,
+    verify_pk_mass_conservation,
+)
 from jomission.integrated.pharmacology_circuit_v2 import (
     INTEGRATED_CITY_V2_DEV_8,
     validate_city_v2_seeds,
@@ -84,3 +101,36 @@ def test_0519_city_v2_and_contest2_receipts_if_present() -> None:
         assert c["empirical_omission_data_accessed"] is False
         c0 = next(x for x in c["public_results"] if x["name"] == "C0_NoWM_Control")
         assert c0["passed"] is False
+
+
+def test_pharmacology_and_core_zero_x64_truncation_warnings() -> None:
+    prev_x64 = jax.config.jax_enable_x64
+    try:
+        jax.config.update("jax_enable_x64", False)
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always", UserWarning)
+            mods = [
+                propofol_gabaa_modulation(2.5),
+                ketamine_nmda_modulation(0.3),
+                ach_modulation(0.5),
+                da_modulation(0.5),
+            ]
+            pk = verify_pk_mass_conservation(n_steps=10, infusion_steps=4)
+            nullity = verify_radial_meg_nullity_and_eeg_sensitivity()
+            cfg = IntegratedColumnConfig(duration_ms=80.0, warmup_ms=20.0)
+            aug = AugmentationConfig(n_columns=2, n_sensors=4)
+            batch = simulate_integrated_column_batch([7018], cfg, scale_n=1.0)
+            obs = compute_four_modality_observables(batch, cfg, aug, scale_n=1.0)
+    finally:
+        jax.config.update("jax_enable_x64", prev_x64)
+
+    trunc = [w for w in caught if "truncated to dtype float32" in str(w.message)]
+    assert trunc == [], f"Unexpected float64 truncation warnings: {[str(w.message) for w in trunc]}"
+    for m in mods:
+        assert math.isfinite(m.max_abs_delta_from_identity())
+    assert math.isfinite(pk["relative_mass_balance_error"])
+    assert math.isfinite(nullity["max_abs_meg_radial_T_per_Am"])
+    assert math.isfinite(nullity["max_abs_eeg_radial_V_per_Am"])
+    assert math.isfinite(obs["lfp"]["rms_V"])
+    assert math.isfinite(obs["eeg"]["rms_V"])
+    assert math.isfinite(obs["meg"]["rms_T"])

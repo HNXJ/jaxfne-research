@@ -1,0 +1,24 @@
+{
+  "authors_final": false,
+  "authors": [
+    {"name": "HN", "affiliations": [], "orcid": "", "corresponding": false, "email": ""},
+    {"name": "AB", "affiliations": [], "orcid": "", "corresponding": false, "email": ""}
+  ],
+  "funding": "",
+  "competing_interests": "",
+  "ai_use_approved": false,
+  "ai_use": "AI agents (mainly Claude and Gemini; also DeepSeek and GPT for early drafts and reviews) helped plan the work, write code, run and check simulations, write the formal proofs, draw figures, and draft and review text. The authors take responsibility for the content.",
+  "author_contributions": "",
+  "acknowledgements": "",
+  "licence": "CC BY",
+  "subject_category": "Neuroscience",
+  "article_type": "New Results",
+  "archive_doi": "",
+  "notes": {
+    "authors": "HN, 2026-12-25: HN, AB for now. Provisional: initials only; AB has not yet agreed to posting. Set authors_final to true once names, order and consent are settled.",
+    "funding": "HN, 2026-12-25: R00/R01, to be determined.",
+    "competing_interests": "HN, 2026-12-25: to be determined later.",
+    "ai_use": "HN gave a shorter text on 2026-12-25 and asked for a check against the record. This is the corrected text; HN has not approved it yet; set ai_use_approved to true once HN has.",
+    "archive_doi": "The DOI that Zenodo reserves for the archive HN publishes."
+  }
+}

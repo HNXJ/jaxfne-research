@@ -1,0 +1,72 @@
+{
+  "schema": "omission_felt_force_rate_check_v1",
+  "scope": "rate level, linear readout, one schedule; not a spiking result",
+  "empirical_omission_data_accessed": false,
+  "schedule_seed": 8018,
+  "rows": [
+    {
+      "latency_ms": 50.0,
+      "tau_scale": 1.0,
+      "M_minus_feedback": [
+        [
+          0.3849,
+          0.0065
+        ],
+        [
+          0.2881,
+          0.0847
+        ]
+      ],
+      "d_A": 0.0968,
+      "d_B": 0.0782
+    },
+    {
+      "latency_ms": 50.0,
+      "tau_scale": 1.7183,
+      "M_minus_feedback": [
+        [
+          0.516,
+          0.0142
+        ],
+        [
+          0.3336,
+          0.1536
+        ]
+      ],
+      "d_A": 0.1823,
+      "d_B": 0.1394
+    },
+    {
+      "latency_ms": 100.0,
+      "tau_scale": 1.0,
+      "M_minus_feedback": [
+        [
+          0.5577,
+          0.0132
+        ],
+        [
+          0.4119,
+          0.1178
+        ]
+      ],
+      "d_A": 0.1458,
+      "d_B": 0.1046
+    },
+    {
+      "latency_ms": 100.0,
+      "tau_scale": 1.7183,
+      "M_minus_feedback": [
+        [
+          0.657,
+          0.0228
+        ],
+        [
+          0.436,
+          0.1786
+        ]
+      ],
+      "d_A": 0.221,
+      "d_B": 0.1559
+    }
+  ]
+}
