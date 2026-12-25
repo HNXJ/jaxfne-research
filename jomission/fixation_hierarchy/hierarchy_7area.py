@@ -78,6 +78,10 @@ class Hierarchy7Config:
     # Backward-compatible Fixation Automata v2 upgrades (default False -> exact v1/Stage6/6b parity)
     use_transition_predictor: bool = False
     use_wm_hierarchy_gate: bool = False
+    # Backward-compatible Fixation Automata v3 upgrades (default False -> exact v1/v2/Stage6/6b/6c parity)
+    use_dual_pathway_pe: bool = False
+    use_dms_calibrated_gate: bool = False
+    use_omit_persev_cancel: bool = False
     # Calibrated causal Schmitt-IOI tracker (for OGLO)
     schmitt_on_th: float = 0.80
     schmitt_off_th: float = 0.04

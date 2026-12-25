@@ -34,6 +34,9 @@ def simulate_7area_trial_batch(
     use_causal_omit_kernel: bool = False,
     use_transition_predictor: bool | None = None,
     use_wm_hierarchy_gate: bool | None = None,
+    use_dual_pathway_pe: bool | None = None,
+    use_dms_calibrated_gate: bool | None = None,
+    use_omit_persev_cancel: bool | None = None,
 ) -> dict[str, np.ndarray]:
     """Run a batch of seeds in parallel via ``jax.vmap`` + ``jax.lax.scan``.
 
@@ -95,6 +98,12 @@ def simulate_7area_trial_batch(
     flag_wm_gate = bool(cfg.use_wm_hierarchy_gate if use_wm_hierarchy_gate is None else use_wm_hierarchy_gate)
     use_trans = jnp.float32(1.0 if flag_trans else 0.0)
     use_wm_gate = jnp.float32(1.0 if flag_wm_gate else 0.0)
+    flag_dual_pe = bool(cfg.use_dual_pathway_pe if use_dual_pathway_pe is None else use_dual_pathway_pe)
+    flag_dms_cal = bool(cfg.use_dms_calibrated_gate if use_dms_calibrated_gate is None else use_dms_calibrated_gate)
+    flag_omit_cancel = bool(cfg.use_omit_persev_cancel if use_omit_persev_cancel is None else use_omit_persev_cancel)
+    use_dual_pe = jnp.float32(1.0 if flag_dual_pe else 0.0)
+    use_dms_cal = jnp.float32(1.0 if flag_dms_cal else 0.0)
+    use_omit_cancel = jnp.float32(1.0 if flag_omit_cancel else 0.0)
 
     # Hierarchical NMDA timescales (Murray et al. 2014: V1 ~180 ms -> PFC ~750 ms) when WM gate enabled
     h_weights = np.array([(kk / max(1, n_k - 1)) ** 2 for kk in range(n_k)], dtype=np.float32)
@@ -114,11 +123,11 @@ def simulate_7area_trial_batch(
     g_nmda_mod = jnp.float32(g_nmda_base * g_da_nmda)
     g_gabaa_mod = jnp.float32(g_gabaa_base * g_da_gabaa)
     g_nmda_k_arr = jnp.asarray(
-        [g_nmda_base * (1.0 + float(h_weights[kk]) * (g_da_nmda - 1.0)) if flag_wm_gate else (g_nmda_base * g_da_nmda) for kk in range(n_k)],
+        [g_nmda_base * (1.0 + float(h_weights[kk]) * (g_da_nmda - 1.0)) if (flag_wm_gate or flag_dms_cal) else (g_nmda_base * g_da_nmda) for kk in range(n_k)],
         dtype=jnp.float32,
     )
     g_gabaa_k_arr = jnp.asarray(
-        [g_gabaa_base * (1.0 + float(h_weights[kk]) * (g_da_gabaa - 1.0)) if flag_wm_gate else (g_gabaa_base * g_da_gabaa) for kk in range(n_k)],
+        [g_gabaa_base * (1.0 + float(h_weights[kk]) * (g_da_gabaa - 1.0)) if (flag_wm_gate or flag_dms_cal) else (g_gabaa_base * g_da_gabaa) for kk in range(n_k)],
         dtype=jnp.float32,
     )
     d2_gate = jnp.float32(mod.g_da_d2_gate_mult)
@@ -236,7 +245,9 @@ def simulate_7area_trial_batch(
                 gpe_onset = jnp.clip(1.0 - jnp.sum(u_norm * pred_p), 0.0, 1.0)
                 w_cand = jnp.clip(w_pred + 0.25 * jnp.outer(phi, u_norm - pred_p), 0.0, 1.0)
                 is_rep = jnp.sum(u_norm * h_prev) > 0.5
-                rep_cand = jnp.where(is_rep, jnp.minimum(3.0, rep_acc + u_norm), u_norm)
+                rep_cand_base = jnp.where(is_rep, jnp.minimum(3.0, rep_acc + u_norm), u_norm)
+                # FOURGLO-3: refractory reset after high-rep fires prevents p1 contamination
+                rep_cand = jnp.where((use_dual_pe > 0.5) & is_high_rep, zeros_nf, rep_cand_base)
                 do_tr = onset_ev & (use_trans > 0.5) & (use_ctx > 0.5)
                 h_prev_n = jnp.where(do_tr, u_norm, h_prev)
                 rep_acc_n = jnp.where(do_tr, rep_cand, rep_acc * dec_rep)
@@ -272,7 +283,8 @@ def simulate_7area_trial_batch(
                     g_nm_k = g_nmda_k_arr[kk]
                     g_ga_k = g_gabaa_k_arr[kk]
                     if kk == 0:
-                        ff_m = 9.0 * d_total + 3.2 * pe_eff
+                        pe_v1 = jnp.where(use_dual_pe > 0.5, pe_total, pe_eff)
+                        ff_m = 9.0 * d_total + 3.2 * pe_v1
                         ms_gain = 0.58 * v1_ms
                         ss_gain = 0.22 * v1_ss
                         lo_scale = 1.0
@@ -290,11 +302,12 @@ def simulate_7area_trial_batch(
                     omit_boost = gate_omit * (2.6 if kk == n_k - 1 else (1.1 if kk == n_k - 2 else 0.0))
                     inh_k = 0.28 * g_ga_k * (r_pv[kk] - 5.0)
                     t_m = jnp.clip(4.2 + ff_m - inh_k + 0.45 * omit_boost + n_e_noise[kk, 0], 0.5, 28.0)
+                    pe_s = jnp.where((use_dual_pe > 0.5) & (kk == 0), pe_total, pe_eff)
                     t_s = jnp.clip(
                         4.0
                         + ms_gain * (r_e[kk, 0] - 4.0)
                         + ss_gain * (r_e[kk, 1] - 4.0)
-                        + lo_scale * 1.1 * pe_eff
+                        + lo_scale * 1.1 * pe_s
                         + tr_gpe_boost
                         + omit_boost
                         - inh_k
@@ -341,10 +354,19 @@ def simulate_7area_trial_batch(
                         0.05,
                         1.0,
                     )
+                    gate_ff_cal = jnp.clip(
+                        d2_gate / (1.0 + hk * 18.0 * g_ga_k * jnp.maximum(0.0, m_act - 0.14)),
+                        0.05,
+                        1.0,
+                    )
                     ff_f_gated = jnp.where(
                         (use_wm_gate > 0.5) & (use_nmda > 0.5) & (~is_dom),
                         ff_f * gate_ff_raw,
-                        ff_f,
+                        jnp.where(
+                            (use_dms_cal > 0.5) & (use_nmda > 0.5) & (~is_dom),
+                            ff_f * gate_ff_cal,
+                            ff_f,
+                        ),
                     )
                     rec_wm_hier = (
                         use_nmda
@@ -352,10 +374,28 @@ def simulate_7area_trial_batch(
                         * (0.45 + 0.55 * use_stf * u_stf[kk])
                         * jnp.maximum(0.35, 1.0 - 0.55 * a_wm[kk])
                     )
+                    rec_wm_cal = use_nmda * (0.72 * g_nm_k * s_nmda[kk]) * (0.35 + 0.65 * use_stf * u_stf[kk])
                     lat_inh_hier = (0.18 + 0.32 * hk * g_ga_k) * jnp.maximum(0.0, mean_other - 4.5)
-                    rec_wm = jnp.where(use_wm_gate > 0.5, rec_wm_hier, rec_wm_leg)
-                    lat_inh = jnp.where(use_wm_gate > 0.5, lat_inh_hier, lat_inh_leg)
-                    omit_id_boost = (use_trans * gate_omit * 4.5 * pred_p_hold_n) if kk == n_k - 1 else 0.0
+                    lat_inh_cal = (0.18 + 0.16 * g_ga_k) * jnp.maximum(0.0, mean_other - 4.5)
+                    rec_wm = jnp.where(
+                        use_wm_gate > 0.5,
+                        rec_wm_hier,
+                        jnp.where(use_dms_cal > 0.5, rec_wm_cal, rec_wm_leg),
+                    )
+                    lat_inh = jnp.where(
+                        use_wm_gate > 0.5,
+                        lat_inh_hier,
+                        jnp.where(use_dms_cal > 0.5, lat_inh_cal, lat_inh_leg),
+                    )
+                    if kk == n_k - 1:
+                        omit_id_base = use_trans * gate_omit * 4.5 * pred_p_hold_n
+                        omit_id_cancel = use_trans * gate_omit * (
+                            8.0 * pred_p_hold_n
+                            - 8.0 * (1.0 - pred_p_hold_n) * jnp.clip(s_nmda[kk] * 2.5, 0.0, 2.0)
+                        )
+                        omit_id_boost = jnp.where(use_omit_cancel > 0.5, omit_id_cancel, omit_id_base)
+                    else:
+                        omit_id_boost = 0.0
 
                     tf_k = jnp.clip(4.0 + ff_f_gated + 7.5 * rec_wm - lat_inh + omit_id_boost + n_f_noise[kk], 0.5, 32.0)
                     rf_k = tf_k + (r_f[kk] - tf_k) * dec_e

@@ -203,6 +203,7 @@
      "tests/test_fixation_oglo_stage5_and_wx.py",
      "tests/test_fixation_oglo_7area_stage6b.py",
      "tests/test_fixation_automata_v2.py",
+     "tests/test_fixation_automata_v3.py",
      "tests/test_fixation_hierarchy.py",
      "tests/test_fixation_fourglo.py",
      "tests/test_fixation_dms.py",
