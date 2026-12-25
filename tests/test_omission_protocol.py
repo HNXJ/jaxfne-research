@@ -115,3 +115,8 @@ def test_smoke_record_reproduces() -> None:
     assert r["no_context_state"]["context_separation"] < 1e-9
     assert np.abs(r["memory_gated_by_cue"]["M_minus_feedback"]).max() < 0.1
     assert r["memory_no_cue"]["context_separation"] > 2 * r["memory_and_cue"]["context_separation"]
+
+
+def test_cue_gate_needs_cue():
+    with pytest.raises(ValueError, match="use_cue"):
+        op.SharedReadout(op.OmissionProtocol(), use_cue=False, cue_gates_memory=True)

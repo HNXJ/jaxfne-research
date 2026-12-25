@@ -233,6 +233,8 @@ class SharedReadout:
         cue_gates_memory: bool = False,
         taus_s: tuple[float, float, float] = (0.80, 1.60, 2.50),
     ) -> None:
+        if cue_gates_memory and not use_cue:
+            raise ValueError("cue_gates_memory needs use_cue=True")
         self.p, self.use_cue, self.use_context = p, use_cue, use_context
         self.cue_gates_memory = cue_gates_memory
         self.bank = phase_bank(p, taus_s)
