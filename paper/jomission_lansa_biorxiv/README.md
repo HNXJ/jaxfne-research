@@ -43,6 +43,7 @@ HN ruled on 2026-12-25 to correct the defects found in v6 before posting, with n
 | 4 | Ref. 30 | Names commit `284b28e402f7` (was branch `dev`). There is still no archive DOI and no code licence file; both are HN's. |
 | 5 | Fig. S2A–B | Superficial depth is at the top, as in the other depth plots. |
 | 6 | Figs. S2C, 12A, S14D | Legends no longer cover bars; tick labels no longer run together. |
+| 7 | Refs. 10 and 29; supplement ref. 2 | Authors by initials (HN, 2026-12-25). |
 
 ## Limits that stay stated
 
