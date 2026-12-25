@@ -206,6 +206,7 @@
      "tests/test_fixation_automata_v3.py",
      "tests/test_fixation_automata_v4.py",
      "tests/test_fixation_automata_v5.py",
+     "tests/test_fixation_automata_v6.py",
      "tests/test_fixation_hierarchy.py",
      "tests/test_fixation_fourglo.py",
      "tests/test_fixation_dms.py",
