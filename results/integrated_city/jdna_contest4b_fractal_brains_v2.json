@@ -1,0 +1,3021 @@
+{
+  "schema": "jdna_contest4b_fractal_brains_v2",
+  "parent_lineage": "jdna_contest4_fractal_brains_v1",
+  "jaxfne_version_target": "0.5.19",
+  "empirical_omission_data_accessed": false,
+  "qualitative_laminar_scaffolds_only": true,
+  "sim_ms": 750.0,
+  "warmup_ms": 300.0,
+  "early_start_ms_diag": 50.0,
+  "bin_ms": 50.0,
+  "frozen_gates": {
+    "within_region_invariance": true,
+    "zero_overflows_and_finite": true,
+    "e_rate_min_hz": 2.0,
+    "e_rate_max_hz": 25.0,
+    "pv_rate_min_hz": 3.0,
+    "max_abs_delta_e_rate_hz": 2.0,
+    "max_ff_ratio_d4_over_d3": 1.4,
+    "max_ff_e_d4": 15.0,
+    "max_genome_bytes": 2048,
+    "max_bytes_per_synapse_8reg_d5": 0.05
+  },
+  "public_seeds": [
+    10401,
+    10402
+  ],
+  "hidden_seeds_hash_derived": [
+    10473,
+    10471,
+    10466,
+    10461,
+    10429,
+    10439,
+    10442
+  ],
+  "elapsed_s": 171.67661101801787,
+  "public_results": [
+    {
+      "name": "F0_v1_Baseline_NegCtrl",
+      "parent": "root",
+      "notes": "Exact v1 baseline from fractal_multi_species.py; reproduces ~2x FF blowup and >0.05 B/syn.",
+      "genome_params": {
+        "name": "F0_v1_Baseline_NegCtrl",
+        "parent": "root",
+        "notes": "Exact v1 baseline from fractal_multi_species.py; reproduces ~2x FF blowup and >0.05 B/syn.",
+        "i_ext_e_pA": 320.0,
+        "i_ext_pv_pA": 185.0,
+        "i_ext_som_pA": 145.0,
+        "i_ext_vip_pA": 120.0,
+        "i_jitter_e": 0.1,
+        "i_jitter_inh": 0.08,
+        "ext_rate_e_hz": 80.0,
+        "ext_weight_e_nS": 0.35,
+        "ext_rate_pv_hz": 0.0,
+        "ext_weight_pv_nS": 0.0,
+        "ext_rate_som_hz": 0.0,
+        "ext_weight_som_nS": 0.0,
+        "ext_rate_vip_hz": 0.0,
+        "ext_weight_vip_nS": 0.0,
+        "k_ee": 2.0,
+        "w_ee_nS": 0.35,
+        "rho_ee": 0.5,
+        "k_epv": 2.0,
+        "w_epv_nS": 0.45,
+        "k_pve": 2.0,
+        "w_pve_nS": 3.5,
+        "k_pvpv": 0.0,
+        "w_pvpv_nS": 0.0,
+        "k_esom": 1.0,
+        "w_esom_nS": 0.35,
+        "k_some": 1.0,
+        "w_some_nS": 1.8,
+        "k_vipsom": 1.0,
+        "w_vipsom_nS": 1.2,
+        "k_ee_inter": 1.0,
+        "w_ee_inter_nS": 0.15,
+        "rho_ee_inter": 0.5,
+        "receptor_tau_ms": [
+          5.0,
+          5.0
+        ],
+        "w_jitter": 0.5
+      },
+      "genome_bytes": 1533,
+      "seeds": [
+        10401,
+        10402
+      ],
+      "elapsed_s": 48.67975156707689,
+      "within_region_invariance": {
+        "species": "macaque",
+        "region0_d3_synapses": 288,
+        "region0_d4_subblock_synapses": 288,
+        "exact_within_region_invariance": true
+      },
+      "species": {
+        "mouse": {
+          "d3": {
+            "n_regions": 4,
+            "n_modules": 8,
+            "n_cells": 400,
+            "n_synapses": 1600,
+            "genome_bytes": 1533,
+            "bytes_per_neuron": 3.8325,
+            "bytes_per_synapse": 0.958125,
+            "mean_rates_hz": {
+              "E": 5.486111111111111,
+              "PV": 23.0,
+              "SOM": 3.333333333333333,
+              "VIP": 5.763888888888889
+            },
+            "per_seed_e_fano_stationary_50ms": [
+              0.6134465675866948,
+              1.0666666666666669
+            ],
+            "mean_e_fano_stationary_50ms": 0.8400566171266808,
+            "pooled_e_fano_stationary_50ms": 0.8450070323488047,
+            "per_seed_e_fano_early_50_300ms_diag": [
+              65.47624750499003,
+              67.07796610169493
+            ],
+            "mean_e_fano_early_50_300ms_diag": 66.27710680334248,
+            "pooled_e_fano_early_50_300ms_diag": 66.27755610972568,
+            "mean_e_fano_detrended_50ms_diag": 0.7271190695562767,
+            "mean_all_bins_e_counts_diag": [
+              503.5,
+              398.0,
+              248.5,
+              171.5,
+              109.5,
+              75.0,
+              106.5,
+              87.5,
+              77.5,
+              88.0,
+              84.0,
+              81.5,
+              92.5,
+              90.0,
+              82.5
+            ],
+            "overflow_spikes": 0,
+            "overflow_range": 0,
+            "zero_overflows": true,
+            "all_finite": true
+          },
+          "d4": {
+            "n_regions": 4,
+            "n_modules": 16,
+            "n_cells": 800,
+            "n_synapses": 3200,
+            "genome_bytes": 1533,
+            "bytes_per_neuron": 1.91625,
+            "bytes_per_synapse": 0.4790625,
+            "mean_rates_hz": {
+              "E": 5.496527777777779,
+              "PV": 22.75,
+              "SOM": 3.3796296296296293,
+              "VIP": 5.694444444444445
+            },
+            "per_seed_e_fano_stationary_50ms": [
+              1.2895644219266762,
+              1.9445494643982357
+            ],
+            "mean_e_fano_stationary_50ms": 1.617056943162456,
+            "pooled_e_fano_stationary_50ms": 1.619007510353057,
+            "per_seed_e_fano_early_50_300ms_diag": [
+              135.31402805611222,
+              134.49177057356607
+            ],
+            "mean_e_fano_early_50_300ms_diag": 134.90289931483915,
+            "pooled_e_fano_early_50_300ms_diag": 134.9039990002499,
+            "mean_e_fano_detrended_50ms_diag": 1.158310739743528,
+            "mean_all_bins_e_counts_diag": [
+              1015.5,
+              796.5,
+              498.5,
+              347.0,
+              213.0,
+              145.5,
+              213.0,
+              181.5,
+              159.5,
+              173.5,
+              167.5,
+              174.0,
+              189.5,
+              170.5,
+              154.0
+            ],
+            "overflow_spikes": 0,
+            "overflow_range": 0,
+            "zero_overflows": true,
+            "all_finite": true
+          },
+          "delta_r_e_hz": 0.010416666666667851,
+          "abs_delta_r_e_hz": 0.010416666666667851,
+          "ff_ratio_d4_over_d3": 1.9249380460729153,
+          "ff_early_ratio_d4_over_d3_diag": 2.035437360220373,
+          "pooled_ff_ratio_d4_over_d3": 1.9159692740696126
+        },
+        "macaque": {
+          "d3": {
+            "n_regions": 4,
+            "n_modules": 8,
+            "n_cells": 400,
+            "n_synapses": 1152,
+            "genome_bytes": 1533,
+            "bytes_per_neuron": 3.8325,
+            "bytes_per_synapse": 1.3307291666666667,
+            "mean_rates_hz": {
+              "E": 6.107253086419753,
+              "PV": 22.73809523809524,
+              "SOM": 3.4375,
+              "VIP": 5.87962962962963
+            },
+            "per_seed_e_fano_stationary_50ms": [
+              1.204856699138783,
+              3.688721384701284
+            ],
+            "mean_e_fano_stationary_50ms": 2.4467890419200335,
+            "pooled_e_fano_stationary_50ms": 2.456692637046396,
+            "per_seed_e_fano_early_50_300ms_diag": [
+              29.927975584944047,
+              30.227935222672063
+            ],
+            "mean_e_fano_early_50_300ms_diag": 30.077955403808055,
+            "pooled_e_fano_early_50_300ms_diag": 30.079604261796046,
+            "mean_e_fano_detrended_50ms_diag": 2.377750352603055,
+            "mean_all_bins_e_counts_diag": [
+              545.5,
+              318.5,
+              244.5,
+              186.0,
+              113.5,
+              123.0,
+              65.5,
+              98.0,
+              99.0,
+              88.0,
+              92.0,
+              74.5,
+              86.0,
+              109.0,
+              79.5
+            ],
+            "overflow_spikes": 0,
+            "overflow_range": 0,
+            "zero_overflows": true,
+            "all_finite": true
+          },
+          "d4": {
+            "n_regions": 4,
+            "n_modules": 16,
+            "n_cells": 800,
+            "n_synapses": 2304,
+            "genome_bytes": 1533,
+            "bytes_per_neuron": 1.91625,
+            "bytes_per_synapse": 0.6653645833333334,
+            "mean_rates_hz": {
+              "E": 6.11304012345679,
+              "PV": 22.5,
+              "SOM": 3.4027777777777777,
+              "VIP": 5.763888888888888
+            },
+            "per_seed_e_fano_stationary_50ms": [
+              3.4435941043083895,
+              6.81379693247276
+            ],
+            "mean_e_fano_stationary_50ms": 5.128695518390575,
+            "pooled_e_fano_stationary_50ms": 5.165334315066092,
+            "per_seed_e_fano_early_50_300ms_diag": [
+              58.51573604060914,
+              59.88686868686869
+            ],
+            "mean_e_fano_early_50_300ms_diag": 59.20130236373892,
+            "pooled_e_fano_early_50_300ms_diag": 59.205569620253165,
+            "mean_e_fano_detrended_50ms_diag": 5.057262790864836,
+            "mean_all_bins_e_counts_diag": [
+              1098.5,
+              629.5,
+              500.5,
+              370.0,
+              223.0,
+              252.0,
+              130.5,
+              197.5,
+              200.5,
+              172.5,
+              187.5,
+              154.0,
+              170.5,
+              219.5,
+              152.0
+            ],
+            "overflow_spikes": 0,
+            "overflow_range": 0,
+            "zero_overflows": true,
+            "all_finite": true
+          },
+          "delta_r_e_hz": 0.0057870370370372015,
+          "abs_delta_r_e_hz": 0.0057870370370372015,
+          "ff_ratio_d4_over_d3": 2.096092237835922,
+          "ff_early_ratio_d4_over_d3_diag": 1.9682621896647825,
+          "pooled_ff_ratio_d4_over_d3": 2.102556191675736
+        },
+        "human": {
+          "d3": {
+            "n_regions": 4,
+            "n_modules": 8,
+            "n_cells": 400,
+            "n_synapses": 792,
+            "genome_bytes": 1533,
+            "bytes_per_neuron": 3.8325,
+            "bytes_per_synapse": 1.9356060606060606,
+            "mean_rates_hz": {
+              "E": 6.052188552188552,
+              "PV": 22.256944444444443,
+              "SOM": 3.0902777777777777,
+              "VIP": 5.694444444444445
+            },
+            "per_seed_e_fano_stationary_50ms": [
+              1.9103641456582632,
+              3.384284837323511
+            ],
+            "mean_e_fano_stationary_50ms": 2.6473244914908873,
+            "pooled_e_fano_stationary_50ms": 2.656312780095812,
+            "per_seed_e_fano_early_50_300ms_diag": [
+              26.240704070407038,
+              24.98137472283814
+            ],
+            "mean_e_fano_early_50_300ms_diag": 25.611039396622587,
+            "pooled_e_fano_early_50_300ms_diag": 25.616178906681395,
+            "mean_e_fano_detrended_50ms_diag": 2.5665904483340296,
+            "mean_all_bins_e_counts_diag": [
+              512.0,
+              280.0,
+              239.5,
+              160.0,
+              102.5,
+              123.5,
+              54.5,
+              89.0,
+              88.5,
+              86.0,
+              81.0,
+              72.5,
+              84.5,
+              97.5,
+              65.5
+            ],
+            "overflow_spikes": 0,
+            "overflow_range": 0,
+            "zero_overflows": true,
+            "all_finite": true
+          },
+          "d4": {
+            "n_regions": 4,
+            "n_modules": 16,
+            "n_cells": 800,
+            "n_synapses": 1584,
+            "genome_bytes": 1533,
+            "bytes_per_neuron": 1.91625,
+            "bytes_per_synapse": 0.9678030303030303,
+            "mean_rates_hz": {
+              "E": 6.079545454545455,
+              "PV": 22.30902777777778,
+              "SOM": 3.177083333333333,
+              "VIP": 5.694444444444445
+            },
+            "per_seed_e_fano_stationary_50ms": [
+              3.6006216006216003,
+              6.0417333028710685
+            ],
+            "mean_e_fano_stationary_50ms": 4.821177451746334,
+            "pooled_e_fano_stationary_50ms": 4.849601938386985,
+            "per_seed_e_fano_early_50_300ms_diag": [
+              51.534955752212376,
+              51.25306799336649
+            ],
+            "mean_e_fano_early_50_300ms_diag": 51.394011872789434,
+            "pooled_e_fano_early_50_300ms_diag": 51.394000552944426,
+            "mean_e_fano_detrended_50ms_diag": 4.759262055627717,
+            "mean_all_bins_e_counts_diag": [
+              1029.5,
+              555.0,
+              483.5,
+              322.5,
+              202.5,
+              245.0,
+              113.0,
+              189.5,
+              171.5,
+              162.0,
+              171.5,
+              146.0,
+              171.0,
+              193.0,
+              127.0
+            ],
+            "overflow_spikes": 0,
+            "overflow_range": 0,
+            "zero_overflows": true,
+            "all_finite": true
+          },
+          "delta_r_e_hz": 0.027356902356903134,
+          "abs_delta_r_e_hz": 0.027356902356903134,
+          "ff_ratio_d4_over_d3": 1.8211509269992072,
+          "ff_early_ratio_d4_over_d3_diag": 2.0067132409927466,
+          "pooled_ff_ratio_d4_over_d3": 1.8256893445402396
+        }
+      },
+      "compile_8region_d5": {
+        "mouse": {
+          "n_regions": 8,
+          "n_modules": 32,
+          "n_cells": 1600,
+          "n_synapses": 6400,
+          "genome_bytes": 1533,
+          "bytes_per_neuron": 0.958125,
+          "bytes_per_synapse": 0.23953125
+        },
+        "macaque": {
+          "n_regions": 8,
+          "n_modules": 32,
+          "n_cells": 1600,
+          "n_synapses": 4608,
+          "genome_bytes": 1533,
+          "bytes_per_neuron": 0.958125,
+          "bytes_per_synapse": 0.3326822916666667
+        },
+        "human": {
+          "n_regions": 8,
+          "n_modules": 32,
+          "n_cells": 1600,
+          "n_synapses": 3168,
+          "genome_bytes": 1533,
+          "bytes_per_neuron": 0.958125,
+          "bytes_per_synapse": 0.48390151515151514
+        }
+      },
+      "gates": {
+        "within_region_invariance": true,
+        "zero_overflows_and_finite": true,
+        "physiological_rates": true,
+        "rate_invariance_across_depth": true,
+        "decorrelated_fano_scaling": false,
+        "8region_d5_compression": false
+      },
+      "n_gates_passed": 4,
+      "passed": false,
+      "submission_idx": 0
+    },
+    {
+      "name": "F1_HighPoisson_LowDC_Het",
+      "parent": "F0_v1_Baseline_NegCtrl",
+      "notes": "High private Poisson drive + lower DC + i_jitter=0.22 + local PV->PV + dense k0 for <0.05 B/syn.",
+      "genome_params": {
+        "name": "F1_HighPoisson_LowDC_Het",
+        "parent": "F0_v1_Baseline_NegCtrl",
+        "notes": "High private Poisson drive + lower DC + i_jitter=0.22 + local PV->PV + dense k0 for <0.05 B/syn.",
+        "i_ext_e_pA": 120.0,
+        "i_ext_pv_pA": 90.0,
+        "i_ext_som_pA": 80.0,
+        "i_ext_vip_pA": 70.0,
+        "i_jitter_e": 0.22,
+        "i_jitter_inh": 0.18,
+        "ext_rate_e_hz": 900.0,
+        "ext_weight_e_nS": 0.55,
+        "ext_rate_pv_hz": 600.0,
+        "ext_weight_pv_nS": 0.45,
+        "ext_rate_som_hz": 300.0,
+        "ext_weight_som_nS": 0.35,
+        "ext_rate_vip_hz": 300.0,
+        "ext_weight_vip_nS": 0.35,
+        "k_ee": 18.0,
+        "w_ee_nS": 0.08,
+        "rho_ee": 0.5,
+        "k_epv": 8.0,
+        "w_epv_nS": 0.12,
+        "k_pve": 4.0,
+        "w_pve_nS": 1.6,
+        "k_pvpv": 3.0,
+        "w_pvpv_nS": 0.9,
+        "k_esom": 4.0,
+        "w_esom_nS": 0.1,
+        "k_some": 2.0,
+        "w_some_nS": 0.6,
+        "k_vipsom": 2.0,
+        "w_vipsom_nS": 0.5,
+        "k_ee_inter": 8.0,
+        "w_ee_inter_nS": 0.03,
+        "rho_ee_inter": 0.5,
+        "receptor_tau_ms": [
+          4.0,
+          4.0
+        ],
+        "w_jitter": 0.5
+      },
+      "genome_bytes": 1648,
+      "seeds": [
+        10401,
+        10402
+      ],
+      "elapsed_s": 104.55622977099847,
+      "within_region_invariance": {
+        "species": "macaque",
+        "region0_d3_synapses": 2946,
+        "region0_d4_subblock_synapses": 2946,
+        "exact_within_region_invariance": true
+      },
+      "species": {
+        "mouse": {
+          "d3": {
+            "n_regions": 4,
+            "n_modules": 8,
+            "n_cells": 400,
+            "n_synapses": 15528,
+            "genome_bytes": 1648,
+            "bytes_per_neuron": 4.12,
+            "bytes_per_synapse": 0.10613086038124678,
+            "mean_rates_hz": {
+              "E": 2.4270833333333335,
+              "PV": 7.833333333333334,
+              "SOM": 2.083333333333333,
+              "VIP": 2.708333333333333
+            },
+            "per_seed_e_fano_stationary_50ms": [
+              0.7372853903466148,
+              1.2702871410736578
+            ],
+            "mean_e_fano_stationary_50ms": 1.0037862657101364,
+            "pooled_e_fano_stationary_50ms": 1.0221745350500715,
+            "per_seed_e_fano_early_50_300ms_diag": [
+              48.73890020366599,
+              46.95841584158416
+            ],
+            "mean_e_fano_early_50_300ms_diag": 47.848658022625074,
+            "pooled_e_fano_early_50_300ms_diag": 47.8558232931727,
+            "mean_e_fano_detrended_50ms_diag": 0.8044761604481279,
+            "mean_all_bins_e_counts_diag": [
+              318.0,
+              230.5,
+              105.0,
+              69.5,
+              53.5,
+              39.5,
+              41.0,
+              39.0,
+              44.5,
+              39.5,
+              42.5,
+              35.0,
+              31.5,
+              32.5,
+              44.0
+            ],
+            "overflow_spikes": 0,
+            "overflow_range": 0,
+            "zero_overflows": true,
+            "all_finite": true
+          },
+          "d4": {
+            "n_regions": 4,
+            "n_modules": 16,
+            "n_cells": 800,
+            "n_synapses": 31696,
+            "genome_bytes": 1648,
+            "bytes_per_neuron": 2.06,
+            "bytes_per_synapse": 0.05199394245330641,
+            "mean_rates_hz": {
+              "E": 2.4548611111111107,
+              "PV": 7.458333333333333,
+              "SOM": 2.013888888888889,
+              "VIP": 2.916666666666667
+            },
+            "per_seed_e_fano_stationary_50ms": [
+              0.9942528735632185,
+              1.5787681832250078
+            ],
+            "mean_e_fano_stationary_50ms": 1.2865105283941132,
+            "pooled_e_fano_stationary_50ms": 1.3100738645293102,
+            "per_seed_e_fano_early_50_300ms_diag": [
+              95.65918367346939,
+              102.46470588235293
+            ],
+            "mean_e_fano_early_50_300ms_diag": 99.06194477791115,
+            "pooled_e_fano_early_50_300ms_diag": 99.21,
+            "mean_e_fano_detrended_50ms_diag": 1.024717046073064,
+            "mean_all_bins_e_counts_diag": [
+              637.5,
+              466.5,
+              210.5,
+              141.0,
+              105.0,
+              77.0,
+              77.0,
+              81.0,
+              94.0,
+              85.5,
+              80.0,
+              73.0,
+              73.5,
+              65.0,
+              78.0
+            ],
+            "overflow_spikes": 0,
+            "overflow_range": 0,
+            "zero_overflows": true,
+            "all_finite": true
+          },
+          "delta_r_e_hz": 0.027777777777777235,
+          "abs_delta_r_e_hz": 0.027777777777777235,
+          "ff_ratio_d4_over_d3": 1.2816578312953517,
+          "ff_early_ratio_d4_over_d3_diag": 2.070318142069315,
+          "pooled_ff_ratio_d4_over_d3": 1.2816537876920753
+        },
+        "macaque": {
+          "d3": {
+            "n_regions": 4,
+            "n_modules": 8,
+            "n_cells": 400,
+            "n_synapses": 14376,
+            "genome_bytes": 1648,
+            "bytes_per_neuron": 4.12,
+            "bytes_per_synapse": 0.11463550361713967,
+            "mean_rates_hz": {
+              "E": 2.2878086419753085,
+              "PV": 7.281746031746032,
+              "SOM": 2.048611111111111,
+              "VIP": 2.962962962962963
+            },
+            "per_seed_e_fano_stationary_50ms": [
+              1.2714392244593586,
+              1.3476459510357814
+            ],
+            "mean_e_fano_stationary_50ms": 1.3095425877475702,
+            "pooled_e_fano_stationary_50ms": 1.3101929923177817,
+            "per_seed_e_fano_early_50_300ms_diag": [
+              43.32182254196643,
+              30.22961275626423
+            ],
+            "mean_e_fano_early_50_300ms_diag": 36.77571764911533,
+            "pooled_e_fano_early_50_300ms_diag": 36.66401869158878,
+            "mean_e_fano_detrended_50ms_diag": 1.2846845890367673,
+            "mean_all_bins_e_counts_diag": [
+              288.0,
+              186.5,
+              102.0,
+              61.0,
+              46.0,
+              32.5,
+              33.5,
+              27.0,
+              33.5,
+              40.0,
+              34.5,
+              36.0,
+              29.5,
+              24.0,
+              38.5
+            ],
+            "overflow_spikes": 0,
+            "overflow_range": 0,
+            "zero_overflows": true,
+            "all_finite": true
+          },
+          "d4": {
+            "n_regions": 4,
+            "n_modules": 16,
+            "n_cells": 800,
+            "n_synapses": 29328,
+            "genome_bytes": 1648,
+            "bytes_per_neuron": 2.06,
+            "bytes_per_synapse": 0.05619203491543917,
+            "mean_rates_hz": {
+              "E": 2.32445987654321,
+              "PV": 7.013888888888889,
+              "SOM": 2.03125,
+              "VIP": 3.0787037037037033
+            },
+            "per_seed_e_fano_stationary_50ms": [
+              0.8989729225023343,
+              1.0746812386156648
+            ],
+            "mean_e_fano_stationary_50ms": 0.9868270805589996,
+            "pooled_e_fano_stationary_50ms": 0.9982941447671737,
+            "per_seed_e_fano_early_50_300ms_diag": [
+              83.09929742388759,
+              72.26576879910213
+            ],
+            "mean_e_fano_early_50_300ms_diag": 77.68253311149486,
+            "pooled_e_fano_early_50_300ms_diag": 77.6461318051576,
+            "mean_e_fano_detrended_50ms_diag": 0.840291859913364,
+            "mean_all_bins_e_counts_diag": [
+              576.0,
+              391.0,
+              195.5,
+              123.0,
+              90.0,
+              73.0,
+              66.5,
+              58.5,
+              70.5,
+              71.0,
+              72.0,
+              69.0,
+              68.0,
+              54.0,
+              73.0
+            ],
+            "overflow_spikes": 0,
+            "overflow_range": 0,
+            "zero_overflows": true,
+            "all_finite": true
+          },
+          "delta_r_e_hz": 0.036651234567901536,
+          "abs_delta_r_e_hz": 0.036651234567901536,
+          "ff_ratio_d4_over_d3": 0.7535662373961848,
+          "ff_early_ratio_d4_over_d3_diag": 2.112332214769535,
+          "pooled_ff_ratio_d4_over_d3": 0.7619443476042053
+        },
+        "human": {
+          "d3": {
+            "n_regions": 4,
+            "n_modules": 8,
+            "n_cells": 400,
+            "n_synapses": 10752,
+            "genome_bytes": 1648,
+            "bytes_per_neuron": 4.12,
+            "bytes_per_synapse": 0.15327380952380953,
+            "mean_rates_hz": {
+              "E": 2.6683501683501687,
+              "PV": 6.649305555555555,
+              "SOM": 2.1527777777777777,
+              "VIP": 3.0
+            },
+            "per_seed_e_fano_stationary_50ms": [
+              0.7735849056603773,
+              0.888888888888889
+            ],
+            "mean_e_fano_stationary_50ms": 0.8312368972746331,
+            "pooled_e_fano_stationary_50ms": 0.8314055380301437,
+            "per_seed_e_fano_early_50_300ms_diag": [
+              48.01203703703704,
+              48.04581497797356
+            ],
+            "mean_e_fano_early_50_300ms_diag": 48.028926007505305,
+            "pooled_e_fano_early_50_300ms_diag": 48.08397291196388,
+            "mean_e_fano_detrended_50ms_diag": 0.7883588090120215,
+            "mean_all_bins_e_counts_diag": [
+              264.5,
+              213.0,
+              88.5,
+              65.0,
+              43.0,
+              33.5,
+              35.0,
+              48.0,
+              31.5,
+              30.0,
+              33.0,
+              34.0,
+              34.0,
+              34.0,
+              37.5
+            ],
+            "overflow_spikes": 0,
+            "overflow_range": 0,
+            "zero_overflows": true,
+            "all_finite": true
+          },
+          "d4": {
+            "n_regions": 4,
+            "n_modules": 16,
+            "n_cells": 800,
+            "n_synapses": 22032,
+            "genome_bytes": 1648,
+            "bytes_per_neuron": 2.06,
+            "bytes_per_synapse": 0.074800290486565,
+            "mean_rates_hz": {
+              "E": 2.6746632996632997,
+              "PV": 6.727430555555555,
+              "SOM": 2.1527777777777777,
+              "VIP": 3.0277777777777777
+            },
+            "per_seed_e_fano_stationary_50ms": [
+              1.5075555555555555,
+              1.1169590643274854
+            ],
+            "mean_e_fano_stationary_50ms": 1.3122573099415205,
+            "pooled_e_fano_stationary_50ms": 1.328306670163476,
+            "per_seed_e_fano_early_50_300ms_diag": [
+              95.86968325791855,
+              101.57368421052634
+            ],
+            "mean_e_fano_early_50_300ms_diag": 98.72168373422244,
+            "pooled_e_fano_early_50_300ms_diag": 98.8097995545657,
+            "mean_e_fano_detrended_50ms_diag": 1.2733498589611285,
+            "mean_all_bins_e_counts_diag": [
+              528.5,
+              434.5,
+              179.5,
+              128.5,
+              89.0,
+              66.5,
+              70.0,
+              89.5,
+              65.5,
+              64.0,
+              74.5,
+              65.0,
+              60.0,
+              68.0,
+              79.0
+            ],
+            "overflow_spikes": 0,
+            "overflow_range": 0,
+            "zero_overflows": true,
+            "all_finite": true
+          },
+          "delta_r_e_hz": 0.0063131313131310485,
+          "abs_delta_r_e_hz": 0.0063131313131310485,
+          "ff_ratio_d4_over_d3": 1.578680294683746,
+          "ff_early_ratio_d4_over_d3_diag": 2.0554630707085884,
+          "pooled_ff_ratio_d4_over_d3": 1.5976639671064068
+        }
+      },
+      "compile_8region_d5": {
+        "mouse": {
+          "n_regions": 8,
+          "n_modules": 32,
+          "n_cells": 1600,
+          "n_synapses": 64672,
+          "genome_bytes": 1648,
+          "bytes_per_neuron": 1.03,
+          "bytes_per_synapse": 0.025482434438396834
+        },
+        "macaque": {
+          "n_regions": 8,
+          "n_modules": 32,
+          "n_cells": 1600,
+          "n_synapses": 59808,
+          "genome_bytes": 1648,
+          "bytes_per_neuron": 1.03,
+          "bytes_per_synapse": 0.027554842161583736
+        },
+        "human": {
+          "n_regions": 8,
+          "n_modules": 32,
+          "n_cells": 1600,
+          "n_synapses": 45120,
+          "genome_bytes": 1648,
+          "bytes_per_neuron": 1.03,
+          "bytes_per_synapse": 0.03652482269503546
+        }
+      },
+      "gates": {
+        "within_region_invariance": true,
+        "zero_overflows_and_finite": true,
+        "physiological_rates": true,
+        "rate_invariance_across_depth": true,
+        "decorrelated_fano_scaling": false,
+        "8region_d5_compression": true
+      },
+      "n_gates_passed": 5,
+      "passed": false,
+      "submission_idx": 1
+    },
+    {
+      "name": "F2_Balanced_AI_FastPV",
+      "parent": "F1_HighPoisson_LowDC_Het",
+      "notes": "Balanced asynchronous irregular regime: stronger private Poisson, i_jitter=0.25, fast PV->E & PV->PV.",
+      "genome_params": {
+        "name": "F2_Balanced_AI_FastPV",
+        "parent": "F1_HighPoisson_LowDC_Het",
+        "notes": "Balanced asynchronous irregular regime: stronger private Poisson, i_jitter=0.25, fast PV->E & PV->PV.",
+        "i_ext_e_pA": 60.0,
+        "i_ext_pv_pA": 60.0,
+        "i_ext_som_pA": 60.0,
+        "i_ext_vip_pA": 60.0,
+        "i_jitter_e": 0.25,
+        "i_jitter_inh": 0.2,
+        "ext_rate_e_hz": 1200.0,
+        "ext_weight_e_nS": 0.6,
+        "ext_rate_pv_hz": 800.0,
+        "ext_weight_pv_nS": 0.5,
+        "ext_rate_som_hz": 400.0,
+        "ext_weight_som_nS": 0.4,
+        "ext_rate_vip_hz": 350.0,
+        "ext_weight_vip_nS": 0.35,
+        "k_ee": 18.0,
+        "w_ee_nS": 0.06,
+        "rho_ee": 0.5,
+        "k_epv": 8.0,
+        "w_epv_nS": 0.1,
+        "k_pve": 4.0,
+        "w_pve_nS": 1.4,
+        "k_pvpv": 3.0,
+        "w_pvpv_nS": 1.0,
+        "k_esom": 4.0,
+        "w_esom_nS": 0.08,
+        "k_some": 2.0,
+        "w_some_nS": 0.55,
+        "k_vipsom": 2.0,
+        "w_vipsom_nS": 0.5,
+        "k_ee_inter": 8.0,
+        "w_ee_inter_nS": 0.02,
+        "rho_ee_inter": 0.5,
+        "receptor_tau_ms": [
+          4.0,
+          3.5
+        ],
+        "w_jitter": 0.5
+      },
+      "genome_bytes": 1643,
+      "seeds": [
+        10401,
+        10402
+      ],
+      "elapsed_s": 106.21270967402961,
+      "within_region_invariance": {
+        "species": "macaque",
+        "region0_d3_synapses": 2946,
+        "region0_d4_subblock_synapses": 2946,
+        "exact_within_region_invariance": true
+      },
+      "species": {
+        "mouse": {
+          "d3": {
+            "n_regions": 4,
+            "n_modules": 8,
+            "n_cells": 400,
+            "n_synapses": 15528,
+            "genome_bytes": 1643,
+            "bytes_per_neuron": 4.1075,
+            "bytes_per_synapse": 0.10580886141164349,
+            "mean_rates_hz": {
+              "E": 2.166666666666667,
+              "PV": 7.25,
+              "SOM": 1.8518518518518516,
+              "VIP": 2.361111111111111
+            },
+            "per_seed_e_fano_stationary_50ms": [
+              3.6952380952380954,
+              1.3656957928802587
+            ],
+            "mean_e_fano_stationary_50ms": 2.530466944059177,
+            "pooled_e_fano_stationary_50ms": 2.544871794871795,
+            "per_seed_e_fano_early_50_300ms_diag": [
+              31.2177570093458,
+              29.409302325581393
+            ],
+            "mean_e_fano_early_50_300ms_diag": 30.313529667463598,
+            "pooled_e_fano_early_50_300ms_diag": 30.31188811188811,
+            "mean_e_fano_detrended_50ms_diag": 2.358976729850516,
+            "mean_all_bins_e_counts_diag": [
+              302.0,
+              149.5,
+              146.0,
+              53.0,
+              43.5,
+              37.0,
+              40.0,
+              43.5,
+              27.0,
+              32.0,
+              44.5,
+              28.5,
+              28.0,
+              34.0,
+              34.5
+            ],
+            "overflow_spikes": 0,
+            "overflow_range": 0,
+            "zero_overflows": true,
+            "all_finite": true
+          },
+          "d4": {
+            "n_regions": 4,
+            "n_modules": 16,
+            "n_cells": 800,
+            "n_synapses": 31696,
+            "genome_bytes": 1643,
+            "bytes_per_neuron": 2.05375,
+            "bytes_per_synapse": 0.051836193841494196,
+            "mean_rates_hz": {
+              "E": 2.2239583333333335,
+              "PV": 7.055555555555555,
+              "SOM": 1.8518518518518516,
+              "VIP": 2.5347222222222223
+            },
+            "per_seed_e_fano_stationary_50ms": [
+              1.401388888888889,
+              1.7777777777777777
+            ],
+            "mean_e_fano_stationary_50ms": 1.5895833333333333,
+            "pooled_e_fano_stationary_50ms": 1.5897736143637782,
+            "per_seed_e_fano_early_50_300ms_diag": [
+              60.2314318975553,
+              64.51756601607347
+            ],
+            "mean_e_fano_early_50_300ms_diag": 62.374498956814385,
+            "pooled_e_fano_early_50_300ms_diag": 62.39768786127167,
+            "mean_e_fano_detrended_50ms_diag": 1.2296567050182001,
+            "mean_all_bins_e_counts_diag": [
+              600.5,
+              309.5,
+              289.5,
+              99.5,
+              82.0,
+              84.5,
+              86.0,
+              75.0,
+              67.0,
+              67.0,
+              81.5,
+              67.0,
+              63.5,
+              69.5,
+              64.0
+            ],
+            "overflow_spikes": 0,
+            "overflow_range": 0,
+            "zero_overflows": true,
+            "all_finite": true
+          },
+          "delta_r_e_hz": 0.05729166666666652,
+          "abs_delta_r_e_hz": 0.05729166666666652,
+          "ff_ratio_d4_over_d3": 0.6281778693316769,
+          "ff_early_ratio_d4_over_d3_diag": 2.0576455345535947,
+          "pooled_ff_ratio_d4_over_d3": 0.6246969366265727
+        },
+        "macaque": {
+          "d3": {
+            "n_regions": 4,
+            "n_modules": 8,
+            "n_cells": 400,
+            "n_synapses": 14376,
+            "genome_bytes": 1643,
+            "bytes_per_neuron": 4.1075,
+            "bytes_per_synapse": 0.11428770172509739,
+            "mean_rates_hz": {
+              "E": 2.164351851851852,
+              "PV": 6.488095238095238,
+              "SOM": 2.013888888888889,
+              "VIP": 2.314814814814815
+            },
+            "per_seed_e_fano_stationary_50ms": [
+              1.2210688196847364,
+              0.954248366013072
+            ],
+            "mean_e_fano_stationary_50ms": 1.0876585928489042,
+            "pooled_e_fano_stationary_50ms": 1.120320855614973,
+            "per_seed_e_fano_early_50_300ms_diag": [
+              31.351086956521744,
+              22.4857908847185
+            ],
+            "mean_e_fano_early_50_300ms_diag": 26.918438920620122,
+            "pooled_e_fano_early_50_300ms_diag": 26.8919028340081,
+            "mean_e_fano_detrended_50ms_diag": 0.9352004036908883,
+            "mean_all_bins_e_counts_diag": [
+              274.0,
+              128.0,
+              128.0,
+              48.5,
+              30.0,
+              36.0,
+              37.5,
+              38.0,
+              26.0,
+              24.5,
+              34.5,
+              29.0,
+              30.0,
+              32.0,
+              29.0
+            ],
+            "overflow_spikes": 0,
+            "overflow_range": 0,
+            "zero_overflows": true,
+            "all_finite": true
+          },
+          "d4": {
+            "n_regions": 4,
+            "n_modules": 16,
+            "n_cells": 800,
+            "n_synapses": 29328,
+            "genome_bytes": 1643,
+            "bytes_per_neuron": 2.05375,
+            "bytes_per_synapse": 0.0560215493726132,
+            "mean_rates_hz": {
+              "E": 2.135416666666667,
+              "PV": 6.646825396825397,
+              "SOM": 2.048611111111111,
+              "VIP": 2.4305555555555554
+            },
+            "per_seed_e_fano_stationary_50ms": [
+              1.0576204523107178,
+              1.3534235342353425
+            ],
+            "mean_e_fano_stationary_50ms": 1.2055219932730301,
+            "pooled_e_fano_stationary_50ms": 1.2289972899728996,
+            "per_seed_e_fano_early_50_300ms_diag": [
+              56.11588785046728,
+              51.36199213630406
+            ],
+            "mean_e_fano_early_50_300ms_diag": 53.73893999338567,
+            "pooled_e_fano_early_50_300ms_diag": 53.72989417989418,
+            "mean_e_fano_detrended_50ms_diag": 0.902045085937585,
+            "mean_all_bins_e_counts_diag": [
+              547.0,
+              265.0,
+              256.0,
+              92.0,
+              63.5,
+              79.5,
+              71.0,
+              67.5,
+              59.0,
+              58.0,
+              64.0,
+              60.0,
+              57.5,
+              54.5,
+              62.0
+            ],
+            "overflow_spikes": 0,
+            "overflow_range": 0,
+            "zero_overflows": true,
+            "all_finite": true
+          },
+          "delta_r_e_hz": -0.02893518518518512,
+          "abs_delta_r_e_hz": 0.02893518518518512,
+          "ff_ratio_d4_over_d3": 1.1083643352785972,
+          "ff_early_ratio_d4_over_d3_diag": 1.9963616817400376,
+          "pooled_ff_ratio_d4_over_d3": 1.0970047409304642
+        },
+        "human": {
+          "d3": {
+            "n_regions": 4,
+            "n_modules": 8,
+            "n_cells": 400,
+            "n_synapses": 10752,
+            "genome_bytes": 1643,
+            "bytes_per_neuron": 4.1075,
+            "bytes_per_synapse": 0.15280877976190477,
+            "mean_rates_hz": {
+              "E": 2.28956228956229,
+              "PV": 6.267361111111111,
+              "SOM": 2.048611111111111,
+              "VIP": 2.166666666666667
+            },
+            "per_seed_e_fano_stationary_50ms": [
+              2.7898550724637685,
+              1.005804311774461
+            ],
+            "mean_e_fano_stationary_50ms": 1.8978296921191147,
+            "pooled_e_fano_stationary_50ms": 1.9174836601307188,
+            "per_seed_e_fano_early_50_300ms_diag": [
+              30.336559139784942,
+              23.844155844155843
+            ],
+            "mean_e_fano_early_50_300ms_diag": 27.090357491970394,
+            "pooled_e_fano_early_50_300ms_diag": 27.056935270805813,
+            "mean_e_fano_detrended_50ms_diag": 1.8188239058331528,
+            "mean_all_bins_e_counts_diag": [
+              256.5,
+              150.5,
+              105.5,
+              44.5,
+              36.0,
+              42.0,
+              39.0,
+              37.0,
+              24.0,
+              23.0,
+              31.0,
+              25.0,
+              27.5,
+              34.5,
+              31.0
+            ],
+            "overflow_spikes": 0,
+            "overflow_range": 0,
+            "zero_overflows": true,
+            "all_finite": true
+          },
+          "d4": {
+            "n_regions": 4,
+            "n_modules": 16,
+            "n_cells": 800,
+            "n_synapses": 22032,
+            "genome_bytes": 1643,
+            "bytes_per_neuron": 2.05375,
+            "bytes_per_synapse": 0.07457334785766158,
+            "mean_rates_hz": {
+              "E": 2.3085016835016834,
+              "PV": 6.458333333333333,
+              "SOM": 1.9444444444444444,
+              "VIP": 2.3333333333333335
+            },
+            "per_seed_e_fano_stationary_50ms": [
+              1.4583585400282313,
+              1.3736263736263736
+            ],
+            "mean_e_fano_stationary_50ms": 1.4159924568273023,
+            "pooled_e_fano_stationary_50ms": 1.4174516357743343,
+            "per_seed_e_fano_early_50_300ms_diag": [
+              50.38140770252324,
+              49.879009126466755
+            ],
+            "mean_e_fano_early_50_300ms_diag": 50.130208414495,
+            "pooled_e_fano_early_50_300ms_diag": 50.14078947368421,
+            "mean_e_fano_detrended_50ms_diag": 1.1739959979524408,
+            "mean_all_bins_e_counts_diag": [
+              513.0,
+              292.5,
+              216.0,
+              87.5,
+              79.0,
+              85.0,
+              78.5,
+              62.0,
+              56.0,
+              52.5,
+              65.5,
+              53.0,
+              62.5,
+              60.5,
+              58.0
+            ],
+            "overflow_spikes": 0,
+            "overflow_range": 0,
+            "zero_overflows": true,
+            "all_finite": true
+          },
+          "delta_r_e_hz": 0.01893939393939359,
+          "abs_delta_r_e_hz": 0.01893939393939359,
+          "ff_ratio_d4_over_d3": 0.7461114465156284,
+          "ff_early_ratio_d4_over_d3_diag": 1.850481612483469,
+          "pooled_ff_ratio_d4_over_d3": 0.739224883761306
+        }
+      },
+      "compile_8region_d5": {
+        "mouse": {
+          "n_regions": 8,
+          "n_modules": 32,
+          "n_cells": 1600,
+          "n_synapses": 64672,
+          "genome_bytes": 1643,
+          "bytes_per_neuron": 1.026875,
+          "bytes_per_synapse": 0.02540512122711529
+        },
+        "macaque": {
+          "n_regions": 8,
+          "n_modules": 32,
+          "n_cells": 1600,
+          "n_synapses": 59808,
+          "genome_bytes": 1643,
+          "bytes_per_neuron": 1.026875,
+          "bytes_per_synapse": 0.027471241305510968
+        },
+        "human": {
+          "n_regions": 8,
+          "n_modules": 32,
+          "n_cells": 1600,
+          "n_synapses": 45120,
+          "genome_bytes": 1643,
+          "bytes_per_neuron": 1.026875,
+          "bytes_per_synapse": 0.03641400709219858
+        }
+      },
+      "gates": {
+        "within_region_invariance": true,
+        "zero_overflows_and_finite": true,
+        "physiological_rates": true,
+        "rate_invariance_across_depth": true,
+        "decorrelated_fano_scaling": true,
+        "8region_d5_compression": true
+      },
+      "n_gates_passed": 6,
+      "passed": true,
+      "submission_idx": 2
+    },
+    {
+      "name": "F3_StrongDecorrel_PV_Jitter28",
+      "parent": "F2_Balanced_AI_FastPV",
+      "notes": "Near-zero DC on E, high private Poisson (1600 Hz), i_jitter=0.28, strong fast PV->PV decorrelation.",
+      "genome_params": {
+        "name": "F3_StrongDecorrel_PV_Jitter28",
+        "parent": "F2_Balanced_AI_FastPV",
+        "notes": "Near-zero DC on E, high private Poisson (1600 Hz), i_jitter=0.28, strong fast PV->PV decorrelation.",
+        "i_ext_e_pA": 20.0,
+        "i_ext_pv_pA": 40.0,
+        "i_ext_som_pA": 50.0,
+        "i_ext_vip_pA": 50.0,
+        "i_jitter_e": 0.28,
+        "i_jitter_inh": 0.22,
+        "ext_rate_e_hz": 1600.0,
+        "ext_weight_e_nS": 0.65,
+        "ext_rate_pv_hz": 1000.0,
+        "ext_weight_pv_nS": 0.55,
+        "ext_rate_som_hz": 450.0,
+        "ext_weight_som_nS": 0.4,
+        "ext_rate_vip_hz": 400.0,
+        "ext_weight_vip_nS": 0.35,
+        "k_ee": 18.0,
+        "w_ee_nS": 0.04,
+        "rho_ee": 0.5,
+        "k_epv": 8.0,
+        "w_epv_nS": 0.08,
+        "k_pve": 4.0,
+        "w_pve_nS": 1.3,
+        "k_pvpv": 3.0,
+        "w_pvpv_nS": 1.2,
+        "k_esom": 4.0,
+        "w_esom_nS": 0.08,
+        "k_some": 2.0,
+        "w_some_nS": 0.5,
+        "k_vipsom": 2.0,
+        "w_vipsom_nS": 0.45,
+        "k_ee_inter": 8.0,
+        "w_ee_inter_nS": 0.015,
+        "rho_ee_inter": 0.5,
+        "receptor_tau_ms": [
+          3.5,
+          3.0
+        ],
+        "w_jitter": 0.5
+      },
+      "genome_bytes": 1651,
+      "seeds": [
+        10401,
+        10402
+      ],
+      "elapsed_s": 107.79195802693721,
+      "within_region_invariance": {
+        "species": "macaque",
+        "region0_d3_synapses": 2946,
+        "region0_d4_subblock_synapses": 2946,
+        "exact_within_region_invariance": true
+      },
+      "species": {
+        "mouse": {
+          "d3": {
+            "n_regions": 4,
+            "n_modules": 8,
+            "n_cells": 400,
+            "n_synapses": 15528,
+            "genome_bytes": 1651,
+            "bytes_per_neuron": 4.1275,
+            "bytes_per_synapse": 0.10632405976300875,
+            "mean_rates_hz": {
+              "E": 2.3784722222222223,
+              "PV": 6.5,
+              "SOM": 1.759259259259259,
+              "VIP": 1.1111111111111112
+            },
+            "per_seed_e_fano_stationary_50ms": [
+              2.053968253968254,
+              0.8285240464344943
+            ],
+            "mean_e_fano_stationary_50ms": 1.4412461502013743,
+            "pooled_e_fano_stationary_50ms": 1.4729115977291156,
+            "per_seed_e_fano_early_50_300ms_diag": [
+              38.62831050228311,
+              31.3438202247191
+            ],
+            "mean_e_fano_early_50_300ms_diag": 34.986065363501105,
+            "pooled_e_fano_early_50_300ms_diag": 34.96274065685164,
+            "mean_e_fano_detrended_50ms_diag": 1.1421089789149488,
+            "mean_all_bins_e_counts_diag": [
+              296.0,
+              165.0,
+              146.5,
+              45.0,
+              46.5,
+              38.5,
+              49.5,
+              44.0,
+              41.5,
+              28.0,
+              38.5,
+              33.0,
+              30.5,
+              36.0,
+              41.5
+            ],
+            "overflow_spikes": 0,
+            "overflow_range": 0,
+            "zero_overflows": true,
+            "all_finite": true
+          },
+          "d4": {
+            "n_regions": 4,
+            "n_modules": 16,
+            "n_cells": 800,
+            "n_synapses": 31696,
+            "genome_bytes": 1651,
+            "bytes_per_neuron": 2.06375,
+            "bytes_per_synapse": 0.05208859162039374,
+            "mean_rates_hz": {
+              "E": 2.3472222222222223,
+              "PV": 6.236111111111111,
+              "SOM": 1.8518518518518516,
+              "VIP": 1.3194444444444444
+            },
+            "per_seed_e_fano_stationary_50ms": [
+              1.6283185840707965,
+              1.65710517639301
+            ],
+            "mean_e_fano_stationary_50ms": 1.6427118802319032,
+            "pooled_e_fano_stationary_50ms": 1.643326758711374,
+            "per_seed_e_fano_early_50_300ms_diag": [
+              70.74938409854424,
+              67.5864406779661
+            ],
+            "mean_e_fano_early_50_300ms_diag": 69.16791238825516,
+            "pooled_e_fano_early_50_300ms_diag": 69.17862767154105,
+            "mean_e_fano_detrended_50ms_diag": 0.8371548293257938,
+            "mean_all_bins_e_counts_diag": [
+              589.5,
+              317.5,
+              309.0,
+              95.0,
+              85.5,
+              82.0,
+              95.0,
+              87.0,
+              78.0,
+              67.0,
+              76.0,
+              66.5,
+              63.5,
+              74.0,
+              69.0
+            ],
+            "overflow_spikes": 0,
+            "overflow_range": 0,
+            "zero_overflows": true,
+            "all_finite": true
+          },
+          "delta_r_e_hz": -0.03125,
+          "abs_delta_r_e_hz": 0.03125,
+          "ff_ratio_d4_over_d3": 1.1397857888483378,
+          "ff_early_ratio_d4_over_d3_diag": 1.977013181379749,
+          "pooled_ff_ratio_d4_over_d3": 1.1156995173675044
+        },
+        "macaque": {
+          "d3": {
+            "n_regions": 4,
+            "n_modules": 8,
+            "n_cells": 400,
+            "n_synapses": 14376,
+            "genome_bytes": 1651,
+            "bytes_per_neuron": 4.1275,
+            "bytes_per_synapse": 0.11484418475236505,
+            "mean_rates_hz": {
+              "E": 2.322530864197531,
+              "PV": 5.972222222222222,
+              "SOM": 1.8402777777777777,
+              "VIP": 1.4351851851851851
+            },
+            "per_seed_e_fano_stationary_50ms": [
+              1.7880116959064327,
+              1.4392244593586871
+            ],
+            "mean_e_fano_stationary_50ms": 1.61361807763256,
+            "pooled_e_fano_stationary_50ms": 1.6186784791435955,
+            "per_seed_e_fano_early_50_300ms_diag": [
+              35.84772117962467,
+              23.039175257731962
+            ],
+            "mean_e_fano_early_50_300ms_diag": 29.443448218678316,
+            "pooled_e_fano_early_50_300ms_diag": 29.34678055190539,
+            "mean_e_fano_detrended_50ms_diag": 1.205848995741591,
+            "mean_all_bins_e_counts_diag": [
+              270.0,
+              142.5,
+              123.5,
+              44.5,
+              33.5,
+              36.5,
+              44.5,
+              38.0,
+              39.0,
+              26.5,
+              34.5,
+              27.0,
+              27.5,
+              27.0,
+              37.0
+            ],
+            "overflow_spikes": 0,
+            "overflow_range": 0,
+            "zero_overflows": true,
+            "all_finite": true
+          },
+          "d4": {
+            "n_regions": 4,
+            "n_modules": 16,
+            "n_cells": 800,
+            "n_synapses": 29328,
+            "genome_bytes": 1651,
+            "bytes_per_neuron": 2.06375,
+            "bytes_per_synapse": 0.05629432624113475,
+            "mean_rates_hz": {
+              "E": 2.2608024691358026,
+              "PV": 5.992063492063492,
+              "SOM": 1.875,
+              "VIP": 1.4583333333333333
+            },
+            "per_seed_e_fano_stationary_50ms": [
+              1.6681732580037665,
+              2.893470790378007
+            ],
+            "mean_e_fano_stationary_50ms": 2.2808220241908868,
+            "pooled_e_fano_stationary_50ms": 2.2796738718240426,
+            "per_seed_e_fano_early_50_300ms_diag": [
+              62.729074315515,
+              51.61946222791294
+            ],
+            "mean_e_fano_early_50_300ms_diag": 57.17426827171397,
+            "pooled_e_fano_early_50_300ms_diag": 57.13669250645994,
+            "mean_e_fano_detrended_50ms_diag": 1.1896744617236492,
+            "mean_all_bins_e_counts_diag": [
+              539.0,
+              277.0,
+              260.5,
+              91.0,
+              68.5,
+              77.0,
+              86.0,
+              73.0,
+              71.0,
+              59.0,
+              70.0,
+              57.5,
+              52.5,
+              51.0,
+              66.0
+            ],
+            "overflow_spikes": 0,
+            "overflow_range": 0,
+            "zero_overflows": true,
+            "all_finite": true
+          },
+          "delta_r_e_hz": -0.061728395061728225,
+          "abs_delta_r_e_hz": 0.061728395061728225,
+          "ff_ratio_d4_over_d3": 1.413483187754827,
+          "ff_early_ratio_d4_over_d3_diag": 1.9418333018292264,
+          "pooled_ff_ratio_d4_over_d3": 1.4083549643720252
+        },
+        "human": {
+          "d3": {
+            "n_regions": 4,
+            "n_modules": 8,
+            "n_cells": 400,
+            "n_synapses": 10752,
+            "genome_bytes": 1651,
+            "bytes_per_neuron": 4.1275,
+            "bytes_per_synapse": 0.15355282738095238,
+            "mean_rates_hz": {
+              "E": 2.4452861952861955,
+              "PV": 5.78125,
+              "SOM": 1.8402777777777777,
+              "VIP": 1.3055555555555556
+            },
+            "per_seed_e_fano_stationary_50ms": [
+              1.5637309550353027,
+              1.0780141843971631
+            ],
+            "mean_e_fano_stationary_50ms": 1.320872569716233,
+            "pooled_e_fano_stationary_50ms": 1.3556129279020845,
+            "per_seed_e_fano_early_50_300ms_diag": [
+              30.448913043478264,
+              23.76770833333333
+            ],
+            "mean_e_fano_early_50_300ms_diag": 27.108310688405798,
+            "pooled_e_fano_early_50_300ms_diag": 27.07127659574468,
+            "mean_e_fano_detrended_50ms_diag": 1.1310936968776932,
+            "mean_all_bins_e_counts_diag": [
+              253.5,
+              145.0,
+              112.5,
+              38.0,
+              41.0,
+              39.5,
+              41.5,
+              41.0,
+              32.0,
+              22.0,
+              30.5,
+              29.0,
+              28.5,
+              32.0,
+              34.0
+            ],
+            "overflow_spikes": 0,
+            "overflow_range": 0,
+            "zero_overflows": true,
+            "all_finite": true
+          },
+          "d4": {
+            "n_regions": 4,
+            "n_modules": 16,
+            "n_cells": 800,
+            "n_synapses": 22032,
+            "genome_bytes": 1651,
+            "bytes_per_neuron": 2.06375,
+            "bytes_per_synapse": 0.07493645606390704,
+            "mean_rates_hz": {
+              "E": 2.415824915824916,
+              "PV": 5.928819444444445,
+              "SOM": 1.8923611111111112,
+              "VIP": 1.3472222222222223
+            },
+            "per_seed_e_fano_stationary_50ms": [
+              2.4557306869040674,
+              2.992875024070864
+            ],
+            "mean_e_fano_stationary_50ms": 2.7243028554874655,
+            "pooled_e_fano_stationary_50ms": 2.727448703058459,
+            "per_seed_e_fano_early_50_300ms_diag": [
+              50.272,
+              50.37523056653492
+            ],
+            "mean_e_fano_early_50_300ms_diag": 50.32361528326746,
+            "pooled_e_fano_early_50_300ms_diag": 50.32929092113983,
+            "mean_e_fano_detrended_50ms_diag": 1.9886831019663744,
+            "mean_all_bins_e_counts_diag": [
+              507.5,
+              275.5,
+              237.0,
+              75.5,
+              84.0,
+              82.5,
+              88.5,
+              80.5,
+              55.5,
+              56.0,
+              57.0,
+              55.5,
+              54.0,
+              64.0,
+              63.0
+            ],
+            "overflow_spikes": 0,
+            "overflow_range": 0,
+            "zero_overflows": true,
+            "all_finite": true
+          },
+          "delta_r_e_hz": -0.02946127946127941,
+          "abs_delta_r_e_hz": 0.02946127946127941,
+          "ff_ratio_d4_over_d3": 2.0625024078384304,
+          "ff_early_ratio_d4_over_d3_diag": 1.8563906789216056,
+          "pooled_ff_ratio_d4_over_d3": 2.0119671677072275
+        }
+      },
+      "compile_8region_d5": {
+        "mouse": {
+          "n_regions": 8,
+          "n_modules": 32,
+          "n_cells": 1600,
+          "n_synapses": 64672,
+          "genome_bytes": 1651,
+          "bytes_per_neuron": 1.031875,
+          "bytes_per_synapse": 0.02552882236516576
+        },
+        "macaque": {
+          "n_regions": 8,
+          "n_modules": 32,
+          "n_cells": 1600,
+          "n_synapses": 59808,
+          "genome_bytes": 1651,
+          "bytes_per_neuron": 1.031875,
+          "bytes_per_synapse": 0.027605002675227395
+        },
+        "human": {
+          "n_regions": 8,
+          "n_modules": 32,
+          "n_cells": 1600,
+          "n_synapses": 45120,
+          "genome_bytes": 1651,
+          "bytes_per_neuron": 1.031875,
+          "bytes_per_synapse": 0.03659131205673759
+        }
+      },
+      "gates": {
+        "within_region_invariance": true,
+        "zero_overflows_and_finite": true,
+        "physiological_rates": true,
+        "rate_invariance_across_depth": true,
+        "decorrelated_fano_scaling": false,
+        "8region_d5_compression": true
+      },
+      "n_gates_passed": 5,
+      "passed": false,
+      "submission_idx": 3
+    },
+    {
+      "name": "F4_UltraAI_SparseWeakEE",
+      "parent": "F3_StrongDecorrel_PV_Jitter28",
+      "notes": "Zero DC on E, 2000 Hz private Poisson, i_jitter=0.30, weak local+inter-region E->E, SOM laminar damping.",
+      "genome_params": {
+        "name": "F4_UltraAI_SparseWeakEE",
+        "parent": "F3_StrongDecorrel_PV_Jitter28",
+        "notes": "Zero DC on E, 2000 Hz private Poisson, i_jitter=0.30, weak local+inter-region E->E, SOM laminar damping.",
+        "i_ext_e_pA": 0.0,
+        "i_ext_pv_pA": 30.0,
+        "i_ext_som_pA": 40.0,
+        "i_ext_vip_pA": 40.0,
+        "i_jitter_e": 0.3,
+        "i_jitter_inh": 0.25,
+        "ext_rate_e_hz": 2000.0,
+        "ext_weight_e_nS": 0.7,
+        "ext_rate_pv_hz": 1200.0,
+        "ext_weight_pv_nS": 0.55,
+        "ext_rate_som_hz": 500.0,
+        "ext_weight_som_nS": 0.45,
+        "ext_rate_vip_hz": 400.0,
+        "ext_weight_vip_nS": 0.4,
+        "k_ee": 18.0,
+        "w_ee_nS": 0.025,
+        "rho_ee": 0.5,
+        "k_epv": 8.0,
+        "w_epv_nS": 0.06,
+        "k_pve": 4.0,
+        "w_pve_nS": 1.1,
+        "k_pvpv": 3.0,
+        "w_pvpv_nS": 1.2,
+        "k_esom": 4.0,
+        "w_esom_nS": 0.06,
+        "k_some": 2.0,
+        "w_some_nS": 0.5,
+        "k_vipsom": 2.0,
+        "w_vipsom_nS": 0.45,
+        "k_ee_inter": 8.0,
+        "w_ee_inter_nS": 0.01,
+        "rho_ee_inter": 0.5,
+        "receptor_tau_ms": [
+          3.5,
+          3.0
+        ],
+        "w_jitter": 0.5
+      },
+      "genome_bytes": 1648,
+      "seeds": [
+        10401,
+        10402
+      ],
+      "elapsed_s": 109.75797831406817,
+      "within_region_invariance": {
+        "species": "macaque",
+        "region0_d3_synapses": 2946,
+        "region0_d4_subblock_synapses": 2946,
+        "exact_within_region_invariance": true
+      },
+      "species": {
+        "mouse": {
+          "d3": {
+            "n_regions": 4,
+            "n_modules": 8,
+            "n_cells": 400,
+            "n_synapses": 15528,
+            "genome_bytes": 1648,
+            "bytes_per_neuron": 4.12,
+            "bytes_per_synapse": 0.10613086038124678,
+            "mean_rates_hz": {
+              "E": 3.90625,
+              "PV": 10.333333333333334,
+              "SOM": 1.8055555555555554,
+              "VIP": 0.625
+            },
+            "per_seed_e_fano_stationary_50ms": [
+              1.305410122164049,
+              1.8115942028985508
+            ],
+            "mean_e_fano_stationary_50ms": 1.5585021625312998,
+            "pooled_e_fano_stationary_50ms": 1.5755555555555556,
+            "per_seed_e_fano_early_50_300ms_diag": [
+              56.41269035532995,
+              56.08170426065164
+            ],
+            "mean_e_fano_early_50_300ms_diag": 56.247197307990795,
+            "pooled_e_fano_early_50_300ms_diag": 56.25245901639344,
+            "mean_e_fano_detrended_50ms_diag": 1.4371621044844067,
+            "mean_all_bins_e_counts_diag": [
+              324.5,
+              321.5,
+              207.0,
+              110.0,
+              80.5,
+              74.0,
+              68.5,
+              70.0,
+              60.5,
+              49.0,
+              67.5,
+              64.5,
+              59.0,
+              72.5,
+              51.0
+            ],
+            "overflow_spikes": 0,
+            "overflow_range": 0,
+            "zero_overflows": true,
+            "all_finite": true
+          },
+          "d4": {
+            "n_regions": 4,
+            "n_modules": 16,
+            "n_cells": 800,
+            "n_synapses": 31696,
+            "genome_bytes": 1648,
+            "bytes_per_neuron": 2.06,
+            "bytes_per_synapse": 0.05199394245330641,
+            "mean_rates_hz": {
+              "E": 3.9149305555555554,
+              "PV": 10.13888888888889,
+              "SOM": 1.9212962962962963,
+              "VIP": 0.7638888888888888
+            },
+            "per_seed_e_fano_stationary_50ms": [
+              2.067019400352734,
+              3.2526514025175928
+            ],
+            "mean_e_fano_stationary_50ms": 2.6598354014351635,
+            "pooled_e_fano_stationary_50ms": 2.6605814239960583,
+            "per_seed_e_fano_early_50_300ms_diag": [
+              109.38883248730966,
+              109.75959849435382
+            ],
+            "mean_e_fano_early_50_300ms_diag": 109.57421549083173,
+            "pooled_e_fano_early_50_300ms_diag": 109.58548895899054,
+            "mean_e_fano_detrended_50ms_diag": 2.4605634456511654,
+            "mean_all_bins_e_counts_diag": [
+              650.0,
+              638.5,
+              413.0,
+              220.5,
+              157.5,
+              155.5,
+              148.5,
+              121.5,
+              124.0,
+              104.0,
+              135.5,
+              134.5,
+              117.0,
+              136.0,
+              106.5
+            ],
+            "overflow_spikes": 0,
+            "overflow_range": 0,
+            "zero_overflows": true,
+            "all_finite": true
+          },
+          "delta_r_e_hz": 0.008680555555555358,
+          "abs_delta_r_e_hz": 0.008680555555555358,
+          "ff_ratio_d4_over_d3": 1.7066613479156756,
+          "ff_early_ratio_d4_over_d3_diag": 1.9480831176501128,
+          "pooled_ff_ratio_d4_over_d3": 1.6886623988691485
+        },
+        "macaque": {
+          "d3": {
+            "n_regions": 4,
+            "n_modules": 8,
+            "n_cells": 400,
+            "n_synapses": 14376,
+            "genome_bytes": 1648,
+            "bytes_per_neuron": 4.12,
+            "bytes_per_synapse": 0.11463550361713967,
+            "mean_rates_hz": {
+              "E": 3.888888888888889,
+              "PV": 9.880952380952381,
+              "SOM": 1.9097222222222223,
+              "VIP": 0.7407407407407407
+            },
+            "per_seed_e_fano_stationary_50ms": [
+              1.9672827703420437,
+              0.8760595647193586
+            ],
+            "mean_e_fano_stationary_50ms": 1.4216711675307012,
+            "pooled_e_fano_stationary_50ms": 1.521825396825397,
+            "per_seed_e_fano_early_50_300ms_diag": [
+              53.537961595273266,
+              47.25487977369166
+            ],
+            "mean_e_fano_early_50_300ms_diag": 50.396420684482464,
+            "pooled_e_fano_early_50_300ms_diag": 50.393352601156074,
+            "mean_e_fano_detrended_50ms_diag": 1.3457633728226654,
+            "mean_all_bins_e_counts_diag": [
+              293.5,
+              283.0,
+              177.5,
+              102.0,
+              65.5,
+              64.0,
+              61.0,
+              64.0,
+              54.5,
+              42.0,
+              60.0,
+              57.5,
+              59.0,
+              55.0,
+              51.0
+            ],
+            "overflow_spikes": 0,
+            "overflow_range": 0,
+            "zero_overflows": true,
+            "all_finite": true
+          },
+          "d4": {
+            "n_regions": 4,
+            "n_modules": 16,
+            "n_cells": 800,
+            "n_synapses": 29328,
+            "genome_bytes": 1648,
+            "bytes_per_neuron": 2.06,
+            "bytes_per_synapse": 0.05619203491543917,
+            "mean_rates_hz": {
+              "E": 3.8503086419753085,
+              "PV": 9.771825396825397,
+              "SOM": 1.9618055555555556,
+              "VIP": 0.7638888888888888
+            },
+            "per_seed_e_fano_stationary_50ms": [
+              2.4113847837985767,
+              1.8776758409785932
+            ],
+            "mean_e_fano_stationary_50ms": 2.144530312388585,
+            "pooled_e_fano_stationary_50ms": 2.1812513916722334,
+            "per_seed_e_fano_early_50_300ms_diag": [
+              99.19272197962152,
+              94.49022127052108
+            ],
+            "mean_e_fano_early_50_300ms_diag": 96.8414716250713,
+            "pooled_e_fano_early_50_300ms_diag": 96.84486486486487,
+            "mean_e_fano_detrended_50ms_diag": 2.0041579919957018,
+            "mean_all_bins_e_counts_diag": [
+              587.5,
+              565.0,
+              350.0,
+              202.0,
+              130.5,
+              140.0,
+              122.5,
+              123.5,
+              108.5,
+              84.0,
+              119.0,
+              117.0,
+              111.0,
+              108.0,
+              104.5
+            ],
+            "overflow_spikes": 0,
+            "overflow_range": 0,
+            "zero_overflows": true,
+            "all_finite": true
+          },
+          "delta_r_e_hz": -0.03858024691358031,
+          "abs_delta_r_e_hz": 0.03858024691358031,
+          "ff_ratio_d4_over_d3": 1.5084573432782045,
+          "ff_early_ratio_d4_over_d3_diag": 1.9215942384354632,
+          "pooled_ff_ratio_d4_over_d3": 1.4333125181262132
+        },
+        "human": {
+          "d3": {
+            "n_regions": 4,
+            "n_modules": 8,
+            "n_cells": 400,
+            "n_synapses": 10752,
+            "genome_bytes": 1648,
+            "bytes_per_neuron": 4.12,
+            "bytes_per_synapse": 0.15327380952380953,
+            "mean_rates_hz": {
+              "E": 4.090909090909091,
+              "PV": 9.51388888888889,
+              "SOM": 1.875,
+              "VIP": 0.7222222222222222
+            },
+            "per_seed_e_fano_stationary_50ms": [
+              0.621676891615542,
+              1.490683229813665
+            ],
+            "mean_e_fano_stationary_50ms": 1.0561800607146035,
+            "pooled_e_fano_stationary_50ms": 1.0555555555555556,
+            "per_seed_e_fano_early_50_300ms_diag": [
+              45.79793205317578,
+              44.25878877400295
+            ],
+            "mean_e_fano_early_50_300ms_diag": 45.02836041358937,
+            "pooled_e_fano_early_50_300ms_diag": 45.02836041358936,
+            "mean_e_fano_detrended_50ms_diag": 0.9131666857193661,
+            "mean_all_bins_e_counts_diag": [
+              270.5,
+              269.5,
+              178.5,
+              87.0,
+              70.0,
+              72.0,
+              62.0,
+              53.0,
+              48.0,
+              49.0,
+              65.0,
+              50.0,
+              55.5,
+              53.0,
+              50.5
+            ],
+            "overflow_spikes": 0,
+            "overflow_range": 0,
+            "zero_overflows": true,
+            "all_finite": true
+          },
+          "d4": {
+            "n_regions": 4,
+            "n_modules": 16,
+            "n_cells": 800,
+            "n_synapses": 22032,
+            "genome_bytes": 1648,
+            "bytes_per_neuron": 2.06,
+            "bytes_per_synapse": 0.074800290486565,
+            "mean_rates_hz": {
+              "E": 4.01936026936027,
+              "PV": 9.635416666666668,
+              "SOM": 1.909722222222222,
+              "VIP": 0.7638888888888888
+            },
+            "per_seed_e_fano_stationary_50ms": [
+              0.5720294426919033,
+              2.617541420461128
+            ],
+            "mean_e_fano_stationary_50ms": 1.5947854315765155,
+            "pooled_e_fano_stationary_50ms": 1.6009307737056426,
+            "per_seed_e_fano_early_50_300ms_diag": [
+              86.55994130594277,
+              87.89963316214231
+            ],
+            "mean_e_fano_early_50_300ms_diag": 87.22978723404253,
+            "pooled_e_fano_early_50_300ms_diag": 87.22978723404255,
+            "mean_e_fano_detrended_50ms_diag": 1.4312131514053044,
+            "mean_all_bins_e_counts_diag": [
+              541.5,
+              533.0,
+              366.0,
+              171.5,
+              138.5,
+              154.0,
+              117.0,
+              99.5,
+              93.0,
+              104.0,
+              126.0,
+              104.0,
+              105.5,
+              108.0,
+              98.0
+            ],
+            "overflow_spikes": 0,
+            "overflow_range": 0,
+            "zero_overflows": true,
+            "all_finite": true
+          },
+          "delta_r_e_hz": -0.07154882154882092,
+          "abs_delta_r_e_hz": 0.07154882154882092,
+          "ff_ratio_d4_over_d3": 1.509956011191402,
+          "ff_early_ratio_d4_over_d3_diag": 1.9372188201575502,
+          "pooled_ff_ratio_d4_over_d3": 1.5166712593000824
+        }
+      },
+      "compile_8region_d5": {
+        "mouse": {
+          "n_regions": 8,
+          "n_modules": 32,
+          "n_cells": 1600,
+          "n_synapses": 64672,
+          "genome_bytes": 1648,
+          "bytes_per_neuron": 1.03,
+          "bytes_per_synapse": 0.025482434438396834
+        },
+        "macaque": {
+          "n_regions": 8,
+          "n_modules": 32,
+          "n_cells": 1600,
+          "n_synapses": 59808,
+          "genome_bytes": 1648,
+          "bytes_per_neuron": 1.03,
+          "bytes_per_synapse": 0.027554842161583736
+        },
+        "human": {
+          "n_regions": 8,
+          "n_modules": 32,
+          "n_cells": 1600,
+          "n_synapses": 45120,
+          "genome_bytes": 1648,
+          "bytes_per_neuron": 1.03,
+          "bytes_per_synapse": 0.03652482269503546
+        }
+      },
+      "gates": {
+        "within_region_invariance": true,
+        "zero_overflows_and_finite": true,
+        "physiological_rates": true,
+        "rate_invariance_across_depth": true,
+        "decorrelated_fano_scaling": false,
+        "8region_d5_compression": true
+      },
+      "n_gates_passed": 5,
+      "passed": false,
+      "submission_idx": 4
+    },
+    {
+      "name": "F5_Balanced_Dense_LocalPV_SOM",
+      "parent": "F2_Balanced_AI_FastPV",
+      "notes": "Higher connectivity density for strong 8-region compression (~0.02 B/syn) with weak balanced E->E.",
+      "genome_params": {
+        "name": "F5_Balanced_Dense_LocalPV_SOM",
+        "parent": "F2_Balanced_AI_FastPV",
+        "notes": "Higher connectivity density for strong 8-region compression (~0.02 B/syn) with weak balanced E->E.",
+        "i_ext_e_pA": 40.0,
+        "i_ext_pv_pA": 50.0,
+        "i_ext_som_pA": 50.0,
+        "i_ext_vip_pA": 50.0,
+        "i_jitter_e": 0.26,
+        "i_jitter_inh": 0.2,
+        "ext_rate_e_hz": 1800.0,
+        "ext_weight_e_nS": 0.62,
+        "ext_rate_pv_hz": 1100.0,
+        "ext_weight_pv_nS": 0.52,
+        "ext_rate_som_hz": 450.0,
+        "ext_weight_som_nS": 0.42,
+        "ext_rate_vip_hz": 350.0,
+        "ext_weight_vip_nS": 0.38,
+        "k_ee": 24.0,
+        "w_ee_nS": 0.03,
+        "rho_ee": 0.5,
+        "k_epv": 10.0,
+        "w_epv_nS": 0.07,
+        "k_pve": 5.0,
+        "w_pve_nS": 1.1,
+        "k_pvpv": 3.0,
+        "w_pvpv_nS": 1.1,
+        "k_esom": 4.0,
+        "w_esom_nS": 0.06,
+        "k_some": 2.0,
+        "w_some_nS": 0.45,
+        "k_vipsom": 2.0,
+        "w_vipsom_nS": 0.4,
+        "k_ee_inter": 10.0,
+        "w_ee_inter_nS": 0.01,
+        "rho_ee_inter": 0.5,
+        "receptor_tau_ms": [
+          3.5,
+          3.0
+        ],
+        "w_jitter": 0.5
+      },
+      "genome_bytes": 1650,
+      "seeds": [
+        10401,
+        10402
+      ],
+      "elapsed_s": 117.884451446007,
+      "within_region_invariance": {
+        "species": "macaque",
+        "region0_d3_synapses": 3666,
+        "region0_d4_subblock_synapses": 3666,
+        "exact_within_region_invariance": true
+      },
+      "species": {
+        "mouse": {
+          "d3": {
+            "n_regions": 4,
+            "n_modules": 8,
+            "n_cells": 400,
+            "n_synapses": 20008,
+            "genome_bytes": 1650,
+            "bytes_per_neuron": 4.125,
+            "bytes_per_synapse": 0.0824670131947221,
+            "mean_rates_hz": {
+              "E": 3.329861111111111,
+              "PV": 11.555555555555555,
+              "SOM": 1.8055555555555554,
+              "VIP": 0.9722222222222222
+            },
+            "per_seed_e_fano_stationary_50ms": [
+              0.7846934071000461,
+              0.6457023060796645
+            ],
+            "mean_e_fano_stationary_50ms": 0.7151978565898554,
+            "pooled_e_fano_stationary_50ms": 0.7170084578843701,
+            "per_seed_e_fano_early_50_300ms_diag": [
+              59.86006006006007,
+              63.02326951399115
+            ],
+            "mean_e_fano_early_50_300ms_diag": 61.441664787025616,
+            "pooled_e_fano_early_50_300ms_diag": 61.469516728624534,
+            "mean_e_fano_detrended_50ms_diag": 0.6771242000632121,
+            "mean_all_bins_e_counts_diag": [
+              321.0,
+              304.5,
+              126.0,
+              129.0,
+              64.0,
+              49.0,
+              55.5,
+              51.5,
+              61.0,
+              51.0,
+              54.5,
+              45.5,
+              49.5,
+              58.0,
+              53.0
+            ],
+            "overflow_spikes": 0,
+            "overflow_range": 0,
+            "zero_overflows": true,
+            "all_finite": true
+          },
+          "d4": {
+            "n_regions": 4,
+            "n_modules": 16,
+            "n_cells": 800,
+            "n_synapses": 41936,
+            "genome_bytes": 1650,
+            "bytes_per_neuron": 2.0625,
+            "bytes_per_synapse": 0.03934566959175887,
+            "mean_rates_hz": {
+              "E": 3.3489583333333335,
+              "PV": 11.416666666666668,
+              "SOM": 1.8287037037037035,
+              "VIP": 1.25
+            },
+            "per_seed_e_fano_stationary_50ms": [
+              0.708784176847004,
+              0.8825005703855806
+            ],
+            "mean_e_fano_stationary_50ms": 0.7956423736162923,
+            "pooled_e_fano_stationary_50ms": 0.8068947641264904,
+            "per_seed_e_fano_early_50_300ms_diag": [
+              121.33670886075949,
+              129.1702503681885
+            ],
+            "mean_e_fano_early_50_300ms_diag": 125.253479614474,
+            "pooled_e_fano_early_50_300ms_diag": 125.28356164383563,
+            "mean_e_fano_detrended_50ms_diag": 0.7305724491222035,
+            "mean_all_bins_e_counts_diag": [
+              642.0,
+              612.5,
+              256.0,
+              261.5,
+              125.5,
+              95.0,
+              107.5,
+              110.5,
+              116.5,
+              113.0,
+              106.5,
+              92.5,
+              98.0,
+              117.5,
+              102.5
+            ],
+            "overflow_spikes": 0,
+            "overflow_range": 0,
+            "zero_overflows": true,
+            "all_finite": true
+          },
+          "delta_r_e_hz": 0.01909722222222232,
+          "abs_delta_r_e_hz": 0.01909722222222232,
+          "ff_ratio_d4_over_d3": 1.1124786886387015,
+          "ff_early_ratio_d4_over_d3_diag": 2.038575615563777,
+          "pooled_ff_ratio_d4_over_d3": 1.125362965044153
+        },
+        "macaque": {
+          "d3": {
+            "n_regions": 4,
+            "n_modules": 8,
+            "n_cells": 400,
+            "n_synapses": 18120,
+            "genome_bytes": 1650,
+            "bytes_per_neuron": 4.125,
+            "bytes_per_synapse": 0.09105960264900662,
+            "mean_rates_hz": {
+              "E": 3.252314814814815,
+              "PV": 11.091269841269842,
+              "SOM": 1.7708333333333333,
+              "VIP": 1.25
+            },
+            "per_seed_e_fano_stationary_50ms": [
+              0.6349206349206349,
+              0.6998098342841619
+            ],
+            "mean_e_fano_stationary_50ms": 0.6673652346023984,
+            "pooled_e_fano_stationary_50ms": 0.7075919335705811,
+            "per_seed_e_fano_early_50_300ms_diag": [
+              55.22372881355932,
+              50.426841243862526
+            ],
+            "mean_e_fano_early_50_300ms_diag": 52.82528502871092,
+            "pooled_e_fano_early_50_300ms_diag": 52.82006661115737,
+            "mean_e_fano_detrended_50ms_diag": 0.644328501571778,
+            "mean_all_bins_e_counts_diag": [
+              289.0,
+              270.0,
+              108.0,
+              115.5,
+              56.5,
+              50.5,
+              47.0,
+              41.0,
+              49.0,
+              51.0,
+              50.5,
+              43.5,
+              45.5,
+              42.5,
+              51.5
+            ],
+            "overflow_spikes": 0,
+            "overflow_range": 0,
+            "zero_overflows": true,
+            "all_finite": true
+          },
+          "d4": {
+            "n_regions": 4,
+            "n_modules": 16,
+            "n_cells": 800,
+            "n_synapses": 37968,
+            "genome_bytes": 1650,
+            "bytes_per_neuron": 2.0625,
+            "bytes_per_synapse": 0.043457648546144124,
+            "mean_rates_hz": {
+              "E": 3.2465277777777777,
+              "PV": 10.952380952380953,
+              "SOM": 1.8055555555555556,
+              "VIP": 1.4351851851851851
+            },
+            "per_seed_e_fano_stationary_50ms": [
+              1.1197589098532494,
+              0.6030605455755156
+            ],
+            "mean_e_fano_stationary_50ms": 0.8614097277143825,
+            "pooled_e_fano_stationary_50ms": 0.8689839572192514,
+            "per_seed_e_fano_early_50_300ms_diag": [
+              106.69924433249372,
+              105.35742574257426
+            ],
+            "mean_e_fano_early_50_300ms_diag": 106.02833503753399,
+            "pooled_e_fano_early_50_300ms_diag": 106.04082397003744,
+            "mean_e_fano_detrended_50ms_diag": 0.7482265186607918,
+            "mean_all_bins_e_counts_diag": [
+              577.5,
+              540.0,
+              221.5,
+              230.0,
+              110.0,
+              100.0,
+              94.0,
+              92.0,
+              98.5,
+              102.0,
+              95.5,
+              85.0,
+              84.5,
+              91.0,
+              99.0
+            ],
+            "overflow_spikes": 0,
+            "overflow_range": 0,
+            "zero_overflows": true,
+            "all_finite": true
+          },
+          "delta_r_e_hz": -0.0057870370370372015,
+          "abs_delta_r_e_hz": 0.0057870370370372015,
+          "ff_ratio_d4_over_d3": 1.29076206408563,
+          "ff_early_ratio_d4_over_d3_diag": 2.007151215178618,
+          "pooled_ff_ratio_d4_over_d3": 1.2280862966233512
+        },
+        "human": {
+          "d3": {
+            "n_regions": 4,
+            "n_modules": 8,
+            "n_cells": 400,
+            "n_synapses": 16296,
+            "genome_bytes": 1650,
+            "bytes_per_neuron": 4.125,
+            "bytes_per_synapse": 0.1012518409425626,
+            "mean_rates_hz": {
+              "E": 3.2365319865319866,
+              "PV": 10.746527777777779,
+              "SOM": 1.8055555555555556,
+              "VIP": 1.1388888888888888
+            },
+            "per_seed_e_fano_stationary_50ms": [
+              0.4122137404580153,
+              0.5573286052009456
+            ],
+            "mean_e_fano_stationary_50ms": 0.48477117282948046,
+            "pooled_e_fano_stationary_50ms": 0.504045658141887,
+            "per_seed_e_fano_early_50_300ms_diag": [
+              49.35355805243445,
+              49.513513513513516
+            ],
+            "mean_e_fano_early_50_300ms_diag": 49.43353578297398,
+            "pooled_e_fano_early_50_300ms_diag": 49.47557392102847,
+            "mean_e_fano_detrended_50ms_diag": 0.48244584980058813,
+            "mean_all_bins_e_counts_diag": [
+              265.0,
+              247.0,
+              90.0,
+              109.0,
+              54.0,
+              44.5,
+              45.0,
+              37.5,
+              46.5,
+              42.0,
+              47.5,
+              38.5,
+              38.0,
+              43.0,
+              46.5
+            ],
+            "overflow_spikes": 0,
+            "overflow_range": 0,
+            "zero_overflows": true,
+            "all_finite": true
+          },
+          "d4": {
+            "n_regions": 4,
+            "n_modules": 16,
+            "n_cells": 800,
+            "n_synapses": 34176,
+            "genome_bytes": 1650,
+            "bytes_per_neuron": 2.0625,
+            "bytes_per_synapse": 0.048279494382022475,
+            "mean_rates_hz": {
+              "E": 3.207070707070707,
+              "PV": 10.76388888888889,
+              "SOM": 1.7881944444444444,
+              "VIP": 1.3055555555555556
+            },
+            "per_seed_e_fano_stationary_50ms": [
+              0.8492587699985322,
+              0.440098507895118
+            ],
+            "mean_e_fano_stationary_50ms": 0.6446786389468251,
+            "pooled_e_fano_stationary_50ms": 0.6469816272965879,
+            "per_seed_e_fano_early_50_300ms_diag": [
+              96.73321033210331,
+              101.8126582278481
+            ],
+            "mean_e_fano_early_50_300ms_diag": 99.27293427997571,
+            "pooled_e_fano_early_50_300ms_diag": 99.32054794520548,
+            "mean_e_fano_detrended_50ms_diag": 0.6055551058439352,
+            "mean_all_bins_e_counts_diag": [
+              529.5,
+              497.0,
+              181.5,
+              221.0,
+              111.5,
+              84.0,
+              86.5,
+              79.5,
+              90.5,
+              86.5,
+              94.5,
+              73.5,
+              77.0,
+              85.5,
+              88.5
+            ],
+            "overflow_spikes": 0,
+            "overflow_range": 0,
+            "zero_overflows": true,
+            "all_finite": true
+          },
+          "delta_r_e_hz": -0.02946127946127941,
+          "abs_delta_r_e_hz": 0.02946127946127941,
+          "ff_ratio_d4_over_d3": 1.3298617473147325,
+          "ff_early_ratio_d4_over_d3_diag": 2.008210270772651,
+          "pooled_ff_ratio_d4_over_d3": 1.2835774236834414
+        }
+      },
+      "compile_8region_d5": {
+        "mouse": {
+          "n_regions": 8,
+          "n_modules": 32,
+          "n_cells": 1600,
+          "n_synapses": 85152,
+          "genome_bytes": 1650,
+          "bytes_per_neuron": 1.03125,
+          "bytes_per_synapse": 0.019377113866967305
+        },
+        "macaque": {
+          "n_regions": 8,
+          "n_modules": 32,
+          "n_cells": 1600,
+          "n_synapses": 77088,
+          "genome_bytes": 1650,
+          "bytes_per_neuron": 1.03125,
+          "bytes_per_synapse": 0.021404109589041095
+        },
+        "human": {
+          "n_regions": 8,
+          "n_modules": 32,
+          "n_cells": 1600,
+          "n_synapses": 69408,
+          "genome_bytes": 1650,
+          "bytes_per_neuron": 1.03125,
+          "bytes_per_synapse": 0.02377247579529737
+        }
+      },
+      "gates": {
+        "within_region_invariance": true,
+        "zero_overflows_and_finite": true,
+        "physiological_rates": true,
+        "rate_invariance_across_depth": true,
+        "decorrelated_fano_scaling": true,
+        "8region_d5_compression": true
+      },
+      "n_gates_passed": 6,
+      "passed": true,
+      "submission_idx": 5
+    }
+  ],
+  "finalists_selected": [
+    "F2_Balanced_AI_FastPV"
+  ],
+  "hidden_results": [
+    {
+      "name": "F2_Balanced_AI_FastPV",
+      "parent": "F1_HighPoisson_LowDC_Het",
+      "notes": "Balanced asynchronous irregular regime: stronger private Poisson, i_jitter=0.25, fast PV->E & PV->PV.",
+      "genome_params": {
+        "name": "F2_Balanced_AI_FastPV",
+        "parent": "F1_HighPoisson_LowDC_Het",
+        "notes": "Balanced asynchronous irregular regime: stronger private Poisson, i_jitter=0.25, fast PV->E & PV->PV.",
+        "i_ext_e_pA": 60.0,
+        "i_ext_pv_pA": 60.0,
+        "i_ext_som_pA": 60.0,
+        "i_ext_vip_pA": 60.0,
+        "i_jitter_e": 0.25,
+        "i_jitter_inh": 0.2,
+        "ext_rate_e_hz": 1200.0,
+        "ext_weight_e_nS": 0.6,
+        "ext_rate_pv_hz": 800.0,
+        "ext_weight_pv_nS": 0.5,
+        "ext_rate_som_hz": 400.0,
+        "ext_weight_som_nS": 0.4,
+        "ext_rate_vip_hz": 350.0,
+        "ext_weight_vip_nS": 0.35,
+        "k_ee": 18.0,
+        "w_ee_nS": 0.06,
+        "rho_ee": 0.5,
+        "k_epv": 8.0,
+        "w_epv_nS": 0.1,
+        "k_pve": 4.0,
+        "w_pve_nS": 1.4,
+        "k_pvpv": 3.0,
+        "w_pvpv_nS": 1.0,
+        "k_esom": 4.0,
+        "w_esom_nS": 0.08,
+        "k_some": 2.0,
+        "w_some_nS": 0.55,
+        "k_vipsom": 2.0,
+        "w_vipsom_nS": 0.5,
+        "k_ee_inter": 8.0,
+        "w_ee_inter_nS": 0.02,
+        "rho_ee_inter": 0.5,
+        "receptor_tau_ms": [
+          4.0,
+          3.5
+        ],
+        "w_jitter": 0.5
+      },
+      "genome_bytes": 1643,
+      "seeds": [
+        10473,
+        10471,
+        10466,
+        10461,
+        10429,
+        10439,
+        10442
+      ],
+      "elapsed_s": 171.6701342180604,
+      "within_region_invariance": {
+        "species": "macaque",
+        "region0_d3_synapses": 2946,
+        "region0_d4_subblock_synapses": 2946,
+        "exact_within_region_invariance": true
+      },
+      "species": {
+        "mouse": {
+          "d3": {
+            "n_regions": 4,
+            "n_modules": 8,
+            "n_cells": 400,
+            "n_synapses": 15528,
+            "genome_bytes": 1643,
+            "bytes_per_neuron": 4.1075,
+            "bytes_per_synapse": 0.10580886141164349,
+            "mean_rates_hz": {
+              "E": 2.21031746031746,
+              "PV": 6.968253968253968,
+              "SOM": 1.8253968253968254,
+              "VIP": 2.123015873015873
+            },
+            "per_seed_e_fano_stationary_50ms": [
+              2.3653846153846154,
+              0.8765070055392638,
+              1.2110091743119265,
+              0.6999638074556641,
+              1.0511695906432748,
+              1.0850914205344584,
+              1.339563862928349
+            ],
+            "mean_e_fano_stationary_50ms": 1.2326699252567932,
+            "pooled_e_fano_stationary_50ms": 1.2785472058362544,
+            "per_seed_e_fano_early_50_300ms_diag": [
+              34.33140311804009,
+              29.7024154589372,
+              37.402830188679246,
+              37.39322799097065,
+              34.361731207289296,
+              37.673563218390804,
+              31.270480549199082
+            ],
+            "mean_e_fano_early_50_300ms_diag": 34.5908073902152,
+            "pooled_e_fano_early_50_300ms_diag": 34.67331235026072,
+            "mean_e_fano_detrended_50ms_diag": 1.0506579539914502,
+            "mean_all_bins_e_counts_diag": [
+              293.7142857142857,
+              156.28571428571428,
+              149.57142857142858,
+              52.42857142857143,
+              37.42857142857143,
+              38.714285714285715,
+              43.142857142857146,
+              36.42857142857143,
+              36.57142857142857,
+              31.428571428571427,
+              35.142857142857146,
+              30.428571428571427,
+              35.0,
+              34.42857142857143,
+              35.714285714285715
+            ],
+            "overflow_spikes": 0,
+            "overflow_range": 0,
+            "zero_overflows": true,
+            "all_finite": true
+          },
+          "d4": {
+            "n_regions": 4,
+            "n_modules": 16,
+            "n_cells": 800,
+            "n_synapses": 31696,
+            "genome_bytes": 1643,
+            "bytes_per_neuron": 2.05375,
+            "bytes_per_synapse": 0.051836193841494196,
+            "mean_rates_hz": {
+              "E": 2.213293650793651,
+              "PV": 6.904761904761904,
+              "SOM": 1.9047619047619047,
+              "VIP": 2.1329365079365075
+            },
+            "per_seed_e_fano_stationary_50ms": [
+              2.1138630890952874,
+              1.3013888888888892,
+              1.7909891598915988,
+              1.4340552914245466,
+              1.4202898550724639,
+              0.6170542635658914,
+              1.260923845193508
+            ],
+            "mean_e_fano_stationary_50ms": 1.419794913304598,
+            "pooled_e_fano_stationary_50ms": 1.446678477158083,
+            "per_seed_e_fano_early_50_300ms_diag": [
+              72.0180790960452,
+              64.33981042654028,
+              68.56768149882903,
+              70.23071672354948,
+              72.0336405529954,
+              70.99216589861751,
+              63.94862385321101
+            ],
+            "mean_e_fano_early_50_300ms_diag": 68.87581686425541,
+            "pooled_e_fano_early_50_300ms_diag": 68.94177453518476,
+            "mean_e_fano_detrended_50ms_diag": 1.1094565274776378,
+            "mean_all_bins_e_counts_diag": [
+              591.7142857142857,
+              306.7142857142857,
+              304.7142857142857,
+              106.71428571428571,
+              71.85714285714286,
+              77.14285714285714,
+              84.28571428571429,
+              76.85714285714286,
+              72.0,
+              65.57142857142857,
+              68.14285714285714,
+              63.57142857142857,
+              71.85714285714286,
+              64.42857142857143,
+              70.71428571428571
+            ],
+            "overflow_spikes": 0,
+            "overflow_range": 0,
+            "zero_overflows": true,
+            "all_finite": true
+          },
+          "delta_r_e_hz": 0.0029761904761911318,
+          "abs_delta_r_e_hz": 0.0029761904761911318,
+          "ff_ratio_d4_over_d3": 1.1518046187496807,
+          "ff_early_ratio_d4_over_d3_diag": 1.9911595611884594,
+          "pooled_ff_ratio_d4_over_d3": 1.131501809674567
+        },
+        "macaque": {
+          "d3": {
+            "n_regions": 4,
+            "n_modules": 8,
+            "n_cells": 400,
+            "n_synapses": 14376,
+            "genome_bytes": 1643,
+            "bytes_per_neuron": 4.1075,
+            "bytes_per_synapse": 0.11428770172509739,
+            "mean_rates_hz": {
+              "E": 2.158289241622575,
+              "PV": 6.196145124716553,
+              "SOM": 1.8055555555555554,
+              "VIP": 2.1825396825396823
+            },
+            "per_seed_e_fano_stationary_50ms": [
+              1.8865248226950357,
+              1.3739922888187874,
+              0.8028673835125448,
+              1.662222222222222,
+              1.4444444444444444,
+              0.8488417746368275,
+              0.7955713720838277
+            ],
+            "mean_e_fano_stationary_50ms": 1.2592091869162412,
+            "pooled_e_fano_stationary_50ms": 1.3945879339137766,
+            "per_seed_e_fano_early_50_300ms_diag": [
+              25.24619422572178,
+              33.107246376811595,
+              31.62826086956522,
+              30.31168831168831,
+              26.657894736842106,
+              33.477333333333334,
+              25.93262032085562
+            ],
+            "mean_e_fano_early_50_300ms_diag": 29.480176882116854,
+            "pooled_e_fano_early_50_300ms_diag": 29.504119193689743,
+            "mean_e_fano_detrended_50ms_diag": 1.1008480940536942,
+            "mean_all_bins_e_counts_diag": [
+              269.14285714285717,
+              124.28571428571429,
+              136.42857142857142,
+              50.42857142857143,
+              30.285714285714285,
+              31.142857142857142,
+              35.0,
+              32.857142857142854,
+              34.57142857142857,
+              29.714285714285715,
+              30.285714285714285,
+              26.571428571428573,
+              30.714285714285715,
+              29.714285714285715,
+              30.285714285714285
+            ],
+            "overflow_spikes": 0,
+            "overflow_range": 0,
+            "zero_overflows": true,
+            "all_finite": true
+          },
+          "d4": {
+            "n_regions": 4,
+            "n_modules": 16,
+            "n_cells": 800,
+            "n_synapses": 29328,
+            "genome_bytes": 1643,
+            "bytes_per_neuron": 2.05375,
+            "bytes_per_synapse": 0.0560215493726132,
+            "mean_rates_hz": {
+              "E": 2.1389991181657853,
+              "PV": 6.343537414965986,
+              "SOM": 1.8749999999999998,
+              "VIP": 2.195767195767196
+            },
+            "per_seed_e_fano_stationary_50ms": [
+              1.324090817761704,
+              1.7378234398782344,
+              1.3015873015873016,
+              1.6305916305916308,
+              1.401806343205209,
+              0.8452310717797444,
+              0.48202614379084974
+            ],
+            "mean_e_fano_stationary_50ms": 1.2461652497992393,
+            "pooled_e_fano_stationary_50ms": 1.3097344408862064,
+            "per_seed_e_fano_early_50_300ms_diag": [
+              53.03958060288336,
+              64.06600846262342,
+              58.12972972972973,
+              61.24960422163588,
+              60.00376344086022,
+              67.42618083670716,
+              55.24238410596027
+            ],
+            "mean_e_fano_early_50_300ms_diag": 59.87960734291429,
+            "pooled_e_fano_early_50_300ms_diag": 59.89141760350973,
+            "mean_e_fano_detrended_50ms_diag": 0.9067498105377536,
+            "mean_all_bins_e_counts_diag": [
+              540.7142857142857,
+              247.57142857142858,
+              276.0,
+              98.71428571428571,
+              58.0,
+              64.0,
+              69.57142857142857,
+              68.71428571428571,
+              65.71428571428571,
+              59.57142857142857,
+              60.285714285714285,
+              54.57142857142857,
+              61.857142857142854,
+              57.285714285714285,
+              56.857142857142854
+            ],
+            "overflow_spikes": 0,
+            "overflow_range": 0,
+            "zero_overflows": true,
+            "all_finite": true
+          },
+          "delta_r_e_hz": -0.01929012345678993,
+          "abs_delta_r_e_hz": 0.01929012345678993,
+          "ff_ratio_d4_over_d3": 0.9896411674465733,
+          "ff_early_ratio_d4_over_d3_diag": 2.0311820916935615,
+          "pooled_ff_ratio_d4_over_d3": 0.9391551504468871
+        },
+        "human": {
+          "d3": {
+            "n_regions": 4,
+            "n_modules": 8,
+            "n_cells": 400,
+            "n_synapses": 10752,
+            "genome_bytes": 1643,
+            "bytes_per_neuron": 4.1075,
+            "bytes_per_synapse": 0.15280877976190477,
+            "mean_rates_hz": {
+              "E": 2.3088023088023086,
+              "PV": 6.046626984126983,
+              "SOM": 1.7857142857142854,
+              "VIP": 2.238095238095238
+            },
+            "per_seed_e_fano_stationary_50ms": [
+              0.7333333333333333,
+              0.3557072430792567,
+              2.57347670250896,
+              1.2666666666666666,
+              0.5044606650446067,
+              0.3588413316039775,
+              0.994785399117529
+            ],
+            "mean_e_fano_stationary_50ms": 0.9696101916220471,
+            "pooled_e_fano_stationary_50ms": 1.0144345238095238,
+            "per_seed_e_fano_early_50_300ms_diag": [
+              24.38492462311558,
+              27.632876712328766,
+              32.64242424242425,
+              30.463492063492065,
+              27.708997429305917,
+              21.766751918158565,
+              25.521465968586387
+            ],
+            "mean_e_fano_early_50_300ms_diag": 27.160133279630223,
+            "pooled_e_fano_early_50_300ms_diag": 27.1579037616547,
+            "mean_e_fano_detrended_50ms_diag": 0.7895454597801495,
+            "mean_all_bins_e_counts_diag": [
+              253.85714285714286,
+              145.85714285714286,
+              113.71428571428571,
+              43.285714285714285,
+              37.714285714285715,
+              40.285714285714285,
+              36.857142857142854,
+              30.571428571428573,
+              31.142857142857142,
+              27.714285714285715,
+              29.0,
+              29.285714285714285,
+              27.571428571428573,
+              30.571428571428573,
+              31.571428571428573
+            ],
+            "overflow_spikes": 0,
+            "overflow_range": 0,
+            "zero_overflows": true,
+            "all_finite": true
+          },
+          "d4": {
+            "n_regions": 4,
+            "n_modules": 16,
+            "n_cells": 800,
+            "n_synapses": 22032,
+            "genome_bytes": 1643,
+            "bytes_per_neuron": 2.05375,
+            "bytes_per_synapse": 0.07457334785766158,
+            "mean_rates_hz": {
+              "E": 2.295574795574796,
+              "PV": 6.195436507936508,
+              "SOM": 1.8353174603174602,
+              "VIP": 2.2976190476190474
+            },
+            "per_seed_e_fano_stationary_50ms": [
+              1.445062873634302,
+              1.4238829576907868,
+              3.2681375472073144,
+              1.4359286293592861,
+              1.4966832504145935,
+              1.2454212454212454,
+              1.2575757575757576
+            ],
+            "mean_e_fano_stationary_50ms": 1.653241751614755,
+            "pooled_e_fano_stationary_50ms": 1.6865058577997292,
+            "per_seed_e_fano_early_50_300ms_diag": [
+              55.98471337579618,
+              59.082479784366576,
+              62.09986282578875,
+              56.6077720207254,
+              53.1994757536042,
+              55.03906856403622,
+              51.84692005242465
+            ],
+            "mean_e_fano_early_50_300ms_diag": 56.265756053820276,
+            "pooled_e_fano_early_50_300ms_diag": 56.298404355171776,
+            "mean_e_fano_detrended_50ms_diag": 1.251198804335692,
+            "mean_all_bins_e_counts_diag": [
+              506.7142857142857,
+              289.85714285714283,
+              234.57142857142858,
+              84.42857142857143,
+              72.71428571428571,
+              79.42857142857143,
+              73.57142857142857,
+              63.857142857142854,
+              60.142857142857146,
+              56.714285714285715,
+              59.0,
+              55.285714285714285,
+              62.42857142857143,
+              56.42857142857143,
+              58.0
+            ],
+            "overflow_spikes": 0,
+            "overflow_range": 0,
+            "zero_overflows": true,
+            "all_finite": true
+          },
+          "delta_r_e_hz": -0.013227513227512588,
+          "abs_delta_r_e_hz": 0.013227513227512588,
+          "ff_ratio_d4_over_d3": 1.7050581418178685,
+          "ff_early_ratio_d4_over_d3_diag": 2.0716303368076225,
+          "pooled_ff_ratio_d4_over_d3": 1.6625083415599502
+        }
+      },
+      "compile_8region_d5": {
+        "mouse": {
+          "n_regions": 8,
+          "n_modules": 32,
+          "n_cells": 1600,
+          "n_synapses": 64672,
+          "genome_bytes": 1643,
+          "bytes_per_neuron": 1.026875,
+          "bytes_per_synapse": 0.02540512122711529
+        },
+        "macaque": {
+          "n_regions": 8,
+          "n_modules": 32,
+          "n_cells": 1600,
+          "n_synapses": 59808,
+          "genome_bytes": 1643,
+          "bytes_per_neuron": 1.026875,
+          "bytes_per_synapse": 0.027471241305510968
+        },
+        "human": {
+          "n_regions": 8,
+          "n_modules": 32,
+          "n_cells": 1600,
+          "n_synapses": 45120,
+          "genome_bytes": 1643,
+          "bytes_per_neuron": 1.026875,
+          "bytes_per_synapse": 0.03641400709219858
+        }
+      },
+      "gates": {
+        "within_region_invariance": true,
+        "zero_overflows_and_finite": true,
+        "physiological_rates": true,
+        "rate_invariance_across_depth": true,
+        "decorrelated_fano_scaling": false,
+        "8region_d5_compression": true
+      },
+      "n_gates_passed": 5,
+      "passed": false
+    }
+  ],
+  "winner": null
+}

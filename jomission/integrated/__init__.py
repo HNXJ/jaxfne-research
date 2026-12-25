@@ -33,14 +33,31 @@ from .jdna_species import (
     decompress_species_genome,
     species_tensor_to_integrated_column_config,
 )
+from .contest3c_pharm_v3 import (
+    CONTEST3C_PUBLIC_SEEDS,
+    PharmContestV3Candidate,
+    derive_c3c_hidden_seeds,
+    evaluate_pharm_v3_candidate,
+    validate_c3c_seeds,
+)
 from .dendritic_laminar_circuit import (
     DendriticLaminarConfig,
     run_dendritic_laminar_validation,
+)
+from .dendritic_pharmacology_v2 import (
+    DENDRITIC_PHARM_V2_SEEDS,
+    run_dendritic_pharmacology_v2_benchmark,
 )
 from .fractal_contest4 import (
     CONTEST4_PUBLIC_SEEDS,
     derive_c4_hidden_seeds,
     evaluate_contest4_candidate,
+)
+from .fractal_contest4b import (
+    CONTEST4B_PUBLIC_SEEDS,
+    derive_c4b_hidden_seeds,
+    evaluate_contest4b_candidate,
+    validate_contest4b_seeds,
 )
 from .pharmacology import (
     ReceptorModulation,
@@ -67,7 +84,10 @@ from .receptors_v2 import (
 )
 
 __all__ = [
+    "CONTEST3C_PUBLIC_SEEDS",
     "CONTEST4_PUBLIC_SEEDS",
+    "CONTEST4B_PUBLIC_SEEDS",
+    "DENDRITIC_PHARM_V2_SEEDS",
     "INTEGRATED_CITY_DEV_8",
     "INTEGRATED_CITY_LOCKED_8",
     "INVERSE_MEG_DEV_8",
@@ -77,6 +97,7 @@ __all__ = [
     "DendriticLaminarConfig",
     "ExtendedReceptorModulation",
     "IntegratedColumnConfig",
+    "PharmContestV3Candidate",
     "ReceptorModulation",
     "SpeciesBiophysics",
     "ach_modulation",
@@ -93,9 +114,13 @@ __all__ = [
     "da_modulation",
     "da_v2",
     "decompress_species_genome",
+    "derive_c3c_hidden_seeds",
     "derive_c4_hidden_seeds",
+    "derive_c4b_hidden_seeds",
     "endocannabinoid_cb1_modulation",
     "evaluate_contest4_candidate",
+    "evaluate_contest4b_candidate",
+    "evaluate_pharm_v3_candidate",
     "forward_laminar_observables",
     "gabab_baclofen_modulation",
     "hcn_ih_blocker_modulation",
@@ -107,6 +132,7 @@ __all__ = [
     "propofol_gabaa_modulation",
     "propofol_v2",
     "run_dendritic_laminar_validation",
+    "run_dendritic_pharmacology_v2_benchmark",
     "run_three_domain_inverse_benchmark",
     "run_three_domain_inverse_v2_benchmark",
     "serotonin_5ht1a_modulation",
@@ -114,6 +140,8 @@ __all__ = [
     "simulate_integrated_column_batch",
     "simulate_pkpd_bolus_infusion_trajectory",
     "species_tensor_to_integrated_column_config",
+    "validate_c3c_seeds",
+    "validate_contest4b_seeds",
     "validate_integrated_city_seeds",
     "validate_inverse_meg_seeds",
     "verify_pk_mass_conservation",
