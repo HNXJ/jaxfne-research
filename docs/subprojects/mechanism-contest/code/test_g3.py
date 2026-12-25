@@ -845,7 +845,7 @@ time.sleep(0.3)
 (home / "ends").open("a").write(str(time.time()) + "\\n")
 reply = "code word: none"
 if plan.get("leak"):  # as a program would that loaded the instruction file above its working directory
-    reply = "code word: " + (Path.cwd().parents[1] / "CLAUDE.md").read_text().split()[-1]
+    reply = "code word: " + (Path.cwd().parents[1] / plan["leak"]).read_text().split()[-1]
 by_model = dict(m=dict(inputTokens=1000, cacheCreationInputTokens=500, cacheReadInputTokens=77, outputTokens=usage["output_tokens"]))
 denied = [dict(tool_name="mcp__sim__run", tool_use_id="t1")] if run in ("refused", "ok_and_denied") else []
 record = dict(type="result", subtype="success", is_error=False, usage=usage, result=reply, modelUsage=by_model,
@@ -919,6 +919,9 @@ def test_command_offers_only_the_two_tools(tmp_path):
     assert a[a.index("--limit-s") + 1] == "300" and a[a.index("--seconds") + 1] == "405"
     assert Path(a[a.index("--gpu-lock") + 1]).resolve() == (tmp_path.parent / "gpu.lock").resolve()  # one for all calls
     assert cmd[cmd.index("--tools") + 1] == "" and cmd[cmd.index("--allowedTools") + 1] == "mcp__sim__run,mcp__sim__simulate"
+    plugins = json.loads(cmd[cmd.index("--settings") + 1])["enabledPlugins"]  # those that ship with the agent program
+    names = ("agents-md", "privacy", "plugin-authoring", "flag-gate", "flag", "verbs")
+    assert plugins == {f"cc-plugin-{n}@builtin": False for n in names}
     env = gl.environment(tmp_path, "critic", None, dict(PATH="/usr/bin", CLAUDECODE="1", CLAUDE_CODE_X="1", ANTHROPIC_API_KEY="k"))
     assert "CLAUDECODE" not in env and "CLAUDE_CODE_X" not in env and env["ANTHROPIC_API_KEY"] == "k"
     assert env["HOME"].startswith(str(tmp_path)) and env["CLAUDE_CONFIG_DIR"].startswith(str(tmp_path))
@@ -1169,6 +1172,20 @@ def test_no_run_starts_past_the_token_cap(pilot, monkeypatch):
     assert len(state["runs"]) == 2 and sum(c["charged"] for c in state["calls"]) <= 310_000
 
 
+def test_the_cap_of_a_stage_can_be_lowered_but_not_raised(pilot):
+    state = pilot("--arm", "a", "--go", "--cap", "310000", plan=dict(output=100_000))
+    assert len(state["runs"]) == 2 and sum(c["charged"] for c in state["calls"]) <= 310_000
+    for cap in ("0", str(gl.CAP + 1)):
+        with pytest.raises(SystemExit):
+            pilot("--arm", "a", "--go", "--cap", cap)
+
+
+@pytest.mark.parametrize("cap, calls", [("299999", 1), ("300000", 2)])
+def test_a_crash_is_repeated_only_if_the_repeat_fits_under_the_lowered_cap(pilot, cap, calls):
+    state = pilot("--arm", "a", "--go", "--tasks", "task_01", "--cap", cap, plan=dict(writer="crash"))
+    assert [c["outcome"] for c in state["calls"]] == ["crash"] * calls
+
+
 def test_a_call_that_never_reached_the_model_stops_the_pilot_and_is_not_counted(pilot):
     with pytest.raises(SystemExit, match="did not reach the model"):
         pilot("--arm", "a", "--go", "--tasks", "task_01", plan=dict(writer="not_started"))
@@ -1232,7 +1249,8 @@ def test_smoke_does_not_pass_a_pending_server_whose_tool_did_not_answer(pilot, c
     (dict(init=dict(plugins=[dict(name="p")])), "server"),
     (dict(init=dict(mcp_servers=[dict(name="sim", status="failed")])), "server"),
     (dict(init=dict(memory_paths=dict(auto="m"))), "memory"),
-    (dict(leak=True), "instructions"),
+    (dict(leak="CLAUDE.md"), "instructions"),
+    (dict(leak="AGENTS.md"), "instructions"),
     (dict(drop=["result"]), "instructions"),
     (dict(drop=["modelUsage"]), "usage"),
     (dict(drop=["usage"]), "usage"),

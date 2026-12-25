@@ -1,0 +1,21 @@
+{
+  "work": "propofol",
+  "series": "S3",
+  "layout_version": "works.v1",
+  "engine_authority": "jaxfne==0.5.19",
+  "sealed_legacy_roots": [
+    "results/propofol_multiscale/"
+  ],
+  "note": "Legacy sealed receipts stay at their original paths behind manifests/sealed_artifacts.json for immutable audit provenance.",
+  "nwb_dandi_freeze": {
+    "nwb_path": "works/propofol/data/propofol_sim_0519.nwb",
+    "certificate_path": "works/propofol/data/propofol_nwb_dandi_certificate.json",
+    "nwb_sha256": "13921b07dbd6001aba6df4427418c7d0c225d3b375f54df67085fda3c34fb422",
+    "nwb_bytes": 224016,
+    "dandi_ready": true,
+    "layers_passed": 6,
+    "synthetic": true,
+    "jaxfne_version": "0.5.19",
+    "jnwb_version": "0.3.6"
+  }
+}

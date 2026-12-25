@@ -1,0 +1,21 @@
+{
+  "work": "agsdr",
+  "series": "S7",
+  "layout_version": "works.v1",
+  "engine_authority": "jaxfne==0.5.19",
+  "sealed_legacy_roots": [
+    "formal/agsdr_lean/"
+  ],
+  "note": "Legacy sealed receipts stay at their original paths behind manifests/sealed_artifacts.json for immutable audit provenance.",
+  "nwb_dandi_freeze": {
+    "nwb_path": "works/agsdr/data/agsdr_sim_0519.nwb",
+    "certificate_path": "works/agsdr/data/agsdr_nwb_dandi_certificate.json",
+    "nwb_sha256": "fac0b902b13ddfc08f0638a387511d26460195f4d88fef85010b3b303107163a",
+    "nwb_bytes": 240992,
+    "dandi_ready": true,
+    "layers_passed": 6,
+    "synthetic": true,
+    "jaxfne_version": "0.5.19",
+    "jnwb_version": "0.3.6"
+  }
+}

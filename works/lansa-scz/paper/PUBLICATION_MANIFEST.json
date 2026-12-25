@@ -1,0 +1,44 @@
+{
+  "schema_version": "scz_publication_manifest_v1",
+  "paper_dir": "works/lansa-scz/paper",
+  "figure_refs_in_main_tex": 4,
+  "zero_type3_fonts_verified": true,
+  "zero_json_leaks_in_main_tex": true,
+  "scz_m2b_verdict_preserved": "NULL_OR_INCONCLUSIVE",
+  "files": {
+    "results/lansa_scz/scz_m2b_dual_ampa_nmda_v1.json": {
+      "sha256": "1c0afff4f8502286d4f224a91baf3393bf3dd78a00424d7a8de8be949f2b067a",
+      "bytes": 117329
+    },
+    "works/lansa-scz/paper/figures/fig1_healthy_gamma_and_pv_sst.png": {
+      "sha256": "59e5b02ebf623c1a37ae64478c14c97699b8fe4bd5de8f0c37914b44949658e4",
+      "bytes": 136147
+    },
+    "works/lansa-scz/paper/figures/fig2_four_way_interneuron_discrimination.png": {
+      "sha256": "83c9ce060fcd6ec6e8de42ae1f2e0c612a8fd673589a6722910b0b3c47a1954c",
+      "bytes": 173609
+    },
+    "works/lansa-scz/paper/figures/fig3_density_efficacy_factorial.png": {
+      "sha256": "c9ab3a569c444b662bac8571d5449d7e3b1f6913fb8101fa9f244dcb534384fa",
+      "bytes": 188345
+    },
+    "works/lansa-scz/paper/figures/fig4_scz_m2b_dual_ampa_nmda.png": {
+      "sha256": "ef7ca71209f052eb52862bc43c44076f2bde758821c3203e4ebddf818f335569",
+      "bytes": 121881
+    },
+    "works/lansa-scz/paper/main.pdf": {
+      "sha256": "23520ab6fe9525e19f5004c7e8d0f7feddd985a6aa24ca4e92e29eb6eb8498d3",
+      "bytes": 963680
+    },
+    "works/lansa-scz/paper/main.tex": {
+      "sha256": "bce997c055700837b55a48ae09edbc929f30e75037c9c6a75ca284448a7c3006",
+      "bytes": 36683
+    },
+    "works/lansa-scz/paper/refs.bib": {
+      "sha256": "0f11fc6b4b54a075a60500b80d5c630c92782b3730e8d6f2066449a4097c1ae1",
+      "bytes": 5292
+    }
+  },
+  "errors": [],
+  "status": "PASS"
+}

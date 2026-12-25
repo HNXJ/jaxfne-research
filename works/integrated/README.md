@@ -1,0 +1,24 @@
+# Integrated Multiscale Cortical City & Autonomous Contests
+
+- **Series:** `S8`
+- **Canonical version:** ONE version only (`works/integrated/paper/`)
+- **Status:** ACTIVE (Rounds 1–5 sealed, no standalone manuscript yet)
+- **Latest Milestones:**
+  - `receptors_v3.py`: **14 receptor constructors** (exact zero-dose `== 0.0`, bell-shaped `NE v3`, decoupled non-double-suppressing `CB1 v3`, `Benzodiazepine`, `mGluR2/3`, `M1`).
+  - `dendritic_pharmacology_v4.py`: **`10/10` checks PASS** (conductance-based shunting `GABA_A`, physiological `E_base=16.91` / `PV_base=16.25 Hz`, non-collinear 9-contact full-CSD `std(M)=0.226–0.332`, `Propofol` dipole `-15.8%`).
+  - **Contest 3B:** `winner = P5_Compact_HighEE` (`110 B`, `8/8` hidden). **Contest 3E/3F:** `E4`/`E5` `10/10` on 2-seed public, `F2`/`F3` `10/10` on 4-seed public (`F2` `8/10` hidden, `ket_rate_gap = +1.82 Hz`; honest `winner = None`).
+  - **Contest 4C:** official `6/6` hidden-seed **`winner = G4_Compact_HighPV_LowEE`** (`1609 B`, 98 stationary bins/depth, `0.0178–0.0221 B/syn`). **Contest 4E:** Gate 7 (`evoked_multiregion_propagation`) **passed for the first time** (`J4 +0.262 Hz`, `J5 +0.309 Hz`; `rho_ee_inter=1.0`, `46–60×` `R0→R2/R3` weight boost; honest `winner = None` on Gate 5 tradeoff).
+- **Engine Authority:** `jaxfne==0.5.19` (`results/jaxfne_0519_release_audit_v2.json`: `overall_pass=True`, `exposed=0`, `total_spikes=26`)
+- **Holds / Blockers:** Ongoing autonomous discovery (Contest 4F: long-range `E→PV` feedforward inhibition); manuscript scoping pending.
+
+## Layout
+
+- [`paper/`](paper/) — Single canonical manuscript source, figures, and compiled PDFs
+- [`info/`](info/) — Specs, submission notes, and provenance links ([`INFO.md`](info/INFO.md))
+- [`data/`](data/) — Submission-ready data/receipts and manifest ([`DATA_MANIFEST.json`](data/DATA_MANIFEST.json))
+
+## Verify
+
+```bash
+pytest -q tests/test_jaxfne_integrated_city.py tests/test_integrated_city_v2_and_contest.py tests/test_integrated_inverse_meg_spiking.py tests/test_contests_2b_3_and_fractal_brain.py tests/test_receptors_v2_contest3b_and_fractal_c4.py tests/test_contest3c_contest4b_and_dendritic_pharm_v2.py tests/test_contest3d_contest4c_and_dendritic_pharm_v3.py tests/test_contest3e_contest4d_and_dendritic_pharm_v4.py tests/test_contest3f_contest4e.py tests/test_harness_guards.py
+```

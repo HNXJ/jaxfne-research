@@ -1,0 +1,75 @@
+{
+  "schema": "jaxfne_research.nwb_dandi_certificate.v1",
+  "work": "integrated",
+  "series": "S8",
+  "nwb_path": "works/integrated/data/integrated_sim_0519.nwb",
+  "nwb_sha256": "0e0eeed8cb5f602a23efddd2c00a0f7670b13381b9cb2d50d77d68b573d32937",
+  "nwb_bytes": 245248,
+  "identifier": "20ae0ca22dcd13f04ba4a47882fb51301eedd090826afec7f11090538dbd75d9",
+  "seed": 9121,
+  "species": "Macaca mulatta",
+  "synthetic": true,
+  "empirical_omission_data_accessed": false,
+  "jaxfne_version": "0.5.19",
+  "jnwb_version": "0.3.6",
+  "jnwb_package_id": "04cbe8c25b43a2bd83d48492e14b05565a6fa8cd5fe3af2cc547db80f1d4c0fb",
+  "validator_versions": {
+    "pynwb": "4.2.0",
+    "hdmf": "6.2.0",
+    "nwbinspector": "0.7.2",
+    "dandi": "0.83.0",
+    "jnwb": "0.3.6"
+  },
+  "write_verify_ok": true,
+  "ok": true,
+  "complete": true,
+  "dandi_ready": true,
+  "layers": {
+    "read": {
+      "status": "pass",
+      "n_errors": 0,
+      "n_warnings": 0,
+      "detail": "opened with jnwb.read_nwb"
+    },
+    "pynwb_schema": {
+      "status": "pass",
+      "n_errors": 0,
+      "n_warnings": 0,
+      "detail": "namespaces cached in the file"
+    },
+    "pynwb_core": {
+      "status": "pass",
+      "n_errors": 0,
+      "n_warnings": 0,
+      "detail": "core namespace of pynwb 4.2.0"
+    },
+    "integrity": {
+      "status": "pass",
+      "n_errors": 0,
+      "n_warnings": 0,
+      "detail": "ragged indices of units, electrode regions, electrical unit scale"
+    },
+    "nwbinspector": {
+      "status": "pass",
+      "n_errors": 0,
+      "n_warnings": 3,
+      "detail": "CRITICAL and ERROR fail; best-practice findings are warnings"
+    },
+    "dandi": {
+      "status": "pass",
+      "n_errors": 0,
+      "n_warnings": 1,
+      "detail": "dandi 0.83.0; ignored ids: DANDI.NO_DANDISET_FOUND"
+    }
+  },
+  "series_names": [
+    "lfp_proxy",
+    "eeg_proxy",
+    "membrane_potential"
+  ],
+  "n_units": 20,
+  "n_trials": 0,
+  "experimenter": [
+    "HN"
+  ]
+}

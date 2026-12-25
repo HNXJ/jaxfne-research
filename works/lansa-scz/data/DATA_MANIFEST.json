@@ -1,0 +1,31 @@
+{
+  "work": "lansa-scz",
+  "series": "S2",
+  "layout_version": "works.v1",
+  "engine_authority": "jaxfne==0.5.19",
+  "reproducibility_receipt": "works/lansa-scz/data/scz_0519_10seed_reproducibility.json",
+  "reproducibility_runner": "works/lansa-scz/info/reproduce_scz_10seeds_0519.py",
+  "reproducibility_summary": {
+    "jaxfne_version": "0.5.19",
+    "n_seeds": 10,
+    "seeds": [1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009, 1010],
+    "repeat_check_max_rel_diff": 0.0,
+    "repeat_check_passed": true
+  },
+  "sealed_legacy_roots": [
+    "results/lansa_scz/",
+    "formal/scz_lean/"
+  ],
+  "note": "Legacy sealed receipts stay at their original paths behind manifests/sealed_artifacts.json for immutable audit provenance.",
+  "nwb_dandi_freeze": {
+    "nwb_path": "works/lansa-scz/data/lansa-scz_sim_0519.nwb",
+    "certificate_path": "works/lansa-scz/data/lansa-scz_nwb_dandi_certificate.json",
+    "nwb_sha256": "b6d4cee4e0889653282e063a410830ae89955ae94be35c4a857fda7f15ee63b2",
+    "nwb_bytes": 260992,
+    "dandi_ready": true,
+    "layers_passed": 6,
+    "synthetic": true,
+    "jaxfne_version": "0.5.19",
+    "jnwb_version": "0.3.6"
+  }
+}

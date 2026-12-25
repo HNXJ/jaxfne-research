@@ -1,0 +1,74 @@
+{
+  "schema": "jaxfne_research.nwb_dandi_certificate.v1",
+  "work": "biophys-oed",
+  "series": "S6",
+  "nwb_path": "works/biophys-oed/data/biophys-oed_sim_0519.nwb",
+  "nwb_sha256": "279e5e24a48554aa155f28bd209225f09b0776c250d0e19eaf1c4a1ba9b68385",
+  "nwb_bytes": 218184,
+  "identifier": "72f5bc824f62e87990cc3d78d2bf67f95c037f671d9fc84a4af6c0ce6d5a154c",
+  "seed": 5001,
+  "species": "Mus musculus",
+  "synthetic": true,
+  "empirical_omission_data_accessed": false,
+  "jaxfne_version": "0.5.19",
+  "jnwb_version": "0.3.6",
+  "jnwb_package_id": "04cbe8c25b43a2bd83d48492e14b05565a6fa8cd5fe3af2cc547db80f1d4c0fb",
+  "validator_versions": {
+    "pynwb": "4.2.0",
+    "hdmf": "6.2.0",
+    "nwbinspector": "0.7.2",
+    "dandi": "0.83.0",
+    "jnwb": "0.3.6"
+  },
+  "write_verify_ok": true,
+  "ok": true,
+  "complete": true,
+  "dandi_ready": true,
+  "layers": {
+    "read": {
+      "status": "pass",
+      "n_errors": 0,
+      "n_warnings": 0,
+      "detail": "opened with jnwb.read_nwb"
+    },
+    "pynwb_schema": {
+      "status": "pass",
+      "n_errors": 0,
+      "n_warnings": 0,
+      "detail": "namespaces cached in the file"
+    },
+    "pynwb_core": {
+      "status": "pass",
+      "n_errors": 0,
+      "n_warnings": 0,
+      "detail": "core namespace of pynwb 4.2.0"
+    },
+    "integrity": {
+      "status": "pass",
+      "n_errors": 0,
+      "n_warnings": 0,
+      "detail": "ragged indices of units, electrode regions, electrical unit scale"
+    },
+    "nwbinspector": {
+      "status": "pass",
+      "n_errors": 0,
+      "n_warnings": 3,
+      "detail": "CRITICAL and ERROR fail; best-practice findings are warnings"
+    },
+    "dandi": {
+      "status": "pass",
+      "n_errors": 0,
+      "n_warnings": 1,
+      "detail": "dandi 0.83.0; ignored ids: DANDI.NO_DANDISET_FOUND"
+    }
+  },
+  "series_names": [
+    "membrane_potential",
+    "injected_current"
+  ],
+  "n_units": 4,
+  "n_trials": 0,
+  "experimenter": [
+    "HN"
+  ]
+}

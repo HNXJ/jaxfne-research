@@ -1,9 +1,0 @@
-record results/laminar_e1/e1_result.json
-seed 1 oscillating points (rho, f_pk Hz) [(0.25, 46.0), (0.5, 40.0), (1.0, 34.0), (2.0, 26.0)]
-seed 2 oscillating points (rho, f_pk Hz) [(0.25, 45.0), (0.5, 39.0), (1.0, 34.0), (2.0, 27.0)]
-seed 3 oscillating points (rho, f_pk Hz) [(0.25, 47.0), (0.5, 40.0), (1.0, 34.0), (2.0, 28.0)]
-observed mean slope -6.266667 Hz per octave
-joint permutations 13824
-permutations with mean slope <= observed 1
-exact one-sided p 0.0000723380
-frozen Monte Carlo test unchanged: alpha 0.05, 10000 draws, rng seed 0

@@ -1,0 +1,494 @@
+{
+ "task_01": {
+  "answer": {
+   "probabilities": {
+    "none": 0.03,
+    "w_ee": 0.72,
+    "w_ei": 0.09,
+    "w_ie": 0.04,
+    "w_ii": 0.02,
+    "b_pA": 0.07,
+    "tau_i_ms": 0.03
+   },
+   "intervals": {
+    "w_ee": [
+     0.72,
+     0.83
+    ],
+    "w_ei": [
+     1.25,
+     1.4
+    ],
+    "w_ie": [
+     1.1,
+     1.25
+    ],
+    "w_ii": [
+     0.7,
+     0.8
+    ],
+    "b_pA": [
+     1.3,
+     1.4
+    ],
+    "tau_i_ms": [
+     1.1,
+     1.25
+    ]
+   },
+   "evidence": "B vs A: E rate -14% at rest, -20% in E-current trials, I rate -5% at rest and -10% during E trials, E-cell rate heterogeneity down. Paired simulations (same wiring, 1.2-1.4 factor) show w_ee decrease gives E -15%, I -5%, trial-E -16%, trial-I -10%, matching. b_pA up gives too small a trial-E drop (-6%); w_ei up raises I rate (+3%) rather than lowering it; w_ie/w_ii/tau changes give mismatching I-rate or E-rate magnitudes. w_ie, w_ii, tau less thoroughly tested."
+  },
+  "notes": "Computed rate/heterogeneity/time-profile features of B vs A; ran paired simulations (centre params, seeds) for w_ee down, w_ei up, b_pA up, none, plus a random-parameter set for all classes. Best match: w_ee decreased ~0.77x. Unsure: w_ie, w_ii, tau less tested with the richer features; noise of features moderate; intervals for non-ee classes are guesses.\n"
+ },
+ "task_02": {
+  "answer": {
+   "probabilities": {
+    "none": 0.02,
+    "w_ee": 0.03,
+    "w_ei": 0.2,
+    "w_ie": 0.06,
+    "w_ii": 0.15,
+    "b_pA": 0.5,
+    "tau_i_ms": 0.04
+   },
+   "intervals": {
+    "w_ee": [
+     1.2,
+     1.3
+    ],
+    "w_ei": [
+     0.72,
+     0.85
+    ],
+    "w_ie": [
+     0.8,
+     0.9
+    ],
+    "w_ii": [
+     1.2,
+     1.32
+    ],
+    "b_pA": [
+     0.71,
+     0.84
+    ],
+    "tau_i_ms": [
+     0.71,
+     0.8
+    ]
+   },
+   "evidence": "State B has E rate +15% at rest (stable over 40 chunks, so not noise: none-pairs differ <3%), I rate only +4%, no change in fano/correlations. Compared with paired sims (random params and wiring, one parameter changed): w_ee up raises I and correlations, tau_i/w_ie changes raise I too much; w_ei down, w_ii up, b_pA down raise E mostly. Rest/I-rate and the large post-E-stimulation pause increase (+24% E) fit b_pA decrease best; w_ei/w_ii would give larger E-stim increases than seen. Ambiguous among b_pA, w_ei, w_ii."
+  },
+  "notes": "Computed rate features of A vs B (rest, stim, pause). Ran paired sims (~60 pairs, random params/wiring) for each parameter change to get fingerprints. B: E rate +15%, I +4%. Best fit b_pA decrease (~0.78), alternatives w_ei down, w_ii up. Unsure: features noisy, small sample (5 pairs per class); none unlikely but not fully excluded.\n"
+ },
+ "task_03": {
+  "answer": {
+   "probabilities": {
+    "none": 0.12,
+    "w_ee": 0.27,
+    "w_ei": 0.15,
+    "w_ie": 0.08,
+    "w_ii": 0.05,
+    "b_pA": 0.27,
+    "tau_i_ms": 0.06
+   },
+   "intervals": {
+    "w_ee": [
+     0.71,
+     0.86
+    ],
+    "w_ei": [
+     1.2,
+     1.4
+    ],
+    "w_ie": [
+     1.15,
+     1.35
+    ],
+    "w_ii": [
+     0.72,
+     0.85
+    ],
+    "b_pA": [
+     1.2,
+     1.4
+    ],
+    "tau_i_ms": [
+     1.2,
+     1.4
+    ]
+   },
+   "evidence": "State B has lower E rate at rest (-12%, 3.9 to 3.4 Hz) and slightly lower I rate (-5%). Simulations at centre parameters (x1.3 changes) show w_ee down, b_pA up, or w_ei up lower E rate with small I change; w_ie up and tau_i up lower I more than seen; w_ii down lowers I-E too much. Repeat-noise of E rate in sims about 3-4%, so the 12% drop likely real but cannot separate w_ee/b_pA/w_ei well."
+  },
+  "notes": "Compared rates of A and B; simulated 14 circuits (centre params, x/\u00f71.3 each param) to get effect signatures. B has E rate -12%, I -5%. Candidates: w_ee down, b_pA up, w_ei up. Unsure: sim params differ from the data's circuit (I rate 18 vs 13), pause/stim features too noisy to separate. Answer is a hedged guess.\n"
+ },
+ "task_04": {
+  "answer": {
+   "probabilities": {
+    "none": 0.01,
+    "w_ee": 0.01,
+    "w_ei": 0.005,
+    "w_ie": 0.01,
+    "w_ii": 0.005,
+    "b_pA": 0.01,
+    "tau_i_ms": 0.95
+   },
+   "intervals": {
+    "w_ee": [
+     1.2,
+     1.4
+    ],
+    "w_ei": [
+     0.71,
+     0.83
+    ],
+    "w_ie": [
+     0.71,
+     0.83
+    ],
+    "w_ii": [
+     1.2,
+     1.4
+    ],
+    "b_pA": [
+     0.71,
+     0.83
+    ],
+    "tau_i_ms": [
+     0.71,
+     0.78
+    ]
+   },
+   "evidence": "B vs A: E rate +13%, I rate +27%, responses to current up 20-30%, Fano slightly lower. I simulated 40 matched pairs with random parameters and known single changes (about 7 per class), fitted per-class linear effects on log-ratio features and compared with the data. Only a decrease of tau_i_ms (about x0.7) fits: I rate rises and E rate rises mildly. w_ee, w_ie, b_pA and w_ii predict E changes that are too large or have the wrong pattern. None is excluded because the I-rate shift is far outside pair noise (~0.04)."
+  },
+  "notes": "Computed rate/Fano/stimulus-response log ratios B/A. Simulated 40 matched pairs (random base params, one param changed 1.2-1.4x either way), fitted linear effects per parameter, Gaussian likelihood. tau_i_ms decrease (~0.7) fits best by a wide margin. Unsure: only ~6 pairs per class, so effect slopes are rough; factor estimate sits at the edge of the allowed range, so I set the interval to 0.71-0.78.\n"
+ },
+ "task_05": {
+  "answer": {
+   "probabilities": {
+    "none": 0.05,
+    "w_ee": 0.05,
+    "w_ei": 0.07,
+    "w_ie": 0.13,
+    "w_ii": 0.05,
+    "b_pA": 0.05,
+    "tau_i_ms": 0.6
+   },
+   "intervals": {
+    "w_ee": [
+     1.1,
+     1.4
+    ],
+    "w_ei": [
+     1.2,
+     1.45
+    ],
+    "w_ie": [
+     0.7,
+     0.9
+    ],
+    "w_ii": [
+     0.7,
+     0.85
+    ],
+    "b_pA": [
+     0.7,
+     0.85
+    ],
+    "tau_i_ms": [
+     0.71,
+     0.88
+    ]
+   },
+   "evidence": "B vs A: rest rates E +13%, I +27% (4.3->4.9, 8.8->11.1 Hz); stim responses up similarly. Reference sims (one wiring, centre params, x/\u00f71.3 each parameter) show only tau_i_ms decrease raises I much more than E (E x1.14, I x1.36); w_ie decrease raises E more than I. Single wiring/noisy, so w_ie kept as runner-up."
+  },
+  "notes": "Compared rates in A/B (I +27%, E +13%). Ran 13 reference sims varying each parameter by ~1.3x. tau_i_ms decrease fits best (~0.8x); w_ie decrease second. Unsure: sims used one wiring/centre params, noise unquantified; no repeat or stats fit.\n"
+ },
+ "task_06": {
+  "answer": {
+   "probabilities": {
+    "none": 0.01,
+    "w_ee": 0.1,
+    "w_ei": 0.04,
+    "w_ie": 0.5,
+    "w_ii": 0.1,
+    "b_pA": 0.05,
+    "tau_i_ms": 0.2
+   },
+   "intervals": {
+    "w_ee": [
+     0.7,
+     0.85
+    ],
+    "w_ei": [
+     0.7,
+     0.85
+    ],
+    "w_ie": [
+     1.2,
+     1.4
+    ],
+    "w_ii": [
+     0.7,
+     0.85
+    ],
+    "b_pA": [
+     1.25,
+     1.4
+    ],
+    "tau_i_ms": [
+     1.2,
+     1.4
+    ]
+   },
+   "evidence": "State B vs A at rest: E rate x0.71, I rate x0.86. Simulated single-parameter changes (x1.3, one wiring seed): w_ie up gives E 0.66, I 0.89, best match. tau_i up (0.83,0.89), w_ii down (0.70,1.02), w_ee down (0.78,0.99) fit less. Single seed, noisy; not distinguished further."
+  },
+  "notes": "Compared rates in A/B (E -29%, I -14%). Simulated +/-30% changes of each parameter (one seed, short protocol) and compared rest rates. w_ie increase fits best; tau_i increase, w_ii decrease, w_ee decrease are alternatives. Unsure: single wiring seed, no trial-response comparison, 'none' not tested for noise level.\n"
+ },
+ "task_07": {
+  "answer": {
+   "probabilities": {
+    "none": 0.005,
+    "w_ee": 0.28,
+    "w_ei": 0.02,
+    "w_ie": 0.62,
+    "w_ii": 0.02,
+    "b_pA": 0.02,
+    "tau_i_ms": 0.035
+   },
+   "intervals": {
+    "w_ee": [
+     1.3,
+     1.4
+    ],
+    "w_ei": [
+     0.7,
+     0.85
+    ],
+    "w_ie": [
+     0.71,
+     0.83
+    ],
+    "w_ii": [
+     1.2,
+     1.4
+    ],
+    "b_pA": [
+     0.7,
+     0.8
+    ],
+    "tau_i_ms": [
+     0.7,
+     0.8
+    ]
+   },
+   "evidence": "State B vs A: rest E rate x1.5, I x1.18; E-current trials E x1.7, I x1.35; I-current trials I ~x1.04. Reference sims (same wiring, factor 1.3): w_ie/1.3 gives 1.51,1.18,1.69,1.32 for these (near exact); w_ee*1.3 gives 1.34,1.10,1.47,1.26 (weaker, needs factor ~1.4); b_pA and tau_i changes too weak/wrong. w_ie decrease best, w_ee increase second."
+  },
+  "notes": "Compared rates in rest/trials of A and B (B has E rate x1.5, I x1.18). Simulated each single-parameter change at factor ~1.3 (default params, 4 wiring seeds) and compared rate ratios. w_ie decrease matches best (~0.77), w_ee increase second. Unsure: wiring/param variation, only 4 seeds, no full classifier; ee vs ie not cleanly separated; I-current trial ratios noisy.\n"
+ },
+ "task_08": {
+  "answer": {
+   "probabilities": {
+    "none": 0.02,
+    "w_ee": 0.03,
+    "w_ei": 0.05,
+    "w_ie": 0.8,
+    "w_ii": 0.02,
+    "b_pA": 0.04,
+    "tau_i_ms": 0.04
+   },
+   "intervals": {
+    "w_ee": [
+     0.7,
+     0.85
+    ],
+    "w_ei": [
+     1.2,
+     1.4
+    ],
+    "w_ie": [
+     1.18,
+     1.38
+    ],
+    "w_ii": [
+     1.2,
+     1.4
+    ],
+    "b_pA": [
+     1.2,
+     1.4
+    ],
+    "tau_i_ms": [
+     1.2,
+     1.4
+    ]
+   },
+   "evidence": "B/A rate ratios (rest E .75, I .91; trial E .68, I .81 etc.) compared with simulated x1.3/\u00f71.3 changes of each parameter at the same protocol; w_ie increase reproduces the E drop with a smaller I drop (sim ratios .72,.88,.64,.78,.80). Other changes mismatch. Single seed, noisy."
+  },
+  "notes": "Compared E/I rates in rest and trials between A and B; simulated each parameter x1.3 and /1.3 (one wiring seed) and compared rate ratios. Best match: w_ie increased ~1.25-1.3. Unsure: single wiring/seed, no noise estimate, intervals rough.\n"
+ },
+ "task_09": {
+  "answer": {
+   "probabilities": {
+    "none": 0.03,
+    "w_ee": 0.08,
+    "w_ei": 0.2,
+    "w_ie": 0.25,
+    "w_ii": 0.37,
+    "b_pA": 0.05,
+    "tau_i_ms": 0.02
+   },
+   "intervals": {
+    "w_ee": [
+     0.71,
+     0.8
+    ],
+    "w_ei": [
+     1.28,
+     1.4
+    ],
+    "w_ie": [
+     1.2,
+     1.4
+    ],
+    "w_ii": [
+     0.7,
+     0.83
+    ],
+    "b_pA": [
+     1.3,
+     1.4
+    ],
+    "tau_i_ms": [
+     1.3,
+     1.4
+    ]
+   },
+   "evidence": "State B vs A: E rate -32% (3.68->2.50 Hz, bootstrap sd ~2%), I rate +2.5% (sd ~1.3%, sim repeat noise ~3%). Paired sims (same wiring, factor ~1.3): w_ii down gives E -35%, I flat/+; w_ie up gives E -30..-35% but I -8%; w_ei up E -20%, I flat; w_ee down E -25%, I -4%; b up E -15%, tau up lowers I. Stim-phase ratios and fano were not discriminating. Mostly w_ii down, w_ie/w_ei next."
+  },
+  "notes": "Compared rates/fano/corr of A,B; ran paired sims (sim_001, sim_002) with 1.3x changes. E rate drops 32%, I flat -> best w_ii down, then w_ie up, w_ei up. Unsure: ii- vs ie+ vs ei+ not cleanly separated; sims single-wiring, noise ~3%. Corr feature too noisy.\n"
+ },
+ "task_10": {
+  "answer": {
+   "probabilities": {
+    "none": 0.04,
+    "w_ee": 0.02,
+    "w_ei": 0.04,
+    "w_ie": 0.2,
+    "w_ii": 0.06,
+    "b_pA": 0.02,
+    "tau_i_ms": 0.62
+   },
+   "intervals": {
+    "w_ee": [
+     1.2,
+     1.4
+    ],
+    "w_ei": [
+     1.2,
+     1.4
+    ],
+    "w_ie": [
+     0.71,
+     0.8
+    ],
+    "w_ii": [
+     0.71,
+     0.8
+    ],
+    "b_pA": [
+     0.71,
+     0.8
+    ],
+    "tau_i_ms": [
+     0.71,
+     0.81
+    ]
+   },
+   "evidence": "State B vs A: rest E rate +12%, I rate +29%, similar in trials. Reference sims (single seed, rest) at factor 1.3 changes: tau_i down gives E +9%, I +22% (best match); w_ie down gives E +49%, I +17% (E too large); others move E and I in wrong directions. Uncertainty: wiring/noise variability not quantified."
+  },
+  "notes": "Compared rates of A and B (E +12%, I +29%). Simulated +-30% changes of each parameter at centre values with rest protocol; tau_i_ms decrease matches best, w_ie decrease second. Unsure: single wiring seed, no noise estimate, none not excluded rigorously.\n"
+ },
+ "task_11": {
+  "answer": {
+   "probabilities": {
+    "none": 0.03,
+    "w_ee": 0.04,
+    "w_ei": 0.05,
+    "w_ie": 0.05,
+    "w_ii": 0.05,
+    "b_pA": 0.2,
+    "tau_i_ms": 0.58
+   },
+   "intervals": {
+    "w_ee": [
+     1.05,
+     1.15
+    ],
+    "w_ei": [
+     0.8,
+     0.9
+    ],
+    "w_ie": [
+     0.85,
+     0.95
+    ],
+    "w_ii": [
+     0.8,
+     0.9
+    ],
+    "b_pA": [
+     0.6,
+     0.85
+    ],
+    "tau_i_ms": [
+     0.74,
+     0.9
+    ]
+   },
+   "evidence": "B has higher rates than A: rest E +12%, I +17% (40 chunks), similar in trials. Paired sims (same wiring, one parameter changed 1.2-1.4x): w_ee up, w_ie down raise E by 30-50% with smaller I change; w_ei down raises E but not I; w_ii change moves E in the wrong direction. Lower tau_i_ms gives E +11-14%, I +21-23% at rest, close to the data. Lower b_pA gives a similar but weaker rise. I-cell Fano factor falls in data (0.84) as with lower tau, not with lower b (rose). Small sim set, so tau vs b is not certain. None is unlikely given the consistent 12-17% rate rise."
+  },
+  "notes": "Compared rates/Fano of A,B; ran paired sims (about 40 circuits) changing each parameter. Data rate increase (E+12%, I+17%) and falling I Fano best match lower tau_i_ms; lower b_pA second. Unsure: small sim sample, noise, base params unknown.\n"
+ },
+ "task_12": {
+  "answer": {
+   "probabilities": {
+    "none": 0.25,
+    "w_ee": 0.125,
+    "w_ei": 0.125,
+    "w_ie": 0.125,
+    "w_ii": 0.125,
+    "b_pA": 0.125,
+    "tau_i_ms": 0.125
+   },
+   "intervals": {
+    "w_ee": [
+     0.72,
+     1.38
+    ],
+    "w_ei": [
+     0.72,
+     1.38
+    ],
+    "w_ie": [
+     0.72,
+     1.38
+    ],
+    "w_ii": [
+     0.72,
+     1.38
+    ],
+    "b_pA": [
+     0.72,
+     1.38
+    ],
+    "tau_i_ms": [
+     0.72,
+     1.38
+    ]
+   },
+   "evidence": "Rates of A and B nearly identical (rest E 4.43 vs 4.59 Hz, I 12.2 vs 12.0; trial responses within ~3%). No clear signature of any parameter; differences are within noise. Did not run calibration simulations."
+  },
+  "notes": "Compared summary stats (rates, Fano, trial responses) of A and B: differences small, near noise level. No simulations run; answer is near-uninformative with extra weight on 'none'. Unsure of everything.\n"
+ }
+}

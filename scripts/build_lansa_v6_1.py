@@ -5,6 +5,8 @@ No simulation and no new number. Figures S2, S12, S14 and 12 are redrawn by thei
 the stored receipts; each unmodified redraw must equal the frozen v6 image pixel for pixel before the
 correction is applied. paper/jomission_lansa_v6/ is only read.
 
+Both folders now live in git history only: run this at commit fc99b63e. Its result is works/lansa/paper/.
+
     python scripts/build_lansa_v6_1.py
 """
 from __future__ import annotations

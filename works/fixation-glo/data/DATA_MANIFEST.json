@@ -1,0 +1,22 @@
+{
+  "work": "fixation-glo",
+  "series": "S4a",
+  "layout_version": "works.v1",
+  "engine_authority": "jaxfne==0.5.19",
+  "sealed_legacy_roots": [
+    "results/fixation_boat/",
+    "formal/fixation_glo_lean/"
+  ],
+  "note": "Legacy sealed receipts stay at their original paths behind manifests/sealed_artifacts.json for immutable audit provenance.",
+  "nwb_dandi_freeze": {
+    "nwb_path": "works/fixation-glo/data/fixation-glo_sim_0519.nwb",
+    "certificate_path": "works/fixation-glo/data/fixation-glo_nwb_dandi_certificate.json",
+    "nwb_sha256": "53f37b223468bca545f2e927f4c73834b53e4d5da92e2a0a44a1d237d578c6d9",
+    "nwb_bytes": 293944,
+    "dandi_ready": true,
+    "layers_passed": 6,
+    "synthetic": true,
+    "jaxfne_version": "0.5.19",
+    "jnwb_version": "0.3.6"
+  }
+}

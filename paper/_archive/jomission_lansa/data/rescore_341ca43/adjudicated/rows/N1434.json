@@ -1,1 +1,0 @@
-{"id":"N1434","verdict":"NA","kind":"index","source":"sections/results.tex line 346 (text: \"seed 3 difference 0.013\")","source_value":"","note":"Token \"3\" is the seed index in \"seed 3 difference 0.013\" (mid-depth gamma, density-flat control). A seed number is an index, so the row is NA by rule 1. The numeric value 0.013 is a separate token and is not judged here."}

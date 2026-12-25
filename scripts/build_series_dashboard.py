@@ -154,7 +154,7 @@ def figures() -> dict:
     return out
 
 
-LANSA_DIR = "paper/_archive/jomission_lansa"
+LANSA_DIR = "works/lansa/data/legacy_dashboard"
 HANDOUT = "docs/laminar_motif/HANDOUT_CURSOR_LANSA_100.md"
 HDP_PROPOSAL = "docs/designs/OMISSION_SPECTROLAMINAR_HDP_PROPOSAL_2026-11-10.md"
 T8_ARMS = {"ref": "reference", "dflat": "density flat", "drev": "density S<->D",
@@ -394,8 +394,8 @@ P.lansa = s => {
   s.append(el('h2','','Road map'));
   L.phases.forEach(ph=>{ s.append(el('h2','',ph.phase)); s.append(table(['step','what, check, blocked by'], ph.steps, r=>[{id:r.id}, r.text])); });
   s.append(el('h2','','Decisions only the owner makes'), table(['decision'], L.owner, d=>[d]));
-  s.append(el('h2','','Reviews and responses'), table(['file'], [...L.reviews.map(x=>'docs/reviews/'+x), ...L.responses.map(x=>'paper/_archive/jomission_lansa/'+x)], x=>[x]));
-  s.append(el('p','note','Source: paper/_archive/jomission_lansa/main.md (message); '+L.handout+'; paper/_archive/jomission_lansa/data (t8_summary.json, readout_joint.json, readout_joint_check.json, mid_gamma.json); seals in docs/laminar_motif; E0, E1, ladder and T1 run records are read on the build machine (hashed in D6, not version-controlled).'));
+  s.append(el('h2','','Reviews and responses'), table(['file'], [...L.reviews.map(x=>'docs/reviews/'+x), ...L.responses.map(x=>'works/lansa/data/legacy_dashboard/'+x)], x=>[x]));
+  s.append(el('p','note','Source: works/lansa/data/legacy_dashboard/main.md (message); '+L.handout+'; works/lansa/data/legacy_dashboard/data (t8_summary.json, readout_joint.json, readout_joint_check.json, mid_gamma.json); seals in docs/laminar_motif; E0, E1, ladder and T1 run records are read on the build machine (hashed in D6, not version-controlled).'));
 };
 P.hdp = s => {
   const H=D.hdp, k=el('div','kpis');

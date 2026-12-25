@@ -46,6 +46,18 @@ from .contest3d_pharm_v4 import (
     evaluate_pharm_v4_candidate,
     validate_c3d_seeds,
 )
+from .contest3e_pharm_v5 import (
+    CONTEST3E_PUBLIC_SEEDS,
+    derive_c3e_hidden_seeds,
+    evaluate_pharm_v5_candidate,
+    validate_c3e_seeds,
+)
+from .contest3f_pharm_v6 import (
+    CONTEST3F_PUBLIC_SEEDS,
+    derive_c3f_hidden_seeds,
+    evaluate_pharm_v6_candidate,
+    validate_c3f_seeds,
+)
 from .dendritic_laminar_circuit import (
     DendriticLaminarConfig,
     run_dendritic_laminar_validation,
@@ -57,6 +69,10 @@ from .dendritic_pharmacology_v2 import (
 from .dendritic_pharmacology_v3 import (
     DENDRITIC_PHARM_V3_SEEDS,
     run_dendritic_pharmacology_v3_benchmark,
+)
+from .dendritic_pharmacology_v4 import (
+    DENDRITIC_PHARM_V4_SEEDS,
+    run_dendritic_pharmacology_v4_benchmark,
 )
 from .fractal_contest4 import (
     CONTEST4_PUBLIC_SEEDS,
@@ -75,6 +91,20 @@ from .fractal_contest4c import (
     evaluate_contest4c_candidate,
     run_evoked_multiregion_propagation,
     validate_contest4c_seeds,
+)
+from .fractal_contest4d import (
+    CONTEST4D_PUBLIC_SEEDS,
+    derive_c4d_hidden_seeds,
+    evaluate_contest4d_candidate,
+    run_evoked_multiregion_propagation_c4d,
+    validate_contest4d_seeds,
+)
+from .fractal_contest4e import (
+    CONTEST4E_PUBLIC_SEEDS,
+    derive_c4e_hidden_seeds,
+    evaluate_contest4e_candidate,
+    run_evoked_multiregion_propagation_c4e,
+    validate_contest4e_seeds,
 )
 from .pharmacology import (
     ReceptorModulation,
@@ -113,11 +143,16 @@ __all__ = [
     "ALL_RECEPTOR_CONSTRUCTORS_V3",
     "CONTEST3C_PUBLIC_SEEDS",
     "CONTEST3D_PUBLIC_SEEDS",
+    "CONTEST3E_PUBLIC_SEEDS",
+    "CONTEST3F_PUBLIC_SEEDS",
     "CONTEST4_PUBLIC_SEEDS",
     "CONTEST4B_PUBLIC_SEEDS",
     "CONTEST4C_PUBLIC_SEEDS",
+    "CONTEST4D_PUBLIC_SEEDS",
+    "CONTEST4E_PUBLIC_SEEDS",
     "DENDRITIC_PHARM_V2_SEEDS",
     "DENDRITIC_PHARM_V3_SEEDS",
+    "DENDRITIC_PHARM_V4_SEEDS",
     "INTEGRATED_CITY_DEV_8",
     "INTEGRATED_CITY_LOCKED_8",
     "INVERSE_MEG_DEV_8",
@@ -147,16 +182,24 @@ __all__ = [
     "decompress_species_genome",
     "derive_c3c_hidden_seeds",
     "derive_c3d_hidden_seeds",
+    "derive_c3e_hidden_seeds",
+    "derive_c3f_hidden_seeds",
     "derive_c4_hidden_seeds",
     "derive_c4b_hidden_seeds",
     "derive_c4c_hidden_seeds",
+    "derive_c4d_hidden_seeds",
+    "derive_c4e_hidden_seeds",
     "endocannabinoid_cb1_modulation",
     "endocannabinoid_cb1_v3",
     "evaluate_contest4_candidate",
     "evaluate_contest4b_candidate",
     "evaluate_contest4c_candidate",
+    "evaluate_contest4d_candidate",
+    "evaluate_contest4e_candidate",
     "evaluate_pharm_v3_candidate",
     "evaluate_pharm_v4_candidate",
+    "evaluate_pharm_v5_candidate",
+    "evaluate_pharm_v6_candidate",
     "forward_laminar_observables",
     "gabab_baclofen_modulation",
     "hcn_ih_blocker_modulation",
@@ -173,7 +216,10 @@ __all__ = [
     "run_dendritic_laminar_validation",
     "run_dendritic_pharmacology_v2_benchmark",
     "run_dendritic_pharmacology_v3_benchmark",
+    "run_dendritic_pharmacology_v4_benchmark",
     "run_evoked_multiregion_propagation",
+    "run_evoked_multiregion_propagation_c4d",
+    "run_evoked_multiregion_propagation_c4e",
     "run_three_domain_inverse_benchmark",
     "run_three_domain_inverse_v2_benchmark",
     "serotonin_5ht1a_modulation",
@@ -183,8 +229,12 @@ __all__ = [
     "species_tensor_to_integrated_column_config",
     "validate_c3c_seeds",
     "validate_c3d_seeds",
+    "validate_c3e_seeds",
+    "validate_c3f_seeds",
     "validate_contest4b_seeds",
     "validate_contest4c_seeds",
+    "validate_contest4d_seeds",
+    "validate_contest4e_seeds",
     "validate_integrated_city_seeds",
     "validate_inverse_meg_seeds",
     "verify_all_14_zero_dose_identity",

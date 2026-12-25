@@ -1,0 +1,21 @@
+{
+  "work": "integrated",
+  "series": "S8",
+  "layout_version": "works.v1",
+  "engine_authority": "jaxfne==0.5.19",
+  "sealed_legacy_roots": [
+    "jomission/integrated/"
+  ],
+  "note": "Legacy sealed receipts stay at their original paths behind manifests/sealed_artifacts.json for immutable audit provenance.",
+  "nwb_dandi_freeze": {
+    "nwb_path": "works/integrated/data/integrated_sim_0519.nwb",
+    "certificate_path": "works/integrated/data/integrated_nwb_dandi_certificate.json",
+    "nwb_sha256": "0e0eeed8cb5f602a23efddd2c00a0f7670b13381b9cb2d50d77d68b573d32937",
+    "nwb_bytes": 245248,
+    "dandi_ready": true,
+    "layers_passed": 6,
+    "synthetic": true,
+    "jaxfne_version": "0.5.19",
+    "jnwb_version": "0.3.6"
+  }
+}

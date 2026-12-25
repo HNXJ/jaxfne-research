@@ -16,7 +16,10 @@
       "storage": "metadata_only",
       "title": "LANSA v2 Manuscript Candidate (10 pages, VERIFY_LANSA_V2_M3_PASS)",
       "track": "LANSA",
-      "units": "PDF (letter, 10 pages)"
+      "units": "PDF (letter, 10 pages)",
+      "expected_sha256": "41d535be717f2a4db975c8115b0257b6c31243fa2df3aaf9d9e970fca5c6467a",
+      "held_commit": "ab8709602e4925b6b8d09cfd22bfabe9eef38263",
+      "retired_from_tree": true
     },
     {
       "authorization_status": "AUTHORIZED_COMPANION_FIGURE",
@@ -34,7 +37,10 @@
       "storage": "gdrive_public_readonly",
       "title": "LANSA v2 Fig. 1: Multi-compartment S/M/D Architecture and Field Equations",
       "track": "LANSA",
-      "units": "PNG (300 DPI)"
+      "units": "PNG (300 DPI)",
+      "expected_sha256": "b77af103ade973506a4ad1b6882da466beb272f629cb3f019f3575ecf4b08cda",
+      "held_commit": "ab8709602e4925b6b8d09cfd22bfabe9eef38263",
+      "retired_from_tree": true
     },
     {
       "authorization_status": "AUTHORIZED_COMPANION_FIGURE",
@@ -52,7 +58,10 @@
       "storage": "gdrive_public_readonly",
       "title": "LANSA v2 Fig. 2: Chen 2023 Macaque Cortical Anatomy Audit and Uncertainty",
       "track": "Anatomy",
-      "units": "PNG (300 DPI)"
+      "units": "PNG (300 DPI)",
+      "expected_sha256": "8ccd217e2a6dd58f79bd8414e3f423ae48a1132b18e92c4153455ae4011ad1e6",
+      "held_commit": "ab8709602e4925b6b8d09cfd22bfabe9eef38263",
+      "retired_from_tree": true
     },
     {
       "authorization_status": "AUTHORIZED_COMPANION_FIGURE",
@@ -70,7 +79,10 @@
       "storage": "gdrive_public_readonly",
       "title": "LANSA v2 Fig. 3: CL1-T3 Compartment-Targeted Communication and Stage 2B Residuals",
       "track": "LANSA",
-      "units": "PNG (300 DPI)"
+      "units": "PNG (300 DPI)",
+      "expected_sha256": "5b1b7969ef45e8faab98f78403a8aaea700e18e48624895e1a277a8b79916705",
+      "held_commit": "ab8709602e4925b6b8d09cfd22bfabe9eef38263",
+      "retired_from_tree": true
     },
     {
       "authorization_status": "AUTHORIZED_COMPANION_FIGURE",
@@ -88,7 +100,10 @@
       "storage": "gdrive_public_readonly",
       "title": "LANSA v2 Fig. 4: Forward LFP Closure Across Reference and Morphology Factors",
       "track": "LANSA",
-      "units": "PNG (300 DPI)"
+      "units": "PNG (300 DPI)",
+      "expected_sha256": "1c05be07d4ac357d6aca38603971109391dffeae65b937719c36fd2035fabebe",
+      "held_commit": "ab8709602e4925b6b8d09cfd22bfabe9eef38263",
+      "retired_from_tree": true
     },
     {
       "authorization_status": "PENDING_OWNER_MANUSCRIPT_RELEASE",
@@ -107,7 +122,10 @@
       "storage": "metadata_only",
       "title": "Fixation v1 Pre-Execution Theory & Protocol Candidate (5 pages, VERIFY_FIXATION_V1_PASS)",
       "track": "Fixation",
-      "units": "PDF (letter, 5 pages)"
+      "units": "PDF (letter, 5 pages)",
+      "expected_sha256": "849e7d4feafe0992eb63849ce2c21500b5c078b0f471288d01c35a67021d5ef4",
+      "held_commit": "ab8709602e4925b6b8d09cfd22bfabe9eef38263",
+      "retired_from_tree": true
     },
     {
       "authorization_status": "AUTHORIZED_COMPANION_FIGURE",
@@ -125,7 +143,10 @@
       "storage": "gdrive_public_readonly",
       "title": "Fixation v1 Fig. 1: Closed-Loop Foundations, Symmetry Breaking and Qualification",
       "track": "Fixation",
-      "units": "PNG (300 DPI)"
+      "units": "PNG (300 DPI)",
+      "expected_sha256": "04bd1c11dc01a4a9a2456739e6cded6b539dced4aec2bbb97ab416bbc05c14e6",
+      "held_commit": "ab8709602e4925b6b8d09cfd22bfabe9eef38263",
+      "retired_from_tree": true
     },
     {
       "authorization_status": "AUTHORIZED_COMPANION_FIGURE",
@@ -143,7 +164,10 @@
       "storage": "gdrive_public_readonly",
       "title": "Fixation v1 Fig. 2: Stability Delay Margins and Eligibility Lag-Matching",
       "track": "Fixation",
-      "units": "PNG (300 DPI)"
+      "units": "PNG (300 DPI)",
+      "expected_sha256": "46b58f9e372664e72ee0249257705224d484589d8cb83aaee4ea6d555b597706",
+      "held_commit": "ab8709602e4925b6b8d09cfd22bfabe9eef38263",
+      "retired_from_tree": true
     },
     {
       "authorization_status": "HELD_FROZEN_BASELINE",
@@ -174,7 +198,7 @@
       "hosted": false,
       "id": "propofol-v8-manuscript",
       "license": "Unpublished working draft (author copyright; metadata-only until owner release)",
-      "local_path": "paper/jomission_propofol_multiscale/main.pdf",
+      "local_path": "works/propofol/paper/main.pdf",
       "public_safe": false,
       "public_url": null,
       "restrictions": "Metadata-only pending owner manuscript release. Non-clinical macaque modeling on public Bastos et al. (2021) eLife data with stepped session metadata schedules; NO human clinical dosing claims; R1-R4 primary data still blocked.",
