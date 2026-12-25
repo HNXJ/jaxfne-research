@@ -83,7 +83,14 @@ def edit(src: str, edits: list[tuple[str, str]]) -> str:
 
 def ref_edits() -> list[tuple[str, str]]:
     return [(r"\url{https://github.com/HNXJ/jaxfne-research}, branch dev}",
-             rf"\url{{https://github.com/HNXJ/jaxfne-research}}, commit \texttt{{{code_commit()[:12]}}}}}")]
+             rf"\url{{https://github.com/HNXJ/jaxfne-research}}, commit \texttt{{{code_commit()[:12]}}}}}"),
+            # HN, 2026-12-25: initials in both entries. The co-authors follow, so that no name stands out.
+            ("author       = {Nejat, Ha" "med},", "author       = {Nejat, H.},"),
+            ("Mulvey, Aidan G. and Lichtenfeld, Maxwell J. and Nejat, Ha" "med and Xiong, Yihan (Sophy) and",
+             "Mulvey, A. G. and Lichtenfeld, M. J. and Nejat, H. and Xiong, Y. and"),
+            ("Carlson, Brock M. and Mitchell, Blake A. and Mendoza-Halliday, Diego and Westerberg, Jacob A. and",
+             "Carlson, B. M. and Mitchell, B. A. and Mendoza-Halliday, D. and Westerberg, J. A. and"),
+            (r"Maier, Alexander and Duque, Alvaro and Bastos, Andr{\'e} M.}", "Maier, A. and Duque, A. and Bastos, A. M.}")]
 
 
 @contextmanager
