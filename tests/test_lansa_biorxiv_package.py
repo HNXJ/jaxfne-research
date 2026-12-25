@@ -19,6 +19,7 @@ import build_lansa_v6_1 as v61  # noqa: E402
 from verify_lansa_v6_publication_package import verify_lansa_v6  # noqa: E402
 
 FILLED = {
+    "authors_final": True,
     "authors": [
         {"name": "Test Author", "affiliations": ["Dept. A & B"], "corresponding": True, "email": "t_a@example.org"},
         {"name": "Other Author", "affiliations": ["Dept. A & B", "Institute C"]},
@@ -31,6 +32,7 @@ FILLED = {
     "licence": "x",
     "subject_category": "x",
     "article_type": "x",
+    "archive_doi": "10.5281/zenodo.0",
 }
 
 
@@ -41,12 +43,16 @@ def test_supplement_copy_is_the_v6_1_file() -> None:
 
 def test_missing_names_every_blank_required_field() -> None:
     blank = {k: ([] if k == "authors" else "") for k in FILLED}
-    assert {m.split(".")[-1] for m in b.missing(blank)} == {
+    assert {m.split(".")[-1].split(" (")[0] for m in b.missing(blank)} == {
+        "authors_final", "archive_doi",
         "name", "affiliations", "one corresponding author with an email", "funding", "competing_interests",
         "ai_use", "licence", "subject_category", "article_type",
     }
     assert b.missing(FILLED) == []
-    assert set(json.loads(b.FIELDS.read_text(encoding="utf-8"))) == set(FILLED)
+    fields = json.loads(b.FIELDS.read_text(encoding="utf-8"))
+    assert set(fields) - {"notes"} == set(FILLED)
+    provisional = FILLED | {"authors_final": False}
+    assert len(b.missing(provisional)) == 1 and b.missing(provisional)[0].startswith("authors_final")
 
 
 def test_compose_changes_only_the_author_line_and_statements() -> None:
@@ -69,9 +75,13 @@ def test_build_keeps_the_manuscript_text(tmp_path: Path) -> None:
 
     # The underscore of the test email is drawn as a rule, so pdftotext does not return it.
     new, old = words(tmp_path / "main.pdf"), words(b.SOURCE / "main.pdf")
+    old = list(old)
+    for c in re.sub(r"\s", "", b.NO_DOI_YET):
+        old.remove(c)
     added = "TestAuthor1,*,OtherAuthor1,21Dept.A&B2InstituteC*Correspondence:ta@example.org" +"".join(
         t.replace(" ", "") + "None(test)." for t in ("Funding", "Competing Interests", "Use of Generative AI"))
-    assert new == "".join(sorted(old + added))
+    added += "Archivedversion:https://doi.org/10.5281/zenodo.0"
+    assert new == "".join(sorted([*old, *added]))
 
 
 CORRECTED_FIGURES = {
@@ -97,3 +107,18 @@ def test_v6_1_matches_its_manifest() -> None:
     res = verify_lansa_v6(paper_dir=v61.OUT)
     assert res["status"] == "PASS", res["errors"]
     assert (v61.OUT / "PUBLICATION_MANIFEST.json").is_file()
+
+
+def test_archive_selection_follows_imports_and_withholds_other_groups_tables() -> None:
+    import build_lansa_archive as a
+
+    tracked = set(a.git("ls-files").decode().splitlines())
+    read = {p: (ROOT / p).read_text(encoding="utf-8") for p in tracked if p.endswith(".py")}
+    paths = set(a.select(tracked, read))
+    assert not paths & a.WITHHELD and a.WITHHELD <= tracked
+    assert {"scripts/run_lansa_p19_mouse_allen_comparison.py", "results/lansa_divergence/lansa_p19_mouse_allen_v1.json",
+            "docs/laminar_motif/data/allen_v1_blocks.json", "scripts/import_lansa_lfp.py", "LICENSE", "THIRD_PARTY.md"} <= paths
+    for p in paths:
+        if p.endswith(".py"):
+            assert a.imported(read[p], tracked, p) <= paths
+    assert not [p for p in paths if re.search(r"(?<!j)omission|fixation|oglo|propofol|scz|paper/_archive", p)]

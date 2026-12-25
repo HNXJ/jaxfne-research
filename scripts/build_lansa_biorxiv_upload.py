@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Build the LANSA v6.1 main PDF for bioRxiv: the pinned manuscript plus HN's author fields.
+"""Build the LANSA v6.1 main PDF for bioRxiv: the pinned manuscript plus HN's author fields and archive DOI.
 
 Reads paper/jomission_lansa_biorxiv/AUTHOR_FIELDS.json and refuses to build while a required
-field is blank. The folder paper/jomission_lansa_v6_1/ is only read. Nothing is uploaded.
+field is blank or the author list is provisional. The folder paper/jomission_lansa_v6_1/ is only read. Nothing is uploaded.
 
     python scripts/build_lansa_biorxiv_upload.py            # list blanks, or build upload/
 """
@@ -29,6 +29,7 @@ STATEMENTS = (
     ("ai_use", "Use of Generative AI"),
 )
 OPTIONAL = {"author_contributions", "acknowledgements"}
+NO_DOI_YET = "Software repository; no archive DOI yet"
 
 
 def tex(s: str) -> str:
@@ -38,14 +39,14 @@ def tex(s: str) -> str:
 
 
 def missing(f: dict[str, Any]) -> list[str]:
-    """Names of the required fields that are still blank."""
-    out = []
+    """Names of the required fields that are still blank or provisional."""
+    out = [] if f["authors_final"] is True else ["authors_final (names, order and every author's consent)"]
     for i, a in enumerate(f["authors"] or [{}], start=1):
         out += [f"authors[{i}].{k}" for k in ("name", "affiliations") if not a.get(k) or not all(a[k])]
     if not any(a.get("corresponding") and a.get("email") for a in f["authors"]):
         out.append("one corresponding author with an email")
     out += [k for k, _ in STATEMENTS if k not in OPTIONAL and not f[k].strip()]
-    out += [k for k in ("licence", "subject_category", "article_type") if not f[k].strip()]
+    out += [k for k in ("licence", "subject_category", "article_type", "archive_doi") if not f[k].strip()]
     return out
 
 
@@ -64,7 +65,7 @@ def author_block(authors: list[dict[str, Any]]) -> str:
 
 def replace_once(src: str, old: str, new: str) -> str:
     if src.count(old) != 1:
-        raise RuntimeError(f"expected exactly one {old!r} in main.tex")
+        raise RuntimeError(f"expected exactly one {old!r} in the source")
     return src.replace(old, new)
 
 
@@ -83,6 +84,9 @@ def build(f: dict[str, Any], out_pdf: Path) -> None:
         work = Path(tmp) / "v6"
         shutil.copytree(SOURCE, work, ignore=shutil.ignore_patterns("*.pdf"))
         (work / "main.tex").write_text(compose((SOURCE / "main.tex").read_text(encoding="utf-8"), f), encoding="utf-8")
+        bib = (SOURCE / "refs.bib").read_text(encoding="utf-8")
+        doi = f"Archived version: \\url{{https://doi.org/{f['archive_doi'].strip()}}}"
+        (work / "refs.bib").write_text(replace_once(bib, NO_DOI_YET, doi), encoding="utf-8")
         r = subprocess.run(["latexmk", "-pdf", "-interaction=nonstopmode", "-halt-on-error", "main.tex"],
                            cwd=work, capture_output=True, text=True)
         log = (work / "main.log").read_text(encoding="utf-8", errors="replace") if (work / "main.log").exists() else ""
@@ -96,7 +100,7 @@ def main() -> int:
     f = json.loads(FIELDS.read_text(encoding="utf-8"))
     blanks = missing(f)
     if blanks:
-        print("NOT BUILT. Blank in AUTHOR_FIELDS.json:\n  " + "\n  ".join(blanks))
+        print("NOT BUILT. Blank or provisional in AUTHOR_FIELDS.json:\n  " + "\n  ".join(blanks))
         return 1
     build(f, PACKAGE / "upload" / "LANSA_v6_1_main.pdf")
     print(f"built {PACKAGE / 'upload' / 'LANSA_v6_1_main.pdf'}; read it through before uploading")
