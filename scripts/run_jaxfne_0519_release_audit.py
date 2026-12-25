@@ -79,10 +79,13 @@ def scan_exposure(repo_root: Path) -> dict[str, Any]:
         "pkpd_modulation",
     )
     hard_exposed = sum(len(hits[k]) for k in hard_bug_surfaces)
+    post0519_c2s_paths = {
+        "jomission/integrated/dendritic_laminar_circuit.py",
+        "jomission/integrated/dendritic_pharmacology_v2.py",
+        "jomission/integrated/dendritic_pharmacology_v3.py",
+    }
     c2s_hits = hits["cross_to_self_power_ratio"]
-    c2s_only_post0519 = bool(
-        all(h["path"] == "jomission/integrated/dendritic_laminar_circuit.py" for h in c2s_hits)
-    )
+    c2s_only_post0519 = bool(all(h["path"] in post0519_c2s_paths for h in c2s_hits))
     hdp_hits = hits["izhikevich_edge_hdp_route"]
     hdp_only_zero_edge_boundary = bool(
         all(h["path"] == "scripts/test_h_boundary_isolated.py" for h in hdp_hits)
@@ -148,8 +151,8 @@ def check_fractal_jdna_smoke() -> dict[str, Any]:
         d=2,
         rho=0.5,
         module=(
-            CellType("E", "E", count=8, excitatory=True, i_ext_pA=280.0, i_jitter=0.15, ext_rate_hz=120.0, ext_weight_nS=0.3),
-            CellType("PV", "PV", count=2, excitatory=False, i_ext_pA=160.0, i_jitter=0.10),
+            CellType("E", "E", count=8, excitatory=True, i_ext_pA=320.0, i_jitter=0.15, ext_rate_hz=120.0, ext_weight_nS=0.35),
+            CellType("PV", "PV", count=2, excitatory=False, i_ext_pA=185.0, i_jitter=0.10),
         ),
         conns=(
             Conn("E", "E", k0=1.0, weight_nS=0.3, rho=0.5),
@@ -161,18 +164,18 @@ def check_fractal_jdna_smoke() -> dict[str, Any]:
     net = compile_genome(g)
     sim = FractalSim(g, SimConfig(dtype="float32", plasticity="off", max_spikes=1024))
     st = sim.init()
-    _, out = sim.run(st, 50)
+    _, out = sim.run(st, 200)
     ov_sp = int(np.sum(np.asarray(out["overflow_spikes"])))
     ov_rg = int(np.sum(np.asarray(out["overflow_range"])))
     total_sp = int(np.sum(np.asarray(out["n_spikes"])))
     return {
         "n_cells": int(net.n_cells),
         "n_modules": int(net.n_modules),
-        "n_steps": 50,
+        "n_steps": 200,
         "total_spikes": total_sp,
         "overflow_spikes": ov_sp,
         "overflow_range": ov_rg,
-        "pass": bool(ov_sp == 0 and ov_rg == 0),
+        "pass": bool(total_sp > 0 and ov_sp == 0 and ov_rg == 0),
     }
 
 
@@ -218,7 +221,7 @@ def main() -> int:
             and fractal["pass"]
         ),
     }
-    out_path = REPO_ROOT / "results" / "jaxfne_0519_release_audit.json"
+    out_path = REPO_ROOT / "results" / "jaxfne_0519_release_audit_v2.json"
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(f"Wrote {out_path} | overall_pass={report['overall_pass']} | exposed={exposure['silent_0518_bug_exposed_count']}")
