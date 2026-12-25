@@ -37,7 +37,7 @@ These are in the frozen v6 text or figures. Correcting them needs a new version,
 
 | # | Where | What |
 |---|---|---|
-| 1 | Fig. S12, inside the image | Says "22 Theorems" and "T1–T8"; the caption, Table 6, Table S1 and the abstract say 28 theorems, T1–T14. |
+| 1 | Fig. S12, inside the image | Says "22 Theorems" and "T1–T8"; the abstract, Table 6 and Table S1 say 28 theorems, and the caption says T1–T14. |
 | 2 | §2.7 and §3 | Say `P18` reconciles "100%" of the baseline shift in r_γ40. Wiring explains 68.4% and iterations 1.4%; the last 30.2% is assigned to adding two seeds and is what remains, not a separately tested cause. The project's recorded limit is "only in part". |
 | 3 | §3, limitations | Does not list that superficial theta over alpha/beta inversion is not reproduced in local columns (`P11`). §2.7 says so in its first sentence. |
 | 4 | Methods 12 and ref. 30 | Point to branch `dev` of the public repository, with no commit, archive DOI or licence file. A reader cannot fix the version used. Minting a DOI is HN's act. |
@@ -58,7 +58,7 @@ Recommendation: correct 1 to 3, 5 and 6 in a small v6.1 before posting, and arch
 | Check | Main | Supplement |
 |---|---|---|
 | Pages, size, format | 29, 5.7 MB, US letter | 16, 4.5 MB, US letter |
-| Every page viewed as rendered | no clipped text, no missing figure; defects listed above | same |
+| Every page viewed as rendered (overview; figure pages again at 90 dpi) | no clipped text, no missing figure; defects listed above | same |
 | Figures and tables | 12 and 7 | 14 and 1 |
 | Fonts | all embedded, no Type 3 | all embedded, no Type 3 |
 | Unresolved references (`??`) | 0 | 0 |

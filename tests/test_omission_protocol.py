@@ -103,9 +103,15 @@ def test_smoke_record_reproduces() -> None:
 
     now, saved = smoke.run(), json.loads(SMOKE.read_text(encoding="utf-8"))
     assert saved["empirical_omission_data_accessed"] is False and saved["omission_firewall_preserved"] is True
-    assert json.loads(json.dumps(now["settings"])) == saved["settings"]
+    assert {**now["settings"], "contexts": list(P.contexts)} == saved["settings"]
+    for key in ("ideal_prediction", "saturation"):
+        for name, r in saved[key].items():
+            assert now[key][name] == pytest.approx(r, rel=1e-6, abs=1e-9)
+    for name, r in saved["random_control_E_A_per_block"].items():
+        assert now["random_control_E_A_per_block"][name] == pytest.approx(r, rel=1e-5)
     for name, r in saved["readouts"].items():
         np.testing.assert_allclose(now["readouts"][name]["M_minus_feedback"], r["M_minus_feedback"], rtol=1e-5, atol=1e-7)
     r = saved["readouts"]
     assert r["no_context_state"]["context_separation"] < 1e-9
+    assert np.abs(r["memory_gated_by_cue"]["M_minus_feedback"]).max() < 0.1
     assert r["memory_no_cue"]["context_separation"] > 2 * r["memory_and_cue"]["context_separation"]

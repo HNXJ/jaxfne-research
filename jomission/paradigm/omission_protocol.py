@@ -220,6 +220,8 @@ class SharedReadout:
     """One linear readout of the predicted force, shared by both contexts and frozen after ``fit``.
 
     Features are the phase bank, the bank gated by the context state, and optionally the cue.
+    ``cue_gates_memory`` adds the memory features while a cue is on, so the readout can use the cue as a
+    signal that a force is present.
     """
 
     def __init__(
@@ -228,9 +230,11 @@ class SharedReadout:
         *,
         use_cue: bool,
         use_context: bool = True,
+        cue_gates_memory: bool = False,
         taus_s: tuple[float, float, float] = (0.80, 1.60, 2.50),
     ) -> None:
         self.p, self.use_cue, self.use_context = p, use_cue, use_context
+        self.cue_gates_memory = cue_gates_memory
         self.bank = phase_bank(p, taus_s)
         self.W: np.ndarray | None = None
 
@@ -238,7 +242,10 @@ class SharedReadout:
         gate = math.tanh(5.0 * z_ctx) if self.use_context else 0.0
         parts = [self.bank, self.bank * gate]
         if self.use_cue:
-            parts.append(trial_cue(self.p, seq, context))
+            cue = trial_cue(self.p, seq, context)
+            if self.cue_gates_memory:
+                parts += [x * cue.sum(axis=1, keepdims=True) for x in parts]
+            parts.append(cue)
         return np.hstack(parts)
 
     def fit(self, blocks: list[list[str]], ridge: float = 1e-6) -> SharedReadout:

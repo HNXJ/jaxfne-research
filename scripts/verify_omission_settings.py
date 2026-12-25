@@ -29,20 +29,22 @@ def run() -> dict[str, Any]:
     p = op.OmissionProtocol()
     train = op.generate_blocks(p, 8, seed=TRAIN_SEED)
     test = op.generate_blocks(p, 4, seed=TEST_SEED)
-    control = op.generate_control_block(p, seed=TEST_SEED)
+    controls = [op.generate_control_block(p, seed=s) for s in op.OMISSION_DEV_SEEDS_8]
     # Feedback alone still reacts to slots 1-3; every value below is relative to it.
     feedback = op.omission_impulse(p, op.simulate_plant(p, op.trial_force(p, "AAAO"))["u"])
 
     def evaluate(proto: op.OmissionProtocol, **kw: Any) -> dict[str, Any]:
         ro = op.SharedReadout(proto, **kw).fit(train)
         M = op.compensation_matrix(ro, test) - feedback
-        ctl = [t for t in op.labelled_trials(proto, [control]) if t[0][3] == "O"]
-        r3o = op.mean_omission_impulse(ro, [(s, "AAAA", z) for s, _, z in ctl]) - feedback
-        return {
-            "M_minus_feedback": M.tolist(),
-            "R3O_minus_feedback": r3o.tolist(),
-            "context_separation": float(np.linalg.norm(M[0] - M[1])),
-        }
+        return {"M_minus_feedback": M.tolist(), "context_separation": float(np.linalg.norm(M[0] - M[1]))}
+
+    def control_E_A(**kw: Any) -> list[float]:
+        """Mean E_A of the random control, one value per control block (six omissions each)."""
+        ro = op.SharedReadout(p, **kw).fit(train)
+        return [
+            float((op.mean_omission_impulse(ro, [t for t in op.labelled_trials(p, [c]) if t[0][3] == "O"]) - feedback)[0])
+            for c in controls
+        ]
 
     ideal = {}
     for name, frac in (("certain", 1.0), ("omitted_15pct", 1.0 - p.omitted_fraction)):
@@ -80,9 +82,14 @@ def run() -> dict[str, Any]:
             "memory_no_cue": evaluate(p, use_cue=False),
             "memory_no_cue_scaled_taus": evaluate(p, use_cue=False, taus_s=SCALED_TAUS),
             "memory_and_cue": evaluate(p, use_cue=True),
+            "memory_gated_by_cue": evaluate(p, use_cue=True, cue_gates_memory=True),
             "no_context_state": evaluate(p, use_cue=False, use_context=False),
             "cue_no_context_state": evaluate(p, use_cue=True, use_context=False),
             "cue_no_context_state_cue_kept_on_omission": evaluate(force_only, use_cue=True, use_context=False),
+        },
+        "random_control_E_A_per_block": {
+            "memory_no_cue": control_E_A(use_cue=False),
+            "memory_and_cue": control_E_A(use_cue=True),
         },
     }
 
@@ -92,7 +99,8 @@ def main() -> None:
     OUT_JSON.write_text(json.dumps(out, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     for name, r in out["readouts"].items():
         print(f"{name:44s} M={np.round(r['M_minus_feedback'], 3).tolist()} "
-              f"R3O={np.round(r['R3O_minus_feedback'], 3).tolist()} sep={r['context_separation']:.3f}")
+              f"sep={r['context_separation']:.3f}")
+    print("control E_A per block", {k: np.round(x, 3).tolist() for k, x in out["random_control_E_A_per_block"].items()})
     print("ideal", out["ideal_prediction"], "saturation", out["saturation"])
 
 
