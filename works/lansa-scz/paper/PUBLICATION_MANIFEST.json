@@ -27,16 +27,16 @@
       "bytes": 121881
     },
     "works/lansa-scz/paper/main.pdf": {
-      "sha256": "8fd460c2d474141db37c6c8cfa75be9acb5bc8e517839ec78177e6638d91b143",
-      "bytes": 965903
+      "sha256": "23520ab6fe9525e19f5004c7e8d0f7feddd985a6aa24ca4e92e29eb6eb8498d3",
+      "bytes": 963680
     },
     "works/lansa-scz/paper/main.tex": {
-      "sha256": "25225ff0d47b060d4403b7174f0d4a7b42515797e0bc5dbdc48127907d8b686e",
-      "bytes": 36203
+      "sha256": "bce997c055700837b55a48ae09edbc929f30e75037c9c6a75ca284448a7c3006",
+      "bytes": 36683
     },
     "works/lansa-scz/paper/refs.bib": {
-      "sha256": "c28ad5c61b453d45da6ddef24109bd937a33a891dd59ec07cac131de2c67a6b3",
-      "bytes": 4944
+      "sha256": "0f11fc6b4b54a075a60500b80d5c630c92782b3730e8d6f2066449a4097c1ae1",
+      "bytes": 5292
     }
   },
   "errors": [],

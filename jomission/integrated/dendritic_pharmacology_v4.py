@@ -8,11 +8,12 @@ non-collinear 9-contact full-CSD architecture:
   - ``P2`` L4/perisomatic PV return: ``(2, 4)``
   - 11 conditions on ``receptors_v3`` (zero CB1 double-suppression)
   - Fresh seeds: ``[11101, 11102]``
-  - Higher apical SOM GABA_A gain relative to somatic PV (``i_som_inh = 20.5``,
-    ``i_pv_inh = 13.0``, ``i_fb_d = 13.2``) so Propofol hyperpolarizes ``v_d``
-    more than ``v_s``, shrinking ``|v_d - v_s|`` and suppressing dipole power
-    strictly below baseline while keeping ``E_base in [4, 18] Hz`` and
-    ``PV_base in [8, 35] Hz``.
+  - Conductance-based shunting GABA_A inhibition (``E_Cl = -75.0 mV``,
+    ``i_som_inh = g_gabaa * g_gabab * 0.90 * s_som * (v_d + 75.0)``,
+    ``i_pv_inh = g_gabaa * 0.75 * s_pv * (v_s + 75.0)``, ``i_fb_d = 13.2``)
+    so Propofol hyperpolarizes ``v_d`` without 8 Hz current-based oscillation,
+    shrinking dipole power strictly below baseline while keeping
+    ``E_base in [4, 18] Hz`` and ``PV_base in [8, 35] Hz``.
 """
 from __future__ import annotations
 

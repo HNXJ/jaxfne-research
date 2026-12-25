@@ -1,0 +1,176 @@
+{
+  "schema": "jaxfne_research.works_nwb_dandi_freeze.v1",
+  "generated_by": "scripts/export_and_certify_works_nwb.py",
+  "experimenter": [
+    "HN"
+  ],
+  "synthetic": true,
+  "empirical_omission_data_accessed": false,
+  "jaxfne_version": "0.5.19",
+  "jnwb_version": "0.3.6",
+  "jnwb_package_id": "04cbe8c25b43a2bd83d48492e14b05565a6fa8cd5fe3af2cc547db80f1d4c0fb",
+  "max_nwb_bytes": 524288,
+  "n_works": 8,
+  "works": [
+    {
+      "work": "lansa",
+      "series": "S1",
+      "seed": 1001,
+      "nwb_path": "works/lansa/data/lansa_sim_0519.nwb",
+      "certificate_path": "works/lansa/data/lansa_nwb_dandi_certificate.json",
+      "nwb_sha256": "c58307846d0c3ed729557e5d208251ce6ff21ef7bbbaea18a18b55c5f1a8c0c9",
+      "nwb_bytes": 260992,
+      "dandi_ready": true,
+      "layers_passed": [
+        "read",
+        "pynwb_schema",
+        "pynwb_core",
+        "integrity",
+        "nwbinspector",
+        "dandi"
+      ],
+      "n_units": 30,
+      "n_trials": 0
+    },
+    {
+      "work": "lansa-scz",
+      "series": "S2",
+      "seed": 1001,
+      "nwb_path": "works/lansa-scz/data/lansa-scz_sim_0519.nwb",
+      "certificate_path": "works/lansa-scz/data/lansa-scz_nwb_dandi_certificate.json",
+      "nwb_sha256": "b6d4cee4e0889653282e063a410830ae89955ae94be35c4a857fda7f15ee63b2",
+      "nwb_bytes": 260992,
+      "dandi_ready": true,
+      "layers_passed": [
+        "read",
+        "pynwb_schema",
+        "pynwb_core",
+        "integrity",
+        "nwbinspector",
+        "dandi"
+      ],
+      "n_units": 30,
+      "n_trials": 0
+    },
+    {
+      "work": "propofol",
+      "series": "S3",
+      "seed": 3001,
+      "nwb_path": "works/propofol/data/propofol_sim_0519.nwb",
+      "certificate_path": "works/propofol/data/propofol_nwb_dandi_certificate.json",
+      "nwb_sha256": "13921b07dbd6001aba6df4427418c7d0c225d3b375f54df67085fda3c34fb422",
+      "nwb_bytes": 224016,
+      "dandi_ready": true,
+      "layers_passed": [
+        "read",
+        "pynwb_schema",
+        "pynwb_core",
+        "integrity",
+        "nwbinspector",
+        "dandi"
+      ],
+      "n_units": 0,
+      "n_trials": 0
+    },
+    {
+      "work": "fixation-glo",
+      "series": "S4a",
+      "seed": 2018,
+      "nwb_path": "works/fixation-glo/data/fixation-glo_sim_0519.nwb",
+      "certificate_path": "works/fixation-glo/data/fixation-glo_nwb_dandi_certificate.json",
+      "nwb_sha256": "53f37b223468bca545f2e927f4c73834b53e4d5da92e2a0a44a1d237d578c6d9",
+      "nwb_bytes": 293944,
+      "dandi_ready": true,
+      "layers_passed": [
+        "read",
+        "pynwb_schema",
+        "pynwb_core",
+        "integrity",
+        "nwbinspector",
+        "dandi"
+      ],
+      "n_units": 24,
+      "n_trials": 4
+    },
+    {
+      "work": "fixation-oglo",
+      "series": "S4b",
+      "seed": 4018,
+      "nwb_path": "works/fixation-oglo/data/fixation-oglo_sim_0519.nwb",
+      "certificate_path": "works/fixation-oglo/data/fixation-oglo_nwb_dandi_certificate.json",
+      "nwb_sha256": "12851ebcc374b697f84440a5b7bc928b34eb360d1f6cd8979d44fef65df4f8d6",
+      "nwb_bytes": 279792,
+      "dandi_ready": true,
+      "layers_passed": [
+        "read",
+        "pynwb_schema",
+        "pynwb_core",
+        "integrity",
+        "nwbinspector",
+        "dandi"
+      ],
+      "n_units": 24,
+      "n_trials": 4
+    },
+    {
+      "work": "biophys-oed",
+      "series": "S6",
+      "seed": 5001,
+      "nwb_path": "works/biophys-oed/data/biophys-oed_sim_0519.nwb",
+      "certificate_path": "works/biophys-oed/data/biophys-oed_nwb_dandi_certificate.json",
+      "nwb_sha256": "279e5e24a48554aa155f28bd209225f09b0776c250d0e19eaf1c4a1ba9b68385",
+      "nwb_bytes": 218184,
+      "dandi_ready": true,
+      "layers_passed": [
+        "read",
+        "pynwb_schema",
+        "pynwb_core",
+        "integrity",
+        "nwbinspector",
+        "dandi"
+      ],
+      "n_units": 4,
+      "n_trials": 0
+    },
+    {
+      "work": "agsdr",
+      "series": "S7",
+      "seed": 7001,
+      "nwb_path": "works/agsdr/data/agsdr_sim_0519.nwb",
+      "certificate_path": "works/agsdr/data/agsdr_nwb_dandi_certificate.json",
+      "nwb_sha256": "fac0b902b13ddfc08f0638a387511d26460195f4d88fef85010b3b303107163a",
+      "nwb_bytes": 240992,
+      "dandi_ready": true,
+      "layers_passed": [
+        "read",
+        "pynwb_schema",
+        "pynwb_core",
+        "integrity",
+        "nwbinspector",
+        "dandi"
+      ],
+      "n_units": 20,
+      "n_trials": 0
+    },
+    {
+      "work": "integrated",
+      "series": "S8",
+      "seed": 9121,
+      "nwb_path": "works/integrated/data/integrated_sim_0519.nwb",
+      "certificate_path": "works/integrated/data/integrated_nwb_dandi_certificate.json",
+      "nwb_sha256": "0e0eeed8cb5f602a23efddd2c00a0f7670b13381b9cb2d50d77d68b573d32937",
+      "nwb_bytes": 245248,
+      "dandi_ready": true,
+      "layers_passed": [
+        "read",
+        "pynwb_schema",
+        "pynwb_core",
+        "integrity",
+        "nwbinspector",
+        "dandi"
+      ],
+      "n_units": 20,
+      "n_trials": 0
+    }
+  ]
+}
