@@ -3709,6 +3709,21 @@
    "path": "results/omission_theory/omission_felt_force_rate_check_2026-12-25.json",
    "blob": "ef6dae1d601bc3721a6b39bda832a08b3f96571c",
    "sealed_in": "c98c2906"
+  },
+  {
+   "path": "results/fixation_dms/fixation_dms_v5.json",
+   "blob": "b98014573f5b8b9d91ee6eecadf3102c4824036b",
+   "sealed_in": "67cce95d"
+  },
+  {
+   "path": "results/fixation_oglo/fixation_oglo_7area_stage6f_v1.json",
+   "blob": "1f45b3c6cdaaf1d9ee2d0c18d679b1db7b175b58",
+   "sealed_in": "67cce95d"
+  },
+  {
+   "path": "results/fixation_boat/fixation_unified_parity_v4.json",
+   "blob": "c74bd5687112976f3d2bdd3152725aee1d5f0aeb",
+   "sealed_in": "67cce95d"
   }
  ]
 }

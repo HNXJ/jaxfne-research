@@ -39,6 +39,7 @@ def simulate_7area_trial_batch(
     use_omit_persev_cancel: bool | None = None,
     use_dms_dynamic_gate: bool | None = None,
     use_stf_aware_omit_v4: bool | None = None,
+    use_subcritical_wm_v5: bool | None = None,
 ) -> dict[str, np.ndarray]:
     """Run a batch of seeds in parallel via ``jax.vmap`` + ``jax.lax.scan``.
 
@@ -105,11 +106,13 @@ def simulate_7area_trial_batch(
     flag_omit_cancel = bool(cfg.use_omit_persev_cancel if use_omit_persev_cancel is None else use_omit_persev_cancel)
     flag_dms_dyn = bool(cfg.use_dms_dynamic_gate if use_dms_dynamic_gate is None else use_dms_dynamic_gate)
     flag_omit_v4 = bool(cfg.use_stf_aware_omit_v4 if use_stf_aware_omit_v4 is None else use_stf_aware_omit_v4)
+    flag_wm_v5 = bool(cfg.use_subcritical_wm_v5 if use_subcritical_wm_v5 is None else use_subcritical_wm_v5)
     use_dual_pe = jnp.float32(1.0 if flag_dual_pe else 0.0)
     use_dms_cal = jnp.float32(1.0 if flag_dms_cal else 0.0)
     use_omit_cancel = jnp.float32(1.0 if flag_omit_cancel else 0.0)
     use_dms_dyn = jnp.float32(1.0 if flag_dms_dyn else 0.0)
     use_omit_v4 = jnp.float32(1.0 if flag_omit_v4 else 0.0)
+    use_wm_v5 = jnp.float32(1.0 if flag_wm_v5 else 0.0)
 
     # Hierarchical NMDA timescales (Murray et al. 2014: V1 ~180 ms -> PFC ~750 ms) when WM gate enabled
     h_weights = np.array([(kk / max(1, n_k - 1)) ** 2 for kk in range(n_k)], dtype=np.float32)
@@ -130,11 +133,11 @@ def simulate_7area_trial_batch(
     g_nmda_mod = jnp.float32(g_nmda_base * g_da_nmda)
     g_gabaa_mod = jnp.float32(g_gabaa_base * g_da_gabaa)
     g_nmda_k_arr = jnp.asarray(
-        [g_nmda_base * (1.0 + float(h_weights[kk]) * (g_da_nmda - 1.0)) if (flag_wm_gate or flag_dms_cal or flag_dms_dyn) else (g_nmda_base * g_da_nmda) for kk in range(n_k)],
+        [g_nmda_base * (1.0 + float(h_weights[kk]) * (g_da_nmda - 1.0)) if (flag_wm_gate or flag_dms_cal or flag_dms_dyn or flag_wm_v5) else (g_nmda_base * g_da_nmda) for kk in range(n_k)],
         dtype=jnp.float32,
     )
     g_gabaa_k_arr = jnp.asarray(
-        [g_gabaa_base * (1.0 + float(h_weights[kk]) * (g_da_gabaa - 1.0)) if (flag_wm_gate or flag_dms_cal or flag_dms_dyn) else (g_gabaa_base * g_da_gabaa) for kk in range(n_k)],
+        [g_gabaa_base * (1.0 + float(h_weights[kk]) * (g_da_gabaa - 1.0)) if (flag_wm_gate or flag_dms_cal or flag_dms_dyn or flag_wm_v5) else (g_gabaa_base * g_da_gabaa) for kk in range(n_k)],
         dtype=jnp.float32,
     )
     d2_gate = jnp.float32(mod.g_da_d2_gate_mult)
@@ -354,7 +357,11 @@ def simulate_7area_trial_batch(
                     if kk == 0:
                         ff_f = 9.5 * u_t * (0.55 + 0.45 * std_eff)
                     else:
-                        ff_f = jnp.where(use_wm_gate > 0.5, 0.72 * r_f[kk - 1], 0.55 * r_f[kk - 1])
+                        ff_f = jnp.where(
+                            use_wm_v5 > 0.5,
+                            0.90 * jnp.maximum(0.0, r_f[kk - 1] - 4.0),
+                            jnp.where(use_wm_gate > 0.5, 0.72 * r_f[kk - 1], 0.55 * r_f[kk - 1]),
+                        )
                     mean_other = (jnp.sum(r_f[kk]) - r_f[kk]) / max(1.0, float(n_f - 1))
                     # Legacy path vs WM hierarchy WTA distractor gate (DMS-1, Seamans & Yang 2004 D1/D2)
                     rec_wm_leg = use_nmda * (0.72 * g_nmda_mod * s_nmda[kk]) * (0.35 + 0.65 * use_stf * u_stf[kk])
@@ -398,17 +405,22 @@ def simulate_7area_trial_batch(
                         * jnp.maximum(0.35, 1.0 - 0.55 * a_wm[kk])
                     )
                     rec_wm_cal = use_nmda * (0.72 * g_nm_k * s_nmda[kk]) * (0.35 + 0.65 * use_stf * u_stf[kk])
+                    rec_wm_v5 = use_nmda * (0.95 * hk * g_nm_k * s_nmda[kk]) * (0.35 + 0.65 * use_stf * u_stf[kk])
                     lat_inh_hier = (0.18 + 0.32 * hk * g_ga_k) * jnp.maximum(0.0, mean_other - 4.5)
                     lat_inh_cal = (0.18 + 0.16 * g_ga_k) * jnp.maximum(0.0, mean_other - 4.5)
                     rec_wm = jnp.where(
-                        use_wm_gate > 0.5,
-                        rec_wm_hier,
-                        jnp.where((use_dms_cal > 0.5) | (use_dms_dyn > 0.5), rec_wm_cal, rec_wm_leg),
+                        use_wm_v5 > 0.5,
+                        rec_wm_v5,
+                        jnp.where(
+                            use_wm_gate > 0.5,
+                            rec_wm_hier,
+                            jnp.where((use_dms_cal > 0.5) | (use_dms_dyn > 0.5), rec_wm_cal, rec_wm_leg),
+                        ),
                     )
                     lat_inh = jnp.where(
                         use_wm_gate > 0.5,
                         lat_inh_hier,
-                        jnp.where((use_dms_cal > 0.5) | (use_dms_dyn > 0.5), lat_inh_cal, lat_inh_leg),
+                        jnp.where((use_dms_cal > 0.5) | (use_dms_dyn > 0.5) | (use_wm_v5 > 0.5), lat_inh_cal, lat_inh_leg),
                     )
                     if kk == n_k - 1:
                         omit_id_base = use_trans * gate_omit * 4.5 * pred_p_hold_n
@@ -420,10 +432,18 @@ def simulate_7area_trial_batch(
                             10.0 * pred_p_hold_n
                             - (1.0 - pred_p_hold_n) * (7.5 * rec_wm + 4.0 * jnp.clip(s_nmda[kk], 0.0, 1.5))
                         )
+                        omit_id_v5 = use_trans * gate_omit * (
+                            10.0 * pred_p_hold_n
+                            - (1.0 - pred_p_hold_n) * (ff_f_gated + 7.5 * rec_wm + 3.0 * jnp.clip(s_nmda[kk], 0.0, 1.5))
+                        )
                         omit_id_boost = jnp.where(
-                            use_omit_v4 > 0.5,
-                            omit_id_v4,
-                            jnp.where(use_omit_cancel > 0.5, omit_id_cancel, omit_id_base),
+                            (use_omit_v4 > 0.5) & (use_wm_v5 > 0.5),
+                            omit_id_v5,
+                            jnp.where(
+                                use_omit_v4 > 0.5,
+                                omit_id_v4,
+                                jnp.where(use_omit_cancel > 0.5, omit_id_cancel, omit_id_base),
+                            ),
                         )
                     else:
                         omit_id_boost = 0.0
