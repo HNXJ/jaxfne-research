@@ -1,6 +1,6 @@
 # Seal: OM-SPK-1, spiking omission circuit, pilot (OPEN-86), 2026-12-25
 
-**Status: DRAFT, not sealed.** Open: the reviewer's own paired leak test on the GPU. The pilot may not start from this version.
+**Status: SEALED** by the commit that adds this line. The pilot starts only after the outside reviewer's ACCEPT of that commit.
 
 Authority: HN's rulings of 2026-12-24 and 2026-12-25, recorded in [`OMISSION_SETTINGS_AMENDMENT_2026-12-25.md`](OMISSION_SETTINGS_AMENDMENT_2026-12-25.md). HN approved the work through the pilot: **one pilot seed on vlix**, to measure memory, run time and stability, with no scientific claim. This plan chose seed 8018. The eight-seed development run is **not** approved. The pilot starts only after an outside reviewer accepts this file at a named commit.
 
@@ -40,7 +40,8 @@ Claim the pilot is to support: **the circuit is stable, learns the push, and fit
   | slow memory | exactly 0 | −0.067 ± 0.011, −0.028 ± 0.009 |
   | all | −0.001 ± 0.008, +0.003 ± 0.008 | −0.068 ± 0.008, −0.025 ± 0.010 |
 
-  So no path other than the slow memory carries context in the code. Without memory, spike timing left over from the last trial makes single trials differ by up to 0.04, and this averages out. The margin for the mean, a 95% interval inside ±0.02, was set after the reviewer's probe above had been seen and before any paired result.
+  The zeros are exact at full precision (three draws checked). So no path other than the slow memory carries context in the code. Without memory, spike timing left over from the last trial makes single trials differ by up to 0.04, and this averages out. The margin for the mean, a 95% interval inside ±0.02, was set after the reviewer's probe above had been seen and before any paired result.
+- The reviewer's paired leak test, vlix GPU, first version of the model, same seed and weights, no learning: 20 repeats of [intact trial, `AAAO`] per history, paired by noise. Mean difference with 95% interval, `E_A` and `E_B`: without memory +0.002 (−0.007 to +0.012) and −0.001 (−0.007 to +0.005), **inside the margin**; `force_only`, the positive control, −0.110 (−0.119 to −0.100) and −0.040 (−0.052 to −0.027). An exact repeat gave 0. Limits: one wiring, one random readout, and strict alternation of intact and omitted trials. Trained weights can scale noise and any leak differently.
 - The scripts and outputs of these checks are in [`om_spk1_build_checks/`](om_spk1_build_checks/).
 - Rate level: the smoke case of the amendment, and `results/omission_theory/omission_felt_force_rate_check_2026-12-25.json`. In the push-only arm the circuit feels the push 50 ms after it starts, which works as a late cue. At rate level the context difference is then `d_A` 0.18 and `d_B` 0.14, with the memory times scaled to the new grid, and 0.10 and 0.08 without scaling. With 100 ms instead of 50 ms they are 0.22 and 0.16, and 0.15 and 0.10 without scaling. These values led to the scaled times. **The check used the trial schedule of seed 8018**, so one model choice was made on the pilot seed's own schedule, at rate level.
 
@@ -105,7 +106,7 @@ S1–S6 are checked by `stop_rules` in the model code, per arm, on the frozen te
 | S6 | the readout weights change after training |
 | S7 | the session is killed, crashes, or passes 90 minutes from its start record |
 
-S4 tests two normal-like values at 3 standard errors, so it fires by chance in roughly 1% of sessions. If it fires, the leak is looked for before anything else, in the code and with build seed 0.
+S4 tests two normal-like values at 3 standard errors, so it fires by chance in roughly 1% of sessions. With the trial-to-trial SD of the leak test (0.026 and 0.021) and 12 trials per context, it can fire only for differences above about 0.03. S4 not met is therefore no proof that there is no leak. If it fires, the leak is looked for before anything else, in the code and with build seed 0.
 
 **One run.** The runner first runs two intact trials with build seed 0, so that memory and compile faults appear before the session. It then writes a start record and begins. It refuses to begin if a start record or a result exists. A second start record lies outside every clone, in `~/.local/share/jomission/` on the host, so another clone cannot run the session again. The preflight shows that the model compiles and fits; the session itself compiles again. A failure before the start record may be repeated; any failure after it is S7 and is not repeated without HN's word.
 

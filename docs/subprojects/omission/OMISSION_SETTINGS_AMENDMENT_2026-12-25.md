@@ -53,7 +53,7 @@ Approved by HN on 2026-12-25 through stage 2. The sealed version, with stop rule
 | Stage | Content | State |
 |---|---|---|
 | 0. Build | Spiking circuit `jomission/omission/spiking_v1.py`; schematic and first raster before the operating point was set | done |
-| 1. Seal | Arms, comparisons, stop rules and verdict sentences, reviewed and pushed before any run | second version drafted after two reviews; time limit and acceptance pending |
+| 1. Seal | Arms, comparisons, stop rules and verdict sentences, reviewed and pushed before any run | second version sealed after two reviews; outside acceptance pending |
 | 2. Pilot | Seed 8018, all arms: memory, run time and stability; no claim | approved; after the review |
 | 3. Development | Seeds 8018–8025, all arms | **not approved**; HN decides after the pilot |
 
