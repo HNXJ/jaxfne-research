@@ -34,6 +34,6 @@ The branch also changed one shared jaxfne file, `scripts/record_hashes.json`: tw
 
 ## What the move breaks
 
-- The three scripts find the jaxfne repository root from their own location, so they do not run from here. They are kept as a record. They must be adapted, as new files, before any run.
+- The three scripts were written for the jaxfne tree: they find the repository root from their own location. Do not run them from here. They would import whatever source copy of jaxfne is on the path and write their output into the wrong folder. They are kept as a record; a run needs adapted copies, as new files.
 - Paths inside the original documents are jaxfne paths.
 - `calibration.json`, named in `original/README.md` as an output of the calibration step, was never committed.
