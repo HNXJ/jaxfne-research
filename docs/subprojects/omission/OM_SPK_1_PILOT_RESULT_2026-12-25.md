@@ -26,6 +26,23 @@ S5 says nothing about a learned sequence: the arm without memory also stays belo
 
 The 0.04 GB is JAX's own peak count (35.5 MB). The outside reviewer measured 0.14 GB for the process before the pilot.
 
+## Also reported
+
+The plan's section 5 asks for these. "SD" is over the 12 omitted trials of a context.
+
+| | `cue_and_force` | `force_only` | `cue_only` | no memory |
+|---|---|---|---|---|
+| Highest rate in any 50 ms, E / PV (Hz) | 16.5 / 47.8 | 11.5 / 38.8 | 22.2 / 57.2 | 4.5 / 23.6 |
+| SD of `E_A`, `E_B` after `AAAA` | 0.028, 0.012 | 0.044, 0.028 | 0, 0 | 0.012, 0.020 |
+| SD of `E_A`, `E_B` after `AAAB` | 0.021, 0.013 | 0.036, 0.025 | 0, 0 | 0.018, 0.022 |
+| Control block, mean `E_A`, `E_B` (6 omissions) | −0.040, +0.144 | −0.053, +0.328 | 0, 0 | −0.096, −0.002 |
+| Control block, context state, lowest to highest | 0.05–0.49 | 0.04–0.38 | 0.05–0.61 | 0 |
+| Intact error, training blocks 1 and 2 | 0.45, 0.42 | 0.48, 0.46 | – | 0.36, 0.35 |
+| Intact error, training blocks 15 and 16 | 0.08, 0.13 | 0.19, 0.23 | – | 0.27, 0.27 |
+| Intact error, the 4 test blocks | 0.09, 0.12, 0.09, 0.12 | 0.22, 0.21, 0.22, 0.22 | – | 0.26, 0.27, 0.26, 0.26 |
+
+Odd blocks are `AAAA`, even blocks `AAAB`. Every block and trial is in the result file.
+
 ## Omitted trials, described
 
 Mean over 12 omitted trials per context. `E` is the motor impulse in slot 4, `P` the integral of the predicted force alone; both along A and B.
@@ -39,13 +56,14 @@ Mean over 12 omitted trials per context. `E` is the motor impulse in slot 4, `P`
 | `cue_and_force_no_memory` | `AAAA` | −0.080 | +0.014 | +0.042 | +0.022 |
 | | `AAAB` | −0.090 | −0.003 | +0.011 | +0.025 |
 
+- The signs and sizes of these differences are not evidence for prediction. This is one seed, and the memory alone makes the contexts differ, even with random weights (plan, sections 2 and 5).
 - For the predicted force alone, `d_A` and `d_B` are +0.363 and +0.186 (`cue_and_force`) and +0.510 and +0.287 (`force_only`).
-- **After `AAAA` the predicted force is larger along B than along A.** The two contexts differ in the expected direction, but the prediction itself is not the right one for `AAAA`. This holds in all 12 omitted trials of both arms. On intact `AAAA` trials the prediction does point along A (1.79 against 0.46 with the cue, 1.24 against 0.86 without). The sealed measures `d_A` and `d_B` do not show this. A full push has an integral of 2.5, so all of these predictions are also small.
+- **After `AAAA` the predicted force is larger along B than along A.** The prediction itself is therefore not the right one for `AAAA`. This holds in all 12 omitted trials, in `cue_and_force` and in `force_only`. On intact `AAAA` trials the prediction does point along A (1.79 against 0.46 with the cue, 1.24 against 0.86 without). The sealed measures `d_A` and `d_B` do not show this. A full push has an integral of 2.5, so all of these predictions are also small.
 
 ## Limits
 
 - One seed. The standard errors above are over trials of one session and say nothing about other seeds.
-- The machine was busy: load 53.7 at launch and 63.5 at the end (1-minute averages), GPU memory in use by others about 4 GB. The run time is for that state.
+- The machine was busy: load 53.7 at launch and 63.5 at the end (1-minute averages), GPU memory in use by others about 4 GB. The run time is for that state. These values are from the launch log on vlix, which is not in the repository.
 - The stored per-trial arrays do not name their rows. The row order is `cue_and_force`, `force_only`, `cue_only`, `cue_and_force_no_memory`. The differences recomputed from them match the stored ones.
 - Weights were not stored per trial, so the atlas has no weight panel.
 

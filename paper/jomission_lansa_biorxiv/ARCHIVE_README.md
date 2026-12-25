@@ -17,7 +17,7 @@ The simulations ran in [JaxFNE](https://doi.org/10.5281/zenodo.21448155) 0.5.8 (
 
 ## Left out
 
-These tables come from other groups under terms that do not clearly allow passing them on. Nearly all simulation scripts read `lansa_lfp_Y.json` when they start, so they do not run until it is added; some also need the macaque counts. With the files put back, every script here loads and the version check passes (tested 2026-12-25 with JaxFNE 0.5.19).
+These tables come from other groups under terms that do not clearly allow passing them on. Nearly all simulation scripts read `lansa_lfp_Y.json` when they start, so they do not run until it is added; some also need the macaque counts. With the files put back, every script here can be imported and the version check passes (tested 2026-12-25 with JaxFNE 0.5.19).
 
 | File | Where to get it |
 |---|---|
@@ -27,6 +27,8 @@ These tables come from other groups under terms that do not clearly allow passin
 | `results/anatomy/chen2023_summary.json`, `results/anatomy/macaque_population_tensor.json` | derived from Chen et al. (2023), https://doi.org/10.1016/j.cell.2023.06.009, and its data portal |
 
 `scripts/build_lansa_v6_1.py` corrected v6.1 from version 6, which is in the GitHub repository and not here.
+
+`P0`, `P1`, `P1b` and `P2` do not run to the end from this archive. `P0` takes stock of older files (reference runs and figures of version 2.12), and the other three record checksums of plans that also cover unrelated studies. Those files are in the GitHub repository. The scripts are here because later ones import them.
 
 ## Licence
 

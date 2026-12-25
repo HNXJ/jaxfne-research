@@ -55,6 +55,8 @@ def test_missing_names_every_blank_required_field() -> None:
     for flag in ("authors_final", "ai_use_approved"):
         (only,) = b.missing(FILLED | {flag: False})
         assert only.startswith(flag)
+    for link in ("https://doi.org/10.5281/zenodo.0", "doi.org/10.5281/zenodo.0"):
+        assert [m[:11] for m in b.missing(FILLED | {"archive_doi": link})] == ["archive_doi"]
     assert b.missing(FILLED | {"authors": [FILLED["authors"][0] | {"name": " "}]}) == ["authors[1].name"]
 
 
@@ -118,10 +120,10 @@ def test_archive_selection_follows_imports_and_withholds_other_groups_tables() -
     tracked = set(a.git("ls-files").decode().splitlines())
     read = {p: (ROOT / p).read_text(encoding="utf-8") for p in tracked if p.endswith(".py")}
     paths = set(a.select(tracked, read))
-    assert not paths & a.WITHHELD and a.WITHHELD <= tracked
+    assert not paths & (a.WITHHELD | a.MIXED_PLANS) and a.WITHHELD | a.MIXED_PLANS <= tracked
     assert {"scripts/run_lansa_p19_mouse_allen_comparison.py", "results/lansa_divergence/lansa_p19_mouse_allen_v1.json",
             "docs/laminar_motif/data/allen_v1_blocks.json", "scripts/import_lansa_lfp.py", "manifests/harness/jaxfne_reference.json",
-            "docs/programme/SPEC_P0_P1_REFERENCE_REORIENTATION_2026-12-14.md", "LICENSE", "THIRD_PARTY.md"} <= paths
+            "docs/programme/SPEC_LANSA_P16_IH_RESONANCE.md", "LICENSE", "THIRD_PARTY.md"} <= paths
     for p in paths:
         if p.endswith(".py"):
             assert a.imported(read[p], tracked, p) <= paths

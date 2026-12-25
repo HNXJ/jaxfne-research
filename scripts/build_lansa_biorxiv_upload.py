@@ -49,6 +49,8 @@ def missing(f: dict[str, Any]) -> list[str]:
         out.append("one corresponding author with an email")
     out += [k for k, _ in STATEMENTS if k not in OPTIONAL and not f[k].strip()]
     out += [k for k in ("licence", "subject_category", "article_type", "archive_doi") if not f[k].strip()]
+    if f["archive_doi"].strip() and not f["archive_doi"].strip().startswith("10."):
+        out.append("archive_doi (the DOI alone, such as 10.5281/zenodo.123, not a link)")
     return out
 
 
@@ -100,8 +102,6 @@ def build(f: dict[str, Any], out_pdf: Path) -> None:
 
 def main() -> int:
     f = json.loads(FIELDS.read_text(encoding="utf-8"))
-    if "/doi.org/" in f["archive_doi"]:
-        raise SystemExit("archive_doi takes the DOI alone, such as 10.5281/zenodo.123")
     blanks = missing(f)
     if blanks:
         print("NOT BUILT. Blank or provisional in AUTHOR_FIELDS.json:\n  " + "\n  ".join(blanks))

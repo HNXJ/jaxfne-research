@@ -8,9 +8,11 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
 import omission_spk1_atlas as atlas  # noqa: E402
+
+from jomission.omission import spiking_v1 as m  # noqa: E402
 
 R = json.loads(atlas.PILOT.read_text(encoding="utf-8"))
 
@@ -28,4 +30,4 @@ def test_the_session_is_the_sealed_one() -> None:
     assert R["head"] == R["seal_commit"] == start["head"] == "8928c7a689119c35a249dd6a36019025eb18b7b9"
     assert (R["seed"], len(R["trials"]), R["phase"].count("test")) == (8018, 840, 160)
     assert not R["empirical_omission_data_accessed"] and not R["S7_runtime_exceeded"]
-    assert all(a["stop"] == [] for a in R["arms"].values())
+    assert all(a["stop"] == m.stop_rules(arm, a) == [] for arm, a in R["arms"].items())
