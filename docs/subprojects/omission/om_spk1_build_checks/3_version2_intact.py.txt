@@ -1,0 +1,38 @@
+"""Version check on INTACT trials only: seed 0, then once on seed 1 if seed 0 passes. Limits: S2, S3, S5 as sealed. Usage: ETA"""
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path.cwd()))
+from jomission.omission import spiking_v1 as m
+from jomission.paradigm import omission_protocol as op
+
+p, c, arms, NT = op.OmissionProtocol(), m.SpikingConfig(), list(m.ARMS), m.N_TRAIN_BLOCKS
+trials = [(s, s) for b in range(NT + 4) for s in [p.contexts[b % 2]] * p.block_trials]
+assert not any("O" in s for s, _ in trials)
+print("eta", c.eta, "training blocks", NT, flush=True)
+for seed in (0, 1):
+    t = time.time()
+    _, o = m.run_trials(p, c, trials, [i < NT * p.block_trials for i in range(len(trials))], wiring_seed=seed, arms=arms)
+    ok = True
+    print("build seed", seed, "seconds", round(time.time() - t))
+    for i, a in enumerate(arms):
+        def res(b, part):
+            s = slice(b * p.block_trials, (b + 1) * p.block_trials)
+            d = o["force2" + part][i][s].sum()
+            return round(float(o["err2" + part][i][s].sum() / d), 3) if d else None
+        te = slice(NT * p.block_trials, None)
+        w, s4 = [res(b, "") for b in range(NT + 4)], [res(b, "_slot4") for b in range(NT + 4)]
+        e, v, sat = o["rate_e_hz"][i][te], o["rate_pv_hz"][i][te], float(o["sat_slot4"][i][te].mean())
+        print(a, "\n  whole", w, "\n  slot4", s4, "\n  slots1-3 frozen", [round((x - .25 * y) / .75, 3) if x else None for x, y in zip(w[NT:], s4[NT:])],
+              "\n  E", round(float(e.min()), 1), round(float(e.max()), 1), "PV", round(float(v.min()), 1), round(float(v.max()), 1),
+              "peak50", o["peak_e_hz"][i][te].max(), o["peak_pv_hz"][i][te].max(), "sat4", round(sat, 4),
+              "W", np.round(o["W_norm"][i][::160], 2).tolist(), flush=True)
+        ok &= e.min() >= .5 and e.max() <= 30 and v.min() >= 5 and v.max() <= 80 and sat <= .05
+        if m.ARMS[a]["force"] and m.ARMS[a]["memory"]:
+            ok &= max(w[NT:] + s4[NT:]) < .5
+    print("PASS" if ok else "FAIL", "seed", seed, flush=True)
+    if not ok:
+        break

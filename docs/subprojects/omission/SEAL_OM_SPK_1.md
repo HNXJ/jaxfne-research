@@ -1,6 +1,6 @@
 # Seal: OM-SPK-1, spiking omission circuit, pilot (OPEN-86), 2026-12-25
 
-**Status: DRAFT, not sealed.** Open: the reviewer's paired leak test (section 2). The pilot may not start from this version.
+**Status: DRAFT, not sealed.** Open: the reviewer's own paired leak test on the GPU. The pilot may not start from this version.
 
 Authority: HN's rulings of 2026-12-24 and 2026-12-25, recorded in [`OMISSION_SETTINGS_AMENDMENT_2026-12-25.md`](OMISSION_SETTINGS_AMENDMENT_2026-12-25.md). HN approved the work through the pilot: **one pilot seed on vlix**, to measure memory, run time and stability, with no scientific claim. This plan chose seed 8018. The eight-seed development run is **not** approved. The pilot starts only after an outside reviewer accepts this file at a named commit.
 
@@ -28,7 +28,20 @@ Claim the pilot is to support: **the circuit is stable, learns the push, and fit
   | | | `force_only` | 0.18 / 0.40 | 0.15 / 0.24 | not met |
 
   Version 1 re-learned every block and overwrote the other context. The limit of 0.5, and at most three further versions, were fixed before its result was read. Version 2 was fixed before it ran, from a diagnosis on the same kind of trials: a shared least-squares readout reaches 0.02–0.15, so the features can hold both contexts; and the averaged learning rule was computed for rates 0.02–5 per second and 8, 16 or 32 blocks. Seed 1 was run once, as a check, with nothing changed after it.
-- Omitted trials: the untrained circuit (weights zero), in unit tests of the plant; and one probe by the reviewer with fixed random weights, no learning, build seed 0. The weights were drawn once (normal, SD 0.02, chosen freely) and used in all arms. One `AAAO` followed four intact `AAAA` or four intact `AAAB` trials, with the same noise. `E_A` and `E_B` after `AAAA` minus after `AAAB`: `cue_and_force` −0.232, −0.168; `force_only` −0.161, −0.081; `cue_only` −0.220, −0.110; without memory −0.008, +0.004. **No omission response of a trained spiking circuit has been seen.**
+- Omitted trials: the untrained circuit (weights zero), in unit tests of the plant; the leak test below; and one probe by the reviewer with fixed random weights, no learning, build seed 0. The weights were drawn once (normal, SD 0.02, chosen freely) and used in all arms. One `AAAO` followed four intact `AAAA` or four intact `AAAB` trials, with the same noise. `E_A` and `E_B` after `AAAA` minus after `AAAB`: `cue_and_force` −0.232, −0.168; `force_only` −0.161, −0.081; `cue_only` −0.220, −0.110; without memory −0.008, +0.004. **No omission response of a trained spiking circuit has been seen.**
+- Leak test, build seed 0, the same random weights, no learning, 20 noise draws. The same `AAAO` followed one intact `AAAA` or `AAAB` trial, and parts of the state were set equal at its start. Mean difference `E_A`, `E_B` with 95% interval:
+
+  | State left as its history made it | Without memory | `force_only` |
+  |---|---|---|
+  | none | exactly 0 | exactly 0 |
+  | cells (voltages, synapses, spike traces) | −0.001 ± 0.008, +0.003 ± 0.008 | +0.004 ± 0.007, −0.004 ± 0.009 |
+  | delay lines | exactly 0 | exactly 0 |
+  | boat | below 0.0001 | +0.0002, −0.0001 |
+  | slow memory | exactly 0 | −0.067 ± 0.011, −0.028 ± 0.009 |
+  | all | −0.001 ± 0.008, +0.003 ± 0.008 | −0.068 ± 0.008, −0.025 ± 0.010 |
+
+  So no path other than the slow memory carries context in the code. Without memory, spike timing left over from the last trial makes single trials differ by up to 0.04, and this averages out. The margin for the mean, a 95% interval inside ±0.02, was set after the reviewer's probe above had been seen and before any paired result.
+- The scripts and outputs of these checks are in [`om_spk1_build_checks/`](om_spk1_build_checks/).
 - Rate level: the smoke case of the amendment, and `results/omission_theory/omission_felt_force_rate_check_2026-12-25.json`. In the push-only arm the circuit feels the push 50 ms after it starts, which works as a late cue. At rate level the context difference is then `d_A` 0.18 and `d_B` 0.14, with the memory times scaled to the new grid, and 0.10 and 0.08 without scaling. With 100 ms instead of 50 ms they are 0.22 and 0.16, and 0.15 and 0.10 without scaling. These values led to the scaled times. **The check used the trial schedule of seed 8018**, so one model choice was made on the pilot seed's own schedule, at rate level.
 
 ## 3. Model
@@ -120,6 +133,7 @@ Not approved, and written here so that the pilot cannot shape them. Seeds 8018�
 
 1. A control with the memory present and the contexts mixed during learning. A learned prediction loses its context difference there; another effect of the trace does not.
 2. A cue of graded reliability, which would trace the range between push-only and a perfect cue.
+3. The same circuit on the same trials before learning, as a baseline, so that the change by learning can be measured.
 
 ## 9. Execution
 

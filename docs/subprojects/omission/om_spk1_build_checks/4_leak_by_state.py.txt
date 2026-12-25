@@ -1,0 +1,41 @@
+"""Which part of the state carries history into the same AAAO trial? Build seed 0, fixed random readout, no learning.
+Inputs of the omitted trial are identical after both histories, so states are set equal at its start."""
+import sys
+from pathlib import Path
+
+import jax.numpy as jnp
+import numpy as np
+
+sys.path.insert(0, str(Path.cwd()))
+from jomission.omission import spiking_v1 as m
+from jomission.paradigm import omission_protocol as op
+
+p, c, arms, N = op.OmissionProtocol(), m.SpikingConfig(), ["cue_and_force_no_memory", "force_only"], 20
+w0 = m.wire(c, 0)
+m.wire = lambda cfg, seed: w0  # wiring of build seed 0; the number passed below only draws the noise
+W = jnp.asarray(np.random.default_rng(3).normal(0, 0.02, (2, c.n_e + 1)), jnp.float32)
+GROUPS = {"cells": ("v", "ref", "ga", "gi", "r"), "delays": ("sense", "err", "r_hist"), "boat": ("x", "xv"), "memory": ("z", "ctx")}
+s0 = m.initial_state(p, c)
+assert set(sum(GROUPS.values(), ())) | {"W"} == set(s0)
+s0["W"] = W
+s0 = {k: jnp.broadcast_to(v, (2, *v.shape)) for k, v in s0.items()}
+
+
+def omitted(st, noise):
+    return m.run_trials(p, c, [("AAAO", "AAAA")], [False], wiring_seed=noise, arms=arms, state=st)[1]["E"][:, 0]
+
+
+cases = {"all equal": (), **{k: (k,) for k in GROUPS}, "all but memory": ("cells", "delays", "boat"), "everything": tuple(GROUPS)}
+D = {k: [] for k in cases}
+for i in range(N):
+    A, B = (m.run_trials(p, c, [(s, s)], [False], wiring_seed=100 + i, arms=arms, state=s0)[0] for s in ("AAAA", "AAAB"))
+    ref = omitted(A, 500 + i)
+    for name, groups in cases.items():
+        keys = {k for g in groups for k in GROUPS[g]}
+        D[name].append(ref - omitted({k: (B if k in keys else A)[k] for k in A}, 500 + i))
+print("E after AAAA minus after AAAB, omitted trial;", N, "noise draws; t(19) 95% interval")
+for name, d in D.items():
+    d = np.array(d, float)
+    mean, h = d.mean(0), 2.093 * d.std(0, ddof=1) / np.sqrt(N)
+    for a, arm in enumerate(arms):
+        print(f"{name:15s} {arm:24s} A {mean[a, 0]:+.4f} ± {h[a, 0]:.4f}  B {mean[a, 1]:+.4f} ± {h[a, 1]:.4f}  largest |d| {np.abs(d[:, a]).max():.4f}")
