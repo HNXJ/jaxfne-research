@@ -553,8 +553,8 @@
      "stage 3 (arm b) needs a separate yes from HN",
      "the light epochs of the open track stay unopened"
     ],
-    "procedure": "proposal in docs/subprojects/mechanism-contest/G3_RESULT.md: specification and criteria before code; solver on resting rates near chance, full solver clearly above the solver on all rates; then a new pilot plan to HN",
-    "acceptance": "a reviewed plan of the second pilot with the solver check passed, or a reviewed record that rate-matched tasks cannot be solved from these data",
+    "procedure": "proposal in docs/subprojects/mechanism-contest/G3_RESULT.md: specification and criteria before code; solver on resting rates near chance, full solver clearly above chance, and its margin over the solver on all rates reported; then a new pilot plan to HN",
+    "acceptance": "a reviewed plan of the second pilot with the solver check passed, or a reviewed record that tasks with uninformative resting rates cannot be solved from these data",
     "stop_condition": "the solver check fails; any agent run, and any change of the 4 to 8 rule, needs a new yes from HN; by the current rule a second pilot outside 4 to 8 ends track A",
     "artifacts_expected": [
      "docs/subprojects/mechanism-contest/G3_RUN.md",

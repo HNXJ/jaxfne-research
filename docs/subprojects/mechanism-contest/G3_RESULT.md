@@ -28,8 +28,8 @@ Size is the factor by which the parameter was multiplied (B over A).
 | 6 | `w_ie` | 1.37 | `w_ie` | 0.50 | 0.31 | 9,239 | 0.9 | 52.0 |
 | 7 | `w_ie` | 0.76 | `w_ie` | 0.62 | 0.23 | 22,721 | 2.4 | 264.0 |
 | 8 | `w_ie` | 1.26 | `w_ie` | 0.80 | 0.05 | 9,334 | 1.3 | 71.5 |
-| 9 | `w_ii` | 0.78 | `w_ii` | 0.37 | 0.51 | 21,266 | 3.0 | 245.5 |
-| 10 | `tau_i_ms` | 0.75 | `tau_i_ms` | 0.62 | 0.19 | 8,481 | 1.2 | 110.5 |
+| 9 | `w_ii` | 0.78 | `w_ii` | 0.37 | 0.51 | 21,266 | 2.9 | 245.5 |
+| 10 | `tau_i_ms` | 0.75 | `tau_i_ms` | 0.62 | 0.19 | 8,481 | 1.3 | 110.5 |
 | 11 | `tau_i_ms` | 0.71 | `tau_i_ms` | 0.58 | 0.23 | 28,053 | 2.3 | 176.0 |
 | 12 | none | | none | 0.25 | 0.66 | 5,281 | 0.2 | 0.0 |
 
@@ -44,7 +44,7 @@ The one task counted as wrong is a tie at the top; the rule asks for one strictl
 | Change of the two resting rates | 134 of 240 (0.56) | 204 of 240 (0.85) | 117 of 120 | 11 of 12 |
 | All 250 | 200 of 240 (0.83) | 226 of 240 (0.94) | 119 of 120 | 12 of 12 |
 
-The last row repeats the result of [G2B_RESULT.md](G2B_RESULT.md) exactly, as it should. The two rates come close to the full set at size 1.4, less so at 1.2, where chance is 0.17. That the agents succeeded for the same reason is inferred from their logs: all compared these rates, and several also used the responses to current. The test pairs had been opened before, for G2.
+The last row repeats the result of [G2B_RESULT.md](G2B_RESULT.md) exactly, as it should. The two rates come close to the full set at size 1.4, less so at 1.2. A guess among the six changes is right in 0.17. That the agents succeeded for the same reason is inferred from their logs: all compared these rates, and several also used the responses to current. The test pairs had been opened before, for G2.
 
 **The draw was a little easy.** Four of the eleven changes were of `tau_i_ms`, the kind the solver finds most easily, one was of `w_ee`, the hardest, and none of `w_ei`. The smallest change was a factor of 1.26, although sizes down to 1.2 were possible. Eleven changes all at least that large have a chance of about 2 %.
 
@@ -66,8 +66,8 @@ Make the resting rates uninformative, so that the answer has to come from the dy
 
 1. For every pair, unchanged ones included, draw a target for the resting rates of state B: the rates of state A times a random factor for excitatory and one for inhibitory cells, from one distribution for all seven answers. After the hidden change, adjust the background input of each cell class until the expected rates, not the counts of one recording, meet the target. Tell the agents that the background input may differ.
 2. The change of the resting rates then carries no information on the answer by construction. The question becomes which mechanism changed when the rates do not tell, which recordings under homeostatic regulation also raise.
-3. Before any agent sees a task, and at no token cost, solvers are trained on parts of the statistics: resting rates only (near chance, a check of the construction); all rates, those during current included; and all statistics (clearly above both). One more asks only whether anything changed. The adjusted input could itself give the mechanism away, through the variability or the gain of the cells, so a solver that is given the true inputs shows how much they carry.
-4. If the full solver is not clearly better, the tasks cannot be solved from these data and are dropped.
+3. Before any agent sees a task, and at no token cost, solvers are trained on parts of the statistics: resting rates only (near chance, a check of the construction); all rates, those during current included; and all statistics. One more asks only whether anything changed. The adjusted input could itself give the mechanism away, through the variability or the gain of the cells, so a solver that is given the true inputs shows how much they carry.
+4. If the full solver is not clearly above chance, the tasks cannot be solved from these data and are dropped. If it only ties the solver on all rates, the rates during current carry the answer, and whether such tasks are still worth giving is decided separately.
 5. A new acceptable range, preferably of the Brier score, is fixed from the solver's results before any agent run. It would replace the 4 to 8 of G3_SPEC.md, including its rule for ending track A, only with HN's yes. A solver trained on labelled pairs is only a rough guide to an untrained agent.
 
 Smaller changes or shorter recordings would also lower the score, but only by adding noise.
