@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ROOT_SCRIPTS = re.compile(
     r"scripts/((run|analyze)_lansa_(p\d|v5_)|build_lansa_v[56]|generate_(lansa_v5|p[4-8]_)|verify_lansa_v6"
     r"|import_lansa_|allen_v1_import|extract_chen2023)\w*\.py")
-WHOLE_FOLDERS = ("results/lansa_divergence/", "formal/lansa_lean/", "paper/jomission_lansa_v6_1/")
+WHOLE_FOLDERS = ("results/lansa_divergence/", "formal/lansa_lean/", "works/lansa/paper/")
 SINGLE_FILES = ("LICENSE", "THIRD_PARTY.md", "pyproject.toml", "manifests/environment.json",
                 "manifests/harness/jaxfne_reference.json",
                 "scripts/build_lansa_archive.py", "scripts/build_lansa_biorxiv_upload.py")
@@ -40,7 +40,7 @@ MIXED_PLANS = {f"docs/programme/SPEC_{n}_2026-12-14.md" for n in (
     "P0_P1_REFERENCE_REORIENTATION", "P1B_MECHANISTIC_RESOLUTION", "P2_HERRERA_AND_MULTIAREA_GLO")} | {
     "docs/laminar_motif/SPEC_PHASE8_FUNCTIONAL_DISCRIMINATION_2026-12-14.md"}
 NAMED = re.compile(r"docs/laminar_motif/(data/|SPEC_)|docs/programme/SPEC_|results/(anatomy|lansa_nulls)/")
-README = "paper/jomission_lansa_biorxiv/ARCHIVE_README.md"
+README = "works/lansa/info/biorxiv/ARCHIVE_README.md"
 
 
 def git(*args: str) -> bytes:

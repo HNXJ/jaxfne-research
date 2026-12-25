@@ -1,6 +1,6 @@
 # LANSA v6.1: bioRxiv submission package
 
-Prepared 2026-12-25 on HN's answers of 2026-12-24 and 2026-12-25 (OPEN-81, and the LANSA part of OPEN-88 item 1). HN reads v6.1 and uploads; nothing here has been submitted. The manuscript is [`../jomission_lansa_v6_1/`](../jomission_lansa_v6_1/); the frozen [`../jomission_lansa_v6/`](../jomission_lansa_v6/) is unchanged.
+Prepared 2026-12-25 on HN's answers of 2026-12-24 and 2026-12-25 (OPEN-81, and the LANSA part of OPEN-88 item 1). HN reads v6.1 and uploads; nothing here has been submitted. The manuscript is [`../../paper/`](../../paper/): the reviewed v6.1 of commit `fc99b63e`, which HN chose for upload on 2026-12-25. A later rewording (`895b9920`, with a ten-seed result on JaxFNE 0.5.19) is not part of it. The frozen v6 is in git history (`fc99b63e`, `paper/jomission_lansa_v6/`).
 
 A posted preprint gets a DOI and cannot be removed, only withdrawn with the original still readable ([bioRxiv FAQ](https://www.biorxiv.org/about/FAQ)).
 
@@ -49,7 +49,7 @@ The template `PROTO` and Figs. S1 and S2 use processed values, not raw recording
 | bioRxiv slot | File | State |
 |---|---|---|
 | Manuscript (one PDF) | `upload/LANSA_v6_1_main.pdf` | built by the command below once the fields are filled |
-| Supplemental material | [`upload/LANSA_v6_1_supplement.pdf`](upload/LANSA_v6_1_supplement.pdf) | ready; byte-identical to the v6.1 supplement |
+| Supplemental material | [`../../paper/supplement.pdf`](../../paper/supplement.pdf) | ready; the build copies it to `upload/` |
 
 ```bash
 python scripts/build_lansa_biorxiv_upload.py
@@ -69,14 +69,14 @@ HN's steps: make a new Zenodo upload, let Zenodo reserve a DOI, put it in `archi
 
 ## What v6.1 changes
 
-HN ruled on 2026-12-25 to correct the defects found in v6 before posting, with no new simulation. `scripts/build_lansa_v6_1.py` makes v6.1 from the frozen v6. It first redraws each figure from the stored receipts and requires a pixel-for-pixel match with v6, then applies the correction.
+HN ruled on 2026-12-25 to correct the defects found in v6 before posting, with no new simulation. `scripts/build_lansa_v6_1.py` made v6.1 from the frozen v6 (run it at `fc99b63e`). It first redraws each figure from the stored receipts and requires a pixel-for-pixel match with v6, then applies the correction.
 
 | # | Where | Correction |
 |---|---|---|
 | 1 | Fig. S12, inside the image | 28 theorems and T1–T14, with a line for T9–T14 (was 22 and T1–T8). |
 | 2 | §2.7, §3, Methods 13 | `P18` explains the baseline shift in part. Wiring explains 68.4% and iterations 1.4%; the last 30.2% is called what remains after two seeds are added, not a tested cause (was "reconciles 100%"). |
 | 3 | §3, limitations | A sixth limitation: superficial theta over alpha/beta is not reproduced in the isolated column (`P11`). |
-| 4 | Ref. 30 | Names commit `284b28e402f7` (was branch `dev`). The archive DOI goes in when HN has it. The code is under [MIT](../../LICENSE) (HN, 2026-12-25), with [exceptions](../../THIRD_PARTY.md). |
+| 4 | Ref. 30 | Names commit `284b28e402f7` (was branch `dev`). The archive DOI goes in when HN has it. The code is under [MIT](../../../../LICENSE) (HN, 2026-12-25), with [exceptions](../../../../THIRD_PARTY.md). |
 | 5 | Fig. S2A–B | Superficial depth is at the top, as in the other depth plots. |
 | 6 | Figs. S2C, 12A, S14D | Legends no longer cover bars; tick labels no longer run together. |
 | 7 | Refs. 10 and 29; supplement ref. 2 | Authors by initials (HN, 2026-12-25). |

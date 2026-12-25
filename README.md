@@ -56,7 +56,7 @@ Single-version portfolio index: [`works/README.md`](works/README.md) · Multidim
 
 | Programme | Directory | Current State & Frozen/Active SHA | Active Blockers / Holds | Historical 4-Reviewer Score (SHA-Pinned Only) |
 | --- | --- | --- | --- | --- |
-| **LANSA (v6)** | [`works/lansa/paper/`](works/lansa/paper/) | **FROZEN** (`a540020a`; verifier `b8d9aca7`) | Owner metadata, venue, `main` push | `99.25` (`99/99/100/99`) at `a540020a` |
+| **LANSA (v6.1)** | [`works/lansa/paper/`](works/lansa/paper/) | **Reviewed v6.1** (`fc99b63e`), HN's choice for bioRxiv | Author fields, archive DOI, upload (HN); `main` push | `99.25` (`99/99/100/99`) for v6 at `a540020a` |
 | **LANSA-SCZ** | [`works/lansa-scz/paper/`](works/lansa-scz/paper/) | **QUALIFIED** (`4fb2dc60`; verifier `b8d9aca7`) | `media-2.xlsx` (`SCZ-P0–P3`), metadata, `main` push | `99.25` (`99/99/100/99`) at `4fb2dc60` |
 | **Fixation-GLO** | [`works/fixation-glo/paper/`](works/fixation-glo/paper/) | **FROZEN** (`2f8b1ac9`; `25/25` SHA-256 manifest) | Owner decision packet `D1–D4` (metadata, venue, `main`) | *Unscored post-freeze* (stale pre-overhaul: `77.3` at `0eb0d40`) |
 | **AGSDR** | [`works/agsdr/paper/`](works/agsdr/paper/) | **QUALIFIED** (`4fb2dc60`; fix `5da126c7`) | Owner metadata, venue, `main` push | `99.00` (`98/99/100/99`) at `4fb2dc60` |
