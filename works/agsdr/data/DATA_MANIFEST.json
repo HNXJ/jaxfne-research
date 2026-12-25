@@ -1,0 +1,10 @@
+{
+  "work": "agsdr",
+  "series": "S7",
+  "layout_version": "works.v1",
+  "engine_authority": "jaxfne==0.5.19",
+  "sealed_legacy_roots": [
+    "formal/agsdr_lean/"
+  ],
+  "note": "Legacy sealed receipts stay at their original paths behind manifests/sealed_artifacts.json for immutable audit provenance."
+}

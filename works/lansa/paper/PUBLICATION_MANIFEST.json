@@ -1,0 +1,135 @@
+{
+  "schema_version": "lansa_v6_publication_manifest_v1",
+  "paper_dir": "works/lansa/paper",
+  "figure_refs_in_main_tex": 12,
+  "zero_type3_fonts_verified": true,
+  "zero_json_leaks_in_main_tex": true,
+  "files": {
+    "works/lansa/paper/figures/fig10_v6_p17b_phase_dipole_n5.png": {
+      "sha256": "41b10c779f296d78d09f81dea4757402a3cdeee0b4612421b92f335c04180273",
+      "bytes": 195824
+    },
+    "works/lansa/paper/figures/fig11_v6_p17c_causal_ablation.png": {
+      "sha256": "69c0fcc8cb9375308b8d60de13405bfd1626bef79c795672a5e0a320ee1c73f8",
+      "bytes": 204790
+    },
+    "works/lansa/paper/figures/fig12_v6_p19_mouse_vs_macaque.png": {
+      "sha256": "69918f6e75ae98083ab8513fe171b1870b60c3eca1d6078635f9ed9b8d2dc611",
+      "bytes": 232945
+    },
+    "works/lansa/paper/figures/fig1_architecture_overview.png": {
+      "sha256": "2113610ccc12edb36c539dbcb324aa52c7f24e8e730b878104a825a93cd9a0b6",
+      "bytes": 258076
+    },
+    "works/lansa/paper/figures/fig2_rate_matched_spiking_to_lfp.png": {
+      "sha256": "2db1a03b94d48177e8eaed2647b7d38ad4d854e37d406b10204c25a750e61293",
+      "bytes": 1080554
+    },
+    "works/lansa/paper/figures/fig3_angular_probe_and_2x2x2_celltypes.png": {
+      "sha256": "bff9523ef11b77a3a00f3d7fa185173fab424641940ecce8d6bdb39e3f98ac17",
+      "bytes": 515992
+    },
+    "works/lansa/paper/figures/fig4_lyapunov_dynamics_celltype_2x2x2.png": {
+      "sha256": "5a3cf617c31d75689a831ae0e72ea48d0c714effeec7f3f2b7ba61c7755db7ad",
+      "bytes": 848176
+    },
+    "works/lansa/paper/figures/fig5_poisson_drive_2x2x2_sweeps.png": {
+      "sha256": "ebcc79e22d1267e4325099a34a27f91e84c35449da4ee6b7cd47ce0b48da63d1",
+      "bytes": 505043
+    },
+    "works/lansa/paper/figures/fig6_lyapunov_dynamics_drive_2x2x2.png": {
+      "sha256": "37fa33c4f5739f79d7edd56d07f4b73e908310b29035282e6e7da58d4028385d",
+      "bytes": 462008
+    },
+    "works/lansa/paper/figures/fig7_spatial_point_process_toy_model.png": {
+      "sha256": "8a465f5297eb739188a0c275277b5335d6328d993e0c4fabcc636b929e54e0cc",
+      "bytes": 623024
+    },
+    "works/lansa/paper/figures/fig8_v5_p8_synthesis.png": {
+      "sha256": "08a8b09f027a5bf4ee0c0a582e6e434cbe4baba894e8bc44825ee10d46694102",
+      "bytes": 858267
+    },
+    "works/lansa/paper/figures/fig9_v5_campbell_anatomy_robustness.png": {
+      "sha256": "78c269a288cdba84d696a32f71ea90370e4d6ce11f4f816d21d2891bbf9ac08b",
+      "bytes": 381226
+    },
+    "works/lansa/paper/main.pdf": {
+      "sha256": "f5964dffdffa38f57c4cf91dc93bc4353f0204bbf10740f76f503c6f8053e324",
+      "bytes": 5711781
+    },
+    "works/lansa/paper/main.tex": {
+      "sha256": "ec9321921010f85098300ff8061fffe38dcfea2dff505cad9c27d100f31bed11",
+      "bytes": 92945
+    },
+    "works/lansa/paper/refs.bib": {
+      "sha256": "c4a3d59df5f1971ef34ab5da9c2bec04538c511b850ba309915bcccc447d594b",
+      "bytes": 17400
+    },
+    "works/lansa/paper/supplement.pdf": {
+      "sha256": "0f1021f4bbba8e5911414a78d59613baaedef79ba3117a47fe35345dd5317754",
+      "bytes": 4509921
+    },
+    "works/lansa/paper/supplement.tex": {
+      "sha256": "78fda0de8a671a4e00b6ea9aa84072666be366dd7730e2b7abca19f7a92bca5d",
+      "bytes": 23226
+    },
+    "works/lansa/paper/supplement_figures/figS01_empirical_11area_sl_maps.png": {
+      "sha256": "c5a9b294a2cd4ba4d37719670f9cc31be21c0aa7f832c969327342dde712e118",
+      "bytes": 225609
+    },
+    "works/lansa/paper/supplement_figures/figS02_empirical_profiles_and_cross_area_matrix.png": {
+      "sha256": "202077da043b15373aa8109aae1d9f0edb38cd184705d000687ccb27a73b171c",
+      "bytes": 326565
+    },
+    "works/lansa/paper/supplement_figures/figS03_campbell_9_interventions_maps.png": {
+      "sha256": "f1b639d84d54f8913c93777f175f78e255f468a148b0dc7801b4d0ccb4e1c62d",
+      "bytes": 208706
+    },
+    "works/lansa/paper/supplement_figures/figS04_v5_firing_rate_distributions_log.png": {
+      "sha256": "bcc6b97e4d9497a375203ece17fe6c8571aa42ce1a35bd0c13c4d0db2a8e2d9b",
+      "bytes": 307283
+    },
+    "works/lansa/paper/supplement_figures/figS05_250draw_marginals_and_polarity.png": {
+      "sha256": "42a92c1cbbd23fda3b75878fc8e33beeb1cc487673ce8677b6d84456f919c439",
+      "bytes": 299944
+    },
+    "works/lansa/paper/supplement_figures/figS06_observation_kernels_and_r0_sensitivity.png": {
+      "sha256": "57dc8afbaa666bad37510d216573a1ca1cc067daae65a55d307bf3b99fd9968a",
+      "bytes": 982233
+    },
+    "works/lansa/paper/supplement_figures/figS07_signed_covariance_and_12mode_spectra.png": {
+      "sha256": "db67a01fb6c8423f15885a31bc227110eecf83dbfa5f46f11d7643384a83c29f",
+      "bytes": 116102
+    },
+    "works/lansa/paper/supplement_figures/figS08_indegree_scaling_and_weight_regimes.png": {
+      "sha256": "0b5344fe8e646e045e78af4d045ae44b795aee507f9db6da58395dc88d8ef2f0",
+      "bytes": 196494
+    },
+    "works/lansa/paper/supplement_figures/figS09_ablation_and_delay_isolation_per_seed.png": {
+      "sha256": "63806a5dd866faa39f6531301d1e388bf727f426976c9d21e6954997c4307915",
+      "bytes": 123520
+    },
+    "works/lansa/paper/supplement_figures/figS10_driven_susceptibility_3x3_and_null_snr.png": {
+      "sha256": "448d95b396489466005625a60ddb948bf7921a0a67b9900b72571e7a5153d687",
+      "bytes": 390519
+    },
+    "works/lansa/paper/supplement_figures/figS11_probe_angle_and_2x2x2_sweeps_detail.png": {
+      "sha256": "b9fc0fa85e484c01f92b300ed84136928c51c2429503434ee728b2a9562bc5e5",
+      "bytes": 147684
+    },
+    "works/lansa/paper/supplement_figures/figS12_lean4_proof_architecture_and_3layer_map.png": {
+      "sha256": "a674030a63c4f07da71541609f43977da634d6c6e044bcc58d0a32c0edff1793",
+      "bytes": 205958
+    },
+    "works/lansa/paper/supplement_figures/figS13_infinite_sheet_expansion_and_convergence.png": {
+      "sha256": "8f682704d96c87af248af8d478dcb0e24e287dde3c1c540b62165885e88b496e",
+      "bytes": 365582
+    },
+    "works/lansa/paper/supplement_figures/figS14_dendritic_arborization_and_expression.png": {
+      "sha256": "1fd07372d8d758f290a7ba1fd1850fcc405f086b3b301d042c5cbc4edf5d0ccc",
+      "bytes": 264611
+    }
+  },
+  "errors": [],
+  "status": "PASS"
+}

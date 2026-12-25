@@ -34,8 +34,8 @@
       "short_name": "LANSA",
       "status": "frozen_manuscript",
       "summary": "Forward-model, morphological, compartment-targeting, and signed-covariance account of the spectrolaminar motif relative to Mendoza-Halliday et al. (2024) and Herrera et al. (2026).",
-      "manuscript": "paper/jomission_lansa_v6",
-      "manuscript_pdf": "paper/jomission_lansa_v6/main.pdf",
+      "manuscript": "works/lansa/paper",
+      "manuscript_pdf": "works/lansa/paper/main.pdf",
       "code_paths": [
         "jomission/laminar",
         "jomission/anatomy",
@@ -62,8 +62,8 @@
       "short_name": "LANSA-SCZ",
       "status": "qualified_manuscript_data_blocked_external",
       "summary": "Schizophrenia interneuron neuropathology separating marker-positive cell-density scaling from synaptic/functional efficacy under Mulvey et al. (2025) cortical constraints.",
-      "manuscript": "paper/jomission_scz",
-      "manuscript_pdf": "paper/jomission_scz/main.pdf",
+      "manuscript": "works/lansa-scz/paper",
+      "manuscript_pdf": "works/lansa-scz/paper/main.pdf",
       "code_paths": [
         "jomission/lansa_scz.py"
       ],
@@ -86,8 +86,8 @@
       "short_name": "SCI-PROPOFOL-MULTISCALE",
       "status": "v8_qualified_draft_pending_owner_release",
       "summary": "Non-clinical macaque multiscale model coupling volume-conserved PK/PD, Soplata (2017) TC-RE rebound oscillator, 4-area cortical NMM, and Kirchhoff-conserved EEG/LFP/SUA on public Bastos et al. (2021) data.",
-      "manuscript": "paper/jomission_propofol_multiscale",
-      "manuscript_pdf": "paper/jomission_propofol_multiscale/main.pdf",
+      "manuscript": "works/propofol/paper",
+      "manuscript_pdf": "works/propofol/paper/main.pdf",
       "code_paths": [
         "jomission/propofol_multiscale.py",
         "jomission/propofol_primary_data.py",
@@ -111,10 +111,10 @@
       "short_name": "Fixation-GLO / OGLO / FourGLO / DMS",
       "status": "active_blind_firewall_enforced",
       "summary": "Closed-loop visual fixation and predictive sequence hierarchy spanning Fixation-GLO, blind Fixation-OGLO, FourGLO, DMS working memory, Unified 4-Task parity, and Fixation Automata R3-R6.",
-      "manuscript": "paper/jomission_fixation_glo_v2_wx",
-      "manuscript_pdf": "paper/jomission_fixation_glo_v2_wx/main.pdf",
+      "manuscript": "works/fixation-glo/paper",
+      "manuscript_pdf": "works/fixation-glo/paper/main.pdf",
       "additional_manuscripts": [
-        "paper/jomission_fixation_oglo/main.pdf"
+        "works/fixation-oglo/paper/main.pdf"
       ],
       "code_paths": [
         "jomission/fixation_boat",
@@ -198,8 +198,8 @@
       "short_name": "AGSDR / ASPB-SCP / JF-GN",
       "status": "qualified_manuscript_and_successors",
       "summary": "Adaptive Gradient-Supervised Dynamical Regularization (AGSDR), barrier-preconditioned optimization (ASPB-SCP), Jacobian-Fusion Gauss-Newton (JF-GN), and CRN best-iterate selection.",
-      "manuscript": "paper/jomission_agsdr",
-      "manuscript_pdf": "paper/jomission_agsdr/main.pdf",
+      "manuscript": "works/agsdr/paper",
+      "manuscript_pdf": "works/agsdr/paper/main.pdf",
       "code_paths": [
         "jomission/agsdr_theory.py",
         "jomission/agsdr_optax.py",

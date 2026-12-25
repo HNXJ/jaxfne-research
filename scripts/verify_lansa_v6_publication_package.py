@@ -7,7 +7,7 @@ Verifies:
 3. Zero undefined citations/references ([?], ??) and zero raw .json leaks in main.tex.
 4. Backing frozen JSON receipts and Lean 4.28.0 verification receipt exist and match key quantitative invariants
    (including negative/inconclusive P17c NULL_OR_INCONCLUSIVE and P19 Mouse Allen V1 inversion).
-5. Writes/verifies paper/jomission_lansa_v6/PUBLICATION_MANIFEST.json with exact SHA-256 hashes.
+5. Writes/verifies works/lansa/paper/PUBLICATION_MANIFEST.json with exact SHA-256 hashes.
 """
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-PAPER_DIR = REPO_ROOT / "paper" / "jomission_lansa_v6"
+PAPER_DIR = REPO_ROOT / "works" / "lansa" / "paper"
 
 
 def _sha256(path: Path) -> str:

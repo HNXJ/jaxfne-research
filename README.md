@@ -50,20 +50,20 @@ Series index & machine-readable catalog (8 series across 3 pillars): [`docs/READ
 
 ## Manuscript & Paper List
 
-Full catalog and archive index: [`paper/README.md`](paper/README.md) · Multidimensional evaluation: [`docs/programme/PORTFOLIO_EVALUATION_RECONCILIATION_2026-12-21.md`](docs/programme/PORTFOLIO_EVALUATION_RECONCILIATION_2026-12-21.md)
+Single-version portfolio index: [`works/README.md`](works/README.md) · Multidimensional evaluation: [`docs/programme/PORTFOLIO_EVALUATION_RECONCILIATION_2026-12-21.md`](docs/programme/PORTFOLIO_EVALUATION_RECONCILIATION_2026-12-21.md)
 
 > **Historical Score Notice:** Scores in the last column are **historical audit records pinned to their exact evaluation SHAs**, not current scientific quality estimates. Under OCMA's empirical PDF-only landmark calibration (`n = 63`, mean `87.5`, range `83–91`, `0/18 > 95`), the historical unanimous `>97` gate shows score saturation, compensatory inflation, and claim-narrowing inflation; it remains preserved as the owner rule pending explicit amendment.
 
 | Programme | Directory | Current State & Frozen/Active SHA | Active Blockers / Holds | Historical 4-Reviewer Score (SHA-Pinned Only) |
 | --- | --- | --- | --- | --- |
-| **LANSA (v6)** | [`paper/jomission_lansa_v6/`](paper/jomission_lansa_v6/) | **FROZEN** (`a540020a`; verifier `b8d9aca7`) | Owner metadata, venue, `main` push | `99.25` (`99/99/100/99`) at `a540020a` |
-| **LANSA-SCZ** | [`paper/jomission_scz/`](paper/jomission_scz/) | **QUALIFIED** (`4fb2dc60`; verifier `b8d9aca7`) | `media-2.xlsx` (`SCZ-P0–P3`), metadata, `main` push | `99.25` (`99/99/100/99`) at `4fb2dc60` |
-| **Fixation-GLO** | [`paper/jomission_fixation_glo_v2_wx/`](paper/jomission_fixation_glo_v2_wx/) | **FROZEN** (`2f8b1ac9`; `25/25` SHA-256 manifest) | Owner decision packet `D1–D4` (metadata, venue, `main`) | *Unscored post-freeze* (stale pre-overhaul: `77.3` at `0eb0d40`) |
-| **AGSDR** | [`paper/jomission_agsdr/`](paper/jomission_agsdr/) | **QUALIFIED** (`4fb2dc60`; fix `5da126c7`) | Owner metadata, venue, `main` push | `99.00` (`98/99/100/99`) at `4fb2dc60` |
-| **Fixation-OGLO** | [`paper/jomission_fixation_oglo/`](paper/jomission_fixation_oglo/) | **BLIND PRE-UNBLINDING DRAFT** (`8 pp.`, Figs. 1–4, blank metadata; 3-Area Confirm v1 `de7dcba5` + 5-Area Stage 5 + Lean 4.28.0 `OGLO-1..4`) | Unsigned [`m=4` confirm spec v2](docs/programme/SPEC_FIXATION_OGLO_5AREA_PROSPECTIVE_CONFIRM_V1.md) pending owner auth (`OGLO5_CONF_SEEDS_8`), `/mnt/f/nwb-omission`, `D-OM-1..3` | *N/A — milestone tracking only (no inferred numeric score)* |
-| **Multiscale Propofol** | [`paper/jomission_propofol_multiscale/`](paper/jomission_propofol_multiscale/) | **v8 Qualified Draft** (`519fa1cf`; v7 `092fcb32`, spec `298ecf65`; Figs. 1–17, Tables S1–S7) | Residual `R1–R4` primary data, non-clinical macaque scope, `PENDING_OWNER_MANUSCRIPT_RELEASE` | *Not scored under `>97` gate* |
+| **LANSA (v6)** | [`works/lansa/paper/`](works/lansa/paper/) | **FROZEN** (`a540020a`; verifier `b8d9aca7`) | Owner metadata, venue, `main` push | `99.25` (`99/99/100/99`) at `a540020a` |
+| **LANSA-SCZ** | [`works/lansa-scz/paper/`](works/lansa-scz/paper/) | **QUALIFIED** (`4fb2dc60`; verifier `b8d9aca7`) | `media-2.xlsx` (`SCZ-P0–P3`), metadata, `main` push | `99.25` (`99/99/100/99`) at `4fb2dc60` |
+| **Fixation-GLO** | [`works/fixation-glo/paper/`](works/fixation-glo/paper/) | **FROZEN** (`2f8b1ac9`; `25/25` SHA-256 manifest) | Owner decision packet `D1–D4` (metadata, venue, `main`) | *Unscored post-freeze* (stale pre-overhaul: `77.3` at `0eb0d40`) |
+| **AGSDR** | [`works/agsdr/paper/`](works/agsdr/paper/) | **QUALIFIED** (`4fb2dc60`; fix `5da126c7`) | Owner metadata, venue, `main` push | `99.00` (`98/99/100/99`) at `4fb2dc60` |
+| **Fixation-OGLO** | [`works/fixation-oglo/paper/`](works/fixation-oglo/paper/) | **BLIND PRE-UNBLINDING DRAFT** (`8 pp.`, Figs. 1–4, blank metadata; 3-Area Confirm v1 `de7dcba5` + 5-Area Stage 5 + Lean 4.28.0 `OGLO-1..4`) | Unsigned [`m=4` confirm spec v2](docs/programme/SPEC_FIXATION_OGLO_5AREA_PROSPECTIVE_CONFIRM_V1.md) pending owner auth (`OGLO5_CONF_SEEDS_8`), `/mnt/f/nwb-omission`, `D-OM-1..3` | *N/A — milestone tracking only (no inferred numeric score)* |
+| **Multiscale Propofol** | [`works/propofol/paper/`](works/propofol/paper/) | **v8 Qualified Draft** (`519fa1cf`; v7 `092fcb32`, spec `298ecf65`; Figs. 1–17, Tables S1–S7) | Residual `R1–R4` primary data, non-clinical macaque scope, `PENDING_OWNER_MANUSCRIPT_RELEASE` | *Not scored under `>97` gate* |
 
-Historical and frozen snapshots (`22` lineages, including frozen `jomission_lansa_v5`) are preserved verbatim in [`paper/_archive/`](paper/_archive/) for SHA-256 reproducibility; see [`paper/README.md`](paper/README.md).
+One canonical version exists per work inside `works/<work>/` (`paper/`, `info/`, `data/`, `README.md`). Former stacked archives are preserved in git history only; see [`works/README.md`](works/README.md).
 
 ---
 
@@ -84,7 +84,7 @@ jaxfne-research/
   formal/           Machine-checked Lean 4.28.0 + Mathlib proofs (`lansa_lean/`, `agsdr_lean/`, `fixation_glo_lean/`, `scz_lean/`)
   docs/             Programme specifications (`docs/programme/`), subprojects (`docs/subprojects/`), `PROGRAMME_COVERAGE_MATRIX.md`, `OPEN.md`
   manifests/        `current_state.json`, `todo.json`, `sealed_artifacts.json`, `lineage_registry.json`
-  paper/            Manuscript LaTeX/PDF directories & canonical paper index (`paper/README.md`)
+  works/            Single-version portfolio: `works/<work>/{paper/, info/, data/, README.md}` (`works/README.md`)
   results/          Tracked JSON receipts and summary figures (protected under lineage & seal guards)
   scripts/          Experiment runners, manuscript figure builders, `project_check.py`, `build_pages.py`
   site-src/         GitHub Pages scientific atlas & dashboard sources

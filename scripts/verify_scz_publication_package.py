@@ -7,7 +7,7 @@ Verifies:
 3. Zero undefined citations/references ([?], ??) and zero raw .json leaks in main.tex.
 4. Frozen SCZ-M2b receipt (results/lansa_scz/scz_m2b_dual_ampa_nmda_v1.json) exists, preserves
    NULL_OR_INCONCLUSIVE verdict, and Mulvey media-2.xlsx firewall hold is preserved in main.tex.
-5. Writes/verifies paper/jomission_scz/PUBLICATION_MANIFEST.json with exact SHA-256 hashes.
+5. Writes/verifies works/lansa-scz/paper/PUBLICATION_MANIFEST.json with exact SHA-256 hashes.
 """
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-PAPER_DIR = REPO_ROOT / "paper" / "jomission_scz"
+PAPER_DIR = REPO_ROOT / "works" / "lansa-scz" / "paper"
 MANIFEST_PATH = PAPER_DIR / "PUBLICATION_MANIFEST.json"
 M2B_RECEIPT = REPO_ROOT / "results" / "lansa_scz" / "scz_m2b_dual_ampa_nmda_v1.json"
 
@@ -83,7 +83,7 @@ def verify_scz(*, write_manifest: bool = False) -> dict[str, Any]:
 
     manifest = {
         "schema_version": "scz_publication_manifest_v1",
-        "paper_dir": "paper/jomission_scz",
+        "paper_dir": "works/lansa-scz/paper",
         "figure_refs_in_main_tex": len(fig_refs),
         "zero_type3_fonts_verified": ok,
         "zero_json_leaks_in_main_tex": ".json" not in main_tex,

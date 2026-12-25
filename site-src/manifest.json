@@ -283,18 +283,18 @@
     "propofol-fig1": {
       "caption": "Component verification and preserved negative result: (A) restoring volume-ratio factors (V_j/V_i) reduces maximum PK mass-balance error from 97.6% to 0.058%; (B) Liang (2015) permutation entropy remains flat across awake, LOC, and recovery under bandpass filtering and non-adiabatic second-order synaptic PSPs.",
       "evidence_class": "OBSERVED",
-      "media": "paper/jomission_propofol_multiscale/figures/fig1_component_qual_and_pe_dissection.png",
+      "media": "works/propofol/paper/figures/fig1_component_qual_and_pe_dissection.png",
       "page": "propofol",
-      "source": "paper/jomission_propofol_multiscale/figures/fig1_component_qual_and_pe_dissection.png",
+      "source": "works/propofol/paper/figures/fig1_component_qual_and_pe_dissection.png",
       "title": "Figure 1 — PK Mass Conservation & Permutation-Entropy Dissection",
       "type": "media"
     },
     "propofol-fig6": {
       "caption": "Closed-loop controls, population scaling, EEG source factorization, and covariance-Fisher convergence: (A) five-seed cortical Tort PAC MI across closed-loop TC-RE and matched surrogate controls (0/4 CIs exclude zero); (B) invariance across N_TC = N_RE in {10, 20, 50}; (C) spherical-leadfield proxy-to-physical alpha power ratio (8.33e8 = 3.21e5 dipole scale x 2.60e3 depth gain); (D) split-half unbiased covariance-Fisher trace eliminating O(1/R) Wishart bias.",
       "evidence_class": "OBSERVED",
-      "media": "paper/jomission_propofol_multiscale/figures/fig6_closed_loop_pac_popsize_eeg_audit.png",
+      "media": "works/propofol/paper/figures/fig6_closed_loop_pac_popsize_eeg_audit.png",
       "page": "propofol",
-      "source": "paper/jomission_propofol_multiscale/figures/fig6_closed_loop_pac_popsize_eeg_audit.png",
+      "source": "works/propofol/paper/figures/fig6_closed_loop_pac_popsize_eeg_audit.png",
       "title": "Figure 6 — Closed-Loop Surrogates, EEG Factorization & Covariance-Fisher Convergence",
       "type": "media"
     },
@@ -1958,10 +1958,10 @@
     }
   },
   "media_allowlist": {
-    "paper/jomission_propofol_multiscale/figures/fig1_component_qual_and_pe_dissection.png": {
+    "works/propofol/paper/figures/fig1_component_qual_and_pe_dissection.png": {
       "evidence_class": "OBSERVED"
     },
-    "paper/jomission_propofol_multiscale/figures/fig6_closed_loop_pac_popsize_eeg_audit.png": {
+    "works/propofol/paper/figures/fig6_closed_loop_pac_popsize_eeg_audit.png": {
       "evidence_class": "OBSERVED"
     },
     "propofol/fig9_v2_silencing_and_m0_m4_coherence_ladder.png": {

@@ -1,1 +1,0 @@
-sw_n4000_dens_k1_kd1_sst15_s1_T8 discard=2s corr_consistency=0.9791 troughs_all=113 troughs_used=108 trig_contact=+0.30 rank_mixing=9 rank_energy=9 rank_true=9

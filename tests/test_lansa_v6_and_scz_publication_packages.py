@@ -20,14 +20,14 @@ from verify_scz_publication_package import verify_scz
 needs_pdffonts = pytest.mark.skipif(shutil.which("pdffonts") is None, reason="pdffonts (poppler) is not installed")
 
 
-@pytest.mark.parametrize("paper", ["jomission_lansa_v6", "jomission_scz"])
-def test_package_files_match_manifest(paper: str) -> None:
+@pytest.mark.parametrize("work", ["lansa", "lansa-scz"])
+def test_package_files_match_manifest(work: str) -> None:
     """Needs no external tool, so frozen bytes are checked on every machine."""
-    manifest = json.loads((REPO_ROOT / "paper" / paper / "PUBLICATION_MANIFEST.json").read_text(encoding="utf-8"))
+    manifest = json.loads((REPO_ROOT / "works" / work / "paper" / "PUBLICATION_MANIFEST.json").read_text(encoding="utf-8"))
     pinned = {rel: meta["sha256"] for rel, meta in manifest["files"].items()}
     on_disk = {
         p.relative_to(REPO_ROOT).as_posix()
-        for p in (REPO_ROOT / "paper" / paper).rglob("*")
+        for p in (REPO_ROOT / "works" / work / "paper").rglob("*")
         if p.suffix in {".tex", ".bib", ".pdf", ".png"}
     }
     assert on_disk and on_disk <= set(pinned), f"not pinned: {sorted(on_disk - set(pinned))}"
