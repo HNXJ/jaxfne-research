@@ -49,7 +49,8 @@
     "tests/test_e1_verdict.py",
     "tests/test_checkin_freshness.py",
     "tests/test_env_binding.py",
-    "tests/test_fixation_seed1377_and_guards.py"
+    "tests/test_fixation_seed1377_and_guards.py",
+    "tests/test_works_nwb_dandi_freeze.py"
    ]
   },
   "1": {

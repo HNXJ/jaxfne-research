@@ -10,5 +10,16 @@
     "results/fixation_boat/",
     "formal/fixation_glo_lean/"
   ],
-  "note": "Legacy sealed receipts stay at their original paths behind manifests/sealed_artifacts.json for immutable audit provenance."
+  "note": "Legacy sealed receipts stay at their original paths behind manifests/sealed_artifacts.json for immutable audit provenance.",
+  "nwb_dandi_freeze": {
+    "nwb_path": "works/fixation-oglo/data/fixation-oglo_sim_0519.nwb",
+    "certificate_path": "works/fixation-oglo/data/fixation-oglo_nwb_dandi_certificate.json",
+    "nwb_sha256": "12851ebcc374b697f84440a5b7bc928b34eb360d1f6cd8979d44fef65df4f8d6",
+    "nwb_bytes": 279792,
+    "dandi_ready": true,
+    "layers_passed": 6,
+    "synthetic": true,
+    "jaxfne_version": "0.5.19",
+    "jnwb_version": "0.3.6"
+  }
 }

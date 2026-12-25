@@ -3809,6 +3809,91 @@
    "path": "results/integrated_city/jdna_contest4d_fractal_brains_v4.json",
    "blob": "d570061f4f636e30bda67566e71223c9a6a6ee4c",
    "sealed_in": "66cacdcb"
+  },
+  {
+   "path": "works/NWB_DANDI_FREEZE_MANIFEST.json",
+   "blob": "b4606b1710ed0a86c34c86be3ee608257920f41d",
+   "sealed_in": "b02f726d"
+  },
+  {
+   "path": "works/lansa/data/lansa_sim_0519.nwb",
+   "blob": "25e7d70733415157c61df3f19517b119970f1a9e",
+   "sealed_in": "b02f726d"
+  },
+  {
+   "path": "works/lansa/data/lansa_nwb_dandi_certificate.json",
+   "blob": "3a1e247cf47bb2d065829d25fe83e7146815e78f",
+   "sealed_in": "b02f726d"
+  },
+  {
+   "path": "works/lansa-scz/data/lansa-scz_sim_0519.nwb",
+   "blob": "194a776a14c1e740bf1e2cffd02487fb44b95a99",
+   "sealed_in": "b02f726d"
+  },
+  {
+   "path": "works/lansa-scz/data/lansa-scz_nwb_dandi_certificate.json",
+   "blob": "c97ee086ae65ee35970502e98411dd5b6a34098c",
+   "sealed_in": "b02f726d"
+  },
+  {
+   "path": "works/propofol/data/propofol_sim_0519.nwb",
+   "blob": "3e68ef319b3273a6c2f9ee280e4902624a9af199",
+   "sealed_in": "b02f726d"
+  },
+  {
+   "path": "works/propofol/data/propofol_nwb_dandi_certificate.json",
+   "blob": "fd96cd4c2c57cdb7432a463247864d7104d633eb",
+   "sealed_in": "b02f726d"
+  },
+  {
+   "path": "works/fixation-glo/data/fixation-glo_sim_0519.nwb",
+   "blob": "2c67fdd4c0547c0e61f522310f2d6df5e14c6edb",
+   "sealed_in": "b02f726d"
+  },
+  {
+   "path": "works/fixation-glo/data/fixation-glo_nwb_dandi_certificate.json",
+   "blob": "543d8f51d9d55869b718c60f4a56b42960728994",
+   "sealed_in": "b02f726d"
+  },
+  {
+   "path": "works/fixation-oglo/data/fixation-oglo_sim_0519.nwb",
+   "blob": "02c10c683e9783a74716724b51aca00bfcc2c7ae",
+   "sealed_in": "b02f726d"
+  },
+  {
+   "path": "works/fixation-oglo/data/fixation-oglo_nwb_dandi_certificate.json",
+   "blob": "496cc95d6ad1f9b252d5255383062148e20c6373",
+   "sealed_in": "b02f726d"
+  },
+  {
+   "path": "works/biophys-oed/data/biophys-oed_sim_0519.nwb",
+   "blob": "23e005cc1bec04744b9e4b85cfbdfd90cfcb12d9",
+   "sealed_in": "b02f726d"
+  },
+  {
+   "path": "works/biophys-oed/data/biophys-oed_nwb_dandi_certificate.json",
+   "blob": "851f7bda7918c56cc4308d33907f0e9f24572f49",
+   "sealed_in": "b02f726d"
+  },
+  {
+   "path": "works/agsdr/data/agsdr_sim_0519.nwb",
+   "blob": "76e358764d79c791477ba9360ada79ccd5edccfb",
+   "sealed_in": "b02f726d"
+  },
+  {
+   "path": "works/agsdr/data/agsdr_nwb_dandi_certificate.json",
+   "blob": "55fac29cc6615542f476ccf3785a475da4e23959",
+   "sealed_in": "b02f726d"
+  },
+  {
+   "path": "works/integrated/data/integrated_sim_0519.nwb",
+   "blob": "ca4a951c71d39ed3b87b6a1899a7806a30c945dd",
+   "sealed_in": "b02f726d"
+  },
+  {
+   "path": "works/integrated/data/integrated_nwb_dandi_certificate.json",
+   "blob": "92b05fc8d4f811c880df4170b9c03c51390b71f0",
+   "sealed_in": "b02f726d"
   }
  ]
 }
