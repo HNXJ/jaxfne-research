@@ -59,7 +59,7 @@ The construction figure and the first raster of OM-SPK-1 (`results/viz/OM-SPK-1/
 
 ## 4. Session
 
-**First step: a check without omissions.** The full learning session of section 4 is run once with build seeds 0 and 1, on intact trials only, one seed for each block order. It must meet S1, S2, S3 and S5 (section 7) in both push-only conditions. If it does not, no omission seed starts and this plan ends; there is no second try. It uses the block order of seeds 8020 and 8019, but not their wiring or noise. It shows errors and rates, and no omission response.
+**First step: a check without omissions.** The full learning session of section 4 is run once with build seeds 0 and 1, on intact trials only, one seed for each block order. It must meet S1, S2, S3 and S5 (section 7) in both push-only conditions. If it does not, no omission seed starts and this plan ends; there is no second try. A check that crashes counts as not passed, and repeating it needs HN's word; two short trials run first, so that a fault of the machine shows before the check counts as started. It uses the block order of seeds 8020 and 8019, but not their wiring or noise. It shows errors and rates, and no omission response. Because the real session also leaves out 15% of the pushes, a passed check makes S5 less likely there but does not rule it out.
 
 HN's settings and the choices of OM-SPK-1 stay: 15% omitted, omitted trials without cue and push, 531 ms on and 500 ms off, blocks of 40 with 6 omissions and none in the first 8, impulse 2.5, 2 s between trials.
 
@@ -135,7 +135,7 @@ No seed is replaced or repeated. The runner prints no omission measure before th
 
 ## 8. Verdict sentences, written before the run
 
-- **Claim 2 holds:** "In this circuit, over eight seeds, the prediction on omitted trials depended on the learned context, more than after mixed learning, and pointed to the push that was due in both contexts." Then always: "Compared with mixed learning, the pointing towards A after `AAAA` changed by x [interval] and towards B after `AAAB` by y [interval]." If an interval includes zero: "That this pointing was itself learned is not shown for [A / B]."
+- **Claim 2 holds:** "In this circuit, over eight seeds, the prediction on omitted trials depended on the learned context, more than after mixed learning, and pointed to the push that was due in both contexts." Then always: "Compared with mixed learning, the pointing towards A after `AAAA` changed by x [interval] and towards B after `AAAB` by y [interval]." Unless an interval lies wholly above zero: "That this pointing was itself learned is not shown for [A / B]."
 - **Claim 1 holds, claim 2 does not:** "The prediction on omitted trials depended on the learned context, more than after mixed learning. It did not reliably point to the push that was due [after `AAAA` / after `AAAB` / in either context]."
 - **Neither holds:** "No learned context effect on omitted trials was shown in this circuit with eight seeds." The parts that failed are named with their intervals. If the `s` parts pass and the comparison with mixed learning does not, this is added: "The contexts differed, but not more than after mixed learning, so the difference cannot be called learned."
 - **Leak found, or a stop rule met:** "No claim is made: [rule, condition, seed]."
@@ -148,7 +148,7 @@ Nothing is adjusted after the first seed. A changed model is a new lineage.
 
 - Host: vlix GPU through its resource board, one job. The pilot took 31 minutes for 840 trials and four conditions, so 1,480 trials take about 54 minutes if the fifth condition costs little: **about 7.5 hours for eight seeds and 2 hours for the check** on a busy machine. The pilot used 0.04 GB of GPU memory. Suggested board limits: `--vram-gb 2 --max-s 61200`.
 - Commands, in this order: `OM_SPK2_GO=<reviewed commit> python -u scripts/run_omission_spk2.py check <reviewed commit>`, the same with `run`, then `python scripts/run_omission_spk2.py analyse`.
-- The runner refuses if the variable is missing, the sealed files differ from the reviewed commit, JaxFNE is not 0.5.19, the backend is not a GPU, the check has not passed at the same plan commit, or a stop rule was met. Start records are also kept outside the clone. It first runs two intact trials with build seed 0.
+- The runner refuses if the variable is missing, the sealed files differ from the reviewed commit, JaxFNE is not 0.5.19, the backend is not a GPU, the check has not passed at the same plan commit, or a stop rule was met. Start records are also kept outside the clone. It first runs two intact trials with build seed 0. `analyse` shows nothing while a seed is unfinished; `analyse --ended` is only for a job that is gone (S7).
 - If the job stops between two seeds, the same command goes on with the next seed. Results may be committed in between; the sealed files may not change. A seed that stopped halfway is S7.
 - Output: `results/omission_theory/om_spk2/check.json` and `seed<N>.json`, their start records, `analysis.json`, and `results/viz/OM-SPK-2/raster_final.png`.
 - Tests: `tests/test_omission_spk2.py`. The circuit is stubbed in every test of the runner.

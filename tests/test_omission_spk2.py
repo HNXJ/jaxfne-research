@@ -174,7 +174,11 @@ def test_seeds_run_once_and_the_analysis_waits_for_all(armed) -> None:
     for text, why in ((None, "no result"), (json.dumps(slow), "S7")):  # a killed and a slow last seed: no claim
         if text:
             last.write_text(text)
-        r = runner.analyse()
+        if text is None:  # the seed may still be running
+            with pytest.raises(SystemExit, match="8026.*--ended"):
+                runner.analyse()
+            assert not (tmp / "out" / "analysis.json").exists()
+        r = runner.analyse(job_gone=text is None)
         assert r["claims"] is None and why in r["run_ended_by"][0]
         (tmp / "out" / "analysis.json").unlink()
     last.write_text(json.dumps(json.loads(kept) | {"head": "moved"}))  # a commit between two seeds is allowed
@@ -206,6 +210,9 @@ def test_check_uses_intact_trials_and_runs_once(armed) -> None:
     seen = []
 
     def fake(p, c, orders, rate, *, wiring_seed, conditions):
+        if len(rate) == 2:
+            assert not (tmp / "out" / "check_start.json").exists()  # an environment fault does not use up the check
+            return None, None
         assert all(t[0][3] != "O" for o in orders.values() for t in o) and len(rate) == len(orders["blocks"]) == 1440
         seen.append((wiring_seed, orders["blocks"][0][1]))
         val = {"err2": 0.1, "force2": 1.0, "err2_slot4": 0.1 + 0.03 * wiring_seed, "force2_slot4": 0.25, "sat_slot4": 0.0, "rate_e_hz": 8.0, "rate_pv_hz": 30.0}

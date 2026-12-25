@@ -4,6 +4,7 @@
     OM_SPK2_GO=SHA python -u scripts/run_omission_spk2.py check SHA   # build seeds 0 and 1, intact trials only
     OM_SPK2_GO=SHA python -u scripts/run_omission_spk2.py run SHA     # the eight seeds, only after the check passed
     python scripts/run_omission_spk2.py analyse                       # all eight results, or a run that a stop rule ended
+    python scripts/run_omission_spk2.py analyse --ended               # the job is gone and left a seed without a result (S7)
 
 SHA is the reviewed plan commit HN approved.
 
@@ -88,14 +89,21 @@ def guard(seal: str) -> dict[str, Any]:
             "empirical_omission_data_accessed": False, "omission_firewall_preserved": True}
 
 
+def preflight(p: op.OmissionProtocol, c: m.SpikingConfig, names: list[str]) -> None:
+    """Two intact trials with build seed 0: compile and memory faults show before anything is recorded as started."""
+    pair = [("AAAA", "AAAA"), ("AAAB", "AAAB")]
+    mc.run(p, c, {"blocks": pair, "mixed": pair}, [mc.ETA_FIRST, 0.0], wiring_seed=0, conditions=names)
+
+
 def check(seal: str) -> dict[str, Any]:
     """Full-length learning on intact trials with build seeds 0 and 1, once. It decides whether the seeds may start."""
     head = guard(seal)
     if (HOST / "check_start.json").exists() or (OUT / "check_start.json").exists():
         raise SystemExit("the check runs once")
+    p, c, names, res = op.OmissionProtocol(), m.SpikingConfig(), list(mc.CONDITIONS), {}
+    preflight(p, c, names)
     for d in (HOST, OUT):
         write_new(d / "check_start.json", head)
-    p, c, names, res = op.OmissionProtocol(), m.SpikingConfig(), list(mc.CONDITIONS), {}
     for build, like in ((0, SEEDS[1]), (1, SEEDS[0])):  # block order of an even and of an odd seed; wiring and noise of the build seed
         orders, rate, _ = mc.schedules(p, like)
         orders = mc.intact_only(orders, p)
@@ -133,8 +141,7 @@ def run(seal: str) -> None:
     if ended := [s for s, r in done.items() if ended_by(r)]:
         raise SystemExit(f"a stop rule was met at seed {ended}; the run has ended")
     p, c, names = op.OmissionProtocol(), m.SpikingConfig(), list(mc.CONDITIONS)
-    pair = [("AAAA", "AAAA"), ("AAAB", "AAAB")]  # build seed 0, intact: compile and memory faults show before a seed starts
-    mc.run(p, c, {"blocks": pair, "mixed": pair}, [mc.ETA_FIRST, 0.0], wiring_seed=0, conditions=names)
+    preflight(p, c, names)
     if not todo:
         print("every seed has run")
         return
@@ -168,11 +175,13 @@ def run(seal: str) -> None:
             raise SystemExit(f"a stop rule was met at seed {seed}; no claim is possible and the run stops")
 
 
-def analyse() -> dict[str, Any]:
+def analyse(job_gone: bool = False) -> dict[str, Any]:
     done = {s: r for s in SEEDS if (r := load(s))}
     if len({r["seal_commit"] for r in done.values()}) > 1:  # HEAD may move between seeds; the sealed files may not
         raise SystemExit("the seeds come from different plan commits")
-    ended = [f"seed {s}: {h}" for s, r in done.items() for h in ended_by(r)] + [f"seed {s}: S7, no result" for s in started_only()]
+    if (lost := started_only()) and not job_gone:  # it may still be running, and nothing is shown before the end
+        raise SystemExit(f"seeds {lost} started and have no result; use --ended only if the job is gone")
+    ended = [f"seed {s}: {h}" for s, r in done.items() for h in ended_by(r)] + [f"seed {s}: S7, no result" for s in lost]
     res: dict[str, Any] = {"schema": "om_spk2_analysis_v1", "seeds": list(done), "run_ended_by": ended}
     if ended:  # described seed by seed, without tests or claims
         keys = ("s_A", "s_B", "c_A", "c_B", "d_A", "d_B")
@@ -191,8 +200,8 @@ def main(argv: list[str]) -> int:
         print("passed:", r["passed"], {b: {k: x["missed"] for k, x in v.items()} for b, v in r["builds"].items()})
     elif argv[:1] == ["run"] and len(argv) == 2:
         run(argv[1])
-    elif argv == ["analyse"]:
-        r = analyse()
+    elif argv in (["analyse"], ["analyse", "--ended"]):
+        r = analyse(job_gone=argv[-1] == "--ended")
         print("claims:", r["claims"], "leak found:", r.get("leak_found"), "ended by:", r["run_ended_by"])
     else:
         print(__doc__)
