@@ -1,0 +1,100 @@
+#!/usr/bin/env python3
+"""Smoke case for the omission settings of OPEN-86 (rate level, zero NWB access, a few seconds).
+
+Compares what each source of information can produce on an omitted trial under HN's settings.
+Writes results/omission_theory/omission_settings_smoke_2026-12-25.json.
+"""
+from __future__ import annotations
+
+from dataclasses import asdict, replace
+import json
+import sys
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from jomission.paradigm import omission_protocol as op  # noqa: E402
+
+OUT_JSON = ROOT / "results/omission_theory/omission_settings_smoke_2026-12-25.json"
+TRAIN_SEED, TEST_SEED = 8018, 8019
+SCALED_TAUS = tuple(t * 1031.0 / 600.0 for t in (0.80, 1.60, 2.50))
+
+
+def run() -> dict[str, Any]:
+    p = op.OmissionProtocol()
+    train = op.generate_blocks(p, 8, seed=TRAIN_SEED)
+    test = op.generate_blocks(p, 4, seed=TEST_SEED)
+    control = op.generate_control_block(p, seed=TEST_SEED)
+    # Feedback alone still reacts to slots 1-3; every value below is relative to it.
+    feedback = op.omission_impulse(p, op.simulate_plant(p, op.trial_force(p, "AAAO"))["u"])
+
+    def evaluate(proto: op.OmissionProtocol, **kw: Any) -> dict[str, Any]:
+        ro = op.SharedReadout(proto, **kw).fit(train)
+        M = op.compensation_matrix(ro, test) - feedback
+        ctl = [t for t in op.labelled_trials(proto, [control]) if t[0][3] == "O"]
+        r3o = op.mean_omission_impulse(ro, [(s, "AAAA", z) for s, _, z in ctl]) - feedback
+        return {
+            "M_minus_feedback": M.tolist(),
+            "R3O_minus_feedback": r3o.tolist(),
+            "context_separation": float(np.linalg.norm(M[0] - M[1])),
+        }
+
+    ideal = {}
+    for name, frac in (("certain", 1.0), ("omitted_15pct", 1.0 - p.omitted_fraction)):
+        pred = op.trial_force(p, "AAAO") + frac * (op.trial_force(p, "AAAA") - op.trial_force(p, "AAAO"))
+        intact = op.simulate_plant(p, op.trial_force(p, "AAAA"), pred)
+        omitted = op.simulate_plant(p, op.trial_force(p, "AAAO"), pred)
+        ideal[name] = {
+            "E_A_omit": float(op.omission_impulse(p, omitted["u"])[0]),
+            "max_abs_x_intact": float(np.abs(intact["x"]).max()),
+        }
+
+    saturation = {}
+    for a0 in (2.5, 3.0):
+        q = replace(p, impulse=a0)
+        f = op.trial_force(q, "AAAA")
+        saturation[str(a0)] = {
+            "peak_command_component": float(np.abs(f).max()),
+            "max_abs_x_with_exact_prediction": float(np.abs(op.simulate_plant(q, f, f)["x"]).max()),
+        }
+
+    force_only = replace(p, omission_removes="force_only")
+    return {
+        "schema": "omission_settings_smoke_v1",
+        "scope": "rate-level smoke case; linear readout; not a result about a spiking network",
+        "empirical_omission_data_accessed": False,
+        "omission_firewall_preserved": True,
+        "settings": asdict(p),
+        "ruled": op.RULED,
+        "proposed": op.PROPOSED,
+        "seeds": {"train": TRAIN_SEED, "test": TEST_SEED},
+        "feedback_only_impulse": feedback.tolist(),
+        "ideal_prediction": ideal,
+        "saturation": saturation,
+        "readouts": {
+            "memory_no_cue": evaluate(p, use_cue=False),
+            "memory_no_cue_scaled_taus": evaluate(p, use_cue=False, taus_s=SCALED_TAUS),
+            "memory_and_cue": evaluate(p, use_cue=True),
+            "no_context_state": evaluate(p, use_cue=False, use_context=False),
+            "cue_no_context_state": evaluate(p, use_cue=True, use_context=False),
+            "cue_no_context_state_cue_kept_on_omission": evaluate(force_only, use_cue=True, use_context=False),
+        },
+    }
+
+
+def main() -> None:
+    out = run()
+    OUT_JSON.write_text(json.dumps(out, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    for name, r in out["readouts"].items():
+        print(f"{name:44s} M={np.round(r['M_minus_feedback'], 3).tolist()} "
+              f"R3O={np.round(r['R3O_minus_feedback'], 3).tolist()} sep={r['context_separation']:.3f}")
+    print("ideal", out["ideal_prediction"], "saturation", out["saturation"])
+
+
+if __name__ == "__main__":
+    main()

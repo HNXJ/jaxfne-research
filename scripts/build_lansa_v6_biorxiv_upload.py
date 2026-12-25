@@ -1,0 +1,107 @@
+#!/usr/bin/env python3
+"""Build the LANSA v6 main PDF for bioRxiv: the frozen manuscript plus HN's author fields.
+
+Reads paper/jomission_lansa_v6_biorxiv/AUTHOR_FIELDS.json and refuses to build while a required
+field is blank. The frozen folder paper/jomission_lansa_v6/ is only read. Nothing is uploaded.
+
+    python scripts/build_lansa_v6_biorxiv_upload.py            # list blanks, or build upload/
+"""
+from __future__ import annotations
+
+import json
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+FROZEN = ROOT / "paper" / "jomission_lansa_v6"
+PACKAGE = ROOT / "paper" / "jomission_lansa_v6_biorxiv"
+FIELDS = PACKAGE / "AUTHOR_FIELDS.json"
+STATEMENTS = (
+    ("author_contributions", "Author Contributions"),
+    ("acknowledgements", "Acknowledgements"),
+    ("funding", "Funding"),
+    ("competing_interests", "Competing Interests"),
+    ("ai_use", "Use of Generative AI"),
+)
+OPTIONAL = {"author_contributions", "acknowledgements"}
+
+
+def tex(s: str) -> str:
+    table = {"\\": r"\textbackslash{}", "~": r"\textasciitilde{}", "^": r"\textasciicircum{}"}
+    table |= {c: "\\" + c for c in "&%$#_{}"}
+    return "".join(table.get(c, c) for c in s)
+
+
+def missing(f: dict[str, Any]) -> list[str]:
+    """Names of the required fields that are still blank."""
+    out = []
+    for i, a in enumerate(f["authors"] or [{}], start=1):
+        out += [f"authors[{i}].{k}" for k in ("name", "affiliations") if not a.get(k) or not all(a[k])]
+    if not any(a.get("corresponding") and a.get("email") for a in f["authors"]):
+        out.append("one corresponding author with an email")
+    out += [k for k, _ in STATEMENTS if k not in OPTIONAL and not f[k].strip()]
+    out += [k for k in ("licence", "subject_category", "article_type") if not f[k].strip()]
+    return out
+
+
+def author_block(authors: list[dict[str, Any]]) -> str:
+    places = list(dict.fromkeys(p for a in authors for p in a["affiliations"]))
+    names = []
+    for a in authors:
+        marks = ",".join(str(places.index(p) + 1) for p in a["affiliations"]) + (",*" if a.get("corresponding") else "")
+        names.append(f"{tex(a['name'])}\\textsuperscript{{{marks}}}")
+    lines = [", ".join(names)]
+    lines += [f"{{\\small \\textsuperscript{{{i}}}{tex(p)}}}" for i, p in enumerate(places, start=1)]
+    mails = ", ".join(tex(a["email"]) for a in authors if a.get("corresponding"))
+    lines.append(f"{{\\small \\textsuperscript{{*}}Correspondence: {mails}}}")
+    return "\\author{" + " \\\\\n".join(lines) + "}"
+
+
+def replace_once(src: str, old: str, new: str) -> str:
+    if src.count(old) != 1:
+        raise RuntimeError(f"expected exactly one {old!r} in main.tex")
+    return src.replace(old, new)
+
+
+def compose(src: str, f: dict[str, Any]) -> str:
+    """Frozen main.tex with the author block filled and the statements placed before the references."""
+    said = "".join(f"\\section*{{{title}}}\n{tex(f[key].strip())}\n\n" for key, title in STATEMENTS if f[key].strip())
+    return replace_once(
+        replace_once(src, "\\author{}", author_block(f["authors"])),
+        "\\bibliographystyle{unsrtnat}",
+        said + "\\bibliographystyle{unsrtnat}",
+    )
+
+
+def build(f: dict[str, Any], out_pdf: Path) -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        work = Path(tmp) / "v6"
+        shutil.copytree(FROZEN, work, ignore=shutil.ignore_patterns("*.pdf"))
+        (work / "main.tex").write_text(compose((FROZEN / "main.tex").read_text(encoding="utf-8"), f), encoding="utf-8")
+        r = subprocess.run(["latexmk", "-pdf", "-interaction=nonstopmode", "-halt-on-error", "main.tex"],
+                           cwd=work, capture_output=True, text=True)
+        log = (work / "main.log").read_text(encoding="utf-8", errors="replace") if (work / "main.log").exists() else ""
+        if r.returncode or re.search(r"undefined (references|citations)|(Reference|Citation) .* undefined", log):
+            raise RuntimeError("LaTeX build failed or has undefined references:\n" + (log or r.stderr)[-2000:])
+        out_pdf.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(work / "main.pdf", out_pdf)
+
+
+def main() -> int:
+    f = json.loads(FIELDS.read_text(encoding="utf-8"))
+    blanks = missing(f)
+    if blanks:
+        print("NOT BUILT. Blank in AUTHOR_FIELDS.json:\n  " + "\n  ".join(blanks))
+        return 1
+    build(f, PACKAGE / "upload" / "LANSA_v6_main.pdf")
+    print(f"built {PACKAGE / 'upload' / 'LANSA_v6_main.pdf'}; read it through before uploading")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -3,6 +3,7 @@
 **Date:** 2026-12-09
 **Status:** `PROSPECTIVE_SPECIFICATION` (zero spiking/omission simulations executed; `empirical_omission_data_accessed = false`).
 **Firewall:** Strictly preserves the `AGENTS.md` omission firewall. Zero empirical NWB omission outcomes are accessed, referenced, or used to tune substrate parameters.
+**Amended 2026-12-25:** `D-OM-1..3` were ruled by HN on 2026-12-24. Settings, their conflicts with this text, and the run plan: [`OMISSION_SETTINGS_AMENDMENT_2026-12-25.md`](OMISSION_SETTINGS_AMENDMENT_2026-12-25.md). The text below is as written on 2026-12-09 and 2026-12-10.
 **Reserved Owner Decisions:** `D-OM-1` (training sequence probabilities & violation rate), `D-OM-2` (sensory cue convention), `D-OM-3` (slot timing grid).
 
 ---
@@ -128,6 +129,6 @@ Because canonical LANSA fast synaptic/membrane recurrence ($\tau_E = 2\text{ ms}
 
 | ID | Decision | Options | Status |
 |---|---|---|---|
-| `D-OM-1` | Training sequence distribution & violation probability | `AAAA` vs. `AAAB` mixture, violation rate $p_{\mathrm{omit}} \in \{0.10, 0.15, 0.20\}$ | **Owner decision pending** |
-| `D-OM-2` | Sensory cue convention | Mechanical force perturbation only vs. predictive/coincident visual/auditory cue | **Owner decision pending** |
-| `D-OM-3` | Temporal slot grid | Canonical `531 ms` macaque slot vs. scaled boat dynamical timescale | **Owner decision pending** |
+| `D-OM-1` | Training sequence distribution & violation probability | `AAAA` vs. `AAAB` mixture, violation rate $p_{\mathrm{omit}} \in \{0.10, 0.15, 0.20\}$ | Ruled 2026-12-24: 15%; `AAAA` and `AAAB` in equal shares, separate blocks |
+| `D-OM-2` | Sensory cue convention | Mechanical force perturbation only vs. predictive/coincident visual/auditory cue | Ruled 2026-12-24: sensory cue together with the force |
+| `D-OM-3` | Temporal slot grid | Canonical `531 ms` macaque slot vs. scaled boat dynamical timescale | Ruled 2026-12-24: 531 ms on, 500 ms off |
