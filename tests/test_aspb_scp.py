@@ -6,9 +6,9 @@ from pathlib import Path
 
 import jax
 import jax.numpy as jnp
-import optax
 import pytest
 
+optax = pytest.importorskip("optax")
 from jomission.aspb_scp import (
     VALID_ASPB_SCP_MODES,
     ASPBScpState,
