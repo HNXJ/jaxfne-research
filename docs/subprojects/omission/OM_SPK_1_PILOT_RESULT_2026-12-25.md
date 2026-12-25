@@ -32,7 +32,7 @@ The plan's section 5 asks for these. "SD" is over the 12 omitted trials of a con
 
 | | `cue_and_force` | `force_only` | `cue_only` | no memory |
 |---|---|---|---|---|
-| Highest rate in any 50 ms, E / PV (Hz) | 16.5 / 47.8 | 11.5 / 38.8 | 22.2 / 57.2 | 4.5 / 23.6 |
+| Highest rate in any 50 ms of the test blocks, E / PV (Hz) | 16.5 / 47.8 | 11.5 / 38.8 | 22.2 / 57.2 | 4.5 / 23.6 |
 | SD of `E_A`, `E_B` after `AAAA` | 0.028, 0.012 | 0.044, 0.028 | 0, 0 | 0.012, 0.020 |
 | SD of `E_A`, `E_B` after `AAAB` | 0.021, 0.013 | 0.036, 0.025 | 0, 0 | 0.018, 0.022 |
 | Control block, mean `E_A`, `E_B` (6 omissions) | −0.040, +0.144 | −0.053, +0.328 | 0, 0 | −0.096, −0.002 |
@@ -74,7 +74,7 @@ Approve or decline the eight-seed run (seeds 8018–8025, plan section 8). It wo
 Two of the plan's extra controls (section 8) are worth a decision at the same time:
 
 1. Contexts mixed during learning. It separates a learned prediction from any other effect of the memory.
-2. A baseline before learning. **As written in the plan it is empty:** the weights start at zero, so the predicted force, `d_A` and `d_B` would be exactly zero, and `E` would hold only the feedback left from slots 1–3 (`E_A` +0.063, `E_B` 0). Random fixed weights would make it a real baseline.
+2. A baseline before learning. **As written in the plan it is empty:** the weights start at zero, so the predicted force, `d_A` and `d_B` would be exactly zero, and `E` would hold only the feedback left from slots 1–3 (`E_A` +0.063, `E_B` 0, computed from the boat model alone). Random fixed weights would make it a real baseline.
 
 Adding either one, or a measure of whether the prediction points the right way, would be a new sealed plan. Seed 8018 could then not count as a development seed.
 

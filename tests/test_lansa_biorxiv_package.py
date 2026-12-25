@@ -121,6 +121,9 @@ def test_archive_selection_follows_imports_and_withholds_other_groups_tables() -
     read = {p: (ROOT / p).read_text(encoding="utf-8") for p in tracked if p.endswith(".py")}
     paths = set(a.select(tracked, read))
     assert not paths & (a.WITHHELD | a.MIXED_PLANS) and a.WITHHELD | a.MIXED_PLANS <= tracked
+    # Words of a sequence experiment. A LANSA plan may name the other studies only as holds.
+    for p in (p for p in paths if "/SPEC_" in p):
+        assert not re.search(r"Endpoint B|global.oddball", (ROOT / p).read_text(encoding="utf-8"), re.I), p
     assert {"scripts/run_lansa_p19_mouse_allen_comparison.py", "results/lansa_divergence/lansa_p19_mouse_allen_v1.json",
             "docs/laminar_motif/data/allen_v1_blocks.json", "scripts/import_lansa_lfp.py", "manifests/harness/jaxfne_reference.json",
             "docs/programme/SPEC_LANSA_P16_IH_RESONANCE.md", "LICENSE", "THIRD_PARTY.md"} <= paths

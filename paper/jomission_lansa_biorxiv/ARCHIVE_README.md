@@ -26,9 +26,20 @@ These tables come from other groups under terms that do not clearly allow passin
 | `results/lansa_nulls/forward_lfp_route_a/evidence_packet_data.json` | holds a mean of the same recordings; not needed by the scripts here |
 | `results/anatomy/chen2023_summary.json`, `results/anatomy/macaque_population_tensor.json` | derived from Chen et al. (2023), https://doi.org/10.1016/j.cell.2023.06.009, and its data portal |
 
-`scripts/build_lansa_v6_1.py` corrected v6.1 from version 6, which is in the GitHub repository and not here.
+## What does not run as it is
 
-`P0`, `P1`, `P1b` and `P2` do not run to the end from this archive. `P0` takes stock of older files (reference runs and figures of version 2.12), and the other three record checksums of plans that also cover unrelated studies. Those files are in the GitHub repository. The scripts are here because later ones import them.
+The archive records what was run; it is not a package that repeats every run. The files named here are in the GitHub repository unless stated otherwise.
+
+| Script | Why |
+|---|---|
+| `run_lansa_p0_*`, `P0` | takes stock of older files: reference runs in `results/laminar_e2/` and figures of version 2.12 |
+| `run_lansa_p1_*`, `run_lansa_p1b_*`, `run_lansa_p2_*`, `run_lansa_phase8_p0_p3_*` | record the checksum of a plan that also covers unrelated studies and is not here |
+| `run_lansa_p9_campbell_anatomy.py`, `build_lansa_v6_p17_figures.py` | save figures into folders of older versions; create `paper/_archive/jomission_lansa_v5/figures/` and `paper/jomission_lansa_v6/figures/` first |
+| `P14`, `P16`, `P17a`, `P17b`, `P17c`, `P18`, `P19` | start their runs through a queue program of our GPU machine that is in neither place. `--seed N` (`P14`, `P16`, `P17b`, `P17c`, `P19`) or `--worker` (`P17a`, `P18`) starts one run without it. `P14`, `P16`, `P17b`, `P17c` and `P19` keep unfinished work in a folder set by `CKPT_DIR`, which has to be changed |
+| `build_lansa_v6_1.py`, `verify_lansa_v6_publication_package.py` | read manuscript version 6 |
+| `extract_chen2023_anatomy.py` | reads the tables of Chen et al. from folders on our machine; set others with `--source-dir` and `--portal-csv` |
+
+This list comes from reading the code, not from running it.
 
 ## Licence
 

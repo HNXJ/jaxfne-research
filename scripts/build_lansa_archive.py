@@ -37,7 +37,8 @@ WITHHELD = {
 }
 # Plans that also cover the omission and fixation studies. Their scripts need them, so those do not finish here.
 MIXED_PLANS = {f"docs/programme/SPEC_{n}_2026-12-14.md" for n in (
-    "P0_P1_REFERENCE_REORIENTATION", "P1B_MECHANISTIC_RESOLUTION", "P2_HERRERA_AND_MULTIAREA_GLO")}
+    "P0_P1_REFERENCE_REORIENTATION", "P1B_MECHANISTIC_RESOLUTION", "P2_HERRERA_AND_MULTIAREA_GLO")} | {
+    "docs/laminar_motif/SPEC_PHASE8_FUNCTIONAL_DISCRIMINATION_2026-12-14.md"}
 NAMED = re.compile(r"docs/laminar_motif/(data/|SPEC_)|docs/programme/SPEC_|results/(anatomy|lansa_nulls)/")
 README = "paper/jomission_lansa_biorxiv/ARCHIVE_README.md"
 
