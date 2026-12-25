@@ -7,5 +7,16 @@
     "results/lansa_scz/",
     "formal/scz_lean/"
   ],
-  "note": "Legacy sealed receipts stay at their original paths behind manifests/sealed_artifacts.json for immutable audit provenance."
+  "note": "Legacy sealed receipts stay at their original paths behind manifests/sealed_artifacts.json for immutable audit provenance.",
+  "nwb_dandi_freeze": {
+    "nwb_path": "works/lansa-scz/data/lansa-scz_sim_0519.nwb",
+    "certificate_path": "works/lansa-scz/data/lansa-scz_nwb_dandi_certificate.json",
+    "nwb_sha256": "b6d4cee4e0889653282e063a410830ae89955ae94be35c4a857fda7f15ee63b2",
+    "nwb_bytes": 260992,
+    "dandi_ready": true,
+    "layers_passed": 6,
+    "synthetic": true,
+    "jaxfne_version": "0.5.19",
+    "jnwb_version": "0.3.6"
+  }
 }
