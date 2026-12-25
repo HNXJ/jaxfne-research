@@ -539,9 +539,9 @@
     "id": "MECHANISM-CONTEST-G3",
     "status": "OPEN",
     "trigger": "HN 2026-12-23 asked for contests that evaluate AI workflows and lead to validated ideas; go-ahead 2026-12-25, verbatim with the session's reading in docs/subprojects/mechanism-contest/G3_RUN.md",
-    "goal": "measure with a small pilot whether single agents find a hidden circuit change neither always nor never, and what a run costs",
+    "goal": "a second set of tasks that single agents solve neither always nor never; the first set was too easy",
     "parent_authority": "HN 2026-12-25 (docs/subprojects/mechanism-contest/G3_RUN.md); plan docs/subprojects/mechanism-contest/G3_SPEC.md",
-    "principal_delta": "tasks whose mean firing rates do not give the answer away (separate background input to excitatory and inhibitory cells, matched resting rates); checked with the solver alone, at no token cost, before any agent run",
+    "principal_delta": "tasks whose resting firing rates carry no information on the answer (separate background input to excitatory and inhibitory cells, the same random rate offset for every answer); checked with solvers alone, at no token cost, before any agent run",
     "required_inputs": [
      "docs/subprojects/mechanism-contest/G3_SPEC.md",
      "docs/subprojects/mechanism-contest/code/g3_launch.py",
@@ -553,9 +553,9 @@
      "stage 3 (arm b) needs a separate yes from HN",
      "the light epochs of the open track stay unopened"
     ],
-    "procedure": "proposal in docs/subprojects/mechanism-contest/G3_RESULT.md: specification and criteria before code; rates-only solver near chance and full solver clearly above it; then a new pilot plan to HN",
+    "procedure": "proposal in docs/subprojects/mechanism-contest/G3_RESULT.md: specification and criteria before code; solver on resting rates near chance, full solver clearly above the solver on all rates; then a new pilot plan to HN",
     "acceptance": "a reviewed plan of the second pilot with the solver check passed, or a reviewed record that rate-matched tasks cannot be solved from these data",
-    "stop_condition": "the solver check fails; any agent run needs a new yes from HN; a second pilot outside its range ends track A",
+    "stop_condition": "the solver check fails; any agent run, and any change of the 4 to 8 rule, needs a new yes from HN; by the current rule a second pilot outside 4 to 8 ends track A",
     "artifacts_expected": [
      "docs/subprojects/mechanism-contest/G3_RUN.md",
      "docs/subprojects/mechanism-contest/G3_RESULT.md"
