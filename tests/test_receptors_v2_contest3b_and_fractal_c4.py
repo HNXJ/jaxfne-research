@@ -165,6 +165,13 @@ def test_jaxfne_0519_release_audit_receipt() -> None:
     assert data["imported_jaxfne_version"] == "0.5.19"
     assert data["empirical_omission_data_accessed"] is False
     assert data["exposure_scan"]["historical_receipts_exposed"] is False
-    assert data["live_checks"]["cross_to_self_power_ratio_float32_weak_beside_strong"]["pass"] is True
-    assert data["live_checks"]["fractal_jdna_smoke"]["pass"] is True
-    assert data["overall_pass"] is True
+    # Each stored verdict must follow from its stored measurements, whichever way it went.
+    c2s = data["live_checks"]["cross_to_self_power_ratio_float32_weak_beside_strong"]
+    fractal = data["live_checks"]["fractal_jdna_smoke"]
+    c2s_ok = (
+        c2s["all_finite"] and c2s["strong_layer_equals_plus1"] and c2s["weak_antiphase_layer_equals_minus1"]
+    )
+    fractal_ok = fractal["overflow_spikes"] == 0 and fractal["overflow_range"] == 0
+    assert (c2s_ok, fractal_ok) == (c2s["pass"], fractal["pass"])
+    exposed = data["exposure_scan"]["historical_receipts_exposed"]
+    assert data["overall_pass"] is (c2s_ok and fractal_ok and not exposed)

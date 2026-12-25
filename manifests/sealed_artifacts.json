@@ -3714,6 +3714,36 @@
    "path": "results/fixation_boat/fixation_unified_parity_v4.json",
    "blob": "c74bd5687112976f3d2bdd3152725aee1d5f0aeb",
    "sealed_in": "67cce95d"
+  },
+  {
+   "path": "results/integrated_city/dendritic_pharmacology_v2.json",
+   "blob": "bb86504ad52f09b783072db3226a3fa7cb776195",
+   "sealed_in": "284b28e4"
+  },
+  {
+   "path": "results/integrated_city/jdna_contest3b_pharm_v2.json",
+   "blob": "7e6f16498d76e5663a3d1ec65dd217023f8dfb66",
+   "sealed_in": "564288ca"
+  },
+  {
+   "path": "results/integrated_city/jdna_contest3c_pharm_v3.json",
+   "blob": "093adf2a8c4f7980b08b7809d496c88910a6e6e0",
+   "sealed_in": "284b28e4"
+  },
+  {
+   "path": "results/integrated_city/jdna_contest4_fractal_brains_v1.json",
+   "blob": "5a6552f9db7f6a50d2fce9979337c40437a7abed",
+   "sealed_in": "564288ca"
+  },
+  {
+   "path": "results/integrated_city/jdna_contest4b_fractal_brains_v2.json",
+   "blob": "e3d683c26229a24a5a5e411e9227d5524a02da4e",
+   "sealed_in": "284b28e4"
+  },
+  {
+   "path": "results/jaxfne_0519_release_audit.json",
+   "blob": "75f3ff72d756525df63684c05996f79695012268",
+   "sealed_in": "564288ca"
   }
  ]
 }
