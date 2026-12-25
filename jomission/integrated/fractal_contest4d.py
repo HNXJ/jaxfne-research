@@ -16,10 +16,10 @@ New lineage extending Contest 4C (``results/integrated_city/jdna_contest4c_fract
       * ``H0_C4C_G4_Carryover``: exact C4C winner ``G4_Compact_HighPV_LowEE`` (``0.01 nS``
         inter-region ``E->E``), expected to pass 6/7 and fail Gate 7 as negative control.
       * ``H1..H5``: progressively raise inter-region ``Conn("E", "E", ..., first_level=1)``
-        weight (``0.18..0.55 nS``, ``k0 = 2.0..4.0``) with balanced local ``PV->E``/``PV->PV``/
-        ``SOM->E`` (``rho=0``) and modest ``i_ext_pA`` trim for clean ``[3.0, 12.0] Hz``
-        baseline rates, decorrelated ``FF_stat``, ``< 0.05 B/syn`` compression, and genuine
-        downstream ``R1..R3`` evoked propagation.
+        weight (``0.18..0.55 nS``, ``k0 = 2.0..4.0``, ``rho = 0.5``) with balanced local
+        ``PV->E``/``PV->PV``/``SOM->E`` (``rho = 0``) and ``E->E`` (``rho = 0.5``) plus
+        modest ``i_ext_pA`` trim for clean ``[3.0, 12.0] Hz`` baseline rates, decorrelated
+        ``FF_stat``, ``< 0.05 B/syn`` compression, and genuine downstream ``R1..R3`` evoked propagation.
 """
 from __future__ import annotations
 

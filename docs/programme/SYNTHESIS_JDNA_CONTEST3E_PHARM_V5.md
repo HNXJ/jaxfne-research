@@ -26,7 +26,7 @@
 
 ## 2. Public Seed Results (`[11001, 11002]`) & Hidden Seed Evaluation (`[11032, 11014, 11016, 11036, 11084, 11059, 11063]`)
 
-All 6 candidates cleared `physics_and_pk` (`pk_rel_err = 2.44e-15`, Kirchhoff `0.0`, Sarvas radial MEG null `0.0`, Parseval `6.39e-16`, all 14 receptor zero-dose deltas `== 0.0`, CB1 `g_gabaa_mult == 1.0`), `calm_baseline`, `propofol_suppression`, `ach_enhancement`, `serotonin_bidirectional_non_collapse`, and `coadmin_interactions_live`.
+All 6 candidates cleared `physics_and_pk` (`pk_rel_err = 2.44e-15`, Kirchhoff `0.0`, Sarvas radial MEG null `0.0`, Parseval `max = 6.60e-16` across public candidates / `6.39e-16` on `E0`, all 14 receptor zero-dose deltas `== 0.0`, CB1 `g_gabaa_mult == 1.0`), `calm_baseline`, `propofol_suppression`, `ach_enhancement`, `serotonin_bidirectional_non_collapse`, and `coadmin_interactions_live`.
 
 | Split | Candidate | Bytes | E_base | PV_base | dProp | dKetSub | dKetAnes | gap | gBase | gSub | gAnes | E_5HT1A | d5HT1A | d5HT2A | NE_opt | NE_exc | dCB1 | dHCN | Failed gates |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
