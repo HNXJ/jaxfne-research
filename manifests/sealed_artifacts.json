@@ -3894,6 +3894,16 @@
    "path": "works/integrated/data/integrated_nwb_dandi_certificate.json",
    "blob": "92b05fc8d4f811c880df4170b9c03c51390b71f0",
    "sealed_in": "b02f726d"
+  },
+  {
+   "path": "results/integrated_city/jdna_contest3f_pharm_v6.json",
+   "blob": "382e689f25bcb38a2b91329bbd0998115968288f",
+   "sealed_in": "62a30b66"
+  },
+  {
+   "path": "results/integrated_city/jdna_contest4e_fractal_brains_v5.json",
+   "blob": "a6bea869037d6ae3bcc8d8c9ac14e2ddd636e5d4",
+   "sealed_in": "62a30b66"
   }
  ]
 }
