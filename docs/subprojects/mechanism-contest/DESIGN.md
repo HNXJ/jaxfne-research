@@ -1,6 +1,6 @@
 # Mechanism contest: what changed in this circuit?
 
-Status: draft 2, 2026-12-23, after three independent critiques of draft 1 (section 9). No contest has been run. None opens before the gates in section 7 pass and the owner opens it.
+Status: draft 2, 2026-12-23, after three independent critiques of draft 1 (section 9). No contest has been run. The first pilot of gate G3 found the tasks too easy ([G3_RESULT.md](G3_RESULT.md)). None opens before the gates in section 7 pass and the owner opens it.
 
 ## 1. Two questions, two tracks
 

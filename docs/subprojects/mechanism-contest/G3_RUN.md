@@ -52,3 +52,9 @@ Twelve secrets were drawn once; the twelve packages and the key were made from t
 - SHA-256 of the answers of arm d (the solver, no model), made before the first agent call and not yet scored: `ff36050f2efd66fe460c4c383344af83f771b45a808432838b287ed4771a5f96`. Its classifier stopped at its limit of 400 iterations with a warning that it had not converged.
 
 After the fixes of the review, 90 of 90 tests of `code/test_g3.py` pass; the programs themselves are those of `c8f73ed9`. Stage 2 starts after this entry is pushed: arm a, twelve tasks, `--cap 2247000`, three runs at once.
+
+## 2026-12-25: stage 2, done; the pilot stops
+
+Started after `bbfa8ca4` was pushed. The job waited for CPUs from 16:05 and ended at 16:15 (CST): twelve runs, no failure, no repeat, 258,847 tokens (858,436 more from cache). With the smoke calls, 261,215 tokens of the 2.25 million planned. The account's usage limit was not reached.
+
+11 of 12 right, outside 4 to 8, so stage 3 does not follow. Scores, cause and a proposal for new tasks: [G3_RESULT.md](G3_RESULT.md).

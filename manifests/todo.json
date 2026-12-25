@@ -541,7 +541,7 @@
     "trigger": "HN 2026-12-23 asked for contests that evaluate AI workflows and lead to validated ideas; go-ahead 2026-12-25, verbatim with the session's reading in docs/subprojects/mechanism-contest/G3_RUN.md",
     "goal": "measure with a small pilot whether single agents find a hidden circuit change neither always nor never, and what a run costs",
     "parent_authority": "HN 2026-12-25 (docs/subprojects/mechanism-contest/G3_RUN.md); plan docs/subprojects/mechanism-contest/G3_SPEC.md",
-    "principal_delta": "stage 2 only: smoke call, then one agent on each of twelve tasks, up to 2 repeats, 2.25 million tokens planned; tokens are counted after a run and cache reads come on top",
+    "principal_delta": "tasks whose mean firing rates do not give the answer away (separate background input to excitatory and inhibitory cells, matched resting rates); checked with the solver alone, at no token cost, before any agent run",
     "required_inputs": [
      "docs/subprojects/mechanism-contest/G3_SPEC.md",
      "docs/subprojects/mechanism-contest/code/g3_launch.py",
@@ -553,15 +553,15 @@
      "stage 3 (arm b) needs a separate yes from HN",
      "the light epochs of the open track stay unopened"
     ],
-    "procedure": "G3_SPEC.md, stages 1 and 2; the SHA-256 of the key is pushed before the first task is given out",
-    "acceptance": "G3_RESULT.md with every run, tokens, minutes and failures, reviewed by someone other than the writer, on dev",
-    "stop_condition": "a failed smoke check; fewer than 4 or more than 8 of 12 right; the token cap; a usage limit of the account (wait)",
+    "procedure": "proposal in docs/subprojects/mechanism-contest/G3_RESULT.md: specification and criteria before code; rates-only solver near chance and full solver clearly above it; then a new pilot plan to HN",
+    "acceptance": "a reviewed plan of the second pilot with the solver check passed, or a reviewed record that rate-matched tasks cannot be solved from these data",
+    "stop_condition": "the solver check fails; any agent run needs a new yes from HN; a second pilot outside its range ends track A",
     "artifacts_expected": [
      "docs/subprojects/mechanism-contest/G3_RUN.md",
      "docs/subprojects/mechanism-contest/G3_RESULT.md"
     ],
     "downstream_unlock": [],
-    "progress": "2026-12-25: first smoke call failed one check (built-in plugins of the agent program); launcher changed, second call passed; twelve tasks made and the key's SHA-256 recorded in G3_RUN.md before any task was given out; stage 2 next",
+    "progress": "2026-12-25: first pilot done, 11 of 12 right against a plan of 4 to 8, so it stopped before arm b; 0.26 million tokens; cause: two mean rates carry most of the answer (G3_RESULT.md)",
     "retired_because": ""
    }
      ]
