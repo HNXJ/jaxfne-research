@@ -85,6 +85,8 @@ class Hierarchy7Config:
     # Backward-compatible Fixation Automata v4 upgrades (default False -> exact v1/v2/v3 parity)
     use_dms_dynamic_gate: bool = False
     use_stf_aware_omit_v4: bool = False
+    # Backward-compatible Fixation Automata v5 upgrade (default False -> exact v1..v4 parity)
+    use_subcritical_wm_v5: bool = False
     # Calibrated causal Schmitt-IOI tracker (for OGLO)
     schmitt_on_th: float = 0.80
     schmitt_off_th: float = 0.04

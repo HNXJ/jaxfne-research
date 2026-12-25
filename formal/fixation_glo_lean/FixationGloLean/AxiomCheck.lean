@@ -3,6 +3,7 @@ import FixationGloLean.OgloTheorems
 import FixationGloLean.FixationV2Theorems
 import FixationGloLean.FixationV3Theorems
 import FixationGloLean.FixationV4Theorems
+import FixationGloLean.FixationV5Theorems
 
 #print axioms FixationGloLean.lyapunovEnergy_nonneg
 #print axioms FixationGloLean.lyapunovEnergy_eq_zero_iff
@@ -49,3 +50,6 @@ import FixationGloLean.FixationV4Theorems
 #print axioms FixationGloLean.dynamic_silence_gate_separates_distractor_from_sample
 #print axioms FixationGloLean.soa_robust_high_rep_window
 #print axioms FixationGloLean.stf_aware_omission_cancels_wm_perseveration
+#print axioms FixationGloLean.subcritical_wm_prevents_attractor_lockin
+#print axioms FixationGloLean.d1_d2_inverted_u_distractor_gate
+#print axioms FixationGloLean.upstream_and_wm_omission_cancel_preserves_identity
