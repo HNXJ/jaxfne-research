@@ -25,7 +25,7 @@ from jaxfne.multiscale.observation import (
     laminar_csd_from_dipole,
     onesided_psd_and_bandpower,
 )
-from jomission.integrated.pharmacology import ReceptorModulation
+from jomission.integrated.pharmacology import ReceptorModulation, _jax_float_dtype
 
 INTEGRATED_CITY_DEV_8: list[int] = [7018, 7019, 7020, 7021, 7022, 7023, 7024, 7025]
 INTEGRATED_CITY_LOCKED_8: list[int] = [7027, 7028, 7029, 7030, 7031, 7032, 7033, 7034]
@@ -143,15 +143,16 @@ def verify_radial_meg_nullity_and_eeg_sensitivity(
     conductivity_s_per_m: float = 0.33,
 ) -> dict[str, Any]:
     """Falsifiable physics check: a purely radial dipole gives MEG == 0 while EEG != 0."""
-    dp_pos = jnp.array([[0.0, 0.0, dipole_radius_m]], dtype=jnp.float64)
-    dp_radial = jnp.array([[0.0, 0.0, 1.0]], dtype=jnp.float64)
-    dp_tangential = jnp.array([[1.0, 0.0, 0.0]], dtype=jnp.float64)
+    fd = _jax_float_dtype()
+    dp_pos = jnp.array([[0.0, 0.0, dipole_radius_m]], dtype=fd)
+    dp_radial = jnp.array([[0.0, 0.0, 1.0]], dtype=fd)
+    dp_tangential = jnp.array([[1.0, 0.0, 0.0]], dtype=fd)
     eeg_pos, _ = sphere_sensor_cap(16, radius_m=eeg_radius_m)
     meg_pos, meg_nrm = sphere_sensor_cap(16, radius_m=meg_radius_m)
-    # Cast to float64 for sharp nullity bound
-    eeg_pos = eeg_pos.astype(jnp.float64)
-    meg_pos = meg_pos.astype(jnp.float64)
-    meg_nrm = meg_nrm.astype(jnp.float64)
+    # Cast to active JAX float dtype (float64 when x64 enabled) for sharp nullity bound
+    eeg_pos = eeg_pos.astype(fd)
+    meg_pos = meg_pos.astype(fd)
+    meg_nrm = meg_nrm.astype(fd)
 
     w_meg_rad = meg_sphere_leadfield(meg_pos, meg_nrm, dp_pos, dp_radial)
     w_meg_tan = meg_sphere_leadfield(meg_pos, meg_nrm, dp_pos, dp_tangential)
@@ -350,11 +351,12 @@ def compute_four_modality_observables(
     fano = np.var(binned, axis=1) / np.maximum(1e-9, np.mean(binned, axis=1))
 
     # 2. LFP / CSD & Kirchhoff conservation checked across ALL seeds in batch
+    fd = _jax_float_dtype()
     kirchhoff_err = 0.0
     for si in range(i_ax.shape[0]):
-        dip_s = conserved_dipole_sources(jnp.asarray(i_ax[si], dtype=jnp.float64), cfg.z_soma_m, cfg.z_dend_m)
+        dip_s = conserved_dipole_sources(jnp.asarray(i_ax[si], dtype=fd), cfg.z_soma_m, cfg.z_dend_m)
         kirchhoff_err = max(kirchhoff_err, float(jnp.max(jnp.abs(dip_s["net_current_nA"]))))
-    i_ax_rep = jnp.asarray(i_ax[0], dtype=jnp.float64)
+    i_ax_rep = jnp.asarray(i_ax[0], dtype=fd)
     dz_bin = (cfg.z_dend_m - cfg.z_soma_m) / max(1, cfg.idx_dend - cfg.idx_soma)
     phi_t, _, _ = laminar_csd_from_dipole(
         i_ax_rep,
@@ -384,12 +386,12 @@ def compute_four_modality_observables(
     def _bands(sig: np.ndarray) -> dict[str, float]:
         out: dict[str, float] = {}
         for bname, (flo, fhi) in BANDS_HZ.items():
-            bp = onesided_psd_and_bandpower(jnp.asarray(sig, dtype=jnp.float64), dt_s, flo, fhi)
+            bp = onesided_psd_and_bandpower(jnp.asarray(sig, dtype=fd), dt_s, flo, fhi)
             out[bname] = float(bp["band_power"])
         return out
 
     # Parseval check on LFP signal
-    bp_all = onesided_psd_and_bandpower(jnp.asarray(lfp_rep, dtype=jnp.float64), dt_s, 0.0, 0.5 / dt_s)
+    bp_all = onesided_psd_and_bandpower(jnp.asarray(lfp_rep, dtype=fd), dt_s, 0.0, 0.5 / dt_s)
     var_lfp = float(np.var(lfp_rep))
     parseval_rel = abs(float(bp_all["band_power"]) - var_lfp) / max(1e-30, var_lfp)
 

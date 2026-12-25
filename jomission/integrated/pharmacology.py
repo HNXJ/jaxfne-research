@@ -27,6 +27,11 @@ from jaxfne.multiscale.pkpd import (
 )
 
 
+def _jax_float_dtype() -> jnp.dtype:
+    """Return float64 when jax_enable_x64 is active, else float32."""
+    return jnp.float64 if jax.config.jax_enable_x64 else jnp.float32
+
+
 @dataclass(frozen=True)
 class ReceptorModulation:
     """Multiplicative and additive receptor-level modulations applied to a cortical circuit."""
@@ -111,7 +116,7 @@ def propofol_gabaa_modulation(
     c = float(max(0.0, conc_ug_ml))
     if c == 0.0:
         return ReceptorModulation.identity(label=label or "propofol_0")
-    occ = hill_occupancy(jnp.asarray(c, dtype=jnp.float64), ec50_ug_ml, hill_n, 1.0)
+    occ = hill_occupancy(jnp.asarray(c, dtype=_jax_float_dtype()), ec50_ug_ml, hill_n, 1.0)
     g_mult = float(allosteric_modulation(1.0, occ, max_g_gain, mode="multiplicative"))
     tau_mult = float(allosteric_modulation(1.0, occ, max_tau_gain, mode="multiplicative"))
     return ReceptorModulation(
@@ -139,7 +144,7 @@ def ketamine_nmda_modulation(
     c = float(max(0.0, conc_ug_ml))
     if c == 0.0:
         return ReceptorModulation.identity(label=label or "ketamine_0")
-    c_arr = jnp.asarray(c, dtype=jnp.float64)
+    c_arr = jnp.asarray(c, dtype=_jax_float_dtype())
     occ_pv = hill_occupancy(c_arr, ec50_pv_ug_ml, hill_n, 1.0)
     occ_e = hill_occupancy(c_arr, ec50_e_ug_ml, hill_n, 1.0)
     g_pv = float(allosteric_modulation(1.0, occ_pv, -max_block, mode="multiplicative"))
@@ -166,7 +171,7 @@ def ach_modulation(
     lv = float(max(0.0, level))
     if lv == 0.0:
         return ReceptorModulation.identity(label=label or "ach_0")
-    occ = hill_occupancy(jnp.asarray(lv, dtype=jnp.float64), ec50, hill_n, 1.0)
+    occ = hill_occupancy(jnp.asarray(lv, dtype=_jax_float_dtype()), ec50, hill_n, 1.0)
     return ReceptorModulation(
         g_m_adapt_mult=float(allosteric_modulation(1.0, occ, -max_m_suppression, mode="multiplicative")),
         g_ee_lat_mult=float(allosteric_modulation(1.0, occ, -max_lat_suppression, mode="multiplicative")),
@@ -199,7 +204,7 @@ def da_modulation(
     raw_bell = float(np.exp(-0.5 * ((lv - optimal_level) / max(1e-6, width)) ** 2))
     zero_bell = float(np.exp(-0.5 * ((0.0 - optimal_level) / max(1e-6, width)) ** 2))
     d1_eff = max(0.0, (raw_bell - zero_bell) / max(1e-6, 1.0 - zero_bell))
-    d2_occ = float(hill_occupancy(jnp.asarray(lv, dtype=jnp.float64), 0.75, 1.5, 1.0))
+    d2_occ = float(hill_occupancy(jnp.asarray(lv, dtype=_jax_float_dtype()), 0.75, 1.5, 1.0))
     return ReceptorModulation(
         g_da_d1_nmda_mult=float(1.0 + d1_nmda_peak_boost * d1_eff),
         g_da_d1_gabaa_mult=float(1.0 + d1_gabaa_peak_boost * d1_eff),
@@ -221,29 +226,30 @@ def verify_pk_mass_conservation(
     k12 = 0.030
     k21 = 0.010
     # Rate matrix A for concentrations [C1, C2] with mass balance in V1*C1 + V2*C2
+    fd = _jax_float_dtype()
     A = jnp.array(
         [
             [-(k10 + k12), k21 * (v2 / v1)],
             [k12 * (v1 / v2), -k21],
         ],
-        dtype=jnp.float64,
+        dtype=fd,
     )
     params = CompartmentPKParams(
         rate_matrix_per_s=A,
         input_scale=1.0,
         k_e0_per_s=0.05,
-        volumes_L=jnp.array([v1, v2], dtype=jnp.float64),
+        volumes_L=jnp.array([v1, v2], dtype=fd),
     )
     validate_pk_params(params)
 
-    state = jnp.zeros((3,), dtype=jnp.float64)
+    state = jnp.zeros((3,), dtype=fd)
     cum_in = 0.0
     cum_elim = 0.0
     prev_c1 = 0.0
     for step in range(int(n_steps)):
         u = infusion_rate if step < infusion_steps else 0.0
         prev_c1 = float(state[0])
-        state, _ = step_compartment_pk(state, jnp.asarray(u, dtype=jnp.float64), dt_s, params)
+        state, _ = step_compartment_pk(state, jnp.asarray(u, dtype=fd), dt_s, params)
         cum_in += u * dt_s
         cum_elim += 0.5 * (prev_c1 + float(state[0])) * k10 * v1 * dt_s
 
@@ -266,24 +272,25 @@ def make_closed_pk_mass_balance_check(*, dt_s: float = 0.25, n_steps: int = 80) 
     jax.config.update("jax_enable_x64", True)
     v1, v2 = 4.0, 12.0
     k12, k21 = 0.030, 0.010
+    fd = _jax_float_dtype()
     A = jnp.array(
         [
             [-k12, k21 * (v2 / v1)],
             [k12 * (v1 / v2), -k21],
         ],
-        dtype=jnp.float64,
+        dtype=fd,
     )
     params = CompartmentPKParams(
         rate_matrix_per_s=A,
         input_scale=1.0,
         k_e0_per_s=0.05,
-        volumes_L=jnp.array([v1, v2], dtype=jnp.float64),
+        volumes_L=jnp.array([v1, v2], dtype=fd),
     )
     validate_pk_params(params)
-    state = jnp.array([2.5, 0.0, 0.0], dtype=jnp.float64)
+    state = jnp.array([2.5, 0.0, 0.0], dtype=fd)
     init_mass = float(state[0]) * v1 + float(state[1]) * v2
     for _ in range(int(n_steps)):
-        state, _ = step_compartment_pk(state, jnp.asarray(0.0, dtype=jnp.float64), dt_s, params)
+        state, _ = step_compartment_pk(state, jnp.asarray(0.0, dtype=fd), dt_s, params)
     final_mass = float(state[0]) * v1 + float(state[1]) * v2
     rel_err = abs(final_mass - init_mass) / max(1e-12, init_mass)
     return {
