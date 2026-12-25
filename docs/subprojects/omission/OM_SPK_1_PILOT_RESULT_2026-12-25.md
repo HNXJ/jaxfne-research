@@ -2,11 +2,13 @@
 
 Plan: [`SEAL_OM_SPK_1.md`](SEAL_OM_SPK_1.md), sealed at `8928c7a6` and accepted there by an outside reviewer. The session ran once, on the vlix GPU. The first and last paragraphs of the verdict are the plan's sentences.
 
+An outside reviewer recomputed the result from the file and accepted it, with corrections to this note that are included here.
+
 ## Verdict
 
 The pilot session of OM-SPK-1 (seed 8018) finished without meeting a stop rule, in 31 minutes with 0.04 GB of GPU memory. An eight-seed run can be proposed to HN. The pilot is not evidence for or against prediction.
 
-In this one session `d_A` was +0.138 and `d_B` was +0.057 (`cue_and_force`), +0.045 and +0.047 (`force_only`), 0 and 0 (`cue_only`), +0.010 and −0.017 (`cue_and_force_no_memory`); with one seed this is a description, not a test.
+In this one session `d_A` was +0.138 and `d_B` was +0.057 (`cue_and_force`), +0.045 and +0.047 (`force_only`), 0 and 0 (`cue_only`), +0.010 and −0.017 (`cue_and_force_no_memory`); with one seed this is a description, not a test. The expected context difference was not seen in `cue_only` and in `d_B` of `cue_and_force_no_memory`; the design expects none in these two arms.
 
 ## Stop rules
 
@@ -17,8 +19,10 @@ In this one session `d_A` was +0.138 and `d_B` was +0.057 (`cue_and_force`), +0.
 | S3 command at its limit | 5% of slot 4 | at most 0.02% |
 | S4 no memory | 3 standard errors | `d_A` 1.5, `d_B` 2.0 standard errors |
 | S5 error on intact trials | 0.5 | `cue_and_force` at most 0.21, `force_only` at most 0.39 |
-| S6 weights frozen | no change | no change |
+| S6 weights frozen | no change | no change in the weight norm |
 | S7 | 90 minutes | 30.7 minutes |
+
+S5 says nothing about a learned sequence: the arm without memory also stays below its limit (0.26 over the whole trial, 0.16 and 0.18 in slot 4).
 
 The 0.04 GB is JAX's own peak count (35.5 MB). The outside reviewer measured 0.14 GB for the process before the pilot.
 
@@ -36,7 +40,7 @@ Mean over 12 omitted trials per context. `E` is the motor impulse in slot 4, `P`
 | | `AAAB` | −0.090 | −0.003 | +0.011 | +0.025 |
 
 - For the predicted force alone, `d_A` and `d_B` are +0.363 and +0.186 (`cue_and_force`) and +0.510 and +0.287 (`force_only`).
-- **After `AAAA` the predicted force is larger along B than along A.** The two contexts differ in the expected direction, but the prediction itself is not the right one for `AAAA`. The sealed measures `d_A` and `d_B` do not show this. A full push has an integral of 2.5, so all of these predictions are also small.
+- **After `AAAA` the predicted force is larger along B than along A.** The two contexts differ in the expected direction, but the prediction itself is not the right one for `AAAA`. This holds in all 12 omitted trials of both arms. On intact `AAAA` trials the prediction does point along A (1.79 against 0.46 with the cue, 1.24 against 0.86 without). The sealed measures `d_A` and `d_B` do not show this. A full push has an integral of 2.5, so all of these predictions are also small.
 
 ## Limits
 
@@ -52,7 +56,7 @@ Approve or decline the eight-seed run (seeds 8018–8025, plan section 8). It wo
 Two of the plan's extra controls (section 8) are worth a decision at the same time:
 
 1. Contexts mixed during learning. It separates a learned prediction from any other effect of the memory.
-2. A baseline before learning. **As written in the plan it is empty:** the weights start at zero, so the response would be exactly zero. Random fixed weights would make it a real baseline.
+2. A baseline before learning. **As written in the plan it is empty:** the weights start at zero, so the predicted force, `d_A` and `d_B` would be exactly zero, and `E` would hold only the feedback left from slots 1–3 (`E_A` +0.063, `E_B` 0). Random fixed weights would make it a real baseline.
 
 Adding either one, or a measure of whether the prediction points the right way, would be a new sealed plan. Seed 8018 could then not count as a development seed.
 
