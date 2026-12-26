@@ -83,8 +83,8 @@ Retired axes and interpretation rules: `docs/project-sources/SUBSTRATE_PROGRAM.m
 - OM-SPK-1: cue_and_force d_B, one seed — `ef60d0c3:results/omission_theory/om_spk1_pilot_seed8018.json`
 - OM-SPK-1: force_only d_A, one seed — `ef60d0c3:results/omission_theory/om_spk1_pilot_seed8018.json`
 - OM-SPK-1: force_only d_B, one seed — `ef60d0c3:results/omission_theory/om_spk1_pilot_seed8018.json`
-- OM-SPK-2: the run ended at seed 8023 under stop rule S7 — `33f1f467:results/omission_theory/om_spk2/analysis.json`
-- OM-SPK-2: finished seeds, last one — `33f1f467:results/omission_theory/om_spk2/analysis.json`
+- OM-SPK-2: seed 8023 started; it has no result file, which is stop rule S7 — `33f1f467:results/omission_theory/om_spk2/analysis.json`
+- OM-SPK-2: last finished seed — `33f1f467:results/omission_theory/om_spk2/analysis.json`
 
 ### Next authorized task
 
