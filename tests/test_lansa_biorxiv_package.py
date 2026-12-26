@@ -37,7 +37,8 @@ FILLED = {
 
 
 # HN, 2026-12-25: the reviewed v6.1 (commit fc99b63e) is the text for upload. A new text needs HN's word and a new pin.
-REVIEWED = "6bb58210cac4822af68cb1e0615baed98f703102e1b5bb3a6055a0c8041875be"
+# HN, 2026-12-26: reference metadata corrected against the DOI records; the text outside the reference list is that of fc99b63e.
+REVIEWED = "042f72b1932cc08059f14a63b06f46c61ffa986732053060ef8f2a423f55f6ed"
 
 
 def test_manuscript_is_the_reviewed_v6_1() -> None:
