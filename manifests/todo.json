@@ -588,7 +588,7 @@
      "docs/subprojects/jdna-learn/SPEC_STAGE0_JDNA_LEARN_V1.md"
     ],
     "downstream_unlock": [],
-    "progress": "2026-12-26: Complete 3-rung jdna-learn ladder executed on DEV_SEEDS_8 (13/13 tests PASS): Stage 0 (fe98f99a), Stage 1A (aaa40685), Stage 1B+Rung 2 (cc712fb3, B3 beats B2 on R1v2 0.1140 vs 0.1220 & R2 58.2% vs 56.8% at 5.2x fewer writes), Stage 2B CTC (zero-delay CTC negative -0.00435, p=0.0078 -> needs delay d>=1ms), Stage 3 Rung 3 Game (N_ctx_ctc cuts B0 RMSE 0.640->0.447, flip 0.992->0.634, p=0.0078; beats B3 & all ablations). SYNTHESIS_STAGE2B_CTC_AND_RUNG3_GAME_V1.md.",
+    "progress": "2026-12-26: Stages 0-4 complete on DEV_SEEDS_8 (18/18 tests PASS): Stage 2C delayed scalar-pop CTC repairs Stage 2B rate mismatch (|d|<=0.00094) and recovers ~82% of STDP coincidence (+0.00355 vs ch0, p=0.0078; honest negative vs no_osc -0.00080, p=0.0234). Stage 4 scales to frozen 6-layer F_large (d=64, W=32, V=32, T=400; max_abs_diff=0.0, rho(Gamma)=0.4374<1; N_ctx_ctc_d2 +0.3084 acc over B0 at 4.9x fewer writes, p=0.0078) and verifies JDNA(10,6,100k) codec (541 B, 73.94M x compression, 955x elig savings, Dale=True). SPEC_JDNA_LEARN_PROSPECTIVE_CONFIRM_V1.md prepared (UNSIGNED — OWNER-HELD for JDNA_LEARN_CONF_SEEDS_8).",
     "retired_because": ""
    }
      ]

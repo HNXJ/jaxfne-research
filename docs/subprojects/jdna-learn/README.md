@@ -11,12 +11,14 @@ Core principle (**"Decompress and Fit"**):
 - Stage 1A Rung 1 Synthesis (equations, Mermaid flowcharts, 8-seed results): [`SYNTHESIS_STAGE1_RUNG1_V1.md`](SYNTHESIS_STAGE1_RUNG1_V1.md)
 - Stage 1B Rung 1 v2 & Stage 2 Rung 2 Frozen 4-Layer Transformer Synthesis: [`SYNTHESIS_STAGE1B_AND_RUNG2_TRANSFORMER_V1.md`](SYNTHESIS_STAGE1B_AND_RUNG2_TRANSFORMER_V1.md)
 - Stage 2B Endogenous CTC & Stage 3 Rung 3 Embodied Game Synthesis: [`SYNTHESIS_STAGE2B_CTC_AND_RUNG3_GAME_V1.md`](SYNTHESIS_STAGE2B_CTC_AND_RUNG3_GAME_V1.md)
-- Code: [`jomission/jdna_learn/`](../../../jomission/jdna_learn/) · Receipts: [`jdna_learn_stage1_rung1_v1.json`](../../../results/jdna_learn_stage1_rung1_v1.json), [`jdna_learn_stage1b_rung1_v2.json`](../../../results/jdna_learn_stage1b_rung1_v2.json), [`jdna_learn_stage2_rung2_transformer_v1.json`](../../../results/jdna_learn_stage2_rung2_transformer_v1.json), [`jdna_learn_stage2b_rung2_ctc_v1.json`](../../../results/jdna_learn_stage2b_rung2_ctc_v1.json), [`jdna_learn_stage3_rung3_game_v1.json`](../../../results/jdna_learn_stage3_rung3_game_v1.json)
+- Stage 2C Delayed Scalar-Population CTC & Stage 4 (`F_large` + `10-6-100k` Codec) Synthesis: [`SYNTHESIS_STAGE2C_AND_STAGE4_SCALEUP_V1.md`](SYNTHESIS_STAGE2C_AND_STAGE4_SCALEUP_V1.md)
+- Prospective Confirmation Specification (**`UNSIGNED — OWNER-HELD`**): [`SPEC_JDNA_LEARN_PROSPECTIVE_CONFIRM_V1.md`](SPEC_JDNA_LEARN_PROSPECTIVE_CONFIRM_V1.md)
+- Code: [`jomission/jdna_learn/`](../../../jomission/jdna_learn/) · Receipts: [`jdna_learn_stage1_rung1_v1.json`](../../../results/jdna_learn_stage1_rung1_v1.json), [`jdna_learn_stage1b_rung1_v2.json`](../../../results/jdna_learn_stage1b_rung1_v2.json), [`jdna_learn_stage2_rung2_transformer_v1.json`](../../../results/jdna_learn_stage2_rung2_transformer_v1.json), [`jdna_learn_stage2b_rung2_ctc_v1.json`](../../../results/jdna_learn_stage2b_rung2_ctc_v1.json), [`jdna_learn_stage3_rung3_game_v1.json`](../../../results/jdna_learn_stage3_rung3_game_v1.json), [`jdna_learn_stage2c_delayed_ctc_v1.json`](../../../results/jdna_learn_stage2c_delayed_ctc_v1.json), [`jdna_learn_stage4_scaleup_v1.json`](../../../results/jdna_learn_stage4_scaleup_v1.json)
 
 ## Governance & Provenance
 - **Series:** `S8` (Integrated Multiscale Cortical City & Autonomous Contests, [`manifests/series_catalog.json`](../../../manifests/series_catalog.json))
 - **Execution authority:** `jaxfne==0.5.19` (`results/jaxfne_0519_migration.json`)
-- **Stage:** Stages 0–3 complete across all 3 rungs (MLP `M1`, Frozen 4-Layer Transformer `F`, Embodied Game `P0`) on `DEV_SEEDS_8`; all honest negatives & boundaries preserved
+- **Stage:** Stages 0–4 complete on `DEV_SEEDS_8`; prospective confirmation spec prepared (**`UNSIGNED — OWNER-HELD`** for `JDNA_LEARN_CONF_SEEDS_8`)
 - **Seed banks:**
   - Development: `JDNA_LEARN_DEV_SEEDS_8 = [12018, 12019, 12020, 12021, 12022, 12023, 12024, 12025]`
   - Reserved confirmation (owner-locked): `JDNA_LEARN_CONF_SEEDS_8 = [12027, 12028, 12029, 12030, 12031, 12032, 12033, 12034]`

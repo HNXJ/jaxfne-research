@@ -104,7 +104,7 @@ def register_jdna_learn_hdp_rule() -> str:
 class CorticalRunConfig:
     """Configuration for matched-state_dim cortical microcircuit runs."""
 
-    mode: str = "spiking"           # "spiking" | "rate" | "spiking_scrambled"
+    mode: str = "spiking"           # "spiking" | "rate" | "spiking_scrambled" | "spiking_ctc" | "spiking_ctc_scrambled" | "spiking_ctc_delayed" | "spiking_ctc_delayed_scrambled"
     n_substeps: int = 20            # K substeps (dt = 1 ms each) = exact 1 cycle of period 20 ms
     dt_ms: float = 1.0
     n_pops: int = 8                 # matched latent cortical channels (matches rank_r)
@@ -119,6 +119,8 @@ class CorticalRunConfig:
     pr_silence_thresh: float = 0.04
     pr_silence_slope: float = 10.0
     enable_reinstatement: bool = False
+    # Stage 2C causal axonal delay (in ms/substeps, clamped to ring buffer [0, 5]) for scalar-pop CTC.
+    ctc_delay_steps: int = 2
     # Learning / plasticity rates (shared across arms for clean comparisons)
     lr_fast: float = 0.08
     lr_consol: float = 0.015
@@ -164,6 +166,10 @@ class CorticalState(NamedTuple):
     # Stage 2B strictly causal endogenous CTC trackers
     phi_ema: jnp.ndarray        # (P,) running EMA of (v_e - 1.2 * g_gaba)
     ctc_mult_ema: jnp.ndarray   # scalar running EMA of realized CTC multiplier
+    # Stage 2C strictly causal delayed scalar-population axonal CTC trackers
+    exc_ring: jnp.ndarray       # (6,) ring buffer of past scalar population excitability
+    exc_pop_ema: jnp.ndarray    # scalar running EMA of delayed scalar excitability
+    ctc_pop_mult_ema: jnp.ndarray  # scalar running EMA of scalar population CTC multiplier
     # Accumulators / RNG
     rng: jnp.ndarray
 
@@ -194,6 +200,9 @@ def init_cortical_state(
         g_slow=jnp.asarray(1.0, dtype=jnp.float32),
         phi_ema=jnp.zeros((p,), dtype=jnp.float32),
         ctc_mult_ema=jnp.asarray(1.0, dtype=jnp.float32),
+        exc_ring=jnp.zeros((6,), dtype=jnp.float32),
+        exc_pop_ema=jnp.asarray(0.0, dtype=jnp.float32),
+        ctc_pop_mult_ema=jnp.asarray(1.0, dtype=jnp.float32),
         rng=jax.random.PRNGKey(int(seed)),
     )
 
@@ -272,6 +281,16 @@ def _step_subcircuit(
         ctc_mult = jnp.clip(ctc_raw, 0.35, 1.65)
         ctc_mult_ema_next = 0.96 * st.ctc_mult_ema + 0.04 * jnp.mean(ctc_mult)
 
+        # Stage 2C: scalar population excitability pushed through causal delay ring buffer.
+        e_pop = jnp.mean(exc_sig)
+        exc_ring_next = jnp.roll(st.exc_ring, 1).at[0].set(e_pop)
+        delay_idx = int(max(0, min(5, cfg.ctc_delay_steps)))
+        e_del = exc_ring_next[delay_idx]
+        exc_pop_ema_next = 0.92 * st.exc_pop_ema + 0.08 * e_del
+        ctc_pop_raw = 1.0 + 0.70 * jnp.tanh(3.0 * (e_del - st.exc_pop_ema))
+        ctc_pop_mult = jnp.clip(ctc_pop_raw, 0.35, 1.65)
+        ctc_pop_mult_ema_next = 0.96 * st.ctc_pop_mult_ema + 0.04 * ctc_pop_mult
+
         if cfg.mode == "spiking_scrambled":
             sp_in = (jax.random.uniform(k_scr, p_in_base.shape) < p_in_base).astype(jnp.float32)
         elif cfg.mode == "spiking_ctc":
@@ -280,6 +299,15 @@ def _step_subcircuit(
             p_in = jnp.clip(p_in_base * ctc_norm, 0.0, 0.90)
             sp_in = (jax.random.uniform(k_in, p_in.shape) < p_in).astype(jnp.float32)
         elif cfg.mode == "spiking_ctc_scrambled":
+            p_in = jnp.clip(p_in_base, 0.0, 0.90)
+            sp_in = (jax.random.uniform(k_scr, p_in.shape) < p_in).astype(jnp.float32)
+        elif cfg.mode == "spiking_ctc_delayed":
+            # Scalar population multiplier normalized by causal running mean (zero channel covariance).
+            ctc_pop_norm = ctc_pop_mult / jnp.maximum(st.ctc_pop_mult_ema, 0.25)
+            p_in = jnp.clip(p_in_base * ctc_pop_norm, 0.0, 0.90)
+            sp_in = (jax.random.uniform(k_in, p_in.shape) < p_in).astype(jnp.float32)
+        elif cfg.mode == "spiking_ctc_delayed_scrambled":
+            # Uniform-timing control at baseline p_in_base (matched to time-mean of ctc_pop_norm == 1).
             p_in = jnp.clip(p_in_base, 0.0, 0.90)
             sp_in = (jax.random.uniform(k_scr, p_in.shape) < p_in).astype(jnp.float32)
         else:
@@ -291,6 +319,9 @@ def _step_subcircuit(
     if cfg.mode == "rate":
         phi_ema_next = st.phi_ema
         ctc_mult_ema_next = st.ctc_mult_ema
+        exc_ring_next = st.exc_ring
+        exc_pop_ema_next = st.exc_pop_ema
+        ctc_pop_mult_ema_next = st.ctc_pop_mult_ema
 
     g_ampa = a_ampa * st.g_ampa + sp_e + 0.35 * sp_in
     g_gaba = a_gaba * st.g_gaba + sp_pv
@@ -315,6 +346,9 @@ def _step_subcircuit(
         tr_post=tr_post,
         phi_ema=phi_ema_next,
         ctc_mult_ema=ctc_mult_ema_next,
+        exc_ring=exc_ring_next,
+        exc_pop_ema=exc_pop_ema_next,
+        ctc_pop_mult_ema=ctc_pop_mult_ema_next,
         rng=rng,
     )
     return (
