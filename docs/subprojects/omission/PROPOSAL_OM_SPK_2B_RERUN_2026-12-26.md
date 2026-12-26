@@ -6,7 +6,8 @@ Corrected after the four seeds' values had been read. None of the changes comes 
 
 1. The first version (`c1648ab8`) named seeds 8027–8034, which another programme has locked. It now names 8035–8042, which no programme here uses as seeds.
 2. The first version kept the passed check. The runner accepts only a check of its own plan commit, so the check runs again, which adds 1 hour.
-3. The restart rule is stated more strictly, after the outside review.
+3. The restart rule is stated more strictly, and result files are renamed into place, after the outside review.
+4. New records no longer carry the machine's name, also after that review.
 
 ## Why repeat
 
@@ -21,7 +22,7 @@ OM-SPK-2 ended for a reason outside the model (S7). Its question is unanswered, 
 | Item | OM-SPK-2 | Proposed lineage OM-SPK-2B |
 |---|---|---|
 | Seeds | 8019–8026 | 8035–8042, all eight new. The four finished seeds are not pooled with them. 8024–8026 stay unused. |
-| Machine dies during a seed | S7, the run ends | That seed starts again from its first trial, at most twice, and only if the system's boot time (`sysctl kern.boottime`, saved with the seed's start record) is later than the seed's start, the seed left no complete result file, and the versions of Python, JAX and JaxFNE are those of the first start. A third restart in one seed, a crash of the program, a kill without a machine restart, or more than 2 hours is S7. |
+| Machine dies during a seed | S7, the run ends | That seed starts again from its first trial, at most twice, and only if the system's boot time, read when the run resumes (`sysctl kern.boottime`), is later than the seed's start, the seed left no complete result file, and the versions of Python, JAX and JaxFNE are those of the first start. A third restart in one seed, a crash of the program, a kill without a machine restart, or more than 2 hours is S7. |
 | Result files | written in place | written under a temporary name and renamed, so that a half-written file never counts. The machine's name is no longer recorded, because it contains a personal name. |
 | Environment | under `/private/tmp`, emptied by a restart | Python environment, clone and logs under the home folder |
 | Going on after a restart | by hand | a launch agent starts the same command at login |
