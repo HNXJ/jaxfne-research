@@ -3984,6 +3984,16 @@
    "path": "results/jdna_learn_stage2_rung2_transformer_v1.json",
    "blob": "f126ce9ab8021b2951c0b24438a348851673eeb7",
    "sealed_in": "4892e947"
+  },
+  {
+   "path": "results/jdna_learn_stage2b_rung2_ctc_v1.json",
+   "blob": "fc5ba8d3403147082ad0aec3326d5d9d667464f8",
+   "sealed_in": "c6f2b1d1"
+  },
+  {
+   "path": "results/jdna_learn_stage3_rung3_game_v1.json",
+   "blob": "c0019013053956982286429bdf03642fb497b231",
+   "sealed_in": "c6f2b1d1"
   }
  ]
 }
