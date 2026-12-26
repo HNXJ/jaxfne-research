@@ -61,6 +61,6 @@ H2 is met up to 187 right of 1,120 (0.167): a true 0.143 passes in about 99 %, a
 
 2026-12-26, while the training pairs were being simulated and before any pair was scored, after a review by someone other than the writer. No criterion, threshold, solver or data set changed.
 
-- The errors of stage 1 are differences of log rates: "63 %" is 0.626, a rate 87 % too high, and "11 %" is a rate 11 to 12 % off.
+- The errors of stage 1 are differences of log rates: "63 %" is 0.626, a rate 87 % too high, and "11 %" is -0.106, a rate 10 % too low.
 - The power stated for H2 assumes that no pair is dropped. Each drop removes a whole circuit; with 5 % independent drops about 780 of the 1,120 pairs remain, the limit is then about 0.162, and a true 0.143 passes less often. The number of pairs is reported beside H2.
-- The scoring code now also writes the drops and accepted shifts by answer and size, F minus V, and the versions of the code. If H1 fails it writes "no conclusion", as the table says, and not "fail".
+- The scoring code now also writes the drops and accepted shifts by answer and size, F minus V, and the versions of the code at scoring time (the pairs are simulated with the code of commit `d6fe54d4`). If H1 fails it writes "no conclusion", as the table says, and not "fail".
