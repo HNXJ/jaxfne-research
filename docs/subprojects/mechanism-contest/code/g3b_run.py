@@ -26,7 +26,7 @@ OFFSET = np.array([0.20, 0.15])  # half widths of the shifts of the resting rate
 STAGE1_BASES, STAGE1_SIZE, TRAIN_BASES = 8, 1.45, 160
 TRAIN_LOG = (np.log(1.1), np.log(1.45))
 TEST_PER_CELL, TEST_NONE = 40, 120
-PER_BATCH = {"stage1": 8, "train": 20, "test": 75}  # base circuits; at most 160 circuits run at once
+PER_BATCH = {"stage1": 8, "train": 30, "test": 200}  # base circuits; at most 400 circuits run at once (2 GB on the GPU)
 
 
 def make_plan(which):

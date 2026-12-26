@@ -81,7 +81,7 @@ def test_the_adjustment_is_not_told_the_answer():
 
 def test_drops_follow_the_error_and_the_range_of_the_inputs():
     q = dict(P, ext_i_hz=P["ext_hz"])
-    b = [q, q, dict(q, ext_i_hz=3 * P["ext_hz"]), q]
+    b = [q, q, dict(q, ext_i_hz=5 * P["ext_hz"]), q]
     error = np.array([[.01, .02], [.06, .0], [.0, .0], [np.nan, .0]])
     assert m.dropped([q] * 4, b, error).tolist() == [False, True, True, True]
 
@@ -139,5 +139,5 @@ def test_a_batch_runs_through(tmp_path, monkeypatch):
     monkeypatch.setattr(r, "run_batch", lambda runs, protocol, noise_seed: np.random.default_rng(noise_seed).poisson(
         .01, (len(runs), len(protocol), 250, 125)).astype(np.uint8))
     got = r.run("train", 0, tmp_path)
-    assert got["X"].shape == (140, 250) and len(got["names"]) == 250 and not got["dropped"].any()
-    assert got["error"].shape == (m.STEPS + 1, 140, 2)
+    assert got["X"].shape == (210, 250) and len(got["names"]) == 250 and not got["dropped"].any()
+    assert got["error"].shape == (m.STEPS + 1, 210, 2)

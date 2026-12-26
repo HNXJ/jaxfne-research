@@ -15,7 +15,7 @@ STEPS, MAX_STEP, DAMPING = len(STEP_SECONDS), 0.35, 0.6
 SPREAD = 0.6  # prior standard deviation of a circuit's Jacobian, as a share of the largest entry of its row
 CONFIRM_S, WARM_S = 40, 2
 TOLERANCE = np.log(1.05)
-LOW, HIGH = np.log(0.4), np.log(2.5)
+LOW, HIGH = np.log(0.25), np.log(4.0)
 
 
 def mean_jacobian():
