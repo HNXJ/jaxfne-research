@@ -89,6 +89,14 @@ def test_a_job_that_was_gone_before_the_restart_is_lost(desk, silence: int, lost
     assert "had ended" in runner.why_lost(8035)
 
 
+@pytest.mark.parametrize("ran, lost", [(7190, False), (7210, True), (18000, True)])
+def test_a_seed_over_two_hours_is_lost_even_if_a_restart_ended_it(desk, ran: int, lost: bool) -> None:
+    mp, tmp = desk
+    start(tmp, 8035, T0, last_beat=T0 + ran)
+    mp.setattr(runner, "boot_time", lambda: T0 + ran + 60)
+    assert (runner.why_lost(8035) == "the seed ran for more than 2 hours") is lost
+
+
 def test_a_program_that_failed_is_lost_and_a_refused_launch_changes_nothing(desk) -> None:
     mp, tmp = desk
     start(tmp, 8035, T0)
@@ -112,8 +120,9 @@ def test_a_program_that_failed_is_lost_and_a_refused_launch_changes_nothing(desk
 
 
 def test_one_job_at_a_time(desk) -> None:
-    with runner.alone(), pytest.raises(SystemExit, match="another OM-SPK-2B job"):
-        runner.main(["run", "abc"])
+    for step in (["run", "abc"], ["repeat", "abc"], ["check", "abc"], ["analyse"], ["analyse", "--ended"]):
+        with runner.alone(), pytest.raises(SystemExit, match="another OM-SPK-2B job"):
+            runner.main(step)
     with runner.alone():
         pass
 
@@ -122,10 +131,16 @@ def test_no_seed_starts_after_the_values_were_shown(desk) -> None:
     _, tmp = desk
     runner.write_new(tmp / "out" / "analysis.json", {"schema": "om_spk2_analysis_v1", "seeds": []})
     assert json.loads((tmp / "out" / "analysis.json").read_text())["schema"] == "om_spk2b_analysis_v1"
-    for f in (tmp / "out" / "analysis.json", tmp / "host" / "analysis_shown.json"):
-        with pytest.raises(SystemExit, match="have been shown"):
-            runner.run("abc")
-        f.unlink()
+    out, shown = tmp / "out" / "analysis.json", tmp / "host" / "analysis_shown.json"
+    text = out.read_text()
+    out.unlink()
+    with pytest.raises(SystemExit, match="have been shown"):  # the marker alone
+        runner.run("abc")
+    runner.write_new(out, json.loads(text))  # a restart between the two files does not block the analysis
+    shown.unlink()
+    with pytest.raises(SystemExit, match="have been shown"):  # the analysis alone
+        runner.run("abc")
+    out.unlink()
     with pytest.raises(SystemExit, match="passed check"):  # positive control: the next guard answers
         runner.run("abc")
 

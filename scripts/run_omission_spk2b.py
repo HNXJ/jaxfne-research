@@ -50,8 +50,8 @@ def write_new(path: Path, value: Any) -> None:
         if path.parent == base.HOST:
             _alive[:] = [path.with_name(path.name.replace("_start", "_alive").replace(".json", ""))]
             beat()
-    if path.name == "analysis.json" and path.parent == base.OUT:
-        write_new(base.HOST / "analysis_shown.json", {"seeds": value["seeds"]})  # from now on no seed may start
+    if path.name == "analysis.json" and path.parent == base.OUT and not (shown := base.HOST / "analysis_shown.json").exists():
+        write_new(shown, {"seeds": value["seeds"]})  # from now on no seed may start
     path.parent.mkdir(parents=True, exist_ok=True)
     if "schema" in value:
         value = value | {"schema": value["schema"].replace("om_spk2_", "om_spk2b_")}
@@ -130,6 +130,8 @@ def why_lost(seed: int) -> str | None:
     alive = base.HOST / f"seed{seed}_alive{len(records)}"
     if not alive.exists() or boot - alive.stat().st_mtime > SILENT_S:
         return "the job had ended before the machine restarted"
+    if alive.stat().st_mtime - began > base.MAX_SEED_S:
+        return "the seed ran for more than 2 hours"
     if len(records) >= MAX_STARTS:
         return "a third restart"
     if not repeats_identical(first):
