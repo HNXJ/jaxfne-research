@@ -3,7 +3,8 @@ import json
 import statistics as st
 import sys
 
-s = json.load(open(sys.argv[1], encoding="utf-8"))
+with open(sys.argv[1], encoding="utf-8") as _fh:
+    s = json.load(_fh)
 ref = [r["r_ab"] for r in s["runs"]["ref"]]
 print("T8 ref r_ab per seed", [round(x, 4) for x in ref])
 m, sd = st.mean(ref), st.stdev(ref)

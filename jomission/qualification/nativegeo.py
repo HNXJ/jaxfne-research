@@ -50,7 +50,8 @@ def flip_amps(s):
     """Adjacent flip pair + midpoint from sealed bisection (deterministic)."""
     import json
 
-    b = json.load(open(f"results/b_bisect_s{scale_tag(s)}.json"))
+    with open(f"results/b_bisect_s{scale_tag(s)}.json", encoding="utf-8") as fh:
+        b = json.load(fh)
     grid = {float(a): float(r) for a, r in b["grid"].items()}
     silent = sorted(a for a, r in grid.items() if r < 1.0)
     sync_above = {}

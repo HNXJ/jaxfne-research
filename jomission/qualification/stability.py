@@ -156,10 +156,14 @@ def operating_point(s, FK_unused=None):
     import json
 
     tag = scale_tag(s)
-    b1 = json.load(open(f"results/s7_battery_b1_s{tag}.json"))
-    b2 = json.load(open(f"results/s7_battery_b2_s{tag}.json"))
-    b3 = json.load(open(f"results/s7_battery_b3_s{tag}.json"))
-    geo = json.load(open(f"results/s7_geometry_s{tag}.json"))
+    with open(f"results/s7_battery_b1_s{tag}.json", encoding="utf-8") as fh:
+        b1 = json.load(fh)
+    with open(f"results/s7_battery_b2_s{tag}.json", encoding="utf-8") as fh:
+        b2 = json.load(fh)
+    with open(f"results/s7_battery_b3_s{tag}.json", encoding="utf-8") as fh:
+        b3 = json.load(fh)
+    with open(f"results/s7_geometry_s{tag}.json", encoding="utf-8") as fh:
+        geo = json.load(fh)
     assert geo["verdict"] == "S7_PASS", (s, geo["verdict"])
     root = geo["cortical"][0]
     rE, rPV, rSST, Ie = root["rE"], root["rPV"], root["rSST"], root["I_E"]
