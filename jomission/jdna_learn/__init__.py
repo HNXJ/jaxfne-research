@@ -1,0 +1,54 @@
+"""jdna-learn: 'Decompress and Fit' modular cortical augmentation node.
+
+Stage 1A package implementing:
+- ``codec``: 4-factor Dale-law JDNA(A, L, N) decompression codec (< 2 KB genome)
+- ``hdp_cascade``: 4-timescale Hebbian/HDP cascade + spiking/rate/scrambled cores
+- ``coupling``: subset & all-parameter model coupling + Theorem 1 ISS verifiers
+- ``rung1_benchmark``: Rung 1 nonstationary rule-switching, revisit & scale-shock benchmark
+"""
+
+from .codec import (
+    CELL_CLASSES,
+    LAYER_NAMES,
+    DecompressedScaffold,
+    JDNAGenome,
+    canonical_genome,
+    decompress_scaffold,
+    expected_memory_accounting,
+)
+from .coupling import (
+    CouplingConfig,
+    apply_all_param_mlp,
+    apply_subset_param_mlp,
+    compute_parallel_small_gain,
+    compute_series_spectral_radius,
+    verify_zero_harm_identity,
+)
+from .hdp_cascade import (
+    HDP_RULE_NAME,
+    CorticalRunConfig,
+    init_cortical_state,
+    register_jdna_learn_hdp_rule,
+    run_cortical_step,
+)
+
+__all__ = [
+    "CELL_CLASSES",
+    "LAYER_NAMES",
+    "HDP_RULE_NAME",
+    "CouplingConfig",
+    "CorticalRunConfig",
+    "DecompressedScaffold",
+    "JDNAGenome",
+    "apply_all_param_mlp",
+    "apply_subset_param_mlp",
+    "canonical_genome",
+    "compute_parallel_small_gain",
+    "compute_series_spectral_radius",
+    "decompress_scaffold",
+    "expected_memory_accounting",
+    "init_cortical_state",
+    "register_jdna_learn_hdp_rule",
+    "run_cortical_step",
+    "verify_zero_harm_identity",
+]
