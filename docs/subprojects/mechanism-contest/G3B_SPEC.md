@@ -1,6 +1,6 @@
 # Harder tasks: the resting rates carry no information on the answer
 
-Draft 2, 2026-12-25, after one critique of draft 1 and before any simulation. Not frozen: stage 1 may still change the adjustment and the sizes. Reason and first idea: [G3_RESULT.md](G3_RESULT.md). No agent runs belong to this document.
+Draft 3, 2026-12-25, after critiques of drafts 1 and 2 and the first run of stage 1. Not frozen: stage 1 may still change the adjustment and the sizes. Reason and first idea: [G3_RESULT.md](G3_RESULT.md). No agent runs belong to this document.
 
 **Question.** When the resting rates of excitatory and inhibitory cells say nothing about which parameter changed, can a solver trained on labelled pairs still tell? If this solver cannot, such tasks are not given to agents.
 
@@ -11,8 +11,8 @@ As in [G2B_SPEC.md](G2B_SPEC.md): same circuits, jitter, wiring, recording (10 s
 1. The background input has two rates, one for excitatory cells (`ext_hz`) and one for inhibitory cells (`ext_i_hz`). In state A they are equal, drawn as before.
 2. For every pair, "none" included, two log factors are drawn: d_E uniform in ±0.20 and d_I uniform in ±0.15, independent of the answer and of each other. In the stored training pairs the mean shifts at size 1.2 are 0.06 to 0.27 (E) and 0.01 to 0.13 (I).
 3. The mechanism is changed. Then the two inputs of state B are adjusted until the expected resting rates of the recorded cells are exp(d_E) and exp(d_I) times those of state A.
-4. **Adjustment.** The same number of steps for every pair, with no early stop. Each step estimates the rates from a run at rest with noise used for nothing else, and moves the logarithms of the inputs with one fixed matrix, the inverse of the mean Jacobian of unchanged circuits, at half size and with a limit on the step. The code that adjusts receives circuits and targets, never the answer.
-5. A last run with new noise confirms the result. A pair that misses a target by more than 5 %, or whose inputs leave 0.4 to 2.5 times those of state A, is dropped. Drops, and the accepted d_E and d_I, are reported by answer and size.
+4. **Adjustment.** The same number of steps for every pair, with no early stop. Each step estimates the rates from a run at rest with noise used for nothing else, and moves the logarithms of the inputs with one fixed matrix, the inverse of the mean Jacobian of ten unchanged circuits (first run of stage 1), at half size and with a limit on the step. The code that adjusts receives circuits and targets, never the answer.
+5. A last run with new noise confirms the result. A pair that misses a target by more than 5 %, or gives no finite rate, or whose inputs leave 0.4 to 2.5 times those of state A, is dropped. Drops, and the accepted d_E and d_I, are reported by answer and size.
 6. The recordings of A and B use new noise and the same warm-up.
 
 ## What is expected, stated beforehand
@@ -23,11 +23,11 @@ Holding the rates moves the information into the inputs: whoever knew the inputs
 
 Circuits with seeds used for nothing else, each with "none" and the six mechanisms at size 1.5. Reported: the mean Jacobian and its spread between circuits, the error after each step, the drops, the range of the inputs, and whether any circuit leaves the asynchronous regime. If more than 10 % are dropped, the adjustment or the sizes are changed here and stage 1 is repeated with new circuits. After it, the numbers in this document are frozen.
 
-**First run** (`results/g3b_stage1_seed1.json`, 2026-12-25): five full steps, one random direction per change. 3 of 70 pairs dropped (4 %), below the limit, with a median final error of 0.7 % (E) and 0.6 % (I). All three were increases of `w_ee`: those circuits respond more steeply than the fixed matrix assumes, and full steps swung from side to side. Drops of one answer only would carry information, so the adjustment is changed although the limit was met: seven half steps. The second run uses eight new circuits and both directions of every change (104 pairs).
+**First run** (`results/g3b_stage1_seed1.json`, 2026-12-25): five full steps, one random direction per change. 3 of 70 pairs dropped (4 %), below the limit, with a median final error of 0.7 % (E) and 0.6 % (I). All three were increases of `w_ee`: those circuits respond more steeply than the fixed matrix assumes, and full steps swung from side to side. Drops of one answer only would carry information, so the adjustment is changed although the limit was met: seven half steps. The second run uses eight new circuits and both directions of every change (104 pairs), and the matrix of the first.
 
 ## Stage 2: data sets and solvers
 
-Training: 160 base circuits with one pair of each of the seven answers, sizes log-uniform from 1.1 to 1.5. Test: 40 pairs per mechanism at each of the sizes 1.2 and 1.4, and 120 of "none", every pair from its own circuit. Sham: 240 pairs with nominal labels of the six mechanisms and no change, through the same adjustment. New seeds; test and sham are scored once, after the solvers have been fixed on the training set.
+Training: 160 base circuits with one pair of each of the seven answers, sizes log-uniform from 1.1 to 1.5. Test: 40 pairs per mechanism at each of the sizes 1.2 and 1.4, and 120 of "none", every pair from its own circuit. New seeds; the test set is scored once, after the solvers have been fixed on the training set.
 
 The network and the choice of its penalty are those of the second G2 run. It is trained on:
 
@@ -42,13 +42,13 @@ The network and the choice of its penalty are those of the second G2 run. It is 
 
 | | Criterion | If it fails |
 |---|---|---|
-| H1 | At most 5 % of the test pairs dropped, and at most 10 % for any answer | the adjustment does not work; no conclusion on the tasks |
-| H2 | R on the 1,120 training pairs, equal numbers per answer, by cross-validation with whole circuits left out: the upper 95 % Wilson bound of the share right is below 0.19 (chance 0.143) | the resting rates still give the answer away: construction error |
+| H1 | In the training and in the test set, at most 5 % of the pairs dropped, and at most 10 % of the pairs of any one answer | the adjustment does not work; no conclusion on the tasks |
+| H2 | R on the 1,120 training pairs, equal numbers per answer, by cross-validation with whole circuits left out: the upper 95 % Wilson bound of the share right is below 0.19 (chance 0.143). A circuit with a dropped pair is left out with all its seven pairs. Control: the same solver on the unadjusted training pairs of G2 is right in more than 0.40 | the resting rates still give the answer away: construction error |
 | H3 | F: the lower 95 % bound of the share right over the six mechanisms at size 1.4 is above 0.40 | this solver cannot name the mechanism; the tasks are not given to agents |
-| H4 | F on the sham pairs: the upper 95 % bound of the share called changed is below 0.25, and the nominal answer is named in less than 0.20 | the adjustment itself leaves a trace |
+| H4 | F on the unchanged test pairs: the upper 95 % bound of the share called changed is below 0.25 | a change of input alone is taken for a change of the circuit |
 
 *Pass*: all four. Always reported, without a threshold: F at size 1.2; the recall of every mechanism; F minus V, which says whether anything beyond mean rates is needed; F beside X; and the share of variance of the true inputs that the statistics of F predict on the test pairs.
 
-H2 is met up to 187 right of 1,120 (0.167): a true 0.143 passes in about 99 %, a true 0.17 in about 41 %, a true 0.19 in about 3 %. R on the test pairs is reported too. With 240 pairs, H3 needs 111 right: a true 0.50 passes in about 89 %, a true 0.45 in about 37 %.
+H2 is met up to 187 right of 1,120 (0.167): a true 0.143 passes in about 99 %, a true 0.17 in about 41 %, a true 0.19 in about 3 %. R on the test pairs is reported too. With 240 pairs, H3 needs 111 right: a true 0.50 passes in about 89 %, a true 0.45 in about 37 %. H2 sees the resting rates only; what the inputs give away is measured by X and reported, not limited, because it is part of what the data contain.
 
 **What a pass allows**: a plan for a second pilot, with its acceptable range fixed from the scores of F, put to HN. **What it does not show**: that an agent without training can solve the tasks, that the mechanism can be told apart from any other change of input, or that anything of this holds in animals.

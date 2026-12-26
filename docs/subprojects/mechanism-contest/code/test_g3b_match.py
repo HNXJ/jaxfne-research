@@ -3,6 +3,7 @@ import inspect
 
 import circuits as c
 import g3b_match as m
+import g3b_run as r
 import numpy as np
 import pytest
 from g2_run import BASE
@@ -69,22 +70,72 @@ def test_a_step_is_limited(monkeypatch):
 
 
 def test_the_adjustment_is_not_told_the_answer():
-    """It takes circuits, targets, a matrix and seeds; and a circuit holds parameters only."""
-    assert list(inspect.signature(m.adjust).parameters) == ["circuits", "target", "jacobian", "noise_seeds"]
-    runs, plan = m.feasibility_plan(np.random.default_rng(1), 2)
-    assert set(runs[0]) == set(c.PARAMS) | {"wiring_seed", "ext_i_hz"} and all(set(r) == set(runs[0]) for r in runs)
-    assert len(plan) == 26 and sum(p["answer"] == "none" for p in plan) == 2
-    assert sorted(np.sign(p["log_factor"]) for p in plan if p["answer"] == "w_ee") == [-1, -1, 1, 1]
+    """It takes circuits, targets, a matrix, seeds and the simulator; and a circuit holds parameters only."""
+    assert list(inspect.signature(m.adjust).parameters) == ["circuits", "target", "jacobian", "noise_seeds", "rates"]
+    for which in r.ROOT:
+        states, _ = r.make_batch(which, 0)
+        assert all(set(p) == set(c.PARAMS) | {"wiring_seed", "ext_i_hz"} for p in states)
 
 
 def test_drops_follow_the_error_and_the_range_of_the_inputs():
-    a = [dict(P, ext_i_hz=P["ext_hz"])] * 3
-    b = [dict(P, ext_i_hz=P["ext_hz"]), dict(P, ext_i_hz=P["ext_hz"]), dict(P, ext_i_hz=3 * P["ext_hz"])]
-    error = np.array([[.01, .02], [.06, .0], [.0, .0]])
-    assert m.dropped(a, b, error).tolist() == [False, True, True]
+    q = dict(P, ext_i_hz=P["ext_hz"])
+    b = [q, q, dict(q, ext_i_hz=3 * P["ext_hz"]), q]
+    error = np.array([[.01, .02], [.06, .0], [.0, .0], [np.nan, .0]])
+    assert m.dropped([q] * 4, b, error).tolist() == [False, True, True, True]
 
 
-def test_the_jacobian_of_a_known_map_is_found(monkeypatch):
-    monkeypatch.setattr(m, "log_rates", stand_in(GAIN))
-    j = m.jacobians([dict(P, ext_i_hz=P["ext_hz"])] * 2, noise_seed=1)
-    assert j.shape == (2, 2, 2) and j[0] == pytest.approx(np.array(GAIN), abs=1e-6)
+def test_the_plans_have_the_stated_numbers():
+    flat = {w: [x for g in r.make_plan(w) for x in g] for w in r.ROOT}
+    assert [len(flat[w]) for w in ("stage1", "train", "test")] == [104, 1120, 600]
+    assert all(sum(a == m for a, _ in flat["train"]) == 160 for m in r.ANSWERS)
+    for m in r.ANSWERS[1:]:
+        for size in (1.2, 1.4):
+            got = [lf for a, lf in flat["test"] if a == m and abs(abs(lf) - np.log(size)) < 1e-9]
+            assert len(got) == 40 and sum(x > 0 for x in got) == 20
+    assert sum(a == "none" for a, _ in flat["test"]) == 120
+
+
+def test_shifts_do_not_depend_on_the_answer_and_noise_seeds_are_never_shared():
+    pairs = [p for b in range(r.n_batches("train")) for p in r.make_batch("train", b)[1]]
+    shift = np.array([p[3] for p in pairs])
+    assert (np.abs(shift) <= r.OFFSET).all()
+    for m in r.ANSWERS:  # 160 draws: the mean of a uniform draw has a standard error of 0.046 half widths
+        assert (np.abs(shift[[p[1] == m for p in pairs]].mean(0)) < 0.2 * r.OFFSET).all()
+    blocks = [(r.ROOT[w] * 1000 + b) * 20 for w in r.ROOT for b in range(r.n_batches(w))]
+    assert len(set(blocks)) == len(blocks) and max(blocks) + 20 < 2 ** 32 and min(np.diff(sorted(blocks))) >= 20
+
+
+def test_a_stopped_run_goes_on_from_its_last_simulation(tmp_path, monkeypatch):
+    calls, true = [], stand_in(GAIN)
+
+    def rates(circuits, seconds, noise_seed):
+        if len(calls) == 4:
+            raise KeyboardInterrupt
+        calls.append(noise_seed)
+        return true(circuits, seconds, noise_seed)
+    monkeypatch.setattr(r, "log_rates", rates)
+    with pytest.raises(KeyboardInterrupt):
+        r.run("stage1", 0, tmp_path / "a")
+    monkeypatch.setattr(r, "log_rates", lambda *a: calls.append(a[2]) or true(*a))
+    got = r.run("stage1", 0, tmp_path / "a")
+    assert len(calls) == len(set(calls)) == m.STEPS + 2  # nothing was simulated twice
+    whole = r.run("stage1", 0, tmp_path / "b")
+    assert np.array_equal(got["error"], whole["error"]) and np.array_equal(got["input_change"], whole["input_change"])
+
+
+def test_kept_rates_of_other_circuits_are_refused(tmp_path, monkeypatch):
+    monkeypatch.setattr(r, "log_rates", stand_in(GAIN))
+    q = dict(P, ext_i_hz=P["ext_hz"])
+    r.kept(tmp_path)([q], 8, 5)
+    with pytest.raises(SystemExit, match="other circuits"):
+        r.kept(tmp_path)([dict(q, w_ee=2.0)], 8, 5)
+
+
+def test_a_batch_runs_through(tmp_path, monkeypatch):
+    """The whole path of a training batch, with short stand-ins for the simulations."""
+    monkeypatch.setattr(r, "log_rates", stand_in(GAIN))
+    monkeypatch.setattr(r, "run_batch", lambda runs, protocol, noise_seed: np.random.default_rng(noise_seed).poisson(
+        .01, (len(runs), len(protocol), 250, 125)).astype(np.uint8))
+    got = r.run("train", 0, tmp_path)
+    assert got["X"].shape == (140, 250) and len(got["names"]) == 250 and not got["dropped"].any()
+    assert got["error"].shape == (m.STEPS + 1, 140, 2)
