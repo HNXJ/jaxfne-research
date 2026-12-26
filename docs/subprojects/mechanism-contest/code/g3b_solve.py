@@ -11,7 +11,7 @@ import json
 from pathlib import Path
 
 import numpy as np
-from g2_solve import brier, load, share
+from g2_solve import brier, load, provenance, share
 from g2b_solve import K, choose, fit, predict
 from g3b_run import ANSWERS, make_plan, n_batches
 from sklearn.linear_model import RidgeCV
@@ -58,9 +58,24 @@ def held_out(X, y, lf, base):
     return p.argmax(1) == y
 
 
+def sizes(d):
+    """Size class of every pair: none, the size itself (test), or below and above 1.25 (training, where sizes are continuous)."""
+    s = np.exp(np.abs(d["log_factor"])).round(6)
+    if len(set(s[s > 1])) <= 2:
+        return np.where(s > 1, s.astype(str), "none")
+    return np.where(s == 1, "none", np.where(s < 1.25, "1.1-1.25", "1.25-1.45"))
+
+
 def drops(d):
     per = {m: share(d["dropped"][d["answer"] == m]) for m in ANSWERS}
-    return dict(all=share(d["dropped"]), by_answer=per, largest_offset_shift=round(float(max(
+    table, size = [], sizes(d)
+    for m in ANSWERS:
+        for s in sorted(set(size[d["answer"] == m])):
+            on = (d["answer"] == m) & (size == s)
+            u = d["offset"][on & ~d["dropped"]]
+            table.append(dict(answer=m, size=str(s), pairs=int(on.sum()), dropped=int(d["dropped"][on].sum()),
+                              mean_d_E_I=u.mean(0).round(3).tolist(), sd_d_E_I=u.std(0).round(3).tolist()))
+    return dict(all=share(d["dropped"]), by_answer=per, by_answer_and_size=table, largest_offset_shift=round(float(max(
         np.abs(d["offset"][(d["answer"] == m) & ~d["dropped"]].mean(0)).max() for m in ANSWERS)), 4))
 
 
@@ -71,7 +86,7 @@ def verdict(out):
     out["H2"] = out["R_train_held_out"]["hi"] < .19 and out["H2_control"]
     out["H3"] = out["test"]["F"]["1.4"]["lo"] > .40
     out["H4"] = out["test"]["F"]["false_alarm"]["hi"] < .25
-    out["verdict"] = "pass" if all(out[f"H{i}"] for i in range(1, 5)) else "fail"
+    out["verdict"] = "no conclusion" if not out["H1"] else "pass" if all(out[f"H{i}"] for i in (2, 3, 4)) else "fail"
     return out
 
 
@@ -110,12 +125,14 @@ def main():
             got[f"recall_{s}"] = {m: share(hit[on & (y == i)]) for i, m in enumerate(ANSWERS) if i}
             got[f"brier_{s}"] = round(float(brier(q[on], y[on]).mean()), 4)
         out["test"][solver] = got
+    out["test"]["F_minus_V"] = {s: round(out["test"]["F"][s]["share"] - out["test"]["V"][s]["share"], 4) for s in ("1.2", "1.4")}
     at = [list(names).index(f"{k}:sync5_E") for k in "AD"]  # log variance over mean of the E count in 5 ms; 1 if cells are independent
     out["synchrony_E_quantiles"] = {k: np.exp(np.quantile(v, [.5, .95, 1])).round(2).tolist() for k, v in dict(
         A=te["X"][okt][:, at[0]], B=te["X"][okt][:, at].sum(1)).items()}
     model = make_pipeline(StandardScaler(), RidgeCV(np.logspace(0, 5, 11))).fit(tr["X"][ok], tr["input_change"][ok])
     u = te["input_change"][okt]
     out["inputs_from_F_r2"] = (1 - ((model.predict(te["X"][okt]) - u) ** 2).sum(0) / ((u - u.mean(0)) ** 2).sum(0)).round(3).tolist()
+    out["versions"] = provenance()
     text = json.dumps(verdict(out), indent=1) + "\n"
     a.out.write_text(text)
     print(text)

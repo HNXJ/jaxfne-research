@@ -50,6 +50,19 @@ def test_drops_are_counted_by_answer():
     assert got["all"]["k"] == 9 and got["by_answer"]["w_ee"] == s.share(np.arange(80) < 9) and got["by_answer"]["none"]["k"] == 0
 
 
+def test_drops_and_accepted_shifts_are_reported_by_answer_and_size():
+    d = made_up("test", np.random.default_rng(3))
+    on = np.flatnonzero((d["answer"] == "w_ee") & (np.abs(d["log_factor"]) > .3))
+    d["offset"][on], d["dropped"][on[:5]] = [.2, -.1], True
+    d["offset"][on[:5]] = 9  # shifts of dropped pairs do not count
+    t = {(x["answer"], x["size"]): x for x in s.drops(d)["by_answer_and_size"]}
+    assert len(t) == 13 and sum(x["pairs"] for x in t.values()) == 600 and t["none", "none"]["pairs"] == 120
+    assert t["w_ee", "1.4"] == dict(answer="w_ee", size="1.4", pairs=40, dropped=5, mean_d_E_I=[.2, -.1], sd_d_E_I=[0, 0])
+    assert t["w_ee", "1.2"]["dropped"] == 0
+    train = s.drops(made_up("train", np.random.default_rng(3)))["by_answer_and_size"]
+    assert len(train) == 13 and sum(x["pairs"] for x in train) == 1120
+
+
 def passing():
     good, none = dict(share=.02, hi=.05, lo=.0), dict(share=.0, hi=.02, lo=.0)
     drops = dict(all=good, by_answer={m: none for m in r.ANSWERS})
@@ -70,7 +83,7 @@ def test_every_criterion_can_fail(change, failed):
     o = json.loads(json.dumps(passing()))
     change(o)
     out = s.verdict(o)
-    assert [h for h in ("H1", "H2", "H3", "H4") if not out[h]] == failed and out["verdict"] == ("fail" if failed else "pass")
+    assert [h for h in ("H1", "H2", "H3", "H4") if not out[h]] == failed and out["verdict"] == ("no conclusion" if "H1" in failed else "fail" if failed else "pass")
 
 
 def test_the_whole_scoring_and_that_it_runs_once(tmp_path, monkeypatch):
@@ -84,5 +97,7 @@ def test_the_whole_scoring_and_that_it_runs_once(tmp_path, monkeypatch):
     assert out["R_train_held_out"]["n"] == 1120 - 7  # the circuit with a dropped pair is left out whole
     assert out["H2"] and out["test"]["F"]["1.4"]["share"] > out["test"]["R"]["1.4"]["share"] + .2
     assert max(out["inputs_from_F_r2"]) < .1  # the made-up inputs are not in the statistics
+    assert out["test"]["F_minus_V"]["1.4"] == round(out["test"]["F"]["1.4"]["share"] - out["test"]["V"]["1.4"]["share"], 4)
+    assert "g3b_solve.py" in out["versions"]["code"]
     with pytest.raises(SystemExit, match="scored already"):
         s.main()
