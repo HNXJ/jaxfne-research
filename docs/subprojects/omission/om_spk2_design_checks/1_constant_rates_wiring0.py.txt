@@ -1,0 +1,131 @@
+"""Design check for OM-SPK-2, build seed 0, no learning and no omission seed. E activity does not depend on the readout,
+so moments of the readout trace give the averaged delta rule, for learning in separate blocks and with contexts mixed,
+and the predicted force on AAAO that each of them would make in the same test blocks."""
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+from scipy.signal import lfilter
+
+ROOT = Path(sys.argv[1])
+sys.path.insert(0, str(ROOT))
+from jomission.omission import spiking_v1 as m  # noqa: E402
+from jomission.paradigm import omission_protocol as op  # noqa: E402
+
+p, c, arms = op.OmissionProtocol(), m.SpikingConfig(), ["cue_and_force", "force_only"]
+dt, n, CH = p.dt_ms / 1e3, c.n_e + 1, 5
+w0 = m.wire(c, 0)
+m.wire = lambda cfg, seed: w0  # wiring stays that of seed 0; the chunk number only draws the noise
+rng = np.random.default_rng(0)
+k = p.n_omitted
+
+
+def omitted():
+    picks = np.sort(rng.choice(p.block_trials - p.lead_in_trials - (k - 1), size=k, replace=False))
+    return set((picks + np.arange(k) + p.lead_in_trials).tolist())
+
+
+def block(ctx):
+    o = omitted()
+    return [ctx[:3] + "O" if i in o else ctx for i in range(p.block_trials)]
+
+
+PART = sys.argv[2]
+rng = np.random.default_rng([0, ["blocks", "mixed1", "mixed2", "test1", "test2", "report"].index(PART)])
+sched = []
+if PART == "blocks":
+    sched = [("warm", block("AAAB")), ("trainA", block("AAAA")), ("trainB", block("AAAB")), ("trainA", block("AAAA")), ("trainB", block("AAAB"))]
+elif PART.startswith("mixed"):
+    fourth = iter(rng.permutation(["A"] * 68 + ["B"] * 68).tolist())
+    for i in range(4):
+        o = omitted()
+        sched.append(("warm" if i == 0 else "mixed", ["AAAO" if i in o else "AAA" + next(fourth) for i in range(p.block_trials)]))
+elif PART.startswith("test"):
+    sched = [("warm", block("AAAB")), ("testA", block("AAAA")), ("testB", block("AAAB"))]
+B = len(sched)
+s4 = np.zeros(round((p.trial_ms + p.iti_ms) / p.dt_ms), bool)
+s4[: p.times_ms().size] = p.slot_mask(4)
+decay = np.exp(-p.dt_ms / c.tau_read_ms)
+G, H = np.zeros((2, B, n, n)), np.zeros((2, B, n, 2))
+Gt, Ht, Ft = np.zeros((2, B, 2, n, n)), np.zeros((2, B, 2, n, 2)), np.zeros((2, B, 2))
+R4 = [[[] for _ in range(B)] for _ in arms]  # per omitted / intact trial: (sequence, integral of the trace over slot 4)
+st, zi, t0 = None, np.zeros((2, 1, c.n_e)), time.time()
+for b, (_, seqs) in enumerate(sched):
+    for j in range(0, p.block_trials, CH):
+        part = seqs[j: j + CH]
+        st, o = m.run_trials(p, c, [(s, "AAAA") for s in part], [False] * CH, wiring_seed=int(rng.integers(1000, 2**31)), arms=arms,
+                             record=True, state=st)
+        for a in range(2):
+            sp = o["spikes"][a].reshape(-1, c.n_e + c.n_pv)[:, : c.n_e].astype(float)
+            r, zi[a] = lfilter([(1 - decay) / dt / c.read_unit_hz], [1, -decay], sp, axis=0, zi=zi[a])
+            R = np.hstack([r, np.ones((len(r), 1))])
+            F = o["force"][a].reshape(-1, 2)
+            wt = 1 / (1 + (R**2).sum(1))
+            G[a, b] += (R * wt[:, None]).T @ R
+            H[a, b] += (R * wt[:, None]).T @ F
+            for q in (0, 1):
+                sel = np.tile(s4, CH) if q else np.ones(len(R), bool)
+                sel &= np.repeat([s[3] != "O" for s in part], len(s4))
+                Gt[a, b, q] += R[sel].T @ R[sel]
+                Ht[a, b, q] += R[sel].T @ F[sel]
+                Ft[a, b, q] += (F[sel] ** 2).sum()
+            for i, s in enumerate(part):
+                R4[a][b].append((s, R[i * len(s4): (i + 1) * len(s4)][s4].sum(0) * dt))
+    print(b, sched[b][0], round(time.time() - t0), "s", flush=True)
+
+import pickle  # noqa: E402
+
+lab = [x[0] for x in sched]
+if PART != "report":
+    keep = [b for b in range(B) if lab[b] != "warm"]
+    pickle.dump({"lab": [lab[b] for b in keep], "R4": [[R4[a][b] for b in keep] for a in range(2)],
+                 **{k: v[:, keep] for k, v in (("G", G), ("H", H), ("Gt", Gt), ("Ht", Ht), ("Ft", Ft))}},
+                open(Path(__file__).with_name(f"design_{PART}.pkl"), "wb"))
+    raise SystemExit
+d = [pickle.load(open(Path(__file__).with_name(f"design_{q}.pkl"), "rb")) for q in ("blocks", "mixed1", "mixed2", "test1", "test2")]
+lab = [x for q in d for x in q["lab"]]
+B = len(lab)
+R4 = [[x for q in d for x in q["R4"][a]] for a in range(2)]
+G, H, Gt, Ht, Ft = (np.concatenate([q[k] for q in d], axis=1) for k in ("G", "H", "Gt", "Ht", "Ft"))
+V = np.stack([op.V_FORCE["A"], op.V_FORCE["B"]])
+
+
+def evolve(a, order, eta=c.eta, nb=16):
+    W, eig = np.zeros((n, 2)), {}
+    for i in range(nb):
+        b = order[i % len(order)]
+        if b not in eig:
+            eig[b] = np.linalg.eigh(G[a, b])
+        lam, Q = eig[b]
+        e = np.exp(-eta * dt * lam)[:, None]
+        W = Q @ (e * (Q.T @ W) + (1 - e) / np.maximum(lam, 1e-9)[:, None] * (Q.T @ H[a, b]))
+    return W
+
+
+def report(a, W, name):
+    P = {}
+    for t in ("testA", "testB"):
+        for kind in ("O", "X"):
+            v = [V @ (W.T @ r) for b in range(B) if lab[b] == t for s, r in R4[a][b] if (s[3] == "O") == (kind == "O")]
+            P[t, kind] = np.mean(v, 0)
+    err = [[float((np.trace(W.T @ Gt[a, b, q] @ W) - 2 * np.trace(W.T @ Ht[a, b, q]) + Ft[a, b, q]) / Ft[a, b, q]) for q in (0, 1)]
+           for b in (B - 2, B - 1)]
+    A, Bb = P["testA", "O"], P["testB", "O"]
+    print(f"{arms[a]:14s} {name:26s} P after AAAA {np.round(A, 2)} AAAB {np.round(Bb, 2)} | d_A {A[0] - Bb[0]:+.2f} d_B {Bb[1] - A[1]:+.2f}"
+          f" c_A {A[0] - A[1]:+.2f} c_B {Bb[1] - Bb[0]:+.2f} | intact {np.round(P['testA', 'X'], 2)} {np.round(P['testB', 'X'], 2)}"
+          f" err {np.round(err, 2).tolist()}")
+
+
+tr = [b for b in range(B) if lab[b].startswith("train")]
+mx = [b for b in range(B) if lab[b] == "mixed"]
+for a in range(2):
+    for eta in (0.1, 0.5, 2.0):
+        report(a, evolve(a, tr, eta), f"blocks, eta {eta}")
+        report(a, evolve(a, tr[::-1], eta), f"blocks, A last, eta {eta}")
+        report(a, evolve(a, mx, eta), f"mixed, eta {eta}")
+    for name, sel in (("least squares, blocks", tr), ("least squares, mixed", mx)):
+        g, h = sum(G[a, b] for b in sel), sum(H[a, b] for b in sel)
+        report(a, np.linalg.solve(g + 1e-6 * np.trace(g) / n * np.eye(n), h), name)
+    for s in range(3):
+        report(a, np.random.default_rng([9, s]).normal(0, 0.02, (n, 2)), f"random weights {s}")

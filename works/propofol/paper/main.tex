@@ -601,8 +601,8 @@ dimensions of the same 42 public Bastos~(2021) \cite{bastos2021} files
   is far stiffer than the sigmoid baseline ($2.58\times 10^{4}$); zero of eight paired five-seed
   \texttt{M0}--\texttt{M4} contrasts exclude zero (short $4\,\mathrm{s}$
   coherence windows); and the \texttt{P1} bolus reaches LOC in $0/50$ bootstrap
-  and $4/27$ PK members, reflecting the pinned $k_{e0}=0.08\,\mathrm{min}^{-1}$.
-  All point-winner and dosing statements are therefore qualified accordingly.
+  and $4/27$ PK members, because $k_{e0}$ is pinned at $0.08\,\mathrm{min}^{-1}$.
+  All point-winner and dosing statements are therefore qualified accordingly. An independent ten-seed CPU reproducibility check on \texttt{JaxFNE~0.5.19} (seeds \texttt{[1001..1010]}, awake $C_e=0$ vs.\ anesthetized $C_e=2.0\,\mu\mathrm{g/mL}$) confirmed unanimous slow-wave power increase ($\Delta P_{\mathrm{slow}}=+0.4189$, $95\%$ CI $[+0.3666,+0.4712]$) and dominant timescale slowing ($\Delta\tau=+4.8535\,\mathrm{ms}$, $[+4.1573,+5.5498]$) on all $10/10$ seeds, finite non-negative PK dynamics, and bit-exact repeat-run agreement on seed \texttt{1001} ($\max$ relative difference $0.000000$, passing the $\pm 1\%$ tolerance).
   \item \textbf{Area-label ordering, disjoint DBS contrast, and between-animal
   consistency:} Auditing session metadata reveals two distinct area orderings
   across sessions (\texttt{[vlPFC, FEF, 7b, CPB]} and \texttt{[vlPFC, FEF, CPB, 7b]},

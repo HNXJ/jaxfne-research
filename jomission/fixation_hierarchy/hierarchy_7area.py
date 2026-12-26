@@ -11,9 +11,6 @@ Zero oracle flags (``use_is_stim_flag = False``), zero slot clocks, zero trial r
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any
-
-import numpy as np
 
 from jomission.fixation_hierarchy.gain_budget import AREAS_7
 

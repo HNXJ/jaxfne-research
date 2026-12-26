@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Build the LANSA v6.1 main PDF for bioRxiv: the pinned manuscript plus HN's author fields and archive DOI.
 
-Reads paper/jomission_lansa_biorxiv/AUTHOR_FIELDS.json and refuses to build while a required
-field is blank or the author list is provisional. The folder paper/jomission_lansa_v6_1/ is only read. Nothing is uploaded.
+Reads works/lansa/info/biorxiv/AUTHOR_FIELDS.json and refuses to build while a required
+field is blank or the author list is provisional. The folder works/lansa/paper/ is only read. Nothing is uploaded.
 
     python scripts/build_lansa_biorxiv_upload.py            # list blanks, or build upload/
 """
@@ -18,8 +18,8 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "paper" / "jomission_lansa_v6_1"
-PACKAGE = ROOT / "paper" / "jomission_lansa_biorxiv"
+SOURCE = ROOT / "works" / "lansa" / "paper"
+PACKAGE = ROOT / "works" / "lansa" / "info" / "biorxiv"
 FIELDS = PACKAGE / "AUTHOR_FIELDS.json"
 STATEMENTS = (
     ("author_contributions", "Author Contributions"),
@@ -107,6 +107,7 @@ def main() -> int:
         print("NOT BUILT. Blank or provisional in AUTHOR_FIELDS.json:\n  " + "\n  ".join(blanks))
         return 1
     build(f, PACKAGE / "upload" / "LANSA_v6_1_main.pdf")
+    shutil.copyfile(SOURCE / "supplement.pdf", PACKAGE / "upload" / "LANSA_v6_1_supplement.pdf")
     print(f"built {PACKAGE / 'upload' / 'LANSA_v6_1_main.pdf'}; read it through before uploading")
     return 0
 

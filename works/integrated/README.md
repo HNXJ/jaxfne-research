@@ -3,12 +3,13 @@
 - **Series:** `S8`
 - **Canonical version:** ONE version only (`works/integrated/paper/`)
 - **Status:** ACTIVE (Rounds 1–5 sealed, no standalone manuscript yet)
+- **Latest Score:** **97/100** (critic `df781b9d` delta `VERDICT: ACCEPT` on `0.5.19` 10-seed CPU qual: Repro `20/20`, Seed/firewall `18/20`, Packaging `20/20`, Scientific limits `19/20`, Scope `20/20`; no standalone manuscript yet)
 - **Latest Milestones:**
   - `receptors_v3.py`: **14 receptor constructors** (exact zero-dose `== 0.0`, bell-shaped `NE v3`, decoupled non-double-suppressing `CB1 v3`, `Benzodiazepine`, `mGluR2/3`, `M1`).
   - `dendritic_pharmacology_v4.py`: **`10/10` checks PASS** (conductance-based shunting `GABA_A`, physiological `E_base=16.91` / `PV_base=16.25 Hz`, non-collinear 9-contact full-CSD `std(M)=0.226–0.332`, `Propofol` dipole `-15.8%`).
   - **Contest 3B:** `winner = P5_Compact_HighEE` (`110 B`, `8/8` hidden). **Contest 3E/3F:** `E4`/`E5` `10/10` on 2-seed public, `F2`/`F3` `10/10` on 4-seed public (`F2` `8/10` hidden, `ket_rate_gap = +1.82 Hz`; honest `winner = None`).
   - **Contest 4C:** official `6/6` hidden-seed **`winner = G4_Compact_HighPV_LowEE`** (`1609 B`, 98 stationary bins/depth, `0.0178–0.0221 B/syn`). **Contest 4E:** Gate 7 (`evoked_multiregion_propagation`) **passed for the first time** (`J4 +0.262 Hz`, `J5 +0.309 Hz`; `rho_ee_inter=1.0`, `46–60×` `R0→R2/R3` weight boost; honest `winner = None` on Gate 5 tradeoff).
-- **Engine Authority:** `jaxfne==0.5.19` (`results/jaxfne_0519_release_audit_v2.json`: `overall_pass=True`, `exposed=0`, `total_spikes=26`)
+- **Engine Authority:** `jaxfne==0.5.19` (`results/jaxfne_0519_release_audit_v2.json`: `overall_pass=True`, `exposed=0`, `total_spikes=26`; 10-seed CPU reproducibility verified on `dendritic_pharmacology_v4` in [`data/integrated_0519_10seed_reproducibility.json`](data/integrated_0519_10seed_reproducibility.json): disjoint seeds `[1001..1010]`, `10/10` checks PASS, `E_base = 16.56 Hz`, `PV_base = 15.30 Hz`, `5-HT2A` `dipole_ratio = 5.5156` (`10/10 > 1`), `5-HT1A` `dipole_ratio = 0.9776` (`4/10 < 1`, CI spans `1.0`), `Propofol` `dipole_ratio = 0.9004` (`9/10 < 1`), Kirchhoff `0.0 nA`, radial MEG null `0.0`, repeat-run `seed=1001` `max_rel_diff = 0.000000` passing `±1%`).
 - **Holds / Blockers:** Ongoing autonomous discovery (Contest 4F: long-range `E→PV` feedforward inhibition); manuscript scoping pending.
 
 ## Layout

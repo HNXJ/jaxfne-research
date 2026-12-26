@@ -21,5 +21,22 @@
     "synthetic": true,
     "jaxfne_version": "0.5.19",
     "jnwb_version": "0.3.6"
+  },
+  "reproducibility_0519": {
+    "script": "works/fixation-oglo/info/reproduce_fixation_oglo_10seeds_0519.py",
+    "receipt": "works/fixation-oglo/data/fixation_oglo_0519_10seed_reproducibility.json",
+    "arm": "A7_S6F_A3_SOA1200",
+    "platform": "cpu",
+    "jaxfne_version": "0.5.19",
+    "seeds": [1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009, 1010],
+    "t_hat_mean_s": 1.194999098777771,
+    "selectivity_mean": 0.508508228443977,
+    "pfc_o_temp_delay_hz_mean": 1.7078163275983598,
+    "pfc_o_ident_hz_mean": 4.213231206387281,
+    "repeat_run_seed": 1001,
+    "repeat_run_max_rel_diff": 0.0,
+    "tolerance_pct": 1.0,
+    "all_finite": true,
+    "passed": true
   }
 }

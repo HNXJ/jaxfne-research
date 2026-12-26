@@ -12,3 +12,5 @@ Authoritative documentation and specs:
 - `docs/programme/SYNTHESIS_JDNA_CONTEST4E_FRACTAL_BRAINS_V5.md`
 - `results/integrated_city/dendritic_pharmacology_v4.json`
 - `results/jaxfne_0519_release_audit_v2.json`
+- `works/integrated/info/reproduce_integrated_10seeds_0519.py` (10-seed CPU `jaxfne>=0.5.19` reproducibility runner, disjoint seeds `[1001..1010]`)
+- `works/integrated/data/integrated_0519_10seed_reproducibility.json` (verified receipt, `10/10` checks, `max_rel_diff = 0.0`, `passed = true`)

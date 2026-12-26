@@ -17,5 +17,25 @@
     "synthetic": true,
     "jaxfne_version": "0.5.19",
     "jnwb_version": "0.3.6"
+  },
+  "reproducibility_0519": {
+    "script": "works/integrated/info/reproduce_integrated_10seeds_0519.py",
+    "receipt": "works/integrated/data/integrated_0519_10seed_reproducibility.json",
+    "module": "jomission.integrated.dendritic_pharmacology_v4",
+    "platform": "cpu",
+    "jaxfne_version": "0.5.19",
+    "seeds": [1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009, 1010],
+    "checks_passed": "10/10",
+    "baseline_e_hz_mean": 16.55625,
+    "baseline_pv_hz_mean": 15.3,
+    "ht2a_dipole_ratio_mean": 5.515599949318118,
+    "ht1a_dipole_ratio_mean": 0.9776223821971348,
+    "propofol_dipole_ratio_mean": 0.9004273744788553,
+    "max_kirchhoff_error_nA": 0.0,
+    "repeat_run_seed": 1001,
+    "repeat_run_max_rel_diff": 0.0,
+    "tolerance_pct": 1.0,
+    "all_finite": true,
+    "passed": true
   }
 }
