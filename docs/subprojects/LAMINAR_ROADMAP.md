@@ -17,3 +17,12 @@ Compact index of the five strictly public, firewall-clean companion specificatio
 - **No oracle privileges:** `use_is_stim_flag = False` across all executed lineages.
 - **Visualization contract (`manifests/visualization_contract.json`):** `V0` schematic -> `V1` initial 1 s raster -> scientific run -> `V2` final raster -> `V3` atlas.
 - **Null/negative preservation:** every spec declares negative controls and falsifiers prior to execution; unconfirmed or failed results remain recorded verbatim.
+
+## Companion Qualification & Analysis Backlog (`PROPOSED`)
+
+| ID | Scope | Scientific / Numerical Deliverable | Gate |
+|---|---|---|---|
+| `BM-M0M1-SYNTH` | `fixation-glo` / `fixation-oglo` | Matched-budget executable history-only (`M0`) vs. predictive-state (`M1`) synthetic comparator benchmark with explicit `a(t)` and `z_pred(t)` dynamics and pre-registered synthetic evaluation gates (`G1–G5` estimator/margin template) | Owner-gated before any blind evaluation |
+| `OED-PROSPECTIVE-9901` | `biophys-oed` | Prospective confirmation runner for locked seeds `9901..9930` plus log–log Wishart plug-in vs. 3-pool CRN bias plot generator | Owner-gated (`9901..9930` locked) |
+| `PROPOFOL-SESSION-CI` | `SCI-PROPOFOL-MULTISCALE` | Recompute `EC_50` profile intervals via session/block-level bootstrap (replacing `n_obs = 4,260` correlated-bin intervals) and report 80%-power MDE for the `n=5` closed-loop PAC surrogate null (or expand seed count) | Non-writer review |
+| `LANSA-QUANT-FIGS` | `LANSA` / `LANSA-SCZ` | Export quantitative diagnostic plots (archive-spread $r_{\alpha\beta}/r_{\gamma40}$ vs. $\rho$, Phase 7 raw vs. rate-matched Poisson/jitter null, Kirchhoff cancellation breakdown), define `r_ab`/`r_gm40` bands and reference template explicitly, and harmonize `SCZ-M2b` `jaxfne==0.5.19` version/power notes | Non-writer review |
