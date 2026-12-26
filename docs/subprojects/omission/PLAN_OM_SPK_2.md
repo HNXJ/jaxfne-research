@@ -1,6 +1,6 @@
 # Plan: OM-SPK-2, mixed-context control and prediction direction (OPEN-86), 2026-12-25
 
-**Status: PLAN, NOT APPROVED TO RUN.** HN asked for this plan on 2026-12-25 after the pilot of [`OM-SPK-1`](OM_SPK_1_PILOT_RESULT_2026-12-25.md). The run starts only after an outside review accepts this file at a named commit and HN approves the run.
+**Status: APPROVED BY HN.** HN asked for this plan on 2026-12-25 after the pilot of [`OM-SPK-1`](OM_SPK_1_PILOT_RESULT_2026-12-25.md) and approved the run the same day at commit `2c2b3611`. The first check ended without a result (section 9), and on 2026-12-26 HN approved repeating it on the Mac and running the seeds there if it passes. The run starts after an outside review accepts this file with that change.
 
 ## 1. Question
 
@@ -146,9 +146,10 @@ Nothing is adjusted after the first seed. A changed model is a new lineage.
 
 ## 9. Execution
 
-- Host: vlix GPU through its resource board, one job. The pilot took 31 minutes for 840 trials and four conditions, so 1,480 trials take about 54 minutes if the fifth condition costs little: **about 7.5 hours for eight seeds and 2 hours for the check** on a busy machine. The pilot used 0.04 GB of GPU memory. Suggested board limits: `--vram-gb 2 --max-s 61200`.
+- Host: HN's Mac, on the processor, one job. Ten intact trials with build seed 0 took 1.1 s each for all five conditions, so a session of 1,480 trials takes about 27 minutes: **about 3.6 hours for eight seeds and 1 hour for the check**.
+- **Changed on 2026-12-26, before any result.** The plan named the vlix GPU. The check started there on 2026-12-25 at commit `2c2b3611`, ran for 5 hours and was stopped by the job limit without a result; it printed and saved no error, rate or prediction. Its start record is `results/omission_theory/om_spk2/check_vlix_unfinished_start.json`. The pilot's own call, 2.2 s per trial during the pilot, took 37 s per trial on vlix after the stop, while two other jobs used the GPU. There every seed would have met S7. HN then approved this Mac. Only the machine changes: circuit, seeds, limits, measures and claims are as before. Rounding in single precision differs between a processor and a GPU, so single trials would not match digit for digit; all conditions and seeds of this run are computed on one machine.
 - Commands, in this order: `OM_SPK2_GO=<reviewed commit> python -u scripts/run_omission_spk2.py check <reviewed commit>`, the same with `run`, then `python scripts/run_omission_spk2.py analyse`.
-- The runner refuses if the variable is missing, the sealed files differ from the reviewed commit, JaxFNE is not 0.5.19, the backend is not a GPU, the check has not passed at the same plan commit, or a stop rule was met. Start records are also kept outside the clone. It first runs two intact trials with build seed 0. `analyse` shows nothing while a seed is unfinished; `analyse --ended` is only for a job that is gone (S7).
+- The runner refuses if the variable is missing, the sealed files differ from the reviewed commit, JaxFNE is not 0.5.19, the machine is not a Mac computing on its processor, the check has not passed at the same plan commit, or a stop rule was met. Start records are also kept outside the clone. It first runs two intact trials with build seed 0. `analyse` shows nothing while a seed is unfinished; `analyse --ended` is only for a job that is gone (S7).
 - If the job stops between two seeds, the same command goes on with the next seed. Results may be committed in between; the sealed files may not change. A seed that stopped halfway is S7.
 - Output: `results/omission_theory/om_spk2/check.json` and `seed<N>.json`, their start records, `analysis.json`, and `results/viz/OM-SPK-2/raster_final.png`.
 - Tests: `tests/test_omission_spk2.py`. The circuit is stubbed in every test of the runner.
@@ -156,6 +157,6 @@ Nothing is adjusted after the first seed. A changed model is a new lineage.
 
 ## 10. For HN
 
-1. **Approve or decline the run:** first the check on build seeds without omissions (about 2 hours), then, only if it passes, eight seeds, 8019–8026 (about 7.5 hours), all on vlix.
+1. **The run: approved** on 2026-12-25, and for the Mac on 2026-12-26. First the check on build seeds without omissions, then, only if it passes, eight seeds, 8019–8026.
 2. **The claims rest on the push-only comparison, not on the cue design.** This follows from the ruling that cue and push come together. If the claim should be about a cued circuit, the cue has to change (late, less reliable, or once per trial), which is a new ruling on `D-OM-2`.
 3. **Claim 2 asks whether the prediction points the right way, not whether each direction by itself was learned** (section 6). Requiring the second as well would be stricter, and by the design check it would probably fail.

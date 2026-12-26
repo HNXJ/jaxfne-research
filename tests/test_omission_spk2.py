@@ -103,7 +103,8 @@ def armed(monkeypatch, tmp_path):
         raise AssertionError("a test reached the circuit through the runner")
 
     monkeypatch.setattr(runner.mc, "run", never)
-    monkeypatch.setattr(jax, "default_backend", lambda: "gpu")
+    monkeypatch.setattr(jax, "default_backend", lambda: "cpu")
+    monkeypatch.setattr(runner.platform, "system", lambda: "Darwin")
     monkeypatch.setattr(jaxfne, "__version__", "0.5.19")
     monkeypatch.setattr(runner, "git", lambda *a: "")
     monkeypatch.setattr(runner, "OUT", tmp_path / "out")
@@ -139,10 +140,11 @@ def test_run_guards_each_refuse(armed) -> None:
         c.setattr(runner, "git", lambda *a: "jomission/x.py")
         with pytest.raises(SystemExit, match="sealed files differ"):
             runner.run("abc")
-    with mp.context() as c:
-        c.setattr(jax, "default_backend", lambda: "cpu")
-        with pytest.raises(SystemExit, match="GPU"):
-            runner.run("abc")
+    for where, name, value in ((jax, "default_backend", "gpu"), (runner.platform, "system", "Linux")):
+        with mp.context() as c:
+            c.setattr(where, name, lambda value=value: value)
+            with pytest.raises(SystemExit, match="HN's Mac"):
+                runner.run("abc")
     mp.delenv("OM_SPK2_GO")
     with pytest.raises(SystemExit, match="OM_SPK2_GO"):
         runner.run("abc")

@@ -1,0 +1,11 @@
+{
+ "device": "cuda:0",
+ "empirical_omission_data_accessed": false,
+ "head": "2c2b361154e95a2a283faeefb830f5b849ba5c37",
+ "host": "hamm-MS-7B94",
+ "jax": "0.10.2",
+ "jaxfne": "0.5.19",
+ "matmul_precision": "highest",
+ "omission_firewall_preserved": true,
+ "seal_commit": "2c2b361154e95a2a283faeefb830f5b849ba5c37"
+}

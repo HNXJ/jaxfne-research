@@ -82,8 +82,8 @@ def guard(seal: str) -> dict[str, Any]:
         raise SystemExit("wrong jomission checkout or jaxfne version")
     if git("status", "--porcelain", "--", *SEALED) or git("diff", "--name-only", seal, "HEAD", "--", *SEALED):
         raise SystemExit("sealed files differ from the plan commit; the run will not start")
-    if jax.default_backend() != "gpu":
-        raise SystemExit("the run is for the vlix GPU")
+    if jax.default_backend() != "cpu" or platform.system() != "Darwin":
+        raise SystemExit("the run is for the processor of HN's Mac")
     return {"seal_commit": git("rev-parse", seal), "head": git("rev-parse", "HEAD"), "host": platform.node(), "jax": jax.__version__,
             "jaxfne": jaxfne.__version__, "matmul_precision": "highest", "device": str(jax.devices()[0]),
             "empirical_omission_data_accessed": False, "omission_firewall_preserved": True}
@@ -107,7 +107,9 @@ def check(seal: str) -> dict[str, Any]:
     for build, like in ((0, SEEDS[1]), (1, SEEDS[0])):  # block order of an even and of an odd seed; wiring and noise of the build seed
         orders, rate, _ = mc.schedules(p, like)
         orders = mc.intact_only(orders, p)
+        t0 = time.time()
         _, out = mc.run(p, c, orders, rate[: len(orders["blocks"])], wiring_seed=build, conditions=names)
+        print("build seed", build, "done in", round(time.time() - t0), "s", flush=True)
         res[f"build{build}"] = mc.check_limits(p, orders, names, out)
     res = head | {"schema": "om_spk2_check_v1", "builds": res, "passed": not any(b[k]["missed"] for b in res.values() for k in mc.TESTED)}
     write_new(OUT / "check.json", res)
