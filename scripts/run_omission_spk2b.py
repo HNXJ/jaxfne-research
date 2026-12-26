@@ -12,6 +12,8 @@ the seeds, the folders, how records are written, and what happens to a seed that
 from __future__ import annotations
 
 import calendar
+import contextlib
+import fcntl
 import hashlib
 import importlib.util
 import json
@@ -20,6 +22,7 @@ import platform
 import re
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 from typing import Any
@@ -33,16 +36,25 @@ _spec.loader.exec_module(base)
 
 SEEDS = base.op.OM_SPK_2B_SEEDS
 MAX_STARTS = 3  # the first start and two more
-SHUTDOWN_S = 300  # a job killed by a signal this close before the boot was killed by the restart itself
+BEAT_S = 10  # a running seed touches its alive file this often
+SILENT_S = 900  # longest silence before the boot that still counts as cut off by the restart
 VERSIONS = ("python", "jax", "jaxfne", "seal_commit")
 _guard, _raster = base.guard, base.raster
+_alive: list[Path] = []  # alive file of the seed that is running
 
 
 def write_new(path: Path, value: Any) -> None:
     """Write a complete file or none, and never over an existing one. Later starts of a seed get their own number."""
     if re.fullmatch(r"seed\d+_start\.json", path.name):
         path = path.with_name(f"{path.stem}{len(starts(int(path.name[4:8]), path.parent)) + 1}.json")
+        if path.parent == base.HOST:
+            _alive[:] = [path.with_name(path.name.replace("_start", "_alive").replace(".json", ""))]
+            beat()
+    if path.name == "analysis.json" and path.parent == base.OUT:
+        write_new(base.HOST / "analysis_shown.json", {"seeds": value["seeds"]})  # from now on no seed may start
     path.parent.mkdir(parents=True, exist_ok=True)
+    if "schema" in value:
+        value = value | {"schema": value["schema"].replace("om_spk2_", "om_spk2b_")}
     part = path.with_name(path.name + ".part")
     with part.open("w", encoding="utf-8") as h:
         h.write(json.dumps(value, indent=1, sort_keys=True) + "\n")
@@ -52,6 +64,27 @@ def write_new(path: Path, value: Any) -> None:
         os.link(part, path)  # fails if it exists
     finally:
         part.unlink()
+
+
+def beat() -> None:
+    for f in _alive:
+        f.parent.mkdir(parents=True, exist_ok=True)
+        with f.open("w") as h:
+            h.write(f"{int(time.time())}\n")
+            h.flush()
+            os.fsync(h.fileno())
+
+
+@contextlib.contextmanager
+def alone():
+    """One process at a time; the lock goes with the process, however it ends."""
+    base.HOST.mkdir(parents=True, exist_ok=True)
+    with (base.HOST / "lock").open("w") as h:
+        try:
+            fcntl.flock(h, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise SystemExit("another OM-SPK-2B job is running") from None
+        yield
 
 
 def boot_time() -> int:
@@ -71,33 +104,36 @@ def starts(seed: int, folder: Path) -> list[dict[str, Any]]:
     return [json.loads(f.read_text(encoding="utf-8")) for f in sorted(folder.glob(f"seed{seed}_start[1-9].json"))]
 
 
-def job_ends() -> list[tuple[int, int]]:
-    """(exit code, Unix time) of every job that ended, written by run_omission_spk2b.sh."""
-    f = base.HOST / "job_ended"
-    return [tuple(map(int, x.split())) for x in f.read_text(encoding="utf-8").splitlines()] if f.exists() else []
+def all_starts(seed: int) -> list[dict[str, Any]]:
+    """The longer of the two sets of start records: a restart can fall between writing one and the other."""
+    return max((starts(seed, d) for d in (base.HOST, base.OUT)), key=len)
 
 
-def repeats_identical() -> bool:
+def repeats_identical(like: dict[str, Any] | None = None) -> bool:
+    """Both short sessions gave the same numbers, with the versions of `like`."""
     files = [base.OUT / f"repeat{i}.json" for i in (1, 2)]
     got = [json.loads(f.read_text(encoding="utf-8")) for f in files if f.exists()]
-    return len(got) == 2 and all(got[0][k] == got[1][k] for k in ("sha256", *VERSIONS))
+    return len(got) == 2 and all(got[0][k] == got[1][k] == (like or got[0]).get(k, got[0][k]) for k in ("sha256", *VERSIONS))
 
 
 def why_lost(seed: int) -> str | None:
     """Why a seed without a result ends the run (S7), or None if a restart of the machine cut it off and it may start again."""
-    records = max((starts(seed, d) for d in (base.HOST, base.OUT)), key=len)
+    records = all_starts(seed)
     if not records:
         return None
     first, last, boot = records[0], records[-1], boot_time()
     began = calendar.timegm(time.strptime(last["started_utc"], "%Y-%m-%dT%H:%M:%SZ"))
     if boot <= began:
         return "the machine did not restart after the seed started"
-    if any(began <= t < boot and (0 <= rc < 128 or boot - t > SHUTDOWN_S) for rc, t in job_ends()):
+    if (base.HOST / f"seed{seed}_failed.json").exists():
+        return "the program failed"
+    alive = base.HOST / f"seed{seed}_alive{len(records)}"
+    if not alive.exists() or boot - alive.stat().st_mtime > SILENT_S:
         return "the job had ended before the machine restarted"
     if len(records) >= MAX_STARTS:
         return "a third restart"
-    if not repeats_identical():
-        return "the same session did not give identical numbers twice, so a repeated seed is not the same seed"
+    if not repeats_identical(first):
+        return "the same session did not give identical numbers twice with these versions"
     if any(r[k] != first[k] for r in records for k in VERSIONS):
         return "the starts used different versions"
     return None
@@ -140,26 +176,44 @@ def repeat(seal: str) -> dict[str, Any]:
 
 
 def run(seal: str) -> None:
+    if (base.HOST / "analysis_shown.json").exists() or (base.OUT / "analysis.json").exists():
+        raise SystemExit("the values have been shown; no seed starts any more")
     if not all((base.OUT / f"repeat{i}.json").exists() for i in (1, 2)):
         raise SystemExit("run the repeat step twice first")
-    now = guard(seal)
+    now = base.guard(seal)
     for s in SEEDS:
         if base.load(s) is None:
             if why := why_lost(s):
                 raise SystemExit(f"seed {s}: S7, {why}; the run has ended")
-            for r in starts(s, base.HOST)[:1]:
-                if any(r[k] != now[k] for k in VERSIONS):
-                    raise SystemExit(f"seed {s} started with other versions; restore them before it starts again")
-    base.run(seal)
+            if any(r[k] != now[k] for r in all_starts(s) for k in VERSIONS):
+                raise SystemExit(f"seed {s} started with other versions; restore them before it starts again")
+    stop = threading.Event()
+
+    def beats() -> None:
+        while not stop.wait(BEAT_S):
+            beat()
+
+    _alive.clear()
+    threading.Thread(target=beats, daemon=True).start()
+    try:
+        base.run(seal)
+    except Exception as e:
+        for f in _alive:
+            seed = int(f.name[4:8])
+            if base.load(seed) is None:
+                write_new(base.HOST / f"seed{seed}_failed.json", {"seed": seed, "error": type(e).__name__})
+        raise
+    finally:
+        stop.set()
 
 
 def main(argv: list[str]) -> int:
-    if argv[:1] == ["repeat"] and len(argv) == 2:
-        print(repeat(argv[1]))
-    elif argv[:1] == ["run"] and len(argv) == 2:
-        run(argv[1])
+    if argv[:1] in (["repeat"], ["run"]) and len(argv) == 2:
+        with alone():
+            print((repeat if argv[0] == "repeat" else run)(argv[1]))
     elif argv[:1] in (["check"], ["analyse"]):
-        return base.main(argv)
+        with alone():
+            return base.main(argv)
     else:
         print(__doc__)
         return 2
