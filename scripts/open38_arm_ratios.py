@@ -3,7 +3,8 @@ import csv
 import math
 import sys
 
-rows = {(r["area"], r["module"]): r for r in csv.DictReader(open(sys.argv[1], encoding="utf-8"))}
+with open(sys.argv[1], encoding="utf-8") as _fh:
+    rows = {(r["area"], r["module"]): r for r in csv.DictReader(_fh)}
 AREAS = ("V1", "MT", "MST", "TEO")
 
 
