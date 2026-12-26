@@ -563,6 +563,33 @@
     "downstream_unlock": [],
     "progress": "2026-12-25: first pilot done, 11 of 12 right against a plan of 4 to 8, so it stopped before arm b; 0.26 million tokens; cause: two mean rates carry most of the answer (G3_RESULT.md)",
     "retired_because": ""
+   },
+   {
+    "id": "JDNA-LEARN-STAGE0",
+    "status": "OPEN",
+    "trigger": "owner 2026-12-26: new direction jdna-learn ('Decompress and Fit') — modular neurobiologically plausible, self-supervised, adaptive multi-timescale cortical augmentation node applied to some or all parameters/layers of an existing model",
+    "goal": "decompress a compact (< 2 KB) JDNA(A, L, N) cortical scaffold on the fly and fit it via a unified 4-timescale Hebbian/HDP cascade without backpropagating through the host model, evaluated against matched-budget non-cortical and rate-only comparators",
+    "parent_authority": "owner 2026-12-26 (chat); docs/subprojects/jdna-learn/SPEC_STAGE0_JDNA_LEARN_V1.md",
+    "principal_delta": "Stage 0 specification and pre-registration only (no simulation executed): 4-factor JDNA(A, L, N) codec, O(N) ionic/receptor H-state factorization, 4-timescale HDP cascade on jaxfne==0.5.19, subset (two-tap) and all-parameter coupling, three target theorems, and B0-B3/N_ctx comparator ladder",
+    "required_inputs": [
+     "docs/subprojects/jdna-learn/README.md",
+     "docs/subprojects/jdna-learn/SPEC_STAGE0_JDNA_LEARN_V1.md"
+    ],
+    "frozen": [
+     "JDNA_LEARN_CONF_SEEDS_8 = [12027..12034] owner-locked",
+     "empirical omission firewall (empirical_omission_data_accessed = false)",
+     "no hand-coded lr = lr_0 * gamma_power circular gating"
+    ],
+    "procedure": "Stage 1: implement minimal 1-6-180 and 3-6-540 JDNA(A, L, N) prototype on jaxfne==0.5.19 with proofs for Theorems 1-3 and run the matched B0-B3/N_ctx ladder on JDNA_LEARN_DEV_SEEDS_8 = [12018..12025]",
+    "acceptance": "Stage 0 spec reviewed and accepted with zero broken paths; Stage 1 theorems proved and matched-budget falsification results (including negatives) recorded verbatim on dev seeds",
+    "stop_condition": "stop at any failed small-gain stability or firewall check; never consume JDNA_LEARN_CONF_SEEDS_8 without explicit owner authorization",
+    "artifacts_expected": [
+     "docs/subprojects/jdna-learn/README.md",
+     "docs/subprojects/jdna-learn/SPEC_STAGE0_JDNA_LEARN_V1.md"
+    ],
+    "downstream_unlock": [],
+    "progress": "2026-12-26: Stage 0 specification authored and registered; no simulations run yet",
+    "retired_because": ""
    }
      ]
 }

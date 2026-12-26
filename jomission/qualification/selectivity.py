@@ -90,9 +90,12 @@ def load_measured():
     from jomission.qualification.cmin import build_cmin
     from jomission.qualification.ei_geometry import GEO_BANDS
 
-    b1 = json.load(open("results/battery_b1.json"))
-    b2 = json.load(open("results/battery_b2.json"))
-    b3 = json.load(open("results/battery_b3.json"))
+    with open("results/battery_b1.json", encoding="utf-8") as fh:
+        b1 = json.load(fh)
+    with open("results/battery_b2.json", encoding="utf-8") as fh:
+        b2 = json.load(fh)
+    with open("results/battery_b3.json", encoding="utf-8") as fh:
+        b3 = json.load(fh)
     F = {c: (np.array(v["I"]), np.array(v["r"])) for c, v in b1["F"].items()}
 
     def curve(rows, key):
