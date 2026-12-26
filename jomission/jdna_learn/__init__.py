@@ -33,6 +33,7 @@ from .hdp_cascade import (
 )
 
 from .rung1_v2_benchmark import run_rung1_v2_suite
+from .rung2_ctc_benchmark import run_rung2_ctc_suite
 from .rung2_transformer import (
     compute_transformer_series_spectral_radius,
     init_transformer_params,
@@ -40,6 +41,7 @@ from .rung2_transformer import (
     transformer_forward_taps,
     verify_transformer_zero_harm,
 )
+from .rung3_game import pretrain_policy_p0, run_rung3_game_suite, verify_policy_zero_harm
 
 __all__ = [
     "CELL_CLASSES",
@@ -59,11 +61,15 @@ __all__ = [
     "expected_memory_accounting",
     "init_cortical_state",
     "init_transformer_params",
+    "pretrain_policy_p0",
     "register_jdna_learn_hdp_rule",
     "run_cortical_step",
     "run_rung1_v2_suite",
+    "run_rung2_ctc_suite",
     "run_rung2_suite",
+    "run_rung3_game_suite",
     "transformer_forward_taps",
+    "verify_policy_zero_harm",
     "verify_transformer_zero_harm",
     "verify_zero_harm_identity",
 ]

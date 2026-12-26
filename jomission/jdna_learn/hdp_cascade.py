@@ -161,6 +161,9 @@ class CorticalState(NamedTuple):
     x_pred: jnp.ndarray         # (n_in,)
     # Stage 1B local alignment-gated reinstatement gain for slow anchor z_slow
     g_slow: jnp.ndarray         # scalar in [0.0, 1.0]
+    # Stage 2B strictly causal endogenous CTC trackers
+    phi_ema: jnp.ndarray        # (P,) running EMA of (v_e - 1.2 * g_gaba)
+    ctc_mult_ema: jnp.ndarray   # scalar running EMA of realized CTC multiplier
     # Accumulators / RNG
     rng: jnp.ndarray
 
@@ -189,6 +192,8 @@ def init_cortical_state(
         z_slow=jnp.zeros((cfg.n_out, cfg.n_in), dtype=jnp.float32),
         x_pred=jnp.zeros((cfg.n_in,), dtype=jnp.float32),
         g_slow=jnp.asarray(1.0, dtype=jnp.float32),
+        phi_ema=jnp.zeros((p,), dtype=jnp.float32),
+        ctc_mult_ema=jnp.asarray(1.0, dtype=jnp.float32),
         rng=jax.random.PRNGKey(int(seed)),
     )
 
@@ -254,17 +259,38 @@ def _step_subcircuit(
         v_pv = jnp.where(sp_pv > 0.0, 0.0, v_pv)
         v_sst = jnp.where(sp_sst > 0.0, 0.0, v_sst)
 
-        # Input spike train: naturally phase-biased by residual burst onset in N_ctx,
-        # versus phase-scrambled Bernoulli draws with matched mean rate in N_ctx_no_osc.
+        # Input spike train:
+        # - spiking_ctc: strictly causal endogenous excitability trough (Fries CTC)
+        # - spiking_ctc_scrambled: uniform timing at baseline p_in_base (matched to mean(ctc_norm)=1)
+        # - spiking_scrambled: uniform timing at unit multiplier (Stage 1/2 baseline)
+        # - spiking: open-loop period-20 cosine (Stage 1/2 baseline)
         p_in_base = jnp.clip(0.06 + 0.26 * in_mag, 0.02, 0.45)
+        exc_sig = st.v_e - 1.2 * st.g_gaba
+        phi_ema_next = 0.92 * st.phi_ema + 0.08 * exc_sig
+        # Zero-mean centered modulation around 1.0 using strictly causal running exc EMA.
+        ctc_raw = 1.0 + 0.70 * jnp.tanh(3.0 * (exc_sig - st.phi_ema))
+        ctc_mult = jnp.clip(ctc_raw, 0.35, 1.65)
+        ctc_mult_ema_next = 0.96 * st.ctc_mult_ema + 0.04 * jnp.mean(ctc_mult)
+
         if cfg.mode == "spiking_scrambled":
-            # Randomize sub-window timing while preserving exact mean spike probability.
             sp_in = (jax.random.uniform(k_scr, p_in_base.shape) < p_in_base).astype(jnp.float32)
+        elif cfg.mode == "spiking_ctc":
+            # Re-normalize instantaneous vector mean to 1.0 so realized rate matches p_in_base EXACTLY.
+            ctc_norm = ctc_mult / jnp.maximum(jnp.mean(ctc_mult), 0.25)
+            p_in = jnp.clip(p_in_base * ctc_norm, 0.0, 0.90)
+            sp_in = (jax.random.uniform(k_in, p_in.shape) < p_in).astype(jnp.float32)
+        elif cfg.mode == "spiking_ctc_scrambled":
+            p_in = jnp.clip(p_in_base, 0.0, 0.90)
+            sp_in = (jax.random.uniform(k_scr, p_in.shape) < p_in).astype(jnp.float32)
         else:
             # Coherent input spike arrival aligned to early-cycle E excitability (exact period 20 ms).
             phase_mod = 0.5 + 0.5 * jnp.cos(2.0 * jnp.pi * (sub_idx.astype(jnp.float32) / 20.0))
             p_in = jnp.clip(p_in_base * (0.4 + 1.2 * phase_mod), 0.0, 0.85)
             sp_in = (jax.random.uniform(k_in, p_in.shape) < p_in).astype(jnp.float32)
+
+    if cfg.mode == "rate":
+        phi_ema_next = st.phi_ema
+        ctc_mult_ema_next = st.ctc_mult_ema
 
     g_ampa = a_ampa * st.g_ampa + sp_e + 0.35 * sp_in
     g_gaba = a_gaba * st.g_gaba + sp_pv
@@ -287,6 +313,8 @@ def _step_subcircuit(
         g_gabab=g_gabab,
         tr_pre=tr_pre,
         tr_post=tr_post,
+        phi_ema=phi_ema_next,
+        ctc_mult_ema=ctc_mult_ema_next,
         rng=rng,
     )
     return (

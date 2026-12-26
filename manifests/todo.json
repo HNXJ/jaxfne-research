@@ -588,7 +588,7 @@
      "docs/subprojects/jdna-learn/SPEC_STAGE0_JDNA_LEARN_V1.md"
     ],
     "downstream_unlock": [],
-    "progress": "2026-12-26: Stage 0 spec sealed (fe98f99a, critic 93/100); Stage 1A Rung 1 v1 sealed (aaa40685, critic 98/100); Stage 1B Rung 1 v2 + Stage 2 Rung 2 frozen 4-layer Transformer executed on DEV_SEEDS_8 (9/9 tests PASS, SYNTHESIS_STAGE1B_AND_RUNG2_TRANSFORMER_V1.md). B3_rate_PR beats tuned B2 DeltaNet on both Rung 1 v2 (0.1140 vs 0.1220, 0.361 writes) and Rung 2 Transformer (58.2% vs 56.8%, 0.192 writes); N_ctx_twotap lifts B0 3.6%->49.6% (+46.0%, p=0.0078) at 3.8x fewer writes. Honest boundary: open-loop cos(2pi*t/20) helped Rung 1 (+0.0021) but inverted on Rung 2 (-0.0019, p=0.0078); next is endogenous CTC phase-locking + Rung 3 embodied game.",
+    "progress": "2026-12-26: Complete 3-rung jdna-learn ladder executed on DEV_SEEDS_8 (13/13 tests PASS): Stage 0 (fe98f99a), Stage 1A (aaa40685), Stage 1B+Rung 2 (cc712fb3, B3 beats B2 on R1v2 0.1140 vs 0.1220 & R2 58.2% vs 56.8% at 5.2x fewer writes), Stage 2B CTC (zero-delay CTC negative -0.00435, p=0.0078 -> needs delay d>=1ms), Stage 3 Rung 3 Game (N_ctx_ctc cuts B0 RMSE 0.640->0.447, flip 0.992->0.634, p=0.0078; beats B3 & all ablations). SYNTHESIS_STAGE2B_CTC_AND_RUNG3_GAME_V1.md.",
     "retired_because": ""
    }
      ]
