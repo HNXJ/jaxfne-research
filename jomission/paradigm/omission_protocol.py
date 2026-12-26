@@ -20,6 +20,8 @@ from jomission.paradigm.fourglo_protocols import _FORBIDDEN_RANGES
 OMISSION_DEV_SEEDS_8: list[int] = [8018, 8019, 8020, 8021, 8022, 8023, 8024, 8025]
 # Lineage OM-SPK-2: 8018 is spent on the OM-SPK-1 pilot, 8026 takes its place. 8027-8034 are locked by another programme.
 OM_SPK_2_SEEDS: list[int] = [8019, 8020, 8021, 8022, 8023, 8024, 8025, 8026]
+# Lineage OM-SPK-2B: the repeat with new seeds.
+OM_SPK_2B_SEEDS: list[int] = [8035, 8036, 8037, 8038, 8039, 8040, 8041, 8042]
 
 RULED: dict[str, str] = {
     "omitted_fraction": "D-OM-1",
@@ -97,7 +99,7 @@ def validate_omission_seed(seed: int) -> None:
     """Accept the omission development seeds only; name the clash for locked or claimed seeds."""
     if any(lo <= int(seed) <= hi for lo, hi in _FORBIDDEN_RANGES):
         raise RuntimeError(f"omission protocol: seed {seed} is locked, retired or used by another programme")
-    if int(seed) not in {*OMISSION_DEV_SEEDS_8, *OM_SPK_2_SEEDS}:
+    if int(seed) not in {*OMISSION_DEV_SEEDS_8, *OM_SPK_2_SEEDS, *OM_SPK_2B_SEEDS}:
         raise RuntimeError(f"omission protocol: seed {seed} is not an omission development seed")
 
 
