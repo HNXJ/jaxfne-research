@@ -133,7 +133,7 @@ def draw_geometry(counts, seed, cable_seed):
     is_e = np.array([ct == "E" for lay in em.LAYERS for ct in ("E", "PV", "SST", "VIP") for _ in range(counts[f"{lay}_{ct}"])])
     layers = np.array(layers)
     r = 0.80 * np.sqrt(rp.uniform(0.0, 1.0, layers.size))
-    rp.uniform(0.0, 2.0 * math.pi, layers.size)  # angle, unused here; drawn to keep P8's random order
+    phi = rp.uniform(0.0, 2.0 * math.pi, layers.size)
     z = np.zeros(layers.size)
     for lay in em.LAYERS:
         m = layers == lay
@@ -148,7 +148,7 @@ def draw_geometry(counts, seed, cable_seed):
         if lay == "S":
             length = np.minimum(length, 0.45)
         t = np.arange(int(m.sum())) % N_TPL
-        geo[lay] = {"rho": r[m], "z": z[m], "L": length[t], "d": diam[t], "x": x[t]}
+        geo[lay] = {"rho": r[m], "x_mm": (r * np.cos(phi))[m], "y_mm": (r * np.sin(phi))[m], "z": z[m], "L": length[t], "d": diam[t], "x": x[t]}
     return geo
 
 

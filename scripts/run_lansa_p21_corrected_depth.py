@@ -5,6 +5,7 @@ Usage: python scripts/run_lansa_p21_corrected_depth.py {seed N [--smoke] | colle
 """
 from __future__ import annotations
 
+import itertools
 import json
 import pathlib
 import sys
@@ -26,6 +27,8 @@ RASTER = ROOT / "results" / "viz" / "LANSA-P21" / "raster_armB.png"
 SEEDS = (1001, 1002, 1003, 1004, 1005)
 THICKNESS = 1.75
 REFS = ("pia", "guide")
+# One probe at the centre and six on a ring of 0.30 mm; recorded maps are averages over many probes.
+PROBES = [(0.0, 0.0)] + [(0.30 * np.cos(a), 0.30 * np.sin(a)) for a in np.arange(6) * np.pi / 3]
 V1_MAP = np.asarray(json.loads(em.PROTO_PATH.read_text(encoding="utf-8"))["Y"], dtype=float)[:, :, 0]
 ARMS = {  # name: (depth factor, lateral wiring scale mm, time step ms)
     "A": (1.0, 0.20, 0.2), "Au": (1.0, float("inf"), 0.2), "B": (THICKNESS, 0.20, 0.2), "Bu": (THICKNESS, float("inf"), 0.2),
@@ -89,11 +92,11 @@ def taper_spectra(cur):
 
 
 def cell_sums(geo, q, *, depth, cap, length_scale):
-    """Network and self power maps from the recorded currents, {(source, operator, reference): [21, F]}."""
+    """Network and self power maps from the recorded currents, {(source, operator, reference): [probe, 21, F]}."""
     z_all = np.concatenate([p20.CHANNELS, [p20.Z_REF["pia"], p20.Z_REF["guide"]]]) * depth
     n_f = p20.FREQS.size
-    phi = {(o, r): np.zeros((q.shape[0], 21, n_f), dtype=np.complex128) for o in p20.OPERATORS for r in REFS}
-    self_p = {k: np.zeros((21, n_f)) for k in phi}
+    phi = {(o, r): np.zeros((len(PROBES), q.shape[0], 21, n_f), dtype=np.complex128) for o in p20.OPERATORS for r in REFS}
+    self_p = {k: np.zeros((len(PROBES), 21, n_f)) for k in phi}
     start = 0
     for lay in em.LAYERS:
         g = geo[lay]
@@ -107,16 +110,19 @@ def cell_sums(geo, q, *, depth, cap, length_scale):
             ds = length / p20.N_SEG
             z_seg = z0[:, None] - (np.arange(p20.N_SEG) + 0.5) * ds[:, None]
             cur = q[:, start + idx]
-            for o in p20.OPERATORS:
-                v = np.matmul(p20.transfer(z_all, z_seg, ds, g["rho"][idx], o), flat).reshape(idx.size, 23, 4, n_f)
-                a = np.einsum("ncrf,wnrf->wncf", v.astype(np.complex64), cur, optimize=True)
+            # Segment currents of each cell, summed over input classes: [window, cell, segment, F].
+            seg = np.einsum("nsrf,wnrf->wnsf", flat.reshape(idx.size, p20.N_SEG, 4, n_f).astype(np.complex64), cur, optimize=True)
+            seg = seg.transpose(1, 2, 0, 3).reshape(idx.size, p20.N_SEG, -1)
+            for (pi, (px, py)), o in itertools.product(enumerate(PROBES), p20.OPERATORS):
+                rho = np.hypot(g["x_mm"][idx] - px, g["y_mm"][idx] - py)
+                g_vc = p20.transfer(z_all, z_seg, ds, rho, o).astype(np.float32)
                 for r, ci in (("pia", 21), ("guide", 22)):
-                    d = a[:, :, :21] - a[:, :, ci:ci + 1]
-                    phi[(o, r)] += d.sum(axis=1)
-                    self_p[(o, r)] += (d.real**2 + d.imag**2).sum(axis=(0, 1)) / q.shape[0]
+                    d = np.matmul((g_vc[:, :21] - g_vc[:, ci:ci + 1]).astype(np.complex64), seg)  # [cell, 21, window x F]
+                    phi[(o, r)][pi] += d.sum(axis=0, dtype=np.complex128).reshape(21, -1, n_f).transpose(1, 0, 2)
+                    self_p[(o, r)][pi] += (d.real**2 + d.imag**2).sum(axis=0, dtype=np.float64).reshape(21, -1, n_f).mean(axis=1)
         start += g["z"].size
     out = {("self", *k): v for k, v in self_p.items()}
-    out.update({("network", *k): (np.abs(v) ** 2).mean(axis=0) for k, v in phi.items()})
+    out.update({("network", *k): (np.abs(v) ** 2).mean(axis=1) for k, v in phi.items()})
     return out
 
 
@@ -173,16 +179,20 @@ def run_seed(seed, smoke):
         arm = {"rates_hz": rates, "drive_hz": drive.get(name, drive["A"]), "n_edges": int(sp["edge_pre"].size), "scores": {}}
         for view, (cap, scale) in views.items():
             maps = cell_sums(geo, q, depth=depth, cap=cap, length_scale=scale)
-            passive = p20.passive_maps(geo, spec, thickness=depth, cap=cap, length_scale=scale)
-            maps.update({("passive", *k): v for k, v in passive.items() if k[1] in REFS})
-            arm["scores"][view] = {"/".join(k): score(v) for k, v in maps.items()}
+            views_of = []
+            for px, py in PROBES:
+                moved = {lay: {**g, "rho": np.hypot(g["x_mm"] - px, g["y_mm"] - py)} for lay, g in geo.items()}
+                views_of.append(p20.passive_maps(moved, spec, thickness=depth, cap=cap, length_scale=scale))
+            maps.update({("passive", *k): np.stack([v[k] for v in views_of]) for k in views_of[0] if k[1] in REFS})
+            arm["scores"][view] = {"/".join(k): score((v / v.max(axis=1, keepdims=True)).mean(axis=0)) for k, v in maps.items()}
+            arm.setdefault("centre_probe", {})[view] = {"/".join(k): score(v[0]) for k, v in maps.items()}
         res["arms"][name] = arm
         if name == "B" and seed == SEEDS[0]:
             plot_raster(spikes, sp, RASTER)
         del cur, q, spikes
         _JIT_SCAN_P1_CACHE.clear()
         jax.clear_caches()
-        s = arm["scores"][next(iter(views))]["network/lsa/pia"]
+        s = arm["centre_probe"][next(iter(views))]["network/lsa/pia"]
         print(f"{time.time() - t0:6.0f} s seed {seed} {name} " + " ".join(f"{k}={s[k]:+.3f}" for k in ("r_ab", "r_gm40", "ssim_100")), flush=True)
     if smoke:
         return
@@ -207,7 +217,7 @@ def collect():
     table = {a: {v: {s: {k: interval(vals(a, v, s, k)) for k in keys} for s in runs[0]["arms"][a]["scores"][v]}
                  for v in runs[0]["arms"][a]["scores"]} for a in ARMS}
     p18 = json.loads(p20.P18_JSON.read_text(encoding="utf-8"))["summary"]["S1_PerSeedWiring_n8"]
-    r0 = {k: [float(x) for x in vals("A", "published", "network/lsa/pia", k)[:3] - np.array(p18[k]["values"])] for k in ("r_ab", "r_gm40", "ssim_100")}
+    r0 = {k: [r["arms"]["A"]["centre_probe"]["published"]["network/lsa/pia"][k] - x for r, x in zip(runs, p18[k]["values"])] for k in ("r_ab", "r_gm40", "ssim_100")}
     gain = {a: {v: {f"{src}/{o}": {k: interval(vals(a, v, f"network/{o}/pia", k) - vals(a, v, f"{src}/{o}/pia", k)) for k in keys}
                     for o in p20.OPERATORS for src in ("self", "passive")} for v in table[a]} for a in ("A", "Au", "B", "Bu")}
     step = {}
@@ -215,6 +225,7 @@ def collect():
         ratio = {p: float(np.mean([r["arms"][a]["rates_hz"][p] / r["arms"]["A"]["rates_hz"][p] for r in runs])) for p in runs[0]["arms"]["A"]["rates_hz"]}
         step[a] = {"rate_ratio": ratio, "score_change": {v: {o: {k: interval(vals(a, v, f"network/{o}/pia", k) - vals("A", v, f"network/{o}/pia", k))
                                                                  for k in keys} for o in p20.OPERATORS} for v in ("published", "pia")}}
+    centre = {a: {v: {s: {k: interval([r["arms"][a]["centre_probe"][v][s][k] for r in runs]) for k in keys} for s in table[a][v]} for v in table[a]} for a in ARMS}
     ssim_gain = [gain["B"]["pia"][f"self/{o}"]["ssim_100"] for o in p20.OPERATORS]
     r1 = "improves" if all(g["lo"] > 0 for g in ssim_gain) else "worsens" if all(g["hi"] < 0 for g in ssim_gain) else "not determined"
     b = [table["B"]["pia"][f"network/{o}/pia"] for o in p20.OPERATORS]
@@ -229,7 +240,7 @@ def collect():
     }
     OUT_JSON.write_text(json.dumps({"study": "LANSA-P21-CorrectedDepth", "spec": "docs/programme/SPEC_LANSA_P21_CORRECTED_DEPTH_NETWORK.md",
                                     "jaxfne": runs[0]["jaxfne"], "backend": runs[0]["backend"], "verdict": verdict, "R0_difference_from_P18": r0,
-                                    "table": table, "network_minus": gain, "time_step": step}, indent=1) + "\n", encoding="utf-8")
+                                    "table": table, "centre_probe": centre, "network_minus": gain, "time_step": step}, indent=1) + "\n", encoding="utf-8")
     print(json.dumps(verdict, indent=1))
 
 

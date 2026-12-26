@@ -24,6 +24,11 @@ Every arm: line-source (0.03 mm) and softened point (0.10 mm) operators, pial an
 P20, also against the V1 map alone. From the same currents, each with cross-cell terms (`network`) and without
 (`self`); and the passive control at the run's own rates (`passive`).
 
+Seven probes observe every run: one at the centre, as published, and six on a ring of 0.30 mm. Added on 2026-12-26 after
+P20 Q1 and Q3 had shown that one line-source probe varies widely between places, and before any P21 result was seen.
+The recorded maps are averages over many probes, so R1 to R4 use the mean of the seven column-normalised maps of a run.
+R0 uses the centre probe, as P18 did; the centre probe is reported for every arm.
+
 | id | question | rule (95% t interval, 5 seeds, pial reference) |
 |---|---|---|
 | R0 | Does the pipeline reproduce P18? | A, published cables, line source, seeds 1001 to 1003: each score within 0.05 of P18. If not, the difference is reported first and nothing is compared with P18. |
