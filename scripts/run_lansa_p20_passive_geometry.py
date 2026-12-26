@@ -133,7 +133,7 @@ def draw_geometry(counts, seed, cable_seed):
     is_e = np.array([ct == "E" for lay in em.LAYERS for ct in ("E", "PV", "SST", "VIP") for _ in range(counts[f"{lay}_{ct}"])])
     layers = np.array(layers)
     r = 0.80 * np.sqrt(rp.uniform(0.0, 1.0, layers.size))
-    phi = rp.uniform(0.0, 2.0 * math.pi, layers.size)
+    rp.uniform(0.0, 2.0 * math.pi, layers.size)  # angle, unused here; drawn to keep P8's random order
     z = np.zeros(layers.size)
     for lay in em.LAYERS:
         m = layers == lay
@@ -324,7 +324,7 @@ def main():
             for lay, g in geo1.items()}
     save("Q2_seed1", {"scores": q2, "share_of_cables": over, "nearest_rho_mm": [round(float(x), 4) for x in np.sort(
         np.concatenate([g["rho"] for g in geo1.values()]))[:20]]})
-    pool = multiprocessing.get_context("spawn").Pool(4)
+    pool = multiprocessing.get_context("spawn").Pool(3)
     s60, s20 = range(1, 61), range(1, 21)
     save("Q1_p8_convention", arm(pool, c_mac, s_mac, s60))
     save("Q3_capped_T1.0", arm(pool, c_mac, s_mac, s60, cap=True))

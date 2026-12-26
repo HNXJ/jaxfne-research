@@ -6,7 +6,10 @@ and that ending them at the pia turns the passive `r_ab` from -0.13 to +0.75. Th
 cell-resolved network score, so those scores need the same check.
 
 Seeds 1001 to 1005 (used by P8 to P19; no locked seed), wiring and geometry drawn per seed, drive calibrated with 8
-iterations as in P18 `S1_PerSeedWiring_n8`, 5 s simulated, first 1 s dropped, JaxFNE 0.5.17 as in P18, GPU host.
+iterations as in P18 `S1_PerSeedWiring_n8`, 5 s simulated, first 1 s dropped, JaxFNE 0.5.17 as in P18.
+Host: HN's Mac, on the processor (JAX 0.11.2). The GPU host was named first; a one-arm trial there was cut off by a
+restart of the Mac without its output being seen, and the host has been unreachable since. P18 ran on the GPU, so R0
+also covers this change of processor.
 No parameter is fitted to a spectrum. Nothing earlier is changed; P5 to P19 keep their records.
 
 | arm | circuit | seen through |
