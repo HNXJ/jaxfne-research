@@ -4343,6 +4343,92 @@
     "V3": "results/viz/OM-SPK-1/atlas.png"
    },
    "visualization_note": "V3 is drawn from the stored per-trial values (scripts/omission_spk1_atlas.py): rates and slot-4 responses. Membrane, H, field and weight panels are absent because the session did not store them"
+  },
+  {
+   "lineage_id": "OM-SPK-2",
+   "parent": "OM-SPK-1",
+   "principal_delta": "learning protocol: falling learning rate over 32 blocks, with mixed learning as the control and the direction of the predicted force as a second claim; the cell circuit is that of OM-SPK-1",
+   "preexecution_spec": {
+    "path": "docs/subprojects/omission/PLAN_OM_SPK_2.md",
+    "commit": "691b45cc"
+   },
+   "authority": "HN, 2026-12-25 (seeds 8019-8026 after a check without omissions) and 2026-12-26 (on the Mac); outside reviewer's ACCEPT of 691b45cc",
+   "inputs": [
+    "docs/subprojects/omission/PLAN_OM_SPK_2.md",
+    "jomission/omission/mixed_control.py",
+    "jomission/omission/spiking_v1.py",
+    "jomission/paradigm/omission_protocol.py",
+    "scripts/run_omission_spk2.py"
+   ],
+   "frozen": [
+    "everything in jomission/, the runners and the plan at 691b45cc",
+    "seeds 8019-8026; five conditions sharing wiring and noise within a seed",
+    "JaxFNE 0.5.19, JAX 0.11.2, Mac processor, matmul precision highest"
+   ],
+   "executed": true,
+   "introduces_mechanism": false,
+   "observations": [
+    {
+     "claim": "seed 8023 started; it has no result file, which is stop rule S7",
+     "evidence_class": "OBSERVED",
+     "receipt": "results/omission_theory/om_spk2/analysis.json",
+     "check": {
+      "path": "results/omission_theory/om_spk2/seed8023_start.json",
+      "json_pointer": "/seed",
+      "expected": 8023,
+      "tol": 0
+     }
+    },
+    {
+     "claim": "last finished seed",
+     "evidence_class": "OBSERVED",
+     "receipt": "results/omission_theory/om_spk2/analysis.json",
+     "check": {
+      "path": "results/omission_theory/om_spk2/analysis.json",
+      "json_pointer": "/seeds/3",
+      "expected": 8022,
+      "tol": 0
+     }
+    }
+   ],
+   "derived": [],
+   "inferred": [
+    {
+     "claim": "the cause is a forced restart of the Mac (power button), not the model or the runner",
+     "evidence_class": "INFERRED"
+    }
+   ],
+   "verdict": {
+    "label": "OM_SPK_2_ENDED_S7_NO_CLAIM",
+    "status": "UNRESOLVED",
+    "status_note": "Four of eight seeds finished. Values are listed without tests; no claim in either direction"
+   },
+   "acceptance": "claims 1 and 2 of the plan, section 6; not evaluated",
+   "fail_boundary": "any stop rule of the plan, section 7; S7 was met at seed 8023",
+   "supersedes": [],
+   "retired": [],
+   "artifacts": [
+    "docs/subprojects/omission/OM_SPK_2_RESULT_2026-12-26.md",
+    "results/omission_theory/om_spk2/analysis.json",
+    "results/omission_theory/om_spk2/check.json",
+    "results/omission_theory/om_spk2/seed8019.json",
+    "results/omission_theory/om_spk2/seed8020.json",
+    "results/omission_theory/om_spk2/seed8021.json",
+    "results/omission_theory/om_spk2/seed8022.json",
+    "results/viz/OM-SPK-2/raster_final.png",
+    "results/viz/OM-SPK-2/atlas.png"
+   ],
+   "tests": [
+    "tests/test_omission_spk2.py"
+   ],
+   "commit": "33f1f467",
+   "visualization": {
+    "V0": "results/viz/OM-SPK-1/jaxfne_network_hspice.png",
+    "V1": "results/viz/OM-SPK-1/raster_initial_1000ms.png",
+    "V2": "results/viz/OM-SPK-2/raster_final.png",
+    "V3": "results/viz/OM-SPK-2/atlas.png"
+   },
+   "visualization_note": "V0 and V1 are those of OM-SPK-1. V1 is its raster before the operating point was set (E 39 Hz, PV 80 Hz), which is what the visualization contract asks for; the plan, section 3, names its calibrated raster (raster_calibrated_1000ms.png) as V1, and that one shows the circuit used here. V3 is drawn from stored values (scripts/omission_spk2_atlas.py)"
   }
  ],
  "records_note": "Result files named by path so that results_coverage passes. These are records, not lineages: no pre-execution spec, verdict or acceptance fields. Added 2026-11-28 with the LANSA draft-v1 record set. first_tracked_commit is the commit on this branch that first added the file. 2026-12-01: the 24 LANSA T1 control and rerun JSON files added as records. Both directories are described in results/laminar_e2_confirm_rerun_01891ac/PROVENANCE.md, which cites docs/laminar_motif/SEAL_T1.md (committed 2026-11-10, before the first T1 run) as the protocol. This registry does not link that protocol and does not register these files as sealed outputs. The registry records carry no verdict, spec or acceptance fields; the six verdict files contain their own pass fields.",
