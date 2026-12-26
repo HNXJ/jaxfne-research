@@ -1,6 +1,6 @@
 # Harder tasks: the resting rates carry no information on the answer
 
-Frozen on 2026-12-26, after critiques of drafts 1 and 2 and three runs of stage 1, and before any pair of stage 2 was simulated. Reason and first idea: [G3_RESULT.md](G3_RESULT.md). No agent runs belong to this document.
+Frozen on 2026-12-26, after critiques of drafts 1 and 2 and three runs of stage 1, and before any pair of stage 2 was simulated. Reason and first idea: [G3_RESULT.md](G3_RESULT.md). No agent runs belong to this document. Result: [G3B_RESULT.md](G3B_RESULT.md).
 
 **Question.** When the resting rates of excitatory and inhibitory cells say nothing about which parameter changed, can a solver trained on labelled pairs still tell? If this solver cannot, such tasks are not given to agents.
 
