@@ -1,4 +1,6 @@
 \documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
 \usepackage[margin=0.88in]{geometry}
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
@@ -182,7 +184,7 @@ Neurons follow conductance-based LIF dynamics integrated at $\Delta t = 2.0\text
 At each timestep, the tracker updates sustained onset duration $d_{\mathrm{on}} = (d_{\mathrm{on}} + \Delta t)\,\mathbb{I}[e_{\mathrm{v0}} > \theta_{\mathrm{on}}]$ (\texttt{strict\_on\_dur\_reset = true}, $\theta_{\mathrm{on}} = 0.80$, $\theta_{\mathrm{off}} = 0.04$, sustain $0.040\text{ s}$) and triggers an edge when inactive, sustained, and past adaptive refractory $r_{\mathrm{eff}} = \max(0.35, 0.55\hat{T})$. Accepted intervals in $[0.35, 1.80]\text{ s}$ update $\hat{T} \leftarrow (1 - \eta_T)\hat{T} + \eta_T I$ ($\eta_T = 0.35$, $T_{\mathrm{init}} = 0.70\text{ s}$).
 
 \paragraph{Statistical Inference.}
-The primary inferential unit is the independent network realization ($n = 8$). All contrasts use exact two-sided paired sign-flip permutations ($p_{\mathrm{sf}} \ge 2/2^8 = 0.0078125$) with Holm--Bonferroni family-wise adjustment (discrete floor $m/128$ at $n = 8$: $0.05469$ for $m = 7$, $0.03125$ for $m = 4$), reported alongside parametric 95\% CIs and paired $t$-test $p$-values.
+The primary inferential unit is the independent network realization ($n = 8$). All contrasts use exact two-sided paired sign-flip permutations ($p_{\mathrm{sf}} \ge 2/2^8 = 0.0078125$) with Holm--Bonferroni family-wise adjustment (discrete floor $m/128$ at $n = 8$: $0.05469$ for $m = 7$, $0.03125$ for $m = 4$), reported alongside parametric 95\% CIs and paired $t$-test $p$-values. An independent ten-seed CPU reproducibility check of the 7-area \texttt{S6F} model (\texttt{A7\_S6F\_A3\_SOA1200}, $\Delta t = 5.0\text{ ms}$, $n_{\mathrm{tr}} = 30$) under \texttt{jaxfne~0.5.19} on disjoint seeds \texttt{[1001..1010]} (\texttt{empirical\_omission\_data\_accessed = false}, \texttt{use\_is\_stim\_flag = false}) yielded all-finite, $10/10$ positive responses (selectivity $+0.5085$ [$+0.4981$, $+0.5189$]; \texttt{PFC} $O_{\mathrm{temp,del}} = +1.7078\text{ Hz}$ [$+1.6681$, $+1.7475$]; \texttt{PFC} $O_{\mathrm{ident}} = +4.2132\text{ Hz}$ [$+2.1113$, $+6.3152$], range $0.27$--$8.78\text{ Hz}$; $\hat{T} = 1.1950\text{ s}$, $-0.42\%$ bias) and bit-exact repeat-run agreement on seed \texttt{1001} ($\max$ relative difference $0.000000$, passing $\pm 1\%$), while historical 3-area and 5-area results remain version-conditioned on \texttt{jaxfne~0.5.17}.
 
 \bibliographystyle{unsrtnat}
 \bibliography{refs}
