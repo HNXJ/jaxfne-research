@@ -11,7 +11,8 @@ import numpy as np
 from circuits import OBS_E, run_batch
 
 STEP_SECONDS = (8, 8, 8, 8, 20, 20, 20)  # length of the run before each step
-STEPS, MAX_STEP, DAMPING = len(STEP_SECONDS), 0.35, 0.5  # full steps overshoot where excitation is strong
+STEPS, MAX_STEP, DAMPING = len(STEP_SECONDS), 0.35, 0.6
+SPREAD = 0.6  # prior standard deviation of a circuit's Jacobian, as a share of the largest entry of its row
 CONFIRM_S, WARM_S = 40, 2
 TOLERANCE = np.log(1.05)
 LOW, HIGH = np.log(0.4), np.log(2.5)
@@ -38,6 +39,24 @@ def with_inputs(circuits, u):
     return [dict(p, ext_hz=float(np.exp(e)), ext_i_hz=float(np.exp(i))) for p, (e, i) in zip(circuits, u)]
 
 
+def next_step(u, r, seconds, target, jacobian):
+    """The step of one circuit from all its runs so far: inputs ``u`` and log rates ``r``, both [run, 2].
+
+    Each rate is fitted as a linear function of the inputs around the present ones. The prior slope is the given Jacobian; runs count
+    by their length, and less the further their rates were from the target, because steep circuits are not linear."""
+    x = np.concatenate([np.ones((len(u), 1)), u - u[-1]], 1)
+    far = ((r - target) ** 2).sum(1)
+    w = np.asarray(seconds) / 10 / (0.02 ** 2 + (0.3 * far) ** 2)  # 0.02: noise of a log rate over 10 s
+    level, slope = np.empty(2), np.empty((2, 2))
+    for q in range(2):
+        prior = np.diag([1e-6] + [(SPREAD * np.abs(jacobian[q]).max()) ** -2] * 2)
+        fit = np.linalg.solve(x.T @ (w[:, None] * x) + prior, x.T @ (w * r[:, q]) + prior @ np.r_[0, jacobian[q]])
+        level[q], slope[q] = fit[0], fit[1:]
+    # the small ridge keeps directions that the rates hardly feel from moving far
+    step = DAMPING * np.linalg.solve(slope.T @ slope + 0.1 ** 2 * np.eye(2), slope.T @ (target - level))
+    return step * min(1, MAX_STEP / max(np.abs(step).max(), 1e-12))
+
+
 def adjust(circuits, target, jacobian, noise_seeds, rates=None):
     """Move the two inputs of every circuit toward the target log rates: always STEPS steps, then one run that confirms.
 
@@ -47,12 +66,13 @@ def adjust(circuits, target, jacobian, noise_seeds, rates=None):
     seeds = list(noise_seeds)
     if len(seeds) != STEPS + 1 or len(set(seeds)) != len(seeds):
         raise ValueError(f"{STEPS + 1} different seeds are needed")
-    inverse, trace, now = np.linalg.inv(jacobian), [], list(circuits)
-    for seed, seconds in zip(seeds, STEP_SECONDS):
-        trace.append(rates(now, seconds, seed))
-        step = DAMPING * (target - trace[-1]) @ inverse.T
-        step *= np.minimum(1, MAX_STEP / np.maximum(np.abs(step).max(1, keepdims=True), 1e-12))
-        now = with_inputs(now, inputs(now) + step)
+    now, tried, trace = list(circuits), [], []
+    for k, seconds in enumerate(STEP_SECONDS):
+        tried.append(inputs(now))
+        trace.append(rates(now, seconds, seeds[k]))
+        u, r = np.array(tried), np.array(trace)
+        step = [next_step(u[:, c], r[:, c], STEP_SECONDS[:k + 1], target[c], jacobian) for c in range(len(now))]
+        now = with_inputs(now, u[-1] + np.array(step))
     trace.append(rates(now, CONFIRM_S, seeds[-1]))
     return now, np.array(trace)
 

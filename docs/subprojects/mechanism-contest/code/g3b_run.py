@@ -21,10 +21,10 @@ from g2_run import MECHANISMS_2 as ANSWERS
 from g2_run import PROTOCOL, REST, TEST_SIZES, WARM, changed, draw_base
 from g3b_match import CONFIRM_S, STEPS, adjust, dropped, inputs, log_rates, mean_jacobian
 
-ROOT = {"stage1": 71012, "train": 71013, "test": 71014}
+ROOT = {"stage1": 71015, "train": 71013, "test": 71014}
 OFFSET = np.array([0.20, 0.15])  # half widths of the shifts of the resting rates
-STAGE1_BASES, STAGE1_SIZE, TRAIN_BASES = 8, 1.5, 160
-TRAIN_LOG = (np.log(1.1), np.log(1.5))
+STAGE1_BASES, STAGE1_SIZE, TRAIN_BASES = 8, 1.45, 160
+TRAIN_LOG = (np.log(1.1), np.log(1.45))
 TEST_PER_CELL, TEST_NONE = 40, 120
 PER_BATCH = {"stage1": 8, "train": 20, "test": 75}  # base circuits; at most 160 circuits run at once
 

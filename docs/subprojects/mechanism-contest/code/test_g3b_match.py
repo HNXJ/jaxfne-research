@@ -47,12 +47,14 @@ def test_the_adjustment_meets_its_targets_with_new_noise_in_every_run(monkeypatc
     assert all(p["ext_hz"] != P["ext_hz"] for p in done)
 
 
-def test_a_circuit_three_times_as_steep_as_expected_still_settles(monkeypatch):
-    """As with strong excitation between excitatory cells, where full steps swung from side to side in the first stage 1."""
-    monkeypatch.setattr(m, "log_rates", stand_in(3 * np.array(GAIN)))
+@pytest.mark.parametrize("steepness", [0.4, 1, 3, 5])
+def test_circuits_that_respond_more_or_less_than_expected_settle(monkeypatch, steepness):
+    """Strong excitation between excitatory cells makes a circuit steep: with one fixed matrix, two runs of stage 1 swung from side to side."""
+    true, rng = stand_in(steepness * np.array(GAIN)), np.random.default_rng(3)
+    monkeypatch.setattr(m, "log_rates", lambda *a: true(*a) + rng.normal(0, .01, (len(a[0]), 2)))  # with the noise of a run of 20 s
     target = np.array([[.1, -.05], [-.2, .1]])
     _, trace = m.adjust([dict(P, ext_i_hz=P["ext_hz"])] * 2, target, np.array(GAIN), noise_seeds=range(m.STEPS + 1))
-    assert np.abs(trace[-1] - target).max() < 0.02
+    assert np.abs(trace[-1] - target).max() < 0.045
 
 
 def test_every_pair_takes_every_step_even_when_it_starts_on_target(monkeypatch):

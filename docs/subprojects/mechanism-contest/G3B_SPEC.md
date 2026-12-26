@@ -11,7 +11,7 @@ As in [G2B_SPEC.md](G2B_SPEC.md): same circuits, jitter, wiring, recording (10 s
 1. The background input has two rates, one for excitatory cells (`ext_hz`) and one for inhibitory cells (`ext_i_hz`). In state A they are equal, drawn as before.
 2. For every pair, "none" included, two log factors are drawn: d_E uniform in ±0.20 and d_I uniform in ±0.15, independent of the answer and of each other. In the stored training pairs the mean shifts at size 1.2 are 0.06 to 0.27 (E) and 0.01 to 0.13 (I).
 3. The mechanism is changed. Then the two inputs of state B are adjusted until the expected resting rates of the recorded cells are exp(d_E) and exp(d_I) times those of state A.
-4. **Adjustment.** The same number of steps for every pair, with no early stop. Each step estimates the rates from a run at rest with noise used for nothing else, and moves the logarithms of the inputs with one fixed matrix, the inverse of the mean Jacobian of ten unchanged circuits (first run of stage 1), at half size and with a limit on the step. The code that adjusts receives circuits and targets, never the answer.
+4. **Adjustment.** The same number of steps for every pair, with no early stop. Each step estimates the rates from a run at rest with noise used for nothing else, and moves the logarithms of the inputs by 0.6 of the way that a linear fit asks for, with a limit on the step. The fit uses all earlier runs of the same circuit; its prior is the mean Jacobian of ten unchanged circuits (first run of stage 1). The code that adjusts receives circuits and targets, never the answer.
 5. A last run with new noise confirms the result. A pair that misses a target by more than 5 %, or gives no finite rate, or whose inputs leave 0.4 to 2.5 times those of state A, is dropped. Drops, and the accepted d_E and d_I, are reported by answer and size.
 6. The recordings of A and B use new noise and the same warm-up.
 
@@ -21,13 +21,15 @@ Holding the rates moves the information into the inputs: whoever knew the inputs
 
 ## Stage 1: is the adjustment feasible?
 
-Circuits with seeds used for nothing else, each with "none" and the six mechanisms at size 1.5. Reported: the mean Jacobian and its spread between circuits, the error after each step, the drops, the range of the inputs, and whether any circuit leaves the asynchronous regime. If more than 10 % are dropped, the adjustment or the sizes are changed here and stage 1 is repeated with new circuits. After it, the numbers in this document are frozen.
+Circuits with seeds used for nothing else, each with "none" and the six mechanisms at the largest size of the training set. Reported: the mean Jacobian and its spread between circuits, the error after each step, the drops, the range of the inputs, and whether any circuit leaves the asynchronous regime. If more than 10 % are dropped, the adjustment or the sizes are changed here and stage 1 is repeated with new circuits. After it, the numbers in this document are frozen.
 
 **First run** (`results/g3b_stage1_seed1.json`, 2026-12-25): five full steps, one random direction per change. 3 of 70 pairs dropped (4 %), below the limit, with a median final error of 0.7 % (E) and 0.6 % (I). All three were increases of `w_ee`: those circuits respond more steeply than the fixed matrix assumes, and full steps swung from side to side. Drops of one answer only would carry information, so the adjustment is changed although the limit was met: seven half steps. The second run uses eight new circuits and both directions of every change (104 pairs), and the matrix of the first.
 
+**Second run** (`results/g3b_stage1_run2.txt`, 2026-12-26): 5 of 104 pairs dropped (5 %): 2 increases of `w_ee`, 2 decreases of `w_ie`, 1 increase of `w_ei`. In two circuits with strong excitation the excitatory rate still swung by more than a factor of 3; the other three were settling and had not arrived. One matrix does not fit steep and flat circuits at once, so every circuit now gets its own fit, chosen among 27 variants on artificial circuits, and the largest size is 1.45 instead of 1.5. The third run uses eight new circuits.
+
 ## Stage 2: data sets and solvers
 
-Training: 160 base circuits with one pair of each of the seven answers, sizes log-uniform from 1.1 to 1.5. Test: 40 pairs per mechanism at each of the sizes 1.2 and 1.4, and 120 of "none", every pair from its own circuit. New seeds; the test set is scored once, after the solvers have been fixed on the training set.
+Training: 160 base circuits with one pair of each of the seven answers, sizes log-uniform from 1.1 to 1.45. Test: 40 pairs per mechanism at each of the sizes 1.2 and 1.4, and 120 of "none", every pair from its own circuit. New seeds; the test set is scored once, after the solvers have been fixed on the training set.
 
 The network and the choice of its penalty are those of the second G2 run. It is trained on:
 
