@@ -3974,6 +3974,16 @@
    "path": "results/jdna_learn_stage1_rung1_v1.json",
    "blob": "eb08f22c0574410c88ce775c7b69abca536f8f50",
    "sealed_in": "aaa40685"
+  },
+  {
+   "path": "results/jdna_learn_stage1b_rung1_v2.json",
+   "blob": "5eb46be73d154c1063ee8501406556d6c645e930",
+   "sealed_in": "4892e947"
+  },
+  {
+   "path": "results/jdna_learn_stage2_rung2_transformer_v1.json",
+   "blob": "f126ce9ab8021b2951c0b24438a348851673eeb7",
+   "sealed_in": "4892e947"
   }
  ]
 }
