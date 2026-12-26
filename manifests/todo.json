@@ -588,7 +588,7 @@
      "docs/subprojects/jdna-learn/SPEC_STAGE0_JDNA_LEARN_V1.md"
     ],
     "downstream_unlock": [],
-    "progress": "2026-12-26: Stage 0 spec sealed (fe98f99a, critic 93/100); Stage 1A Rung 1 implemented & run on DEV_SEEDS_8 (9.75s, 5/5 tests PASS, results/jdna_learn_stage1_rung1_v1.json, SYNTHESIS_STAGE1_RUNG1_V1.md). Non-circular oscillation gain verified (8/8, p=0.0078) and 532B genome decompresses 18k neurons at 2.44M x / 510x elig savings. Honest v1 negatives preserved: B2 DeltaNet led overall (0.1220 vs 0.2877) due to 7.5x lr mismatch; next is Stage 1B rate-matched + Rung 2 frozen JAX Transformer.",
+    "progress": "2026-12-26: Stage 0 spec sealed (fe98f99a, critic 93/100); Stage 1A Rung 1 v1 sealed (aaa40685, critic 98/100); Stage 1B Rung 1 v2 + Stage 2 Rung 2 frozen 4-layer Transformer executed on DEV_SEEDS_8 (9/9 tests PASS, SYNTHESIS_STAGE1B_AND_RUNG2_TRANSFORMER_V1.md). B3_rate_PR beats tuned B2 DeltaNet on both Rung 1 v2 (0.1140 vs 0.1220, 0.361 writes) and Rung 2 Transformer (58.2% vs 56.8%, 0.192 writes); N_ctx_twotap lifts B0 3.6%->49.6% (+46.0%, p=0.0078) at 3.8x fewer writes. Honest boundary: open-loop cos(2pi*t/20) helped Rung 1 (+0.0021) but inverted on Rung 2 (-0.0019, p=0.0078); next is endogenous CTC phase-locking + Rung 3 embodied game.",
     "retired_because": ""
    }
      ]

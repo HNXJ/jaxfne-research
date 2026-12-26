@@ -9,12 +9,13 @@ Core principle (**"Decompress and Fit"**):
 ## Primary Documents
 - Stage 0 Mathematical & Architectural Specification: [`SPEC_STAGE0_JDNA_LEARN_V1.md`](SPEC_STAGE0_JDNA_LEARN_V1.md)
 - Stage 1A Rung 1 Synthesis (equations, Mermaid flowcharts, 8-seed results): [`SYNTHESIS_STAGE1_RUNG1_V1.md`](SYNTHESIS_STAGE1_RUNG1_V1.md)
-- Code: [`jomission/jdna_learn/`](../../../jomission/jdna_learn/) · Runner: [`scripts/run_jdna_learn_stage1_rung1.py`](../../../scripts/run_jdna_learn_stage1_rung1.py) · Receipt: [`results/jdna_learn_stage1_rung1_v1.json`](../../../results/jdna_learn_stage1_rung1_v1.json)
+- Stage 1B Rung 1 v2 & Stage 2 Rung 2 Frozen 4-Layer Transformer Synthesis: [`SYNTHESIS_STAGE1B_AND_RUNG2_TRANSFORMER_V1.md`](SYNTHESIS_STAGE1B_AND_RUNG2_TRANSFORMER_V1.md)
+- Code: [`jomission/jdna_learn/`](../../../jomission/jdna_learn/) · Receipts: [`jdna_learn_stage1_rung1_v1.json`](../../../results/jdna_learn_stage1_rung1_v1.json), [`jdna_learn_stage1b_rung1_v2.json`](../../../results/jdna_learn_stage1b_rung1_v2.json), [`jdna_learn_stage2_rung2_transformer_v1.json`](../../../results/jdna_learn_stage2_rung2_transformer_v1.json)
 
 ## Governance & Provenance
 - **Series:** `S8` (Integrated Multiscale Cortical City & Autonomous Contests, [`manifests/series_catalog.json`](../../../manifests/series_catalog.json))
 - **Execution authority:** `jaxfne==0.5.19` (`results/jaxfne_0519_migration.json`)
-- **Stage:** Stage 1A (Rung 1 baseline executed on `DEV_SEEDS_8`, `5/5` tests PASS; honest v1 negatives preserved)
+- **Stage:** Stage 1A + 1B (Rung 1 v1/v2) + Stage 2 (Rung 2 Frozen 4-Layer JAX Transformer) executed on `DEV_SEEDS_8`; honest negatives & non-circular phase boundary preserved
 - **Seed banks:**
   - Development: `JDNA_LEARN_DEV_SEEDS_8 = [12018, 12019, 12020, 12021, 12022, 12023, 12024, 12025]`
   - Reserved confirmation (owner-locked): `JDNA_LEARN_CONF_SEEDS_8 = [12027, 12028, 12029, 12030, 12031, 12032, 12033, 12034]`

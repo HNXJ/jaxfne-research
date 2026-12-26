@@ -114,6 +114,11 @@ class CorticalRunConfig:
     enable_homeostasis: bool = True
     enable_cascade: bool = True
     enable_pr_feedback: bool = True
+    # Stage 1B opt-in mechanistic upgrades (defaults preserve exact Stage 1A v1 behavior).
+    fast_homeo_alpha: float = 0.15
+    pr_silence_thresh: float = 0.04
+    pr_silence_slope: float = 10.0
+    enable_reinstatement: bool = False
     # Learning / plasticity rates (shared across arms for clean comparisons)
     lr_fast: float = 0.08
     lr_consol: float = 0.015
@@ -154,6 +159,8 @@ class CorticalState(NamedTuple):
     z_slow: jnp.ndarray         # (n_out, n_in)
     # Predictive Routing top-down prediction of input (cancels predictable input)
     x_pred: jnp.ndarray         # (n_in,)
+    # Stage 1B local alignment-gated reinstatement gain for slow anchor z_slow
+    g_slow: jnp.ndarray         # scalar in [0.0, 1.0]
     # Accumulators / RNG
     rng: jnp.ndarray
 
@@ -181,6 +188,7 @@ def init_cortical_state(
         z_mid=jnp.zeros((cfg.n_out, cfg.n_in), dtype=jnp.float32),
         z_slow=jnp.zeros((cfg.n_out, cfg.n_in), dtype=jnp.float32),
         x_pred=jnp.zeros((cfg.n_in,), dtype=jnp.float32),
+        g_slow=jnp.asarray(1.0, dtype=jnp.float32),
         rng=jax.random.PRNGKey(int(seed)),
     )
 
@@ -313,7 +321,8 @@ def run_cortical_step(
     # --- Level 3: O(N) Ionic/Receptor Homeostasis (input gain stabilization) ---
     rms_inst = jnp.sqrt(jnp.mean(x_t * x_t) + 1e-8)
     if cfg.enable_homeostasis:
-        h_norm_next = 0.85 * state.h_norm + 0.15 * rms_inst
+        h_a = cfg.fast_homeo_alpha
+        h_norm_next = (1.0 - h_a) * state.h_norm + h_a * rms_inst
         # Adaptive homeostatic scaling keeps effective drive near unit norm even under 4x shock.
         x_scaled = x_t / jnp.maximum(h_norm_next, 0.35)
         target_gain = jnp.clip(1.0 / jnp.maximum(h_norm_next, 0.35), 0.15, 2.5)
@@ -375,7 +384,11 @@ def run_cortical_step(
     # y_err_t is already the local residual (y_target - y_hat); no backprop through M.
     delta_pred = y_err_t
     # Surprise-gated Hebbian/delta update (with soft predictive-silence threshold)
-    active_write = jax.nn.sigmoid(10.0 * (surprise - 0.04)) if cfg.enable_pr_feedback else 1.0
+    active_write = (
+        jax.nn.sigmoid(cfg.pr_silence_slope * (surprise - cfg.pr_silence_thresh))
+        if cfg.enable_pr_feedback
+        else jnp.asarray(1.0, dtype=jnp.float32)
+    )
     dw = (cfg.lr_fast * plastic_gate * active_write / x_norm2) * jnp.outer(delta_pred, x_eff)
 
     # --- Level 4: Benna-Fusi coupled cascade (kappa >= 0, zero boundary fluxes) ---
@@ -386,16 +399,39 @@ def run_cortical_step(
             + cfg.kappa_12 * (st_end.w_fast - st_end.z_mid)
             + cfg.kappa_23 * (st_end.z_slow - st_end.z_mid)
         )
-        # Consolidate into slow anchor (dw already contains plastic_gate; no double-gating).
-        z_slow_next = (
-            cfg.lambda_slow * st_end.z_slow
-            + cfg.kappa_23 * (st_end.z_mid - st_end.z_slow)
-            + cfg.lr_consol * dw
-        )
+        if cfg.enable_reinstatement:
+            # Stability-gated consolidation: protect slow anchor during sudden high-surprise shifts,
+            # consolidate steadily during low-error stretches (purely local surprise signal).
+            stab_gate = jnp.clip(1.0 - 1.4 * err_norm, 0.0, 1.0)
+            z_slow_next = (
+                (1.0 - cfg.lr_consol * stab_gate) * st_end.z_slow
+                + cfg.lr_consol * stab_gate * (st_end.w_fast + dw)
+                + cfg.kappa_23 * stab_gate * (st_end.z_mid - st_end.z_slow)
+            )
+            # Local alignment-gated reinstatement: compare incoming Hebbian dw with z_slow
+            # (zero condition labels, zero oracle, zero backprop).
+            dw_n = jnp.sqrt(jnp.sum(dw * dw) + 1e-8)
+            zs_n = jnp.sqrt(jnp.sum(st_end.z_slow * st_end.z_slow) + 1e-8)
+            align = jnp.sum(dw * st_end.z_slow) / (dw_n * zs_n)
+            target_g = jax.nn.sigmoid(5.0 * (align - 0.02))
+            g_slow_next = jnp.where(
+                zs_n > 0.05,
+                0.70 * st_end.g_slow + 0.30 * target_g,
+                st_end.g_slow,
+            )
+        else:
+            # Stage 1A v1 behavior preserved verbatim when enable_reinstatement=False.
+            z_slow_next = (
+                cfg.lambda_slow * st_end.z_slow
+                + cfg.kappa_23 * (st_end.z_mid - st_end.z_slow)
+                + cfg.lr_consol * dw
+            )
+            g_slow_next = st_end.g_slow
     else:
         w_fast_next = cfg.lambda_fast * (st_end.w_fast + dw)
         z_mid_next = st_end.z_mid
         z_slow_next = st_end.z_slow
+        g_slow_next = st_end.g_slow
 
     # Bounded parameter-modulation envelope (protects small-gain stability under shock)
     w_fast_next = jnp.clip(w_fast_next, -3.5, 3.5)
@@ -415,7 +451,9 @@ def run_cortical_step(
         z_mid=z_mid_next,
         z_slow=z_slow_next,
         x_pred=x_pred_next,
+        g_slow=g_slow_next,
     )
+    eff_slow = (g_slow_next * z_slow_next) if (cfg.enable_cascade and cfg.enable_reinstatement) else (z_slow_next if cfg.enable_cascade else 0.0)
     diag = {
         "mean_sp_e": mean_sp_e,
         "mean_sp_in": mean_sp_in,
@@ -425,6 +463,7 @@ def run_cortical_step(
         "surprise": surprise,
         "active_write": jnp.asarray(active_write, dtype=jnp.float32),
         "h_norm": h_norm_next,
-        "w_eff": w_fast_next + (z_slow_next if cfg.enable_cascade else 0.0),
+        "g_slow": g_slow_next,
+        "w_eff": w_fast_next + eff_slow,
     }
     return final_st, diag

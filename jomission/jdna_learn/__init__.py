@@ -32,6 +32,15 @@ from .hdp_cascade import (
     run_cortical_step,
 )
 
+from .rung1_v2_benchmark import run_rung1_v2_suite
+from .rung2_transformer import (
+    compute_transformer_series_spectral_radius,
+    init_transformer_params,
+    run_rung2_suite,
+    transformer_forward_taps,
+    verify_transformer_zero_harm,
+)
+
 __all__ = [
     "CELL_CLASSES",
     "LAYER_NAMES",
@@ -45,10 +54,16 @@ __all__ = [
     "canonical_genome",
     "compute_parallel_small_gain",
     "compute_series_spectral_radius",
+    "compute_transformer_series_spectral_radius",
     "decompress_scaffold",
     "expected_memory_accounting",
     "init_cortical_state",
+    "init_transformer_params",
     "register_jdna_learn_hdp_rule",
     "run_cortical_step",
+    "run_rung1_v2_suite",
+    "run_rung2_suite",
+    "transformer_forward_taps",
+    "verify_transformer_zero_harm",
     "verify_zero_harm_identity",
 ]
