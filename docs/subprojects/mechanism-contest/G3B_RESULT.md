@@ -27,7 +27,7 @@ Test pairs. The solver chooses among seven answers, so a guess is right in 0.14.
 - **More than mean rates is needed.** F is right in 0.35 (size 1.2) and 0.31 (size 1.4) more of the pairs than V.
 - **Large changes are named as often as in G2; small changes and unchanged pairs less often.** The comparison is indicative only: G2 had other circuits, no change of input, and training sizes up to 1.6 instead of 1.45. Weakest at size 1.2 is `b_pA` (20 of 40).
 - **The changed input is visible in the data.** The statistics of F predict the change of the two inputs on the test pairs with R² 0.90 (E) and 0.93 (I).
-- **One prediction was wrong.** X was expected at about 0.56 and 0.85; it reached 0.59 and 0.64. Its recall of `w_ei` and `w_ee` was even lower at the larger size. This was not examined. X rarely calls an unchanged pair changed, so exact knowledge of the inputs would remove most false alarms; that is an interpretation.
+- **One prediction was wrong.** X was expected at about 0.56 and 0.85; it reached 0.59 and 0.64. Its recall of `w_ei` and `w_ee` was even lower at the larger size. This was not examined. X rarely calls an unchanged pair changed, so exact knowledge of the inputs might remove most false alarms; F with the true inputs was not run.
 
 ## What changes the number of false alarms
 
@@ -55,7 +55,7 @@ The solver answers with the most probable class. If it instead said "none" whene
 
 ## What could follow
 
-The plan stops here. A second attempt would be a new plan with the same thresholds: add the used test pairs to the training set, fix the penalty and the rule for "none" on training pairs before any new pair is simulated, and judge all criteria on 600 new pairs. The added pairs have exactly the sizes 1.2 and 1.4, so the training set would lean towards the sizes that are tested; the new plan would have to weigh that. It needs about 7 GPU hours at the pace of this run and no tokens. Whether to make it is HN's decision, and so is any run with agents.
+The plan stops here. A second attempt would be a new plan with the same thresholds: add the used test pairs to the training set, fix the penalty and the rule for "none" on training pairs before any new pair is simulated, and judge H3 and H4 on 600 new pairs. It would also have to say on which training pairs H2 is judged. The added pairs have exactly the sizes 1.2 and 1.4, so the training set would lean towards the sizes that are tested; the new plan would have to weigh that. It needs about 7 GPU hours at the pace of this run and no tokens. Whether to make it is HN's decision, and so is any run with agents.
 
 ## Files
 
