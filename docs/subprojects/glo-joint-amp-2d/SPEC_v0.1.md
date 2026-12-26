@@ -24,8 +24,8 @@ PROPOSED (fit on training conditions, evaluated OOS on held-out `Joint` and inte
 
 ## 3. Disjoint Seed Registry & Controls
 
-- **Retired seeds (FORBIDDEN to reuse):** `2026`, `CONF_SEEDS_8 = [2027..2034]`, `PRED_CONF_SEEDS_8 = [2035..2042]`.
-- **Proposed fresh disjoint confirmatory seeds:** `JOINT2D_CONF_SEEDS_8 = [3027..3034]` (locked before any confirmatory run; check no collision in `docs/AUTHORITY_RULING_2026-12-22_FIXATION_HELDOUT_SEED.md`).
+- **Retired/locked seeds (FORBIDDEN to reuse, per `SPEC_FIXATION_AUTOMATA_V2.md`):** `1377`, `2018..2042`, `2050..2057`, `3018..3034` (incl. `OGLO_CONF_SEEDS_8 = [3027..3034]`), `4018..4034`, `5027..5034`, `6027..6034`, `7027..7034`, `8027..8034`.
+- **Proposed fresh disjoint confirmatory seeds:** `JOINT2D_CONF_SEEDS_8 = [12127..12134]` (verified zero hits across `docs/`, `jomission/`, `scripts/`, `manifests/`).
 - **Negative control:** freeze dynamic `x_std` (conductance-matched static availability) — the 2D coupling term must vanish and leave only the 1D `cos_h` residual.
 - **Null/shuffle control:** permute `(x_std, cos_h)` pairings across conditions before fitting; OOS `R^2` must collapse.
 
@@ -43,4 +43,4 @@ PROPOSED:
 
 ## 6. Open Items
 
-- OPEN: owner approval of `JOINT2D_CONF_SEEDS_8 = [3027..3034]` and `M2_2D_Headroom` saturation form before running simulations.
+- OPEN: owner approval of `JOINT2D_CONF_SEEDS_8 = [12127..12134]` and `M2_2D_Headroom` saturation form before running simulations.

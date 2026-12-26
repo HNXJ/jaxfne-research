@@ -35,8 +35,8 @@ Every metric is computed identically across the continuous stream (no oracle tri
 
 ## 4. Disjoint Seed Registry, Negative Controls & Falsifiers
 
-- **Retired seeds (FORBIDDEN to reuse):** `2026`, `CONF_SEEDS_8`, `PRED_CONF_SEEDS_8`, and locked `OGLO5_CONF_SEEDS_8` / `DMS_LOCKED_SEEDS_8` / `FOURGLO_LOCKED_SEEDS_8`.
-- **Proposed fresh disjoint seeds:** `LT_HAB_CONF_SEEDS_8 = [3227..3234]`.
+- **Retired/locked seeds (FORBIDDEN to reuse, per `SPEC_FIXATION_AUTOMATA_V2.md`):** `1377`, `2018..2042`, `2050..2057`, `3018..3034` (incl. `OGLO_CONF_SEEDS_8`), `4018..4034`, `5027..5034`, `6027..6034`, `7027..7034`, `8027..8034`.
+- **Proposed fresh disjoint seeds:** `LT_HAB_CONF_SEEDS_8 = [12327..12334]` (verified zero hits across `docs/`, `jomission/`, `scripts/`, `manifests/`).
 - **Mandatory negative controls:**
   - `C0_FastOnly`: freeze `tau_hab` and `W_pred` (`eta = 0`) — slow block-level habituation and block-transition plasticity must vanish while fast `STD` persists.
   - `C1_NoPlasticity`: keep `tau_hab` active, freeze `W_pred` — isolates passive block habituation from adaptive predictive plasticity.
@@ -58,4 +58,4 @@ Every metric is computed identically across the continuous stream (no oracle tri
 ## 6. Open Items
 
 - OPEN: choose initial target duration (`50` vs. `100` vs. `200` trials per session) based on compute budget after 20-trial smoke.
-- OPEN: owner approval of `LT_HAB_CONF_SEEDS_8 = [3227..3234]` and whether the first execution runs on the 7-area reduced-rate `fixation-oglo` model or the 3-area spiking `fixation-glo` model.
+- OPEN: owner approval of `LT_HAB_CONF_SEEDS_8 = [12327..12334]` and whether the first execution runs on the 7-area reduced-rate `fixation-oglo` model or the 3-area spiking `fixation-glo` model.

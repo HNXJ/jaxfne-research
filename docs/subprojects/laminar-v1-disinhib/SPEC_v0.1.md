@@ -25,8 +25,8 @@ PROPOSED (`2x2x2` minimal structural matrix, identical total parameter/synaptic 
 
 ## 3. Disjoint Seed Registry, Controls & Constant-Gain Null
 
-- **Retired seeds (FORBIDDEN to reuse):** `2026`, `CONF_SEEDS_8`, `PRED_CONF_SEEDS_8`.
-- **Proposed fresh disjoint seeds:** `LAMV1_CONF_SEEDS_8 = [3127..3134]` (locked before confirmatory run).
+- **Retired/locked seeds (FORBIDDEN to reuse, per `SPEC_FIXATION_AUTOMATA_V2.md`):** `1377`, `2018..2042`, `2050..2057`, `3018..3034` (incl. `OGLO_CONF_SEEDS_8`), `4018..4034`, `5027..5034`, `6027..6034`, `7027..7034`, `8027..8034`.
+- **Proposed fresh disjoint seeds:** `LAMV1_CONF_SEEDS_8 = [12227..12234]` (verified zero hits across `docs/`, `jomission/`, `scripts/`, `manifests/`).
 - **Mandatory guardrails:**
   - `V1 GO <= 2%` false-alarm guard (early sensory layer must not falsely generate global oddball selectivity).
   - `LANSA` `T8B` **per-unit constant-gain null decomposition** (`docs/laminar_motif/SEAL_T8B.md`): verify any apparent laminar or spectral improvement reflects genuine within-unit composition change rather than broadband amplitude scaling.
@@ -47,4 +47,4 @@ PROPOSED:
 ## 6. Open Items
 
 - OPEN: owner ruling resolving `L5` vs. `L6` motor readout and `encoder` form (`tanh(d)` vs. `g*e/(e+d0)`) in `LAYER_MODEL_INVENTORY.md`.
-- OPEN: owner approval of `LAMV1_CONF_SEEDS_8 = [3127..3134]`.
+- OPEN: owner approval of `LAMV1_CONF_SEEDS_8 = [12227..12234]`.
