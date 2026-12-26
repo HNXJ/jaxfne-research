@@ -106,7 +106,7 @@ We first validated Equation~\eqref{eq:alpha_mse} analytically ($V_S=0.60, V_R=0.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.96\textwidth]{../../results/agsdr/fig_agsdr_p3_landscapes.png}
+\includegraphics[width=0.96\textwidth]{../../../results/agsdr/fig_agsdr_p3_landscapes.png}
 \caption{Analytical MSE and variance landscapes alongside synthetic stochastic-gradient trajectories across ill-conditioned, adversarial-bias, and nonstationary regimes.}
 \label{fig:p3}
 \end{figure}
@@ -141,7 +141,7 @@ Table~\ref{tab:p4} shows a mixed pattern. First, \texttt{Practical-AGSDR-H} ($90
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.96\textwidth]{../../results/agsdr/fig_agsdr_p4_benchmarks.png}
+\includegraphics[width=0.96\textwidth]{../../../results/agsdr/fig_agsdr_p4_benchmarks.png}
 \caption{Non-saturated concentric-shell MLP benchmarks comparing practical AGSDR variants, static baselines, and the offline oracle reference across three supervision regimes ($n=5$ seeds).}
 \label{fig:p4}
 \end{figure}
@@ -172,7 +172,7 @@ As shown in Table~\ref{tab:p4b} and Figure~\ref{fig:p4b}, \texttt{Supervised-Ada
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.96\textwidth]{../../results/agsdr/fig_agsdr_p4b_continual.png}
+\includegraphics[width=0.96\textwidth]{../../../results/agsdr/fig_agsdr_p4b_continual.png}
 \caption{Sequential 2-task continual learning showing Task~A retention, Task~B acquisition, and the stability--plasticity trade-off ($n=5$ seeds).}
 \label{fig:p4b}
 \end{figure}
@@ -213,7 +213,7 @@ Because the optimal static $\alpha^*$ shifts across regimes ($0.10$ under label 
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.96\textwidth]{../../results/agsdr/fig_agsdr_p4c_nonstationary.png}
+\includegraphics[width=0.96\textwidth]{../../../results/agsdr/fig_agsdr_p4c_nonstationary.png}
 \caption{Nonstationary Phase-2 adversarial gating, static-$\alpha$ sweep vs.\ AGSDR, 5-task continual baselines, and compute overhead vs.\ mean accuracy ($n=5$ seeds).}
 \label{fig:p4c}
 \end{figure}
@@ -250,7 +250,7 @@ To evaluate compute-matched baselines and generalization beyond development regi
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.98\textwidth]{../../results/agsdr/fig_agsdr_p4d_multiscale_and_ann.png}
+\includegraphics[width=0.98\textwidth]{../../../results/agsdr/fig_agsdr_p4d_multiscale_and_ann.png}
 \caption{Compute-matched and multiscale $K$-step trade-offs, unseen 4-phase transition, and conventional ANN benchmarks ($n=5$ held-out seeds).}
 \label{fig:p4d}
 \end{figure}
@@ -285,7 +285,7 @@ Because the auxiliary backward pass dominates runtime, we next separated auxilia
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.98\textwidth]{../../results/agsdr/fig_agsdr_p4e_two_timescale_and_trajectories.png}
+\includegraphics[width=0.98\textwidth]{../../../results/agsdr/fig_agsdr_p4e_two_timescale_and_trajectories.png}
 \caption{Anytime trajectory AUAC, $(K_R, K_\alpha)$ speed--accuracy trade-off, and paired $95\%$ $t$-CI contrasts vs.\ post-hoc \texttt{Best-Static-GSDR}.}
 \label{fig:p4e}
 \end{figure}
@@ -321,7 +321,7 @@ Three targeted dissections (Figure~\ref{fig:p4f}, Table~\ref{tab:p4f}) tested Th
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.98\textwidth]{../../results/agsdr/fig_agsdr_p4f_adaptive_compute_and_snn.png}
+\includegraphics[width=0.98\textwidth]{../../../results/agsdr/fig_agsdr_p4f_adaptive_compute_and_snn.png}
 \caption{(A) State resolution (\textbf{T17}) below the \textbf{T15} impossibility floor; (B) Adaptive $K_R(t)$ across nonstationary and 3-layer $16\times 16$ ANNs; (C) SNN $2\times 2$ factorial isolating $K_R=5$ persistence ($+10.10\text{ pp}$).}
 \label{fig:p4f}
 \end{figure}
@@ -330,7 +330,7 @@ To separate structured mixing from noise and persistence (\textbf{T21--T22}), Ex
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.98\textwidth]{../../results/agsdr/fig_agsdr_p4g_stochasticity_dissection.png}
+\includegraphics[width=0.98\textwidth]{../../../results/agsdr/fig_agsdr_p4g_stochasticity_dissection.png}
 \caption{Experiment~A (\texttt{A1--A8}) dissecting $\operatorname{tr}(H\Sigma_G)$ on analytical landscapes (A), corrupted/sparse ANNs (B), and fixed-$\alpha$ SNN persistence vs.\ matched noise (C).}
 \label{fig:p4g}
 \end{figure}
@@ -360,7 +360,7 @@ Experiment~B (\texttt{B1--B7}, Figure~\ref{fig:p5a}) tested Theorems~\textbf{T23
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.98\textwidth]{../../results/agsdr/fig_agsdr_p5a_oscillatory_controls.png}
+\includegraphics[width=0.98\textwidth]{../../../results/agsdr/fig_agsdr_p5a_oscillatory_controls.png}
 \caption{(A) Numerical verification of Theorem~\textbf{T24}; (B) \texttt{B1--B7} on Two-Moons and stationary null controls; (C) LIF SNN frequency sweep showing $4$--$20\text{ Hz}$ sensitivity for adaptive phase-amplitude control.}
 \label{fig:p5a}
 \end{figure}
@@ -389,7 +389,7 @@ As a non-oscillatory spiking baseline, we also evaluated the deterministic LIF n
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.96\textwidth]{../../results/agsdr/fig_agsdr_p5_snn.png}
+\includegraphics[width=0.96\textwidth]{../../../results/agsdr/fig_agsdr_p5_snn.png}
 \caption{Deterministic LIF SNN learning curves and final test accuracy under SuperSpike BPTT and local Oja/BCM plasticity ($n=5$ seeds).}
 \label{fig:p5}
 \end{figure}
@@ -422,7 +422,7 @@ Table~\ref{tab:p5b} supports only conditional, architecture-dependent, nominal e
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.98\textwidth]{../../results/agsdr/fig_agsdr_p5b_endogenous_ei.png}
+\includegraphics[width=0.98\textwidth]{../../../results/agsdr/fig_agsdr_p5b_endogenous_ei.png}
 \caption{(A) Endogenous causal PLV coherence sweep (\textbf{T26a}); (B) Exploratory \texttt{C1--C7} accuracy on Optax MLP and 10\% sparse LIF SNN ($n=8$); (C) Quadratic-surrogate feedback margin (\textbf{T27b}) vs.\ phase-basin retention.}
 \label{fig:p5b}
 \end{figure}
@@ -463,7 +463,7 @@ Table~\ref{tab:p5c} and Figure~\ref{fig:p5c} separate four empirical outcomes:
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.98\textwidth]{../../results/agsdr/fig_agsdr_p5c_mechanistic_identification.png}
+\includegraphics[width=0.98\textwidth]{../../../results/agsdr/fig_agsdr_p5c_mechanistic_identification.png}
 \caption{(A) Nine-arm held-out accuracy ($n=12$; $^*$ retrospective diagnostic controls); (B) Family~A co-primary 95\% (blue) and 90\% TOST (red) CIs; (C) Live closed-loop \texttt{M6} vs.\ replay \texttt{M7} under perturbations \texttt{P1}/\texttt{P2}; (D) End-to-end wall-clock cost separating optimizer time from AdEx simulation overhead.}
 \label{fig:p5c}
 \end{figure}
@@ -496,7 +496,7 @@ Table~\ref{tab:p5d} and Figure~\ref{fig:p5d} establish two contrasting findings.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.98\textwidth]{../../results/agsdr/fig_agsdr_p5d_state_dependent_and_biophys.png}
+\includegraphics[width=0.98\textwidth]{../../../results/agsdr/fig_agsdr_p5d_state_dependent_and_biophys.png}
 \caption{Dual-track nonoscillatory reference and complex four-compartment Hodgkin--Huxley biophysical optimization ($n=12$ seeds). Top: Track~1 Nominal accuracy and SNN efficiency. Bottom: Track~2 parameter recovery error $\|\hat{\theta}-\theta^*\|_2$ across \texttt{B1--B3}.}
 \label{fig:p5d}
 \end{figure}
@@ -535,14 +535,14 @@ Table~\ref{tab:p5e} and Figure~\ref{fig:p5e} establish three clear empirical out
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.98\textwidth]{../../results/agsdr/fig_agsdr_p5e_beat_all_validation.png}
+\includegraphics[width=0.98\textwidth]{../../../results/agsdr/fig_agsdr_p5e_beat_all_validation.png}
 \caption{Unconfounded Beat-All validation across off-center four-compartment Hodgkin--Huxley regimes \texttt{B1}, \texttt{B2}, \texttt{B3a}, and \texttt{B3b} ($n=12$ seeds, mean $\pm$ SEM parameter error $\|\hat{\theta}-\theta^*\|_2$).}
 \label{fig:p5e}
 \end{figure}
 
 \section{Methods}
 \label{sec:methods}
-All artificial neural network (ANN), leaky integrate-and-fire (LIF), adaptive exponential integrate-and-fire (AdEx \citep{Brette2005}), and four-compartment Hodgkin--Huxley \citep{Hodgkin1952} experiments ran in \texttt{JaxFNE~0.5.17} \citep{JaxFNE} and Optax using decoupled weight decay (\texttt{AdamW} \citep{Loshchilov2019}) or cosine-decayed SGD baselines on paired random seeds ($n=5$ for \texttt{P4b}--\texttt{P4g} ANN benchmarks, $n=8$ for \texttt{P4g}--\texttt{P5a} LIF SNN benchmarks, and $n=12$ for confirmatory \texttt{P5c}--\texttt{P5e} studies). All paired contrasts report mean differences, nominal $95\%$ $t$-intervals ($\mathrm{df}=n-1$), and Holm--Bonferroni adjusted $p$-values where multiple arms are compared; pre-registered non-inferiority gates in \texttt{P5e} use one-sided $95\%$ upper confidence bounds on paired symmetric log-ratios validated against a planted-harm control (\texttt{Static-0.05}). Oscillatory mixing studies (\texttt{P5a}--\texttt{P5c}) evaluate whether biological rhythm phase \citep{Buzsaki2004} confers coordination advantages beyond DC mean matching. Machine-checked proofs (\textbf{T1--T27}, 46 declarations) are verified in Lean~4.28.0 + Mathlib~v4.28.0 under \texttt{formal/agsdr\_lean/} with zero \texttt{sorry}, zero \texttt{admit}, and standard axioms only.
+All artificial neural network (ANN), leaky integrate-and-fire (LIF), adaptive exponential integrate-and-fire (AdEx \citep{Brette2005}), and four-compartment Hodgkin--Huxley \citep{Hodgkin1952} experiments ran in \texttt{JaxFNE~0.5.17} \citep{JaxFNE} and Optax using decoupled weight decay (\texttt{AdamW} \citep{Loshchilov2019}) or cosine-decayed SGD baselines on paired random seeds ($n=5$ for \texttt{P4b}--\texttt{P4g} ANN benchmarks, $n=8$ for \texttt{P4g}--\texttt{P5a} LIF SNN benchmarks, and $n=12$ for confirmatory \texttt{P5c}--\texttt{P5e} studies). All paired contrasts report mean differences, nominal $95\%$ $t$-intervals ($\mathrm{df}=n-1$), and Holm--Bonferroni adjusted $p$-values where multiple arms are compared; pre-registered non-inferiority gates in \texttt{P5e} use one-sided $95\%$ upper confidence bounds on paired symmetric log-ratios validated against a planted-harm control (\texttt{Static-0.05}). Oscillatory mixing studies (\texttt{P5a}--\texttt{P5c}) evaluate whether biological rhythm phase \citep{Buzsaki2004} confers coordination advantages beyond DC mean matching. Machine-checked proofs (\textbf{T1--T27}, 46 declarations) are verified in Lean~4.28.0 + Mathlib~v4.28.0 under \texttt{formal/agsdr\_lean/} with zero \texttt{sorry}, zero \texttt{admit}, and standard axioms only. An independent ten-seed CPU reproducibility check of the synthetic quadratic benchmarks on \texttt{JaxFNE~0.5.19} (seeds \texttt{[1001..1010]}) confirmed lower ill-conditioned noisy loss for \texttt{AGSDR-B} ($0.0125$, $95\%$ CI $[0.0102,0.0147]$ vs.\ Adam $0.0351$ $[0.0286,0.0416]$), adversarial-bias gating ($\bar{\alpha}=0.9546$ $[0.9543,0.9549]$), and bit-exact repeat-run agreement on seed \texttt{1001} ($\max$ relative difference $0.000000$, passing the $\pm 1\%$ tolerance), while preserving the historical $0/5$ Beat-All ANN negative result.
 
 \section{Discussion and Outlook}
 \label{sec:discussion}
