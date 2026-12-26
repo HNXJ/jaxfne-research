@@ -4004,6 +4004,11 @@
    "path": "results/jdna_learn_stage4_scaleup_v1.json",
    "blob": "52c6ca88f71992bd1100db22c55d4e7f5fc87353",
    "sealed_in": "aa27b870"
+  },
+  {
+   "path": "results/jdna_learn_stage5ab_qwen15b_baselines_v1.json",
+   "blob": "0f8c7724a26d4741c08209a37a1283ca6fcc7e8f",
+   "sealed_in": "38a0418a"
   }
  ]
 }
