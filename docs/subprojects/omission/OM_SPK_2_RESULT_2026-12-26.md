@@ -8,7 +8,7 @@ No claim is made: S7, all conditions, seed 8023. This is a result about one mode
 
 ## What ended the run
 
-The Mac was restarted by force at about 15:21 on 2026-12-26, while seed 8023 was running. The system's report gives the power button as the reason (`btn_rst`) and shows no memory pressure. Nothing points to the model or the runner. Seed 8023 has a start record (20:45:44 UTC) and no result, so it counts as killed, which is S7. Under section 7 the run ends, no seed is replaced or repeated, and the finished seeds are listed without tests. Seeds 8024 to 8026 never started.
+The Mac was restarted by force at about 15:21 on 2026-12-26, while seed 8023 was running. The system's report gives the power button as the reason (`btn_rst`) and shows no memory pressure. Seed 8023 had then run for about 35 minutes; the finished seeds took 27 to 29. The limit is 2 hours. The report does not say why the button was pressed. Nothing in it points to the model or the runner. Seed 8023 has a start record (20:45:44 UTC) and no result, so it counts as killed, which is S7. Under section 7 the run ends, no seed is replaced or repeated, and the finished seeds are listed without tests. Seeds 8024 to 8026 never started.
 
 During seed 8023 a LANSA analysis was also running on this Mac at low priority (five processes, 3.7 GB together).
 
@@ -63,7 +63,7 @@ The values are listed because the plan asks for it. They are not tested, average
 | `mixed/cue_and_force` | 8.3–10.3 | 30.9–35.5 | 16.6 / 48.8 | 0.03% | 0.11 / 0.15 | 0.64–0.68 |
 | `mixed/force_only` | 6.8–8.6 | 27.6–31.7 | 13.9 / 44.2 | 0.17% | 0.23 / 0.52 | 0.66–0.71 |
 
-The error limit (0.5) holds for the whole trial everywhere, and for slot 4 only after block learning; the slot 4 value after mixed learning cannot be known in advance and has no limit. The weights did not change after training. Error by block is in the result files and in the atlas.
+The error limit (0.5) applies to the whole trial in the four conditions with memory, and to slot 4 only after block learning; the slot 4 value after mixed learning cannot be known in advance and has no limit. The weights did not change after training. Error by block is in the result files and in the atlas.
 
 Control block, mean motor impulse along A and B on its six omitted trials:
 
@@ -79,4 +79,4 @@ Control block, mean motor impulse along A and B on its six omitted trials:
 
 `results/omission_theory/om_spk2/`: `check.json`, `seed8019.json` to `seed8022.json`, start records and `analysis.json` (written by `analyse --ended`). Pictures: `results/viz/OM-SPK-2/raster_final.png` (seed 8022) and `atlas.png`. The wiring picture and the first raster are those of OM-SPK-1; the cell circuit is the same.
 
-A repeat with new seeds is described in [`PROPOSAL_OM_SPK_2B_RERUN_2026-12-26.md`](PROPOSAL_OM_SPK_2B_RERUN_2026-12-26.md). It was committed at `c1648ab8` before these values were read. HN has not approved it.
+A repeat with new seeds is described in [`PROPOSAL_OM_SPK_2B_RERUN_2026-12-26.md`](PROPOSAL_OM_SPK_2B_RERUN_2026-12-26.md). It was committed at `c1648ab8` before these values were read and corrected afterwards; it lists the changes. HN has not approved it.
