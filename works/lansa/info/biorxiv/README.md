@@ -1,6 +1,6 @@
-# LANSA v6.1: bioRxiv submission package
+# LANSA v6.2: bioRxiv submission package
 
-Prepared 2026-12-25 on HN's answers of 2026-12-24 and 2026-12-25 (OPEN-81, and the LANSA part of OPEN-88 item 1). HN reads v6.1 and uploads; nothing here has been submitted. The manuscript is [`../../paper/`](../../paper/): the reviewed v6.1 of commit `fc99b63e`, which HN chose for upload on 2026-12-25. A later rewording (`895b9920`, with a ten-seed result on JaxFNE 0.5.19) is not part of it. The frozen v6 is in git history (`fc99b63e`, `paper/jomission_lansa_v6/`).
+**HN has not read v6.2 yet; nothing has been submitted.** On 2026-12-27 HN asked for the preprint to be fixed (relayed by another session, with HN's words). v6.2 is that correction of v6.1, the version chosen on 2026-12-25. HN reads it and uploads. The manuscript is [`../../paper/`](../../paper/); v6.1 is in git history (`0c97f303`, same folder) and v6 at `fc99b63e`.
 
 A posted preprint gets a DOI and cannot be removed, only withdrawn with the original still readable ([bioRxiv FAQ](https://www.biorxiv.org/about/FAQ)).
 
@@ -31,7 +31,7 @@ HN's text: "AI agents (Claude, Gemini) helped write code, run and check simulati
 
 ### Terms of the recordings (read 2026-12-25)
 
-The template `PROTO` and Figs. S1 and S2 use processed values, not raw recordings and not a digitised figure: relative LFP power at 21 depths and 150 frequencies in 11 areas.
+The template `PROTO`, Figs. 1, 5A, S1 and S2, and the template panels of Figs. S15, S17 and S22 use processed values, not raw recordings and not a digitised figure: relative LFP power at 21 depths and 150 frequencies in 11 areas.
 
 | Source | Stated terms |
 |---|---|
@@ -40,7 +40,7 @@ The template `PROTO` and Figs. S1 and S2 use processed values, not raw recording
 | [aidanmulvey-17/LANSA](https://github.com/aidanmulvey-17/LANSA), the file actually used (`spectrolaminar_data.mat`) | Public, with no licence. Its README called the file "**not included**" and pointed to the article until 2026-10-16, when the file was added. |
 
 - V1, V3, TEO, PMD, 8A and "PFC" are not named in the Dryad description. "PFC" may be its LPFC. The article describes V1, V3 and PMD; it does not name TEO or 8A. Where those two areas come from is unknown.
-- v6.1 credits the 11 areas to Mendoza-Halliday et al. (2024) and does not name the repository the file came from.
+- v6.2 credits the 11 areas to Mendoza-Halliday et al. (2024) and does not name the repository the file came from.
 - `docs/laminar_motif/data/lansa_lfp_Y.json` was imported as private data (HN, 2026-11-06) and is now in this public repository, as is `lansa_density_X.json`.
 
 
@@ -48,14 +48,14 @@ The template `PROTO` and Figs. S1 and S2 use processed values, not raw recording
 
 | bioRxiv slot | File | State |
 |---|---|---|
-| Manuscript (one PDF) | `upload/LANSA_v6_1_main.pdf` | built by the command below once the fields are filled |
+| Manuscript (one PDF) | `upload/LANSA_v6_2_main.pdf` | built by the command below once the fields are filled |
 | Supplemental material | [`../../paper/supplement.pdf`](../../paper/supplement.pdf) | ready; the build copies it to `upload/` |
 
 ```bash
 python scripts/build_lansa_biorxiv_upload.py
 ```
 
-The command lists any open field and stops. When all are filled it copies v6.1 to a temporary folder, fills the author line, adds the statements before the references, puts the archive DOI in ref. 30 and builds the PDF. It changes no other text. The text for the web form is in [`FORM_TEXT.md`](FORM_TEXT.md).
+The command lists any open field and stops. When all are filled it copies v6.2 to a temporary folder, fills the author line, adds the statements before the references, puts the archive DOI in the repository reference and builds the PDF. It changes no other text. The text for the web form is in [`FORM_TEXT.md`](FORM_TEXT.md).
 
 ## Archive for Zenodo
 
@@ -63,50 +63,45 @@ The command lists any open field and stops. When all are filled it copies v6.1 t
 python scripts/build_lansa_archive.py OUT_DIR --commit REV
 ```
 
-This makes one zip with the LANSA code, results, proofs and manuscript v6.1 from the named commit, with checksums and its own [README](ARCHIVE_README.md). It leaves out the tables of other groups listed there. The same commit always gives the same file. Nothing is uploaded.
+This makes one zip with the LANSA code, results, proofs and manuscript v6.2 from the named commit, with checksums and its own [README](ARCHIVE_README.md). It leaves out the tables of other groups listed there. The same commit always gives the same file. Nothing is uploaded.
 
 HN's steps: make a new Zenodo upload, let Zenodo reserve a DOI, put it in `archive_doi`, build the PDF, then publish the archive. Suggested record: type Software, licence MIT, with CC BY 4.0 for the manuscript stated in the description.
 
-## What v6.1 changes
+## What v6.2 changes
 
-HN ruled on 2026-12-25 to correct the defects found in v6 before posting, with no new simulation. `scripts/build_lansa_v6_1.py` made v6.1 from the frozen v6 (run it at `fc99b63e`). It first redraws each figure from the stored receipts and requires a pixel-for-pixel match with v6, then applies the correction.
+Reasons and evidence: [closure report](../../../../docs/laminar_motif/LANSA_SCIENTIFIC_CLOSURE_2026-12-26.md), section 5. No simulation was run for v6.2; its new numbers come from the stored results of `P20` and `P21`.
 
-| # | Where | Correction |
+| # | v6.1 | v6.2 |
 |---|---|---|
-| 1 | Fig. S12, inside the image | 28 theorems and T1–T14, with a line for T9–T14 (was 22 and T1–T8). |
-| 2 | §2.7, §3, Methods 13 | `P18` explains the baseline shift in part. Wiring explains 68.4% and iterations 1.4%; the last 30.2% is called what remains after two seeds are added, not a tested cause (was "reconciles 100%"). |
-| 3 | §3, limitations | A sixth limitation: superficial theta over alpha/beta is not reproduced in the isolated column (`P11`). |
-| 4 | Ref. 30 | Names commit `284b28e402f7` (was branch `dev`). The archive DOI goes in when HN has it. The code is under [MIT](../../../../LICENSE) (HN, 2026-12-25), with [exceptions](../../../../THIRD_PARTY.md). |
-| 5 | Fig. S2A–B | Superficial depth is at the top, as in the other depth plots. |
-| 6 | Figs. S2C, 12A, S14D | Legends no longer cover bars; tick labels no longer run together. |
-| 7 | Refs. 10 and 29; supplement ref. 2 | Authors by initials (HN, 2026-12-25). |
+| 1 | Passive noise reverses alpha/beta under the line source; recurrence is required | The sign depends on geometry (57% of 60 positive); recurrence is not required |
+| 2 | Dendrites above the brain surface, not stated | Stated; passive and network results given with dendrites ended at the pia |
+| 3 | Depth proportions read as mm | Stated; results for 1.0 to 2.0 mm |
+| 4 | SSIM without a yardstick | Areas against each other, and a map without frequency dependence |
+| 5 | Mouse counts "isolate" the density gradient | They also change the inputs per cell; both effects given |
+| 6 | PV–SST phase flip stated as shown | Phase differs between bands; the spiking test was inconclusive |
+| 7 | No time-step or system check | Both reported, with the two failed rules |
+| 8 | Abstract of about 300 words; 12 figures; run names in the text | 199 words; 5 figures; run names only in the supplement |
+| 9 | Template called V1 in three figure panels | Captions say it is the mean of 11 areas |
+
+The v6.1 text, tables and 12 figures on the uncut geometry are kept in Parts VI and VII of the supplement, with the wording above corrected. The main figures are drawn by `scripts/build_lansa_v6_2_figures.py`.
+
+The title is unchanged. HN may want to change it, because "Collective Covariance" is no longer a main result.
 
 ## Limits that stay stated
 
-- `P11`: superficial theta is not reproduced in local columns.
-- `P16`, `P18`: the baseline shift is explained only in part.
-- `P17c`: the joint verdict is `NULL_OR_INCONCLUSIVE`, in the abstract and §2.7.
-- Maximum SSIM₁₀₀ is +0.436: the motif's polarity is reproduced, the recordings are not matched quantitatively.
+- Superficial theta is not reproduced (`P11`, `P21`).
+- The shift between the `P8` and `P16` baselines is explained only in part (`P18`).
+- The joint outcome of the PV–SST ablation is `NULL_OR_INCONCLUSIVE` (`P17c`).
+- The ablation, mouse and PV–SST results were not repeated in the corrected geometry.
+- The highest mean SSIM of the network is 0.436, below the 0.526 of a map without frequency dependence.
 
-## Check of the PDFs (2026-12-25)
+## Check of the PDFs (2026-12-27)
 
-| Check | Main | Supplement |
-|---|---|---|
-| Pages, size, format | 29, 5.7 MB, US letter | 16, 4.5 MB, US letter |
-| Every page viewed as rendered (overview; figure pages again at 90 dpi) | no clipped text, no missing figure | same |
-| Figures and tables | 12 and 7 | 14 and 1 |
-| Fonts | all embedded, no Type 3 | all embedded, no Type 3 |
-| Unresolved references (`??`) | 0 | 0 |
-| PDF title and author metadata | blank | blank |
-| SHA-256 against `PUBLICATION_MANIFEST.json` | match | match |
-
-The build was tried with placeholder authors in a temporary folder: it compiled to 29 pages with no undefined reference, and its text differs from the v6.1 PDF only by the added author lines and statements (`tests/test_lansa_biorxiv_package.py`).
-
-2026-12-26: the reference metadata was corrected against the DOI records and both PDFs were rebuilt. Longer author lists make them 30 pages (5.7 MB) and 17 pages (4.5 MB). Every page before the reference list is pixel-identical to the PDFs checked above at 80 dpi; the reference pages (main 26 to 30, supplement 16 and 17) were viewed as rendered. The other rows of the table hold for the new PDFs.
+13 pages (main) and 45 pages (supplement), US letter. Every page was viewed as rendered; no unresolved reference and no Type 3 font. `PUBLICATION_MANIFEST.json` holds the checksums.
 
 ## Older LANSA checklists
 
-None describes v6 or v6.1, so none is reused as evidence here.
+None describes v6 or later, so none is reused as evidence here.
 
 | File | Describes |
 |---|---|

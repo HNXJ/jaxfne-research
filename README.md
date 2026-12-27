@@ -3,7 +3,7 @@
 Mechanistic computational neuroscience research, cortical circuit models, formal proofs, simulations, and manuscripts built upon the **JaxFNE** modeling library (`jaxfne==0.5.19` execution authority; historical `0.5.8`/`0.5.17`/`0.5.18` receipts preserved version-conditioned).
 
 - **Repository:** `https://github.com/HNXJ/jaxfne-research` (formerly `HNXJ/jomission`)
-- **Scientific Atlas & Dashboard:** `https://hnxj.github.io/jaxfne-research/` · [Multiscale Propofol v8 Atlas page (`site-src/pages/propofol.html`)](site-src/pages/propofol.html) · [Interactive Tabbed Dashboard (`dashboards/jomission/index.html`)](dashboards/jomission/index.html)
+- **Scientific Atlas & Dashboard:** `https://hnxj.github.io/jaxfne-research/` · [Portfolio, Results & Stats (`site-src/pages/portfolio.html`)](site-src/pages/portfolio.html) · [Multiscale Propofol v8 Atlas page (`site-src/pages/propofol.html`)](site-src/pages/propofol.html) · [Interactive Tabbed Dashboard (`dashboards/jomission/index.html`)](dashboards/jomission/index.html)
 - **Internal Python package:** `jomission` (`0.1.0`; retained for scientific continuity, sealed-artifact reproducibility, and pinned execution environments)
 
 ## Integrated Architecture: `OCMA-Research → JaxFNE → JaxFNE-Research`
@@ -56,7 +56,7 @@ Single-version portfolio index: [`works/README.md`](works/README.md) · Multidim
 
 | Programme | Directory | Current State & Frozen/Active SHA | Active Blockers / Holds | Historical 4-Reviewer Score (SHA-Pinned Only) |
 | --- | --- | --- | --- | --- |
-| **LANSA (v6.1)** | [`works/lansa/paper/`](works/lansa/paper/) | **Reviewed v6.1** (`fc99b63e`), HN's choice for bioRxiv | Author fields, archive DOI, upload (HN); `main` push | `99.25` (`99/99/100/99`) for v6 at `a540020a` |
+| **LANSA (v6.2)** | [`works/lansa/paper/`](works/lansa/paper/) | **v6.2**, corrected on HN's word (2026-12-27); HN has not read it yet | HN's reading, author fields, archive DOI, upload (HN); `main` push | `99.25` (`99/99/100/99`) for v6 at `a540020a` |
 | **LANSA-SCZ** | [`works/lansa-scz/paper/`](works/lansa-scz/paper/) | **QUALIFIED** (`4fb2dc60`; verifier `b8d9aca7`) | `media-2.xlsx` (`SCZ-P0–P3`), metadata, `main` push | `99.25` (`99/99/100/99`) at `4fb2dc60` |
 | **Fixation-GLO** | [`works/fixation-glo/paper/`](works/fixation-glo/paper/) | **FROZEN** (`2f8b1ac9`; `25/25` SHA-256 manifest) | Owner decision packet `D1–D4` (metadata, venue, `main`) | *Unscored post-freeze* (stale pre-overhaul: `77.3` at `0eb0d40`) |
 | **AGSDR** | [`works/agsdr/paper/`](works/agsdr/paper/) | **QUALIFIED** (`4fb2dc60`; fix `5da126c7`) | Owner metadata, venue, `main` push | `99.00` (`98/99/100/99`) at `4fb2dc60` |

@@ -231,7 +231,7 @@ Primary references: Westerberg, Xiong, Bastos et al. (local–global oddball / G
 
 ## 9. Updated Manuscript & Programme Index (`works/README.md`)
 - Full paper catalog: [`works/README.md`](../works/README.md); paths under `paper/` elsewhere in this file are in git history only.
-- **LANSA v6.1 (`works/lansa/paper/main.pdf`):** Text HN chose for bioRxiv (2026-12-25); files pinned in its `PUBLICATION_MANIFEST.json`; not submitted: HN reads it and uploads (`OPEN-81`); any other release is held. v6 is in git history only.
+- **LANSA v6.2 (`works/lansa/paper/main.pdf`):** The correction of v6.1 that HN asked for (2026-12-27), not read by HN yet; files pinned in its `PUBLICATION_MANIFEST.json`; not submitted: HN reads it and uploads (`OPEN-81`); any other release is held. v6 is in git history only.
 - **LANSA v5 (`paper/_archive/jomission_lansa_v5/main.pdf`):** Historical, **frozen (`94/100`)**, Lean `T1–T19`, Campbell + collective covariance + anatomical intervention theory.
 - **LANSA-SCZ (`works/lansa-scz/paper/main.pdf`):** Prospective interneuron pathology pipeline (`SPEC_LANSA_SCZ_P0_P3.md`, `SCZ-P0–P2` blocked on `media-2.xlsx`) + unblocked healthy stimulus-gamma `SCZ-H0–H3` track.
 - **Fixation-GLO v2 (`works/fixation-glo/paper/main.pdf`):** Active (`83/100`, `dt=0.25 ms` refinement & M1/M2 decomposition integrated; `seed 2026` used once on 2026-12-20 and retired; `G-FIXATION-OGLO` unlocked 2026-12-21).

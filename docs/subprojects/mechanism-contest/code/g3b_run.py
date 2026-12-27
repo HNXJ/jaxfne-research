@@ -1,7 +1,7 @@
-"""Simulate the pairs of G3B_SPEC.md: one file per batch, finished batches are skipped.
+"""Simulate the pairs of G3B_SPEC.md, and test2 of G3C_SPEC.md: one file per batch, finished batches are skipped.
 
-    PYTHONPATH=<jaxfne clone> python g3b_run.py {stage1,train,test} OUT_DIR
-    python g3b_run.py report {stage1,train,test} OUT_DIR
+    PYTHONPATH=<jaxfne clone> python g3b_run.py {stage1,train,test,test2} OUT_DIR
+    python g3b_run.py report {stage1,train,test,test2} OUT_DIR
 
 A step of the simulation takes nearly the same time for 8 and for 52 circuits, so batches are large. The rates of every run of the
 adjustment are kept in OUT_DIR/rates, so that a run that was stopped goes on from its last finished simulation. stage1 has no
@@ -21,12 +21,12 @@ from g2_run import MECHANISMS_2 as ANSWERS
 from g2_run import PROTOCOL, REST, TEST_SIZES, WARM, changed, draw_base
 from g3b_match import CONFIRM_S, STEPS, adjust, dropped, inputs, log_rates, mean_jacobian
 
-ROOT = {"stage1": 71015, "train": 71013, "test": 71014}
+ROOT = {"stage1": 71015, "train": 71013, "test": 71014, "test2": 71017}
 OFFSET = np.array([0.20, 0.15])  # half widths of the shifts of the resting rates
 STAGE1_BASES, STAGE1_SIZE, TRAIN_BASES = 8, 1.45, 160
 TRAIN_LOG = (np.log(1.1), np.log(1.45))
 TEST_PER_CELL, TEST_NONE = 40, 120
-PER_BATCH = {"stage1": 8, "train": 30, "test": 200}  # base circuits; at most 400 circuits run at once (2 GB on the GPU)
+PER_BATCH = {"stage1": 8, "train": 30, "test": 200, "test2": 200}  # base circuits; at most 400 circuits run at once (2 GB on the GPU)
 
 
 def make_plan(which):

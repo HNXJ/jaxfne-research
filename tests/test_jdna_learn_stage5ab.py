@@ -114,6 +114,23 @@ def test_stage5c_receipts_if_present() -> None:
         assert abs(d["rate_match_n_ctx_minus_no_osc"]) < 0.005
         assert len(d["val_arms"]) == 8
 
+    r5c4 = REPO_ROOT / "results" / "jdna_learn_stage5c4_qwen15b_val_v3.json"
+    if r5c4.exists():
+        d = json.loads(r5c4.read_text(encoding="utf-8"))
+        assert d["schema"] == "jomission.jdna_learn.stage5c4_qwen15b_val_v3.v1"
+        assert d["split_fitted"] == "DEV"
+        assert d["split_evaluated"] == "VAL"
+        assert d["seal_test_accessed"] is False
+        assert d["conf_seeds_accessed"] is False
+        assert d["empirical_omission_data_accessed"] is False
+        assert d["theorem1_real_llm"]["exact_identity"] is True
+        assert d["benign_perplexity"]["all_positions"] is True
+        assert d["benign_perplexity"]["zero_harm_diff"] == 0.0
+        assert d["benign_perplexity"]["hook_measurably_active"] is True
+        assert d["benign_perplexity"]["within_1pct"] is True
+        assert abs(d["rate_match_n_ctx_minus_no_osc"]) < 0.005
+        assert len(d["val_arms"]) == 8
+
 
 def test_prompt_templates_zero_oracle() -> None:
     sb = generate_suite_b("DEV", n_items=4)
@@ -162,3 +179,195 @@ def test_stage5ab_receipt_if_present() -> None:
     assert r["theorem1_real_llm"]["exact_identity"] is True
     assert r["theorem1_real_llm"]["zero_harm_max_abs_diff"] == 0.0
     assert r["theorem1_real_llm"]["probe_within_eps_bound"] is True
+
+
+def test_attach_hf_cortical_hooks_all_positions() -> None:
+    import pytest
+
+    torch = pytest.importorskip("torch")
+    from jomission.jdna_learn.local_llm_hook import attach_hf_cortical_hooks
+
+    class _FakeLayer:
+        def __init__(self) -> None:
+            self._hooks = []
+
+        def register_forward_hook(self, fn):
+            self._hooks.append(fn)
+
+            class _Handle:
+                def remove(inner_self) -> None:
+                    self._hooks.remove(fn)
+
+            return _Handle()
+
+        def forward(self, x):
+            out = x
+            for fn in list(self._hooks):
+                out = fn(self, (x,), out)
+            return out
+
+    class _FakeInner:
+        def __init__(self) -> None:
+            self.layers = [_FakeLayer(), _FakeLayer()]
+
+    class _FakeModel:
+        def __init__(self) -> None:
+            self.model = _FakeInner()
+
+        def __call__(self, x):
+            h = self.model.layers[0].forward(x)
+            return self.model.layers[1].forward(h)
+
+    model = _FakeModel()
+    x = torch.linspace(-0.5, 0.5, 1 * 5 * 16, dtype=torch.float32).reshape(1, 5, 16)
+    base = model(x)
+
+    # alpha_l = 0.0 => exact 0.0 zero-harm across all positions.
+    hz = {0: JDNACorticalHook(CorticalHookConfig(d_model=16, rank_r=4, alpha_l=0.0))}
+    hz[0].enable_probe_readout(scale=0.1)
+    with attach_hf_cortical_hooks(model, hz, all_positions=True):
+        out_z = model(x)
+    assert float(torch.max(torch.abs(out_z - base)).item()) == 0.0
+
+    # alpha_l > 0.0, all_positions=True => perturbs positions 0..T-2 (not only last token).
+    hp = {0: JDNACorticalHook(CorticalHookConfig(d_model=16, rank_r=4, alpha_l=0.08, eps_max=0.05))}
+    hp[0].enable_probe_readout(scale=0.05)
+    with attach_hf_cortical_hooks(model, hp, all_positions=True) as tel:
+        out_p = model(x)
+    assert len(tel) == 5
+    diff_prefix = float(torch.max(torch.abs(out_p[:, :-1, :] - base[:, :-1, :])).item())
+    assert diff_prefix > 0.0
+
+
+def test_batch_sequences_do_not_share_state() -> None:
+    """Two independent sequences in a batch must never leak cortical state into each other."""
+    rng = np.random.default_rng(12018)
+    seq_a = [rng.normal(0.0, 1.0, size=(64,)).astype(np.float32) for _ in range(6)]
+    seq_b = [rng.normal(3.0, 2.5, size=(64,)).astype(np.float32) for _ in range(6)]
+
+    def _mk() -> JDNACorticalHook:
+        hk = JDNACorticalHook(
+            CorticalHookConfig(
+                d_model=64, rank_r=8, alpha_l=0.02, eps_max=0.05,
+                mode="spiking", enable_pr_feedback=True, enable_cascade=True,
+                n_substeps=20, seed=12018,
+            )
+        )
+        hk.enable_probe_readout(scale=0.02)
+        hk.reset_state()
+        return hk
+
+    # Interleaved 2-sequence batch
+    hk_a, hk_b = _mk(), _mk()
+    batch_a, batch_b = [], []
+    for t in range(6):
+        da, _ = hk_a.step_numpy(seq_a[t], entropy_t=0.2 + 0.05 * t)
+        db, _ = hk_b.step_numpy(seq_b[t], entropy_t=1.2 - 0.1 * t)
+        batch_a.append(da)
+        batch_b.append(db)
+
+    # Isolated single-sequence reference runs
+    iso_a, iso_b = _mk(), _mk()
+    for t in range(6):
+        da_iso, _ = iso_a.step_numpy(seq_a[t], entropy_t=0.2 + 0.05 * t)
+        db_iso, _ = iso_b.step_numpy(seq_b[t], entropy_t=1.2 - 0.1 * t)
+        assert float(np.max(np.abs(batch_a[t] - da_iso))) == 0.0
+        assert float(np.max(np.abs(batch_b[t] - db_iso))) == 0.0
+
+    # Divergent inputs must yield divergent deltas (non-triviality check)
+    assert max(float(np.max(np.abs(batch_a[t] - batch_b[t]))) for t in range(6)) > 0.0
+
+
+def test_step_numpy_reference_parity_and_zero_harm() -> None:
+    """Replay recorded cross-host reference sequence and check float32 parity & d=5120 timings."""
+    ref_path = REPO_ROOT / "results" / "jdna_learn_step_numpy_ref_v1.json"
+    if not ref_path.exists():
+        return
+    d = json.loads(ref_path.read_text(encoding="utf-8"))
+    assert d["schema"] == "jomission.jdna_learn.step_numpy_ref.v1"
+    assert d["dtype"] == "float32"
+    assert d["seal_test_accessed"] is False
+    assert d["conf_seeds_accessed"] is False
+    assert d["empirical_omission_data_accessed"] is False
+    assert d["zero_harm_max_abs_diff"] == 0.0
+    assert d["nonzero_delta_h"] is True
+
+    h_t = np.asarray(d["h_t"], dtype=np.float32)
+    ent_t = np.asarray(d["entropy_t"], dtype=np.float32)
+    ref_dh = np.asarray(d["delta_h"], dtype=np.float32)
+    assert h_t.shape == ref_dh.shape
+    assert len(ent_t) == h_t.shape[0]
+
+    hk = JDNACorticalHook(CorticalHookConfig(**d["config"]))
+    hk.enable_probe_readout(scale=float(d["probe_scale"]))
+    hk.reset_state()
+    max_err = 0.0
+    max_abs = 0.0
+    for t in range(h_t.shape[0]):
+        got, _ = hk.step_numpy(h_t[t], entropy_t=float(ent_t[t]))
+        got32 = np.asarray(got, dtype=np.float32)
+        max_err = max(max_err, float(np.max(np.abs(got32 - ref_dh[t]))))
+        max_abs = max(max_abs, float(np.max(np.abs(got32))))
+    assert max_abs > 0.0
+    assert max_err <= 1e-5
+
+    cfg_zero = dict(d["config"])
+    cfg_zero["alpha_l"] = 0.0
+    hz = JDNACorticalHook(CorticalHookConfig(**cfg_zero))
+    hz.enable_probe_readout(scale=float(d["probe_scale"]))
+    hz.reset_state()
+    for t in range(h_t.shape[0]):
+        dhz, _ = hz.step_numpy(h_t[t], entropy_t=float(ent_t[t]))
+        assert float(np.max(np.abs(dhz))) == 0.0
+
+    for k in ("spiking_20sub", "spiking_1sub", "rate_20sub"):
+        b = d["d_model_5120_bench"][k]
+        assert np.isfinite(b["mean_ms"]) and b["mean_ms"] > 0.0
+        assert np.isfinite(b["tokens_per_sec"]) and b["tokens_per_sec"] > 0.0
+
+
+def test_stage5c6_fixes_aurc_mcnemar_genome_and_val2_suites() -> None:
+    """Verify Block 5C-5 blocker repairs: tie-averaged AURC, McNemar, Dale genome wiring, VAL2 suites."""
+    from jomission.jdna_learn.llm_suites import (
+        exact_mcnemar_p,
+        generate_suite_c_v2,
+        generate_suite_d_v2,
+        score_suite_b,
+    )
+
+    # Constant confidence MUST equal chance risk (1 - acc), never index-order mergesort artifact.
+    sb = generate_suite_b("VAL2", n_items=24)
+    outs_const = [
+        f"ANSWER: {'WRONG' if i in (6, 13) else it['gold']}\nCONFIDENCE: 0.99"
+        for i, it in enumerate(sb)
+    ]
+    res = score_suite_b(sb, outs_const)
+    assert res["conf_std"] < 1e-12
+    assert res["n_unique_conf"] == 1
+    assert abs(res["aurc"] - (1.0 - res["acc_overall"])) < 1e-9
+
+    # Exact McNemar sanity
+    assert exact_mcnemar_p([1, 1, 1, 1], [1, 1, 1, 1]) == 1.0
+    assert exact_mcnemar_p([1] * 8, [0] * 8) < 0.01
+
+    # Fresh VAL2 branching diamond DAG & active MOD_B distractor suites
+    sc2 = generate_suite_c_v2("VAL2", n_items=16)
+    sd2 = generate_suite_d_v2("VAL2", n_pairs=8)
+    assert len(sc2) == 16 and len({x["depth"] for x in sc2}) == 4
+    assert len(sd2) == 16 and all("ACTIVE" in x["mod_b_distractor"] for x in sd2)
+
+    # Genome scaffold wiring enforces Dale's law sign per presynaptic column.
+    hk = JDNACorticalHook(
+        CorticalHookConfig(
+            d_model=64, rank_r=8, alpha_l=0.02, eps_max=0.05,
+            pr_silence_thresh=0.68, use_genome_scaffold=True, seed=12018,
+        )
+    )
+    hk.enable_probe_readout(scale=0.02)
+    rng = np.random.default_rng(12018)
+    for _ in range(5):
+        dh, _ = hk.step_numpy(rng.normal(0.0, 1.0, size=(64,)).astype(np.float32), entropy_t=0.5)
+        assert bool(np.all(np.isfinite(dh)))
+    sgn = hk.dale_sign[None, :]
+    assert bool(np.all(hk.w_fast[np.broadcast_to(sgn >= 0.0, hk.w_fast.shape)] >= 0.0))
+    assert bool(np.all(hk.w_fast[np.broadcast_to(sgn < 0.0, hk.w_fast.shape)] <= 0.0))

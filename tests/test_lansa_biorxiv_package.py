@@ -1,4 +1,4 @@
-"""LANSA v6.1 and its bioRxiv package: the files are the reviewed ones, blanks stay HN's,
+"""LANSA v6.2 and its bioRxiv package: the files are the pinned ones, blanks stay HN's,
 and the build adds only the author fields."""
 from __future__ import annotations
 
@@ -36,15 +36,20 @@ FILLED = {
 }
 
 
-# HN, 2026-12-25: the reviewed v6.1 (commit fc99b63e) is the text for upload. A new text needs HN's word and a new pin.
-# HN, 2026-12-26: reference metadata corrected against the DOI records; the text outside the reference list is that of fc99b63e.
-REVIEWED = "c123142924e3d63c5043dcf65fa423662c6d4926d4aeab707810b8e42ee0c86d"
+# HN, 2026-12-27: fix the preprint. v6.2 corrects v6.1 (0c97f303); HN has not read it yet. A new text needs HN's word and a new pin.
+PINNED = "4e14e18e1203c1375a8069525ce2e632044230f329030f816ce196871251c019"
 
 
-def test_manuscript_is_the_reviewed_v6_1() -> None:
+def test_manuscript_is_the_pinned_v6_2() -> None:
     files = sorted((p.relative_to(b.SOURCE).as_posix(), p) for p in b.SOURCE.rglob("*") if p.suffix in {".tex", ".bib", ".pdf", ".png"})
     lines = "".join(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {rel}\n" for rel, p in files)
-    assert len(files) == 31 and hashlib.sha256(lines.encode()).hexdigest() == REVIEWED
+    assert len(files) == 36 and hashlib.sha256(lines.encode()).hexdigest() == PINNED
+
+
+def test_form_abstract_is_the_abstract_of_the_manuscript() -> None:
+    tex = (b.SOURCE / "main.tex").read_text(encoding="utf-8")
+    abstract = tex.split("\\begin{abstract}")[1].split("\\end{abstract}")[0].strip().replace("--", "–").replace("~", " ")
+    assert abstract in (b.PACKAGE / "FORM_TEXT.md").read_text(encoding="utf-8") and len(abstract.split()) <= 200
 
 
 def test_missing_names_every_blank_required_field() -> None:
