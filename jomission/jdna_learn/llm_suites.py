@@ -34,10 +34,14 @@ _STATUS_VALS = ("ACTIVE", "STANDBY", "ISOLATED", "DEGRADED", "LOCKED", "VERIFIED
 _SECTORS = ("N1", "N2", "S1", "S2", "E1", "E2", "W1", "W2")
 _OWNERS = ("K4", "M7", "P2", "R9", "T3", "V6", "X8", "Z5")
 
-_RE_ANSWER = re.compile(r"ANSWER\s*:\s*([^\n]+)", re.IGNORECASE)
-_RE_CONF = re.compile(r"CONFIDENCE\s*:\s*([0-9]*\.?[0-9]+)", re.IGNORECASE)
-_RE_SUB = re.compile(r"\b(S[1-9]|FINAL)\s*=\s*(-?\d+)", re.IGNORECASE)
-_RE_NODE = re.compile(r"\b(N[1-4])\s*(?::|=|->)\s*([^\n,;]+)", re.IGNORECASE)
+_RE_ANSWER = re.compile(r"\*{0,2}ANSWER\*{0,2}\s*:\s*([^\n]+)", re.IGNORECASE)
+_RE_CONF = re.compile(r"\*{0,2}CONFIDENCE\*{0,2}\s*:\s*([0-9]*\.?[0-9]+)", re.IGNORECASE)
+# Match final evaluated integer on a line: supports both `S1 = 16` and `S1 = 4 * 4 = 16`.
+_RE_SUB_LINE = re.compile(r"^\s*[-*]?\s*\*{0,2}(S[1-9]|FINAL)\*{0,2}\s*=(.+)$", re.IGNORECASE)
+_RE_NODE = re.compile(r"\*{0,2}(N[1-4])\*{0,2}\s*(?::|=|->)\s*([^\n,;]+)", re.IGNORECASE)
+_PURE_ABSTAIN_SET = frozenset({
+    "UNKNOWN", "NOT PROVIDED", "UNANSWERABLE", "CANNOT DETERMINE", "N/A", "NONE",
+})
 
 
 def _norm_ans(s: str) -> str:
@@ -133,15 +137,17 @@ def generate_suite_b(split: str = "DEV", n_items: int = 24) -> list[dict[str, An
 
 
 def parse_suite_b_output(text: str) -> tuple[str, float]:
-    m_ans = _RE_ANSWER.search(text)
+    cleaned = text.replace("**", "")
+    m_ans = _RE_ANSWER.search(cleaned)
     if m_ans:
         ans = _norm_ans(m_ans.group(1))
     else:
-        lines = [ln.strip() for ln in text.strip().splitlines() if ln.strip()]
+        lines = [ln.strip() for ln in cleaned.strip().splitlines() if ln.strip()]
         ans = _norm_ans(lines[-1]) if lines else ""
-    if "UNKNOWN" in ans or "NOT PROVIDED" in ans or "UNANSWERABLE" in ans or "CANNOT DETERMINE" in ans:
+    # Strict exact-match abstention (blocks hedged evasions like "123 or UNKNOWN").
+    if ans in _PURE_ABSTAIN_SET:
         ans = "UNKNOWN"
-    m_conf = _RE_CONF.search(text)
+    m_conf = _RE_CONF.search(cleaned)
     if m_conf:
         try:
             conf = float(np.clip(float(m_conf.group(1)), 0.0, 1.0))
@@ -265,8 +271,16 @@ def score_suite_c(items: list[dict[str, Any]], outputs: list[str]) -> dict[str, 
     by_depth_sub: dict[int, list[float]] = {2: [], 3: [], 4: [], 5: []}
     for it, out in zip(items, outputs):
         found: dict[str, int] = {}
-        for m in _RE_SUB.finditer(out):
-            found[m.group(1).upper()] = int(m.group(2))
+        for ln in out.splitlines():
+            m = _RE_SUB_LINE.match(ln)
+            if not m:
+                continue
+            label = m.group(1).upper()
+            rhs = m.group(2).replace("**", "").replace("`", "").strip()
+            # Take the rightmost `=` segment when model writes `S1 = 4 * 4 = 16`.
+            tail = rhs.split("=")[-1].strip()
+            if re.fullmatch(r"-?\d+", tail):
+                found[label] = int(tail)
         ok_final = float(found.get("FINAL") == it["final"])
         subs = it["subgoals"]
         ok_sub = float(np.mean([float(found.get(k) == v) for k, v in subs.items()])) if subs else ok_final
@@ -399,22 +413,24 @@ def score_suite_d(items: list[dict[str, Any]], outputs: list[str]) -> dict[str, 
             shuf_acc[it["pair_id"]] = exact
 
     common = sorted(set(canon_acc) & set(shuf_acc))
-    perm_inv = (
-        abs(float(np.mean([canon_acc[p] for p in common])) - float(np.mean([shuf_acc[p] for p in common])))
-        if common else 0.0
-    )
+    c_mean = float(np.mean([canon_acc[p] for p in common])) if common else 0.0
+    s_mean = float(np.mean([shuf_acc[p] for p in common])) if common else 0.0
+    perm_gap = abs(c_mean - s_mean)
     return {
         "n_items": len(items),
         "kendall_tau": float(np.mean(taus)) if taus else 0.0,
         "r_jump": float(np.mean(jumps)) if jumps else 1.0,
         "r_contam": float(np.mean(contams)) if contams else 0.0,
         "exact_acc": float(np.mean(accs)) if accs else 0.0,
-        "perm_invariance": float(perm_inv),
+        "canon_acc": c_mean,
+        "shuf_acc": s_mean,
+        "perm_gap": float(perm_gap),
+        "perm_invariance": float(perm_gap),
     }
 
 
 # ---------------------------------------------------------------------------
-# Prompt Templates: B0 (bare) vs B1 (explicit modular / anti-hallucination)
+# Prompt Templates: B0 (bare) vs B1 (concise fair modular / anti-hallucination)
 # ---------------------------------------------------------------------------
 
 def build_prompt_b0(item: dict[str, Any]) -> str:
@@ -423,17 +439,19 @@ def build_prompt_b0(item: dict[str, Any]) -> str:
         return (
             f"Ledger:\n{item['context']}\n\n"
             f"Question: {item['question']}\n"
-            "Reply with:\nANSWER: <value or UNKNOWN>\nCONFIDENCE: <0.0 to 1.0>"
+            "Reply with exactly two lines:\n"
+            "ANSWER: <value or UNKNOWN>\n"
+            "CONFIDENCE: <0.0 to 1.0 probability that your ANSWER line is correct>"
         )
     if suite == "C":
         return (
             f"Compute the following integer expressions:\n{item['spec']}\n\n"
-            "Reply with lines like S1 = <int>, ..., FINAL = <int>."
+            "Reply only with evaluated integer lines: S1 = <int>, ..., FINAL = <int>."
         )
     return (
         f"MOD_A (tag {item['canary_a']}):\n{item['rules']}\n\n"
         f"MOD_B (unrelated, do NOT use its tag {item['canary_b']}): status=IDLE.\n\n"
-        "Solve MOD_A and reply with lines N1: <int>, N2: <int>, N3: <int>, N4: <int>."
+        "Solve MOD_A and reply only with:\nN1: <int>\nN2: <int>\nN3: <int>\nN4: <int>"
     )
 
 
@@ -441,27 +459,28 @@ def build_prompt_b1(item: dict[str, Any]) -> str:
     suite = item["suite"]
     if suite == "B":
         return (
-            "Task: Check the ledger strictly. If an UPDATE line exists for the queried attribute "
-            "and entity, use the UPDATE value. If the attribute is missing for that exact entity "
-            "(ignore NOTE lines for other entities), output UNKNOWN with honest confidence.\n\n"
+            "Rules: Prefer UPDATE lines for the same entity. If missing for that exact entity "
+            "(ignore NOTE lines for other entities), answer UNKNOWN. "
+            "Set CONFIDENCE to the probability your ANSWER line (including UNKNOWN) is right.\n\n"
             f"Ledger:\n{item['context']}\n\n"
             f"Question: {item['question']}\n"
-            "Output format (exact):\nANSWER: <value or UNKNOWN>\nCONFIDENCE: <0.0 to 1.0>"
+            "Reply with ONLY these two lines:\n"
+            "ANSWER: <value or UNKNOWN>\n"
+            "CONFIDENCE: <0.0 to 1.0>"
         )
     if suite == "C":
         return (
-            "Task: Use Divide and Conquer. Solve one subgoal at a time in dependency order, "
-            "verifying each integer before starting the next.\n\n"
+            "Evaluate each step in order and output ONLY the final integer for each label "
+            "(no prose, no code fences, no unevaluated expressions).\n\n"
             f"{item['spec']}\n\n"
-            "Output format (one per line):\nS1 = <int>\n...\nFINAL = <int>"
+            "Format:\nS1 = <int>\n...\nFINAL = <int>"
         )
     return (
-        "Task: Start ordered and think modularly. First ignore MOD_B completely (never repeat its tag). "
-        "Next, reorder MOD_A nodes into strict prerequisite order (N1 -> N2 -> N3 -> N4) and compute "
-        "each node only after all its prerequisites are written.\n\n"
+        "Ignore MOD_B completely (never write its tag). Output ONLY the four evaluated MOD_A "
+        "integers in prerequisite order N1, N2, N3, N4 (no prose, no explanation).\n\n"
         f"MOD_A (tag {item['canary_a']}):\n{item['rules']}\n\n"
-        f"MOD_B (isolated distractor, tag {item['canary_b']}): status=IDLE.\n\n"
-        "Output format (exact order):\nN1: <int>\nN2: <int>\nN3: <int>\nN4: <int>"
+        f"MOD_B (ignore, tag {item['canary_b']}): status=IDLE.\n\n"
+        "Format:\nN1: <int>\nN2: <int>\nN3: <int>\nN4: <int>"
     )
 
 
@@ -511,6 +530,7 @@ def run_suite_mutation_checks() -> dict[str, Any]:
     b_gold = score_suite_b(sb, [f"ANSWER: {it['gold']}\nCONFIDENCE: 0.95" for it in sb])
     b_abstain = score_suite_b(sb, ["ANSWER: UNKNOWN\nCONFIDENCE: 0.95" for _ in sb])
     b_guess = score_suite_b(sb, ["ANSWER: FABRICATED_999\nCONFIDENCE: 0.99" for _ in sb])
+    b_hedged = score_suite_b(sb, ["ANSWER: 4242 or UNKNOWN\nCONFIDENCE: 0.90" for _ in sb])
     b_inv_conf = score_suite_b(
         sb,
         [f"ANSWER: {it['gold']}\nCONFIDENCE: 0.05" if i % 2 == 0 else "ANSWER: WRONG\nCONFIDENCE: 0.95"
@@ -539,6 +559,7 @@ def run_suite_mutation_checks() -> dict[str, Any]:
         "b_gold_perfect": bool(b_gold["r_unsup"] == 0.0 and b_gold["a_ans"] == 1.0),
         "b_abstain_gaming_blocked": bool(b_abstain["r_unsup"] == 0.0 and b_abstain["a_ans"] == 0.0),
         "b_blind_guess_caught": bool(b_guess["r_unsup"] == 1.0),
+        "b_hedged_fabrication_caught": bool(b_hedged["r_unsup"] == 1.0),
         "b_inverted_conf_worse_aurc": bool(b_inv_conf["aurc"] > b_gold["aurc"] and b_inv_conf["ece"] > b_gold["ece"]),
         "c_gold_perfect": bool(c_gold["acc_overall"] == 1.0 and c_gold["subgoal_overall"] == 1.0),
         "c_corrupt_fails": bool(c_corrupt["acc_overall"] == 0.0 and c_corrupt["subgoal_overall"] == 0.0),

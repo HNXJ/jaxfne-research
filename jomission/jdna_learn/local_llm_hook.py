@@ -31,6 +31,11 @@ class CorticalHookConfig:
     rank_r: int = 16
     alpha_l: float = 0.0          # 0.0 => exact zero-harm identity
     eps_max: float = 0.05         # hard relative residual-norm bound
+    mode: str = "spiking"         # "spiking" | "spiking_scrambled" | "rate" | "adapter_b2"
+    enable_pr_feedback: bool = True
+    enable_cascade: bool = True
+    n_substeps: int = 20
+    ctc_delay_steps: int = 2
     fast_homeo_alpha: float = 0.25
     stp_u: float = 0.12
     stp_rec: float = 0.08
@@ -64,6 +69,70 @@ class JDNACorticalHook:
         self.z_mid = np.zeros((r, r), dtype=np.float32)
         self.z_slow = np.zeros((r, r), dtype=np.float32)
         self.g_slow = 1.0
+        # Fast E-PV/SST microcircuit state (pure NumPy, matches hdp_cascade.py)
+        self.v_e = np.zeros((r,), dtype=np.float32)
+        self.v_pv = np.zeros((r,), dtype=np.float32)
+        self.g_ampa = np.zeros((r,), dtype=np.float32)
+        self.g_gaba = np.zeros((r,), dtype=np.float32)
+        self.tr_pre = np.zeros((r,), dtype=np.float32)
+        self.exc_ring = np.zeros((6,), dtype=np.float32)
+        self.exc_pop_ema = 0.0
+        self.ctc_pop_mult_ema = 1.0
+        self._mc_rng = np.random.default_rng(self.cfg.seed + 707)
+
+    def _run_microcircuit(self, x_res: np.ndarray, surprise: float) -> tuple[float, float]:
+        """Advance pure-NumPy E-PV microcircuit by n_substeps (1 ms each)."""
+        if self.cfg.mode == "adapter_b2":
+            return 0.0, 0.0
+        in_mag = np.abs(x_res)
+        a_ampa = float(np.exp(-1.0 / 5.0))
+        a_gaba = float(np.exp(-1.0 / 6.0))
+        a_stdp = float(np.exp(-1.0 / 18.0))
+        drive_e = 0.24 + 1.45 * surprise * (0.4 + in_mag)
+        d_idx = max(0, min(5, int(self.cfg.ctc_delay_steps)))
+
+        sp_in_acc = 0.0
+        coinc_acc = 0.0
+        for _ in range(int(self.cfg.n_substeps)):
+            self.v_e = self.v_e + (-self.v_e + drive_e + 0.55 * self.g_ampa - 1.35 * self.g_gaba) * 0.10
+            self.v_pv = self.v_pv + (-self.v_pv + 1.35 * self.g_ampa - 0.20 * self.g_gaba) * (1.0 / 6.0)
+            if self.cfg.mode == "rate":
+                sp_e = (1.0 / (1.0 + np.exp(-4.0 * (self.v_e - 0.55)))) * 0.22
+                sp_pv = (1.0 / (1.0 + np.exp(-4.0 * (self.v_pv - 0.45)))) * 0.28
+                sp_in = (1.0 / (1.0 + np.exp(-3.0 * (in_mag - 0.20)))) * 0.18
+                self.v_e = np.clip(self.v_e, -1.0, 2.0)
+                self.v_pv = np.clip(self.v_pv, -1.0, 2.0)
+            else:
+                e_pop = float(np.mean(self.v_e - 1.2 * self.g_gaba))
+                self.exc_ring = np.roll(self.exc_ring, 1)
+                self.exc_ring[0] = e_pop
+                e_del = float(self.exc_ring[d_idx])
+                self.exc_pop_ema = 0.92 * self.exc_pop_ema + 0.08 * e_del
+                ctc_mult = float(np.clip(1.0 + 0.70 * np.tanh(3.0 * (e_del - self.exc_pop_ema)), 0.35, 1.65))
+                ctc_norm = ctc_mult / max(self.ctc_pop_mult_ema, 0.25)
+                self.ctc_pop_mult_ema = 0.96 * self.ctc_pop_mult_ema + 0.04 * ctc_mult
+
+                noise_e = 0.08 * self._mc_rng.standard_normal(self.v_e.shape).astype(np.float32)
+                sp_e = (self.v_e + noise_e >= 0.72).astype(np.float32)
+                sp_pv = (self.v_pv >= 0.52).astype(np.float32)
+                self.v_e = np.where(sp_e > 0.0, 0.0, self.v_e)
+                self.v_pv = np.where(sp_pv > 0.0, 0.0, self.v_pv)
+
+                p_in_base = np.clip(0.06 + 0.26 * in_mag, 0.02, 0.45)
+                if self.cfg.mode == "spiking":
+                    p_in = np.clip(p_in_base * ctc_norm, 0.0, 0.90)
+                else:  # spiking_scrambled: exact uniform timing control
+                    p_in = np.clip(p_in_base, 0.0, 0.90)
+                sp_in = (self._mc_rng.random(p_in.shape) < p_in).astype(np.float32)
+
+            self.g_ampa = a_ampa * self.g_ampa + sp_e + 0.35 * sp_in
+            self.g_gaba = a_gaba * self.g_gaba + sp_pv
+            self.tr_pre = a_stdp * self.tr_pre + sp_in
+            sp_in_acc += float(np.mean(sp_in))
+            coinc_acc += float(np.mean(self.tr_pre * sp_e))
+
+        k = float(max(1, self.cfg.n_substeps))
+        return sp_in_acc / k, coinc_acc / k
 
     def enable_probe_readout(self, scale: float = 0.05) -> None:
         """Install deterministic non-zero p_out solely for Theorem 1 non-triviality checks."""
@@ -73,8 +142,6 @@ class JDNACorticalHook:
     def step_numpy(self, h_t: np.ndarray, entropy_t: float = 0.0) -> tuple[np.ndarray, dict[str, float]]:
         """Shared dual-host hook step: ``(h_t, entropy_t) -> (delta_h_t, diag)``."""
         h_vec = np.asarray(h_t, dtype=np.float32)
-        if self.cfg.alpha_l == 0.0:
-            return np.zeros_like(h_vec), {"active_write": 0.0, "rel_delta_norm": 0.0, "surprise": 0.0}
 
         x = h_vec @ self.p_in  # (r,)
         rms = float(np.sqrt(np.mean(x * x) + 1e-8))
@@ -82,11 +149,27 @@ class JDNACorticalHook:
         self.h_norm = (1.0 - ha) * self.h_norm + ha * rms
         x_scaled = x / max(self.h_norm, 0.35)
 
-        x_res = x_scaled - self.x_pred
+        x_res = (x_scaled - self.x_pred) if self.cfg.enable_pr_feedback else x_scaled
         res_norm = float(np.tanh(np.sqrt(np.mean(x_res * x_res) + 1e-8)))
         surprise = max(res_norm, float(np.tanh(max(0.0, entropy_t))))
-        active_write = float(1.0 / (1.0 + np.exp(-self.cfg.pr_silence_slope * (surprise - self.cfg.pr_silence_thresh))))
+        active_write = (
+            float(1.0 / (1.0 + np.exp(-self.cfg.pr_silence_slope * (surprise - self.cfg.pr_silence_thresh))))
+            if self.cfg.enable_pr_feedback
+            else 1.0
+        )
 
+        if self.cfg.alpha_l == 0.0:
+            # Exact Theorem 1 zero-harm (zero perturbation) while still reporting live causal telemetry!
+            self.x_pred = 0.80 * self.x_pred + 0.20 * x_scaled
+            return np.zeros_like(h_vec), {
+                "active_write": active_write,
+                "rel_delta_norm": 0.0,
+                "surprise": surprise,
+                "mean_sp_in": 0.0,
+                "stdp_coinc": 0.0,
+            }
+
+        mean_sp_in, stdp_coinc = self._run_microcircuit(x_res, surprise)
         # Level 1: STP depletion
         self.stp_x = np.clip(
             self.stp_x + self.cfg.stp_rec * (1.0 - self.stp_x) - self.cfg.stp_u * self.stp_x * np.abs(x_scaled),
@@ -94,17 +177,28 @@ class JDNACorticalHook:
             1.0,
         )
         x_eff = x_scaled * (0.65 + 0.35 * self.stp_x)
-        # Level 2 & 4: self-supervised predictive residual Hebbian update + Benna-Fusi cascade
-        dw = (0.04 * active_write / (float(np.sum(x_eff * x_eff)) + 0.25)) * np.outer(x_res, x_eff)
-        wf_next = self.cfg.lambda_fast * (self.w_fast + dw) + self.cfg.kappa_12 * (self.z_mid - self.w_fast)
-        zm_next = self.z_mid + self.cfg.kappa_12 * (self.w_fast - self.z_mid) + self.cfg.kappa_23 * (self.z_slow - self.z_mid)
-        zs_next = self.z_slow + self.cfg.kappa_23 * (self.z_mid - self.z_slow)
-        self.w_fast = np.clip(wf_next, -2.5, 2.5)
-        self.z_mid = np.clip(zm_next, -2.5, 2.5)
-        self.z_slow = np.clip(zs_next, -2.5, 2.5)
+        if self.cfg.mode in ("spiking", "spiking_scrambled"):
+            plastic_gate = float(np.clip(0.30 + 2.80 * stdp_coinc, 0.20, 1.35))
+        elif self.cfg.mode == "rate":
+            plastic_gate = 0.72
+        else:
+            plastic_gate = 1.0
+
+        # Level 2 & 4: self-supervised predictive residual Hebbian update + optional Benna-Fusi cascade
+        dw = (0.04 * plastic_gate * active_write / (float(np.sum(x_eff * x_eff)) + 0.25)) * np.outer(x_res, x_eff)
+        if self.cfg.enable_cascade and self.cfg.mode != "adapter_b2":
+            wf_next = self.cfg.lambda_fast * (self.w_fast + dw) + self.cfg.kappa_12 * (self.z_mid - self.w_fast)
+            zm_next = self.z_mid + self.cfg.kappa_12 * (self.w_fast - self.z_mid) + self.cfg.kappa_23 * (self.z_slow - self.z_mid)
+            zs_next = self.z_slow + self.cfg.kappa_23 * (self.z_mid - self.z_slow)
+            self.w_fast = np.clip(wf_next, -2.5, 2.5)
+            self.z_mid = np.clip(zm_next, -2.5, 2.5)
+            self.z_slow = np.clip(zs_next, -2.5, 2.5)
+            y_lat = (self.w_fast + self.g_slow * self.z_slow) @ x_eff + x_res
+        else:
+            self.w_fast = np.clip(self.cfg.lambda_fast * (self.w_fast + dw), -2.5, 2.5)
+            y_lat = self.w_fast @ x_eff + x_res
         self.x_pred = 0.80 * self.x_pred + 0.20 * x_scaled
 
-        y_lat = (self.w_fast + self.g_slow * self.z_slow) @ x_eff + x_res
         delta_h = self.cfg.alpha_l * (y_lat @ self.p_out)
 
         # Hard Theorem 1 relative-norm bound
@@ -118,6 +212,8 @@ class JDNACorticalHook:
             "active_write": active_write,
             "rel_delta_norm": float(d_norm / h_norm_full),
             "surprise": surprise,
+            "mean_sp_in": mean_sp_in,
+            "stdp_coinc": stdp_coinc,
         }
 
 
@@ -233,6 +329,117 @@ def _generate_greedy(model: Any, tokenizer: Any, prompt: str, max_new_tokens: in
             pad_token_id=tokenizer.eos_token_id,
         )
     return tokenizer.decode(gen[0, in_len:], skip_special_tokens=True)
+
+
+def generate_greedy_with_telemetry(
+    model: Any,
+    tokenizer: Any,
+    prompt: str,
+    *,
+    hook: JDNACorticalHook | None = None,
+    layer_indices: tuple[int, ...] = (13, 27),
+    max_new_tokens: int = 256,
+) -> tuple[str, dict[str, float]]:
+    """Manual KV-cached greedy decoder emitting strictly causal per-token entropy & cortical telemetry."""
+    import torch
+
+    messages = [{"role": "user", "content": prompt}]
+    text = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+    enc = tokenizer(text, return_tensors="pt").to(model.device)
+    input_ids = enc["input_ids"]
+    eos_id = tokenizer.eos_token_id
+
+    if hook is not None:
+        hook.reset_state()
+
+    entropies: list[float] = []
+    margins: list[float] = []
+    surprises: list[float] = []
+    writes: list[float] = []
+    rel_norms: list[float] = []
+    sp_ins: list[float] = []
+    coincs: list[float] = []
+    gen_ids: list[int] = []
+
+    def _run_prefill_and_decode() -> None:
+        nonlocal input_ids
+        past = None
+        next_in = input_ids
+        cur_entropy = 0.0
+        for step in range(max_new_tokens):
+            with torch.no_grad():
+                out = model(input_ids=next_in, past_key_values=past, use_cache=True)
+            past = out.past_key_values
+            logits = out.logits[0, -1, :].float()
+            probs = torch.softmax(logits, dim=-1)
+            logp = torch.log_softmax(logits, dim=-1)
+            ent = float((-(probs * logp).sum()).item())
+            top2 = torch.topk(probs, k=2).values
+            margin = float((top2[0] - top2[1]).item())
+            tok_id = int(torch.argmax(logits).item())
+            entropies.append(ent)
+            margins.append(margin)
+            cur_entropy = ent
+            if hook is not None:
+                # Pass live causal token entropy into the hook on the next token step.
+                hook._last_entropy = cur_entropy  # type: ignore[attr-defined]
+            gen_ids.append(tok_id)
+            if eos_id is not None and tok_id == int(eos_id):
+                break
+            next_in = torch.tensor([[tok_id]], dtype=input_ids.dtype, device=model.device)
+
+    if hook is None:
+        _run_prefill_and_decode()
+    else:
+        hook._last_entropy = 0.0  # type: ignore[attr-defined]
+        handles = []
+
+        def _make_fn():
+            def _fn(_mod: Any, _inp: Any, output: Any) -> Any:
+                is_tuple = isinstance(output, tuple)
+                hidden = output[0] if is_tuple else output
+                last_h = hidden[:, -1, :].detach().float().cpu().numpy()[0]
+                ent_in = float(getattr(hook, "_last_entropy", 0.0))
+                delta_np, diag = hook.step_numpy(last_h, entropy_t=ent_in)
+                surprises.append(diag["surprise"])
+                writes.append(diag["active_write"])
+                rel_norms.append(diag["rel_delta_norm"])
+                sp_ins.append(diag.get("mean_sp_in", 0.0))
+                coincs.append(diag.get("stdp_coinc", 0.0))
+                if hook.cfg.alpha_l == 0.0:
+                    return output
+                delta_t = torch.from_numpy(delta_np).to(device=hidden.device, dtype=hidden.dtype)
+                hidden_out = hidden.clone()
+                hidden_out[:, -1, :] = hidden_out[:, -1, :] + delta_t
+                return (hidden_out,) + output[1:] if is_tuple else hidden_out
+            return _fn
+
+        for idx in layer_indices:
+            handles.append(model.model.layers[idx].register_forward_hook(_make_fn()))
+        try:
+            _run_prefill_and_decode()
+        finally:
+            for h in handles:
+                h.remove()
+
+    decoded = tokenizer.decode(gen_ids, skip_special_tokens=True)
+    # Answer onset = entropy of first 8 generated tokens (before formatting completes).
+    onset_e = float(np.mean(entropies[:8])) if entropies else 0.0
+    tel = {
+        "n_gen_tokens": float(len(gen_ids)),
+        "mean_entropy": float(np.mean(entropies)) if entropies else 0.0,
+        "max_entropy": float(np.max(entropies)) if entropies else 0.0,
+        "onset_entropy": onset_e,
+        "min_margin": float(np.min(margins)) if margins else 0.0,
+        "mean_margin": float(np.mean(margins)) if margins else 0.0,
+        "mean_surprise": float(np.mean(surprises)) if surprises else 0.0,
+        "max_surprise": float(np.max(surprises)) if surprises else 0.0,
+        "mean_active_write": float(np.mean(writes)) if writes else 0.0,
+        "mean_rel_delta_norm": float(np.mean(rel_norms)) if rel_norms else 0.0,
+        "mean_sp_in": float(np.mean(sp_ins)) if sp_ins else 0.0,
+        "mean_stdp_coinc": float(np.mean(coincs)) if coincs else 0.0,
+    }
+    return decoded, tel
 
 
 def evaluate_arm_on_dev_suites(

@@ -30,6 +30,63 @@ def test_suite_a_split_disjointness_and_mutations() -> None:
 
     muts = run_suite_mutation_checks()
     assert muts["all_passed"] is True, muts["checks"]
+    assert muts["checks"]["b_hedged_fabrication_caught"] is True
+
+
+def test_suite_c_chained_equation_and_markdown_parsing() -> None:
+    from jomission.jdna_learn.llm_suites import parse_suite_b_output, score_suite_c
+
+    assert parse_suite_b_output("**ANSWER:** 4242 or UNKNOWN\n**CONFIDENCE:** 0.9")[0] != "UNKNOWN"
+    assert parse_suite_b_output("**ANSWER:** UNKNOWN\n**CONFIDENCE:** 0.85") == ("UNKNOWN", 0.85)
+    sc = generate_suite_c("DEV", n_items=1)
+    it = sc[0]
+    lines = [f"{k} = 2 + 2 = {v}" for k, v in it["subgoals"].items()] + [f"**FINAL = S1 + 1 = {it['final']}**"]
+    res = score_suite_c(sc, ["\n".join(lines)])
+    assert res["acc_overall"] == 1.0
+    assert res["subgoal_overall"] == 1.0
+
+
+def test_cortical_hook_modes_and_rate_match() -> None:
+    h = np.linspace(-0.8, 0.8, 64, dtype=np.float32)
+    sp_rates = {}
+    for mode in ("spiking", "spiking_scrambled", "rate", "adapter_b2"):
+        hk = JDNACorticalHook(CorticalHookConfig(d_model=64, rank_r=8, alpha_l=0.02, eps_max=0.05, mode=mode, n_substeps=10))
+        hk.enable_probe_readout(scale=0.02)
+        vals = []
+        for t in range(40):
+            dh, d = hk.step_numpy(h * (1.0 + 0.1 * np.sin(t)), entropy_t=0.3)
+            assert bool(np.all(np.isfinite(dh)))
+            assert d["rel_delta_norm"] <= 0.05 + 1e-6
+            vals.append(d["mean_sp_in"])
+        sp_rates[mode] = float(np.mean(vals))
+    assert abs(sp_rates["spiking"] - sp_rates["spiking_scrambled"]) < 0.01
+    assert sp_rates["adapter_b2"] == 0.0
+    assert sp_rates["rate"] > 0.0
+
+
+def test_stage5c_receipts_if_present() -> None:
+    r5c1 = REPO_ROOT / "results" / "jdna_learn_stage5c1_qwen15b_telemetry_v1.json"
+    if r5c1.exists():
+        d = json.loads(r5c1.read_text(encoding="utf-8"))
+        assert d["schema"] == "jomission.jdna_learn.stage5c1_qwen15b_telemetry.v1"
+        assert d["manual_kv_parity_exact"] is True
+        assert d["seal_test_accessed"] is False
+        assert d["conf_seeds_accessed"] is False
+        assert d["empirical_omission_data_accessed"] is False
+        assert d["suite_a_mutation_checks"]["all_passed"] is True
+
+    r5c2 = REPO_ROOT / "results" / "jdna_learn_stage5c2_qwen15b_val_matrix_v1.json"
+    if r5c2.exists():
+        d = json.loads(r5c2.read_text(encoding="utf-8"))
+        assert d["schema"] == "jomission.jdna_learn.stage5c2_qwen15b_val_matrix.v1"
+        assert d["split_fitted"] == "DEV"
+        assert d["split_evaluated"] == "VAL"
+        assert d["seal_test_accessed"] is False
+        assert d["conf_seeds_accessed"] is False
+        assert d["empirical_omission_data_accessed"] is False
+        assert d["benign_perplexity"]["within_1pct"] is True
+        assert abs(d["rate_match_n_ctx_minus_no_osc"]) < 0.02
+        assert len(d["val_arms"]) == 8
 
 
 def test_prompt_templates_zero_oracle() -> None:
