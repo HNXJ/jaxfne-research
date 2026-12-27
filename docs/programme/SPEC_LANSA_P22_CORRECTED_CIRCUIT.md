@@ -18,7 +18,7 @@ processor. No parameter is fitted to a spectrum. P5 to P21 keep their records.
 | arm | change |
 |---|---|
 | base | none (P21 arm B) |
-| density_flat | every cell type at the same density at all depths, column totals per type kept; the number of inputs per cell follows. The narrow gaps between the model's layers stay empty. |
+| density_flat | every cell type at the same density at all depths, column totals per type kept; the number of inputs per cell follows. The narrow gaps between the model's layers stay empty. This is a moderate change: per mm of depth, excitatory cells fall by about 27% in the middle layer and rise by about 22% (superficial) and 13% (deep). |
 | one_type | PV, SST and VIP cells made alike: one inhibitory time course (6 ms) at equal charge, inputs spread over the same stretch of dendrite (0 to 0.95), the PV membrane for all. The change of input site is part of this removal. Who connects to whom and the rate targets stay. |
 | density_flat_one_type | both |
 | ..._same_dendrites | each of the four above seen through one dendrite distribution in all layers; completes the 2 x 2 x 2 |
@@ -40,7 +40,7 @@ Intervals are 95% t intervals over the 8 seeds, paired where arms are compared.
 
 | id | question | rule |
 |---|---|---|
-| C0 | Which components does the motif need? | Remove one (density_flat, one_type, same_dendrites). Each gradient (`r_ab`, `r_gm40`) is read alone, for the network and for uncoupled noise. It must be present in base (interval above zero with both operators), else "not present in base". **Needed**: with both operators its interval is no longer above zero and its paired change from base is below zero. **Strengthens**: the change is below zero with both, but it is not lost with both. Otherwise not shown. Control, per source: with all three removed at least one gradient present in base must be lost. If not, the three are not jointly necessary in this model; layer-specific connections, rate targets, excitatory input sites and layer thickness remain and would have to carry the rest. |
+| C0 | Which components does the motif need? | Remove one (density_flat, one_type, same_dendrites). Each gradient (`r_ab`, `r_gm40`) is read alone, for the network and for uncoupled noise. It must be present in base (interval above zero with both operators), else "not present in base". **Needed**: with both operators its interval is no longer above zero and its paired change from base is below zero. **Strengthens**: the change is below zero with both, but it is not lost with both. Otherwise not shown. Control, per source: with all three removed at least one gradient present in base must come out as "needed", that is lost and below base. If not, the three are not jointly necessary in this model; layer-specific connections, rate targets, excitatory input sites and layer thickness remain and would have to carry the rest. |
 | C1 | Does recurrence improve the match to V1? (exploratory in P21) | base, `ssim_V1`, network minus passive: improves if the interval is above zero with both operators |
 | C2 | Do both gradients repeat with free dendrites? | base: intervals of `r_ab` and `r_gm40` above zero with both operators |
 | C3 | Which features change the map? | `ssim_100`, arm minus base, line source, five arms from same_dendrites to delays_shuffled; two-sided paired t, Holm over five; "changes the map" if p < 0.05. The point source is reported beside it. |
