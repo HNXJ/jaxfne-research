@@ -93,7 +93,19 @@ Five seeds (1001 to 1005). Soma positions, wiring and input differ between seeds
 
 **R0 fails: P21 does not reproduce P18.** The rule: each score within 0.05 of P18. Of nine scores, six are. For seed 1002 `r_gm40` is 0.30 lower and SSIM 0.08 lower; for seed 1003 `r_gm40` is 0.06 higher. By the rule nothing in P21 is compared with P18.
 
-**The cause is unknown.** v6.1 uses P18, so P18's single-seed scores should not be quoted as reproducible until this is settled. Two things may contribute, neither shown: P18 ran on another system with a GPU and P21 on a CPU; and one probe's `r_gm40` is unstable in this circuit. A new time step, which also redraws the input, moves it by up to 0.20 for the same seed. Two fewer calibration steps moved it by up to 0.12 within P18. `scripts/run_lansa_p21_r0_diagnostic.py` (e) will test whether P21's code is the reason and how much one column varies with its input; it has not run yet.
+**P21's code is not the reason; the system it ran on is.** `scripts/run_lansa_p21_r0_diagnostic.py` (e, run 2026-12-27) ran P18's own code, unchanged since P18 was recorded and with the same JaxFNE version, for seeds 1001 to 1003 on the computer that ran P21. All nine scores equal P21's to within 2e-8. The stored P18 values came from another system with a GPU. Which part matters (processor, operating system or package builds) was not separated.
+
+**One column's score also varies much with its input.** The column of seed 1002 was run with five other input draws, everything else unchanged. With the original draw, that gives six values:
+
+| Score, central probe | P21 | Range over six draws (SD) | P18, stored |
+|---|---|---|---|
+| `r_ab` | 0.97 | 0.94 to 0.98 (0.01) | 0.96 |
+| `r_gm40` | 0.14 | 0.14 to 0.35 (0.08) | 0.44 |
+| SSIM | 0.27 | 0.27 to 0.35 (0.03) | 0.35 |
+
+P21's `r_gm40` for this seed is the lowest of the six, and the stored P18 value lies above all of them. The largest difference between two draws is 0.21, against a gap of 0.30 to P18. Six draws are too few to say whether the stored value is unusual. The mean of seven probes varies less (SD 0.05 for `r_gm40`, 0.02 for SSIM).
+
+For v6.1 this means: the P18 scores of single seeds hold for the system they were computed on and should not be quoted as reproducible elsewhere. The means over the three seeds move less: stored and recomputed, `r_ab` is 0.94 and 0.93, `r_gm40` 0.37 and 0.31 and SSIM 0.35 and 0.33. R0 stays failed, and nothing in P21 is compared with P18.
 
 **R3 fails at 0.05 ms.** The declared rule: "A1 and A05 against A: mean rates within 10% per population, and paired score differences below 0.05 in size." A uses 0.2 ms. The collecting script applies the second part to the mean of the paired differences.
 

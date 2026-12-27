@@ -36,11 +36,13 @@ The check for a leak found none: without the slow memory, `s_A` is +0.002 [−0.
 | `c_B` after mixed learning | +0.316 | +0.358 |
 | `c_B`, blocks minus mixed | +0.614 | +0.354 |
 
-With `AAAB` learned last, the gain of `c_A` over mixed learning is +0.133, −0.015, +0.009, +0.017; with `AAAA` last it is +0.363, +0.366, +0.309, +0.370. So `c_A` is positive in every seed, but that the pointing towards A was itself learned is seen only when `AAAA` was learned last, apart from one seed. The design check of the plan (section 2) expected this. Its p over all eight seeds is 0.023; it was not required for the claim.
+With `AAAB` learned last, the gain of `c_A` over mixed learning is +0.133, −0.015, +0.009, +0.017; with `AAAA` last it is +0.363, +0.366, +0.309, +0.370. So `c_A` is positive in every seed, but that the pointing towards A was itself learned is seen only when `AAAA` was learned last, apart from one seed. The design check of the plan (section 2) expected this. Its p over all eight seeds is 0.023; it was not required for the claim. The gain towards B depends on the order as well, but is large in both halves.
 
 **More than half of the difference along A needs no learned context.** Mixed learning gives `s_A` = +0.330, 56% of the +0.587 after blocks. Along B it gives +0.032 of +0.453.
 
-**The predictions are partial.** Mean predicted force along A, B on omitted trials:
+**The control has a limit.** In the test blocks the slow memory of B sits nearer its extremes than during mixed learning. The control removes an effect of the memory only as far as mixed learning has shaped the response to such states (plan, section 4).
+
+**The predictions are partial.** The claims are about the predicted force, not about the size of the motor response (`d_A`, `d_B` below). Mean predicted force along A, B on omitted trials:
 
 | Condition | after `AAAA` | after `AAAB` |
 |---|---|---|
@@ -52,9 +54,9 @@ With `AAAB` learned last, the gain of `c_A` over mixed learning is +0.133, −0.
 
 After `AAAA` the push due is predicted at 25% of its size, and B, which is not due, at 16%. After `AAAB` the values are 35% for B and 2% for A.
 
-**The intervals cover random draws of one model, not other models.** Between seeds the connections and their weights, the input weights of the cells, the noise, the places of the omitted trials and the order of the mixed trials differ; odd seeds begin with `AAAB`, even ones with `AAAA`. Cell numbers, cell and synapse constants, connection probability, weight ranges, memory time constants, learning rule and session design are the same in all eight. The intervals say nothing about how the result depends on these.
+**The intervals cover random draws of one model, not other models.** Between seeds the connections and their weights, the input weights of the cells, the noise, the places of the omitted trials and the order of the mixed trials differ; odd seeds begin with `AAAB`, even ones with `AAAA`. Cell numbers, cell and synapse constants, connection probability, weight ranges, memory time constants, learning rule and session design are the same in all eight. The intervals say nothing about how the result depends on these. The gains of `c_A` over mixed learning fall into two groups by block order, so their t interval is only a rough summary.
 
-**The claims do not cover HN's design with cue and push.** There, described without a claim: `s_A` +0.261 [+0.183, +0.340] and `s_B` +0.176 [+0.142, +0.209], both larger than after mixed learning, but the prediction after `AAAA` does not point to A (`c_A` +0.027 [−0.052, +0.107]).
+**The claims do not cover HN's design with cue and push.** There, described without a claim: `s_A` +0.261 [+0.183, +0.340] and `s_B` +0.176 [+0.142, +0.209], both larger than after mixed learning, but the prediction after `AAAA` is not shown to point to A (`c_A` +0.027 [−0.052, +0.107]).
 
 ## The run
 
