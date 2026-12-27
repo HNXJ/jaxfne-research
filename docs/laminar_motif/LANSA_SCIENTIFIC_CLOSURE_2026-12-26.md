@@ -60,7 +60,7 @@ Passive model, macaque counts, central probe. Median over geometries and share p
 
 With the guide-tube reference (−0.80) the line source does worse: median `r_ab` −0.30 (17%) as published and −0.11 (40%) with ended cables at 1.75 mm.
 
-Under the point operator, ending the cables at −0.60 at 1.0 mm removes gamma, and correcting the depth as well restores it. Under the line source gamma stays; alpha/beta is positive in every geometry at 1.0 mm, but not reliably once the depth is corrected too.
+Under the point operator, ending the cables at −0.60 at 1.0 mm removes gamma, and correcting the depth as well restores it. Under the line source gamma stays; alpha/beta is positive in every geometry at 1.0 mm with those cables, but not reliably once the depth is corrected too.
 
 **The declared rule for Q3 fails.** It asked for positive medians and a median SSIM within 0.05 of the 1.0 mm value. The SSIM differences are −0.051 (line source, published lengths), +0.052 (line source, scaled lengths), +0.16 and +0.20 (point operator). Three of the four are increases, but the rule was two-sided.
 
