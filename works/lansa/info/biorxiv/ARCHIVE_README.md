@@ -37,7 +37,6 @@ The archive records what was run; it is not a package that repeats every run. Th
 | `run_lansa_p8_scientific_closure.py` | asks git for the commit after its runs and, outside a git checkout, stops before it saves anything; run `git init` and `git commit --allow-empty -m archive` in this folder first |
 | `run_lansa_p9_campbell_anatomy.py`, `build_lansa_v6_p17_figures.py` | save figures into folders of older versions; create `paper/_archive/jomission_lansa_v5/figures/` and `paper/jomission_lansa_v6/figures/` first |
 | `P14`, `P16`, `P17a`, `P17b`, `P17c`, `P18`, `P19` | start their runs through a queue program of our GPU machine that is in neither place. `--seed N` (`P14`, `P16`, `P17b`, `P17c`, `P19`) or `--worker` (`P17a`, `P18`) starts one run without it; `P14` needs `--calibrate-ext` once before that. `P14`, `P16`, `P17b`, `P17c` and `P19` keep unfinished work in a folder set by `CKPT_DIR`, which has to be changed |
-| `build_lansa_v6_1.py` | reads manuscript version 6, which is only in the history of the repository (commit `fc99b63e`) |
 | `build_lansa_v6_2_figures.py` | reads `lansa_lfp_Y.json`, which is left out |
 | `build_lansa_archive.py`, `build_lansa_biorxiv_upload.py` | made this archive and the upload PDF; need the repository |
 | `extract_chen2023_anatomy.py` | reads the tables of Chen et al. from folders on our machine; set others with `--source-dir` and `--portal-csv` |
