@@ -1,0 +1,15 @@
+{
+ "boot_unix": 1798334932,
+ "device": "cpu:0",
+ "empirical_omission_data_accessed": false,
+ "head": "0c9d685ee040b03e7d62e4bb68b102480575ecc0",
+ "jax": "0.11.2",
+ "jaxfne": "0.5.19",
+ "matmul_precision": "highest",
+ "omission_firewall_preserved": true,
+ "python": "3.13.16",
+ "schema": "om_spk2b_repeat_v1",
+ "seal_commit": "0c9d685ee040b03e7d62e4bb68b102480575ecc0",
+ "sha256": "969e9283978ed8f8f2aa61db91841206eef98ca909f34729d8a2d91e6921966c",
+ "trials": 68
+}
