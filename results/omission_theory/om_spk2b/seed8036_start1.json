@@ -1,0 +1,14 @@
+{
+ "boot_unix": 1798334932,
+ "device": "cpu:0",
+ "empirical_omission_data_accessed": false,
+ "head": "95907e27bbe77273752b269a08b67649c30d6ae7",
+ "jax": "0.11.2",
+ "jaxfne": "0.5.19",
+ "matmul_precision": "highest",
+ "omission_firewall_preserved": true,
+ "python": "3.13.16",
+ "seal_commit": "0c9d685ee040b03e7d62e4bb68b102480575ecc0",
+ "seed": 8036,
+ "started_utc": "2026-12-27T08:44:00Z"
+}
