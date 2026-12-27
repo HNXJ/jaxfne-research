@@ -4099,6 +4099,11 @@
    "path": "results/jdna_learn_stage5c4_qwen15b_val_v3.json",
    "blob": "ce15ed519c33f722f5d1a8d0e9bfed39c178d9b0",
    "sealed_in": "b33413e8"
+  },
+  {
+   "path": "results/jdna_learn_step_numpy_ref_v1.json",
+   "blob": "041df84f5e64a5f75914ce778b3c4ac238e605e3",
+   "sealed_in": "e85b8457"
   }
  ]
 }
