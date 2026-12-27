@@ -90,7 +90,7 @@ P21 R1, R2 and R4 use one setting: 1.75 mm, published cable lengths, pia at −0
 
 Five seeds (1001 to 1005), each with its own wiring, geometry and input. Scores are for the mean of seven probes, pial reference, with 95% t intervals. Four rules were read on the same five seeds, without correction.
 
-**R0 fails: P21 does not reproduce P18.** Of nine scores, six are within 0.05. For seed 1002 `r_gm40` is 0.30 lower and SSIM 0.08 lower; for seed 1003 `r_gm40` is 0.06 higher. By the declared rule nothing in P21 is compared with P18. The cause is not known. P18 ran on a GPU and P21 on a processor, and one probe's `r_gm40` is unstable in this circuit: changing only the time step moves it by up to 0.20 for the same seed, and two fewer calibration steps moved it by up to 0.12 within P18. `scripts/run_lansa_p21_r0_diagnostic.py` (e) will run P18's own code on the same processor; it has not run yet.
+**R0 fails: P21 does not reproduce P18.** Of nine scores, six are within 0.05. For seed 1002 `r_gm40` is 0.30 lower and SSIM 0.08 lower; for seed 1003 `r_gm40` is 0.06 higher. By the declared rule nothing in P21 is compared with P18. The cause is not known. P18 ran on a GPU and P21 on a CPU, and one probe's `r_gm40` is unstable in this circuit: changing only the time step moves it by up to 0.20 for the same seed, and two fewer calibration steps moved it by up to 0.12 within P18. `scripts/run_lansa_p21_r0_diagnostic.py` (e) will run P18's own code on the same CPU; it has not run yet.
 
 **R3 fails at 0.05 ms.** Against 0.2 ms, rates fall by up to 8% at 0.1 ms and by up to 14% at 0.05 ms (deep PV; superficial PV 12%). Mean scores change by at most 0.04, but the intervals of the `r_gm40` changes reach ±0.12. Rates of this circuit at 0.2 ms are therefore not converged. The corrected circuit was not tested.
 
@@ -104,7 +104,7 @@ Five seeds (1001 to 1005), each with its own wiring, geometry and input. Scores 
 
 - **R1, not determined.** Network minus self in SSIM: −0.01 [−0.07, 0.06] with the line source and −0.07 [−0.11, −0.03] with the point operator.
 - **R2, met.** Both bands are positive with both operators.
-- **R4, not shown.** Superficial theta is 0.00 [−0.12, 0.12] log10 units with the line source and the same with the point operator; the recordings have +0.10. The interval includes +0.10, so five seeds do not exclude it.
+- **R4, not shown.** Superficial theta is 0.00 [−0.12, 0.12] log10 units with the line source and 0.00 [−0.13, 0.13] with the point operator; the recordings have +0.10. The interval includes +0.10, so five seeds do not exclude it.
 
 Exploratory:
 
