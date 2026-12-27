@@ -803,8 +803,9 @@ def _extract_portfolio_dashboard(repo: Path, sources: dict[str, str]) -> dict[st
         **_series_summary_stats(agsdr_b),
     })
 
-    int_10 = track("works/integrated/data/integrated_0519_10seed_reproducibility.json")
-    if "per_seed" in int_10 and int_10["per_seed"] and "Baseline_E_hz" in int_10["per_seed"][0]:
+    int_path = repo / "works/integrated/data/integrated_0519_10seed_reproducibility.json"
+    int_10 = track("works/integrated/data/integrated_0519_10seed_reproducibility.json") if int_path.is_file() else None
+    if int_10 is not None and "per_seed" in int_10 and int_10["per_seed"] and "Baseline_E_hz" in int_10["per_seed"][0]:
         int_vals = [row["Baseline_E_hz"] for row in int_10["per_seed"]]
         repro_datasets.append({
             "id": "integrated_baseline_e_hz",
@@ -820,18 +821,21 @@ def _extract_portfolio_dashboard(repo: Path, sources: dict[str, str]) -> dict[st
     scz_m1m4 = track("results/lansa_scz/scz_m1_m4_discrimination_v1.json")
     scz_m2b = track("results/lansa_scz/scz_m2b_dual_ampa_nmda_v1.json")
     scz_m3b = track("results/lansa_scz/scz_m3b_density_factorial_v1.json")
-    oed_10 = track("works/biophys-oed/data/biophys_oed_0519_10seed_reproducibility.json")
+    oed_path = repo / "works/biophys-oed/data/biophys_oed_0519_10seed_reproducibility.json"
+    oed_10 = track("works/biophys-oed/data/biophys_oed_0519_10seed_reproducibility.json") if oed_path.is_file() else None
     agsdr_p5e = track("results/agsdr/agsdr_p5e_beat_all_validation_v1.json")
-    jdna_5c4 = track("results/jdna_learn_stage5c4_qwen15b_val_v3.json")
+    jdna_5c4_path = repo / "results/jdna_learn_stage5c4_qwen15b_val_v3.json"
+    jdna_5c4 = track("results/jdna_learn_stage5c4_qwen15b_val_v3.json") if jdna_5c4_path.is_file() else None
 
     oed_domains = []
-    for dname, dval in sorted(oed_10.get("domains", {}).items()):
-        summ = dval.get("summary", {})
-        oed_domains.append({
-            "domain": dname,
-            "lm_e_r2_mean": round(float(summ["lm_e_r2"]["mean"]), 4) if "lm_e_r2" in summ else None,
-            "lm_pv_r2_mean": round(float(summ["lm_pv_r2"]["mean"]), 4) if "lm_pv_r2" in summ else None,
-        })
+    if oed_10 is not None:
+        for dname, dval in sorted(oed_10.get("domains", {}).items()):
+            summ = dval.get("summary", {})
+            oed_domains.append({
+                "domain": dname,
+                "lm_e_r2_mean": round(float(summ["lm_e_r2"]["mean"]), 4) if "lm_e_r2" in summ else None,
+                "lm_pv_r2_mean": round(float(summ["lm_pv_r2"]["mean"]), 4) if "lm_pv_r2" in summ else None,
+            })
 
     scz_pv_sst_sum = scz_10["paired_pv_minus_sst_summary"]["sup_deep_gamma_ratio"]
     agsdr_mlp_bars = []
@@ -866,11 +870,12 @@ def _extract_portfolio_dashboard(repo: Path, sources: dict[str, str]) -> dict[st
             "m1_m4_spont_arms": scz_m1m4_arms,
         },
         "s6_biophys_oed": {
-            "passed": bool(oed_10.get("passed", False)),
-            "snr_db": float(oed_10.get("snr_db", 0.0)),
-            "max_abs_delta_meg_T": float(oed_10["permutation_nullity"]["max_abs_delta_meg_T"]),
-            "max_abs_delta_eeg_V": float(oed_10["permutation_nullity"]["max_abs_delta_eeg_V"]),
-            "unit_spike_disagreement_frac": round(float(oed_10["permutation_nullity"]["unit_spike_disagreement_frac"]), 4),
+            "available": oed_10 is not None,
+            "passed": bool(oed_10.get("passed", False)) if oed_10 is not None else None,
+            "snr_db": float(oed_10.get("snr_db", 0.0)) if oed_10 is not None else None,
+            "max_abs_delta_meg_T": float(oed_10["permutation_nullity"]["max_abs_delta_meg_T"]) if oed_10 is not None else None,
+            "max_abs_delta_eeg_V": float(oed_10["permutation_nullity"]["max_abs_delta_eeg_V"]) if oed_10 is not None else None,
+            "unit_spike_disagreement_frac": round(float(oed_10["permutation_nullity"]["unit_spike_disagreement_frac"]), 4) if oed_10 is not None else None,
             "domains": oed_domains,
         },
         "s7_agsdr": {
@@ -882,15 +887,17 @@ def _extract_portfolio_dashboard(repo: Path, sources: dict[str, str]) -> dict[st
             "p5e_mlp_arms": agsdr_mlp_bars,
         },
         "s8_integrated_jdna": {
-            "max_kirchhoff_error_nA": float(int_10.get("max_kirchhoff_error_nA", 0.0)),
-            "radial_meg_nullity_passed": bool(int_10["radial_meg_eeg_check"]["radial_nullity_passed"]),
-            "baseline_e_hz_mean": round(float(int_10["summary"]["Baseline_E_hz"]["mean"]), 3),
-            "baseline_pv_hz_mean": round(float(int_10["summary"]["Baseline_PV_hz"]["mean"]), 3),
-            "jdna_5c4_model_id": str(jdna_5c4.get("model_id", "")),
-            "jdna_5c4_b0_ppl": round(float(jdna_5c4["benign_perplexity"]["b0"]), 4),
-            "jdna_5c4_n_ctx_ppl": round(float(jdna_5c4["benign_perplexity"]["n_ctx"]), 4),
-            "jdna_5c4_rel_change_pct": round(100.0 * float(jdna_5c4["benign_perplexity"]["rel_change"]), 4),
-            "jdna_5c4_peak_vram_gb": float(jdna_5c4.get("peak_vram_gb", 0.0)),
+            "available": int_10 is not None,
+            "max_kirchhoff_error_nA": float(int_10.get("max_kirchhoff_error_nA", 0.0)) if int_10 is not None else None,
+            "radial_meg_nullity_passed": bool(int_10["radial_meg_eeg_check"]["radial_nullity_passed"]) if int_10 is not None else None,
+            "baseline_e_hz_mean": round(float(int_10["summary"]["Baseline_E_hz"]["mean"]), 3) if int_10 is not None else None,
+            "baseline_pv_hz_mean": round(float(int_10["summary"]["Baseline_PV_hz"]["mean"]), 3) if int_10 is not None else None,
+            "jdna_5c4_available": jdna_5c4 is not None,
+            "jdna_5c4_model_id": str(jdna_5c4.get("model_id", "")) if jdna_5c4 is not None else None,
+            "jdna_5c4_b0_ppl": round(float(jdna_5c4["benign_perplexity"]["b0"]), 4) if jdna_5c4 is not None else None,
+            "jdna_5c4_n_ctx_ppl": round(float(jdna_5c4["benign_perplexity"]["n_ctx"]), 4) if jdna_5c4 is not None else None,
+            "jdna_5c4_rel_change_pct": round(100.0 * float(jdna_5c4["benign_perplexity"]["rel_change"]), 4) if jdna_5c4 is not None else None,
+            "jdna_5c4_peak_vram_gb": float(jdna_5c4.get("peak_vram_gb", 0.0)) if jdna_5c4 is not None else None,
         },
     }
 

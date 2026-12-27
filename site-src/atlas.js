@@ -1472,6 +1472,10 @@
         body.replaceChildren(kpis, svg, el("p", { class: "muted small-note" }, [`M3b verdict: ${d.m3b_verdict} · M1–M4 parity max abs err: ${d.m3b_parity_max_err}.`]));
       } else if (active === "s6") {
         const d = cs.s6_biophys_oed;
+        if (d.available === false) {
+          body.replaceChildren(el("p", { class: "muted small-note" }, ["S6 Biophys-OED 10-seed summary receipt is currently staged on dev and not yet promoted to this branch."]));
+          return;
+        }
         const kpis = el("div", { class: "kpi-strip" }, [
           el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["0.5.19 10-Seed Status"]), el("div", { class: "kpi-val" }, [d.passed ? "PASS" : "CHECK"])]),
           el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["SNR"]), el("div", { class: "kpi-val" }, [`${d.snr_db} dB`])]),
@@ -1509,24 +1513,33 @@
         body.replaceChildren(kpis, svg, el("p", { class: "muted small-note" }, ["Negative/null P5e Beat-All outcome (0/5 passing candidates) is preserved explicitly without retuning."]));
       } else {
         const d = cs.s8_integrated_jdna;
-        const kpis = el("div", { class: "kpi-strip" }, [
-          el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["Max Kirchhoff Err"]), el("div", { class: "kpi-val" }, [`${d.max_kirchhoff_error_nA} nA`])]),
-          el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["Radial MEG Nullity"]), el("div", { class: "kpi-val" }, [d.radial_meg_nullity_passed ? "PASS" : "CHECK"])]),
-          el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["Baseline E / PV Hz"]), el("div", { class: "kpi-val" }, [`${d.baseline_e_hz_mean} / ${d.baseline_pv_hz_mean}`])]),
-          el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["JDNA 5C-4 Peak VRAM"]), el("div", { class: "kpi-val" }, [`${d.jdna_5c4_peak_vram_gb} GiB`])]),
-        ]);
-        const tbl = el("div", { class: "table-wrap" }, [
-          el("table", { class: "data" }, [
-            el("thead", {}, [el("tr", {}, [el("th", { text: "JDNA Learn 5C-4 Metric" }), el("th", { text: "Value" })])]),
-            el("tbody", {}, [
-              el("tr", {}, [el("td", { text: "Model ID" }), el("td", {}, [el("code", { text: d.jdna_5c4_model_id })])]),
-              el("tr", {}, [el("td", { text: "Benign perplexity (B0 bare)" }), el("td", { text: String(d.jdna_5c4_b0_ppl) })]),
-              el("tr", {}, [el("td", { text: "Benign perplexity (N_ctx hook)" }), el("td", { text: String(d.jdna_5c4_n_ctx_ppl) })]),
-              el("tr", {}, [el("td", { text: "Relative perplexity shift" }), el("td", { text: `${d.jdna_5c4_rel_change_pct}%` })]),
+        if (d.available === false && d.jdna_5c4_available === false) {
+          body.replaceChildren(el("p", { class: "muted small-note" }, ["S8 Integrated 10-seed and JDNA Learn 5C-4 summary receipts are currently staged on dev and not yet promoted to this branch."]));
+          return;
+        }
+        const parts = [];
+        if (d.available !== false) {
+          parts.push(el("div", { class: "kpi-strip" }, [
+            el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["Max Kirchhoff Err"]), el("div", { class: "kpi-val" }, [`${d.max_kirchhoff_error_nA} nA`])]),
+            el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["Radial MEG Nullity"]), el("div", { class: "kpi-val" }, [d.radial_meg_nullity_passed ? "PASS" : "CHECK"])]),
+            el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["Baseline E / PV Hz"]), el("div", { class: "kpi-val" }, [`${d.baseline_e_hz_mean} / ${d.baseline_pv_hz_mean}`])]),
+            ...(d.jdna_5c4_available !== false ? [el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["JDNA 5C-4 Peak VRAM"]), el("div", { class: "kpi-val" }, [`${d.jdna_5c4_peak_vram_gb} GiB`])])] : []),
+          ]));
+        }
+        if (d.jdna_5c4_available !== false) {
+          parts.push(el("div", { class: "table-wrap" }, [
+            el("table", { class: "data" }, [
+              el("thead", {}, [el("tr", {}, [el("th", { text: "JDNA Learn 5C-4 Metric" }), el("th", { text: "Value" })])]),
+              el("tbody", {}, [
+                el("tr", {}, [el("td", { text: "Model ID" }), el("td", {}, [el("code", { text: d.jdna_5c4_model_id })])]),
+                el("tr", {}, [el("td", { text: "Benign perplexity (B0 bare)" }), el("td", { text: String(d.jdna_5c4_b0_ppl) })]),
+                el("tr", {}, [el("td", { text: "Benign perplexity (N_ctx hook)" }), el("td", { text: String(d.jdna_5c4_n_ctx_ppl) })]),
+                el("tr", {}, [el("td", { text: "Relative perplexity shift" }), el("td", { text: `${d.jdna_5c4_rel_change_pct}%` })]),
+              ]),
             ]),
-          ]),
-        ]);
-        body.replaceChildren(kpis, tbl);
+          ]));
+        }
+        body.replaceChildren(...parts);
       }
     }
 
