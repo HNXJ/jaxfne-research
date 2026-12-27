@@ -55,7 +55,7 @@ The solver answers with the most probable class. If it instead said "none" whene
 
 ## What could follow
 
-*2026-12-27: HN approved the second attempt; it passed ([G3C_RESULT.md](G3C_RESULT.md)).*
+*HN approved the second attempt on 2026-12-26; it passed on 2026-12-27 ([G3C_RESULT.md](G3C_RESULT.md)).*
 
 The plan stops here. A second attempt would be a new plan with the same thresholds: add the used test pairs to the training set, fix the penalty and the rule for "none" on training pairs before any new pair is simulated, and judge H3 and H4 on 600 new pairs. It would also have to say on which training pairs H2 is judged. The added pairs have exactly the sizes 1.2 and 1.4, so the training set would lean towards the sizes that are tested; the new plan would have to weigh that. It needs about 7 GPU hours at the pace of this run and no tokens. Whether to make it is HN's decision, and so is any run with agents.
 
