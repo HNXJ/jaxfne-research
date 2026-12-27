@@ -4,9 +4,9 @@ Updated: 2026-12-25 (`jaxfne >= 0.5.19`, `results/jaxfne_0519_migration.json`; p
 
 | ID | Pillar | Series | Scope / Programmes |
 |---|---|---|---|
-| **S1** | Models of Data | Laminar Spectrolaminar Cortex | `LANSA`, `paper/jomission_lansa_v6` |
-| **S2** | Models of Data | Laminar Cortical Pathophysiology | `LANSA-SCZ`, `paper/jomission_scz` |
-| **S3** | Models of Data | Multiscale Propofol Anesthesia | `SCI-PROPOFOL-MULTISCALE`, `paper/jomission_propofol_multiscale` |
+| **S1** | Models of Data | Laminar Spectrolaminar Cortex | `LANSA`, `works/lansa/paper` |
+| **S2** | Models of Data | Laminar Cortical Pathophysiology | `LANSA-SCZ`, `works/lansa-scz/paper` |
+| **S3** | Models of Data | Multiscale Propofol Anesthesia | `SCI-PROPOFOL-MULTISCALE`, `works/propofol/paper` |
 | **S4** | Mechanistic Insights | Fixation & Predictive Sequence Dynamics | `Fixation-GLO`, `Fixation-OGLO`, `FourGLO`, `DMS`, Unified 4-Task, Automata R3–R6 |
 | **S5** | Mechanistic Insights | Omission Theory & Core Substrate | `Gen-2`, `TFNE`, `OMISSION_FIREWALL` |
 | **S6** | Autonomous Discovery & Methods | Biophysical Identifiability & OED | `SCI-BIOPHYS-IDENT-OED-1/2`, District 5 MEG/EEG→Spiking inverse |
@@ -229,13 +229,13 @@ Primary references: Westerberg, Xiong, Bastos et al. (local–global oddball / G
 
 ---
 
-## 9. Updated Manuscript & Programme Index (`paper/README.md`)
-- Full paper catalog: [`paper/README.md`](../paper/README.md).
-- **LANSA v6 (`paper/jomission_lansa_v6/main.pdf`):** Current manuscript, frozen; files pinned in its `PUBLICATION_MANIFEST.json`; submission and release held (`OPEN-81`, `OPEN-88`).
+## 9. Updated Manuscript & Programme Index (`works/README.md`)
+- Full paper catalog: [`works/README.md`](../works/README.md); paths under `paper/` elsewhere in this file are in git history only.
+- **LANSA v6.1 (`works/lansa/paper/main.pdf`):** Reviewed text for bioRxiv (HN, 2026-12-25); files pinned in its `PUBLICATION_MANIFEST.json`; not submitted, HN uploads (`OPEN-81`). v6 is in git history only.
 - **LANSA v5 (`paper/_archive/jomission_lansa_v5/main.pdf`):** Historical, **frozen (`94/100`)**, Lean `T1–T19`, Campbell + collective covariance + anatomical intervention theory.
-- **LANSA-SCZ (`paper/jomission_scz/main.pdf`):** Prospective interneuron pathology pipeline (`SPEC_LANSA_SCZ_P0_P3.md`, `SCZ-P0–P2` blocked on `media-2.xlsx`) + unblocked healthy stimulus-gamma `SCZ-H0–H3` track.
-- **Fixation-GLO v2 (`paper/jomission_fixation_glo_v2_wx/main.pdf`):** Active (`83/100`, `dt=0.25 ms` refinement & M1/M2 decomposition integrated; `seed 2026` used once on 2026-12-20 and retired; `G-FIXATION-OGLO` unlocked 2026-12-21).
-- **AGSDR (`paper/jomission_agsdr/main.pdf`):** Active (`80/100`, `P0–P5a` & Lean `T1–T25` 41 theorems verified; `P5b–P5d` prospective).
+- **LANSA-SCZ (`works/lansa-scz/paper/main.pdf`):** Prospective interneuron pathology pipeline (`SPEC_LANSA_SCZ_P0_P3.md`, `SCZ-P0–P2` blocked on `media-2.xlsx`) + unblocked healthy stimulus-gamma `SCZ-H0–H3` track.
+- **Fixation-GLO v2 (`works/fixation-glo/paper/main.pdf`):** Active (`83/100`, `dt=0.25 ms` refinement & M1/M2 decomposition integrated; `seed 2026` used once on 2026-12-20 and retired; `G-FIXATION-OGLO` unlocked 2026-12-21).
+- **AGSDR (`works/agsdr/paper/main.pdf`):** Active (`80/100`, `P0–P5a` & Lean `T1–T25` 41 theorems verified; `P5b–P5d` prospective).
 
 ---
 
