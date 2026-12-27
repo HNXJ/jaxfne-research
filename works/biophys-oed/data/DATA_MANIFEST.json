@@ -24,7 +24,18 @@
     "receipt": "works/biophys-oed/data/biophys_oed_0519_10seed_reproducibility.json",
     "platform": "cpu",
     "jaxfne_version": "0.5.19",
-    "seeds": [1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009, 1010],
+    "seeds": [
+      1001,
+      1002,
+      1003,
+      1004,
+      1005,
+      1006,
+      1007,
+      1008,
+      1009,
+      1010
+    ],
     "sensory_lm_e_r2_mean": 0.8257032842963378,
     "sensory_mne_e_r2_mean": -1.925675941914779,
     "sensory_mac_lfp_scaled_r2_mean": 0.8720210910484754,
@@ -34,6 +45,32 @@
     "repeat_run_seed": 1001,
     "repeat_run_max_rel_diff": 0.0,
     "tolerance_pct": 1.0,
+    "all_finite": true,
+    "passed": true
+  },
+  "inverse_bias_diagnosis_v1": {
+    "script": "works/biophys-oed/info/diagnose_inverse_bias_and_oed_0519.py",
+    "receipt": "works/biophys-oed/data/biophys_oed_inverse_bias_diagnosis_v1.json",
+    "synthesis": "docs/programme/SYNTHESIS_BIOPHYS_OED_INVERSE_BIAS_V1.md",
+    "platform": "cpu",
+    "jaxfne_version": "0.5.19",
+    "seeds": [
+      1001,
+      1002,
+      1003,
+      1004,
+      1005,
+      1006,
+      1007,
+      1008,
+      1009,
+      1010
+    ],
+    "linear_max_abs_err": 8.940696716308594e-08,
+    "sensory_oed_linear_lm_e_r2_mean": 0.9611348430272919,
+    "motor_oed_linear_lm_e_r2_mean": 0.8956245804988139,
+    "cognitive_oed_linear_lm_e_r2_mean": 0.9790025644817618,
+    "repeat_run_max_rel_diff": 0.0,
     "all_finite": true,
     "passed": true
   }
