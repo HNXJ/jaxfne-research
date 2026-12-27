@@ -122,3 +122,57 @@ The seeds are not extended and no number is tuned on them. All 48 runs come from
 **Prediction.** Supported 0.70, undetermined 0.17, refuted 0.08, no verdict 0.05. The most likely misses are B below 2 Hz, and an in-group byte near 4 that brings the sd close to 1 Hz. The second pair is learned (C-D above 2 bytes) in at least 10 of 12: 0.7.
 
 **Cost.** 48 runs of about 15 to 30 min on one CPU each.
+
+## Test 12: all 14 levels built, 1,327,104 cells (fixed 2026-12-27, before its runs)
+
+**Standing.** Test 10 was supported (12 of 12), and its section allowed one test of the same genome at 14 real levels. This is that test. The small model carried the learned input of 14 levels on 5,184 cells; here every level is built. At 12 levels
+the small model gave the bytes and the answers of the large network, but not its sd (0.6 against 0.07 Hz).
+
+**Question.** Does the setting of test 10 keep a network of 14 levels quiet, with recall and with held weights?
+
+**Genomes.** HG45 (`genomes/HG45.json`): HG of test 9 with 0.45 nS E→PV and 167 pA for PV. "old" is HG itself.
+
+**Seen before.** No result of a 14-level network of this size. For the cost, HG45 was run for 3.1 s of network time with development seed 1; only computing time, memory, lost spikes (none) and finite voltages were printed.
+The program is tried at 4 levels with seed 1 for errors.
+
+**Networks** (`deep.py`), seeds not used before in this study.
+
+| Arm | Genome | Cues of a round | Rounds | Seeds | Use |
+|---|---|---|---|---|---|
+| paired | HG45 | A+B, C, D | 60 | 95, 96, 97 | decides |
+| unpaired | HG45 | A, B, C, D | 60 | 95 | control; a burst counts against the rule |
+| old | HG | A+B, C, D | 60 | 95 | reported only: does the large network need the stronger inhibition? |
+
+**Procedure.** That of test 9 without the single cues at its end: 0.6 s to settle, a readout, 60 rounds, 32 s with plasticity on and without cues, readouts at 1, 8 and 32 s. A readout is a frozen copy: sd over 3 s, then 8 cues to A, 8 to C and 8 without current.
+
+**A paired network passes** if it meets the limits of test 9 (`failed` in `resting.py`):
+- sd ≤ 1 Hz at 1, 8 and 32 s;
+- E and PV rates between 0.5 and 30 Hz after learning, and the E rate within a factor of 1.5 of that before learning;
+- in-group, A-B and C-D bytes at 8 and 32 s within 5 % of the A-B byte of their values at 1 s;
+- B, averaged over the three times, ≥ 2 Hz and ≥ 3 times B before learning;
+- the lower bound of the gain (SPEC.md, section 6) at 32 s above 0;
+- |D| ≤ B/2, both averaged over the three times.
+
+One readout before learning was too noisy in test 9, where untrained networks had a rhythm (sd 2 Hz). In test 10 the untrained networks with 0.45 nS had an sd of 0.22 to 0.33 Hz and B within 0.07 Hz of 0, averaged over four times, so one readout should be enough here. If B before has a standard error above
+0.5 Hz in a paired network, this is said beside the verdict; the verdict is not changed.
+
+**Decision**, in this order. An unpaired network fails if its sd is above 1 Hz at any of the three times. "old" plays no part.
+1. Two or more of the four networks (three paired, one unpaired) fail: refuted in this form, even if another run is missing.
+2. A run is missing or not valid: no verdict.
+3. The unpaired network has an A-B or A→B byte above 0.8 at any of the three times, or a B above 1 Hz: no verdict.
+4. One network fails: undetermined. None fails: supported.
+
+**Runs.** All from one commit of this repository and one of jaxfne, in clones of their own with nothing uncommitted. A run saves its state after each readout and goes on from there after a stop; this gives the same numbers as an unbroken run (checked at 4 levels, on the CPU).
+A run that lost spikes or has a voltage that is not finite is repeated once from the start with `--share 0.5`; the first files are kept, and the verdict reads the repeat. Order: paired 95, unpaired 95, paired 96, paired 97, old 95. No run is left out because of what an earlier one shows, except that
+the test may end early once two of the four networks have failed.
+
+**What the outcomes mean.**
+- Supported: a genome of 452 bytes grows a network of 1.3 million cells and 27 million synapses, 18 million of them plastic, that learns a pair, recalls it, stays quiet and holds its weights for 32 s. The inhibition was set by hand for this depth.
+- Refuted by sd, rates or drift: the small model misleads about balance at this size. Refuted by B, the gain or D: balanced, but too weak or not specific.
+- It is no step towards a billion plastic synapses by itself. That needs about 55 inputs per cell and level at this depth, which is a separate test.
+
+**Limits.** Three networks of one genome: 3 of 3 shows a pass rate above 0.37 (one-sided 95 %), and networks of this size are nearly alike. The learning network itself is not recorded. No noise, one stored pair, 32 s, no single cues afterwards (test 9 showed that they erase the pair under this rule).
+
+**Prediction.** Supported 0.80, undetermined 0.08, refuted 0.10, no verdict 0.02. Expected: B 2.6 to 3.0 Hz, in-group byte about 3.5, sd below 0.2 Hz. "old" has an sd above 1 Hz at 1 s: 0.5, because the large networks have been much quieter than the small model.
+
+**Cost.** About 2.5 h per network on the GPU alone, longer when it is shared; 2 GB of its memory.
