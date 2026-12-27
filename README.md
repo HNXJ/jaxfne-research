@@ -3,7 +3,7 @@
 Mechanistic computational neuroscience research, cortical circuit models, formal proofs, simulations, and manuscripts built upon the **JaxFNE** modeling library (`jaxfne==0.5.19` execution authority; historical `0.5.8`/`0.5.17`/`0.5.18` receipts preserved version-conditioned).
 
 - **Repository:** `https://github.com/HNXJ/jaxfne-research` (formerly `HNXJ/jomission`)
-- **Scientific Atlas & Dashboard:** `https://hnxj.github.io/jaxfne-research/` · [Multiscale Propofol v8 Atlas page (`site-src/pages/propofol.html`)](site-src/pages/propofol.html) · [Interactive Tabbed Dashboard (`dashboards/jomission/index.html`)](dashboards/jomission/index.html)
+- **Scientific Atlas & Dashboard:** `https://hnxj.github.io/jaxfne-research/` · [Portfolio, Results & Stats (`site-src/pages/portfolio.html`)](site-src/pages/portfolio.html) · [Multiscale Propofol v8 Atlas page (`site-src/pages/propofol.html`)](site-src/pages/propofol.html) · [Interactive Tabbed Dashboard (`dashboards/jomission/index.html`)](dashboards/jomission/index.html)
 - **Internal Python package:** `jomission` (`0.1.0`; retained for scientific continuity, sealed-artifact reproducibility, and pinned execution environments)
 
 ## Integrated Architecture: `OCMA-Research → JaxFNE → JaxFNE-Research`

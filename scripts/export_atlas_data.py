@@ -618,6 +618,344 @@ def _extract_ecosystem_architecture(repo: Path) -> dict[str, Any]:
     }
 
 
+def _series_summary_stats(vals: list[float]) -> dict[str, Any]:
+    nums = [float(v) for v in vals]
+    n = len(nums)
+    mean = sum(nums) / n
+    var = sum((x - mean) ** 2 for x in nums) / (n - 1) if n > 1 else 0.0
+    sd = math.sqrt(var)
+    return {
+        "n": n,
+        "mean": round(mean, 6),
+        "sd": round(sd, 6),
+        "min": round(min(nums), 6),
+        "max": round(max(nums), 6),
+        "values": [round(x, 6) for x in nums],
+    }
+
+
+def _count_lean_theorems(repo: Path) -> dict[str, Any]:
+    formal_dir = repo / "formal"
+    by_project: dict[str, int] = {}
+    total = 0
+    if formal_dir.is_dir():
+        for sub in sorted(formal_dir.iterdir()):
+            if not sub.is_dir():
+                continue
+            count = 0
+            for lf in sorted(sub.rglob("*.lean")):
+                txt = lf.read_text(encoding="utf-8", errors="ignore")
+                count += len(re.findall(r"^\s*theorem\b", txt, re.M))
+            by_project[sub.name] = count
+            total += count
+    return {"total": total, "by_project": by_project}
+
+
+def _extract_portfolio_dashboard(repo: Path, sources: dict[str, str]) -> dict[str, Any]:
+    """Extract unified portfolio, 0.5.19 10-seed, NWB/DANDI, Lean, and tracker stats."""
+    def track(rel: str) -> Any:
+        p = repo / rel
+        sources[rel] = _sha256_prefix(p)
+        return _load(p)
+
+    cat = track("manifests/series_catalog.json")
+    mig = track("results/jaxfne_0519_migration.json")
+    nwb_man = track("works/NWB_DANDI_FREEZE_MANIFEST.json")
+    sealed_man = track("manifests/sealed_artifacts.json")
+    todo_live = track("manifests/todo.json").get("items", [])
+    todo_done_path = repo / "manifests/todo_done.json"
+    todo_done = track("manifests/todo_done.json").get("items", []) if todo_done_path.is_file() else []
+
+    lean_stats = _count_lean_theorems(repo)
+
+    # Enrich series cards with deterministic structural counts and catalog links.
+    nwb_by_work = {w["work"]: w for w in nwb_man.get("works", [])}
+    series_details: list[dict[str, Any]] = []
+    for s in cat.get("series", []):
+        sid = s["id"]
+        work_matches = [
+            w for w in nwb_man.get("works", [])
+            if w["series"] == sid or (sid == "S4" and w["series"] in ("S4a", "S4b"))
+        ]
+        n_code = len(s.get("code_paths", []))
+        n_docs = len(s.get("doc_paths", []))
+        n_formal = len(s.get("formal_paths", []))
+        lean_count = 0
+        for fp in s.get("formal_paths", []):
+            key = Path(fp).name
+            lean_count += lean_stats["by_project"].get(key, 0)
+        atlas_pages = [Path(ap).name for ap in s.get("atlas_pages", [])]
+        summary_txt = str(s.get("summary", ""))
+        if FIREWALL_RE.search(summary_txt):
+            summary_txt = "Active circuit/theory programme (details screened by the empirical firewall)."
+        series_details.append({
+            "id": sid,
+            "pillar": s["pillar"],
+            "name": s["name"],
+            "short_name": s.get("short_name", s["name"]),
+            "status": s["status"],
+            "summary": summary_txt,
+            "has_manuscript": bool(s.get("manuscript_pdf")),
+            "n_code_paths": n_code,
+            "n_doc_paths": n_docs,
+            "n_formal_dirs": n_formal,
+            "lean_theorems": lean_count,
+            "nwb_certified_count": sum(1 for w in work_matches if w.get("dandi_ready")),
+            "nwb_total_count": len(work_matches),
+            "atlas_pages": atlas_pages,
+        })
+
+    # NWB + DANDI certification table (8/8 works)
+    nwb_rows = [
+        {
+            "work": w["work"],
+            "series": w["series"],
+            "seed": int(w["seed"]),
+            "nwb_bytes": int(w["nwb_bytes"]),
+            "max_nwb_bytes": int(nwb_man["max_nwb_bytes"]),
+            "nwb_sha12": str(w["nwb_sha256"])[:12],
+            "dandi_ready": bool(w["dandi_ready"]),
+            "n_layers_passed": len(w.get("layers_passed", [])),
+            "n_units": int(w.get("n_units", 0)),
+        }
+        for w in nwb_man.get("works", [])
+    ]
+
+    # Verified jaxfne==0.5.19 10-seed reproducibility series
+    repro_datasets: list[dict[str, Any]] = []
+
+    lansa_10 = track("works/lansa/data/lansa_0519_10seed_reproducibility.json")
+    for metric_key, label, unit in (
+        ("r_ab", "LANSA (S1) alpha-beta r", "r"),
+        ("r_gm40", "LANSA (S1) gamma-40 r", "r"),
+        ("ssim_100", "LANSA (S1) SSIM-100", "score"),
+    ):
+        vals = [row[metric_key] for row in lansa_10["per_seed"]]
+        repro_datasets.append({
+            "id": f"lansa_{metric_key}",
+            "series": "S1",
+            "label": label,
+            "unit": unit,
+            "backend": str(lansa_10.get("jax_backend", "cpu")),
+            "seeds": list(lansa_10["seeds"]),
+            **_series_summary_stats(vals),
+        })
+
+    scz_10 = track("works/lansa-scz/data/scz_0519_10seed_reproducibility.json")
+    scz_delta_vals = [row["pv_minus_sst"]["sup_deep_gamma_ratio"] for row in scz_10["per_seed"]]
+    repro_datasets.append({
+        "id": "scz_pv_minus_sst_gamma_ratio",
+        "series": "S2",
+        "label": "LANSA-SCZ (S2) PV - SST gamma ratio",
+        "unit": "ratio",
+        "backend": str(scz_10.get("jax_backend", "cpu")),
+        "seeds": list(scz_10["seeds"]),
+        **_series_summary_stats(scz_delta_vals),
+    })
+
+    prop_10 = track("works/propofol/data/propofol_0519_10seed_reproducibility.json")
+    for metric_key, label, unit in (
+        ("delta_slow_power", "Propofol (S3) delta slow power", "power"),
+        ("delta_tau_ms", "Propofol (S3) delta tau", "ms"),
+    ):
+        vals = [row[metric_key] for row in prop_10["per_seed"]]
+        repro_datasets.append({
+            "id": f"propofol_{metric_key}",
+            "series": "S3",
+            "label": label,
+            "unit": unit,
+            "backend": str(prop_10.get("jax_backend", "cpu")),
+            "seeds": list(prop_10["seeds"]),
+            **_series_summary_stats(vals),
+        })
+
+    oglo_10 = track("works/fixation-oglo/data/fixation_oglo_0519_10seed_reproducibility.json")
+    oglo_sel_vals = [row["selectivity"] for row in oglo_10["per_seed"]]
+    repro_datasets.append({
+        "id": "fixation_s4b_selectivity",
+        "series": "S4",
+        "label": "Fixation S4b selectivity (firewalled)",
+        "unit": "index",
+        "backend": str(oglo_10.get("platform", "cpu")),
+        "seeds": list(oglo_10["seeds"]),
+        **_series_summary_stats(oglo_sel_vals),
+    })
+
+    agsdr_10 = track("works/agsdr/data/agsdr_0519_10seed_reproducibility.json")
+    agsdr_adam = [row["ill_cond_noisy"]["adam_loss"] for row in agsdr_10["per_seed"]]
+    agsdr_b = [row["ill_cond_noisy"]["agsdr_b_loss"] for row in agsdr_10["per_seed"]]
+    repro_datasets.append({
+        "id": "agsdr_loss_adam",
+        "series": "S7",
+        "label": "AGSDR (S7) ill-cond Adam loss",
+        "unit": "loss",
+        "backend": str(agsdr_10.get("backend", "cpu")),
+        "seeds": list(agsdr_10["seeds"]),
+        **_series_summary_stats(agsdr_adam),
+    })
+    repro_datasets.append({
+        "id": "agsdr_loss_b",
+        "series": "S7",
+        "label": "AGSDR (S7) ill-cond AGSDR-B loss",
+        "unit": "loss",
+        "backend": str(agsdr_10.get("backend", "cpu")),
+        "seeds": list(agsdr_10["seeds"]),
+        **_series_summary_stats(agsdr_b),
+    })
+
+    int_10 = track("works/integrated/data/integrated_0519_10seed_reproducibility.json")
+    if "per_seed" in int_10 and int_10["per_seed"] and "Baseline_E_hz" in int_10["per_seed"][0]:
+        int_vals = [row["Baseline_E_hz"] for row in int_10["per_seed"]]
+        repro_datasets.append({
+            "id": "integrated_baseline_e_hz",
+            "series": "S8",
+            "label": "Integrated (S8) Baseline E rate",
+            "unit": "Hz",
+            "backend": str(int_10.get("platform", "cpu")),
+            "seeds": list(int_10["seeds"]),
+            **_series_summary_stats(int_vals),
+        })
+
+    # Cross-series quantitative highlights (S2, S6, S7, S8)
+    scz_m1m4 = track("results/lansa_scz/scz_m1_m4_discrimination_v1.json")
+    scz_m2b = track("results/lansa_scz/scz_m2b_dual_ampa_nmda_v1.json")
+    scz_m3b = track("results/lansa_scz/scz_m3b_density_factorial_v1.json")
+    oed_10 = track("works/biophys-oed/data/biophys_oed_0519_10seed_reproducibility.json")
+    agsdr_p5e = track("results/agsdr/agsdr_p5e_beat_all_validation_v1.json")
+    jdna_5c4 = track("results/jdna_learn_stage5c4_qwen15b_val_v3.json")
+
+    oed_domains = []
+    for dname, dval in sorted(oed_10.get("domains", {}).items()):
+        summ = dval.get("summary", {})
+        oed_domains.append({
+            "domain": dname,
+            "lm_e_r2_mean": round(float(summ["lm_e_r2"]["mean"]), 4) if "lm_e_r2" in summ else None,
+            "lm_pv_r2_mean": round(float(summ["lm_pv_r2"]["mean"]), 4) if "lm_pv_r2" in summ else None,
+        })
+
+    scz_pv_sst_sum = scz_10["paired_pv_minus_sst_summary"]["sup_deep_gamma_ratio"]
+    agsdr_mlp_bars = []
+    for arm, stats in sorted(agsdr_p5e.get("track1_mlp_summary", {}).items()):
+        if "final_acc" in stats:
+            agsdr_mlp_bars.append({
+                "arm": arm,
+                "acc_mean": round(float(stats["final_acc"]["mean"]), 4),
+                "acc_sd": round(float(stats["final_acc"]["sd"]), 4),
+            })
+
+    scz_m1m4_arms = []
+    for arm, conds in sorted(scz_m1m4.get("summary", {}).items()):
+        sp = conds.get("Spont", {})
+        if "sup_deep_gamma_ratio" in sp:
+            scz_m1m4_arms.append({
+                "arm": arm,
+                "sup_deep_gamma_ratio": round(float(sp["sup_deep_gamma_ratio"]["mean"]), 4),
+                "r_ab": round(float(sp["r_ab"]["mean"]), 4) if "r_ab" in sp else None,
+                "ssim_100": round(float(sp["ssim_100"]["mean"]), 4) if "ssim_100" in sp else None,
+            })
+
+    cross_series = {
+        "s2_lansa_scz": {
+            "m1_m4_verdict": str(scz_m1m4.get("verdict", "-")),
+            "m2b_verdict": str(scz_m2b.get("verdict", "-")),
+            "m3b_verdict": str(scz_m3b.get("frozen_decision_verdict", "-")),
+            "m3b_kirchhoff_err": float(scz_m3b.get("kirchhoff_err", 0.0)),
+            "m3b_parity_max_err": float(scz_m3b.get("m1_m4_parity_max_abs_err", 0.0)),
+            "pv_minus_sst_gamma_ratio_mean": round(float(scz_pv_sst_sum["mean"]), 4),
+            "pv_minus_sst_cohen_dz": round(float(scz_pv_sst_sum.get("cohen_dz", 0.0)), 4),
+            "m1_m4_spont_arms": scz_m1m4_arms,
+        },
+        "s6_biophys_oed": {
+            "passed": bool(oed_10.get("passed", False)),
+            "snr_db": float(oed_10.get("snr_db", 0.0)),
+            "max_abs_delta_meg_T": float(oed_10["permutation_nullity"]["max_abs_delta_meg_T"]),
+            "max_abs_delta_eeg_V": float(oed_10["permutation_nullity"]["max_abs_delta_eeg_V"]),
+            "unit_spike_disagreement_frac": round(float(oed_10["permutation_nullity"]["unit_spike_disagreement_frac"]), 4),
+            "domains": oed_domains,
+        },
+        "s7_agsdr": {
+            "alpha_mse_opt": round(float(agsdr_10["analytical_check"]["alpha_mse_opt"]), 4),
+            "mse_reduction_frac": round(float(agsdr_10["analytical_check"]["mse_reduction_frac"]), 4),
+            "p5e_title_gating_passed": bool(agsdr_p5e["title_gating"]["passed"]),
+            "p5e_passing_candidates": len(agsdr_p5e["title_gating"].get("passing_candidates", [])),
+            "p5e_v3_planted_harm_failed_as_required": bool(agsdr_p5e["title_gating"].get("v3_planted_harm_failed_b1_as_required", False)),
+            "p5e_mlp_arms": agsdr_mlp_bars,
+        },
+        "s8_integrated_jdna": {
+            "max_kirchhoff_error_nA": float(int_10.get("max_kirchhoff_error_nA", 0.0)),
+            "radial_meg_nullity_passed": bool(int_10["radial_meg_eeg_check"]["radial_nullity_passed"]),
+            "baseline_e_hz_mean": round(float(int_10["summary"]["Baseline_E_hz"]["mean"]), 3),
+            "baseline_pv_hz_mean": round(float(int_10["summary"]["Baseline_PV_hz"]["mean"]), 3),
+            "jdna_5c4_model_id": str(jdna_5c4.get("model_id", "")),
+            "jdna_5c4_b0_ppl": round(float(jdna_5c4["benign_perplexity"]["b0"]), 4),
+            "jdna_5c4_n_ctx_ppl": round(float(jdna_5c4["benign_perplexity"]["n_ctx"]), 4),
+            "jdna_5c4_rel_change_pct": round(100.0 * float(jdna_5c4["benign_perplexity"]["rel_change"]), 4),
+            "jdna_5c4_peak_vram_gb": float(jdna_5c4.get("peak_vram_gb", 0.0)),
+        },
+    }
+
+    # Work tracker: TODO status breakdown + firewall-screened open rows
+    status_counts: dict[str, int] = {}
+    for item in todo_live + todo_done:
+        st = str(item.get("status", "UNKNOWN"))
+        status_counts[st] = status_counts.get(st, 0) + 1
+
+    open_path = repo / "docs/OPEN.md"
+    sources["docs/OPEN.md"] = _sha256_prefix(open_path)
+    open_rows: list[dict[str, str]] = []
+    for line in open_path.read_text(encoding="utf-8").splitlines():
+        if re.match(r"^\| OPEN-\d+ \|", line):
+            cols = [c.strip() for c in line.strip().strip("|").split("|")]
+            raw_text = cols[2] if len(cols) > 2 else ""
+            raw_status = cols[1] if len(cols) > 1 else ""
+            if FIREWALL_RE.search(raw_text) or FIREWALL_RE.search(raw_status):
+                summary_clean = "[withheld by firewall]"
+            else:
+                summary_clean = re.sub(r"(/[^ \t,;)`\"']+)+", "[local path]", raw_text) if ABS_PATH_RE.search(raw_text) else raw_text
+                summary_clean = re.sub(r"[A-Z]:[\\/][^ \t,;)`\"']+", "[local path]", summary_clean)
+                summary_clean = summary_clean.replace("\\", "").replace('"', "'")
+                summary_clean = summary_clean[:180] + ("..." if len(summary_clean) > 180 else "")
+            owner_raw = cols[-2] if len(cols) > 5 else ""
+            owner_clean = "" if FIREWALL_RE.search(owner_raw) else owner_raw.replace("\\", "").replace('"', "'")
+            if len(owner_clean) > 40:
+                owner_clean = owner_clean[:37] + "..."
+            open_rows.append({
+                "id": cols[0],
+                "kind": raw_status,
+                "summary": summary_clean,
+                "owner": owner_clean,
+            })
+
+    return {
+        "repo_stats": {
+            "n_series": len(series_details),
+            "n_pillars": len(cat.get("pillars", [])),
+            "jaxfne_authority": str(cat.get("jaxfne_authority", "0.5.19")),
+            "jnwb_version": str(nwb_man.get("jnwb_version", "0.3.6")),
+            "n_works_nwb_certified": sum(1 for r in nwb_rows if r["dandi_ready"]),
+            "n_works_nwb_total": len(nwb_rows),
+            "n_sealed_artifacts": len(sealed_man.get("artifacts", [])),
+            "lean_theorems": lean_stats,
+            "todo_live_count": len(todo_live),
+            "todo_done_count": len(todo_done),
+            "todo_status_counts": status_counts,
+            "open_items_count": len(open_rows),
+            "empirical_omission_data_accessed": bool(cat.get("empirical_omission_data_accessed", False)),
+            "jaxfne_0519_invariants": {
+                "verdict": str(mig.get("verdict", "-")),
+                "reference_py_files": int(mig["wheel_provenance"]["reference_py_files"]),
+                "pk_closed_mass_balance_err": float(mig["physics_invariants"]["pk_closed_mass_balance"]["relative_mass_balance_error"]),
+                "radial_meg_nullity_passed": bool(mig["physics_invariants"]["radial_meg_vs_eeg"]["radial_nullity_passed"]),
+            },
+        },
+        "series_details": series_details,
+        "nwb_dandi_freeze": nwb_rows,
+        "reproducibility_0519": repro_datasets,
+        "cross_series_highlights": cross_series,
+        "open_items_screened": open_rows,
+    }
+
+
 def build_bundle(repo: Path, manifest: dict[str, Any]) -> dict[str, Any]:
     """Build the sanitized, deterministic atlas data bundle from verified repo JSONs."""
     sources: dict[str, str] = {}
@@ -633,6 +971,7 @@ def build_bundle(repo: Path, manifest: dict[str, Any]) -> dict[str, Any]:
     ecosystem = _extract_ecosystem_architecture(repo)
     series_catalog = _extract_series_catalog(repo, sources)
     project_status = _extract_project_status(repo, sources)
+    portfolio_dashboard = _extract_portfolio_dashboard(repo, sources)
 
     bundle: dict[str, Any] = {
         "schema": "jomission.scientific_atlas_bundle.v1",
@@ -641,6 +980,7 @@ def build_bundle(repo: Path, manifest: dict[str, Any]) -> dict[str, Any]:
         "project_status": project_status,
         "ecosystem_architecture": ecosystem,
         "series_catalog": series_catalog,
+        "portfolio_dashboard": portfolio_dashboard,
         "lansa_profiles": lansa_profiles,
         "chen2023_anatomy": chen2023,
         "dipole_and_admittance": dipole_adm,
