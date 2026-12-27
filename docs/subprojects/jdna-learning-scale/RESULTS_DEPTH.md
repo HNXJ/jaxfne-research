@@ -37,26 +37,32 @@ Raw numbers: `data/depth_test10.json.gz` (verdict and all 48 runs).
 **By the rule of SPEC_DEPTH.md: supported.** 12 of 12 protected networks pass, none of the 24 protected and unpaired networks has an sd above 1 Hz, and no unpaired network learned the pair. The cues were a real challenge: the present rule lost at least
 81 % of the A-B byte in 12 of 12 networks. 12 of 12 shows a pass rate above 0.78 (one-sided 95 %) for networks of this small model (5,184 cells with the learned input of 14 levels).
 
+The new rule changes a synapse at full speed only if the trace of its partner cell is at least 1.0, so after at least two recent spikes; otherwise at a hundredth of that speed. Its ceiling is 4 bytes instead of 5. These values were chosen in
+exploratory scans on seeds 1 and 2.
+
 The single cues went to A, B, C and D in random order, 100 to each, with plasticity on. "After" is the mean of the readouts at 1, 8, 16 and 32 s after them, given as mean and range over 12 networks.
 
 | | protected, trained | protected, after | present rule, trained | present rule, after | unpaired, after |
 |---|---|---|---|---|---|
-| A-B byte, both directions | 3.50 (3.39 to 3.57) | 3.04 (2.94 to 3.09) | 3.55 (3.48 to 3.58) | 0.64 (0.58 to 0.67) | 0.12 (0.11 to 0.14) |
+| A-B byte, both directions | 3.50 (3.39 to 3.57) | 3.04 (2.94 to 3.09) | 3.55 (3.48 to 3.58) | 0.64 (0.58 to 0.67) | 0.12 (0.10 to 0.14) |
 | share of it kept (limit 70 %) | | 86 to 87 % | | 17 to 19 % | |
 | B (Hz; limit 2) | 2.87 (2.45 to 3.20) | 2.69 (2.35 to 3.09) | 2.74 (2.34 to 3.10) | 0.46 (0.21 to 0.82) | 0.14 (0.03 to 0.33) |
 | D (Hz) | 0.05 (-0.24 to 0.46) | 0.06 (-0.07 to 0.34) | 0.04 (-0.29 to 0.31) | 0.45 (0.24 to 0.76) | 0.09 (-0.12 to 0.28) |
-| C-D byte | below 0.01 | 0.11 (0.10 to 0.12) | 0.04 (0.03 to 0.05) | 0.65 (0.62 to 0.70) | 0.12 (0.11 to 0.13) |
+| C-D byte | below 0.01 | 0.11 (0.09 to 0.12) | 0.04 (0.03 to 0.05) | 0.65 (0.62 to 0.70) | 0.12 (0.11 to 0.13) |
 | in-group byte | 3.47 (3.37 to 3.52) | 3.95 (3.95 to 3.95) | 3.56 (3.54 to 3.58) | 3.66 (3.64 to 3.68) | 3.94 (3.93 to 3.95) |
 | largest sd in one readout (Hz; limit 1) | 0.59 | 0.84 | 0.65 | 0.76 | 0.78 |
 
-- **The pair is remembered and stays specific.** Under the present rule paired and unpaired links end alike (0.64 and 0.65 byte) and B equals D. Under the new rule the A-B byte is still about 28 times the C-D byte.
+- **The pair is remembered and stays specific.** Under the present rule the paired A-B link and the never paired C-D link end alike (0.64 and 0.65 byte), and B is no higher than D (0.46 and 0.45 Hz). Under the new rule the A-B byte is still about 28 times the C-D byte.
 - **It is slower forgetting, not permanent memory.** The pair lost 13 to 14 % in 400 cues, and links that were never paired rose from below 0.01 to about 0.11 byte. How this goes on after many more cues was not tested.
-- **A protected network still learns (reported only).** After everything else 60 rounds of C+D, A and B alone brought the C-D byte to 3.34-3.59 in 12 of 12 networks, and D to 3.11 Hz (2.43 to 3.51). The first pair was still there: A-B byte 2.67-2.81 and B 2.45 Hz (1.95 to 2.92; below 2 Hz in at least one network).
+- **A protected network still learns (reported only).** After everything else 60 rounds of C+D, A and B alone brought the C-D byte to 3.34-3.59 in 12 of 12 networks, and D to 3.11 Hz (2.43 to 3.51). The first pair was still there: A-B byte 2.66-2.81, about 9 % less than before this training, and B 2.45 Hz (1.95 to 2.92; below 2 Hz in one network).
   So two pairs can be stored at once in this model. This was one readout, 1 s after the training, and no limit was set for it.
 - **The margin to bursts shrinks.** The in-group bytes go to 3.95 of at most 4 under single cues, the largest sd is 0.84 Hz after them and 0.95 Hz after the second pair (limit 1). More stored pairs may need more inhibition.
 - **Prediction.** Supported was given 0.70 and the second pair 0.70; both came true.
 - **Which part does the work?** The rule and its ceiling (4 instead of 5 bytes) changed together, so the test cannot say. By the form of the rule a lower ceiling alone should not protect the pair, because the present rule moves every link towards c times the partner's trace at full speed (derived, not run).
 - The run was stopped once by a time limit after 27 finished networks and went on from the same commit; the unfinished networks were started again, as the rules allow. Before the 48 runs the program repeated two exploratory networks exactly.
-- Not tested: a network in which all levels are built, other schedules of cues, noise, more than 400 cues.
+- Not seen: sd comes from frozen copies. The learning network is not recorded, so a burst during training or during the 240 s of single cues would be missed.
+- Not tested: a network in which all levels are built, unequal numbers of cues, cues to three groups or to wrong pairs, noise, more than 400 cues.
+
+The verdict and every number of this section were recomputed from the raw runs by a second reader.
 
 Raw numbers: `data/depth_test11.json.gz`.
