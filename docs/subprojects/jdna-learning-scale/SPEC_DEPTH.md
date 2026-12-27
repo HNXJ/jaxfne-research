@@ -176,3 +176,46 @@ the test may end early once two of the four networks have failed.
 **Prediction.** Supported 0.80, undetermined 0.08, refuted 0.10, no verdict 0.02. Expected: B 2.6 to 3.0 Hz, in-group byte about 3.5, sd below 0.2 Hz. "old" has an sd above 1 Hz at 1 s: 0.5, because the large networks have been much quieter than the small model.
 
 **Cost.** About 2.5 h per network on the GPU alone, longer when it is shared; 3 to 4 GB of its memory (a state takes 1 GB, and a readout holds three).
+
+## Test 13: 57 inputs per cell and level in the small model (DRAFT, not reviewed)
+
+**Question.** A network of 14 levels has 18 million plastic synapses with one learned input per cell and level. A billion needs 57. Does the rule with a resting weight keep a network with the learned input of 14 levels, 57 inputs per
+level and each input 1/57 as strong, quiet and able to recall?
+
+**Why it is not the same as test 10.** The summed learned input of a cell is unchanged, but it averages over 57 times as many sources. Cells then share more of their input and its fluctuations are smaller, which favours a common rhythm (inferred; the exploratory runs agree with it).
+
+**Seen before** (`exploratory/`, development seeds 1 to 3, up to 8 s, 55 inputs per level, no limits fixed in advance).
+- The setting of test 10 with a spread of the PV current of 10 % had an sd of 1.4 Hz. More spread lowered it, and a higher ceiling c brought B back.
+- Eight settings were tried at 55 inputs. The one chosen had sd 0.71 to 0.77 Hz and B 2.4 to 2.9 Hz in two paired networks, and sd 0.77 to 0.83 Hz in two unpaired ones. With a spread of 20 % one unpaired network of two reached 1.05 Hz. So the margin to the limit of 1 Hz is small.
+
+The setting was chosen on these results, so they count for nothing here. Not seen: anything with 57 inputs, or after 8 s.
+
+**Setting** (`genomes/HK57.json`, 505 bytes): that of test 10 with 57 inputs per cell and level, each with a largest weight of 120/57 nS; a PV current drawn for each cell between 75 and 125 % of 167 pA (field `i_jitter` 0.25); c = 5.5 bytes.
+
+**Networks** (`many.py`, which takes the rest from `surrogate.py`): 5,184 cells, 3.9 million plastic synapses. Seeds 101 to 112, not used before in this study.
+
+| Arm | Cues of a round | Rounds | Spread of the PV current | Use |
+|---|---|---|---|---|
+| paired | A+B, C, D | 60 | 25 % | decides |
+| unpaired | A, B, C, D | 60 | 25 % | control; a burst counts against the rule |
+| untrained | none | 0 | 25 % | B before |
+| even | A+B, C, D | 60 | none | second question |
+
+**Procedure, limits of a paired network and decision:** those of test 10, word for word, with these arms in place of its arms. In short: supported if at least 10 of 12 paired networks pass, none of the 24 paired and unpaired networks has an sd above
+1 Hz at 1, 8, 16 or 32 s, and no unpaired network learned the pair; refuted if six or fewer pass or three or more of the 24 are above 1 Hz. The seeds are not extended and no number is tuned on them.
+
+**Second question, judged apart.** Is the spread of the PV current needed at this setting? Yes, if at least 10 of the 12 "even" networks have an sd above 1 Hz at one or more of the four times. Else: not shown. This has no effect on the verdict.
+
+**Check before the runs.** With `--inputs 55` and seed 1 the program must repeat the exploratory paired network of the chosen setting exactly at 1 and 8 s. If it does not, nothing else is run.
+
+**Runs.** All 48 from one commit of this repository and one of jaxfne, in clones of their own with nothing uncommitted; the program checks both.
+
+**What the outcomes mean.**
+- Supported: a test with 57 inputs per level and all levels built may be written, with its own rules, if test 12 is supported too. It is a reason to test at size, no evidence about size.
+- Refuted or undetermined: no such test with this setting.
+- In no case does it show that a network of a billion plastic synapses learns.
+
+**Limits.** The small model takes its extra inputs from random cells of the same group. In the full network the inputs of the lower levels come from few cells (57 of the 72 E cells of one module at the lowest), so neighbours share far more of them. The small model has this only for the lowest 5 levels. No noise, one stored pair, 32 s; the
+learning network is not recorded. Cues to single groups are expected to erase the pair, as in test 10.
+
+**Prediction.** Supported 0.60, undetermined 0.28, refuted 0.10, no verdict 0.02. Expected: B 2.3 to 3.0 Hz, largest sd of a network 0.7 to 0.95 Hz, A-B byte about 2.95. "even" above 1 Hz in at least 10 of 12: 0.90.
