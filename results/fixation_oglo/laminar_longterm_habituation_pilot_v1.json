@@ -1,0 +1,1029 @@
+{
+  "schema": "jaxfne_research.laminar_longterm_habituation_pilot.v1",
+  "spec": "docs/subprojects/laminar-longterm-habituation/SPEC_v0.1.md",
+  "jaxfne_version": "0.5.19",
+  "dev_seeds": [
+    12301,
+    12302,
+    12303
+  ],
+  "lt_hab_conf_seeds_8_locked": [
+    12327,
+    12328,
+    12329,
+    12330,
+    12331,
+    12332,
+    12333,
+    12334
+  ],
+  "lt_hab_conf_seeds_8_status": "LOCKED_UNEXECUTED",
+  "empirical_omission_data_accessed": false,
+  "use_is_stim_flag": false,
+  "config": {
+    "dt_ms": 5.0,
+    "tau_std_ms": 950.0,
+    "tau_ctx_ms": 2400.0,
+    "tau_hab_s": 25.0,
+    "tau_plast_s": 60.0,
+    "tau_hdp_s": 120.0,
+    "hab_gain": 0.42,
+    "eta_plast": 0.14,
+    "w_max": 1.0,
+    "n_trials": 60,
+    "trials_per_block": 15,
+    "duration_s_per_run": 247.70000000000002
+  },
+  "smoke_20_trials": {
+    "elapsed_s": 0.6067707580514252,
+    "duration_s": 82.9,
+    "stationarity_pass": true
+  },
+  "determinism_repeat_seed_12301": {
+    "max_abs_diff": 0.0,
+    "max_rel_diff": 0.0
+  },
+  "summary_by_arm": {
+    "Full": {
+      "hab_slope_mean": -0.008793260791333572,
+      "hab_slope_sd": 0.0006145294539117244,
+      "struct_minus_rand_hz_mean": 0.01962905055496699,
+      "struct_minus_rand_hz_sd": 0.003189460196057582,
+      "t8b_hab_gain_share_mean": 0.7273438975415539,
+      "t8b_sr_gain_share_mean": 0.3947776226384226,
+      "t8b_hab_gt_090_flag": false,
+      "t8b_sr_gt_090_flag": false,
+      "rate_ratio_mean": 0.9459853988883765,
+      "all_stationarity_pass": true,
+      "omit_gate_sel_mean": 0.006762133224603728,
+      "pfc_s_omit_minus_intact_hz_mean": 0.014592148342966146
+    },
+    "C0_FastOnly": {
+      "hab_slope_mean": -0.0020675813979675354,
+      "hab_slope_sd": 0.0008574904217438367,
+      "struct_minus_rand_hz_mean": -0.01283303031542594,
+      "struct_minus_rand_hz_sd": 0.0055912835227131235,
+      "t8b_hab_gain_share_mean": 0.1943765708672377,
+      "t8b_sr_gain_share_mean": 0.2224338019257169,
+      "t8b_hab_gt_090_flag": false,
+      "t8b_sr_gt_090_flag": false,
+      "rate_ratio_mean": 0.9980810145503701,
+      "all_stationarity_pass": true,
+      "omit_gate_sel_mean": 0.006762133224603728,
+      "pfc_s_omit_minus_intact_hz_mean": 0.4731912469619764
+    },
+    "C1_NoPlasticity": {
+      "hab_slope_mean": -0.006386342065878468,
+      "hab_slope_sd": 0.0006884149056383811,
+      "struct_minus_rand_hz_mean": 0.03481973647801819,
+      "struct_minus_rand_hz_sd": 0.004060871005677717,
+      "t8b_hab_gain_share_mean": 0.5559528062206945,
+      "t8b_sr_gain_share_mean": 0.7736753562282583,
+      "t8b_hab_gt_090_flag": false,
+      "t8b_sr_gt_090_flag": false,
+      "rate_ratio_mean": 0.9532594356251026,
+      "all_stationarity_pass": true,
+      "omit_gate_sel_mean": 0.006762133224603728,
+      "pfc_s_omit_minus_intact_hz_mean": 0.42394897829039024
+    },
+    "C2_RandomOnly": {
+      "hab_slope_mean": -0.008086763869689638,
+      "hab_slope_sd": 0.0009690390939432829,
+      "struct_minus_rand_hz_mean": 0.0,
+      "struct_minus_rand_hz_sd": 0.0,
+      "t8b_hab_gain_share_mean": 0.6812134725125268,
+      "t8b_sr_gain_share_mean": 0.0,
+      "t8b_hab_gt_090_flag": false,
+      "t8b_sr_gt_090_flag": false,
+      "rate_ratio_mean": 0.9371834563117257,
+      "all_stationarity_pass": true,
+      "omit_gate_sel_mean": 0.006762133224603728,
+      "pfc_s_omit_minus_intact_hz_mean": -0.03384510296807738
+    }
+  },
+  "falsifiers": {
+    "stationarity_all_pass": true,
+    "c0_eliminates_slow_hab": true,
+    "t8b_hab_amplitude_modulation_gt_090": false,
+    "t8b_struct_vs_rand_amplitude_modulation_gt_090": false,
+    "repeat_run_bit_exact": true
+  },
+  "per_arm_runs": {
+    "Full": [
+      {
+        "arm": "Full",
+        "seed": 12301,
+        "n_trials": 60,
+        "duration_s": 247.70000000000002,
+        "habituation": {
+          "overall_slope_hz_per_trial": -0.008952380048310225,
+          "area_slopes_hz_per_trial": {
+            "V1": -0.018254847044725398,
+            "V2": -0.00758961491317755,
+            "V4": -0.00531792643123061,
+            "TEO": -0.005298384721810702,
+            "LIP": -0.007260424912688882,
+            "FEF": -0.008520799506174914,
+            "PFC": -0.010424662808363653
+          },
+          "layer_slopes_hz_per_trial": {
+            "M": -0.008697144576605404,
+            "S": -0.01156128978418351,
+            "D": -0.006598705784141805
+          },
+          "mean_h_hab_final": 0.13933806398065474,
+          "early_mean_hz": 5.3448498980639485,
+          "late_mean_hz": 5.280940019689634
+        },
+        "block_divergence": {
+          "struct_minus_rand_hz": 0.023270871405389325,
+          "t8b": {
+            "gain_share": 0.4179431157395939,
+            "compositional_share": 0.5820568842604061,
+            "gain_factor": 1.0048306858097187,
+            "delta_norm": 0.1836945785682257,
+            "amplitude_modulation_flag": false
+          }
+        },
+        "slot_stability": {
+          "early": {
+            "p1_p4_diff_hz": 0.24206721152899302,
+            "slot_spread_hz": 0.3309378781301522
+          },
+          "mid": {
+            "p1_p4_diff_hz": 0.18552631754009852,
+            "slot_spread_hz": 0.23736174130161292
+          },
+          "late": {
+            "p1_p4_diff_hz": 0.1078904210932059,
+            "slot_spread_hz": 0.19303368941578736
+          }
+        },
+        "perturbation": {
+          "n_perturbed_trials": 12,
+          "omit_gate_selectivity": 0.006762133224603728,
+          "pfc_s_omit_minus_intact_hz": 0.009136479901607153
+        },
+        "t8b_habituation": {
+          "gain_share": 0.7677840954600554,
+          "compositional_share": 0.23221590453994456,
+          "gain_factor": 0.987929388721296,
+          "delta_norm": 0.3413944631500524,
+          "amplitude_modulation_flag": false
+        },
+        "stationarity": {
+          "all_finite": true,
+          "w_in_bounds": true,
+          "w_min": 0.0,
+          "w_max": 0.5108144879341125,
+          "init_mean_hz": 5.602916627860542,
+          "late_mean_hz": 5.298479393471332,
+          "rate_ratio_late_over_early": 0.9456645075039323,
+          "baseline_cv": 0.015680821369723593,
+          "stationarity_pass": true
+        },
+        "empirical_omission_data_accessed": false,
+        "use_is_stim_flag": false
+      },
+      {
+        "arm": "Full",
+        "seed": 12302,
+        "n_trials": 60,
+        "duration_s": 247.70000000000002,
+        "habituation": {
+          "overall_slope_hz_per_trial": -0.009312581156057109,
+          "area_slopes_hz_per_trial": {
+            "V1": -0.023959739906932946,
+            "V2": -0.009684294357919955,
+            "V4": -0.004474630594250117,
+            "TEO": -0.004840872219926897,
+            "LIP": -0.005011919845658577,
+            "FEF": -0.007504542388273421,
+            "PFC": -0.009712068779437968
+          },
+          "layer_slopes_hz_per_trial": {
+            "M": -0.010056203417258559,
+            "S": -0.011713887315980885,
+            "D": -0.006167652734931949
+          },
+          "mean_h_hab_final": 0.14067990260728824,
+          "early_mean_hz": 5.343499249746825,
+          "late_mean_hz": 5.274754855719546
+        },
+        "block_divergence": {
+          "struct_minus_rand_hz": 0.018283021180449072,
+          "t8b": {
+            "gain_share": 0.41660785554420016,
+            "compositional_share": 0.5833921444557999,
+            "gain_factor": 1.0036734549983921,
+            "delta_norm": 0.13990108045462962,
+            "amplitude_modulation_flag": false
+          }
+        },
+        "slot_stability": {
+          "early": {
+            "p1_p4_diff_hz": 0.15692598852935635,
+            "slot_spread_hz": 0.253007912764331
+          },
+          "mid": {
+            "p1_p4_diff_hz": 0.07139375708388052,
+            "slot_spread_hz": 0.17100287588030394
+          },
+          "late": {
+            "p1_p4_diff_hz": 0.10966230001089627,
+            "slot_spread_hz": 0.2308817485432746
+          }
+        },
+        "perturbation": {
+          "n_perturbed_trials": 12,
+          "omit_gate_selectivity": 0.006762133224603728,
+          "pfc_s_omit_minus_intact_hz": 0.012707280474707261
+        },
+        "t8b_habituation": {
+          "gain_share": 0.649901678963427,
+          "compositional_share": 0.350098321036573,
+          "gain_factor": 0.9867794404187186,
+          "delta_norm": 0.4063659062068894,
+          "amplitude_modulation_flag": false
+        },
+        "stationarity": {
+          "all_finite": true,
+          "w_in_bounds": true,
+          "w_min": 0.0,
+          "w_max": 0.5150863528251648,
+          "init_mean_hz": 5.5953188755925956,
+          "late_mean_hz": 5.302007388588202,
+          "rate_ratio_late_over_early": 0.9475791293533152,
+          "baseline_cv": 0.01646256817641141,
+          "stationarity_pass": true
+        },
+        "empirical_omission_data_accessed": false,
+        "use_is_stim_flag": false
+      },
+      {
+        "arm": "Full",
+        "seed": 12303,
+        "n_trials": 60,
+        "duration_s": 247.70000000000002,
+        "habituation": {
+          "overall_slope_hz_per_trial": -0.008114821169633383,
+          "area_slopes_hz_per_trial": {
+            "V1": -0.016240258421447485,
+            "V2": -0.006992728371815543,
+            "V4": -0.005823801181628325,
+            "TEO": -0.00485580530546352,
+            "LIP": -0.0066075896260415,
+            "FEF": -0.007391471357458976,
+            "PFC": -0.008892093923578395
+          },
+          "layer_slopes_hz_per_trial": {
+            "M": -0.008376255479984674,
+            "S": -0.010490326884722833,
+            "D": -0.005477881144192673
+          },
+          "mean_h_hab_final": 0.1401791692592616,
+          "early_mean_hz": 5.340546581694374,
+          "late_mean_hz": 5.285918751145324
+        },
+        "block_divergence": {
+          "struct_minus_rand_hz": 0.017333259079062573,
+          "t8b": {
+            "gain_share": 0.3497818966314737,
+            "compositional_share": 0.6502181033685264,
+            "gain_factor": 1.0035056272726834,
+            "delta_norm": 0.14582443604777567,
+            "amplitude_modulation_flag": false
+          }
+        },
+        "slot_stability": {
+          "early": {
+            "p1_p4_diff_hz": 0.2926394745774452,
+            "slot_spread_hz": 0.4181287441506427
+          },
+          "mid": {
+            "p1_p4_diff_hz": 0.14031210373568292,
+            "slot_spread_hz": 0.1895969754280742
+          },
+          "late": {
+            "p1_p4_diff_hz": 0.0010884148412628747,
+            "slot_spread_hz": 0.09516060082953004
+          }
+        },
+        "perturbation": {
+          "n_perturbed_trials": 12,
+          "omit_gate_selectivity": 0.006762133224603728,
+          "pfc_s_omit_minus_intact_hz": 0.021932684652584022
+        },
+        "t8b_habituation": {
+          "gain_share": 0.7643459182011794,
+          "compositional_share": 0.23565408179882064,
+          "gain_factor": 0.9895068698781839,
+          "delta_norm": 0.2972455585354662,
+          "amplitude_modulation_flag": false
+        },
+        "stationarity": {
+          "all_finite": true,
+          "w_in_bounds": true,
+          "w_min": 0.0,
+          "w_max": 0.5067232251167297,
+          "init_mean_hz": 5.5957786530178195,
+          "late_mean_hz": 5.286402375410767,
+          "rate_ratio_late_over_early": 0.9447125598078822,
+          "baseline_cv": 0.01655516793349662,
+          "stationarity_pass": true
+        },
+        "empirical_omission_data_accessed": false,
+        "use_is_stim_flag": false
+      }
+    ],
+    "C0_FastOnly": [
+      {
+        "arm": "C0_FastOnly",
+        "seed": 12301,
+        "n_trials": 60,
+        "duration_s": 247.70000000000002,
+        "habituation": {
+          "overall_slope_hz_per_trial": -0.0019755747960520454,
+          "area_slopes_hz_per_trial": {
+            "V1": -0.011844362647557264,
+            "V2": -0.002642991760133386,
+            "V4": -0.000929409206185656,
+            "TEO": -0.00019179662776541785,
+            "LIP": -0.0008646243576079182,
+            "FEF": 0.00040245996353268244,
+            "PFC": 0.0022417010633525463
+          },
+          "layer_slopes_hz_per_trial": {
+            "M": -0.0032289664275620958,
+            "S": -0.002189558343742265,
+            "D": -0.0005081996168518161
+          },
+          "mean_h_hab_final": 0.0,
+          "early_mean_hz": 5.5907757551169475,
+          "late_mean_hz": 5.574400233425538
+        },
+        "block_divergence": {
+          "struct_minus_rand_hz": -0.00637731932127792,
+          "t8b": {
+            "gain_share": 0.15824169560101636,
+            "compositional_share": 0.8417583043989836,
+            "gain_factor": 0.9987266657868533,
+            "delta_norm": 0.08313039390750761,
+            "amplitude_modulation_flag": false
+          }
+        },
+        "slot_stability": {
+          "early": {
+            "p1_p4_diff_hz": 0.12086833082976334,
+            "slot_spread_hz": 0.2447687813856536
+          },
+          "mid": {
+            "p1_p4_diff_hz": 0.0862418989019158,
+            "slot_spread_hz": 0.1833920208645221
+          },
+          "late": {
+            "p1_p4_diff_hz": 0.04401512592093759,
+            "slot_spread_hz": 0.15712160014506527
+          }
+        },
+        "perturbation": {
+          "n_perturbed_trials": 12,
+          "omit_gate_selectivity": 0.006762133224603728,
+          "pfc_s_omit_minus_intact_hz": 0.480097264091472
+        },
+        "t8b_habituation": {
+          "gain_share": 0.23748457335203565,
+          "compositional_share": 0.7625154266479643,
+          "gain_factor": 0.9966884313822202,
+          "delta_norm": 0.17663950426677694,
+          "amplitude_modulation_flag": false
+        },
+        "stationarity": {
+          "all_finite": true,
+          "w_in_bounds": true,
+          "w_min": 0.25,
+          "w_max": 0.25,
+          "init_mean_hz": 5.608490104901439,
+          "late_mean_hz": 5.578350800058106,
+          "rate_ratio_late_over_early": 0.9946261285516055,
+          "baseline_cv": 0.00600997198902744,
+          "stationarity_pass": true
+        },
+        "empirical_omission_data_accessed": false,
+        "use_is_stim_flag": false
+      },
+      {
+        "arm": "C0_FastOnly",
+        "seed": 12302,
+        "n_trials": 60,
+        "duration_s": 247.70000000000002,
+        "habituation": {
+          "overall_slope_hz_per_trial": -0.0029673650642918054,
+          "area_slopes_hz_per_trial": {
+            "V1": -0.01858696067052145,
+            "V2": -0.005283571456714425,
+            "V4": -0.00035469134863926174,
+            "TEO": -5.300673628179891e-05,
+            "LIP": 0.0009544669335748672,
+            "FEF": 0.0007189024951941093,
+            "PFC": 0.0018333053333452738
+          },
+          "layer_slopes_hz_per_trial": {
+            "M": -0.004915551595908003,
+            "S": -0.0031267660528817042,
+            "D": -0.0008597775440857317
+          },
+          "mean_h_hab_final": 0.0,
+          "early_mean_hz": 5.592444628404331,
+          "late_mean_hz": 5.567713533338638
+        },
+        "block_divergence": {
+          "struct_minus_rand_hz": -0.01613367387052158,
+          "t8b": {
+            "gain_share": 0.25925705965951573,
+            "compositional_share": 0.7407429403404843,
+            "gain_factor": 0.99673152940681,
+            "delta_norm": 0.16679536349934568,
+            "amplitude_modulation_flag": false
+          }
+        },
+        "slot_stability": {
+          "early": {
+            "p1_p4_diff_hz": 0.02669418422573866,
+            "slot_spread_hz": 0.1418399667268604
+          },
+          "mid": {
+            "p1_p4_diff_hz": 0.002573375265980893,
+            "slot_spread_hz": 0.12915305645210928
+          },
+          "late": {
+            "p1_p4_diff_hz": 0.045096623747603815,
+            "slot_spread_hz": 0.15113654607925397
+          }
+        },
+        "perturbation": {
+          "n_perturbed_trials": 12,
+          "omit_gate_selectivity": 0.006762133224603728,
+          "pfc_s_omit_minus_intact_hz": 0.46057079411320156
+        },
+        "t8b_habituation": {
+          "gain_share": 0.21247861840634188,
+          "compositional_share": 0.7875213815936581,
+          "gain_factor": 0.9948872480439993,
+          "delta_norm": 0.2884204013348139,
+          "amplitude_modulation_flag": false
+        },
+        "stationarity": {
+          "all_finite": true,
+          "w_in_bounds": true,
+          "w_min": 0.25,
+          "w_max": 0.25,
+          "init_mean_hz": 5.600300264502732,
+          "late_mean_hz": 5.593841810194475,
+          "rate_ratio_late_over_early": 0.9988467664226517,
+          "baseline_cv": 0.007737194506252746,
+          "stationarity_pass": true
+        },
+        "empirical_omission_data_accessed": false,
+        "use_is_stim_flag": false
+      },
+      {
+        "arm": "C0_FastOnly",
+        "seed": 12303,
+        "n_trials": 60,
+        "duration_s": 247.70000000000002,
+        "habituation": {
+          "overall_slope_hz_per_trial": -0.0012598043335587561,
+          "area_slopes_hz_per_trial": {
+            "V1": -0.009263862253193023,
+            "V2": -0.0017682160147936459,
+            "V4": -0.0015730906849691466,
+            "TEO": -7.585300372890165e-05,
+            "LIP": -0.0005271708985452032,
+            "FEF": 0.0011593093193113246,
+            "PFC": 0.003230253201007316
+          },
+          "layer_slopes_hz_per_trial": {
+            "M": -0.0027496324714449596,
+            "S": -0.0012776842970073777,
+            "D": 0.00024790376777611184
+          },
+          "mean_h_hab_final": 0.0,
+          "early_mean_hz": 5.589718733666188,
+          "late_mean_hz": 5.5799595687609
+        },
+        "block_divergence": {
+          "struct_minus_rand_hz": -0.01598809775447832,
+          "t8b": {
+            "gain_share": 0.24980265051661857,
+            "compositional_share": 0.7501973494833815,
+            "gain_factor": 0.9967576214041062,
+            "delta_norm": 0.16871106329294758,
+            "amplitude_modulation_flag": false
+          }
+        },
+        "slot_stability": {
+          "early": {
+            "p1_p4_diff_hz": 0.14266392289253282,
+            "slot_spread_hz": 0.34155059554292055
+          },
+          "mid": {
+            "p1_p4_diff_hz": 0.04449236572913584,
+            "slot_spread_hz": 0.1368472498810629
+          },
+          "late": {
+            "p1_p4_diff_hz": -0.007664271281415225,
+            "slot_spread_hz": 0.11448021089827165
+          }
+        },
+        "perturbation": {
+          "n_perturbed_trials": 12,
+          "omit_gate_selectivity": 0.006762133224603728,
+          "pfc_s_omit_minus_intact_hz": 0.47890568268125566
+        },
+        "t8b_habituation": {
+          "gain_share": 0.13316652084333555,
+          "compositional_share": 0.8668334791566644,
+          "gain_factor": 0.9977924845730632,
+          "delta_norm": 0.15722723655279752,
+          "amplitude_modulation_flag": false
+        },
+        "stationarity": {
+          "all_finite": true,
+          "w_in_bounds": true,
+          "w_min": 0.25,
+          "w_max": 0.25,
+          "init_mean_hz": 5.601318602220985,
+          "late_mean_hz": 5.605632450331119,
+          "rate_ratio_late_over_early": 1.0007701486768532,
+          "baseline_cv": 0.006527932795945908,
+          "stationarity_pass": true
+        },
+        "empirical_omission_data_accessed": false,
+        "use_is_stim_flag": false
+      }
+    ],
+    "C1_NoPlasticity": [
+      {
+        "arm": "C1_NoPlasticity",
+        "seed": 12301,
+        "n_trials": 60,
+        "duration_s": 247.70000000000002,
+        "habituation": {
+          "overall_slope_hz_per_trial": -0.0062918731549724115,
+          "area_slopes_hz_per_trial": {
+            "V1": -0.01812684503058856,
+            "V2": -0.007309504767248607,
+            "V4": -0.0045088945847078865,
+            "TEO": -0.00351477452104724,
+            "LIP": -0.00405237943612614,
+            "FEF": -0.0034415802746577107,
+            "PFC": -0.0030891334704307295
+          },
+          "layer_slopes_hz_per_trial": {
+            "M": -0.007976278646590581,
+            "S": -0.007951750228307332,
+            "D": -0.0029475905900193484
+          },
+          "mean_h_hab_final": 0.13167971559564526,
+          "early_mean_hz": 5.257719757015999,
+          "late_mean_hz": 5.212634224997972
+        },
+        "block_divergence": {
+          "struct_minus_rand_hz": 0.039503291775144125,
+          "t8b": {
+            "gain_share": 0.8395677458881541,
+            "compositional_share": 0.16043225411184592,
+            "gain_factor": 1.0077187681884718,
+            "delta_norm": 0.2040582719168905,
+            "amplitude_modulation_flag": false
+          }
+        },
+        "slot_stability": {
+          "early": {
+            "p1_p4_diff_hz": 0.08652540336614756,
+            "slot_spread_hz": 0.19815765447907907
+          },
+          "mid": {
+            "p1_p4_diff_hz": 0.07123482139498272,
+            "slot_spread_hz": 0.14549072436245325
+          },
+          "late": {
+            "p1_p4_diff_hz": 0.03597025271481513,
+            "slot_spread_hz": 0.1216825124120664
+          }
+        },
+        "perturbation": {
+          "n_perturbed_trials": 12,
+          "omit_gate_selectivity": 0.006762133224603728,
+          "pfc_s_omit_minus_intact_hz": 0.43039076394196396
+        },
+        "t8b_habituation": {
+          "gain_share": 0.6022022689259956,
+          "compositional_share": 0.3977977310740044,
+          "gain_factor": 0.9910212909578016,
+          "delta_norm": 0.2825343690310782,
+          "amplitude_modulation_flag": false
+        },
+        "stationarity": {
+          "all_finite": true,
+          "w_in_bounds": true,
+          "w_min": 0.25,
+          "w_max": 0.25,
+          "init_mean_hz": 5.482075467069632,
+          "late_mean_hz": 5.21323478278384,
+          "rate_ratio_late_over_early": 0.9509600541071178,
+          "baseline_cv": 0.012831481613442613,
+          "stationarity_pass": true
+        },
+        "empirical_omission_data_accessed": false,
+        "use_is_stim_flag": false
+      },
+      {
+        "arm": "C1_NoPlasticity",
+        "seed": 12302,
+        "n_trials": 60,
+        "duration_s": 247.70000000000002,
+        "habituation": {
+          "overall_slope_hz_per_trial": -0.00711711276832888,
+          "area_slopes_hz_per_trial": {
+            "V1": -0.023837480233087485,
+            "V2": -0.009445451024163656,
+            "V4": -0.0038089279575386245,
+            "TEO": -0.0033811106988527145,
+            "LIP": -0.002373191156354404,
+            "FEF": -0.00331690058170701,
+            "PFC": -0.0036567277265983794
+          },
+          "layer_slopes_hz_per_trial": {
+            "M": -0.009408846387740413,
+            "S": -0.008737982194579158,
+            "D": -0.003204509722667158
+          },
+          "mean_h_hab_final": 0.1328914716676954,
+          "early_mean_hz": 5.260727679142939,
+          "late_mean_hz": 5.208455931273995
+        },
+        "block_divergence": {
+          "struct_minus_rand_hz": 0.03267520400386174,
+          "t8b": {
+            "gain_share": 0.750766923314999,
+            "compositional_share": 0.24923307668500105,
+            "gain_factor": 1.0061942194221947,
+            "delta_norm": 0.17327997369431705,
+            "amplitude_modulation_flag": false
+          }
+        },
+        "slot_stability": {
+          "early": {
+            "p1_p4_diff_hz": 0.013733954667402237,
+            "slot_spread_hz": 0.12146031909554456
+          },
+          "mid": {
+            "p1_p4_diff_hz": 0.006641643237982109,
+            "slot_spread_hz": 0.10666768993221698
+          },
+          "late": {
+            "p1_p4_diff_hz": 0.03707865772757124,
+            "slot_spread_hz": 0.11870242159642963
+          }
+        },
+        "perturbation": {
+          "n_perturbed_trials": 12,
+          "omit_gate_selectivity": 0.006762133224603728,
+          "pfc_s_omit_minus_intact_hz": 0.41035330404680526
+        },
+        "t8b_habituation": {
+          "gain_share": 0.48946213540074307,
+          "compositional_share": 0.5105378645992569,
+          "gain_factor": 0.9894218978954719,
+          "delta_norm": 0.3694450316374228,
+          "amplitude_modulation_flag": false
+        },
+        "stationarity": {
+          "all_finite": true,
+          "w_in_bounds": true,
+          "w_min": 0.25,
+          "w_max": 0.25,
+          "init_mean_hz": 5.474580165605587,
+          "late_mean_hz": 5.220550537784509,
+          "rate_ratio_late_over_early": 0.9535983362857602,
+          "baseline_cv": 0.013302279379169595,
+          "stationarity_pass": true
+        },
+        "empirical_omission_data_accessed": false,
+        "use_is_stim_flag": false
+      },
+      {
+        "arm": "C1_NoPlasticity",
+        "seed": 12303,
+        "n_trials": 60,
+        "duration_s": 247.70000000000002,
+        "habituation": {
+          "overall_slope_hz_per_trial": -0.0057500402743341115,
+          "area_slopes_hz_per_trial": {
+            "V1": -0.016113716263239607,
+            "V2": -0.006739624580295175,
+            "V4": -0.005112445940208903,
+            "TEO": -0.003287900752640695,
+            "LIP": -0.003769715582427463,
+            "FEF": -0.0028768081103472637,
+            "PFC": -0.0023500706911796718
+          },
+          "layer_slopes_hz_per_trial": {
+            "M": -0.007688163475718254,
+            "S": -0.0072744400498269135,
+            "D": -0.0022875172974571533
+          },
+          "mean_h_hab_final": 0.13306663991827983,
+          "early_mean_hz": 5.256849003716757,
+          "late_mean_hz": 5.217258406524619
+        },
+        "block_divergence": {
+          "struct_minus_rand_hz": 0.03228071365504871,
+          "t8b": {
+            "gain_share": 0.7306913994816221,
+            "compositional_share": 0.2693086005183779,
+            "gain_factor": 1.0061258602565335,
+            "delta_norm": 0.17379405308006854,
+            "amplitude_modulation_flag": false
+          }
+        },
+        "slot_stability": {
+          "early": {
+            "p1_p4_diff_hz": 0.10479443974572078,
+            "slot_spread_hz": 0.2776918373178594
+          },
+          "mid": {
+            "p1_p4_diff_hz": 0.0392772888666002,
+            "slot_spread_hz": 0.10697656709764392
+          },
+          "late": {
+            "p1_p4_diff_hz": -0.004819631057072726,
+            "slot_spread_hz": 0.08833822177962425
+          }
+        },
+        "perturbation": {
+          "n_perturbed_trials": 12,
+          "omit_gate_selectivity": 0.006762133224603728,
+          "pfc_s_omit_minus_intact_hz": 0.4311028668824015
+        },
+        "t8b_habituation": {
+          "gain_share": 0.5761940143353447,
+          "compositional_share": 0.4238059856646553,
+          "gain_factor": 0.9919560901508526,
+          "delta_norm": 0.25874838009152007,
+          "amplitude_modulation_flag": false
+        },
+        "stationarity": {
+          "all_finite": true,
+          "w_in_bounds": true,
+          "w_min": 0.25,
+          "w_max": 0.25,
+          "init_mean_hz": 5.474882834988101,
+          "late_mean_hz": 5.229717124388423,
+          "rate_ratio_late_over_early": 0.95521991648243,
+          "baseline_cv": 0.01298083677284581,
+          "stationarity_pass": true
+        },
+        "empirical_omission_data_accessed": false,
+        "use_is_stim_flag": false
+      }
+    ],
+    "C2_RandomOnly": [
+      {
+        "arm": "C2_RandomOnly",
+        "seed": 12301,
+        "n_trials": 60,
+        "duration_s": 247.70000000000002,
+        "habituation": {
+          "overall_slope_hz_per_trial": -0.008291408091625567,
+          "area_slopes_hz_per_trial": {
+            "V1": -0.018620681941295666,
+            "V2": -0.007675114573959929,
+            "V4": -0.005128976066049549,
+            "TEO": -0.0047914408140446035,
+            "LIP": -0.006323822802841198,
+            "FEF": -0.007091005256987662,
+            "PFC": -0.008408815186200336
+          },
+          "layer_slopes_hz_per_trial": {
+            "M": -0.008717211606196918,
+            "S": -0.010643713050364148,
+            "D": -0.005513299618315684
+          },
+          "mean_h_hab_final": 0.14093672435043222,
+          "early_mean_hz": 5.3541127404080076,
+          "late_mean_hz": 5.28911890269121
+        },
+        "block_divergence": {
+          "struct_minus_rand_hz": 0.0,
+          "t8b": {
+            "gain_share": 0.0,
+            "compositional_share": 0.0,
+            "gain_factor": 1.0,
+            "delta_norm": 0.0,
+            "amplitude_modulation_flag": false
+          }
+        },
+        "slot_stability": {
+          "early": {
+            "p1_p4_diff_hz": 0.009826295025586518,
+            "slot_spread_hz": 0.10915077333501788
+          },
+          "mid": {
+            "p1_p4_diff_hz": 0.05341690248020736,
+            "slot_spread_hz": 0.060869710036259406
+          },
+          "late": {
+            "p1_p4_diff_hz": -0.14659214748633698,
+            "slot_spread_hz": 0.19874346305525048
+          }
+        },
+        "perturbation": {
+          "n_perturbed_trials": 12,
+          "omit_gate_selectivity": 0.006762133224603728,
+          "pfc_s_omit_minus_intact_hz": -0.04274303992380979
+        },
+        "t8b_habituation": {
+          "gain_share": 0.7503319573195385,
+          "compositional_share": 0.2496680426804615,
+          "gain_factor": 0.9876911060246648,
+          "delta_norm": 0.3527520927077838,
+          "amplitude_modulation_flag": false
+        },
+        "stationarity": {
+          "all_finite": true,
+          "w_in_bounds": true,
+          "w_min": 0.012100684456527233,
+          "w_max": 0.4878992438316345,
+          "init_mean_hz": 5.637777186051817,
+          "late_mean_hz": 5.281996496057341,
+          "rate_ratio_late_over_early": 0.9368934460775254,
+          "baseline_cv": 0.018401128734102094,
+          "stationarity_pass": true
+        },
+        "empirical_omission_data_accessed": false,
+        "use_is_stim_flag": false
+      },
+      {
+        "arm": "C2_RandomOnly",
+        "seed": 12302,
+        "n_trials": 60,
+        "duration_s": 247.70000000000002,
+        "habituation": {
+          "overall_slope_hz_per_trial": -0.008937136527475862,
+          "area_slopes_hz_per_trial": {
+            "V1": -0.021392183194485492,
+            "V2": -0.009006697832900812,
+            "V4": -0.004345711412694481,
+            "TEO": -0.004872177839640854,
+            "LIP": -0.0051392654936986215,
+            "FEF": -0.007728977952457359,
+            "PFC": -0.010074941966453602
+          },
+          "layer_slopes_hz_per_trial": {
+            "M": -0.009375624302187866,
+            "S": -0.011341735976614368,
+            "D": -0.0060940493036254085
+          },
+          "mean_h_hab_final": 0.13796685290522348,
+          "early_mean_hz": 5.35325256910027,
+          "late_mean_hz": 5.284209331468149
+        },
+        "block_divergence": {
+          "struct_minus_rand_hz": 0.0,
+          "t8b": {
+            "gain_share": 0.0,
+            "compositional_share": 0.0,
+            "gain_factor": 1.0,
+            "delta_norm": 0.0,
+            "amplitude_modulation_flag": false
+          }
+        },
+        "slot_stability": {
+          "early": {
+            "p1_p4_diff_hz": -0.06409634606643166,
+            "slot_spread_hz": 0.12567671803558333
+          },
+          "mid": {
+            "p1_p4_diff_hz": 0.0036926105230215,
+            "slot_spread_hz": 0.0278672424877211
+          },
+          "late": {
+            "p1_p4_diff_hz": -0.056312048719042274,
+            "slot_spread_hz": 0.06742841848251757
+          }
+        },
+        "perturbation": {
+          "n_perturbed_trials": 12,
+          "omit_gate_selectivity": 0.006762133224603728,
+          "pfc_s_omit_minus_intact_hz": -0.04323886476109884
+        },
+        "t8b_habituation": {
+          "gain_share": 0.6786011292046888,
+          "compositional_share": 0.32139887079531115,
+          "gain_factor": 0.9867924725021928,
+          "delta_norm": 0.39798205466173264,
+          "amplitude_modulation_flag": false
+        },
+        "stationarity": {
+          "all_finite": true,
+          "w_in_bounds": true,
+          "w_min": 0.026349518448114395,
+          "w_max": 0.473650187253952,
+          "init_mean_hz": 5.591851963346003,
+          "late_mean_hz": 5.224628545264651,
+          "rate_ratio_late_over_early": 0.9343288376572801,
+          "baseline_cv": 0.01711934091706512,
+          "stationarity_pass": true
+        },
+        "empirical_omission_data_accessed": false,
+        "use_is_stim_flag": false
+      },
+      {
+        "arm": "C2_RandomOnly",
+        "seed": 12303,
+        "n_trials": 60,
+        "duration_s": 247.70000000000002,
+        "habituation": {
+          "overall_slope_hz_per_trial": -0.007031746989967484,
+          "area_slopes_hz_per_trial": {
+            "V1": -0.01708471392571129,
+            "V2": -0.007173190859219195,
+            "V4": -0.005506064256690211,
+            "TEO": -0.003998382709889394,
+            "LIP": -0.005054972489836782,
+            "FEF": -0.004964909014058232,
+            "PFC": -0.005439995674367337
+          },
+          "layer_slopes_hz_per_trial": {
+            "M": -0.008405112554873705,
+            "S": -0.008986200835191898,
+            "D": -0.003703927579836837
+          },
+          "mean_h_hab_final": 0.14152699712302425,
+          "early_mean_hz": 5.34885230690234,
+          "late_mean_hz": 5.303750730760641
+        },
+        "block_divergence": {
+          "struct_minus_rand_hz": 0.0,
+          "t8b": {
+            "gain_share": 0.0,
+            "compositional_share": 0.0,
+            "gain_factor": 1.0,
+            "delta_norm": 0.0,
+            "amplitude_modulation_flag": false
+          }
+        },
+        "slot_stability": {
+          "early": {
+            "p1_p4_diff_hz": -0.09303872101711708,
+            "slot_spread_hz": 0.09303872101711708
+          },
+          "mid": {
+            "p1_p4_diff_hz": -0.0013648569851669734,
+            "slot_spread_hz": 0.02650482237928209
+          },
+          "late": {
+            "p1_p4_diff_hz": -0.048027004048511124,
+            "slot_spread_hz": 0.08314814961717065
+          }
+        },
+        "perturbation": {
+          "n_perturbed_trials": 12,
+          "omit_gate_selectivity": 0.006762133224603728,
+          "pfc_s_omit_minus_intact_hz": -0.015553404219323497
+        },
+        "t8b_habituation": {
+          "gain_share": 0.6147073310133531,
+          "compositional_share": 0.38529266898664694,
+          "gain_factor": 0.9911017089812505,
+          "delta_norm": 0.2815365959078732,
+          "amplitude_modulation_flag": false
+        },
+        "stationarity": {
+          "all_finite": true,
+          "w_in_bounds": true,
+          "w_min": 0.028750421479344368,
+          "w_max": 0.471249520778656,
+          "init_mean_hz": 5.621999887031074,
+          "late_mean_hz": 5.286524388768636,
+          "rate_ratio_late_over_early": 0.9403280852003717,
+          "baseline_cv": 0.016439175454524335,
+          "stationarity_pass": true
+        },
+        "empirical_omission_data_accessed": false,
+        "use_is_stim_flag": false
+      }
+    ]
+  },
+  "elapsed_total_s": 11.980357320047915,
+  "peak_rss_mb": 861.484375,
+  "figures": [
+    "docs/subprojects/laminar-longterm-habituation/figures/V0_timescale_schematic.png",
+    "docs/subprojects/laminar-longterm-habituation/figures/V1_initial_1s_laminar.png",
+    "docs/subprojects/laminar-longterm-habituation/figures/V2_multiblock_snapshots.png",
+    "docs/subprojects/laminar-longterm-habituation/figures/V3_continuous_session_atlas.png"
+  ]
+}
