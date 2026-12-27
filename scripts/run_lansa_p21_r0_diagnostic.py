@@ -1,8 +1,9 @@
 """LANSA P21, why R0 failed (exploratory: written after R0 was known; no closing rule, no result of P21 changes).
 
 D1. P18's own route (condition S1) on this processor, seeds 1001 to 1003. If it gives P21's centre-probe values, the
-    difference from the stored P18 comes from the processor and not from P21's code.
-D2. The column of seed 1002 with five other input draws, everything else as in P21 arm A: the spread of one column's scores.
+    difference from the stored P18 does not come from P21's code; system, processor and package builds stay possible causes.
+D2. The column of seed 1002 with five other input draws, everything else as in P21 arm A: the spread of one
+    column's scores. The drive is not calibrated again, so this is a lower bound.
 
 Usage: python scripts/run_lansa_p21_r0_diagnostic.py
 """
@@ -55,6 +56,9 @@ def main():
         power = p21.cell_sums(geo, p21.taper_spectra(cur), depth=1.0, cap=False, length_scale=1.0)[("network", "lsa", "pia")]
         mean_map = (power / power.max(axis=1, keepdims=True)).mean(axis=0)
         out["D2"][draw] = {"centre": {k: p21.score(power[0])[k] for k in KEYS}, "seven_probes": {k: p21.score(mean_map)[k] for k in KEYS}}
+        if draw == seed:
+            stored = json.loads((p21.OUT_DIR / f"seed{seed}.json").read_text(encoding="utf-8"))["arms"]["A"]["centre_probe"]["published"]["network/lsa/pia"]
+            assert all(abs(out["D2"][draw]["centre"][k] - stored[k]) < 1e-3 for k in KEYS), "does not repeat P21"
         print("D2", draw, out["D2"][draw], flush=True)
     for view in ("centre", "seven_probes"):
         out[f"D2_{view}_sd"] = {k: float(np.std([out["D2"][d][view][k] for d in out["D2"]], ddof=1)) for k in KEYS}

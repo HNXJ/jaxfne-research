@@ -12,8 +12,9 @@ Independent reviews rejected earlier drafts of this report because they claimed 
 2. **The sign depends on several choices at once.** Operator, reference, where the cables end, depth scale, and the cells nearest the probe each change it. No analysis here ranks them.
 3. **With the softened point operator, macaque counts and a pial reference, passive noise gives a positive alpha/beta profile in every geometry tested.** Both gradients are present in every geometry with the published cables, and with cables ended at the pia in a cortex of 1.25 mm or more. At 1.0 mm with cables ended at −0.60 gamma fails (17% positive); ended at −0.70 it does not (e).
 4. **Without a reference the passive alpha/beta profile is negative with macaque counts and in-degrees** (28 arms, highest median −0.21; 10 of them (e), and 4 repeat a setting on its first 20 draws). This is not general: with mouse counts or in-degrees, 7 of 12 arms have a positive median, up to +0.78. The P5 baseline network has +0.77 with the pial reference and −0.11 without, but 6 of its 16 sweep corners and some P4 arms stay positive without a reference.
-5. **In the corrected network both gradients are present, but recurrence does not improve the map as scored.** With cables ended at the pia and a depth of 1.75 mm, `r_ab` and `r_gm40` are positive with both operators (declared rule R2, met). Recurrence did not raise the SSIM (R1: not determined; −0.01 with the line source, −0.07 with the point operator). It strengthens alpha/beta and weakens gamma (e). With the line source the passive alpha/beta profile is near zero and the network's is +0.81 (e).
+5. **In the corrected network both gradients are present, but recurrence does not improve the match to the 11-area template and in most settings lowers it.** Declared setting: local wiring, published cable lengths ended at the pia, 1.75 mm, pial reference. `r_ab` and `r_gm40` are positive with both operators (R2, met). The change in SSIM is −0.01 with the line source (interval spans zero) and −0.07 with the point operator (interval below zero), so R1 is not determined by its rule. With cable lengths scaled to the depth, recurrence lowers SSIM with both operators. It raises `r_ab` in every corrected setting and lowers `r_gm40` in all but one (e).
    Two checks failed and limit this: P21 does not reproduce P18 (R0), and rates still change at the smallest time step (R3). Section 2a gives both.
+   With the published cables, P20 Q4 had described the network at `r_ab` 0.92 to 0.96 in three geometries where passive noise gives −0.20 to 0.09 (line source, pial reference; described, not tested).
 6. **Two errors need correcting before upload.** In the cell-resolved model many dendrites extend above the brain surface, and depth proportions are used as millimetres.
 
 **Recommendation: do not upload v6.1 as it stands.** Correct these points first. The weaker statement in v6.1, that the passive result depends on the operator, holds.
@@ -28,7 +29,7 @@ New work: `P20` (analytic, declared first; `docs/programme/SPEC_LANSA_P20_PASSIV
 | Justified correction | Cables ended at the pia; depth scaled to 1.75 mm (P20 Q3, P21). The published results stay as they were. |
 | Exploratory recovery | Pia at −0.70; ending only superficial or only deep cables; P8's single cable seed for all geometries; the mean of seven probes (follow-up). In P21: the network against passive noise, and every score against V1 alone. |
 | Falsified as a general claim | "Passive noise reverses alpha/beta" (P20 Q1, declared rule). "Recurrence is required" rested on it. |
-| Negative results kept | P17c, the phase flip: `NULL_OR_INCONCLUSIVE`. P20 Q3: the declared survival rule fails (below). P11: superficial theta not reproduced; P21 R4: not shown either. P21 R1: no gain in SSIM from recurrence. |
+| Negative results kept | P17c, the phase flip: `NULL_OR_INCONCLUSIVE`. P20 Q3: the declared survival rule fails (below). P11: superficial theta not reproduced; P21 R4: not shown either. P21 R1: recurrence does not raise SSIM. |
 
 ## 1. Deficiencies that can be resolved scientifically
 
@@ -43,7 +44,7 @@ New work: `P20` (analytic, declared first; `docs/programme/SPEC_LANSA_P20_PASSIV
 | 7 | V1 model, 11-area template. V1 against the other ten areas has `r_gm40` −0.05 and SSIM 0.41. | P20 Q5; P21 also scores against V1 | Model and target do not match |
 | 8 | Mouse counts change two things: the number of sources and the number of inputs per cell. | P20 Q6 (passive): inputs have the larger main effect on `r_gm40` in all four settings (0.32 to 0.57 against 0.20 to 0.33) | Confound |
 | 9 | The phase flip is stated as shown in the Results (`main.tex:406`) although the paper reports its test as inconclusive elsewhere. | P17c | Overclaim |
-| 10 | The time step was never tested. | P21 R3: from 0.2 to 0.05 ms the rates fall by up to 14%; the mean scores change by less than 0.04 | Rates not converged |
+| 10 | The time step was never tested. | P21 R3: from 0.2 to 0.05 ms the mean rates fall by up to 14%; the mean scores change by at most 0.04 | Rates not converged |
 
 Passive model, macaque counts, central probe. Median over geometries and share positive; pial reference unless stated.
 
@@ -80,7 +81,7 @@ Ranked by value for the paper's claims against cost. Ranks 1 to 5 needed no simu
 | 5 | Which part of the mouse change matters? | Counts × inputs | Closed for the passive model: both, the inputs more |
 | 6 | Does recurrence improve the map with correct cables and depth? | P21 R1: network minus self in SSIM, interval above zero with both operators; below zero with both: worsens; otherwise not determined | Closed: not determined |
 | 7 | Do both bands survive in the corrected network? | P21 R2: intervals of `r_ab` and `r_gm40` above zero with both operators | Closed: yes |
-| 8 | Does the time step change the result? | P21 R3: rates within 10%, scores within 0.05; tested on the published circuit only | Closed: 0.1 ms passes, 0.05 ms fails on the rates |
+| 8 | Does the time step change the result? | P21 R3: rates within 10%, scores within 0.05; tested on the published circuit only | Closed: 0.05 ms fails on the rates; 0.1 ms meets the rule for mean differences only |
 | 9 | Does the corrected network's alpha/beta profile need the reference? | Network `r_ab` without a reference: interval below zero → yes; above zero → no; spanning zero → not determined | Not started. P21 did not record it; five short runs |
 | 10 | Which ablation, theta and mouse results survive the correction? | Their original rules, one geometry per seed, seven probes | Not started; about a day of GPU time. Needs HN, and only for results the paper keeps |
 
@@ -88,11 +89,24 @@ P21 R1, R2 and R4 use one setting: 1.75 mm, published cable lengths, pia at −0
 
 ### 2a. The network check, P21
 
-Five seeds (1001 to 1005), each with its own wiring, geometry and input. Scores are for the mean of seven probes, pial reference, with 95% t intervals. Four rules were read on the same five seeds, without correction.
+Five seeds (1001 to 1005). Soma positions, wiring and input differ between seeds. **Cable lengths, diameters and input sites are the same in all five** (`draw_geometry(…, seed, 20261215)`), although the specification says "geometry drawn per seed". The intervals below therefore leave out variation between cable draws, which P20 varied. Scores are for the mean of seven probes, pial reference unless stated, with 95% t intervals. Four rules were read on the same five seeds, without correction.
 
-**R0 fails: P21 does not reproduce P18.** Of nine scores, six are within 0.05. For seed 1002 `r_gm40` is 0.30 lower and SSIM 0.08 lower; for seed 1003 `r_gm40` is 0.06 higher. By the declared rule nothing in P21 is compared with P18. The cause is not known. P18 ran on a GPU and P21 on a CPU, and one probe's `r_gm40` is unstable in this circuit: changing only the time step moves it by up to 0.20 for the same seed, and two fewer calibration steps moved it by up to 0.12 within P18. `scripts/run_lansa_p21_r0_diagnostic.py` (e) will run P18's own code on the same CPU; it has not run yet.
+**R0 fails: P21 does not reproduce P18.** The rule: each score within 0.05 of P18. Of nine scores, six are. For seed 1002 `r_gm40` is 0.30 lower and SSIM 0.08 lower; for seed 1003 `r_gm40` is 0.06 higher. By the rule nothing in P21 is compared with P18.
 
-**R3 fails at 0.05 ms.** Against 0.2 ms, rates fall by up to 8% at 0.1 ms and by up to 14% at 0.05 ms (deep PV; superficial PV 12%). Mean scores change by at most 0.04, but the intervals of the `r_gm40` changes reach ±0.12. Rates of this circuit at 0.2 ms are therefore not converged. The corrected circuit was not tested.
+**The cause is unknown.** v6.1 uses P18, so P18's single-seed scores should not be quoted as reproducible until this is settled. Two things may contribute, neither shown: P18 ran on another system with a GPU and P21 on a CPU; and one probe's `r_gm40` is unstable in this circuit. A new time step, which also redraws the input, moves it by up to 0.20 for the same seed. Two fewer calibration steps moved it by up to 0.12 within P18. `scripts/run_lansa_p21_r0_diagnostic.py` (e) will test whether P21's code is the reason and how much one column varies with its input; it has not run yet.
+
+**R3 fails at 0.05 ms.** The declared rule: "A1 and A05 against A: mean rates within 10% per population, and paired score differences below 0.05 in size." A uses 0.2 ms. The collecting script applies the second part to the mean of the paired differences.
+
+| Time step | Largest fall in a mean rate (limit 10%) | Largest change in a mean score (limit 0.05) | Largest change in one seed: `r_gm40`, SSIM | Rule |
+|---|---|---|---|---|
+| 0.1 ms | 8% (deep PV) | 0.01 | 0.112, 0.053 | Met for mean differences; not if every seed must be within 0.05 |
+| 0.05 ms | 14% (deep PV); 12% (superficial PV) | 0.04 (`r_gm40`) | 0.114, 0.045 | Not met |
+
+The last column is for published cables and the line source. Rates still move between 0.1 and 0.05 ms, so they have not converged. What this touches:
+
+- **Depends on rates:** any firing rate quoted for this circuit at 0.2 ms, and the match to the target rates, because the drive was calibrated at 0.2 ms. The passive comparison takes its rates from the same run, so both sides share the error.
+- **Changed little:** the mean map scores of the published circuit. The intervals of the `r_gm40` changes reach ±0.12, so changes above 0.05 are not excluded.
+- **Not tested:** the corrected circuit, on which R1, R2 and R4 rest.
 
 **R1, R2, R4**, corrected circuit (local wiring, published cable lengths):
 
@@ -102,15 +116,25 @@ Five seeds (1001 to 1005), each with its own wiring, geometry and input. Scores 
 | Same currents, no cross terms (self) | −0.03 [−0.14, 0.09] | 0.80 [0.76, 0.83] | 0.35 [0.31, 0.38] | 0.46 [0.38, 0.54] | 0.63 [0.58, 0.68] | 0.39 [0.38, 0.40] |
 | Passive noise at the same rates | 0.02 [−0.09, 0.13] | 0.71 [0.67, 0.75] | 0.34 [0.30, 0.37] | 0.51 [0.46, 0.55] | 0.55 [0.52, 0.58] | 0.37 [0.37, 0.38] |
 
-- **R1, not determined.** Network minus self in SSIM: −0.01 [−0.07, 0.06] with the line source and −0.07 [−0.11, −0.03] with the point operator.
-- **R2, met.** Both bands are positive with both operators.
-- **R4, not shown.** Superficial theta is 0.00 [−0.12, 0.12] log10 units with the line source and 0.00 [−0.13, 0.13] with the point operator; the recordings have +0.10. The interval includes +0.10, so five seeds do not exclude it.
+The same circuit with cable lengths scaled to the depth, which the specification asks to report as well:
 
-Exploratory:
+| Source | Line: `r_ab` | Line: `r_gm40` | Line: SSIM | Point: `r_ab` | Point: `r_gm40` | Point: SSIM |
+|---|---|---|---|---|---|---|
+| Network | 0.79 [0.71, 0.87] | 0.49 [0.42, 0.55] | 0.32 [0.28, 0.36] | 0.87 [0.82, 0.92] | 0.37 [0.30, 0.44] | 0.30 [0.26, 0.34] |
+| Self | 0.14 [0.04, 0.23] | 0.86 [0.83, 0.89] | 0.38 [0.35, 0.41] | 0.59 [0.52, 0.66] | 0.69 [0.66, 0.72] | 0.41 [0.40, 0.42] |
+| Passive | 0.25 [0.18, 0.32] | 0.83 [0.79, 0.86] | 0.41 [0.40, 0.42] | 0.65 [0.63, 0.68] | 0.63 [0.61, 0.64] | 0.41 [0.41, 0.41] |
 
-- **Recurrence trades gamma for alpha/beta.** Network minus passive is +0.79 (line) and +0.37 (point) in `r_ab`, −0.17 and −0.10 in `r_gm40`; all four intervals exclude zero. With scaled cable lengths the signs are the same. With unrestricted wiring the gamma loss is absent under the point operator with published lengths (+0.03 [−0.02, 0.08]).
-- **Against V1 alone recurrence does improve the corrected map with local wiring**: SSIM is higher than self by 0.31 [0.25, 0.37] and 0.09 [0.07, 0.12], and higher than passive by 0.26 and 0.04. With unrestricted wiring there is no gain under the point operator. The circuit is a V1 circuit and the template averages 11 areas, so the choice of target decides this answer.
-- **Ending the cables without correcting the depth removes the network's gamma**: `r_gm40` 0.05 [−0.04, 0.13] with the line source and −0.11 [−0.19, −0.03] with the point operator, as in the passive model at 1.0 mm. Both corrections are needed together.
+- **R1, not determined.** Network minus self in SSIM: −0.01 [−0.07, 0.06] with the line source and −0.07 [−0.11, −0.03] with the point operator. The rule needs both operators to agree. With scaled lengths both are below zero: −0.06 [−0.09, −0.03] and −0.11 [−0.15, −0.08].
+- **R2, met.** Both bands are positive with both operators; this also holds with scaled lengths and with unrestricted wiring.
+- **R4, not shown.** Superficial theta is 0.00 [−0.12, 0.12] log10 units with the line source and 0.00 [−0.13, 0.13] with the point operator; the recordings have +0.10. The intervals include +0.10, so five seeds do not exclude it.
+
+Exploratory, corrected circuit (1.75 mm, cables ended at the pia):
+
+- **Recurrence strengthens alpha/beta and mostly weakens gamma.** Network minus passive with local wiring and published lengths is +0.79 (line) and +0.37 (point) in `r_ab`, −0.17 and −0.10 in `r_gm40`; all four intervals exclude zero, also with scaled lengths. With unrestricted wiring gamma falls too, except under the point operator with published lengths (+0.03 [−0.02, 0.08]).
+- **Unrestricted wiring:** recurrence lowers SSIM against self with both operators and both cable lengths.
+- **Guide-tube reference:** with the line source, local wiring and published lengths, `r_ab` is −0.15 for passive noise, −0.20 for self and +0.78 for the network.
+- **Against V1 alone recurrence raises SSIM with local wiring**: over self by 0.31 [0.25, 0.37] (line) and 0.09 [0.07, 0.12] (point), over passive by 0.26 and 0.04 (published lengths; same signs with scaled lengths). With unrestricted wiring there is no gain under the point operator. The circuit is a V1 circuit and the template averages 11 areas, so the choice of target decides this answer.
+- **Ending the cables without correcting the depth removes the network's gamma with local wiring**: `r_gm40` 0.05 [−0.04, 0.13] with the line source and −0.11 [−0.19, −0.03] with the point operator. With unrestricted wiring gamma stays (0.40 and 0.34). Passive noise loses it only under the point operator. Correcting the depth without ending the cables was not run.
 
 ## 3. Not reducible under present constraints
 
@@ -131,11 +155,13 @@ This is narrower than the claim in v6.1 and better supported: it rests on 20 to 
 
 A possible test in recordings, not tried here: compare the alpha/beta depth profile under references that can be recorded, such as a pial contact, a guide tube and a distant site. The model's "no reference" case cannot be obtained by re-referencing.
 
-Second statement, from P21 (exploratory for the comparison with passive noise, five seeds):
+Second statement, from P21 (exploratory for the comparison with passive noise; five seeds with one cable draw; R0 and R3 failed):
 
-> With dendrites ended at the pia and a 1.75 mm cortex, the recurrent network keeps both gradients under both operators. Compared with uncoupled noise at the same rates it strengthens the alpha/beta profile and weakens the gamma profile, and it does not improve the overall match to the 11-area template.
+> With dendrites ended at the pia, a 1.75 mm cortex and a pial reference, the recurrent network keeps both gradients under both operators. With local wiring, compared with uncoupled noise at the same rates, it strengthens the alpha/beta profile and weakens the gamma profile. It does not improve the overall match to the 11-area template, and under the point operator it lowers it.
 
-So the paper cannot say that recurrence is required, nor that it improves the match to the template. What it can say is where recurrence shows: with the line source, the alpha/beta profile. Whether the match to V1 itself improves is worth one declared test on new seeds, because the exploratory result there is positive.
+Whether the match to V1 itself improves is worth one declared test on new seeds, because the exploratory result there is positive with local wiring.
+
+**What v6.1 can still say about recurrence.** In the published geometry the recurrent network gives the deep alpha/beta profile under the line-source operator, where the passive control in the one geometry v6.1 used did not. It cannot say that recurrence is required, because other geometries and the point operator give that profile without it. It also cannot say that recurrence improves the match to the template: in the corrected geometry it did not, and in several settings it lowered it.
 
 Expected effect: three figures (1, 8 and 9) become one, with geometries and yardsticks; theta becomes one figure from the recordings and a short negative result; fewer claims, each with its conditions.
 
@@ -145,11 +171,11 @@ A new text needs HN's word and a new pin (`tests/test_lansa_biorxiv_package.py`)
 
 | Place in v6.1 | Now | Proposed |
 |---|---|---|
-| Abstract (28), Results (187) | "reverses α/β polarity …, proving passive sufficiency is operator-dependent and recurrent covariance is required" | "Under the line-source operator the sign of the passive alpha/beta profile varied with cable geometry and depth scale; under the softened point operator with a pial reference it was positive." Then: "In a corrected geometry the recurrent network kept both gradients under both operators; it strengthened alpha/beta, weakened gamma, and did not improve the overall match." |
+| Abstract (28), Results (187) | "reverses α/β polarity …, proving passive sufficiency is operator-dependent and recurrent covariance is required" | "Under the line-source operator the sign of the passive alpha/beta profile varied with cable geometry and depth scale; under the softened point operator with a pial reference it was positive." Then: "With dendrites ended at the pia, a 1.75 mm cortex and a pial reference, the recurrent network with local wiring kept both gradients under both operators (five seeds). In an exploratory comparison with uncoupled noise it strengthened alpha/beta and weakened gamma, and it did not improve the match to the 11-area template." The failed R0 and R3 go in the Methods or limitations. |
 | Table row (212), contrasts (329, 361) | `L0` values and "L0 − Baseline −1.053 ± 0.019" | State that they come from one geometry, whose spread is not in the interval; give the median and share positive over 60 geometries |
 | Methods, depth axis | "−0.60 to +0.40 mm rel. L4" | "Recorded depths are proportions of cortical thickness (−0.60 to +0.40). The model uses the same numbers as millimetres, that is, a 1.0 mm cortex." If the depth results are added: "Passive results for 1.25 to 2.0 mm are given in the supplement." |
 | Methods, cables | not stated | State where cables end, and that the cell-resolved model of v6.1 did not end them at the surface |
-| Methods, integration | no convergence test | "Rates fall by up to 14% when the time step is reduced from 0.2 to 0.05 ms; mean map scores change by less than 0.04 (published circuit, five seeds)." |
+| Methods, integration | no convergence test | "Population rates averaged over five seeds fall by up to 14% when the time step is reduced from 0.2 to 0.05 ms; mean map scores change by at most 0.04 (published circuit)." |
 | Results, first score | SSIM without a yardstick | "The template's own depth profile, repeated at all frequencies, scores 0.53, and each area scores 0.79 on average against the others." |
 | Mouse counts (425, 470) | "directly confirming the `A6` density-gradient prediction"; "directly isolates the species density contrast" | "With mouse counts the gamma profile reversed. The counts also set the number of inputs per cell, so this does not isolate the density gradient." |
 | Theta (406) | the phase flip "drives a geometry-invariant sign reversal" | "PV and SST currents have opposite spatial profiles, and their relative phase differed between bands. The spiking test was inconclusive." |
@@ -162,4 +188,4 @@ Order proposed for the Results: (1) the motif, and what a score means; (2) uncou
 
 ## Limits of this check
 
-The draws vary the model's geometry; they are not animals. A passive result shows that recurrence is not needed for a score, not that cortex works that way. The follow-up was chosen after P20 was known and has no closing rule. P20 used the mean rates of P5, because P8 did not store its own; the match to P8's stored maps (1.6e-6) uses 12 rates fitted to those maps. P21 moved from the GPU host to the Mac before any scored result, and its seven-probe average was added after P20 had shown how much one probe varies. The Mac crashed during seed 1003, which was run again on a newer system version with equal values (`results/lansa_divergence/p21/RUN_NOTES.md`).
+The draws vary the model's geometry; they are not animals. A passive result shows that recurrence is not needed for a score, not that cortex works that way. The follow-up was chosen after P20 was known and has no closing rule. P20 used the mean rates of P5, because P8 did not store its own; the match to P8's stored maps (1.6e-6) uses 12 rates fitted to those maps. P21 moved from the GPU host to the Mac before any scored result, and its seven-probe average was added after P20 had shown how much one probe varies. The Mac crashed during seed 1003, which was run again on a newer system version; the three arms finished before the crash gave equal values at the three logged decimals (`results/lansa_divergence/p21/RUN_NOTES.md`). All five P21 seeds share one draw of cable lengths, diameters and input sites.

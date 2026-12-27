@@ -76,3 +76,19 @@ def test_p21_verdicts_follow_from_the_stored_intervals():
     for x in b:
         for v in x.values():
             assert v["mean"] == pytest.approx(np.mean(v["values"]), abs=1e-4) and len(v["values"]) == 5
+
+
+def test_p21_table_and_failed_checks_follow_from_the_seed_files():
+    d = json.loads(P21_JSON.read_text(encoding="utf-8"))
+    runs = [json.loads((P21_JSON.parent / "p21" / f"seed{s}.json").read_text(encoding="utf-8"))["arms"] for s in range(1001, 1006)]
+    for arm, views in d["table"].items():
+        for view, sources in views.items():
+            for src, scores in sources.items():
+                for k, v in scores.items():
+                    np.testing.assert_allclose(v["values"], [r[arm]["scores"][view][src][k] for r in runs], atol=1e-4)
+    p18 = json.loads(p20.P18_JSON.read_text(encoding="utf-8"))["summary"]["S1_PerSeedWiring_n8"]
+    off = [r["A"]["centre_probe"]["published"]["network/lsa/pia"][k] - p18[k]["values"][i]
+           for i, r in enumerate(runs[:3]) for k in ("r_ab", "r_gm40", "ssim_100")]
+    assert sum(abs(x) > 0.05 for x in off) == 3 and d["verdict"]["R0"] == "differs from P18"
+    fall = {a: max(1 - np.mean([r[a]["rates_hz"][p] / r["A"]["rates_hz"][p] for r in runs]) for p in runs[0]["A"]["rates_hz"]) for a in ("A1", "A05")}
+    assert fall["A1"] < 0.10 < fall["A05"] and d["verdict"]["R3"] == {"A1": "small enough", "A05": "changes the result"}
