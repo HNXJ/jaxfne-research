@@ -7,7 +7,7 @@ in advance. A preregistered test with new seeds must follow before any of this i
 `runs.json` holds every finished run, including the settings that failed. The programs are the ones that ran, with
 local paths replaced by the words `RESEARCH`, `JAXFNE`, `SCRATCH` and `VENV`; put your own paths back to run them.
 
-What the first three scans showed (sd is the swing of the network's rate; B is the extra firing of the partner group):
+What the five scans showed (sd is the swing of the network's rate; B is the extra firing of the partner group):
 
 - With one learned input per level, the network is quiet at 12 levels (sd 0.5 Hz), bursts at first at 14 (sd above
   4 Hz) and bursts throughout at 16 and 20. More, weaker inputs per level (4 or 16) burst sooner.
@@ -19,6 +19,18 @@ What the first three scans showed (sd is the swing of the network's rate; B is t
 - With 16 inputs per level at 14 levels, one stabiliser alone was not enough. 0.45 nS together with a 15 % spread of the
   PV current gave sd 0.8 Hz and B 2.4 to 2.6 Hz (one seed). With 55 inputs per level it gave sd 0.8 Hz and B 2.0 to
   2.2 Hz (one seed), so B sits at the limit of the tests.
+- The last two scans stayed at 14 levels and 55 inputs per level, with 0.45 nS and 167 pA. Two or three paired networks per setting:
+
+  | Spread of the PV current | ceiling c | paired: sd (Hz) | paired: B (Hz) | unpaired: sd (Hz) |
+  |---|---|---|---|---|
+  | 15 % | 5 | 0.76 to 0.93 | 2.0 to 2.5 | 0.97, 1.06 (one network) |
+  | 15 % | 5.5 | 1.02 to 1.17 | 2.5 to 3.4 | |
+  | 20 % | 5 | 0.65 to 0.69 | 1.7 to 2.4 | 0.70 to 0.77 |
+  | 20 % | 5.5 | 0.75 to 0.90 | 2.7 to 3.1 | 0.82 to 1.05 |
+  | 25 % | 5.5 | 0.71 to 0.77 | 2.4 to 2.9 | 0.77 to 0.83 |
+
+  Only the last row was both below 1 Hz and above 2 Hz in every network, two paired and two unpaired. It was picked from many settings, so it needs a test with new seeds.
+- The rule that needs a source trace of 1.0 did not carry over to 55 inputs per level as it is: with a spread of 20 % and c = 4.5 the A-B byte reached only 1.7 to 1.8 and B 0.9 to 1.0 Hz (two networks).
 - Full-speed change only when the partner cell's trace is at least 1.0, fading otherwise at 0.003 per spike, and a
   ceiling of 4: after 400 single cues to A, B, C and D in random order (100 each) the A-B bytes, mean of both
   directions, kept 72 to 73 % (present rule: 20 to 21 %), with sd at most 0.7 Hz. B was then 1.7 to 1.8 Hz, below the

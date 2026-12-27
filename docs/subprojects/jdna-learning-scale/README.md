@@ -8,8 +8,14 @@ learning rule keeps a large network both quiet and able to recall. All results a
 learns the pair A-B, recalls it with 2.65 to 2.93 Hz, stays quiet, and holds its weights for 32 s with plasticity on. None of the three paired networks and two unpaired controls failed under
 rules fixed before the runs. One of the three passes a limit by only 0.07 Hz, because the baseline before learning was noisy; a secondary reading with a new baseline agrees.
 
-**What it does not show.** One genome, one size, three paired networks, 32 s. Cues to single groups erase the pair within 60 s. Deeper networks, where the learned
-input grows while inhibition stays fixed, noisy input and several stored pairs were not tested. The rule is of a known type (instar).
+**Since then, in the small model only (2026-12-27).** The small model has 5,184 cells that carry the learned input of a deeper network.
+
+- *Depth.* At 14 levels the old inhibition lets the network burst at first. With a stronger weight from excitatory to inhibitory cells 12 of 12 networks stay quiet and recall.
+- *Memory.* Under the rule of the main result, cues to single groups erase the pair. A second version, which changes a synapse at full speed only after at least two recent spikes of
+  its source cell, keeps 86 to 87 % of the link after 400 single cues in 12 of 12 networks.
+
+**What is not shown.** No network with all 14 levels built has been tested yet (test 12, rules fixed, is to do this), and the second version of the rule has not been tested at size. Noisy input,
+more than 32 s and more than one learned input per cell and level were not tested. The rule is of a known type (instar).
 
 | Step | Verdict by its own rule |
 |---|---|
@@ -23,10 +29,15 @@ input grows while inhibition stays fixed, noisy input and several stored pairs w
 | Test 7: the new rule, small model | undetermined, 4 of 6 |
 | Test 8: again with a better baseline, new seeds | supported, 12 of 12 |
 | Test 9: the new rule at 331,776 cells | supported, 3 of 3 paired, no failure in 2 unpaired controls |
+| Test 10: 14 levels with stronger inhibition, small model | supported, 12 of 12 |
+| Test 11: a stored pair under 400 single cues, small model | supported, 12 of 12 |
+| Test 12: all 14 levels built, 1,327,104 cells | rules fixed, no result yet |
 
 ## Files
 
-- [RESULTS.md](RESULTS.md): every result with its limits. [SPEC.md](SPEC.md): questions, predictions and rules, each written before its runs.
-- [slides/learning_so_far.pdf](slides/learning_so_far.pdf): 17 slides that explain the study from the start.
+- [RESULTS.md](RESULTS.md): every result up to test 9 with its limits. [SPEC.md](SPEC.md): questions, predictions and rules, each written before its runs.
+- [RESULTS_DEPTH.md](RESULTS_DEPTH.md) and [SPEC_DEPTH.md](SPEC_DEPTH.md): the same for tests 10 to 12.
+- [exploratory/](exploratory/README.md): the scans that chose the settings of tests 10 to 12. They test nothing.
+- [slides/learning_so_far.pdf](slides/learning_so_far.pdf): 17 slides that explain the study from the start up to test 9.
 - `genomes/`, `data/` (raw numbers), and the programs (`*.py`, `surrogate.c`).
 - [PROVENANCE.md](PROVENANCE.md): where the files come from, which commit fixed which rules, and how to run them here.

@@ -1,7 +1,8 @@
 # Provenance
 
 Moved on 2026-12-26 from [HNXJ/jaxfne](https://github.com/HNXJ/jaxfne), folder `artifacts/etudes/jdna/fractal/learning_scale/`, at commit `9c9d3ca1`, the last commit of the study there.
-Every file except this one, `README.md` and the storyboard `slides/main.md` is a byte-for-byte copy. All commit ids in `SPEC.md`, `RESULTS.md` and `data/` are commits of jaxfne, not of this repository.
+Every file moved then, except this one, `README.md` and the storyboard `slides/main.md`, is a byte-for-byte copy. Tests 10 to 12 were written here: `SPEC_DEPTH.md`, `RESULTS_DEPTH.md`, `depth.py`,
+`protect.py`, `deep.py`, `genomes/HG45.json`, `data/depth_test*.json.gz` and `exploratory/`; their commit ids are commits of this repository unless the text says jaxfne. All commit ids in `SPEC.md`, `RESULTS.md` and `data/` are commits of jaxfne, not of this repository.
 Paths in the text such as `../SPEC.md` or `artifacts/etudes/jdna/fractal/SPEC.md` mean the older folder of the fractal compiler, which stays in jaxfne.
 
 ## Which commit fixed the rules, and which one holds the result
@@ -20,6 +21,14 @@ Paths in the text such as `../SPEC.md` or `artifacts/etudes/jdna/fractal/SPEC.md
 | Test 9 | `9986258b`, 2026-12-25; notes during the runs `7c0d9c6c`, `97dbbc74` | `39cef815`, text `4f85c606` |
 | Test 9, secondary reading | `7c0d9c6c`; program `370fb980` | `9c9d3ca1` |
 
+The next three steps have their commits in this repository:
+
+| Step | Rules fixed | Result recorded |
+|---|---|---|
+| Test 10 | `db407f4b`, 2026-12-27 | `b4d48f7a`, completed `b266456f` |
+| Test 11 | `0dd88eda`, 2026-12-27 | `25100ab6`, corrected `2a18ccb8` |
+| Test 12 | `22a25ef0`, 2026-12-27 | none yet |
+
 The learning rule with a resting weight (`instar_rate`, `instar_gate`) entered the simulator in jaxfne `f9077345`, was corrected after review in `6c13df73`, and is in jaxfne `dev`; it is off by default.
 
 ## Running the programs
@@ -32,6 +41,8 @@ python resting.py run paired 62 --out <folder outside the checkout>/paired_62.js
 ```
 
 An output file inside the checkout counts as an uncommitted change and blocks the next run.
+
+`depth.py`, `protect.py` and `deep.py` (tests 10 to 12) run in this folder, with `PYTHONPATH` set to a jaxfne checkout at `9c9d3ca1` and `JDNA_CONTEST_CODE` as above.
 
 `resting.py run` stops with an error in this folder, because it asks git about the simulator's sources.
 The steps that only read stored runs (`resting.py verdict`, `resting.py secondary`) and the small model (`surrogate.py`) do not ask git; for them set `PYTHONPATH` to a checkout of
