@@ -37,14 +37,14 @@ def test_the_threshold_keeps_the_false_alarms_at_the_target():
 def passing():
     ok, none = dict(share=.02, lo=0, hi=.05), dict(share=0.0, lo=0, hi=.03)
     return dict(drops=dict(all=ok, by_answer={m: none for m in r.ANSWERS}), test=dict(
-        R=dict(changed=dict(lo=.12)), F={"1.4": dict(lo=.8), "false_alarm": dict(hi=.18)}))
+        R=dict(changed_forced=dict(lo=.12)), F={"1.4": dict(lo=.8), "false_alarm": dict(hi=.18)}))
 
 
 @pytest.mark.parametrize("change, failed, word", [
     (lambda o: None, [], "pass"),
     (lambda o: o["drops"]["all"].update(share=.051), ["H1"], "no conclusion"),
     (lambda o: o["drops"]["by_answer"].update(w_ee=dict(share=.11)), ["H1"], "no conclusion"),
-    (lambda o: o["test"]["R"]["changed"].update(lo=.17), ["H2"], "no conclusion"),
+    (lambda o: o["test"]["R"]["changed_forced"].update(lo=.17), ["H2"], "no conclusion"),
     (lambda o: o["test"]["F"]["1.4"].update(lo=.40), ["H3"], "fail"),
     (lambda o: o["test"]["F"]["false_alarm"].update(hi=.25), ["H4"], "fail"),
 ])
@@ -68,23 +68,45 @@ def test_rule_and_score_from_end_to_end(tmp_path, monkeypatch):
     monkeypatch.setattr(s, "read", lambda folder, which: (NAMES, sets[which]))
     for name, value in dict(STARTS=2, ALPHAS=(3.0,), JOBS=1, MAX_ITER=60, FALSE_ALARMS=.45).items():
         monkeypatch.setattr(s, name, value)
-    rule, result = tmp_path / "rule.json", tmp_path / "result.json"
+    monkeypatch.setattr(s, "RESULTS", tmp_path)
+    monkeypatch.setattr(s, "committed", lambda path: False)
+    rule, result = tmp_path / "g3c_rule.json", tmp_path / "g3c.json"
 
     def call(*args):
         monkeypatch.setattr("sys.argv", ["g3c_solve.py", *map(str, args)])
         s.main()
-    call("rule", tmp_path, "--out", rule)
+    call("rule", tmp_path)
     got = json.loads(rule.read_text())
     assert got["pairs"] == 1720 and got["go"] and got["solvers"]["F"]["false_alarm"]["share"] <= .45  # few statistics are informative here
-    call("score", tmp_path, rule, "--out", result)
+    with pytest.raises(SystemExit, match="not committed"):
+        call("score", tmp_path)
+    monkeypatch.setattr(s, "committed", lambda path: True)
+    call("score", tmp_path)
     out = json.loads(result.read_text())
     assert out["test"]["F"]["1.4"]["share"] > out["test"]["R"]["1.4"]["share"] + .2 and out["drops"]["all"]["k"] == 1
     assert out["test"]["F"]["threshold"] == got["solvers"]["F"]["threshold"]
     with pytest.raises(SystemExit, match="exists already"):
-        call("score", tmp_path, rule, "--out", result)
+        call("score", tmp_path)
+    result.unlink()
     rule.write_text(json.dumps(dict(got, go=False)))
     with pytest.raises(SystemExit, match="did not work"):
-        call("score", tmp_path, rule, "--out", tmp_path / "result2.json")
+        call("score", tmp_path)
+    rule.unlink()
     (tmp_path / "test2_0000.npz").touch()
     with pytest.raises(SystemExit, match="before the new pairs"):
-        call("rule", tmp_path, "--out", tmp_path / "rule2.json")
+        call("rule", tmp_path)
+
+
+@pytest.mark.parametrize("leak, holds", [(0.0, True), (0.5, False)])
+def test_a_leak_in_the_resting_rates_fails_h2_whatever_the_rule_for_none(monkeypatch, leak, holds):
+    sets = {w: made_up(w, np.random.default_rng(i), leak=leak) for i, w in enumerate(("train", "test", "test2"))}
+    monkeypatch.setattr(s, "read", lambda folder, which: (NAMES, sets[which]))
+    for name, value in dict(STARTS=1, JOBS=1, SOLVERS=("R", "V", "F"), MAX_ITER=60).items():
+        monkeypatch.setattr(s, name, value)
+    names, d = s.pool("")
+    rule = dict(solvers={k: dict(alpha=3.0, threshold=.05) for k in s.SOLVERS})  # the strictest rule
+    assert s.verdict(s.score(names, d, sets["test2"], rule))["H2"] == holds
+
+
+def test_a_rule_counts_only_if_it_is_committed(tmp_path):
+    assert s.committed(s.RESULTS / "g3b.json") and not s.committed(s.RESULTS / "no_such_file.json")
