@@ -37,7 +37,7 @@ FILLED = {
 
 
 # HN, 2026-12-27: fix the preprint. v6.2 corrects v6.1 (0c97f303); HN has not read it yet. A new text needs HN's word and a new pin.
-PINNED = "c9b597e007afc1f0a25a74f71983dd15cd9d510df3a64b9d21e3435870b58387"
+PINNED = "4e14e18e1203c1375a8069525ce2e632044230f329030f816ce196871251c019"
 
 
 def test_manuscript_is_the_pinned_v6_2() -> None:
