@@ -11,7 +11,7 @@ Two earlier drafts of this report were rejected by independent reviews because t
 1. **v6.1 is wrong to say in general that passive noise reverses the alpha/beta profile and that recurrence is therefore required.** With the line source and the pial reference, the published cables give a positive `r_ab` in 57% of 60 geometries. By the rule declared beforehand, the sign depends on geometry. v6.1 used one geometry.
 2. **The sign depends on several choices at once.** Operator, reference, where the cables end, depth scale, and the cells nearest the probe each change it. No analysis here ranks them.
 3. **With the softened point operator, macaque counts and a pial reference, passive noise gives a positive alpha/beta profile in every geometry tested.** Both gradients are present in every geometry with the published cables, and with cables ended at the pia in a cortex of 1.25 mm or more. At 1.0 mm with ended cables gamma fails (17% positive).
-4. **Without a reference the passive alpha/beta profile is negative with macaque counts and in-degrees** (28 arms, highest median −0.21; 14 of them (e)). This is not general: with mouse counts or in-degrees, 7 of 12 arms have a positive median, up to +0.78. The P5 baseline network has +0.77 with the pial reference and −0.11 without, but 6 of its 16 sweep corners and some P4 arms stay positive without a reference.
+4. **Without a reference the passive alpha/beta profile is negative with macaque counts and in-degrees** (28 arms, highest median −0.21; 10 of them (e)). This is not general: with mouse counts or in-degrees, 7 of 12 arms have a positive median, up to +0.78. The P5 baseline network has +0.77 with the pial reference and −0.11 without, but 6 of its 16 sweep corners and some P4 arms stay positive without a reference.
 5. **Recurrence may still matter.** With the published cables, the network gives `r_ab` 0.92 to 0.96 in three geometries where passive noise gives −0.20 to 0.09 (line source, pial reference; described, not tested). P21 examines the network with corrected cables and depth.
 6. **Two errors need correcting before upload.** In the cell-resolved model many dendrites extend above the brain surface, and depth proportions are used as millimetres.
 
@@ -92,7 +92,7 @@ P21 R1, R2 and R4 use one setting: 1.75 mm, published cable lengths, pia at −0
 - **Animals.** The maps hold 11 areas and no variation between animals or sessions.
 - **The exact depth scale of each recording.** The axis is a proportion, and thickness is not given with the maps. That its zero is the middle of layer 4 is inferred from the source, not checked in the data.
 - **Dendrites as one unbranched cable.** Basal and oblique dendrites need reconstructed macaque cells, which would be a new model.
-- **Superficial theta.** Slow feedback and somatic h-current did not produce it. The passive model reaches at most about 60% of the recorded contrast (0.06 of 0.10), and with cables and depth corrected about 30%. The paper should report it as present in the data and not reproduced.
+- **Superficial theta.** Slow feedback and somatic h-current did not produce it. The passive model reaches at most about 60% of the recorded contrast (0.06 of 0.10), and with cables and depth corrected about 20 to 30% with the pial reference. The paper should report it as present in the data and not reproduced.
 
 ## 4. What this does to the central contribution
 
