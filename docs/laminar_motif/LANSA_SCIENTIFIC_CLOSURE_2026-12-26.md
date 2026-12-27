@@ -14,7 +14,7 @@ Independent reviews rejected earlier drafts of this report because they claimed 
 4. **Without a reference the passive alpha/beta profile is negative with macaque counts and in-degrees** (28 arms, highest median −0.21; 10 of them (e), and 4 repeat a setting on its first 20 draws). This is not general: with mouse counts or in-degrees, 7 of 12 arms have a positive median, up to +0.78. The P5 baseline network has +0.77 with the pial reference and −0.11 without, but 6 of its 16 sweep corners and some P4 arms stay positive without a reference.
 5. **In the corrected network both gradients are present, but recurrence does not improve the match to the 11-area template and in most settings lowers it.** Declared setting: local wiring, published cable lengths ended at the pia, 1.75 mm, pial reference. `r_ab` and `r_gm40` are positive with both operators (R2, met). The change in SSIM is −0.01 with the line source (interval spans zero) and −0.07 with the point operator (interval below zero), so R1 is not determined by its rule. With cable lengths scaled to the depth, recurrence lowers SSIM with both operators. It raises `r_ab` in every corrected setting and lowers `r_gm40` in all but one (e).
    Two checks failed and limit this: P21 does not reproduce P18 (R0), and rates still change at the smallest time step (R3). Section 2a gives both.
-   With the published cables, P20 Q4 had described the network at `r_ab` 0.92 to 0.96 in three geometries where passive noise gives −0.20 to 0.09 (line source, pial reference; described, not tested). These are P18's scores; P21 gives the same `r_ab` within 0.05 for all three seeds.
+   With the published cables, P20 Q4 had described the network at `r_ab` 0.92 to 0.96 in three geometries where passive noise gives −0.20 to 0.09 (line source, pial reference; described, not tested). These are P18's scores. P21 did not reproduce all of P18's scores (R0), but its `r_ab` is within 0.05 for all three seeds.
 6. **Two errors need correcting before upload.** In the cell-resolved model many dendrites extend above the brain surface, and depth proportions are used as millimetres.
 
 **Recommendation: do not upload v6.1 as it stands.** Correct these points first. The weaker statement in v6.1, that the passive result depends on the operator, holds.
@@ -93,7 +93,7 @@ Five seeds (1001 to 1005). Soma positions, wiring and input differ between seeds
 
 **R0 fails: P21 does not reproduce P18.** The rule: each score within 0.05 of P18. Of nine scores, six are. For seed 1002 `r_gm40` is 0.30 lower and SSIM 0.08 lower; for seed 1003 `r_gm40` is 0.06 higher. By the rule nothing in P21 is compared with P18.
 
-**P21's code is not the reason; the system it ran on is.** `scripts/run_lansa_p21_r0_diagnostic.py` (e, run 2026-12-27) ran P18's own code, unchanged since P18 was recorded and with the same JaxFNE version, for seeds 1001 to 1003 on the computer that ran P21. All nine scores equal P21's to within 2e-8. The stored P18 values came from another system with a GPU. Which part matters (processor, operating system or package builds) was not separated.
+**P21's code is not the reason; the system P18 ran on is (inferred; P18 was not run again there).** `scripts/run_lansa_p21_r0_diagnostic.py` (e, run 2026-12-27) called P18's own functions in the order of its condition S1, unchanged since P18 was recorded and with the same JaxFNE version, for seeds 1001 to 1003 on the computer that ran P21. All nine scores equal P21's to within 2e-8. The stored P18 values came from another system with a GPU. Which part matters (processor, operating system or package builds) was not separated.
 
 **One column's score also varies much with its input.** The column of seed 1002 was run with five other input draws, everything else unchanged. With the original draw, that gives six values:
 
@@ -105,7 +105,7 @@ Five seeds (1001 to 1005). Soma positions, wiring and input differ between seeds
 
 P21's `r_gm40` for this seed is the lowest of the six, and the stored P18 value lies above all of them. The largest difference between two draws is 0.21, against a gap of 0.30 to P18. Six draws are too few to say whether the stored value is unusual. The mean of seven probes varies less (SD 0.05 for `r_gm40`, 0.02 for SSIM).
 
-For v6.1 this means: the P18 scores of single seeds hold for the system they were computed on and should not be quoted as reproducible elsewhere. The means over the three seeds move less: stored and recomputed, `r_ab` is 0.94 and 0.93, `r_gm40` 0.37 and 0.31 and SSIM 0.35 and 0.33. R0 stays failed, and nothing in P21 is compared with P18.
+For v6.1 this means: the P18 scores of single seeds should not be quoted as reproducible on another system; whether they repeat on their own was not tested. The means over the three seeds move less: stored and recomputed, `r_ab` is 0.94 and 0.93, `r_gm40` 0.37 and 0.31 and SSIM 0.35 and 0.33. R0 stays failed, and no result of P21 rests on a comparison with P18.
 
 **R3 fails at 0.05 ms.** The declared rule: "A1 and A05 against A: mean rates within 10% per population, and paired score differences below 0.05 in size." A uses 0.2 ms. The collecting script applies the second part to the mean of the paired differences.
 
