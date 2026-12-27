@@ -49,7 +49,7 @@ R gives "none" at least its threshold of 0.10 in every pair, so it always answer
 
 ## What follows
 
-The plan allows one thing: a plan for a second pilot with agents, with its acceptable range and cost, put to HN. No agent runs before HN decides. The 600 pairs are used up as a test set; tasks for agents need new circuits.
+The plan allows one thing: a plan for a second pilot with agents, with its acceptable range and cost, put to HN (draft: [G3D_SPEC.md](G3D_SPEC.md)). No agent runs before HN decides. The 600 pairs are used up as a test set; tasks for agents need new circuits.
 
 ## Files
 
