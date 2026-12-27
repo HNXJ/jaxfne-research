@@ -51,5 +51,26 @@
     "jaxfne_version": "0.5.19",
     "empirical_omission_data_accessed": false,
     "use_is_stim_flag": false
+  },
+  "omission_techtree_lite_r1_fixation": {
+    "spec": "docs/subprojects/omission-techtree/SPEC_LITE_R1_FIXATION.md",
+    "synthesis": "docs/subprojects/omission-techtree/SYNTHESIS_LITE_R1_FIXATION.md",
+    "script": "works/fixation-oglo/info/run_techtree_lite_r1_fixation.py",
+    "receipt": "works/fixation-oglo/data/techtree_lite_r1_fixation_v1.json",
+    "tier": "lite",
+    "rung": "R1_fixation",
+    "areas": ["V1", "V4", "PFC"],
+    "n_neurons": 135,
+    "jaxfne_version": "0.5.19",
+    "platform": "cpu",
+    "seeds": [14101, 14102, 14103, 14104, 14105, 14106, 14107, 14108, 14109, 14110],
+    "conf_seeds_locked": [14127, 14128, 14129, 14130, 14131, 14132, 14133, 14134],
+    "success_rate_alpha002": 1.0,
+    "mean_active_error_alpha002": 0.47331967731270763,
+    "mean_active_error_alpha000": 0.374890663561657,
+    "repeat_run_max_rel_diff": 0.0,
+    "all_finite": true,
+    "empirical_omission_data_accessed": false,
+    "passed": true
   }
 }
