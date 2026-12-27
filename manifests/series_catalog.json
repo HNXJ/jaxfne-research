@@ -242,6 +242,7 @@
       "formal_paths": [],
       "doc_paths": [
         "docs/subprojects/jdna-contest/README.md",
+        "docs/subprojects/jdna-learning-scale/README.md",
         "docs/subprojects/jdna-learn/README.md",
         "docs/subprojects/jdna-learn/SPEC_STAGE0_JDNA_LEARN_V1.md",
         "docs/subprojects/jdna-learn/SYNTHESIS_STAGE1_RUNG1_V1.md",
