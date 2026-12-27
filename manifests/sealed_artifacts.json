@@ -4009,6 +4009,16 @@
    "path": "results/jdna_learn_stage5ab_qwen15b_baselines_v1.json",
    "blob": "0f8c7724a26d4741c08209a37a1283ca6fcc7e8f",
    "sealed_in": "38a0418a"
+  },
+  {
+   "path": "results/jdna_learn_stage5c1_qwen15b_telemetry_v1.json",
+   "blob": "559688ab3e627f1c74f288fc4b4fb98aa188cc0d",
+   "sealed_in": "1149988d"
+  },
+  {
+   "path": "results/jdna_learn_stage5c2_qwen15b_val_matrix_v1.json",
+   "blob": "8b16b40390b14c5fec0183b2e39afe00d5bccc2f",
+   "sealed_in": "1149988d"
   }
  ]
 }
