@@ -42,3 +42,47 @@ def test_seeds_are_new_and_draw_their_own_dendrites() -> None:
     counts = {f"{lay}_{ct}": 3 for lay in "SMD" for ct in ("E", "PV", "SST", "VIP")}
     a, b = (p22.geometry({"counts": counts}, s) for s in p22.SEEDS[:2])
     assert not np.allclose(a["D"]["L"], b["D"]["L"])
+
+
+def test_flat_density_is_flat_and_keeps_type_totals() -> None:
+    real = p22.p6._compute_macaque_counts
+    ref = real(5000)
+    with p22.flat_density(True):
+        flat = p22.p6._compute_macaque_counts(5000)
+    assert p22.p6._compute_macaque_counts is real
+    for ct in ("E", "PV", "SST", "VIP"):
+        assert abs(sum(flat[(x, ct)] for x in "SMD") - sum(ref[(x, ct)] for x in "SMD")) <= 2
+    per_mm = [flat[(x, "E")] / np.ptp(p22.sgf.LAYER_DEPTH_BOUNDS_MM[x]) for x in "SMD"]
+    assert np.ptp(per_mm) / np.mean(per_mm) < 0.01 and ref[("S", "E")] > ref[("D", "E")]
+
+
+def test_one_type_moves_only_inhibitory_inputs() -> None:
+    sp = {"counts": {f"{lay}_{ct}": 100 for lay in "SMD" for ct in ("E", "PV", "SST", "VIP")}}
+    a, b = p22.geometry(sp, 1101), p22.geometry(sp, 1101, one_type=True)
+    assert np.array_equal(a["D"]["x"][:, :2], b["D"]["x"][:, :2]) and np.array_equal(a["D"]["L"], b["D"]["L"])
+    assert a["D"]["x"][:, 2].max() < 0.06 and b["D"]["x"][:, 2].max() > 0.6 and b["D"]["x"][:, 3].min() < 0.3
+
+
+def test_one_type_gives_every_interneuron_one_time_course_at_equal_charge() -> None:
+    tau, rec = (2.0, 6.0, 6.0, 8.0, 2.0, 2.0, 6.0, 2.0), np.array([0, 1, 2, 3, 6])
+    sp = {"receptor_tau_ms": tau, "edge_receptor": rec, "edge_weight_nS": np.array([2.0, 6.0, 6.0, 5.0, 6.0]), "neuron_ctype": ["E", "PV", "SST", "VIP"]}
+    new = p22.one_interneuron(sp)
+    assert {new["receptor_tau_ms"][r] for r in (1, 2, 3, 6)} == {6.0}
+    assert np.isclose(new["edge_weight_nS"][3] * 6.0, 5.0 * 8.0) and sp["edge_weight_nS"][3] == 5.0
+
+
+def test_component_verdict_can_say_each_answer() -> None:
+    def cell(lo, hi):
+        return {"lo": lo, "hi": hi}
+
+    def case(base, now, change):
+        keys = [f"network/{o}/pia" for o in p20.OPERATORS]
+
+        def wrap(c):
+            return {"pia": {k: {"r_ab": c, "r_gm40": c} for k in keys}}
+
+        return p22.component_verdict({"base": wrap(base), "arm": wrap(now)}, wrap(change), "network")["gamma"]
+
+    kept, lost, same, fall = cell(0.4, 0.6), cell(-0.3, 0.1), cell(-0.1, 0.1), cell(-0.5, -0.2)
+    assert case(kept, lost, fall) == "needed" and case(kept, kept, fall) == "strengthens"
+    assert case(kept, lost, same) == "not shown" and case(lost, lost, fall) == "not present in base"
