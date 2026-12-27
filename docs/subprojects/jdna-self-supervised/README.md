@@ -1,0 +1,27 @@
+# Self-supervised prediction in JDNA-grown circuits
+
+Can a spiking circuit grown from a JDNA genome learn to predict its next input from an unlabelled stream, with a local plasticity rule and no outside teaching signal?
+
+**Status (2026-12-25): open. The rules have been compared on forced spikes; no network has been run.** Not independently reviewed.
+
+## So far
+
+The stream has six equally frequent transitions: A, B, C → D and E → F, G, H. R is the mean weight of the links into D over the mean weight of the links out of E.
+
+| Rule | What it stores | R expected | R, seeds 11 to 20: mean (range) |
+|---|---|---|---|
+| pair (kernel default) | co-occurrence; every link ends at the bound | 1 | 1.00 (1.00 to 1.00) |
+| target-gated (`instar_rate` in jaxfne) | P(source came before, given target): backward | 1/3 | 0.33 (0.32 to 0.36) |
+| source-gated (new here) | P(target comes next, given source): forward | 3 | 2.97 (2.71 to 3.44) |
+
+- **The target-gated rule, which keeps weights at rest in jaxfne, stores the wrong probability for prediction.** The source-gated rule stores the right one. Averaged over seeds, all 16 links of both rules lie within 0.07 of their own probability, also when the order of the stream is permuted, and at least 0.35 from the other at the worst link.
+- **The first test counts as not confirmed.** Stage 0 (seeds 1 to 10) met every limit on R, but its control failed, in part because it was wrongly designed. Stage 0b replaced the control after those results were seen, and ran on new seeds.
+- **Limits.** Spikes were forced, without recurrence or inhibition. This checks algebra, not a circuit. Whether the source-gated rule keeps a recurrent network quiet is unknown.
+
+## Next
+
+Stage 1: the same stream in a grown circuit of about 5,000 cells, where the network acts on its own spikes. Then anticipatory activity, then two regions with E, PV, SST and VIP cells. Plan: [SPEC.md](SPEC.md).
+
+## Files
+
+Rules: [SPEC.md](SPEC.md), [SPEC_0B.md](SPEC_0B.md). Code: `code/`. Numbers: `results/`. Run `python code/rule_check.py OUT.json` or `python code/control_check.py OUT.json` (NumPy only, about 3 min each).
