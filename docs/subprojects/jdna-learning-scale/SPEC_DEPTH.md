@@ -9,12 +9,14 @@ as there: sd is the standard deviation of the 50 ms rates of a group in a frozen
 weight keep a network with the learned input of 14 levels quiet and able to recall, if the E→PV weight is raised once and by hand?
 
 **Seen before** (`exploratory/`, development seeds 1 to 3, no limits fixed in advance).
-- With the inhibition of tests 7 to 9 (0.30 nS, 173 pA) the small model is quiet at 12 levels. At 14 it had an sd of 4.3 and 4.5 Hz at 1 s in two of two networks; at 16 and 20
+- With the inhibition of tests 7 to 9 (0.30 nS, 173 pA) the small model is quiet at 12 levels. At 14 it had an sd of 4.3 and 4.5 Hz at 1 s, and of 1.0 and 3.9 Hz at 8 s, in two networks; at 16 and 20
   levels it burst throughout.
 - Eight settings meant to calm it were tried at 14 levels, seven of them on one seed only: a stronger E→PV weight, a lower ceiling c, and a spread of the E or PV current. 0.45 nS with 167 pA was the
   smallest change of the E→PV weight tried. It gave sd 0.55 to 0.62 Hz, B 2.8 to 3.4 Hz, and in-group bytes of 3.55 in three of three networks, up to 8 s. Two unpaired networks were quiet, with
   B between -0.35 and 0.50 Hz.
 - The PV current is lowered with the stronger weight so that PV cells of the untrained network fire about as before. 167 pA lies on the line between the pairs 0.3 nS, 173 pA and 0.6 nS, 161 pA of SPEC.md.
+
+- A lower ceiling with the old inhibition also worked in the one network tried (c 4: sd 0.54 to 0.56 Hz, B 2.2 to 2.7 Hz). c stays at 5 here so that the rule is that of tests 7 to 9.
 
 The setting was chosen on these results, so they count for nothing here.
 
@@ -39,14 +41,17 @@ without current.
 - D ≤ B/2, both averaged over the four times.
 
 **Decision**, in this order.
-1. A run is missing: no verdict. A run that crashes is repeated from the same commit; a finished run is never repeated.
+1. A run is missing: no verdict. A run that crashes or is stopped is repeated from the same commit; a finished run is never repeated.
 2. Six or fewer of the 12 paired networks pass, or three or more of the 24 paired and unpaired networks have an sd above 1 Hz at any time: refuted in this form.
-3. An unpaired network has an A-B or A→B byte above a quarter of the A-B byte of its paired network at 1 s, or a B above half of its B: no verdict, because pairing is then not what is measured.
+3. An unpaired network has, at any of the four times, an A-B or A→B byte above a quarter of the A-B byte that the paired network of the same seed had at 1 s, or a B above half of the B of that network, both averaged over the four times: no verdict, because pairing is then not what is measured.
 4. At least 10 of 12 pass and none of the 24 has an sd above 1 Hz: supported. Else undetermined.
 
 The seeds are not extended and no number is tuned on them.
 
-**Second question, judged apart.** Is the stronger E→PV weight needed? Yes, if at least 10 of the 12 "weaker" networks have an sd above 1 Hz at one or more of the four times. This has no effect on the verdict.
+**Second question, judged apart.** Is the stronger E→PV weight needed at c = 5? Yes, if at least 10 of the 12 "weaker" networks have an sd above 1 Hz at one or more of the four times; a burst that ends
+before 32 s counts, as it does for the paired networks. Else: not shown. The number above 1 Hz at 32 s is reported beside it. This has no effect on the verdict.
+
+**Runs.** All 48 from one commit of this repository and one of jaxfne, in clones of their own with nothing uncommitted; the program checks both.
 
 **What the outcomes mean.**
 - Supported: one test of the same genome at 14 real levels on the GPU (1,327,104 cells) may be written, with its own rules. It is a reason to test at size, no evidence about size: in test 9 the
@@ -54,7 +59,7 @@ The seeds are not extended and no number is tuned on them.
 - Refuted or undetermined: no test at 14 levels on the GPU with this setting.
 - In no case does it show that depth is solved. The weight was raised by hand for 14 levels. In the exploratory runs the same setting burst at first at 16 levels, and 0.525 nS was needed there.
 
-**Limits.** 60 cues per group, 32 s, no noise, one stored pair, one input per cell and level. The price of tests 7 to 9 remains: cues to a group without its partner erase the link into it. The networks
+**Limits.** "Quiet" refers to the frozen copies at the four times; the learning network itself is not recorded, so a burst during training or before 1 s would not be seen. 60 cues per group, 32 s, no noise, one stored pair, one input per cell and level. The price of tests 7 to 9 remains: cues to a group without its partner erase the link into it. The networks
 differ only by seed, and 12 of 12 would show a pass rate above 0.78, 10 of 12 one above 0.56 (one-sided 95 %).
 
 **Prediction.** Supported 0.80, undetermined 0.14, refuted 0.04, no verdict 0.02. The most likely miss is B below 2 Hz in one or two networks. "Weaker" bursts in at least 10 of 12: 0.85.

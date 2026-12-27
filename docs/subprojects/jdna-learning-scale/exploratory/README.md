@@ -20,5 +20,6 @@ What the first three scans showed (sd is the swing of the network's rate; B is t
   PV current gave sd 0.8 Hz and B 2.4 to 2.6 Hz (one seed). With 55 inputs per level it gave sd 0.8 Hz and B 2.0 to
   2.2 Hz (one seed), so B sits at the limit of the tests.
 - Full-speed change only when the partner cell's trace is at least 1.0, fading otherwise at 0.003 per spike, and a
-  ceiling of 4: after 400 cues of A alone the A to B link kept 72 to 73 % of its strength (present rule: 20 to 21 %),
-  with sd at most 0.7 Hz. Two seeds, 12 levels. Links between groups never paired rose slowly, to 0.2.
+  ceiling of 4: after 400 single cues to A, B, C and D in random order (100 each) the A-B bytes, mean of both
+  directions, kept 72 to 73 % (present rule: 20 to 21 %), with sd at most 0.7 Hz. B was then 1.7 to 1.8 Hz, below the
+  2 Hz of the tests (present rule: 0.6 to 0.8 Hz). Two seeds, 12 levels. Links between groups never paired rose slowly, to 0.2.

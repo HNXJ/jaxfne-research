@@ -76,7 +76,8 @@ def verdict(runs: list) -> dict:
         label = "supported" if passed >= 10 and not burst else "undetermined"
     weaker = [s for s in SEEDS if not su.quiet(by["weaker"][s])]
     return dict(verdict=label, passed=passed, of=len(SEEDS), missed=misses, burst=burst, unpaired_that_learned=learned, B_before=before,
-                B={s: mean(by["paired"][s], "B") for s in SEEDS}, weaker_bursts=weaker, inhibition_needed=len(weaker) >= 10)
+                B={s: mean(by["paired"][s], "B") for s in SEEDS}, weaker_bursts=weaker, inhibition_shown_needed=len(weaker) >= 10,
+                weaker_bursts_at_32_s=[s for s in SEEDS if by["weaker"][s]["after"][-1]["sd"] > 1.0])
 
 
 def main() -> None:
