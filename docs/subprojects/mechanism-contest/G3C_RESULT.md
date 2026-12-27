@@ -22,9 +22,16 @@ This is the second attempt. The first ([G3B_RESULT.md](G3B_RESULT.md)) failed be
 | F: all 250 statistics | 183 of 240 (0.76) | 224 of 237 (0.95) | 9 of 120 (0.08) |
 | X: resting rates and the true inputs | 160 of 240 (0.67) | 165 of 237 (0.70) | 11 of 120 (0.09) |
 
-R gives "none" a probability of 0.13 to 0.18 for every pair, above its threshold of 0.10, so it always answers "none", and its 0 false alarms mean nothing. H2 therefore asks it for a mechanism. Choosing among the six mechanisms without "none", F is right in 441 of 477 changed pairs (0.92), X in 332 (0.70), V in 311 (0.65) and R in 79 (0.17). The penalty and threshold of X lie at the ends of what was tried, so X may be better than shown; no criterion uses it. All networks converged. The recalls of R, V and X are in `results/g3c.json`.
+R gives "none" at least its threshold of 0.10 in every pair, so it always answers "none", and its 0 false alarms mean nothing. H2 therefore asks it for a mechanism. Choosing among the six mechanisms without "none", F is right in 441 of 477 changed pairs (0.92), X in 332 (0.70), V in 311 (0.65) and R in 79 (0.17). The penalty and threshold of X lie at the ends of what was tried, so X may be better than shown; no criterion uses it. All networks converged. The recalls of R, V and X are in `results/g3c.json`.
 
-- **Mean rates are not enough.** F is right in 0.36 (size 1.2) and 0.38 (size 1.4) more of the pairs than V.
+| Solver | Changed pairs called "none", size 1.2 and 1.4 | False alarms name | False alarms of single networks | False alarms without the rule |
+|---|---|---|---|---|
+| R | 240 of 240, 237 of 237 | | 0 | 18 of 120 |
+| V | 72, 40 | `w_ei` 2, `w_ee`, `w_ie` and `w_ii` 1 each | 5 to 10 | 46 |
+| F | 30, 7 | `b_pA` 4, `w_ee` 2, `tau_i_ms` 2, `w_ei` 1 | 10 to 12 | 21 |
+| X | 8, 0 | `b_pA` 7, `w_ei` 2, `tau_i_ms` 2 | 8 to 12 | 6 |
+
+- **Statistics beyond mean rates add much.** F is right in 0.36 (size 1.2) and 0.38 (size 1.4) more of the pairs than V.
 - **The weakest mechanism is `b_pA`.** F names it in 17 of 40 pairs at size 1.2 and 33 of 40 at 1.4; four of its nine false alarms are `b_pA`. The others are named in 28 to 37 of 40 at size 1.2 and in at least 38 of 40 at 1.4 (`w_ee`: 36 of 37).
 - **Small changes are sometimes missed.** F calls 30 of 240 changed pairs "none" at size 1.2, and 7 of 237 at 1.4.
 - **The rule for "none" was needed.** With the most probable answer instead, this solver would have had 21 false alarms and failed H4 narrowly (upper bound 0.253, limit 0.25). How much each of the other changes helped was not tested.
@@ -37,7 +44,7 @@ R gives "none" a probability of 0.13 to 0.18 for every pair, above its threshold
 - The pass does not mean that the solver ignores the input: it can use the traces of the input in the statistics. It also knew from training how often pairs are unchanged; an agent would have to be told or find out.
 - H2 cannot exclude a small leak: its upper bound is 0.20.
 - Training pairs at exactly 1.2 and 1.4 were added, so the scores may be better at these sizes than between them. On training pairs with spread sizes, judged by networks that had not seen the circuit, F named the mechanism in 248 of 449 (0.55, sizes 1.1 to 1.25) and 447 of 506 (0.88, sizes 1.25 to 1.45); at exactly 1.2 and 1.4 the same networks reached 0.69 and 0.91.
-- 15 of the 597 accepted pairs are strongly synchronous in state B (variance over mean of the count of E spikes in 5 ms above 5): nine increases of `w_ee`, three decreases of `w_ei` and three of `w_ie`. They are too few to explain H3.
+- 15 of the 597 accepted pairs are strongly synchronous in state B (variance over mean of the count of E spikes in 5 ms above 5): nine increases of `w_ee` (two at size 1.2), three decreases of `w_ei` and three of `w_ie` (all at 1.4). They are too few to explain H3.
 - The solver learned from 1,711 labelled pairs what changed inputs do. The result does not show that an untrained agent can solve these tasks, nor that the mechanism can be told apart from every other change of input, nor that anything of this holds in animals.
 
 ## What follows
