@@ -205,6 +205,7 @@
   "owner": "generated",
   "pages": [
     "index",
+    "portfolio",
     "lansa-profiles",
     "chen2023-anatomy",
     "network-equations",
@@ -1955,6 +1956,96 @@
       "viz": "spectrolaminar/runs/e2x_weeM2_wesS0p5_wpeM1p5_kd1p41_n4000_s1_T8.png",
       "status": "FAIL",
       "note": "r_proto 0.418, r_ab 0.886, r_gm 0.480, crossing True; w e_e:Mx2 e_sst:Sx0.5 pv_e:Mx1.5"
+    },
+    "atlas-portfolio-kpis": {
+      "content_kind": "derived",
+      "evidence_class": "DERIVED",
+      "fig_id": "KPIs",
+      "note": "Auto-derived from manifests/series_catalog.json, works/NWB_DANDI_FREEZE_MANIFEST.json, formal/, manifests/sealed_artifacts.json, and manifests/todo*.json.",
+      "page": "index",
+      "source": "manifests/series_catalog.json + works/NWB_DANDI_FREEZE_MANIFEST.json + formal/",
+      "title": "Portfolio KPIs and quick launch",
+      "type": "interactive",
+      "widget": "portfolio_kpis"
+    },
+    "atlas-portfolio-projects": {
+      "content_kind": "derived",
+      "evidence_class": "DERIVED",
+      "fig_id": "Directory",
+      "note": "All 8 canonical research series across 3 pillars with live structural counts, Lean 4 theorem counts, NWB/DANDI status, and links to dedicated Atlas pages.",
+      "page": "index",
+      "source": "manifests/series_catalog.json + works/NWB_DANDI_FREEZE_MANIFEST.json",
+      "title": "All research series (S1-S8) directory",
+      "type": "interactive",
+      "widget": "portfolio_projects"
+    },
+    "portfolio-repro-charts": {
+      "content_kind": "empirical",
+      "evidence_class": "OBSERVED",
+      "fig_id": "0.5.19 10-Seed",
+      "note": "Verified jaxfne==0.5.19 10-seed distributions read directly from works/*/data/*_0519_10seed_reproducibility.json with mean +/- SD overlays.",
+      "page": "portfolio",
+      "source": "works/*/data/*_0519_10seed_reproducibility.json",
+      "title": "jaxfne==0.5.19 10-seed reproducibility explorer",
+      "type": "interactive",
+      "widget": "portfolio_repro_charts"
+    },
+    "portfolio-nwb-dandi": {
+      "content_kind": "empirical",
+      "evidence_class": "OBSERVED",
+      "fig_id": "NWB/DANDI",
+      "note": "All 8 synthetic NWB exports certified through 6/6 jnwb.validate_nwb() layers under the 512 KiB size budget (zero empirical omission data accessed).",
+      "page": "portfolio",
+      "source": "works/NWB_DANDI_FREEZE_MANIFEST.json",
+      "title": "Synthetic NWB + DANDI certification freeze (8/8 works)",
+      "type": "interactive",
+      "widget": "portfolio_nwb_dandi"
+    },
+    "portfolio-cross-series": {
+      "content_kind": "empirical",
+      "evidence_class": "OBSERVED",
+      "fig_id": "Highlights",
+      "note": "Interactive inspector for series without standalone Atlas pages: S2 LANSA-SCZ, S6 Biophys-OED, S7 AGSDR (0/5 Beat-All negative preserved), and S8 Integrated / JDNA Learn.",
+      "page": "portfolio",
+      "source": "results/lansa_scz/ + works/biophys-oed/ + results/agsdr/ + results/jdna_learn_stage5c4_qwen15b_val_v3.json",
+      "title": "Cross-series quantitative results (S2, S6, S7, S8)",
+      "type": "interactive",
+      "widget": "portfolio_cross_series"
+    },
+    "portfolio-scz-fig": {
+      "caption": "LANSA-SCZ M1-M4 discrimination across spontaneous and stimulated laminar observables (results/lansa_scz/fig_scz_m1_m4_discrimination.png).",
+      "content_kind": "empirical",
+      "evidence_class": "OBSERVED",
+      "fig_id": "SCZ M1-M4",
+      "media": "lansa_scz/fig_scz_m1_m4_discrimination.png",
+      "note": "Copied verbatim from results/lansa_scz/; M2b NULL_OR_INCONCLUSIVE verdict preserved.",
+      "page": "portfolio",
+      "source": "results/lansa_scz/fig_scz_m1_m4_discrimination.png",
+      "title": "S2 LANSA-SCZ: M1-M4 discrimination",
+      "type": "media"
+    },
+    "portfolio-agsdr-fig": {
+      "caption": "AGSDR P5e Beat-All validation preserving the 0/5 negative title-gating outcome and planted-harm B1 control check.",
+      "content_kind": "empirical",
+      "evidence_class": "OBSERVED",
+      "fig_id": "AGSDR P5e",
+      "media": "agsdr/fig_agsdr_p5e_beat_all_validation.png",
+      "note": "Copied verbatim from results/agsdr/; negative results preserved.",
+      "page": "portfolio",
+      "source": "results/agsdr/fig_agsdr_p5e_beat_all_validation.png",
+      "title": "S7 AGSDR: P5e Beat-All validation",
+      "type": "media"
+    },
+    "portfolio-work-tracker": {
+      "content_kind": "derived",
+      "evidence_class": "DERIVED",
+      "fig_id": "Tracker",
+      "note": "Live TODO status breakdown and firewall-screened open rows read from manifests/todo.json, manifests/todo_done.json, and docs/OPEN.md.",
+      "page": "portfolio",
+      "source": "manifests/todo.json + manifests/todo_done.json + docs/OPEN.md",
+      "title": "Ongoing & completed work tracker",
+      "type": "interactive",
+      "widget": "portfolio_work_tracker"
     }
   },
   "media_allowlist": {
@@ -1974,6 +2065,15 @@
       "evidence_class": "OBSERVED"
     },
     "propofol/fig17_v8_endog_bandpass_xanimal_oed.png": {
+      "evidence_class": "OBSERVED"
+    },
+    "lansa_scz/fig_scz_m1_m4_discrimination.png": {
+      "evidence_class": "OBSERVED"
+    },
+    "lansa_scz/fig_scz_m3b_density_factorial.png": {
+      "evidence_class": "OBSERVED"
+    },
+    "agsdr/fig_agsdr_p5e_beat_all_validation.png": {
       "evidence_class": "OBSERVED"
     }
   },
@@ -2492,12 +2592,13 @@
       "evidence_class": "DERIVED"
     }
   },
-  "site_title": "Jomission Scientific Atlas",
+  "site_title": "JaxFNE-Research Scientific Atlas",
   "nav": [
     {
       "group": "Dashboard and Atlas",
       "pages": [
         "index",
+        "portfolio",
         "lansa-profiles",
         "chen2023-anatomy",
         "network-equations",

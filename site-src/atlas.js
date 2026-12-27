@@ -1068,7 +1068,555 @@
     host.replaceChildren(tbl);
   }
 
+  /* ---- Portfolio Dashboard: KPIs & Quick Launch ---- */
+  function mountPortfolioKpis(host, bundle) {
+    const pd = bundle.portfolio_dashboard;
+    if (!pd || !pd.repo_stats) {
+      host.textContent = "Portfolio stats unavailable in bundle.";
+      return;
+    }
+    const rs = pd.repo_stats;
+    const inv = rs.jaxfne_0519_invariants || {};
+    const kpis = el("div", { class: "kpi-strip" }, [
+      el("div", { class: "kpi-box" }, [
+        el("div", { class: "kpi-label" }, ["Series / Pillars"]),
+        el("div", { class: "kpi-val" }, [`${rs.n_series} / ${rs.n_pillars}`]),
+      ]),
+      el("div", { class: "kpi-box" }, [
+        el("div", { class: "kpi-label" }, ["Execution Authority"]),
+        el("div", { class: "kpi-val" }, [`jaxfne ${rs.jaxfne_authority}`]),
+      ]),
+      el("div", { class: "kpi-box" }, [
+        el("div", { class: "kpi-label" }, ["NWB + DANDI Freeze"]),
+        el("div", { class: "kpi-val" }, [`${rs.n_works_nwb_certified}/${rs.n_works_nwb_total} (jnwb ${rs.jnwb_version})`]),
+      ]),
+      el("div", { class: "kpi-box" }, [
+        el("div", { class: "kpi-label" }, ["Lean 4 Theorems"]),
+        el("div", { class: "kpi-val" }, [String(rs.lean_theorems.total)]),
+      ]),
+      el("div", { class: "kpi-box" }, [
+        el("div", { class: "kpi-label" }, ["Sealed Artifacts"]),
+        el("div", { class: "kpi-val" }, [String(rs.n_sealed_artifacts)]),
+      ]),
+      el("div", { class: "kpi-box" }, [
+        el("div", { class: "kpi-label" }, ["TODOs (Live / Done)"]),
+        el("div", { class: "kpi-val" }, [`${rs.todo_live_count} / ${rs.todo_done_count}`]),
+      ]),
+    ]);
+    const quick = el("div", { class: "quick-links" }, [
+      el("a", { class: "btn-filter active", href: "portfolio.html" }, ["Portfolio Results & Stats"]),
+      el("a", { class: "btn-filter", href: "dashboard/index.html" }, ["Tabular Project Dashboard"]),
+      el("a", { class: "btn-filter", href: "jaxfne_fixation_boat/index.html" }, ["Fixation Boat Interactive"]),
+      el("a", { class: "btn-filter", href: "dashboard.html" }, ["Raster & Atlas Mirror"]),
+      el("a", { class: "btn-filter", href: "manuscripts.html" }, ["Manuscripts & Artifacts"]),
+    ]);
+    const meta = el("p", { class: "muted small-note" }, [
+      `0.5.19 invariants: ${inv.verdict || "-"} · `,
+      `PK closed mass-balance err: ${inv.pk_closed_mass_balance_err != null ? inv.pk_closed_mass_balance_err.toExponential(2) : "-"} · `,
+      `Radial MEG nullity: ${inv.radial_meg_nullity_passed ? "PASS" : "CHECK"} · `,
+      `Reference modules: ${inv.reference_py_files ?? "-"} · `,
+      `Empirical omission data accessed: ${String(rs.empirical_omission_data_accessed)}.`,
+    ]);
+    host.replaceChildren(kpis, quick, meta);
+  }
+
+  /* ---- Portfolio Dashboard: Filterable All-8-Series Directory ---- */
+  function _statusPillClass(status) {
+    const s = String(status || "").toLowerCase();
+    if (s.includes("frozen") || s.includes("qualified")) return "status-pill status-ok";
+    if (s.includes("firewall") || s.includes("blocked")) return "status-pill status-warn";
+    return "status-pill status-active";
+  }
+
+  function mountPortfolioProjects(host, bundle) {
+    const pd = bundle.portfolio_dashboard;
+    const sc = bundle.series_catalog;
+    if (!pd || !pd.series_details || !sc) {
+      host.textContent = "Series directory unavailable.";
+      return;
+    }
+    let activePillar = "all";
+    let query = "";
+
+    const search = el("input", {
+      type: "search",
+      placeholder: "Filter by id, name, or status...",
+      class: "search-input",
+      "aria-label": "Filter research series",
+    });
+    const btnsWrap = el("div", { class: "filter-group" });
+    const grid = el("div", { class: "project-card-grid" });
+
+    const pillarChoices = [{ id: "all", name: "All Series" }, ...(sc.pillars || [])];
+
+    function render() {
+      btnsWrap.replaceChildren(
+        ...pillarChoices.map((p) => {
+          const b = el(
+            "button",
+            { type: "button", class: `btn-filter${activePillar === p.id ? " active" : ""}` },
+            [p.name]
+          );
+          b.addEventListener("click", () => {
+            activePillar = p.id;
+            render();
+          });
+          return b;
+        })
+      );
+
+      const q = query.trim().toLowerCase();
+      const filtered = pd.series_details.filter((s) => {
+        if (activePillar !== "all" && s.pillar !== activePillar) return false;
+        if (!q) return true;
+        return `${s.id} ${s.name} ${s.short_name} ${s.status} ${s.summary}`.toLowerCase().includes(q);
+      });
+
+      if (!filtered.length) {
+        grid.replaceChildren(el("p", { class: "muted" }, ["No series match the current filter."]));
+        return;
+      }
+
+      grid.replaceChildren(
+        ...filtered.map((s) => {
+          const badges = [
+            el("span", { class: _statusPillClass(s.status) }, [s.status.replace(/_/g, " ")]),
+          ];
+          if (s.nwb_total_count > 0) {
+            badges.push(el("span", { class: "status-pill status-ok" }, [`NWB ${s.nwb_certified_count}/${s.nwb_total_count}`]));
+          }
+          if (s.lean_theorems > 0) {
+            badges.push(el("span", { class: "status-pill status-active" }, [`${s.lean_theorems} Lean`]));
+          }
+          const links = (s.atlas_pages || []).map((pg) =>
+            el("a", { href: pg, class: "card-link" }, [pg.replace(".html", "")])
+          );
+          if (!links.length) {
+            links.push(el("a", { href: "portfolio.html", class: "card-link" }, ["View stats in portfolio"]));
+          }
+          return el("div", { class: "atlas-card project-card" }, [
+            el("div", { class: "project-card-head" }, [
+              el("code", { class: "series-id", text: s.id }),
+              el("h4", {}, [s.name]),
+            ]),
+            el("div", { class: "pill-row" }, badges),
+            el("p", { class: "small-note" }, [s.summary]),
+            el("div", { class: "muted small-note" }, [
+              `${s.n_code_paths} code paths · ${s.n_doc_paths} key docs · ${s.has_manuscript ? "manuscript PDF" : "no standalone PDF"}`,
+            ]),
+            el("div", { class: "card-links" }, links),
+          ]);
+        })
+      );
+    }
+
+    search.addEventListener("input", () => {
+      query = search.value;
+      render();
+    });
+    const ctrl = el("div", { class: "ctrl-bar" }, [btnsWrap, search]);
+    host.replaceChildren(ctrl, grid);
+    render();
+  }
+
+  /* ---- Portfolio Page: jaxfne==0.5.19 10-Seed Reproducibility Charts ---- */
+  function mountPortfolioReproCharts(host, bundle) {
+    const pd = bundle.portfolio_dashboard;
+    const sets = (pd && pd.reproducibility_0519) || [];
+    if (!sets.length) {
+      host.textContent = "No 0.5.19 10-seed reproducibility series available.";
+      return;
+    }
+    const sel = el(
+      "select",
+      { id: "repro-metric-sel", "aria-label": "Select reproducibility metric" },
+      sets.map((s) => el("option", { value: s.id }, [`${s.label} (${s.n} seeds, ${s.backend})`]))
+    );
+    const kpiHost = el("div");
+    const chartHost = el("div", { class: "svg-wrap" });
+    const compHost = el("div", { class: "svg-wrap" });
+
+    function renderSelected() {
+      const ds = sets.find((x) => x.id === sel.value) || sets[0];
+      kpiHost.replaceChildren(
+        el("div", { class: "kpi-strip" }, [
+          el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["Mean"]), el("div", { class: "kpi-val" }, [ds.mean.toFixed(4)])]),
+          el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["SD"]), el("div", { class: "kpi-val" }, [ds.sd.toFixed(4)])]),
+          el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["Min"]), el("div", { class: "kpi-val" }, [ds.min.toFixed(4)])]),
+          el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["Max"]), el("div", { class: "kpi-val" }, [ds.max.toFixed(4)])]),
+          el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["Backend"]), el("div", { class: "kpi-val" }, [ds.backend])]),
+        ])
+      );
+
+      const w = 760, h = 250;
+      const pad = { l: 68, r: 22, t: 28, b: 42 };
+      const vals = ds.values;
+      const lo = Math.min(...vals, ds.mean - ds.sd);
+      const hi = Math.max(...vals, ds.mean + ds.sd);
+      const span = hi - lo || 1;
+      const yMin = lo - 0.15 * span;
+      const yMax = hi + 0.15 * span;
+      const svg = makeSvg(w, h, ds.label);
+      const { sx, sy } = drawAxes(
+        svg, w, h, pad, 0, ds.n - 1, yMin, yMax,
+        "Seed index (10-seed sweep)", ds.unit, ds.label, { xTicks: Math.min(ds.n - 1, 9), yTicks: 5 }
+      );
+      // Mean +/- SD band
+      const yBandTop = sy(ds.mean + ds.sd);
+      const yBandBot = sy(ds.mean - ds.sd);
+      svg.appendChild(svgEl("rect", {
+        x: pad.l, y: yBandTop, width: w - pad.l - pad.r, height: Math.max(1, yBandBot - yBandTop),
+        fill: "#38bdf8", "fill-opacity": "0.14",
+      }));
+      // Mean line
+      svg.appendChild(svgEl("line", {
+        x1: pad.l, y1: sy(ds.mean), x2: w - pad.r, y2: sy(ds.mean),
+        stroke: "#38bdf8", "stroke-width": 1.8, "stroke-dasharray": "5 4",
+      }));
+      // Seed bars/points
+      vals.forEach((v, i) => {
+        svg.appendChild(svgEl("line", {
+          x1: sx(i), y1: sy(ds.mean), x2: sx(i), y2: sy(v),
+          stroke: "#4ade80", "stroke-width": 2, "stroke-opacity": "0.6",
+        }));
+        const dot = svgEl("circle", { cx: sx(i), cy: sy(v), r: 5, fill: "#4ade80", stroke: "#0d1117", "stroke-width": 1.2 });
+        dot.appendChild(svgEl("title"));
+        dot.firstChild.textContent = `seed ${ds.seeds[i]}: ${v}`;
+        svg.appendChild(dot);
+      });
+      chartHost.replaceChildren(
+        svg,
+        drawLegend([
+          ["Per-seed value", "#4ade80"],
+          ["Mean +/- 1 SD band", "#38bdf8"],
+        ])
+      );
+    }
+
+    function renderComposition() {
+      const details = pd.series_details || [];
+      const w = 760, h = 230;
+      const pad = { l: 56, r: 18, t: 28, b: 44 };
+      const maxVal = Math.max(1, ...details.map((d) => Math.max(d.n_code_paths, d.n_doc_paths, d.lean_theorems)));
+      const svg = makeSvg(w, h, "Portfolio composition across S1-S8");
+      const { sx, sy } = drawAxes(svg, w, h, pad, -0.5, details.length - 0.5, 0, maxVal * 1.12, "Series", "Count", "Lean 4 theorems, key docs, and code paths per series", { hideXTicks: true });
+      const bw = 12;
+      details.forEach((d, idx) => {
+        const cx = sx(idx);
+        const bars = [
+          { val: d.n_code_paths, dx: -bw - 1, color: "#38bdf8", name: "code paths" },
+          { val: d.n_doc_paths, dx: -0.5, color: "#4ade80", name: "key docs" },
+          { val: d.lean_theorems, dx: bw + 1, color: "#c084fc", name: "Lean theorems" },
+        ];
+        bars.forEach((b) => {
+          const yTop = sy(b.val);
+          const bh = Math.max(0, sy(0) - yTop);
+          const r = svgEl("rect", { x: cx + b.dx - bw / 2, y: yTop, width: bw - 1, height: bh, fill: b.color, rx: 1.5 });
+          r.appendChild(svgEl("title"));
+          r.firstChild.textContent = `${d.id} ${b.name}: ${b.val}`;
+          svg.appendChild(r);
+        });
+        const lbl = svgEl("text", { x: cx, y: h - 22, "text-anchor": "middle", fill: "#c9d1d9", "font-size": 10 });
+        lbl.textContent = d.id;
+        svg.appendChild(lbl);
+      });
+      compHost.replaceChildren(
+        svg,
+        drawLegend([
+          ["Code paths", "#38bdf8"],
+          ["Key docs", "#4ade80"],
+          ["Lean 4 theorems", "#c084fc"],
+        ])
+      );
+    }
+
+    sel.addEventListener("change", renderSelected);
+    host.replaceChildren(
+      el("div", { class: "ctrl-bar" }, [el("label", {}, ["Metric: ", sel])]),
+      kpiHost,
+      chartHost,
+      el("h3", { style: "margin-top:16px;" }, ["Portfolio Composition (S1–S8)"]),
+      compHost
+    );
+    renderSelected();
+    renderComposition();
+  }
+
+  /* ---- Portfolio Page: NWB + DANDI Freeze Table ---- */
+  function mountPortfolioNwbDandi(host, bundle) {
+    const rows = (bundle.portfolio_dashboard && bundle.portfolio_dashboard.nwb_dandi_freeze) || [];
+    if (!rows.length) {
+      host.textContent = "NWB/DANDI freeze data unavailable.";
+      return;
+    }
+    const tbl = el("div", { class: "table-wrap" }, [
+      el("table", { class: "data" }, [
+        el("thead", {}, [
+          el("tr", {}, [
+            el("th", { text: "Work" }),
+            el("th", { text: "Series" }),
+            el("th", { text: "Seed" }),
+            el("th", { text: "Units" }),
+            el("th", { text: "Size vs 512 KiB budget" }),
+            el("th", { text: "Layers" }),
+            el("th", { text: "DANDI" }),
+            el("th", { text: "SHA-256 (12)" }),
+          ]),
+        ]),
+        el(
+          "tbody",
+          {},
+          rows.map((r) => {
+            const pct = Math.min(100, (100 * r.nwb_bytes) / (r.max_nwb_bytes || 524288));
+            const bar = el("div", { class: "size-bar-wrap" }, [
+              el("div", { class: "size-bar-track" }, [
+                el("div", { class: "size-bar-fill", style: `width:${pct.toFixed(1)}%` }),
+              ]),
+              el("span", { class: "small-note" }, [`${(r.nwb_bytes / 1024).toFixed(1)} KiB`]),
+            ]);
+            return el("tr", {}, [
+              el("td", {}, [el("code", { text: r.work })]),
+              el("td", { text: r.series }),
+              el("td", { text: String(r.seed) }),
+              el("td", { text: String(r.n_units) }),
+              el("td", {}, [bar]),
+              el("td", { text: `${r.n_layers_passed}/6` }),
+              el("td", {}, [el("span", { class: r.dandi_ready ? "status-pill status-ok" : "status-pill status-warn" }, [r.dandi_ready ? "READY" : "NO"])]),
+              el("td", {}, [el("code", { text: r.nwb_sha12 })]),
+            ]);
+          })
+        ),
+      ]),
+    ]);
+    host.replaceChildren(tbl);
+  }
+
+  /* ---- Portfolio Page: Cross-Series Quantitative Inspector (S2, S6, S7, S8) ---- */
+  function mountPortfolioCrossSeries(host, bundle) {
+    const cs = bundle.portfolio_dashboard && bundle.portfolio_dashboard.cross_series_highlights;
+    if (!cs) {
+      host.textContent = "Cross-series highlights unavailable.";
+      return;
+    }
+    const tabs = [
+      { id: "s2", label: "S2 LANSA-SCZ" },
+      { id: "s6", label: "S6 Biophys-OED" },
+      { id: "s7", label: "S7 AGSDR" },
+      { id: "s8", label: "S8 Integrated & JDNA Learn" },
+    ];
+    let active = "s2";
+    const tabBar = el("div", { class: "ctrl-bar subtab-bar" });
+    const body = el("div");
+
+    function renderBarSvg(title, items, ylabel) {
+      const w = 720, h = 220;
+      const pad = { l: 64, r: 18, t: 28, b: 64 };
+      const vals = items.map((x) => x.value);
+      const yMin = Math.min(0, ...vals);
+      const yMax = Math.max(0.01, ...vals) * 1.15;
+      const svg = makeSvg(w, h, title);
+      const { sx, sy } = drawAxes(svg, w, h, pad, -0.5, items.length - 0.5, yMin, yMax, "", ylabel, title, { hideXTicks: true });
+      const bw = Math.min(44, Math.max(18, (w - pad.l - pad.r) / (items.length * 1.7)));
+      items.forEach((it, i) => {
+        const cx = sx(i);
+        const y0 = sy(0);
+        const y1 = sy(it.value);
+        const rect = svgEl("rect", {
+          x: cx - bw / 2,
+          y: Math.min(y0, y1),
+          width: bw,
+          height: Math.max(1, Math.abs(y1 - y0)),
+          fill: it.color || "#38bdf8",
+          rx: 2,
+        });
+        rect.appendChild(svgEl("title"));
+        rect.firstChild.textContent = `${it.label}: ${it.value}`;
+        svg.appendChild(rect);
+        const t = svgEl("text", { x: cx, y: h - 38, "text-anchor": "middle", fill: "#c9d1d9", "font-size": 10 });
+        t.textContent = it.short || it.label;
+        svg.appendChild(t);
+      });
+      return el("div", { class: "svg-wrap" }, [svg]);
+    }
+
+    function renderBody() {
+      tabBar.replaceChildren(
+        ...tabs.map((t) => {
+          const b = el("button", { type: "button", class: `btn-filter${active === t.id ? " active" : ""}` }, [t.label]);
+          b.addEventListener("click", () => {
+            active = t.id;
+            renderBody();
+          });
+          return b;
+        })
+      );
+
+      if (active === "s2") {
+        const d = cs.s2_lansa_scz;
+        const kpis = el("div", { class: "kpi-strip" }, [
+          el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["M1–M4 Verdict"]), el("div", { class: "kpi-val" }, [d.m1_m4_verdict])]),
+          el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["M2b Dual AMPA/NMDA"]), el("div", { class: "kpi-val" }, [d.m2b_verdict])]),
+          el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["PV − SST Gamma Ratio"]), el("div", { class: "kpi-val" }, [`+${d.pv_minus_sst_gamma_ratio_mean} (d=${d.pv_minus_sst_cohen_dz})`])]),
+          el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["M3b Kirchhoff Err"]), el("div", { class: "kpi-val" }, [d.m3b_kirchhoff_err.toExponential(2)])]),
+        ]);
+        const svg = renderBarSvg(
+          "LANSA-SCZ M1–M4 Spontaneous Sup/Deep Gamma Ratio",
+          (d.m1_m4_spont_arms || []).map((a) => ({
+            label: a.arm,
+            short: a.arm.replace(/_/g, " ").slice(0, 12),
+            value: a.sup_deep_gamma_ratio,
+            color: "#38bdf8",
+          })),
+          "Sup/Deep gamma"
+        );
+        body.replaceChildren(kpis, svg, el("p", { class: "muted small-note" }, [`M3b verdict: ${d.m3b_verdict} · M1–M4 parity max abs err: ${d.m3b_parity_max_err}.`]));
+      } else if (active === "s6") {
+        const d = cs.s6_biophys_oed;
+        if (d.available === false) {
+          body.replaceChildren(el("p", { class: "muted small-note" }, ["S6 Biophys-OED 10-seed summary receipt is currently staged on dev and not yet promoted to this branch."]));
+          return;
+        }
+        const kpis = el("div", { class: "kpi-strip" }, [
+          el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["0.5.19 10-Seed Status"]), el("div", { class: "kpi-val" }, [d.passed ? "PASS" : "CHECK"])]),
+          el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["SNR"]), el("div", { class: "kpi-val" }, [`${d.snr_db} dB`])]),
+          el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["Perm Nullity ΔMEG / ΔEEG"]), el("div", { class: "kpi-val" }, [`${d.max_abs_delta_meg_T} / ${d.max_abs_delta_eeg_V}`])]),
+          el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["Spike Disagreement"]), el("div", { class: "kpi-val" }, [`${(100 * d.unit_spike_disagreement_frac).toFixed(2)}%`])]),
+        ]);
+        const svg = renderBarSvg(
+          "Biophys-OED 10-Seed LM E-rate R² by Domain",
+          (d.domains || []).filter((x) => x.lm_e_r2_mean != null).map((x) => ({
+            label: x.domain,
+            short: x.domain,
+            value: x.lm_e_r2_mean,
+            color: x.lm_e_r2_mean >= 0 ? "#4ade80" : "#f43f5e",
+          })),
+          "R²"
+        );
+        body.replaceChildren(kpis, svg);
+      } else if (active === "s7") {
+        const d = cs.s7_agsdr;
+        const kpis = el("div", { class: "kpi-strip" }, [
+          el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["Analytical α* / MSE Red."]), el("div", { class: "kpi-val" }, [`${d.alpha_mse_opt} / ${(100 * d.mse_reduction_frac).toFixed(1)}%`])]),
+          el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["P5e Title Gating"]), el("div", { class: "kpi-val" }, [d.p5e_title_gating_passed ? "PASS" : `FAIL (${d.p5e_passing_candidates}/5)`])]),
+          el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["Planted Harm B1 Check"]), el("div", { class: "kpi-val" }, [d.p5e_v3_planted_harm_failed_as_required ? "CAUGHT" : "MISS"])]),
+        ]);
+        const svg = renderBarSvg(
+          "AGSDR P5e Track 1 MLP Final Accuracy (mean)",
+          (d.p5e_mlp_arms || []).map((a) => ({
+            label: a.arm,
+            short: a.arm.split("-").slice(0, 2).join("-"),
+            value: a.acc_mean,
+            color: "#c084fc",
+          })),
+          "Accuracy"
+        );
+        body.replaceChildren(kpis, svg, el("p", { class: "muted small-note" }, ["Negative/null P5e Beat-All outcome (0/5 passing candidates) is preserved explicitly without retuning."]));
+      } else {
+        const d = cs.s8_integrated_jdna;
+        if (d.available === false && d.jdna_5c4_available === false) {
+          body.replaceChildren(el("p", { class: "muted small-note" }, ["S8 Integrated 10-seed and JDNA Learn 5C-4 summary receipts are currently staged on dev and not yet promoted to this branch."]));
+          return;
+        }
+        const parts = [];
+        if (d.available !== false) {
+          parts.push(el("div", { class: "kpi-strip" }, [
+            el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["Max Kirchhoff Err"]), el("div", { class: "kpi-val" }, [`${d.max_kirchhoff_error_nA} nA`])]),
+            el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["Radial MEG Nullity"]), el("div", { class: "kpi-val" }, [d.radial_meg_nullity_passed ? "PASS" : "CHECK"])]),
+            el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["Baseline E / PV Hz"]), el("div", { class: "kpi-val" }, [`${d.baseline_e_hz_mean} / ${d.baseline_pv_hz_mean}`])]),
+            ...(d.jdna_5c4_available !== false ? [el("div", { class: "kpi-box" }, [el("div", { class: "kpi-label" }, ["JDNA 5C-4 Peak VRAM"]), el("div", { class: "kpi-val" }, [`${d.jdna_5c4_peak_vram_gb} GiB`])])] : []),
+          ]));
+        }
+        if (d.jdna_5c4_available !== false) {
+          parts.push(el("div", { class: "table-wrap" }, [
+            el("table", { class: "data" }, [
+              el("thead", {}, [el("tr", {}, [el("th", { text: "JDNA Learn 5C-4 Metric" }), el("th", { text: "Value" })])]),
+              el("tbody", {}, [
+                el("tr", {}, [el("td", { text: "Model ID" }), el("td", {}, [el("code", { text: d.jdna_5c4_model_id })])]),
+                el("tr", {}, [el("td", { text: "Benign perplexity (B0 bare)" }), el("td", { text: String(d.jdna_5c4_b0_ppl) })]),
+                el("tr", {}, [el("td", { text: "Benign perplexity (N_ctx hook)" }), el("td", { text: String(d.jdna_5c4_n_ctx_ppl) })]),
+                el("tr", {}, [el("td", { text: "Relative perplexity shift" }), el("td", { text: `${d.jdna_5c4_rel_change_pct}%` })]),
+              ]),
+            ]),
+          ]));
+        }
+        body.replaceChildren(...parts);
+      }
+    }
+
+    host.replaceChildren(tabBar, body);
+    renderBody();
+  }
+
+  /* ---- Portfolio Page: Ongoing & Completed Work Tracker ---- */
+  function mountPortfolioWorkTracker(host, bundle) {
+    const pd = bundle.portfolio_dashboard;
+    if (!pd || !pd.repo_stats) {
+      host.textContent = "Work tracker unavailable.";
+      return;
+    }
+    const counts = pd.repo_stats.todo_status_counts || {};
+    const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+    const total = entries.reduce((acc, [, v]) => acc + v, 0) || 1;
+    const palette = { DONE: "#4ade80", OPEN: "#38bdf8", RETIRED: "#8b949e", BLOCKED: "#fb923c", LOCKED: "#c084fc" };
+
+    const barRow = el("div", { class: "stacked-bar" }, entries.map(([k, v]) => {
+      const seg = el("div", {
+        class: "stacked-seg",
+        style: `width:${((100 * v) / total).toFixed(2)}%;background:${palette[k] || "#64748b"}`,
+        title: `${k}: ${v}`,
+      });
+      return seg;
+    }));
+    const legend = drawLegend(entries.map(([k, v]) => [`${k} (${v})`, palette[k] || "#64748b"]));
+
+    const openRows = pd.open_items_screened || [];
+    const filter = el("input", {
+      type: "search",
+      placeholder: "Filter open items (firewall-screened)...",
+      class: "search-input",
+      "aria-label": "Filter open items",
+    });
+    const tbody = el("tbody");
+
+    function renderRows() {
+      const q = filter.value.trim().toLowerCase();
+      const filtered = openRows.filter((r) => !q || `${r.id} ${r.kind} ${r.summary} ${r.owner}`.toLowerCase().includes(q));
+      tbody.replaceChildren(
+        ...filtered.map((r) =>
+          el("tr", {}, [
+            el("td", {}, [el("code", { text: r.id })]),
+            el("td", { text: r.kind }),
+            el("td", { text: r.summary }),
+            el("td", { text: r.owner }),
+          ])
+        )
+      );
+    }
+
+    filter.addEventListener("input", renderRows);
+    renderRows();
+
+    host.replaceChildren(
+      el("p", { class: "small-note" }, [`Total tracked TODO items: ${total} (${pd.repo_stats.todo_live_count} live, ${pd.repo_stats.todo_done_count} closed/retired) · ${openRows.length} open rows in docs/OPEN.md.`]),
+      barRow,
+      legend,
+      el("div", { class: "ctrl-bar", style: "margin-top:12px;" }, [filter]),
+      el("div", { class: "table-wrap" }, [
+        el("table", { class: "data" }, [
+          el("thead", {}, [el("tr", {}, [el("th", { text: "ID" }), el("th", { text: "Kind" }), el("th", { text: "Summary (firewall-screened)" }), el("th", { text: "Owner" })])]),
+          tbody,
+        ]),
+      ])
+    );
+  }
+
   const REGISTRY = {
+    portfolio_kpis: mountPortfolioKpis,
+    portfolio_projects: mountPortfolioProjects,
+    portfolio_repro_charts: mountPortfolioReproCharts,
+    portfolio_nwb_dandi: mountPortfolioNwbDandi,
+    portfolio_cross_series: mountPortfolioCrossSeries,
+    portfolio_work_tracker: mountPortfolioWorkTracker,
     dashboard_overview: mountDashboardOverview,
     ecosystem_architecture: mountEcosystemArchitecture,
     propofol_overview: mountPropofolOverview,

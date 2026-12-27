@@ -225,3 +225,36 @@ def test_atlas_bundle_series_catalog():
     assert len(sc["series"]) == 8
     assert sc["empirical_omission_data_accessed"] is False
     assert "manifests/series_catalog.json" in bundle["source_files"]
+
+
+def test_portfolio_dashboard_bundle_and_page(site_a):
+    from pathlib import Path
+
+    sys.path.insert(0, os.path.join(REPO, "scripts"))
+    import export_atlas_data as ead
+
+    man = json.load(open(os.path.join(REPO, "site-src", "manifest.json")))
+    bundle = ead.build_bundle(Path(REPO), man)
+    pd = bundle["portfolio_dashboard"]
+    rs = pd["repo_stats"]
+
+    assert rs["n_series"] == 8
+    assert rs["jaxfne_authority"] == "0.5.19"
+    assert rs["n_works_nwb_certified"] == 8
+    assert rs["n_works_nwb_total"] == 8
+    assert rs["empirical_omission_data_accessed"] is False
+    assert rs["lean_theorems"]["total"] > 0
+    assert len(pd["nwb_dandi_freeze"]) == 8
+    assert len(pd["reproducibility_0519"]) >= 8
+    assert pd["cross_series_highlights"]["s7_agsdr"]["p5e_title_gating_passed"] is False
+
+    portfolio_html = Path(site_a, "portfolio.html").read_text(encoding="utf-8")
+    for pid in (
+        "portfolio-repro-charts",
+        "portfolio-nwb-dandi",
+        "portfolio-cross-series",
+        "portfolio-scz-fig",
+        "portfolio-agsdr-fig",
+        "portfolio-work-tracker",
+    ):
+        assert f'id="{pid}"' in portfolio_html, pid
