@@ -591,7 +591,7 @@
      "docs/subprojects/jdna-learn/SPEC_STAGE0_JDNA_LEARN_V1.md"
     ],
     "downstream_unlock": [],
-    "progress": "2026-12-27: Stages 0-5C-4 sealed (72870392); cross-host float32 step_numpy ref, batch-isolation test & d=5120 bench sealed (be8498da: spiking_20sub 2.02ms/step = 493.9 tok/s). Block 5C-5 skeptical pre-audit completed (2/2 reachable model families returned REVISE_BEFORE_SEAL_TEST: Claude Opus high 52.3/100, Gemini Neon high 55.05/100; 3rd external CLI family unavailable due to timeout/403/quota). Six verified blocking defects (B1 Suite B constant 0.990 + AURC tie artifact; B2 unfair B1/2x token budget; B3 undisclosed depth_slope -0.0833; B4 Suite D ceiling + write_std 0.000678 + 39/48 tie vs B2; B5 n=24 underpowered + 3x VAL reuse; B6 self.genome dead metadata + confounded N_ctx_no_PR Suite B flag). SEAL_TEST and CONF_SEEDS_8 remain LOCKED pending B1-B6 repairs and fresh validation.",
+    "progress": "2026-12-27: Block 5C-5 pre-audit sealed at e91b33dd (REVISE_BEFORE_SEAL_TEST, 6 blockers B1-B6). Stage 5C-6 repaired B1-B6 and evaluated fresh VAL2 (54000..54999, n=96/suite, 11 fair arms, Dale genome wired, write_std=0.0603, tie-averaged AURC, per-item traces, exact McNemar p): N_ctx beats B1_prompt_modular on C v2 (0.427 vs 0.271, p=0.0041) and B0_platt/B1_ent/no_PR on B AURC (0.153 vs 0.164; B2 0.1635), but honestly does NOT beat B0_const_conf (B AURC 0.125), B1_prompt+Platt (B AURC 0.116, erratum noted from B1_delib_always row; runner fixed), B1_delib_always (D tau 1.000 vs 0.656 at 6503 vs 7515 tok), or B3_rate_PR (C tie 0.427). SEAL_TEST and CONF_SEEDS_8 stay LOCKED pending online readout learning / larger model scale.",
     "retired_because": ""
    }
      ]

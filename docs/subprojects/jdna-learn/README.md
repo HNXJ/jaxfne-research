@@ -20,6 +20,7 @@ Core principle (**"Decompress and Fit"**):
 | **5C-3** | Hard-Constrained `DEV` Fit → `VAL` v2 | Rate match **`-0.00327`**; `a_ans = 0.9167` (ties `B0`); **`ECE 0.0733` (`-86.5%`), `AURC 0.0801` (`-38.5%`)**; Suite C regression `0.542` vs `0.792`; Suite D parity `0.750` | [`SYNTHESIS_STAGE5C3_VAL_CLOSURE_V1.md`](SYNTHESIS_STAGE5C3_VAL_CLOSURE_V1.md) | `stage5c3_qwen15b_val_v2.json` |
 | **5C-4** | Combined Best + PR Gate + `all_positions` Fix (`VAL` v3) | **`active=True` (`+0.091%`, `zero_harm=0.0`)**; rate match **`-0.00325`**; `B`: `a_ans=0.917, ECE=0.073, AURC=0.080`; `C`: **`0.792 / 0.903`**; `D`: **`0.833` (`gap 0.167`, beats `B2`/`no_PR`)** | [`SYNTHESIS_STAGE5C4_VAL_CLOSURE_V1.md`](SYNTHESIS_STAGE5C4_VAL_CLOSURE_V1.md) | `stage5c4_qwen15b_val_v3.json` |
 | **5C-5** | Skeptical Pre-Audit (`be8498da`) + Cross-Host Ref | **`REVISE_BEFORE_SEAL_TEST`**: Opus `52.3/100`, Gemini `55.05/100` (3rd family outage); 6 blockers verified (`0.990` collapse, `B1` confound, depth slope `-0.083`, `n=24`, dead `self.genome`); `d=5120` `2.02 ms/step` | [`SYNTHESIS_BLOCK5C5_TRIMODEL_PREAUDIT_V1.md`](SYNTHESIS_BLOCK5C5_TRIMODEL_PREAUDIT_V1.md) | `step_numpy_ref_v1.json` |
+| **5C-6** | Blocker Repairs `B1–B6` + Fresh `VAL2` (`n=96`/suite) | All 6 blockers fixed (`write_std 0.060`, Dale genome wired, tie-avg `AURC`, 11 fair arms + traces); honest result: beats `B1_prompt` on C (`p=0.0041`) & `B0_platt` on `AURC` (`0.153 vs 0.164`), **but trails `B0_const_conf` (`0.125`) & `B1_prompt+Platt` (`0.116`) on B `AURC`, and `B1_delib_always` (`6503 tok`) on D `tau` (`1.00 vs 0.66`)** | [`SYNTHESIS_STAGE5C6_VAL2_CLOSURE_V1.md`](SYNTHESIS_STAGE5C6_VAL2_CLOSURE_V1.md) | `stage5c6_qwen15b_val2.json` |
 | **Goal Seal** | **`>= 96/100` Tri-Model Panel Contract** | 7-dim rubric (`100%`), 3 distinct high-thinking families, Anti-Goodhart Stop Clause | [`SPEC_JDNA_LEARN_GOAL_SEAL_V1.md`](SPEC_JDNA_LEARN_GOAL_SEAL_V1.md) | — |
 | **Confirm V1** | **`UNSIGNED — OWNER-HELD`** | Single-shot spec for `JDNA_LEARN_CONF_SEEDS_8 = [12027..12034]` | [`SPEC_JDNA_LEARN_PROSPECTIVE_CONFIRM_V1.md`](SPEC_JDNA_LEARN_PROSPECTIVE_CONFIRM_V1.md) | — |
 
@@ -28,7 +29,7 @@ Core principle (**"Decompress and Fit"**):
 ## Governance & Provenance
 - **Series:** `S8` (Integrated Multiscale Cortical City & Autonomous Contests, [`manifests/series_catalog.json`](../../../manifests/series_catalog.json))
 - **Execution authority:** `jaxfne==0.5.19` (`results/jaxfne_0519_migration.json`) + `Qwen/Qwen2.5-1.5B-Instruct` (`rev 989aa798`)
-- **Stage:** Block 5C-5 pre-audit returned **`REVISE_BEFORE_SEAL_TEST`** (`52.3` / `55.05`, 6 verified blockers); **fix B1–B6 before requesting `SEAL_TEST` (`53000..53999`) unlock**. Cross-host `step_numpy` reference & `d=5120` bench sealed (`be8498da`).
+- **Stage:** Stage 5C-6 fixed all 6 pre-audit blockers (`B1–B6`) on fresh `VAL2` (`n=96`/suite, 11 fair arms). Honest finding: **zero-backprop fixed-readout `N_ctx` (`1.5B`) does not beat `B1_delib_always` or `B0_const_conf`** — `SEAL_TEST` (`53000..53999`) stays **LOCKED** pending online readout adaptation / stronger model scale.
 - **Locked Seed Banks (never accessed):**
   - `JDNA_LEARN_CONF_SEEDS_8 = [12027, 12028, 12029, 12030, 12031, 12032, 12033, 12034]` (`UNSIGNED — OWNER-HELD`)
   - `SEAL_TEST = [53000..53999]` (blind Goal-Seal confirmation)

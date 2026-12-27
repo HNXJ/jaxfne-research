@@ -44,6 +44,7 @@ class CorticalHookConfig:
     kappa_23: float = 0.03
     pr_silence_thresh: float = 0.15
     pr_silence_slope: float = 8.0
+    use_genome_scaffold: bool = False  # True => derive Dale signs & timescales from decompress_scaffold
     seed: int = 12018
 
 
@@ -53,6 +54,31 @@ class JDNACorticalHook:
     def __init__(self, cfg: CorticalHookConfig) -> None:
         self.cfg = cfg
         self.genome = canonical_genome(3, 6, 18000, seed=cfg.seed, name="jdna_learn_llm_hook_v1", rank_r=cfg.rank_r)
+        self.dale_sign = np.ones((cfg.rank_r,), dtype=np.float32)
+        self.tau_scale = np.ones((cfg.rank_r,), dtype=np.float32)
+        self.genome_edge_density = 0.0
+        if cfg.use_genome_scaffold:
+            from .codec import decompress_scaffold, evaluate_edge_block
+
+            sc = decompress_scaffold(self.genome, materialize_dense=False)
+            pool_idx = np.linspace(0, self.genome.n_neurons - 1, cfg.rank_r, dtype=np.int64)
+            self.dale_sign = sc.dale_sign[pool_idx].astype(np.float32)
+            tau_raw = sc.tau_mem_ms[pool_idx].astype(np.float32)
+            self.tau_scale = np.clip(tau_raw / max(1e-6, float(np.mean(tau_raw))), 0.5, 2.0)
+            pre = np.repeat(pool_idx, cfg.rank_r)
+            post = np.tile(pool_idx, cfg.rank_r)
+            meta = {
+                "area_id": sc.area_id,
+                "layer_id": sc.layer_id,
+                "type_id": sc.type_id,
+                "coord_r": sc.coord_r,
+                "dale_sign": sc.dale_sign,
+            }
+            w_blk = evaluate_edge_block(meta, self.genome, post, pre).reshape(cfg.rank_r, cfg.rank_r)
+            self.genome_edge_density = float(np.mean(w_blk != 0.0))
+            self._w_base_dale = w_blk.astype(np.float32)
+        else:
+            self._w_base_dale = np.zeros((cfg.rank_r, cfg.rank_r), dtype=np.float32)
         rng = np.random.default_rng(cfg.seed + 505)
         # Fixed low-rank projection from genome seed (no dense d_model x d_model allocation).
         scale = 1.0 / np.sqrt(float(cfg.d_model))
@@ -217,10 +243,21 @@ class JDNACorticalHook:
             self.w_fast = np.clip(wf_next, -2.5, 2.5)
             self.z_mid = np.clip(zm_next, -2.5, 2.5)
             self.z_slow = np.clip(zs_next, -2.5, 2.5)
-            y_lat = (self.w_fast + self.g_slow * self.z_slow) @ x_eff + x_res
+            if self.cfg.use_genome_scaffold:
+                sgn = self.dale_sign[None, :]
+                self.w_fast = np.where(sgn >= 0.0, np.maximum(0.0, self.w_fast), np.minimum(0.0, self.w_fast))
+                z_slow_dale = np.where(sgn >= 0.0, np.maximum(0.0, self.z_slow), np.minimum(0.0, self.z_slow))
+                y_lat = ((self._w_base_dale + self.w_fast + self.g_slow * z_slow_dale) @ x_eff) * self.tau_scale + x_res
+            else:
+                y_lat = (self.w_fast + self.g_slow * self.z_slow) @ x_eff + x_res
         else:
             self.w_fast = np.clip(self.cfg.lambda_fast * (self.w_fast + dw), -2.5, 2.5)
-            y_lat = self.w_fast @ x_eff + x_res
+            if self.cfg.use_genome_scaffold:
+                sgn = self.dale_sign[None, :]
+                self.w_fast = np.where(sgn >= 0.0, np.maximum(0.0, self.w_fast), np.minimum(0.0, self.w_fast))
+                y_lat = ((self._w_base_dale + self.w_fast) @ x_eff) * self.tau_scale + x_res
+            else:
+                y_lat = self.w_fast @ x_eff + x_res
         self.x_pred = 0.80 * self.x_pred + 0.20 * x_scaled
 
         delta_h = self.cfg.alpha_l * (y_lat @ self.p_out)
@@ -259,6 +296,8 @@ def attach_hf_cortical_hook(
                 return output
             is_tuple = isinstance(output, tuple)
             hidden = output[0] if is_tuple else output
+            if int(hidden.shape[0]) != 1:
+                raise ValueError(f"attach_hf_cortical_hook requires batch_size == 1, got {int(hidden.shape[0])}")
             # Modulate last token position strictly causally.
             last_h = hidden[:, -1, :].detach().float().cpu().numpy()[0]
             delta_np, diag = hook.step_numpy(last_h)
@@ -381,6 +420,8 @@ def attach_hf_cortical_hooks(
                 return output
             is_tuple = isinstance(output, tuple)
             hidden = output[0] if is_tuple else output
+            if int(hidden.shape[0]) != 1:
+                raise ValueError(f"attach_hf_cortical_hooks requires batch_size == 1, got {int(hidden.shape[0])}")
             if not all_positions or hidden.shape[1] <= 1:
                 last_h = hidden[:, -1, :].detach().float().cpu().numpy()[0]
                 delta_np, diag = layer_hook.step_numpy(last_h)

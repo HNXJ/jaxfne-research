@@ -324,3 +324,50 @@ def test_step_numpy_reference_parity_and_zero_harm() -> None:
         b = d["d_model_5120_bench"][k]
         assert np.isfinite(b["mean_ms"]) and b["mean_ms"] > 0.0
         assert np.isfinite(b["tokens_per_sec"]) and b["tokens_per_sec"] > 0.0
+
+
+def test_stage5c6_fixes_aurc_mcnemar_genome_and_val2_suites() -> None:
+    """Verify Block 5C-5 blocker repairs: tie-averaged AURC, McNemar, Dale genome wiring, VAL2 suites."""
+    from jomission.jdna_learn.llm_suites import (
+        exact_mcnemar_p,
+        generate_suite_c_v2,
+        generate_suite_d_v2,
+        score_suite_b,
+    )
+
+    # Constant confidence MUST equal chance risk (1 - acc), never index-order mergesort artifact.
+    sb = generate_suite_b("VAL2", n_items=24)
+    outs_const = [
+        f"ANSWER: {'WRONG' if i in (6, 13) else it['gold']}\nCONFIDENCE: 0.99"
+        for i, it in enumerate(sb)
+    ]
+    res = score_suite_b(sb, outs_const)
+    assert res["conf_std"] < 1e-12
+    assert res["n_unique_conf"] == 1
+    assert abs(res["aurc"] - (1.0 - res["acc_overall"])) < 1e-9
+
+    # Exact McNemar sanity
+    assert exact_mcnemar_p([1, 1, 1, 1], [1, 1, 1, 1]) == 1.0
+    assert exact_mcnemar_p([1] * 8, [0] * 8) < 0.01
+
+    # Fresh VAL2 branching diamond DAG & active MOD_B distractor suites
+    sc2 = generate_suite_c_v2("VAL2", n_items=16)
+    sd2 = generate_suite_d_v2("VAL2", n_pairs=8)
+    assert len(sc2) == 16 and len({x["depth"] for x in sc2}) == 4
+    assert len(sd2) == 16 and all("ACTIVE" in x["mod_b_distractor"] for x in sd2)
+
+    # Genome scaffold wiring enforces Dale's law sign per presynaptic column.
+    hk = JDNACorticalHook(
+        CorticalHookConfig(
+            d_model=64, rank_r=8, alpha_l=0.02, eps_max=0.05,
+            pr_silence_thresh=0.68, use_genome_scaffold=True, seed=12018,
+        )
+    )
+    hk.enable_probe_readout(scale=0.02)
+    rng = np.random.default_rng(12018)
+    for _ in range(5):
+        dh, _ = hk.step_numpy(rng.normal(0.0, 1.0, size=(64,)).astype(np.float32), entropy_t=0.5)
+        assert bool(np.all(np.isfinite(dh)))
+    sgn = hk.dale_sign[None, :]
+    assert bool(np.all(hk.w_fast[np.broadcast_to(sgn >= 0.0, hk.w_fast.shape)] >= 0.0))
+    assert bool(np.all(hk.w_fast[np.broadcast_to(sgn < 0.0, hk.w_fast.shape)] <= 0.0))
