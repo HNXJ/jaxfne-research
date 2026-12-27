@@ -1,6 +1,6 @@
 # Harder tasks, second attempt: more training circuits and a fixed rule for "unchanged"
 
-Draft, 2026-12-26. HN approved a second attempt on the same day ("yes please, proceed", to the proposal at the end of [G3B_RESULT.md](G3B_RESULT.md)). No agent runs belong to this document.
+Frozen on 2026-12-26 with the rule of step 1, after two reviews and before any new pair was simulated. HN approved a second attempt on the same day ("yes please, proceed", to the proposal at the end of [G3B_RESULT.md](G3B_RESULT.md)). No agent runs belong to this document.
 
 **Question.** The first attempt failed on one criterion of four: the solver called too many unchanged pairs changed. Does a solver with more training circuits, and a rule for "unchanged" fixed beforehand, meet all of them on new pairs?
 
@@ -26,6 +26,17 @@ The added pairs have exactly the sizes 1.2 and 1.4, as the new test pairs do. Th
 **Go or stop.** The new pairs are simulated only if F reaches the target with some *t* and still names the mechanism at sizes 1.25 to 1.45, in the 1,115 pairs whose sizes are spread, with a lower 95 % bound above 0.40. Otherwise the attempt has failed without them. The frozen plan, the code and the rule (`results/g3c_rule.json`) are committed and pushed before the first new pair; the scoring refuses a rule that is not committed, and writes one file, `results/g3c.json`, once.
 
 Penalty and *t* are chosen on the same held-out probabilities that give these shares, so the shares are a little optimistic. The new pairs decide.
+
+**Result of step 1** (`results/g3c_rule.json`): go. All 500 networks converged.
+
+| Solver | Penalty | *t* | Unchanged pairs called changed | Mechanism named, sizes 1.25 to 1.45 |
+|---|---|---|---|---|
+| R | 3 | 0.10 | 0 of 280 | 0 of 506 |
+| V | 3 | 0.15 | 22 of 280 (0.08) | 264 of 506 (0.52) |
+| F | 1 | 0.25 | 26 of 280 (0.09) | 447 of 506 (0.88) |
+| X | 0.1 | 0.50 | 28 of 280 (0.10) | 364 of 506 (0.72) |
+
+R says "none" to every pair, as expected of a solver that sees nothing. The penalty and *t* of X lie at the ends of what was tried, so X may be better than shown; no criterion uses it.
 
 ## Step 2: new pairs, scored once
 
