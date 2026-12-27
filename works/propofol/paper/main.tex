@@ -277,6 +277,23 @@ excluding zero on cortical PAC MI (Supplement Table~S2). We therefore conclude
 that a biophysical closed-loop PAC advantage is \emph{not established} under
 these parameters and seed counts.
 
+To quantify statistical sensitivity for this negative result, exact two-sided
+paired noncentral-$t$ power analysis ($\alpha=0.05$, $\mathrm{df}=4$) shows
+that the $n=5$ nominal-gain ($\mathrm{gain}=0.06$) contrasts had 80\%-power
+minimum detectable effects (MDE$_{80}$) of $0.00610$--$0.00925$~MI
+($184$--$205\%$ of control means; required $n_{80}=17$--$113$ at the observed
+$d_z$), and the $5/5$ positive phase-shuffled contrast ($+0.00265$) sat on the
+exact discrete sign-flip floor ($2/32=0.0625$; $p_t=0.178$). Expanding the
+$\mathrm{gain}=0.06$ experiment on \texttt{JaxFNE~0.5.19} CPU with ten fresh
+disjoint seeds (\texttt{[9221..9230]}; bit-exact replay
+$\max|\Delta h_e|=0.0$) reversed every mean difference on the fresh replication
+($-0.00103$ to $-0.00004$~MI, all $p_{\mathrm{sf,Holm}}=1.0$). Across the pooled
+$n=15$ realizations (sign-flip floor $2/2^{15}=6.1\times 10^{-5}$), all five
+contrasts span zero ($-0.00017$ to $+0.00086$~MI, $7/15$--$8/15$ positive,
+$p_t=0.243$--$0.999$, all $p_{\mathrm{sf,Holm}}=1.0$), cutting MDE$_{80}$ to
+$0.00212$--$0.00341$~MI and 90\% TOST equivalence bounds to
+$0.00183$--$0.00209$~MI (from $0.00611$--$0.00670$~MI at $n=5$).
+
 \begin{table}[t]
 \centering
 \small
@@ -602,7 +619,7 @@ dimensions of the same 42 public Bastos~(2021) \cite{bastos2021} files
   \texttt{M0}--\texttt{M4} contrasts exclude zero (short $4\,\mathrm{s}$
   coherence windows); and the \texttt{P1} bolus reaches LOC in $0/50$ bootstrap
   and $4/27$ PK members, because $k_{e0}$ is pinned at $0.08\,\mathrm{min}^{-1}$.
-  All point-winner and dosing statements are therefore qualified accordingly. An independent ten-seed CPU reproducibility check on \texttt{JaxFNE~0.5.19} (seeds \texttt{[1001..1010]}, awake $C_e=0$ vs.\ anesthetized $C_e=2.0\,\mu\mathrm{g/mL}$) confirmed unanimous slow-wave power increase ($\Delta P_{\mathrm{slow}}=+0.4189$, $95\%$ CI $[+0.3666,+0.4712]$) and dominant timescale slowing ($\Delta\tau=+4.8535\,\mathrm{ms}$, $[+4.1573,+5.5498]$) on all $10/10$ seeds, finite non-negative PK dynamics, and bit-exact repeat-run agreement on seed \texttt{1001} ($\max$ relative difference $0.000000$, passing the $\pm 1\%$ tolerance).
+  All point-winner and dosing statements are therefore qualified accordingly. An independent session- and block-level reassessment of the legacy v2 $\mathrm{EC}_{50}$ profile likelihood across the 15 training sessions (7~Mary, 8~MrJones; \texttt{JaxFNE~0.5.19} CPU) quantified strong within-(session, area) residual autocorrelation ($\hat{\rho}_1=0.8815$, $\hat{\rho}_5=0.7272$, implied AR(1) $\tau_{\mathrm{corr}}=237.8\,\mathrm{s}$), reducing Bartlett effective sample size from $n_{\mathrm{obs}}=4{,}260$ bins to $N_{\mathrm{eff}}=367.7$ ($11.6\times$ inflation). Rescaling the legacy v2 profile to $n_{\mathrm{eff}}=15$ sessions widens the interpolated 95\% $\mathrm{EC}_{50}$ interval $6.71\times$ (from $[4.747, 5.554]$ to $[2.585, 8.000]\,\mu\mathrm{g\,mL^{-1}}$, hitting the upper box bound). On a 25-point profile grid over $[2.0, 8.0]\,\mu\mathrm{g\,mL^{-1}}$ with per-session and $150\,\mathrm{s}$ block SSE decomposition ($B=2{,}000$ resamples), the session-cluster bootstrap inflates the 95\% LR cutoff to $10.480$ ($5.46\times$ above $\chi^2_1(0.95)/2=1.921$), giving calibrated profile 95\% CIs of $[4.253, 5.836]\,\mu\mathrm{g\,mL^{-1}}$ (percentile $[4.322, 6.012]$), animal-stratified $[4.406, 5.730]$ ($[4.273, 5.641]$), $150\,\mathrm{s}$ temporal-block $[4.354, 5.772]$ ($[4.449, 5.830]$), and leave-one-session-out jackknife $5.155\pm 0.557\,\mu\mathrm{g\,mL^{-1}}$ ($t_{14}$ 95\% CI $[3.960, 6.351]$). An independent ten-seed CPU reproducibility check on \texttt{JaxFNE~0.5.19} (seeds \texttt{[1001..1010]}, awake $C_e=0$ vs.\ anesthetized $C_e=2.0\,\mu\mathrm{g/mL}$) confirmed unanimous slow-wave power increase ($\Delta P_{\mathrm{slow}}=+0.4189$, $95\%$ CI $[+0.3666,+0.4712]$) and dominant timescale slowing ($\Delta\tau=+4.8535\,\mathrm{ms}$, $[+4.1573,+5.5498]$) on all $10/10$ seeds, finite non-negative PK dynamics, and bit-exact repeat-run agreement on seed \texttt{1001} ($\max$ relative difference $0.000000$, passing the $\pm 1\%$ tolerance).
   \item \textbf{Area-label ordering, disjoint DBS contrast, and between-animal
   consistency:} Auditing session metadata reveals two distinct area orderings
   across sessions (\texttt{[vlPFC, FEF, 7b, CPB]} and \texttt{[vlPFC, FEF, CPB, 7b]},
