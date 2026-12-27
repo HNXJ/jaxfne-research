@@ -53,5 +53,9 @@ Eight questions on one set of seeds; only C3 is corrected inside itself, so each
 A failed rule is reported as failed. Nothing is changed after the first scored seed; a run that stops is started again from
 the same seed and code.
 
+Seen before sealing: a trial of three arms on seed 1, which is not scored. Network, line source, base / density_flat_one_type /
+no_pv_sst: `r_ab` 0.886 / 0.886 / 0.885, `r_gm40` 0.564 / 0.501 / 0.517. Removing density and type together changed little there.
+No rule or parameter was changed after it, except the wording of the control when base has no gradient.
+
 Not repeated: slow feedback from other areas (P14), the h-current (P16), ephaptic coupling and in-degree scaling (P8).
 V0 is that of the unchanged circuit (P5, Figure 3); the base arm of seed 1101 gives the raster of this lineage.

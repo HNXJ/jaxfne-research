@@ -1,4 +1,5 @@
 """LANSA P22: the parts that P21 did not already test."""
+import json
 import sys
 from pathlib import Path
 
@@ -86,3 +87,42 @@ def test_component_verdict_can_say_each_answer() -> None:
     kept, lost, same, fall = cell(0.4, 0.6), cell(-0.3, 0.1), cell(-0.1, 0.1), cell(-0.5, -0.2)
     assert case(kept, lost, fall) == "needed" and case(kept, kept, fall) == "strengthens"
     assert case(kept, lost, same) == "not shown" and case(lost, lost, fall) == "not present in base"
+
+
+def test_collect_finds_a_planted_loss_and_reports_a_failed_control(tmp_path, monkeypatch) -> None:
+    arms = [*p22.SIMULATED, "same_dendrites", *(f"{a}_same_dendrites" for a in p22.FACTORIAL[1:])]
+    srcs = [f"{c}/{o}/pia" for c in ("network", "self", "passive") for o in p20.OPERATORS]
+    keys = ("r_ab", "r_gm40", "ssim_100", "ssim_V1", "d_theta")
+
+    def write(lost):
+        rng = np.random.default_rng(0)
+        for seed in p22.SEEDS:
+            runs = {}
+            for a in arms:
+                level = dict(zip(keys, (0.8, 0.5, 0.4, 0.3, 0.0)))
+                if a in lost:
+                    level["r_gm40"] = -0.4
+                row = {"scores": {"pia": {s: {k: v + rng.normal(0, 0.02) for k, v in level.items()} for s in srcs}}}
+                if a in ("base", "no_pv_sst", "mouse"):
+                    row["pv_sst_share"] = {"/".join(s.split("/")[1:]): {"theta": 0.3, "ab": -0.1} for s in srcs}
+                    row["pv_sst_share"] = {s: {b: v + rng.normal(0, 0.01) for b, v in r.items()} for s, r in row["pv_sst_share"].items()}
+                    row["phase"] = {b: {k: rng.normal(0, 0.1) for k in ("spk_cos_PV_SST", "rec_cos_PV_SST")} for b in ("theta", "ab")}
+                runs[a] = row
+            (tmp_path / f"seed{seed}.json").write_text(json.dumps({"jaxfne": "x", "backend": "cpu", "arms": runs}))
+        p22.collect()
+        return json.loads((tmp_path / "out.json").read_text())
+
+    monkeypatch.setattr(p22, "OUT_DIR", tmp_path)
+    monkeypatch.setattr(p22, "OUT_JSON", tmp_path / "out.json")
+    v = write({"density_flat", "density_flat_one_type_same_dendrites", "mouse"})["verdict"]
+    net = v["C0"]["network"]
+    assert net["density"] == {"alpha/beta": "not shown", "gamma": "needed"} and net["neuron type"]["gamma"] == "not shown"
+    assert net["control"] == "passed" and v["C4"] == "reversed" and v["C5"] == "repeats"
+    out = write(set())
+    assert out["verdict"]["C0"]["network"]["control"].startswith("failed") and out["verdict"]["C4"] == "not shown"
+
+    import build_lansa_v6_2_figures as figures
+
+    monkeypatch.setattr(figures, "load", lambda name: out)
+    figures.fig15(tmp_path)
+    assert (tmp_path / "fig15_v6_2_components.png").stat().st_size > 10_000

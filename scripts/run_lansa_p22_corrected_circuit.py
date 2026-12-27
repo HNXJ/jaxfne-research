@@ -311,7 +311,9 @@ def collect():
     parts = {**COMPONENTS, "all three": "density_flat_one_type_same_dendrites"}
     components = {src: {n: component_verdict({"base": table["base"], "arm": table[a]}, change[a], src) for n, a in parts.items()} for src in ("network", "passive")}
     for v in components.values():
-        v["control"] = "passed" if "needed" in v["all three"].values() else "failed: the three are not jointly necessary here"
+        both_ways = v["all three"].values()
+        v["control"] = ("passed" if "needed" in both_ways else "no gradient in base" if set(both_ways) == {"not present in base"}
+                        else "failed: the three are not jointly necessary here")
     base_gamma = all(x["r_gm40"]["lo"] > 0 for x in b)
     verdict = {
         "C0": components,
