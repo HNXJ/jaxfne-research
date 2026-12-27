@@ -14,7 +14,7 @@ Independent reviews rejected earlier drafts of this report because they claimed 
 4. **Without a reference the passive alpha/beta profile is negative with macaque counts and in-degrees** (28 arms, highest median −0.21; 10 of them (e), and 4 repeat a setting on its first 20 draws). This is not general: with mouse counts or in-degrees, 7 of 12 arms have a positive median, up to +0.78. The P5 baseline network has +0.77 with the pial reference and −0.11 without, but 6 of its 16 sweep corners and some P4 arms stay positive without a reference.
 5. **In the corrected network both gradients are present, but recurrence does not improve the match to the 11-area template and in most settings lowers it.** Declared setting: local wiring, published cable lengths ended at the pia, 1.75 mm, pial reference. `r_ab` and `r_gm40` are positive with both operators (R2, met). The change in SSIM is −0.01 with the line source (interval spans zero) and −0.07 with the point operator (interval below zero), so R1 is not determined by its rule. With cable lengths scaled to the depth, recurrence lowers SSIM with both operators. It raises `r_ab` in every corrected setting and lowers `r_gm40` in all but one (e).
    Two checks failed and limit this: P21 does not reproduce P18 (R0), and rates still change at the smallest time step (R3). Section 2a gives both.
-   With the published cables, P20 Q4 had described the network at `r_ab` 0.92 to 0.96 in three geometries where passive noise gives −0.20 to 0.09 (line source, pial reference; described, not tested).
+   With the published cables, P20 Q4 had described the network at `r_ab` 0.92 to 0.96 in three geometries where passive noise gives −0.20 to 0.09 (line source, pial reference; described, not tested). These are P18's scores; P21 gives the same `r_ab` within 0.05 for all three seeds.
 6. **Two errors need correcting before upload.** In the cell-resolved model many dendrites extend above the brain surface, and depth proportions are used as millimetres.
 
 **Recommendation: do not upload v6.1 as it stands.** Correct these points first. The weaker statement in v6.1, that the passive result depends on the operator, holds.
@@ -102,9 +102,9 @@ Five seeds (1001 to 1005). Soma positions, wiring and input differ between seeds
 | 0.1 ms | 8% (deep PV) | 0.01 | 0.112, 0.053 | Met for mean differences; not if every seed must be within 0.05 |
 | 0.05 ms | 14% (deep PV); 12% (superficial PV) | 0.04 (`r_gm40`) | 0.114, 0.045 | Not met |
 
-The last column is for published cables and the line source. Rates still move between 0.1 and 0.05 ms, so they have not converged. What this touches:
+The last column is for published cables and the line source; with the point operator the largest SSIM change in one seed at 0.05 ms is 0.053. Rates still move between 0.1 and 0.05 ms, so they have not converged. What this touches:
 
-- **Depends on rates:** any firing rate quoted for this circuit at 0.2 ms, and the match to the target rates, because the drive was calibrated at 0.2 ms. The passive comparison takes its rates from the same run, so both sides share the error.
+- **Depends on rates:** any firing rate quoted for this circuit at 0.2 ms, and the match to the target rates, because the drive was calibrated at 0.2 ms. The passive comparison uses the rates of the same run.
 - **Changed little:** the mean map scores of the published circuit. The intervals of the `r_gm40` changes reach ±0.12, so changes above 0.05 are not excluded.
 - **Not tested:** the corrected circuit, on which R1, R2 and R4 rest.
 
@@ -161,7 +161,7 @@ Second statement, from P21 (exploratory for the comparison with passive noise; f
 
 Whether the match to V1 itself improves is worth one declared test on new seeds, because the exploratory result there is positive with local wiring.
 
-**What v6.1 can still say about recurrence.** In the published geometry the recurrent network gives the deep alpha/beta profile under the line-source operator, where the passive control in the one geometry v6.1 used did not. It cannot say that recurrence is required, because other geometries and the point operator give that profile without it. It also cannot say that recurrence improves the match to the template: in the corrected geometry it did not, and in several settings it lowered it.
+**What v6.1 can still say about recurrence.** In the published geometry the recurrent network gives the deep alpha/beta profile under the line-source operator with the pial reference, where the passive control in the one geometry v6.1 used did not. It cannot say that recurrence is required, because other geometries and the point operator give that profile without it. It also cannot say in general that recurrence improves the match to the template. v6.1 has an SSIM gain over passive noise in one geometry under the line source (0.105), but a loss under its point operator (0.266 against 0.384); in the corrected geometry recurrence did not raise SSIM and in several settings lowered it. The statements in v6.1 on modes, ablations and theta were made with the published cables and are not tested after the correction (rank 10).
 
 Expected effect: three figures (1, 8 and 9) become one, with geometries and yardsticks; theta becomes one figure from the recordings and a short negative result; fewer claims, each with its conditions.
 

@@ -3,7 +3,7 @@
 D1. P18's own route (condition S1) on this processor, seeds 1001 to 1003. If it gives P21's centre-probe values, the
     difference from the stored P18 does not come from P21's code; system, processor and package builds stay possible causes.
 D2. The column of seed 1002 with five other input draws, everything else as in P21 arm A: the spread of one
-    column's scores. The drive is not calibrated again, so this is a lower bound.
+    column's scores. The drive is not calibrated again, so that variation is left out.
 
 Usage: python scripts/run_lansa_p21_r0_diagnostic.py
 """
@@ -46,6 +46,7 @@ def main():
         print("D1", seed, out["D1"][seed], flush=True)
         _JIT_SCAN_P1_CACHE.clear()
         jax.clear_caches()
+    OUT.write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
 
     seed = 1002
     sp = p21.build(seed, 1.0, 0.20)
