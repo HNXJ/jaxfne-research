@@ -28,5 +28,21 @@
     "synthetic": true,
     "jaxfne_version": "0.5.19",
     "jnwb_version": "0.3.6"
+  },
+  "session_ci_and_pac_mde": {
+    "roadmap_id": "PROPOFOL-SESSION-CI",
+    "script": "works/propofol/info/run_propofol_session_ci_and_pac_mde.py",
+    "receipt": "works/propofol/data/propofol_session_ci_and_pac_mde_v1.json",
+    "jaxfne_version": "0.5.19",
+    "bartlett_n_eff": 367.6549430846029,
+    "ec50_ci95_naive_4260": [4.681279923537011, 5.539385663453521],
+    "ec50_ci95_session_n15": [2.5864572388944356, 8.0],
+    "ec50_ci95_session_cluster_calibrated": [4.253289005117493, 5.835846904487447],
+    "ec50_ci95_loso_jackknife_t14": [3.95988118740438, 6.350932080749161],
+    "pac_n5_mde_80_range_mi": [0.0061043112475527815, 0.009246445537298104],
+    "pac_n15_mde_80_range_mi": [0.002116257450192568, 0.0034095482505226574],
+    "pac_n15_any_holm_lt_0p05": false,
+    "exact_replay_max_abs_diff": 0.0,
+    "all_finite": true
   }
 }
