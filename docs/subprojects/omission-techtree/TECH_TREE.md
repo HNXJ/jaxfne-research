@@ -9,7 +9,7 @@
 
 | Tier | Areas | Total Neurons (`N`) | Seed Namespace (Confirmatory Locked) | Status |
 |---|---|---:|---|---|
-| **Lite** | `V1, V4, PFC` (3 areas) | `135` | `[14100..14899]` (`[14127..14134]` locked) | **ACTIVE (R1 QUALIFIED; R2 READY_NEXT)** |
+| **Lite** | `V1, V4, PFC` (3 areas) | `135` | `[14100..14899]` (`[14127..14134]` locked) | **ACTIVE (R1–R2 QUALIFIED; R3 READY_NEXT)** |
 | **Mid** | `V1, V4, TEO, FEF, PFC` (5 areas) | `225` | `[15100..15899]` (`[15127..15134]` locked) | `LOCKED` (awaits Lite R1–R8) |
 | **Large** | `V1, V2, V4, TEO, LIP, FEF, PFC` (7 areas) | `315` | `[16100..16899]` (`[16127..16134]` locked) | `LOCKED` (awaits Mid R1–R8) |
 | **Extra** | `V1, V2, V4, MT, TEO, TE, LIP, 7A, FEF, PFC` (10 areas) | `450` | `[17100..17899]` (`[17127..17134]` locked) | `LOCKED` (awaits Large R1–R8) |
@@ -21,8 +21,8 @@ Each cortical area spans `S` (superficial L2/3), `M` (middle L4), and `D` (deep 
 | Rung | Task | Core Requirement | Status | Spec / Receipt |
 |---:|---|---|---|---|
 | **R1** | `fixation task` | Autonomous closed-loop 2D fixation (`FixationBoat`) with continuous `AdexEph` (`dt = 0.1 ms`), `alpha = 0` bitwise parity, `V0–V3` | **QUALIFIED (6/6 PASS, critic ACCEPT 93/100)** | [`SPEC_LITE_R1_FIXATION.md`](SPEC_LITE_R1_FIXATION.md) · [`SYNTHESIS_LITE_R1_FIXATION.md`](SYNTHESIS_LITE_R1_FIXATION.md) |
-| **R2** | `fixation flash` | Fixation + luminance/contrast flash transient propagation `V1(M→S)→V4(M→S)→PFC(M→S→D)` | `READY_NEXT` (Lite R1 accepted) | — |
-| **R3** | `fixation longterm habituation` | Continuous non-reset multi-block adaptation & habituation without losing fixation | `LOCKED` (awaits R2) | — |
+| **R2** | `fixation flash` | Fixation + luminance/contrast flash transient propagation `V1(M→S)→V4(M→S)→PFC(M→S→D)` | **QUALIFIED (6/6 PASS, critic ACCEPT 91/100)** | [`SPEC_LITE_R2_FLASH.md`](SPEC_LITE_R2_FLASH.md) · [`SYNTHESIS_LITE_R2_FLASH.md`](SYNTHESIS_LITE_R2_FLASH.md) |
+| **R3** | `fixation longterm habituation` | Continuous non-reset multi-block adaptation & habituation without losing fixation | `READY_NEXT` (Lite R2 accepted) | — |
 | **R4** | `fixation glo` | Local–global oddball dissociation (`LO` vs `GO`) in autonomous `AdexEph` | `LOCKED` (awaits R3) | — |
 | **R5** | `fixation oglo` | Omitted-stimulus paradigm (`OGLO`) with zero oracle flags and strict firewall | `LOCKED` (awaits R4) | — |
 | **R6** | `fixation fourglo` | Four-stimulus `GLO` sequence structure | `LOCKED` (awaits R5) | — |

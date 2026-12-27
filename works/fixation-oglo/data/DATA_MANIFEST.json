@@ -72,5 +72,36 @@
     "all_finite": true,
     "empirical_omission_data_accessed": false,
     "passed": true
+  },
+  "omission_techtree_lite_r2_flash": {
+    "spec": "docs/subprojects/omission-techtree/SPEC_LITE_R2_FLASH.md",
+    "synthesis": "docs/subprojects/omission-techtree/SYNTHESIS_LITE_R2_FLASH.md",
+    "script": "works/fixation-oglo/info/run_techtree_lite_r2_flash.py",
+    "receipt": "works/fixation-oglo/data/techtree_lite_r2_flash_v1.json",
+    "parent_commit": "a3ef1408",
+    "tier": "lite",
+    "rung": "R2_flash",
+    "areas": ["V1", "V4", "PFC"],
+    "n_neurons": 135,
+    "jaxfne_version": "0.5.19",
+    "platform": "cpu",
+    "seeds": [14111, 14112, 14113, 14114, 14115, 14116, 14117, 14118, 14119, 14120],
+    "conf_seeds_locked": [14127, 14128, 14129, 14130, 14131, 14132, 14133, 14134],
+    "success_rate_high_flash": 1.0,
+    "mean_active_error_high_flash": 0.43788135415483104,
+    "evoked_e_hz_high_flash": {
+      "V1": 19.09722222222222,
+      "V4": 17.916666666666668,
+      "PFC": 17.5
+    },
+    "t20_ms_high_flash": {
+      "V1": 13.6,
+      "V4": 22.5,
+      "PFC": 32.1
+    },
+    "repeat_run_max_rel_diff": 0.0,
+    "all_finite": true,
+    "empirical_omission_data_accessed": false,
+    "passed": true
   }
 }
