@@ -153,26 +153,26 @@ The program is tried at 4 levels with seed 1 for errors.
 - the lower bound of the gain (SPEC.md, section 6) at 32 s above 0;
 - |D| ≤ B/2, both averaged over the three times.
 
-One readout before learning was too noisy in test 9, where untrained networks had a rhythm (sd 2 Hz). In test 10 the untrained networks with 0.45 nS had an sd of 0.22 to 0.33 Hz and B within 0.07 Hz of 0, averaged over four times, so one readout should be enough here. If B before has a standard error above
+One readout before learning was too noisy in test 9, where untrained networks had a rhythm (sd 2 Hz). In test 10 the untrained networks with 0.45 nS had a largest sd of 0.22 to 0.33 Hz, and a B, averaged over four times, within 0.07 Hz of 0, so one readout is expected to be enough here. If B before has a standard error above
 0.5 Hz in a paired network, this is said beside the verdict; the verdict is not changed.
 
 **Decision**, in this order. An unpaired network fails if its sd is above 1 Hz at any of the three times. "old" plays no part.
 1. Two or more of the four networks (three paired, one unpaired) fail: refuted in this form, even if another run is missing.
 2. A run is missing or not valid: no verdict.
-3. The unpaired network has an A-B or A→B byte above 0.8 at any of the three times, or a B above 1 Hz: no verdict.
+3. The unpaired network has an A-B or A→B byte above 0.8 at any of the three times, or a B, averaged over the three times, above 1 Hz: no verdict.
 4. One network fails: undetermined. None fails: supported.
 
 **Runs.** All from one commit of this repository and one of jaxfne, in clones of their own with nothing uncommitted. A run saves its state after each readout and goes on from there after a stop; this gives the same numbers as an unbroken run (checked at 4 levels, on the CPU).
-A run that lost spikes or has a voltage that is not finite is repeated once from the start with `--share 0.5`; the first files are kept, and the verdict reads the repeat. Order: paired 95, unpaired 95, paired 96, paired 97, old 95. No run is left out because of what an earlier one shows, except that
+A run that lost spikes or has a voltage that is not finite is repeated once from the start with `--share 0.5`; the first files are kept, and the verdict reads the repeat. A network whose run (the repeat, if there is one) is not valid or not finished counts as failed if a saved readout after learning has an sd above 1 Hz, otherwise as missing. Order: paired 95, unpaired 95, paired 96, paired 97, old 95. No run is left out because of what an earlier one shows, except that
 the test may end early once two of the four networks have failed.
 
 **What the outcomes mean.**
-- Supported: a genome of 452 bytes grows a network of 1.3 million cells and 27 million synapses, 18 million of them plastic, that learns a pair, recalls it, stays quiet and holds its weights for 32 s. The inhibition was set by hand for this depth.
+- Supported: a genome of 451 bytes grows a network of 1.3 million cells and 27 million synapses, 18 million of them plastic, that learns a pair, recalls it, is quiet in frozen copies at 1, 8 and 32 s and holds its weights for 32 s. The inhibition was set by hand for this depth. If "old" is quiet too, the stronger inhibition is not shown to be needed at this size.
 - Refuted by sd, rates or drift: the small model misleads about balance at this size. Refuted by B, the gain or D: balanced, but too weak or not specific.
-- It is no step towards a billion plastic synapses by itself. That needs about 55 inputs per cell and level at this depth, which is a separate test.
+- It is no step towards a billion plastic synapses by itself. That needs about 57 inputs per cell and level at this depth, which is a separate test.
 
 **Limits.** Three networks of one genome: 3 of 3 shows a pass rate above 0.37 (one-sided 95 %), and networks of this size are nearly alike. The learning network itself is not recorded. No noise, one stored pair, 32 s, no single cues afterwards (test 9 showed that they erase the pair under this rule).
 
 **Prediction.** Supported 0.80, undetermined 0.08, refuted 0.10, no verdict 0.02. Expected: B 2.6 to 3.0 Hz, in-group byte about 3.5, sd below 0.2 Hz. "old" has an sd above 1 Hz at 1 s: 0.5, because the large networks have been much quieter than the small model.
 
-**Cost.** About 2.5 h per network on the GPU alone, longer when it is shared; 2 GB of its memory.
+**Cost.** About 2.5 h per network on the GPU alone, longer when it is shared; 3 to 4 GB of its memory (a state takes 1 GB, and a readout holds three).

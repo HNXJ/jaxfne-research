@@ -51,6 +51,7 @@ def run(arm: str, seed: int, folder: Path, levels: int, stop: int | None) -> Non
         assert {k: row[k] for k in head} == head, "the saved state belongs to another run"
         st = jax.tree.map(jnp.asarray, st)
         lab.lost, lab.finite = row["lost"], row["finite"]
+        out.write_text(json.dumps(row) + "\n")  # a stop may have come between the two files
     else:
         assert not out.exists(), f"{out} exists without a state; move it aside, never overwrite a run"
         done, st = 0, lab.sim.init()
@@ -94,6 +95,12 @@ def loud(r: dict) -> bool:
     return any(not p["free"]["sd_hz"] <= rt.QUIET_HZ for p in r["after"])
 
 
+def before(r: dict) -> dict:
+    """B before learning and its standard error."""
+    b, s = (np.array(r["before"]["probe"][k])[:, 1] for k in ("A", "sham"))
+    return {"B": float(b.mean() - s.mean()), "se": float(np.sqrt(b.var(ddof=1) / len(b) + s.var(ddof=1) / len(s)))}
+
+
 def verdict(runs: list) -> dict:
     by, wanted = {(r["arm"], r["seed"]): r for r in runs}, {(a, s) for a, seeds in NETWORKS.items() for s in seeds}
     assert len(by) == len(runs) and set(by) <= wanted, "a network is given twice or is not part of the test"
@@ -116,6 +123,7 @@ def verdict(runs: list) -> dict:
         label = ("supported", "undetermined")[failures]
     old = by.get(("old", NETWORKS["old"][0]))
     return {"verdict": label, "missed": misses, "B_D": {f"{a} {s}": rt.answers(r) for (a, s), r in by.items() if r["after"]},
+            "B_before": {f"{a} {s}": before(r) for (a, s), r in by.items()},
             "old_setting_sd": [p["free"]["sd_hz"] for p in old["after"]] if old else None}
 
 
