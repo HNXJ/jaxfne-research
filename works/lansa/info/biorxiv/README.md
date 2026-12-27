@@ -31,7 +31,7 @@ HN's text: "AI agents (Claude, Gemini) helped write code, run and check simulati
 
 ### Terms of the recordings (read 2026-12-25)
 
-The template `PROTO`, Figs. 1, 5A, S1 and S2, and the template panels of Figs. S15, S17 and S22 use processed values, not raw recordings and not a digitised figure: relative LFP power at 21 depths and 150 frequencies in 11 areas.
+The template `PROTO`, Figs. S1 and S2, and the template panels of Figs. 1, 3 and 8 use processed values, not raw recordings and not a digitised figure: relative LFP power at 21 depths and 150 frequencies in 11 areas.
 
 | Source | Stated terms |
 |---|---|
@@ -69,7 +69,7 @@ HN's steps: make a new Zenodo upload, let Zenodo reserve a DOI, put it in `archi
 
 ## What v6.2 changes
 
-Reasons and evidence: [closure report](../../../../docs/laminar_motif/LANSA_SCIENTIFIC_CLOSURE_2026-12-26.md), section 5. No simulation was run for v6.2; its new numbers come from the stored results of `P20` and `P21`.
+Reasons and evidence: [closure report](../../../../docs/laminar_motif/LANSA_SCIENTIFIC_CLOSURE_2026-12-26.md), section 5. The story, the section order and the 12 figures are those of v6.1 (HN, 2026-12-27). False statements are corrected, and a validation section with Figures 13 to 15 (`P20` to `P22`) is added at the end of the Results.
 
 | # | v6.1 | v6.2 |
 |---|---|---|
@@ -80,12 +80,12 @@ Reasons and evidence: [closure report](../../../../docs/laminar_motif/LANSA_SCIE
 | 5 | Mouse counts "isolate" the density gradient | They also change the inputs per cell; both effects given |
 | 6 | PV–SST phase flip stated as shown | Phase differs between bands; the spiking test was inconclusive |
 | 7 | No time-step or system check | Both reported, with the two failed rules |
-| 8 | Abstract of about 300 words; 12 figures; run names in the text | 199 words; 5 figures; run names only in the supplement |
+| 8 | Density, neuron type and morphology not removed together in one design | Removed alone and in all combinations (`P22`) |
 | 9 | Template called V1 in three figure panels | Captions say it is the mean of 11 areas |
 
-The v6.1 text, tables and 12 figures on the uncut geometry are kept in Parts VI and VII of the supplement, with the wording above corrected. The main figures are drawn by `scripts/build_lansa_v6_2_figures.py`.
+The numbers of the uncut geometry are unchanged. Figures 13 to 15 are drawn by `scripts/build_lansa_v6_2_figures.py`.
 
-The title is unchanged. HN may want to change it, because "Collective Covariance" is no longer a main result.
+The title is unchanged.
 
 ## Limits that stay stated
 

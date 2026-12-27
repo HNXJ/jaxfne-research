@@ -43,7 +43,7 @@ PINNED = "4e14e18e1203c1375a8069525ce2e632044230f329030f816ce196871251c019"
 def test_manuscript_is_the_pinned_v6_2() -> None:
     files = sorted((p.relative_to(b.SOURCE).as_posix(), p) for p in b.SOURCE.rglob("*") if p.suffix in {".tex", ".bib", ".pdf", ".png"})
     lines = "".join(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {rel}\n" for rel, p in files)
-    assert len(files) == 36 and hashlib.sha256(lines.encode()).hexdigest() == PINNED
+    assert len(files) == 34 and hashlib.sha256(lines.encode()).hexdigest() == PINNED
 
 
 def test_form_abstract_is_the_abstract_of_the_manuscript() -> None:
