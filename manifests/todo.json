@@ -295,7 +295,7 @@
      "results/lansa_divergence/lansa_herrera_reconstruction_v1.json"
     ],
     "downstream_unlock": [],
-    "progress": "LANSA v6 is the current manuscript (owner 2026-12-22): paper/jomission_lansa_v6, frozen, files pinned in its PUBLICATION_MANIFEST.json (b8d9aca7). Earlier: dev@d0eb836 (jaxfne 0.5.17): LANSA v5 frozen at 94/100; P11-P15 closed (superficial theta, interareal theta/loop theory, factorial/OCMA triad, NMDA kinetics, closure); Phases 1-7 sealed through 8ed4488; awaiting owner submission/release decision",
+    "progress": "LANSA v6.1 (fc99b63e) is the text for bioRxiv (HN 2026-12-25), in works/lansa/paper, pinned by its PUBLICATION_MANIFEST.json and tests/test_lansa_biorxiv_package.py; HN reads it and uploads (OPEN-81). It corrects v6 (owner 2026-12-22, b8d9aca7), which is in git history only. Earlier: dev@d0eb836 (jaxfne 0.5.17): LANSA v5 frozen at 94/100; P11-P15 closed (superficial theta, interareal theta/loop theory, factorial/OCMA triad, NMDA kinetics, closure); Phases 1-7 sealed through 8ed4488",
     "retired_because": ""
    },
    {
@@ -326,7 +326,7 @@
     "downstream_unlock": [
      "G-FIXATION-OGLO"
     ],
-    "progress": "Fixation-GLO v2 is the current manuscript: paper/jomission_fixation_glo_v2_wx, frozen at 2f8b1ac9 (paper/README.md). Earlier: Phases 1-7 sealed through 8ed4488 (results/fixation_boat/fixation_glo_{benchmark_2025_v1,phase2_2025_v1,phase3_2025_v1,phase4_2025_v1,phase5_2025_v1,phase6_2025_v1,phase7_fable_p0_v1}.json); reconstructed manuscript paper/_archive/jomission_fixation_glo_v1/main.pdf (0 [?], audited in docs/receipts/PREE_GDSS_SCAN_IMPROVE_TOURNAMENT_2026-12-14.md); seed 2026 used once on 2026-12-20 with owner authorization (results/fixation_boat/fixation_glo_confirmatory_2026_v2_receipt.json) and retired; zero omissions; awaiting owner 100/100 qualification",
+    "progress": "Fixation-GLO v2 is the current manuscript: works/fixation-glo/paper, frozen at 2f8b1ac9 (works/README.md). Earlier: Phases 1-7 sealed through 8ed4488 (results/fixation_boat/fixation_glo_{benchmark_2025_v1,phase2_2025_v1,phase3_2025_v1,phase4_2025_v1,phase5_2025_v1,phase6_2025_v1,phase7_fable_p0_v1}.json); reconstructed manuscript paper/_archive/jomission_fixation_glo_v1/main.pdf (0 [?], audited in docs/receipts/PREE_GDSS_SCAN_IMPROVE_TOURNAMENT_2026-12-14.md); seed 2026 used once on 2026-12-20 with owner authorization (results/fixation_boat/fixation_glo_confirmatory_2026_v2_receipt.json) and retired; zero omissions; awaiting owner 100/100 qualification",
     "retired_because": ""
    },
    {
@@ -590,7 +590,7 @@
      "docs/subprojects/jdna-learn/SPEC_STAGE0_JDNA_LEARN_V1.md"
     ],
     "downstream_unlock": [],
-    "progress": "2026-12-26: Stages 0-4 complete on DEV_SEEDS_8 (18/18 tests PASS): Stage 2C delayed scalar-pop CTC repairs Stage 2B rate mismatch (|d|<=0.00094) and recovers ~82% of STDP coincidence (+0.00355 vs ch0, p=0.0078; honest negative vs no_osc -0.00080, p=0.0234). Stage 4 scales to frozen 6-layer F_large (d=64, W=32, V=32, T=400; max_abs_diff=0.0, rho(Gamma)=0.4374<1; N_ctx_ctc_d2 +0.3084 acc over B0 at 4.9x fewer writes, p=0.0078) and verifies JDNA(10,6,100k) codec (541 B, 73.94M x compression, 955x elig savings, Dale=True). SPEC_JDNA_LEARN_PROSPECTIVE_CONFIRM_V1.md prepared (UNSIGNED — OWNER-HELD for JDNA_LEARN_CONF_SEEDS_8). SPEC_JDNA_LEARN_GOAL_SEAL_V1.md sealed (>=96/100 Tri-Model High-Thinking Skeptical Panel on local LLM; cross-host dmlx/MLX meeting opened in private coordination hub). Stage 5C-1/5C-2 complete on Qwen2.5-1.5B-Instruct (DEV telemetry AUROC 0.93-1.00; out-of-sample VAL 8-arm matrix: Suite B r_unsup 0.083->0.000, ECE 0.542->0.108; Suite C 0.625->0.792 at 45.8% fewer System-2 calls; ppl +0.00%; honest a_ans/Suite D/B2-vs-N_ctx gaps preserved; SEAL_TEST locked).",
+    "progress": "2026-12-27: Stages 0-4 complete on DEV_SEEDS_8 (18/18 tests PASS). Stage 5C-3 sealed at ce261ecd. Stage 5C-4 VAL v3 complete on Qwen2.5-1.5B-Instruct (caught & fixed causal-shift perplexity bug via all_positions=True: zero_harm=0.0, active=True, ppl +0.091%; rate match -0.00325; Suite B a_ans=0.9167, ECE=0.0733 -86.5%, Brier=0.0818 -84.9%, AURC=0.0801 -38.5%; crisp single-pass System-2 restores Suite C 0.7917/0.9028 (+16.7 pp vs B0); true cortical PR gating breaks Suite D to 0.8333 (shuf 0.7500, perm_gap 0.1667, -50% vs B0/B1 and -33% vs B2/N_ctx_no_PR at 41.7% fewer System-2 calls). Honest attribution: B2 edges C (+4.2 pp, 1/24), vetoed arms tie on B, and N_ctx/B3/no_osc/no_cascade tie on greedy tokens at alpha_l=0.02. Ready for Block 5C-5 Tri-Model Pre-Audit on VAL; SEAL_TEST and CONF_SEEDS_8 locked.",
     "retired_because": ""
    }
      ]
