@@ -4104,6 +4104,11 @@
    "path": "results/jdna_learn_step_numpy_ref_v1.json",
    "blob": "041df84f5e64a5f75914ce778b3c4ac238e605e3",
    "sealed_in": "e85b8457"
+  },
+  {
+   "path": "results/jdna_learn_stage5c6_qwen15b_val2.json",
+   "blob": "f022576c6e61ecf9d6fe76d12c9bc9b015080298",
+   "sealed_in": "230634e4"
   }
  ]
 }
