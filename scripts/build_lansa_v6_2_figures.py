@@ -60,7 +60,7 @@ def fig1(out: Path) -> None:
     rows = [("One area vs. the other ten", [v["ssim_100"] for v in one.values()], GREY),
             ("V1 vs. the other ten", [one["V1"]["ssim_100"]], GREY),
             ("Template's depth profile\nat every frequency", [q["map_without_frequency_dependence"]["ssim_100"]], GREY),
-            ("Best network, uncut", [best_ssim(p8)], RED),
+            ("Best network, uncut,\nunrestricted wiring", [best_ssim(p8)], RED),
             ("Network, corrected", p21["network/lsa/pia"]["ssim_100"]["values"], RED),
             ("Uncoupled noise, corrected", p21["passive/lsa/pia"]["ssim_100"]["values"], BLUE)]
     for i, (_, v, c) in enumerate(rows):
@@ -124,7 +124,7 @@ def fig2(out: Path) -> None:
     save(fig, out, "fig2_uncoupled_noise_geometry.png")
 
 
-SOURCES = [("network", "Network", RED), ("self", "Same currents,\nno cross terms", GREEN), ("passive", "Uncoupled\nnoise", BLUE)]
+SOURCES = [("network", "Network", RED), ("self", "Same currents,\nno pair term", GREEN), ("passive", "Uncoupled\nnoise", BLUE)]
 
 
 def dots(ax: Any, x: float, s: Any, colour: str) -> None:
