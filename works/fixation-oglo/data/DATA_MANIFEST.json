@@ -38,5 +38,18 @@
     "tolerance_pct": 1.0,
     "all_finite": true,
     "passed": true
+  },
+  "laminar_longterm_habituation": {
+    "spec": "docs/subprojects/laminar-longterm-habituation/SPEC_v0.1.md",
+    "pilot_receipt": "works/fixation-oglo/data/laminar_longterm_habituation_pilot_v1.json",
+    "pilot_report": "docs/subprojects/laminar-longterm-habituation/PILOT_RESULT_v0.1.md",
+    "confirmatory_receipt": "works/fixation-oglo/data/laminar_longterm_habituation_conf_v1.json",
+    "confirmatory_report": "docs/subprojects/laminar-longterm-habituation/CONFIRMATORY_RESULT_v1.md",
+    "protocol_sealed_commit": "c79fa037a07d2ce6752440e54ed7c402751a3f66",
+    "conf_seeds_retired": [12327, 12328, 12329, 12330, 12331, 12332, 12333, 12334],
+    "conf_seeds_status": "EXECUTED_RETIRED_SINGLE_SHOT",
+    "jaxfne_version": "0.5.19",
+    "empirical_omission_data_accessed": false,
+    "use_is_stim_flag": false
   }
 }
