@@ -177,16 +177,18 @@ the test may end early once two of the four networks have failed.
 
 **Cost.** About 2.5 h per network on the GPU alone, longer when it is shared; 3 to 4 GB of its memory (a state takes 1 GB, and a readout holds three).
 
-## Test 13: 57 inputs per cell and level in the small model (DRAFT, not reviewed)
+## Test 13: 57 inputs per cell and level in the small model (fixed 2026-12-27, before its runs)
 
 **Question.** A network of 14 levels has 18 million plastic synapses with one learned input per cell and level. A billion needs 57. Does the rule with a resting weight keep a network with the learned input of 14 levels, 57 inputs per
 level and each input 1/57 as strong, quiet and able to recall?
 
-**Why it is not the same as test 10.** The summed learned input of a cell is unchanged, but it averages over 57 times as many sources. Cells then share more of their input and its fluctuations are smaller, which favours a common rhythm (inferred; the exploratory runs agree with it).
+**Why it is not the same as test 10.** The summed learned input of a cell is unchanged, but it comes over 57 times as many synapses, each weaker. The input of a cell then fluctuates less and the cells of a group are driven more alike, which favours a common rhythm (inferred; the exploratory runs agree with it).
 
 **Seen before** (`exploratory/`, development seeds 1 to 3, up to 8 s, 55 inputs per level, no limits fixed in advance).
 - The setting of test 10 with a spread of the PV current of 10 % had an sd of 1.4 Hz. More spread lowered it, and a higher ceiling c brought B back.
-- Eight settings were tried at 55 inputs. The one chosen had sd 0.71 to 0.77 Hz and B 2.4 to 2.9 Hz in two paired networks, and sd 0.77 to 0.83 Hz in two unpaired ones. With a spread of 20 % one unpaired network of two reached 1.05 Hz. 0.375 nS with 170 pA, a spread of 20 % and c = 5 also met both limits in two paired networks (sd 0.81 to 0.87 Hz); no unpaired one was run. So the margin to the limit of 1 Hz is small.
+- Eight settings were tried at 55 inputs. The one chosen had sd 0.71 to 0.77 Hz and B 2.4 to 2.9 Hz in two paired networks, and sd 0.77 to 0.83 Hz in two unpaired ones.
+- Three other settings met both limits in every paired network (two or three each) over the two readouts. With a spread of 20 % and c = 5.5 one unpaired network of two reached 1.05 Hz; with 15 % and c = 5 the one unpaired network reached 1.06 Hz. 0.375 nS with 170 pA, a spread of 20 % and c = 5 also met both limits in two paired networks (sd 0.81 to 0.87 Hz); no unpaired one was run. So the margin to the limit of 1 Hz is small.
+- No run without a spread was made at 55 inputs.
 
 The setting was chosen on these results, so they count for nothing here. Not seen: anything with 57 inputs, or after 8 s.
 
@@ -206,16 +208,19 @@ The setting was chosen on these results, so they count for nothing here. Not see
 
 **Second question, judged apart.** Is the spread of the PV current needed at this setting? Yes, if at least 10 of the 12 "even" networks have an sd above 1 Hz at one or more of the four times. Else: not shown. This has no effect on the verdict.
 
-**Check before the runs.** With `--inputs 55` and seed 1 the program must repeat the exploratory paired network of the chosen setting exactly at 1 and 8 s. If it does not, nothing else is run.
+**Check before the runs.** With `--inputs 55` and seed 1 the program must repeat the exploratory paired network of the chosen setting (`exploratory/runs.json`, `scan2`, `epv45jp25c55_s1_D14_K55`) exactly before learning, at 1 s and at 8 s. If it does not, nothing else is run.
 
-**Runs.** All 48 from one commit of this repository and one of jaxfne, in clones of their own with nothing uncommitted; the program checks both.
+**Runs.** All 48 from one commit of this repository and one of jaxfne, in clones of their own with nothing uncommitted; the program checks both. A network whose voltages stop being finite ends its run with an error, and would do so again; the test then has no verdict, and this is reported with the network's name.
 
 **What the outcomes mean.**
 - Supported: a test with 57 inputs per level and all levels built may be written, with its own rules, if test 12 is supported too. It is a reason to test at size, no evidence about size.
 - Refuted or undetermined: no such test with this setting.
 - In no case does it show that a network of a billion plastic synapses learns.
 
-**Limits.** The small model takes its extra inputs from random cells of the same group. In the full network the inputs of the lower levels come from few cells (57 of the 72 E cells of one module at the lowest), so neighbours share far more of them. The small model has this only for the lowest 5 levels. No noise, one stored pair, 32 s; the
+**Limits.** The small model takes its extra inputs from the 1,152 E cells of the group, so its cells share far more input than those of the full network. Counted on the wiring for the in-group levels, the shared part of the input of two cells, as a fraction of a cell's own (dot product of the input vectors), is
+0.37 against 0.002 for any two cells of a group, and 0.42 against 0.15 for two cells of one module. The 741 in-group inputs of a cell come from about 533 cells. This probably favours a rhythm more than the full network would, but it is no bound on the sd or the B of the full network. No noise, one stored pair, 32 s; the
 learning network is not recorded. Cues to single groups are expected to erase the pair, as in test 10.
 
-**Prediction.** Supported 0.60, undetermined 0.28, refuted 0.10, no verdict 0.02. Expected: B 2.3 to 3.0 Hz, largest sd of a network 0.7 to 0.95 Hz, A-B byte about 2.95. "even" above 1 Hz in at least 10 of 12: 0.90.
+**Prediction.** Supported 0.60, undetermined 0.28, refuted 0.10, no verdict 0.02. Expected: B 2.3 to 3.0 Hz, largest sd of a network 0.7 to 0.95 Hz, A-B byte about 2.95. "even" above 1 Hz in at least 10 of 12: 0.90, inferred from the sd of 1.4 Hz at a spread of 10 % and c = 5.
+
+**Cost.** 48 runs of about 10 minutes on one CPU each, 2 GB of memory per run.

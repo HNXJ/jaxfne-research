@@ -71,6 +71,9 @@ def prepare(k: int, spread: float) -> None:
 
 def run(arm: str, seed: int, k: int) -> dict:
     commits = depth.source()
+    stored = json.loads((su.HERE / "genomes" / "HK57.json").read_text())
+    same = {**compact(57, 0.25), "name": "HK57", "a_plus": RULE["ap"], "instar_rate": RULE["h"], "instar_gate": RULE["gate"]}
+    assert stored == same, "genomes/HK57.json is not the genome of this test"
     prepare(k, SPREAD[arm])
     with tempfile.TemporaryDirectory() as folder:
         lib = su.library(folder)
