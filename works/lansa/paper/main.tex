@@ -21,6 +21,7 @@
 \author{}
 \date{}
 
+\emergencystretch=4em
 \begin{document}
 \maketitle
 
@@ -592,7 +593,7 @@ In \texttt{LANSA-P19} ($n=5$ paired seeds \texttt{[1001..1005]}, \texttt{JaxFNE~
 
 \paragraph{15. Validation across Geometry, Depth and Components (\texttt{P20}--\texttt{P22}).}
 \texttt{P20} evaluated uncoupled noise (Equation~\eqref{eq:campbell_het}) for 60 or 20 draws of cell positions, cable lengths, diameters and input sites per setting, at cortical thicknesses of $1.0$ to $2.0\text{ mm}$, with cables left uncut or ended at the pia ($-0.60$ of the thickness from L4). \texttt{P21} simulated the network at $1.0$ and $1.75\text{ mm}$ with cables ended at the pia (seeds \texttt{[1001..1005]}). Depths are proportions of thickness in every score, and network scores use the mean map of seven probes, one central and six at $0.30\text{ mm}$. Rules were written before the runs; analyses added later are marked exploratory in Supplementary Part~V.
-[P22 PENDING]
+\texttt{P22} repeated the network at $1.75\text{ mm}$ with cables ended at the pia, local wiring, the seven probes and the pial reference of \texttt{P21}, in eight seeds (\texttt{[1101..1108]}) that each drew their own wiring, positions, input noise and dendrites. Simulations lasted $5\text{ s}$ with the first $1\text{ s}$ dropped ($\Delta t=0.2\text{ ms}$, $8$ homeostatic iterations to the same rate targets in every arm). Three components were removed alone and in all combinations. \emph{Density}: each cell type was given one density at all depths, with column totals kept; per mm of depth, excitatory cells fell by about $27\%$ in the middle layer and rose by about $22\%$ (superficial) and $13\%$ (deep). \emph{Neuron type}: PV, SST and VIP cells received one inhibitory time course ($6\text{ ms}$) at equal charge, the same input sites along the dendrite and the PV membrane; their connections and rate targets were kept. \emph{Morphology}: all layers received one distribution of dendrites. Further arms projected PV cells across layers, equalized synaptic time courses at equal charge or equal peak, permuted delays within strata, cut the mutual inhibition between superficial PV and SST cells, and used the mouse counts of \texttt{P19}. A component counts as needed for a gradient if the gradient is present in the unchanged network ($95\%$ $t$ interval above zero with both operators), its interval is no longer above zero with either operator after the removal, and the paired change is below zero with both. The rules were fixed before the scored seeds; one unscored seed was seen before that. The five feature contrasts on $\mathrm{SSIM}_{100}$ use two-sided paired $t$ tests with Holm correction.
 
 \bibliographystyle{unsrtnat}
 \bibliography{refs}

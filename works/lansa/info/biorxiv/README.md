@@ -14,16 +14,16 @@ HN's answers of 2026-12-25 are in [`AUTHOR_FIELDS.json`](AUTHOR_FIELDS.json), wi
 | Consent of every author to posting | **Open.** AB's agreement is not recorded. |
 | Funding | **Open.** R00/R01, to be determined. |
 | Competing interests | **Open.** To be determined later. |
-| Use of generative AI | Filled in with a corrected text; **HN reads it before posting** (see below). |
+| Multi-agent workflow and use of AI | Text of 2026-12-27 from HN's sentence; **HN approves the full text before posting** (see below). |
 | Terms of the recordings behind the empirical template | **Open.** Findings below; HN decides. |
 | Archive DOI | **Open.** HN publishes the archive (see below). |
 | Preprint licence | CC BY |
 | Subject category, article type | Neuroscience, New Results |
 | Author contributions, acknowledgements | Optional, blank |
 
-### Use of generative AI: what the record shows
+### Multi-agent workflow and use of AI: what the record shows
 
-HN's text: "AI agents (Claude, Gemini) helped write code, run and check simulations, and draft text. The authors take responsibility for the content." It says too little:
+HN, 2026-12-27: the statement says that the work was performed extensively through multi-agent workflows, and what the agents did and checked. bioRxiv asks that AI use be detailed in the manuscript, so the text also names the models and says that agents wrote code and text. The record behind the wording:
 
 - Other models took part. A DeepSeek agent edited the first manuscript version on 2026-11-10 and 2026-11-11 (16 commits), and GPT-5.6 reviewed it (`docs/laminar_motif/CRITIC_ROUND3_ADJUDICATION_2026-11-11.md`).
 - Agents also planned studies and reviewed text (`docs/laminar_motif/EPH1_SPEC_DRAFT_2026-12-02.md`, `docs/laminar_motif/LANSA_LIT_LOOP_2026-12-03.md`).

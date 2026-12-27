@@ -94,7 +94,7 @@ def test_build_keeps_the_manuscript_text(tmp_path: Path) -> None:
     for c in re.sub(r"\s", "", b.NO_DOI_YET):
         old.remove(c)
     added = "TestAuthor1,*,OtherAuthor1,21Dept.A&B2InstituteC*Correspondence:ta@example.org" +"".join(
-        t.replace(" ", "") + "None(test)." for t in ("Funding", "Competing Interests", "Use of Generative AI"))
+        t.replace(" ", "") + "None(test)." for t in ("Funding", "Competing Interests", "Multi-Agent Workflow and Use of AI"))
     added += "Archivedversion:https://doi.org/10.5281/zenodo.0"
     assert new == "".join(sorted([*old, *added]))
 

@@ -26,7 +26,7 @@ STATEMENTS = (
     ("acknowledgements", "Acknowledgements"),
     ("funding", "Funding"),
     ("competing_interests", "Competing Interests"),
-    ("ai_use", "Use of Generative AI"),
+    ("ai_use", "Multi-Agent Workflow and Use of AI"),
 )
 OPTIONAL = {"author_contributions", "acknowledgements"}
 NO_DOI_YET = "Software repository; no archive DOI yet"
