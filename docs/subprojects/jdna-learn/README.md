@@ -18,6 +18,7 @@ Core principle (**"Decompress and Fit"**):
 | **5A–5B** | Real Local LLM (`Qwen2.5-1.5B-Instruct`) | Theorem 1 **`0.0`** exact zero-harm (`2.90G` VRAM); Suite A `8/8` mutations PASS; `DEV` `B0`/`B1` baselines | [`SYNTHESIS_STAGE5AB_LOCAL_LLM_BASELINES_V1.md`](SYNTHESIS_STAGE5AB_LOCAL_LLM_BASELINES_V1.md) | `stage5ab_qwen15b_baselines_v1.json` |
 | **5C–5C-2** | Causal Telemetry & `VAL` 8-Arm Matrix | `DEV` entropy/PR AUROC `0.93–1.00`; `VAL`: `r_unsup 0.083→0.000`, `ECE 0.542→0.108`, Suite C **`0.625→0.792`** (`-45.8%` System-2) | [`SYNTHESIS_STAGE5C_LOCAL_LLM_VAL_MATRIX_V1.md`](SYNTHESIS_STAGE5C_LOCAL_LLM_VAL_MATRIX_V1.md) | `stage5c1_qwen15b_telemetry_v1.json`, `stage5c2_qwen15b_val_matrix_v1.json` |
 | **5C-3** | Hard-Constrained `DEV` Fit → `VAL` v2 | Rate match **`-0.00327`**; `a_ans = 0.9167` (ties `B0`); **`ECE 0.0733` (`-86.5%`), `AURC 0.0801` (`-38.5%`)**; Suite C regression `0.542` vs `0.792`; Suite D parity `0.750` | [`SYNTHESIS_STAGE5C3_VAL_CLOSURE_V1.md`](SYNTHESIS_STAGE5C3_VAL_CLOSURE_V1.md) | `stage5c3_qwen15b_val_v2.json` |
+| **5C-4** | Combined Best + PR Gate + `all_positions` Fix (`VAL` v3) | **`active=True` (`+0.091%`, `zero_harm=0.0`)**; rate match **`-0.00325`**; `B`: `a_ans=0.917, ECE=0.073, AURC=0.080`; `C`: **`0.792 / 0.903`**; `D`: **`0.833` (`gap 0.167`, beats `B2`/`no_PR`)** | [`SYNTHESIS_STAGE5C4_VAL_CLOSURE_V1.md`](SYNTHESIS_STAGE5C4_VAL_CLOSURE_V1.md) | `stage5c4_qwen15b_val_v3.json` |
 | **Goal Seal** | **`>= 96/100` Tri-Model Panel Contract** | 7-dim rubric (`100%`), 3 distinct high-thinking families, Anti-Goodhart Stop Clause | [`SPEC_JDNA_LEARN_GOAL_SEAL_V1.md`](SPEC_JDNA_LEARN_GOAL_SEAL_V1.md) | — |
 | **Confirm V1** | **`UNSIGNED — OWNER-HELD`** | Single-shot spec for `JDNA_LEARN_CONF_SEEDS_8 = [12027..12034]` | [`SPEC_JDNA_LEARN_PROSPECTIVE_CONFIRM_V1.md`](SPEC_JDNA_LEARN_PROSPECTIVE_CONFIRM_V1.md) | — |
 
@@ -26,7 +27,7 @@ Core principle (**"Decompress and Fit"**):
 ## Governance & Provenance
 - **Series:** `S8` (Integrated Multiscale Cortical City & Autonomous Contests, [`manifests/series_catalog.json`](../../../manifests/series_catalog.json))
 - **Execution authority:** `jaxfne==0.5.19` (`results/jaxfne_0519_migration.json`) + `Qwen/Qwen2.5-1.5B-Instruct` (`rev 989aa798`)
-- **Stage:** Stages 0–5C-3 complete on `DEV`/`VAL`; ready for **Block 5C-5 Tri-Model Skeptical Pre-Audit on `VAL`** before requesting owner authorization for blind `SEAL_TEST` (`53000..53999`)
+- **Stage:** Stages 0–5C-4 complete on `DEV`/`VAL`; ready for **Block 5C-5 Tri-Model Skeptical Pre-Audit on `VAL`** before requesting owner authorization for blind `SEAL_TEST` (`53000..53999`)
 - **Locked Seed Banks (never accessed):**
   - `JDNA_LEARN_CONF_SEEDS_8 = [12027, 12028, 12029, 12030, 12031, 12032, 12033, 12034]` (`UNSIGNED — OWNER-HELD`)
   - `SEAL_TEST = [53000..53999]` (blind Goal-Seal confirmation)

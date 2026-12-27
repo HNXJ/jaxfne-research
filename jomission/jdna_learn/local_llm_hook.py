@@ -359,8 +359,17 @@ def _generate_greedy(model: Any, tokenizer: Any, prompt: str, max_new_tokens: in
 def attach_hf_cortical_hooks(
     model: Any,
     hooks_by_layer: dict[int, JDNACorticalHook],
+    *,
+    all_positions: bool = False,
 ) -> Iterator[list[dict[str, float]]]:
-    """Attach independent per-layer `JDNACorticalHook` instances (zero cross-layer state aliasing)."""
+    """Attach independent per-layer `JDNACorticalHook` instances (zero cross-layer state aliasing).
+
+    When `all_positions=False` (default, KV-cached autoregressive decode), only `hidden[:, -1, :]`
+    is perturbed. When `all_positions=True` (teacher-forced full-sequence passes such as
+    perplexity evaluation), each layer hook is reset once per forward pass and stepped strictly
+    causally across `t = 0..T-1` so positions `0..T-2` used by causal shifted loss are perturbed
+    (assumes `batch_size == 1`).
+    """
     import torch
 
     telemetry: list[dict[str, float]] = []
@@ -372,12 +381,24 @@ def attach_hf_cortical_hooks(
                 return output
             is_tuple = isinstance(output, tuple)
             hidden = output[0] if is_tuple else output
-            last_h = hidden[:, -1, :].detach().float().cpu().numpy()[0]
-            delta_np, diag = layer_hook.step_numpy(last_h)
-            telemetry.append(diag)
-            delta_t = torch.from_numpy(delta_np).to(device=hidden.device, dtype=hidden.dtype)
+            if not all_positions or hidden.shape[1] <= 1:
+                last_h = hidden[:, -1, :].detach().float().cpu().numpy()[0]
+                delta_np, diag = layer_hook.step_numpy(last_h)
+                telemetry.append(diag)
+                delta_t = torch.from_numpy(delta_np).to(device=hidden.device, dtype=hidden.dtype)
+                hidden_out = hidden.clone()
+                hidden_out[:, -1, :] = hidden_out[:, -1, :] + delta_t
+                return (hidden_out,) + output[1:] if is_tuple else hidden_out
+
+            layer_hook.reset_state()
             hidden_out = hidden.clone()
-            hidden_out[:, -1, :] = hidden_out[:, -1, :] + delta_t
+            seq_len = int(hidden.shape[1])
+            for t in range(seq_len):
+                h_t = hidden[0, t, :].detach().float().cpu().numpy()
+                delta_np, diag = layer_hook.step_numpy(h_t)
+                telemetry.append(diag)
+                delta_t = torch.from_numpy(delta_np).to(device=hidden.device, dtype=hidden.dtype)
+                hidden_out[0, t, :] = hidden_out[0, t, :] + delta_t
             return (hidden_out,) + output[1:] if is_tuple else hidden_out
         return _hook_fn
 
@@ -553,6 +574,31 @@ def two_phase_deliberative_decode(
     )
     return generate_greedy_with_telemetry(
         model, tokenizer, exec_prompt, hooks_by_layer=hooks_by_layer, max_new_tokens=exec_tokens,
+    )
+
+
+def single_pass_deliberative_decode(
+    model: Any,
+    tokenizer: Any,
+    base_prompt: str,
+    *,
+    hooks_by_layer: dict[int, JDNACorticalHook] | None = None,
+    max_new_tokens: int = 256,
+) -> tuple[str, dict[str, float]]:
+    """Domain-general single-pass System-2 working-memory decode.
+
+    Uses a crisp 1-sentence instruction combining prerequisite ordering with
+    clean final integer formatting (avoiding context-fragmentation errors from
+    two-phase Plan -> Execute splitting and verbose multi-bullet bloat).
+    """
+    delib_prompt = (
+        "Carefully verify every prerequisite and dependency in strict topological order starting "
+        "from base items with no prerequisites (ignore unrelated distractors/tags), then output "
+        "ONLY the clean evaluated final requested integer lines (no prose, no extra tags, no code fences).\n\n"
+        f"{base_prompt}"
+    )
+    return generate_greedy_with_telemetry(
+        model, tokenizer, delib_prompt, hooks_by_layer=hooks_by_layer, max_new_tokens=max_new_tokens,
     )
 
 
