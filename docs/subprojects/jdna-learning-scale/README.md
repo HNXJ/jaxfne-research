@@ -5,8 +5,8 @@ A JDNA (genome) is a short JSON text that a compiler grows into a circuit of spi
 learning rule keeps a large network both quiet and able to recall. All results are simulations; nothing here is a model of a brain.
 
 **Main result (2026-12-26).** With a learning rule that has a resting weight, a genome of 448 bytes grows a network of 331,776 cells and 6.2 million synapses that
-learns the pair A-B, recalls it with 2.65 to 2.93 Hz, stays quiet, and holds its weights for 32 s with plasticity on. None of five networks failed under rules fixed before
-the runs, and a secondary reading with a new baseline agrees.
+learns the pair A-B, recalls it with 2.65 to 2.93 Hz, stays quiet, and holds its weights for 32 s with plasticity on. None of the three paired networks and two unpaired controls failed under
+rules fixed before the runs. One of the three passes a limit by only 0.07 Hz, because the baseline before learning was noisy; a secondary reading with a new baseline agrees.
 
 **What it does not show.** One genome, one size, three paired networks, 32 s. Cues to single groups erase the pair within 60 s. Deeper networks, where the learned
 input grows while inhibition stays fixed, noisy input and several stored pairs were not tested. The rule is of a known type (instar).
@@ -22,7 +22,7 @@ input grows while inhibition stays fixed, noisy input and several stored pairs w
 | Test 6: 8 s more of plasticity | undetermined; at the inhibition used in training all three networks burst |
 | Test 7: the new rule, small model | undetermined, 4 of 6 |
 | Test 8: again with a better baseline, new seeds | supported, 12 of 12 |
-| Test 9: the new rule at 331,776 cells | supported, no failure in 5 networks |
+| Test 9: the new rule at 331,776 cells | supported, 3 of 3 paired, no failure in 2 unpaired controls |
 
 ## Files
 

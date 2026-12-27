@@ -1,6 +1,6 @@
 # Provenance
 
-Moved on 2026-12-26 from [HNXJ/jaxfne](https://github.com/HNXJ/jaxfne), folder `artifacts/etudes/jdna/fractal/learning_scale/`, at commit `9c9d3ca1` (branch `_temp_jdna_learning_scale`).
+Moved on 2026-12-26 from [HNXJ/jaxfne](https://github.com/HNXJ/jaxfne), folder `artifacts/etudes/jdna/fractal/learning_scale/`, at commit `9c9d3ca1`, the last commit of the study there.
 Every file except this one and `README.md` is a byte-for-byte copy. All commit ids in `SPEC.md`, `RESULTS.md` and `data/` are commits of jaxfne, not of this repository.
 Paths in the text such as `../SPEC.md` or `artifacts/etudes/jdna/fractal/SPEC.md` mean the older folder of the fractal compiler, which stays in jaxfne.
 
@@ -20,17 +20,15 @@ Paths in the text such as `../SPEC.md` or `artifacts/etudes/jdna/fractal/SPEC.md
 | Test 9 | `9986258b`, 2026-12-25; notes during the runs `7c0d9c6c`, `97dbbc74` | `39cef815`, text `4f85c606` |
 | Test 9, secondary reading | `7c0d9c6c`; program `370fb980` | `9c9d3ca1` |
 
-The learning rule with a resting weight (`instar_rate`, `instar_gate`) entered the simulator in jaxfne `6c13df73` and is in jaxfne `dev`; it is off by default.
+The learning rule with a resting weight (`instar_rate`, `instar_gate`) entered the simulator in jaxfne `f9077345`, was corrected after review in `6c13df73`, and is in jaxfne `dev`; it is off by default.
 
-## Running the programs here
+## Running the programs
 
-They need a jaxfne source that contains `6c13df73`, and the unchanged benchmark of the first contest, which is in this repository:
+New runs are started inside jaxfne, where the programs find their simulator and record its commit: check out jaxfne `9c9d3ca1`, set `JDNA_CONTEST_CODE` to
+`docs/subprojects/jdna-contest/code` of this repository (the unchanged benchmark of the first contest), and run in `artifacts/etudes/jdna/fractal/learning_scale/`:
 
 ```
-export PYTHONPATH=<checkout of jaxfne dev>
-export JDNA_CONTEST_CODE=<this repository>/docs/subprojects/jdna-contest/code
 python resting.py run paired 62 --out paired_62.json      # one network of test 9, about 5 GB of GPU memory
 ```
 
-The programs also add a folder above their own to the import path, which was the root of jaxfne at their old place. Here that folder holds no jaxfne, so `PYTHONPATH` decides.
-A run records the commit of the repository it is started from; for new runs from here that is a commit of jaxfne-research, so note the commit of jaxfne as well.
+`resting.py run` stops with an error in this folder, because it asks git about the simulator's sources.
