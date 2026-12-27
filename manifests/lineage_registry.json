@@ -4429,6 +4429,205 @@
     "V3": "results/viz/OM-SPK-2/atlas.png"
    },
    "visualization_note": "V0 and V1 are those of OM-SPK-1. V1 is its raster before the operating point was set (E 39 Hz, PV 80 Hz), which is what the visualization contract asks for; the plan, section 3, names its calibrated raster (raster_calibrated_1000ms.png) as V1, and that one shows the circuit used here. V3 is drawn from stored values (scripts/omission_spk2_atlas.py)"
+  },
+  {
+   "lineage_id": "OM-SPK-2B",
+   "parent": "OM-SPK-2",
+   "principal_delta": "new seeds 8035-8042 and a rule for a seed cut off by a restart of the machine (not used); circuit, session, measures, tests and claims are those of OM-SPK-2",
+   "preexecution_spec": {
+    "path": "docs/subprojects/omission/PLAN_OM_SPK_2B.md",
+    "commit": "0c9d685e"
+   },
+   "authority": "HN, 2026-12-26 (repeat with eight new seeds on the Mac; start confirmed after the seed numbers and the restart rule were shown); outside reviewer's ACCEPT",
+   "inputs": [
+    "docs/subprojects/omission/PLAN_OM_SPK_2B.md",
+    "docs/subprojects/omission/PLAN_OM_SPK_2.md",
+    "jomission/omission/mixed_control.py",
+    "jomission/omission/spiking_v1.py",
+    "jomission/paradigm/omission_protocol.py",
+    "scripts/run_omission_spk2.py",
+    "scripts/run_omission_spk2b.py",
+    "scripts/run_omission_spk2b.sh"
+   ],
+   "frozen": [
+    "everything in jomission/, the runners and the plans at 0c9d685e",
+    "seeds 8035-8042; five conditions sharing wiring and noise within a seed",
+    "JaxFNE 0.5.19, JAX 0.11.2, Mac processor, matmul precision highest"
+   ],
+   "executed": true,
+   "introduces_mechanism": false,
+   "observations": [
+    {
+     "claim": "claim 1, learned context effect: p, the largest of its parts",
+     "evidence_class": "OBSERVED",
+     "receipt": "results/omission_theory/om_spk2b/analysis.json",
+     "check": {
+      "path": "results/omission_theory/om_spk2b/analysis.json",
+      "json_pointer": "/claims/learned_context_effect/p",
+      "expected": 0.0078125,
+      "tol": 1e-09
+     }
+    },
+    {
+     "claim": "claim 2, right direction: p, the largest of its parts",
+     "evidence_class": "OBSERVED",
+     "receipt": "results/omission_theory/om_spk2b/analysis.json",
+     "check": {
+      "path": "results/omission_theory/om_spk2b/analysis.json",
+      "json_pointer": "/claims/right_direction/p",
+      "expected": 0.0078125,
+      "tol": 1e-09
+     }
+    },
+    {
+     "claim": "c_A, mean over eight seeds, blocks/force_only",
+     "evidence_class": "OBSERVED",
+     "receipt": "results/omission_theory/om_spk2b/analysis.json",
+     "check": {
+      "path": "results/omission_theory/om_spk2b/analysis.json",
+      "json_pointer": "/parts/c_A/mean",
+      "expected": 0.2192886658012867,
+      "tol": 1e-09
+     }
+    },
+    {
+     "claim": "c_B, mean over eight seeds, blocks/force_only",
+     "evidence_class": "OBSERVED",
+     "receipt": "results/omission_theory/om_spk2b/analysis.json",
+     "check": {
+      "path": "results/omission_theory/om_spk2b/analysis.json",
+      "json_pointer": "/parts/c_B/mean",
+      "expected": 0.8209235084941611,
+      "tol": 1e-09
+     }
+    },
+    {
+     "claim": "s_A, mean over eight seeds, blocks/force_only",
+     "evidence_class": "OBSERVED",
+     "receipt": "results/omission_theory/om_spk2b/analysis.json",
+     "check": {
+      "path": "results/omission_theory/om_spk2b/analysis.json",
+      "json_pointer": "/parts/s_A/mean",
+      "expected": 0.5873318848898634,
+      "tol": 1e-09
+     }
+    },
+    {
+     "claim": "s_A_minus_mixed, mean over eight seeds, blocks/force_only",
+     "evidence_class": "OBSERVED",
+     "receipt": "results/omission_theory/om_spk2b/analysis.json",
+     "check": {
+      "path": "results/omission_theory/om_spk2b/analysis.json",
+      "json_pointer": "/parts/s_A_minus_mixed/mean",
+      "expected": 0.25732421257998794,
+      "tol": 1e-09
+     }
+    },
+    {
+     "claim": "s_B, mean over eight seeds, blocks/force_only",
+     "evidence_class": "OBSERVED",
+     "receipt": "results/omission_theory/om_spk2b/analysis.json",
+     "check": {
+      "path": "results/omission_theory/om_spk2b/analysis.json",
+      "json_pointer": "/parts/s_B/mean",
+      "expected": 0.45288028940558434,
+      "tol": 1e-09
+     }
+    },
+    {
+     "claim": "s_B_minus_mixed, mean over eight seeds, blocks/force_only",
+     "evidence_class": "OBSERVED",
+     "receipt": "results/omission_theory/om_spk2b/analysis.json",
+     "check": {
+      "path": "results/omission_theory/om_spk2b/analysis.json",
+      "json_pointer": "/parts/s_B_minus_mixed/mean",
+      "expected": 0.42060837894678116,
+      "tol": 1e-09
+     }
+    },
+    {
+     "claim": "c_A, blocks minus mixed, push only: mean",
+     "evidence_class": "OBSERVED",
+     "receipt": "results/omission_theory/om_spk2b/analysis.json",
+     "check": {
+      "path": "results/omission_theory/om_spk2b/analysis.json",
+      "json_pointer": "/blocks_minus_mixed/force_only/c_A/mean",
+      "expected": 0.1938999444246292,
+      "tol": 1e-09
+     }
+    },
+    {
+     "claim": "c_A, blocks minus mixed, push only: mean of the four seeds that learned AAAB last",
+     "evidence_class": "OBSERVED",
+     "receipt": "results/omission_theory/om_spk2b/analysis.json",
+     "check": {
+      "path": "results/omission_theory/om_spk2b/analysis.json",
+      "json_pointer": "/blocks_minus_mixed/force_only/c_A/mean_by_first_context/AAAA",
+      "expected": 0.03586941957473755,
+      "tol": 1e-09
+     }
+    },
+    {
+     "claim": "c_B, blocks minus mixed, push only: mean",
+     "evidence_class": "OBSERVED",
+     "receipt": "results/omission_theory/om_spk2b/analysis.json",
+     "check": {
+      "path": "results/omission_theory/om_spk2b/analysis.json",
+      "json_pointer": "/blocks_minus_mixed/force_only/c_B/mean",
+      "expected": 0.4840326471021399,
+      "tol": 1e-09
+     }
+    }
+   ],
+   "derived": [],
+   "inferred": [],
+   "verdict": {
+    "label": "OM_SPK_2B_BOTH_CLAIMS_PASS",
+    "status": "PASS",
+    "status_note": "Push-only arm of one model circuit without layers. The gain of c_A over mixed learning comes mostly from the seeds that learned AAAA last. No claim about the design with cue and push, or about cortex"
+   },
+   "acceptance": "claims 1 and 2 of PLAN_OM_SPK_2.md, section 6; receipt docs/subprojects/omission/OM_SPK_2B_RESULT_2026-12-27.md",
+   "fail_boundary": "any part of a claim at p > 0.05 or with a mean that is not positive, a leak, or a stop rule of the plan, section 7",
+   "supersedes": [],
+   "retired": [],
+   "artifacts": [
+    "docs/subprojects/omission/OM_SPK_2B_RESULT_2026-12-27.md",
+    "results/omission_theory/om_spk2b/analysis.json",
+    "results/omission_theory/om_spk2b/check.json",
+    "results/omission_theory/om_spk2b/check_start.json",
+    "results/omission_theory/om_spk2b/repeat1.json",
+    "results/omission_theory/om_spk2b/repeat2.json",
+    "results/omission_theory/om_spk2b/seed8035.json",
+    "results/omission_theory/om_spk2b/seed8035_start1.json",
+    "results/omission_theory/om_spk2b/seed8036.json",
+    "results/omission_theory/om_spk2b/seed8036_start1.json",
+    "results/omission_theory/om_spk2b/seed8037.json",
+    "results/omission_theory/om_spk2b/seed8037_start1.json",
+    "results/omission_theory/om_spk2b/seed8038.json",
+    "results/omission_theory/om_spk2b/seed8038_start1.json",
+    "results/omission_theory/om_spk2b/seed8039.json",
+    "results/omission_theory/om_spk2b/seed8039_start1.json",
+    "results/omission_theory/om_spk2b/seed8040.json",
+    "results/omission_theory/om_spk2b/seed8040_start1.json",
+    "results/omission_theory/om_spk2b/seed8041.json",
+    "results/omission_theory/om_spk2b/seed8041_start1.json",
+    "results/omission_theory/om_spk2b/seed8042.json",
+    "results/omission_theory/om_spk2b/seed8042_start1.json",
+    "results/viz/OM-SPK-2B/raster_final.png",
+    "results/viz/OM-SPK-2B/atlas.png"
+   ],
+   "tests": [
+    "tests/test_omission_spk2.py",
+    "tests/test_omission_spk2b.py"
+   ],
+   "commit": "75cdf421",
+   "visualization": {
+    "V0": "results/viz/OM-SPK-1/jaxfne_network_hspice.png",
+    "V1": "results/viz/OM-SPK-1/raster_initial_1000ms.png",
+    "V2": "results/viz/OM-SPK-2B/raster_final.png",
+    "V3": "results/viz/OM-SPK-2B/atlas.png"
+   },
+   "visualization_note": "V0 and V1 are those of OM-SPK-1. V1 is its raster before the operating point was set (E 39 Hz, PV 80 Hz), which is what the visualization contract asks for; the plan, section 3, names its calibrated raster (raster_calibrated_1000ms.png) as V1, and that one shows the circuit used here. V3 is drawn from stored values (scripts/omission_spk2_atlas.py)"
   }
  ],
  "records_note": "Result files named by path so that results_coverage passes. These are records, not lineages: no pre-execution spec, verdict or acceptance fields. Added 2026-11-28 with the LANSA draft-v1 record set. first_tracked_commit is the commit on this branch that first added the file. 2026-12-01: the 24 LANSA T1 control and rerun JSON files added as records. Both directories are described in results/laminar_e2_confirm_rerun_01891ac/PROVENANCE.md, which cites docs/laminar_motif/SEAL_T1.md (committed 2026-11-10, before the first T1 run) as the protocol. This registry does not link that protocol and does not register these files as sealed outputs. The registry records carry no verdict, spec or acceptance fields; the six verdict files contain their own pass fields.",
