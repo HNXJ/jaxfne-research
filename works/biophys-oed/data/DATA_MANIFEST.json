@@ -73,5 +73,30 @@
     "repeat_run_max_rel_diff": 0.0,
     "all_finite": true,
     "passed": true
+  },
+  "inverse_stress_debiased_psd_v2": {
+    "script": "works/biophys-oed/info/diagnose_inverse_stress_and_debiased_psd_0519.py",
+    "receipt": "works/biophys-oed/data/biophys_oed_inverse_stress_debiased_psd_v2.json",
+    "platform": "cpu",
+    "jaxfne_version": "0.5.19",
+    "seeds": [
+      1001,
+      1002,
+      1003,
+      1004,
+      1005,
+      1006,
+      1007,
+      1008,
+      1009,
+      1010
+    ],
+    "periodogram_rel_bias": -0.0021034786637977865,
+    "sensory_oed_debiased_estvar_lm_e_r2_mean": 0.9734929380933209,
+    "motor_oed_debiased_estvar_lm_e_r2_mean": 0.17585159574738318,
+    "cognitive_oed_debiased_estvar_lm_e_r2_mean": 0.19539362029192273,
+    "repeat_run_max_rel_diff": 0.0,
+    "all_finite": true,
+    "passed": true
   }
 }

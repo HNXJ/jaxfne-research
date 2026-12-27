@@ -295,7 +295,7 @@
      "results/lansa_divergence/lansa_herrera_reconstruction_v1.json"
     ],
     "downstream_unlock": [],
-    "progress": "LANSA v6 is the current manuscript (owner 2026-12-22): paper/jomission_lansa_v6, frozen, files pinned in its PUBLICATION_MANIFEST.json (b8d9aca7). Earlier: dev@d0eb836 (jaxfne 0.5.17): LANSA v5 frozen at 94/100; P11-P15 closed (superficial theta, interareal theta/loop theory, factorial/OCMA triad, NMDA kinetics, closure); Phases 1-7 sealed through 8ed4488; awaiting owner submission/release decision",
+    "progress": "LANSA v6.1 (fc99b63e) is the text for bioRxiv (HN 2026-12-25), in works/lansa/paper, pinned by its PUBLICATION_MANIFEST.json and tests/test_lansa_biorxiv_package.py; HN reads it and uploads (OPEN-81). It corrects v6 (owner 2026-12-22, b8d9aca7), which is in git history only. Earlier: dev@d0eb836 (jaxfne 0.5.17): LANSA v5 frozen at 94/100; P11-P15 closed (superficial theta, interareal theta/loop theory, factorial/OCMA triad, NMDA kinetics, closure); Phases 1-7 sealed through 8ed4488",
     "retired_because": ""
    },
    {
@@ -326,7 +326,7 @@
     "downstream_unlock": [
      "G-FIXATION-OGLO"
     ],
-    "progress": "Fixation-GLO v2 is the current manuscript: paper/jomission_fixation_glo_v2_wx, frozen at 2f8b1ac9 (paper/README.md). Earlier: Phases 1-7 sealed through 8ed4488 (results/fixation_boat/fixation_glo_{benchmark_2025_v1,phase2_2025_v1,phase3_2025_v1,phase4_2025_v1,phase5_2025_v1,phase6_2025_v1,phase7_fable_p0_v1}.json); reconstructed manuscript paper/_archive/jomission_fixation_glo_v1/main.pdf (0 [?], audited in docs/receipts/PREE_GDSS_SCAN_IMPROVE_TOURNAMENT_2026-12-14.md); seed 2026 used once on 2026-12-20 with owner authorization (results/fixation_boat/fixation_glo_confirmatory_2026_v2_receipt.json) and retired; zero omissions; awaiting owner 100/100 qualification",
+    "progress": "Fixation-GLO v2 is the current manuscript: works/fixation-glo/paper, frozen at 2f8b1ac9 (works/README.md). Earlier: Phases 1-7 sealed through 8ed4488 (results/fixation_boat/fixation_glo_{benchmark_2025_v1,phase2_2025_v1,phase3_2025_v1,phase4_2025_v1,phase5_2025_v1,phase6_2025_v1,phase7_fable_p0_v1}.json); reconstructed manuscript paper/_archive/jomission_fixation_glo_v1/main.pdf (0 [?], audited in docs/receipts/PREE_GDSS_SCAN_IMPROVE_TOURNAMENT_2026-12-14.md); seed 2026 used once on 2026-12-20 with owner authorization (results/fixation_boat/fixation_glo_confirmatory_2026_v2_receipt.json) and retired; zero omissions; awaiting owner 100/100 qualification",
     "retired_because": ""
    },
    {
