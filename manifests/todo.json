@@ -559,10 +559,11 @@
     "artifacts_expected": [
      "docs/subprojects/mechanism-contest/G3_RUN.md",
      "docs/subprojects/mechanism-contest/G3_RESULT.md",
-     "docs/subprojects/mechanism-contest/G3B_RESULT.md"
+     "docs/subprojects/mechanism-contest/G3B_RESULT.md",
+     "docs/subprojects/mechanism-contest/G3C_RESULT.md"
     ],
     "downstream_unlock": [],
-    "progress": "2026-12-25: first pilot done, 11 of 12 right against a plan of 4 to 8, so it stopped before arm b; 0.26 million tokens; cause: two mean rates carry most of the answer (G3_RESULT.md). 2026-12-26: harder tasks (G3B) failed the solver check on one of four criteria, 28 of 120 unchanged pairs called changed (G3B_RESULT.md); the stop condition is met, and a second attempt with new test pairs waits for HN",
+    "progress": "2026-12-25: first pilot done, 11 of 12 right against a plan of 4 to 8, so it stopped before arm b; 0.26 million tokens; cause: two mean rates carry most of the answer (G3_RESULT.md). 2026-12-26: harder tasks (G3B) failed the solver check on one of four criteria, 28 of 120 unchanged pairs called changed (G3B_RESULT.md); HN approved a second attempt the same day. 2026-12-27: it passed all four criteria on 600 new pairs, 9 of 120 unchanged pairs called changed (G3C_RESULT.md); next is a plan for a second pilot, put to HN",
     "retired_because": ""
    },
    {

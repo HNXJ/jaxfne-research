@@ -1,6 +1,6 @@
 # Harder tasks, second attempt: more training circuits and a fixed rule for "unchanged"
 
-Frozen on 2026-12-26 with the rule of step 1, after two reviews and before any new pair was simulated. HN approved a second attempt on the same day ("yes please, proceed", to the proposal at the end of [G3B_RESULT.md](G3B_RESULT.md)). No agent runs belong to this document.
+Frozen on 2026-12-26 with the rule of step 1, after two reviews and before any new pair was simulated. HN approved a second attempt on the same day ("yes please, proceed", to the proposal at the end of [G3B_RESULT.md](G3B_RESULT.md)). No agent runs belong to this document. Result: [G3C_RESULT.md](G3C_RESULT.md).
 
 **Question.** The first attempt failed on one criterion of four: the solver called too many unchanged pairs changed. Does a solver with more training circuits, and a rule for "unchanged" fixed beforehand, meet all of them on new pairs?
 
