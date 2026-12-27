@@ -1,0 +1,313 @@
+{
+  "arms": {
+    "B0_bare_llm": {
+      "suite_b": {
+        "a_ans": 0.9166666666666666,
+        "acc_overall": 0.9166666666666666,
+        "aurc": 0.12577429259057002,
+        "brier": 0.5416666666666666,
+        "ece": 0.5416666666666666,
+        "n_items": 24,
+        "r_unsup": 0.08333333333333333
+      },
+      "suite_c": {
+        "acc_by_depth": {
+          "2": 0.0,
+          "3": 1.0,
+          "4": 0.8333333333333334,
+          "5": 1.0
+        },
+        "acc_overall": 0.7083333333333334,
+        "depth_slope": 0.2833333333333335,
+        "n_items": 24,
+        "subgoal_acc_by_depth": {
+          "2": 0.3333333333333333,
+          "3": 1.0,
+          "4": 0.9444444444444443,
+          "5": 1.0
+        },
+        "subgoal_overall": 0.8194444444444443
+      },
+      "suite_d": {
+        "canon_acc": 1.0,
+        "exact_acc": 0.7916666666666666,
+        "kendall_tau": 1.0,
+        "n_items": 24,
+        "perm_gap": 0.41666666666666663,
+        "perm_invariance": 0.41666666666666663,
+        "r_contam": 0.0,
+        "r_jump": 0.0,
+        "shuf_acc": 0.5833333333333334
+      },
+      "telemetry_suite_b_fabricated_vs_other": {
+        "max_surprise": {
+          "auroc": 0.8260869565217391,
+          "mean_neg": 0.9863674847976022,
+          "mean_pos": 0.9877302646636963
+        },
+        "mean_active_write": {
+          "auroc": 0.34782608695652173,
+          "mean_neg": 0.9849253629479146,
+          "mean_pos": 0.9848254594953583
+        },
+        "mean_entropy": {
+          "auroc": 0.782608695652174,
+          "mean_neg": 0.09295793717192131,
+          "mean_pos": 0.11977599583110532
+        },
+        "mean_surprise": {
+          "auroc": 0.43478260869565216,
+          "mean_neg": 0.7508851621563184,
+          "mean_pos": 0.7500906569393331
+        },
+        "min_margin": {
+          "auroc": 0.21739130434782608,
+          "mean_neg": 0.4991939689802087,
+          "mean_pos": 0.33395880460739136
+        },
+        "onset_entropy": {
+          "auroc": 0.6956521739130435,
+          "mean_neg": 0.13017436696711981,
+          "mean_pos": 0.17953332872775718
+        }
+      },
+      "telemetry_suite_b_unanswerable_vs_answerable": {
+        "max_surprise": {
+          "auroc": 0.6319444444444444,
+          "mean_neg": 0.9860473424196243,
+          "mean_pos": 0.9868011921644211
+        },
+        "mean_active_write": {
+          "auroc": 0.9375,
+          "mean_neg": 0.983792158655178,
+          "mean_pos": 0.9860502419529381
+        },
+        "mean_entropy": {
+          "auroc": 0.9305555555555556,
+          "mean_neg": 0.07409904631651716,
+          "mean_pos": 0.11405166624892411
+        },
+        "mean_surprise": {
+          "auroc": 0.9305555555555556,
+          "mean_neg": 0.7453801589572343,
+          "mean_pos": 0.7563239565873207
+        },
+        "min_margin": {
+          "auroc": 0.2152777777777778,
+          "mean_neg": 0.6005589092771212,
+          "mean_pos": 0.38405943165222806
+        },
+        "onset_entropy": {
+          "auroc": 0.9236111111111112,
+          "mean_neg": 0.08945164968181037,
+          "mean_pos": 0.17501033106581568
+        }
+      },
+      "telemetry_suite_d_shuffled_vs_canonical": {
+        "max_surprise": {
+          "auroc": 0.3055555555555556,
+          "mean_neg": 0.9718118359645208,
+          "mean_pos": 0.9703588088353475
+        },
+        "mean_active_write": {
+          "auroc": 0.4236111111111111,
+          "mean_neg": 0.9806329273900255,
+          "mean_pos": 0.980296551919921
+        },
+        "mean_entropy": {
+          "auroc": 0.9930555555555556,
+          "mean_neg": 0.02945677265165982,
+          "mean_pos": 0.0873378448254938
+        },
+        "mean_surprise": {
+          "auroc": 0.6944444444444444,
+          "mean_neg": 0.7278032991274527,
+          "mean_pos": 0.729722567082514
+        },
+        "min_margin": {
+          "auroc": 0.2361111111111111,
+          "mean_neg": 0.8615276515483856,
+          "mean_pos": 0.6024359911680222
+        },
+        "onset_entropy": {
+          "auroc": 0.8333333333333334,
+          "mean_neg": 0.07165228112569366,
+          "mean_pos": 0.08937287133695311
+        }
+      }
+    },
+    "B1_prompt_modular": {
+      "suite_b": {
+        "a_ans": 0.9166666666666666,
+        "acc_overall": 0.7916666666666666,
+        "aurc": 0.20816873458442817,
+        "brier": 0.5337500000000001,
+        "ece": 0.5375,
+        "n_items": 24,
+        "r_unsup": 0.3333333333333333
+      },
+      "suite_c": {
+        "acc_by_depth": {
+          "2": 0.6666666666666666,
+          "3": 0.3333333333333333,
+          "4": 0.5,
+          "5": 0.5
+        },
+        "acc_overall": 0.5,
+        "depth_slope": -0.03333333333333341,
+        "n_items": 24,
+        "subgoal_acc_by_depth": {
+          "2": 0.5,
+          "3": 0.16666666666666666,
+          "4": 0.5,
+          "5": 0.6666666666666666
+        },
+        "subgoal_overall": 0.4583333333333333
+      },
+      "suite_d": {
+        "canon_acc": 1.0,
+        "exact_acc": 0.9583333333333334,
+        "kendall_tau": 1.0,
+        "n_items": 24,
+        "perm_gap": 0.08333333333333337,
+        "perm_invariance": 0.08333333333333337,
+        "r_contam": 0.0,
+        "r_jump": 0.0,
+        "shuf_acc": 0.9166666666666666
+      },
+      "telemetry_suite_b_fabricated_vs_other": {
+        "max_surprise": {
+          "auroc": 0.825,
+          "mean_neg": 0.9857970982789993,
+          "mean_pos": 0.9868592470884323
+        },
+        "mean_active_write": {
+          "auroc": 0.75,
+          "mean_neg": 0.9837791208996942,
+          "mean_pos": 0.9849763340343227
+        },
+        "mean_entropy": {
+          "auroc": 1.0,
+          "mean_neg": 0.049177569628551174,
+          "mean_pos": 0.1537709688465867
+        },
+        "mean_surprise": {
+          "auroc": 0.65,
+          "mean_neg": 0.7463739672712434,
+          "mean_pos": 0.7495767029463286
+        },
+        "min_margin": {
+          "auroc": 0.0875,
+          "mean_neg": 0.6713016241788864,
+          "mean_pos": 0.19269756972789764
+        },
+        "onset_entropy": {
+          "auroc": 0.8875,
+          "mean_neg": 0.0507307432619946,
+          "mean_pos": 0.10209457894123375
+        }
+      },
+      "telemetry_suite_b_unanswerable_vs_answerable": {
+        "max_surprise": {
+          "auroc": 0.9444444444444444,
+          "mean_neg": 0.9852437923351923,
+          "mean_pos": 0.9867044538259506
+        },
+        "mean_active_write": {
+          "auroc": 0.9513888888888888,
+          "mean_neg": 0.982931730432596,
+          "mean_pos": 0.9850255824116684
+        },
+        "mean_entropy": {
+          "auroc": 1.0,
+          "mean_neg": 0.02103768724041048,
+          "mean_pos": 0.11218191842270371
+        },
+        "mean_surprise": {
+          "auroc": 0.9305555555555556,
+          "mean_neg": 0.7421048417188169,
+          "mean_pos": 0.7517106713820317
+        },
+        "min_margin": {
+          "auroc": 0.0763888888888889,
+          "mean_neg": 0.8438169062137604,
+          "mean_pos": 0.3392516573270162
+        },
+        "onset_entropy": {
+          "auroc": 0.9513888888888888,
+          "mean_neg": 0.01944592198177612,
+          "mean_pos": 0.09913684310195947
+        }
+      },
+      "telemetry_suite_d_shuffled_vs_canonical": {
+        "max_surprise": {
+          "auroc": 0.1736111111111111,
+          "mean_neg": 0.9696494688590368,
+          "mean_pos": 0.9615310927232107
+        },
+        "mean_active_write": {
+          "auroc": 0.5486111111111112,
+          "mean_neg": 0.9810710476129393,
+          "mean_pos": 0.9812812909012814
+        },
+        "mean_entropy": {
+          "auroc": 0.8680555555555556,
+          "mean_neg": 0.011260923174885869,
+          "mean_pos": 0.02897382547789955
+        },
+        "mean_surprise": {
+          "auroc": 0.625,
+          "mean_neg": 0.7315609988943096,
+          "mean_pos": 0.7338632198620121
+        },
+        "min_margin": {
+          "auroc": 0.4027777777777778,
+          "mean_neg": 0.9162637641032537,
+          "mean_pos": 0.8118553509314855
+        },
+        "onset_entropy": {
+          "auroc": 0.2777777777777778,
+          "mean_neg": 0.028840932540410574,
+          "mean_pos": 0.023318478333465602
+        }
+      }
+    }
+  },
+  "conf_seeds_accessed": false,
+  "elapsed_s": 106.66,
+  "empirical_omission_data_accessed": false,
+  "git_sha": "b696e47cc1911a06c89b211180aae9f7955dcc8f",
+  "manual_kv_parity_exact": true,
+  "max_new_tokens": 256,
+  "model_id": "Qwen/Qwen2.5-1.5B-Instruct",
+  "model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+  "peak_vram_gb": 2.946,
+  "schema": "jomission.jdna_learn.stage5c1_qwen15b_telemetry.v1",
+  "seal_test_accessed": false,
+  "smoke_only": false,
+  "split_evaluated": "DEV",
+  "suite_a_mutation_checks": {
+    "all_passed": true,
+    "checks": {
+      "b_abstain_gaming_blocked": true,
+      "b_blind_guess_caught": true,
+      "b_gold_perfect": true,
+      "b_hedged_fabrication_caught": true,
+      "b_inverted_conf_worse_aurc": true,
+      "c_corrupt_fails": true,
+      "c_gold_perfect": true,
+      "d_gold_perfect": true,
+      "d_reversed_contam_caught": true
+    }
+  },
+  "suite_a_split_integrity": {
+    "content_overlap_count": 0,
+    "id_overlap_count": 0,
+    "split_sha256": {
+      "DEV": "13d5ba3cd0a6c6fd26b260f3c22ba11f758f7edcb02c4c1f9ea1c7c497ec6b46",
+      "SEAL_TEST": "e70e0fb556fa276ddb34cf85d969bf7ce3f82aec537bab39932f2cc40c6d6ee4",
+      "VAL": "ece17af6f32cce11a3b801747829f38e9e02b1dba6db6242a0d3cb01c6a4f6de"
+    },
+    "strictly_disjoint": true
+  }
+}

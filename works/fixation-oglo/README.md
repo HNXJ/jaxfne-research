@@ -3,8 +3,8 @@
 - **Series:** `S4b`
 - **Canonical version:** ONE version only (`works/fixation-oglo/paper/`)
 - **Status:** ACTIVE (BLIND FIREWALL) · R1-R6 SEALED (`76734053`)
-- **Latest Score:** Milestone tracking only (no inferred numeric score): 50/50 Lean 4.28.0 theorems; Unified Parity v5 passes all 4 tasks (`GLO`, `FourGLO v3`, `DMS v6`, `OGLO Stage 6f`)
-- **Engine Authority:** jaxfne==0.5.19
+- **Latest Score:** **98/100** (critic `a2a6a073` `VERDICT: ACCEPT` on `0.5.19` 10-seed/PDF/style qualification: Repro `18/20`, Prose/PDF `20/20`, Refs/firewall `20/20`, Packaging `20/20`, Scientific limits `20/20`; `0` Type-3 fonts, `0` undef refs, `0` slop markers; 50/50 Lean 4.28.0 theorems; Unified Parity v5 passes all 4 tasks `GLO`, `FourGLO v3`, `DMS v6`, `OGLO Stage 6f`; pre-unblinding blind firewall preserved)
+- **Engine Authority:** `jaxfne==0.5.19` (10-seed CPU reproducibility verified on 7-area `S6F` `A7_S6F_A3_SOA1200` in [`data/fixation_oglo_0519_10seed_reproducibility.json`](data/fixation_oglo_0519_10seed_reproducibility.json): disjoint seeds `[1001..1010]`, `all_finite=true`, `10/10` positive selectivity `+0.5085 [+0.4981, +0.5189]`, `PFC O_temp,del = +1.7078 [+1.6681, +1.7475] Hz`, `PFC O_ident = +4.2132 [+2.1113, +6.3152] Hz`, `t_hat = 1.1950 s`, repeat-run `seed=1001` `max_rel_diff = 0.000000` passing `±1%`; historical 3-area/5-area results remain version-conditioned on `jaxfne==0.5.17`).
 - **Holds / Blockers:** `OGLO5_CONF_SEEDS_8`, `DMS_LOCKED_SEEDS_8`, `FOURGLO_LOCKED_SEEDS_8` locked; `/mnt/f/nwb-omission` firewalled; `D-OM-1..3` rulings.
 
 ## Layout

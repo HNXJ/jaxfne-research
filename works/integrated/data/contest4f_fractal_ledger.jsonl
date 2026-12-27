@@ -1,0 +1,6 @@
+{"downstream_mean_delta_e_hz": 0.26234567901234573, "genome_bytes": 1645, "max_ff_ratio_d4_over_d3": 1.9332525167881465, "n_gates_passed": 6, "name": "K0_C4E_J5_NoEPV_Baseline", "passed": false}
+{"downstream_mean_delta_e_hz": 0.35493827160493846, "genome_bytes": 1645, "max_ff_ratio_d4_over_d3": 1.8163456740900998, "n_gates_passed": 6, "name": "K1_J5_LocalEPV36_w008", "passed": false}
+{"downstream_mean_delta_e_hz": 0.18518518518518548, "genome_bytes": 1753, "max_ff_ratio_d4_over_d3": 2.435887282562551, "n_gates_passed": 5, "name": "K2_J5_InterEPV36_w004", "passed": false}
+{"downstream_mean_delta_e_hz": 0.24691358024691365, "genome_bytes": 1752, "max_ff_ratio_d4_over_d3": 1.6708162211572484, "n_gates_passed": 5, "name": "K3_J5_InterEPV36_w010", "passed": false}
+{"downstream_mean_delta_e_hz": 0.49382716049382736, "genome_bytes": 1753, "max_ff_ratio_d4_over_d3": 2.1682459694725966, "n_gates_passed": 6, "name": "K4_J5_BothEPV36_w008_004", "passed": false}
+{"downstream_mean_delta_e_hz": 0.20061728395061737, "genome_bytes": 1752, "max_ff_ratio_d4_over_d3": 2.0497085182309838, "n_gates_passed": 5, "name": "K5_J5_BothEPV36_w012_010", "passed": false}

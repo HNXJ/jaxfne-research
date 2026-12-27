@@ -1,0 +1,167 @@
+{
+  "schema": "fixation_oglo_0519_10seed_reproducibility_v1",
+  "work": "fixation-oglo",
+  "arm": "A7_S6F_A3_SOA1200",
+  "soa_ms": 1200.0,
+  "dt_ms": 5.0,
+  "n_tr": 30,
+  "jaxfne_version": "0.5.19",
+  "jax_version": "0.10.2",
+  "platform": "cpu",
+  "jax_platforms_env": "cpu",
+  "empirical_omission_data_accessed": false,
+  "use_is_stim_flag": false,
+  "seeds": [
+    1001,
+    1002,
+    1003,
+    1004,
+    1005,
+    1006,
+    1007,
+    1008,
+    1009,
+    1010
+  ],
+  "batch_elapsed_s": 17.452473629964516,
+  "batch_metrics": {
+    "soa_s": 1.2,
+    "dt_ms": 5.0,
+    "scale_n": 1.0,
+    "t_hat_mean_s": 1.194999098777771,
+    "t_hat_rel_bias_pct": -0.41674176851907996,
+    "selectivity_mean": 0.508508228443977,
+    "pfc_o_temp_delay_hz_mean": 1.7078163275983598,
+    "pfc_o_ident_hz_mean": 4.213231206387281,
+    "p4_intact_pfc_e_hz_mean": 6.682359668455497,
+    "all_finite": true
+  },
+  "summary": {
+    "selectivity": {
+      "n": 10,
+      "mean": 0.508508228443977,
+      "sd": 0.014508310774436425,
+      "se": 0.0045879307048780505,
+      "ci95_low": 0.49812960813777785,
+      "ci95_high": 0.5188868487501762,
+      "min": 0.49165148591053565,
+      "max": 0.5199185924883932,
+      "n_positive": 10
+    },
+    "pfc_o_temp_delay_hz": {
+      "n": 10,
+      "mean": 1.7078163275983598,
+      "sd": 0.055511705186212255,
+      "se": 0.017554342518821216,
+      "ci95_low": 1.6681056459321997,
+      "ci95_high": 1.7475270092645199,
+      "min": 1.6169304372094295,
+      "max": 1.7833388419614895,
+      "n_positive": 10
+    },
+    "pfc_o_ident_hz": {
+      "n": 10,
+      "mean": 4.213231206387281,
+      "sd": 2.938303861323119,
+      "se": 0.9291732659448586,
+      "ci95_low": 2.111295247402679,
+      "ci95_high": 6.315167165371883,
+      "min": 0.26977169149451696,
+      "max": 8.778562610182497,
+      "n_positive": 10
+    }
+  },
+  "per_seed": [
+    {
+      "seed": 1001,
+      "selectivity": 0.5195871817779348,
+      "pfc_o_temp_delay_hz": 1.7833388419614895,
+      "pfc_o_ident_hz": 0.26977169149451696
+    },
+    {
+      "seed": 1002,
+      "selectivity": 0.5196904184300177,
+      "pfc_o_temp_delay_hz": 1.6971616760668935,
+      "pfc_o_ident_hz": 3.7432855155732896
+    },
+    {
+      "seed": 1003,
+      "selectivity": 0.5199185924883932,
+      "pfc_o_temp_delay_hz": 1.7161170576457625,
+      "pfc_o_ident_hz": 8.208682233923012
+    },
+    {
+      "seed": 1004,
+      "selectivity": 0.49165148591053565,
+      "pfc_o_temp_delay_hz": 1.6543925521439977,
+      "pfc_o_ident_hz": 1.1997450078527139
+    },
+    {
+      "seed": 1005,
+      "selectivity": 0.5197582709365007,
+      "pfc_o_temp_delay_hz": 1.7583918994002872,
+      "pfc_o_ident_hz": 3.150147165523636
+    },
+    {
+      "seed": 1006,
+      "selectivity": 0.5196400173149865,
+      "pfc_o_temp_delay_hz": 1.7183105010014996,
+      "pfc_o_ident_hz": 1.1278603545493544
+    },
+    {
+      "seed": 1007,
+      "selectivity": 0.49165148591053565,
+      "pfc_o_temp_delay_hz": 1.7266000284420118,
+      "pfc_o_ident_hz": 8.778562610182497
+    },
+    {
+      "seed": 1008,
+      "selectivity": 0.49165148591053565,
+      "pfc_o_temp_delay_hz": 1.6415136734975704,
+      "pfc_o_ident_hz": 6.0795612376597195
+    },
+    {
+      "seed": 1009,
+      "selectivity": 0.49165148591053565,
+      "pfc_o_temp_delay_hz": 1.6169304372094295,
+      "pfc_o_ident_hz": 5.578516974217361
+    },
+    {
+      "seed": 1010,
+      "selectivity": 0.5198818598497935,
+      "pfc_o_temp_delay_hz": 1.765406608614656,
+      "pfc_o_ident_hz": 3.996179272896714
+    }
+  ],
+  "repeat_run_check": {
+    "seed": 1001,
+    "tolerance_pct": 1.0,
+    "tolerance_frac": 0.01,
+    "elapsed_s": 13.404181245015934,
+    "run_1": {
+      "t_hat_mean_s": 1.1949992179870605,
+      "selectivity_mean": 0.5195872556825203,
+      "pfc_o_temp_delay_hz_mean": 1.783339082565572,
+      "pfc_o_ident_hz_mean": 0.2697722981373467,
+      "p4_intact_pfc_e_hz_mean": 6.633819448800734
+    },
+    "run_2": {
+      "t_hat_mean_s": 1.1949992179870605,
+      "selectivity_mean": 0.5195872556825203,
+      "pfc_o_temp_delay_hz_mean": 1.783339082565572,
+      "pfc_o_ident_hz_mean": 0.2697722981373467,
+      "p4_intact_pfc_e_hz_mean": 6.633819448800734
+    },
+    "rel_diff": {
+      "t_hat_mean_s": 0.0,
+      "selectivity_mean": 0.0,
+      "pfc_o_temp_delay_hz_mean": 0.0,
+      "pfc_o_ident_hz_mean": 0.0,
+      "p4_intact_pfc_e_hz_mean": 0.0
+    },
+    "max_rel_diff": 0.0,
+    "passed": true
+  },
+  "all_finite": true,
+  "passed": true
+}
