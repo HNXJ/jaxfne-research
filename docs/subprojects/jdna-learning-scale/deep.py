@@ -84,6 +84,7 @@ def run(arm: str, seed: int, folder: Path, levels: int, stop: int | None, halt: 
             x = dr.settle(fz, tr.copy(st))
             part.update(free=dr.short(s1.watch(fz, tr.copy(x))), x=jax.tree.map(np.asarray, x), n=0, ms=0,
                         probe={"A": [], "C": [], "sham": [], "onset_ms": {"A": [], "C": [], "sham": []}})
+            del x  # frees its GPU memory; the pieces below load their own copy
             keep(part)
         while part["n"] < len(trials):
             some, end = trials[part["n"]:part["n"] + CHUNK], []

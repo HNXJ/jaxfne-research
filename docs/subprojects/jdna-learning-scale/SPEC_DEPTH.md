@@ -177,9 +177,9 @@ the test may end early once two of the four networks have failed.
 
 **Cost.** About 2.5 h per network on the GPU alone, longer when it is shared; 3 to 4 GB of its memory (a state takes 1 GB, and a readout holds three).
 
-**Amendment, 2026-12-27, after the first readout of the first network.** The runs began at commit `22a25ef0`. On the shared GPU the readout before learning of "paired 95" took about an hour, and a job here is stopped after 2 h. A stage with learning and a readout may
-not fit, and the program saved only between stages. It now also saves inside a stage: after the learning, after the sd, and after every 8 cues of a readout, which stays one continuous run. At 4 levels, on the CPU, a run stopped at every one of these saves gives the same file as an
-unbroken run. All networks start again from the new commit, "paired 95" too, and its readout before learning must equal the one seen, which was: sd 0.16 Hz, E 5.05 Hz, PV 19.59 Hz, B 0.05 Hz, D -0.01 Hz, bytes 0.005. No readout after
+**Amendment, 2026-12-27, after the first readout of the first network.** The runs began at commit `22a25ef0`. On the shared GPU the readout before learning of "paired 95" took about an hour, and a job here is stopped after 2 h. The program saved only between stages, and the first job was
+stopped during the stage of the learning; nothing of that stage was saved or seen. It now also saves inside a stage: after the learning, after the sd, and after every 8 cues of a readout, which stays one continuous run. Before the runs start again, a run at 4 levels on the CPU that is stopped at every one of these saves must give the same file as an
+unbroken run, and the same numbers as the first version. All networks start again from the new commit, "paired 95" too, and its whole record before learning must equal the one seen (`data/depth_test12_first_start.json`); if it does not, nothing else is run until the cause is found and written here. The one seen was: sd 0.16 Hz, E 5.05 Hz, PV 19.59 Hz, B 0.05 Hz, D -0.01 Hz, bytes 0.005. No readout after
 learning had been made. Networks, cues, limits and decision are unchanged.
 
 ## Test 13: 57 inputs per cell and level in the small model (fixed 2026-12-27, before its runs)
