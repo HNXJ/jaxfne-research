@@ -11,11 +11,12 @@ rules fixed before the runs. One of the three passes a limit by only 0.07 Hz, be
 **Since then, in the small model only (2026-12-27).** The small model has 5,184 cells that carry the learned input of a deeper network.
 
 - *Depth.* At 14 levels the old inhibition lets the network burst at first. With a stronger weight from excitatory to inhibitory cells 12 of 12 networks stay quiet and recall.
-- *Memory.* Under the rule of the main result, cues to single groups erase the pair. A second version, which changes a synapse at full speed only after at least two recent spikes of
-  its source cell, keeps 86 to 87 % of the link after 400 single cues in 12 of 12 networks.
+- *Memory.* Under the rule of the main result, cues to single groups erase the pair. A second version changes a synapse at full speed only after at least two recent spikes of
+  its source cell, and has a ceiling of 4 bytes instead of 5. It keeps 86 to 87 % of the link after 400 single cues in 12 of 12 networks. That is slower forgetting, not permanent memory, and the test cannot
+  say which of the two changes does the work.
 
-**What is not shown.** No network with all 14 levels built has been tested yet (test 12, rules fixed, is to do this), and the second version of the rule has not been tested at size. Noisy input,
-more than 32 s and more than one learned input per cell and level were not tested. The rule is of a known type (instar).
+**What is not shown.** The main result rests on one genome, one size and three paired networks. No network with all 14 levels built has been tested yet (test 12, rules fixed, is to do this), and the second version of the rule has not been tested at size. Noisy input,
+more than 32 s without cues, more than 400 single cues and more than one learned input per cell and level were not tested. A second stored pair was read once, without a limit set for it (test 11). The rule is of a known type (instar).
 
 | Step | Verdict by its own rule |
 |---|---|

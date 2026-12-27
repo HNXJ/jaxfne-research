@@ -186,7 +186,7 @@ level and each input 1/57 as strong, quiet and able to recall?
 
 **Seen before** (`exploratory/`, development seeds 1 to 3, up to 8 s, 55 inputs per level, no limits fixed in advance).
 - The setting of test 10 with a spread of the PV current of 10 % had an sd of 1.4 Hz. More spread lowered it, and a higher ceiling c brought B back.
-- Eight settings were tried at 55 inputs. The one chosen had sd 0.71 to 0.77 Hz and B 2.4 to 2.9 Hz in two paired networks, and sd 0.77 to 0.83 Hz in two unpaired ones. With a spread of 20 % one unpaired network of two reached 1.05 Hz. So the margin to the limit of 1 Hz is small.
+- Eight settings were tried at 55 inputs. The one chosen had sd 0.71 to 0.77 Hz and B 2.4 to 2.9 Hz in two paired networks, and sd 0.77 to 0.83 Hz in two unpaired ones. With a spread of 20 % one unpaired network of two reached 1.05 Hz. 0.375 nS with 170 pA, a spread of 20 % and c = 5 also met both limits in two paired networks (sd 0.81 to 0.87 Hz); no unpaired one was run. So the margin to the limit of 1 Hz is small.
 
 The setting was chosen on these results, so they count for nothing here. Not seen: anything with 57 inputs, or after 8 s.
 

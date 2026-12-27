@@ -2,7 +2,7 @@
 
 Unreviewed work in progress. These runs chose settings; they test nothing. They use the small stand-in network
 (5,184 cells carrying the learned input of a deeper network) and development seeds 1 to 3 only. No limit was fixed
-in advance. A preregistered test with new seeds must follow before any of this is reported as a result.
+in advance. Tests 10 and 11 ([SPEC_DEPTH.md](../SPEC_DEPTH.md)) asked two of these questions again with new seeds and fixed limits; everything else here still needs such a test before it is reported as a result.
 
 `runs.json` holds every finished run, including the settings that failed. The programs are the ones that ran, with
 local paths replaced by the words `RESEARCH`, `JAXFNE`, `SCRATCH` and `VENV`; put your own paths back to run them.
@@ -19,7 +19,7 @@ What the five scans showed (sd is the swing of the network's rate; B is the extr
 - With 16 inputs per level at 14 levels, one stabiliser alone was not enough. 0.45 nS together with a 15 % spread of the
   PV current gave sd 0.8 Hz and B 2.4 to 2.6 Hz (one seed). With 55 inputs per level it gave sd 0.8 Hz and B 2.0 to
   2.2 Hz (one seed), so B sits at the limit of the tests.
-- The last two scans stayed at 14 levels and 55 inputs per level, with 0.45 nS and 167 pA. Two or three paired networks per setting:
+- The last two scans stayed at 14 levels and 55 inputs per level. With 0.45 nS and 167 pA, two or three paired networks per setting:
 
   | Spread of the PV current | ceiling c | paired: sd (Hz) | paired: B (Hz) | unpaired: sd (Hz) |
   |---|---|---|---|---|
@@ -29,9 +29,11 @@ What the five scans showed (sd is the swing of the network's rate; B is the extr
   | 20 % | 5.5 | 0.75 to 0.90 | 2.7 to 3.1 | 0.82 to 1.05 |
   | 25 % | 5.5 | 0.71 to 0.77 | 2.4 to 2.9 | 0.77 to 0.83 |
 
-  Only the last row was both below 1 Hz and above 2 Hz in every network, two paired and two unpaired. It was picked from many settings, so it needs a test with new seeds.
-- The rule that needs a source trace of 1.0 did not carry over to 55 inputs per level as it is: with a spread of 20 % and c = 4.5 the A-B byte reached only 1.7 to 1.8 and B 0.9 to 1.0 Hz (two networks).
+  Of these rows only the last had an sd below 1 Hz in every network (two paired, two unpaired) and B above 2 Hz in every paired network. It was picked from many settings, so it needs a test with new seeds.
+  One setting with a weaker weight, 0.375 nS with 170 pA, a spread of 20 % and c = 5, also met both limits in two paired networks (sd 0.81 to 0.87 Hz, B 2.3 to 3.1 Hz); no unpaired network was run.
+- The rule of the next point, which needs a trace of 1.0 in the partner cell, did not carry over to 55 inputs per level as it is: with a spread of 20 % and c = 4.5 the A-B byte reached only 1.7 to 1.8 and B 0.9 to 1.0 Hz (two networks).
 - Full-speed change only when the partner cell's trace is at least 1.0, fading otherwise at 0.003 per spike, and a
   ceiling of 4: after 400 single cues to A, B, C and D in random order (100 each) the A-B bytes, mean of both
   directions, kept 72 to 73 % (present rule: 20 to 21 %), with sd at most 0.7 Hz. B was then 1.7 to 1.8 Hz, below the
   2 Hz of the tests (present rule: 0.6 to 0.8 Hz). Two seeds, 12 levels. Links between groups never paired rose slowly, to 0.2.
+- The same rule at 14 levels with 0.45 nS, a fading rate of 0.001 per spike and a ceiling of 4 kept 86 and 87 % of the A-B bytes, with B 3.3 and 2.8 Hz (two networks). Test 11 uses this setting.
