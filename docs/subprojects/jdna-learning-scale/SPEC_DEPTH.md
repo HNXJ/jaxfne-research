@@ -182,6 +182,11 @@ stopped during the stage of the learning; nothing of that stage was saved or see
 unbroken run, and the same numbers as the first version. All networks start again from the new commit, "paired 95" too, and its whole record before learning must equal the one seen (`data/depth_test12_first_start.json`); if it does not, nothing else is run until the cause is found and written here. The one seen was: sd 0.16 Hz, E 5.05 Hz, PV 19.59 Hz, B 0.05 Hz, D -0.01 Hz, bytes 0.005. No readout after
 learning had been made. Networks, cues, limits and decision are unchanged.
 
+**The repeated record, 2026-12-27, before any readout after learning.** The runs started again at commit `f814eda6`, after the check at 4 levels had passed. The record before learning was not equal in every number, so the test stopped there, as written above. Compared number by number,
+the sd, the rates, all answers and all mean bytes were equal; only the standard deviation of the bytes of 3 of the 15 levels differed, by 1 part in 10 million. All arrays of the two saved states, the weights among them, were the same byte for byte. The cause: the GPU's 32-bit standard deviation of
+the same stored weights takes one of two neighbouring values, always the same one within a process, but not from one process to the next. In ten fresh processes with 300 repeats each, both values appeared for each of the three levels; five of the processes ran beside another load on the GPU, which made no clear difference. Why a process gets one or the other was not traced (probably how the
+sum is compiled). The network itself repeated exactly, and these standard deviations play no part in any limit. The runs therefore go on from the saved state, at the same commit.
+
 ## Test 13: 57 inputs per cell and level in the small model (fixed 2026-12-27, before its runs)
 
 **Question.** A network of 14 levels has 18 million plastic synapses with one learned input per cell and level. A billion needs 57. Does the rule with a resting weight keep a network with the learned input of 14 levels, 57 inputs per
