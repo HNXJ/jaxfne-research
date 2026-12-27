@@ -114,6 +114,23 @@ def test_stage5c_receipts_if_present() -> None:
         assert abs(d["rate_match_n_ctx_minus_no_osc"]) < 0.005
         assert len(d["val_arms"]) == 8
 
+    r5c4 = REPO_ROOT / "results" / "jdna_learn_stage5c4_qwen15b_val_v3.json"
+    if r5c4.exists():
+        d = json.loads(r5c4.read_text(encoding="utf-8"))
+        assert d["schema"] == "jomission.jdna_learn.stage5c4_qwen15b_val_v3.v1"
+        assert d["split_fitted"] == "DEV"
+        assert d["split_evaluated"] == "VAL"
+        assert d["seal_test_accessed"] is False
+        assert d["conf_seeds_accessed"] is False
+        assert d["empirical_omission_data_accessed"] is False
+        assert d["theorem1_real_llm"]["exact_identity"] is True
+        assert d["benign_perplexity"]["all_positions"] is True
+        assert d["benign_perplexity"]["zero_harm_diff"] == 0.0
+        assert d["benign_perplexity"]["hook_measurably_active"] is True
+        assert d["benign_perplexity"]["within_1pct"] is True
+        assert abs(d["rate_match_n_ctx_minus_no_osc"]) < 0.005
+        assert len(d["val_arms"]) == 8
+
 
 def test_prompt_templates_zero_oracle() -> None:
     sb = generate_suite_b("DEV", n_items=4)
@@ -162,3 +179,61 @@ def test_stage5ab_receipt_if_present() -> None:
     assert r["theorem1_real_llm"]["exact_identity"] is True
     assert r["theorem1_real_llm"]["zero_harm_max_abs_diff"] == 0.0
     assert r["theorem1_real_llm"]["probe_within_eps_bound"] is True
+
+
+def test_attach_hf_cortical_hooks_all_positions() -> None:
+    import pytest
+
+    torch = pytest.importorskip("torch")
+    from jomission.jdna_learn.local_llm_hook import attach_hf_cortical_hooks
+
+    class _FakeLayer:
+        def __init__(self) -> None:
+            self._hooks = []
+
+        def register_forward_hook(self, fn):
+            self._hooks.append(fn)
+
+            class _Handle:
+                def remove(inner_self) -> None:
+                    self._hooks.remove(fn)
+
+            return _Handle()
+
+        def forward(self, x):
+            out = x
+            for fn in list(self._hooks):
+                out = fn(self, (x,), out)
+            return out
+
+    class _FakeInner:
+        def __init__(self) -> None:
+            self.layers = [_FakeLayer(), _FakeLayer()]
+
+    class _FakeModel:
+        def __init__(self) -> None:
+            self.model = _FakeInner()
+
+        def __call__(self, x):
+            h = self.model.layers[0].forward(x)
+            return self.model.layers[1].forward(h)
+
+    model = _FakeModel()
+    x = torch.linspace(-0.5, 0.5, 1 * 5 * 16, dtype=torch.float32).reshape(1, 5, 16)
+    base = model(x)
+
+    # alpha_l = 0.0 => exact 0.0 zero-harm across all positions.
+    hz = {0: JDNACorticalHook(CorticalHookConfig(d_model=16, rank_r=4, alpha_l=0.0))}
+    hz[0].enable_probe_readout(scale=0.1)
+    with attach_hf_cortical_hooks(model, hz, all_positions=True):
+        out_z = model(x)
+    assert float(torch.max(torch.abs(out_z - base)).item()) == 0.0
+
+    # alpha_l > 0.0, all_positions=True => perturbs positions 0..T-2 (not only last token).
+    hp = {0: JDNACorticalHook(CorticalHookConfig(d_model=16, rank_r=4, alpha_l=0.08, eps_max=0.05))}
+    hp[0].enable_probe_readout(scale=0.05)
+    with attach_hf_cortical_hooks(model, hp, all_positions=True) as tel:
+        out_p = model(x)
+    assert len(tel) == 5
+    diff_prefix = float(torch.max(torch.abs(out_p[:, :-1, :] - base[:, :-1, :])).item())
+    assert diff_prefix > 0.0

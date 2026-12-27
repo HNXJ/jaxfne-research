@@ -4024,6 +4024,11 @@
    "path": "results/jdna_learn_stage5c3_qwen15b_val_v2.json",
    "blob": "0f3e4bab859b980d5a4bfef8c4964cb4c0c74eb0",
    "sealed_in": "dbb8d919"
+  },
+  {
+   "path": "results/jdna_learn_stage5c4_qwen15b_val_v3.json",
+   "blob": "ce15ed519c33f722f5d1a8d0e9bfed39c178d9b0",
+   "sealed_in": "b33413e8"
   }
  ]
 }
