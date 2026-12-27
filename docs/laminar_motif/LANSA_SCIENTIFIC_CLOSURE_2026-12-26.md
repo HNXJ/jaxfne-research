@@ -92,13 +92,13 @@ P21 R1, R2 and R4 use one setting: 1.75 mm, published cable lengths, pia at −0
 - **Animals.** The maps hold 11 areas and no variation between animals or sessions.
 - **The exact depth scale of each recording.** The axis is a proportion, and thickness is not given with the maps. That its zero is the middle of layer 4 is inferred from the source, not checked in the data.
 - **Dendrites as one unbranched cable.** Basal and oblique dendrites need reconstructed macaque cells, which would be a new model.
-- **Superficial theta.** Slow feedback and somatic h-current did not produce it. The passive model's median over geometries reaches at most 0.06 of the recorded 0.10. At 1.75 mm with cables ended at −0.60 and the pial reference it is 0.00 to 0.03, from none to about 30%. The paper should report it as present in the data and not reproduced.
+- **Superficial theta.** Slow feedback and somatic h-current did not produce it. The passive model's median over geometries reaches at most 0.06 of the recorded 0.10. With macaque counts at 1.75 mm, cables ended at −0.60 and the pial reference it is 0.00 to 0.03, from none to about 30%. The paper should report it as present in the data and not reproduced.
 
 ## 4. What this does to the central contribution
 
 Proposed central statement:
 
-> In a cortical column model with macaque cell densities, uncoupled synaptic noise seen through a softened point operator and a pial reference already gives the deep alpha/beta profile in every geometry tested, and the superficial gamma profile in all but one setting (a 1.0 mm cortex with dendrites ended at −0.60). With a finite line source the alpha/beta sign changes with geometry, depth scale and probe position. Matching the two gradients therefore does not by itself identify a recurrent or oscillatory mechanism.
+> In a cortical column model with macaque cell densities, uncoupled synaptic noise seen through a softened point operator and a pial reference already gives the deep alpha/beta profile in every geometry tested, and the superficial gamma profile too, except in a 1.0 mm cortex with superficial dendrites ended at −0.60. With a finite line source the alpha/beta sign changes with geometry, depth scale and probe position. Matching the two gradients therefore does not by itself identify a recurrent or oscillatory mechanism.
 
 This is narrower than the claim in v6.1 and better supported: it rests on 20 to 60 geometries per setting instead of one, and says which measurement choices the result depends on. It applies to this model. The last sentence needs only that a passive source can give both gradients in some admissible settings, which the point-operator results show.
 
