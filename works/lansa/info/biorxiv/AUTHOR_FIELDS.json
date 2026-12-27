@@ -7,7 +7,7 @@
   "funding": "",
   "competing_interests": "",
   "ai_use_approved": true,
-  "ai_use": "This work was performed extensively through multi-agent workflows with JaxFNE (simulation) and OCMA (research protocol). The authors asked the research question, drafted the initial mathematical and biophysical ideas, and set the research plan and directions. AI agents (mainly Claude; also Gemini, DeepSeek and OpenAI models) followed and elaborated that plan, and helped write and run the code, analyze the results, organize the run records, write the formal proofs, draw the figures and draft the text. Separate agents reviewed, criticized and validated code, results, run records and the manuscript, and checked reproducibility. The authors take responsibility for all content.",
+  "ai_use": "This work was performed extensively through multi-agent workflows with JaxFNE (simulation) and OCMA (research protocol). The authors asked the research question, drafted the initial mathematical and biophysical insights, and set the research plan and directions. AI agents (mainly Claude; also Gemini, DeepSeek and OpenAI models) followed and elaborated that plan, and helped write and run the code, analyze the results, organize the run records, write the formal proofs, draw the figures and draft the text. Separate agents reviewed, criticized and validated code, results, run records and the manuscript, and checked reproducibility. The authors take responsibility for all content.",
   "author_contributions": "",
   "acknowledgements": "",
   "licence": "CC BY",
