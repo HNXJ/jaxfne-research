@@ -5,7 +5,7 @@ Every work lives in one folder (`works/<work>/`) containing `paper/`, `info/`, `
 
 | Work | Series | Status | Latest Score |
 | --- | :---: | --- | --- |
-| [`lansa/`](lansa/README.md) | `S1` | Reviewed v6.1 (`fc99b63e`), HN's choice for bioRxiv (2026-12-25) | Historical v6: qualified (`a540020a` / `v6.1` at `fc99b63e`) |
+| [`lansa/`](lansa/README.md) | `S1` | v6.2, corrected on HN's word (2026-12-27); HN has not read it yet; not submitted | Historical v6: qualified (`a540020a` / `v6.1` at `fc99b63e`) |
 | [`lansa-scz/`](lansa-scz/README.md) | `S2` | QUALIFIED (`jaxfne==0.5.19` 10-seed verified, 10 pp.) | **94/100** (critic `b39c1cce` `VERDICT: ACCEPT`; `10/10` unanimous, repeat `max_rel_diff = 0.0`) |
 | [`propofol/`](propofol/README.md) | `S3` | v8 QUALIFIED DRAFT (`jaxfne==0.5.19` 10-seed CPU verified, `PROPOFOL-SESSION-CI` done, 24 pp., Figs. 1-17) | **86/100** manuscript (`968e0b39` `ACCEPT`; `R1-R4` external data blocked); **96/100** `PROPOFOL-SESSION-CI` (`8c7cfd12` `ACCEPT`; `n_eff=15` `EC_50` `[2.585, 8.000]`, session-cluster `[4.253, 5.836]`, `n=15` PAC null `0/5` Holm) |
 | [`fixation-glo/`](fixation-glo/README.md) | `S4a` | FROZEN (`2f8b1ac9`, 25/25 SHA-256 manifest, 15 pp.) | Unscored post-freeze (stale pre-overhaul: 77.3 at `0eb0d40`) |

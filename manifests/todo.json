@@ -295,7 +295,7 @@
      "results/lansa_divergence/lansa_herrera_reconstruction_v1.json"
     ],
     "downstream_unlock": [],
-    "progress": "LANSA v6.1 (fc99b63e) is the text for bioRxiv (HN 2026-12-25), in works/lansa/paper, pinned by its PUBLICATION_MANIFEST.json and tests/test_lansa_biorxiv_package.py; HN reads it and uploads (OPEN-81). It corrects v6 (owner 2026-12-22, b8d9aca7), which is in git history only. Earlier: dev@d0eb836 (jaxfne 0.5.17): LANSA v5 frozen at 94/100; P11-P15 closed (superficial theta, interareal theta/loop theory, factorial/OCMA triad, NMDA kinetics, closure); Phases 1-7 sealed through 8ed4488",
+    "progress": "LANSA v6.2, the correction of v6.1 that HN asked for (2026-12-27), is in works/lansa/paper, pinned by its PUBLICATION_MANIFEST.json and tests/test_lansa_biorxiv_package.py; HN reads it and uploads (OPEN-81). v6 (owner 2026-12-22, b8d9aca7) and v6.1 (0c97f303) are in git history only. Earlier: dev@d0eb836 (jaxfne 0.5.17): LANSA v5 frozen at 94/100; P11-P15 closed (superficial theta, interareal theta/loop theory, factorial/OCMA triad, NMDA kinetics, closure); Phases 1-7 sealed through 8ed4488",
     "retired_because": ""
    },
    {

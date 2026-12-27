@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the LANSA v6.1 main PDF for bioRxiv: the pinned manuscript plus HN's author fields and archive DOI.
+"""Build the LANSA v6.2 main PDF for bioRxiv: the pinned manuscript plus HN's author fields and archive DOI.
 
 Reads works/lansa/info/biorxiv/AUTHOR_FIELDS.json and refuses to build while a required
 field is blank or the author list is provisional. The folder works/lansa/paper/ is only read. Nothing is uploaded.
@@ -106,9 +106,9 @@ def main() -> int:
     if blanks:
         print("NOT BUILT. Blank or provisional in AUTHOR_FIELDS.json:\n  " + "\n  ".join(blanks))
         return 1
-    build(f, PACKAGE / "upload" / "LANSA_v6_1_main.pdf")
-    shutil.copyfile(SOURCE / "supplement.pdf", PACKAGE / "upload" / "LANSA_v6_1_supplement.pdf")
-    print(f"built {PACKAGE / 'upload' / 'LANSA_v6_1_main.pdf'}; read it through before uploading")
+    build(f, PACKAGE / "upload" / "LANSA_v6_2_main.pdf")
+    shutil.copyfile(SOURCE / "supplement.pdf", PACKAGE / "upload" / "LANSA_v6_2_supplement.pdf")
+    print(f"built {PACKAGE / 'upload' / 'LANSA_v6_2_main.pdf'}; read it through before uploading")
     return 0
 
 

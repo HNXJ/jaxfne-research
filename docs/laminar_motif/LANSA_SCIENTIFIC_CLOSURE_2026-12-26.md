@@ -1,6 +1,6 @@
 # LANSA: what can still be resolved, what cannot, and what the paper should say
 
-2026-12-26, for HN; network check (`P21`) added 2026-12-27. Text examined: v6.1 (`fc99b63e`). The manuscript is not changed; proposed text is in section 5.
+2026-12-26, for HN; network check (`P21`) added 2026-12-27. Text examined: v6.1 (`fc99b63e`). Section 5 was applied in v6.2 on 2026-12-27, on HN's word; line numbers below are those of v6.1 (`0c97f303`).
 
 Independent reviews rejected earlier drafts of this report because they claimed more than the stored results show. The second said that the reference decides the alpha/beta profile first, and that passive noise gives both gradients whenever the reference is superficial. Neither holds in general. This version replaces them.
 
@@ -105,7 +105,7 @@ Five seeds (1001 to 1005). Soma positions, wiring and input differ between seeds
 
 P21's `r_gm40` for this seed is the lowest of the six, and the stored P18 value lies above all of them. The largest difference between two draws is 0.21, against a gap of 0.30 to P18. Six draws are too few to say whether the stored value is unusual. The mean of seven probes varies less (SD 0.05 for `r_gm40`, 0.02 for SSIM).
 
-For v6.1 this means: the P18 scores of single seeds should not be quoted as reproducible on another system; whether they repeat on their own was not tested. The means over the three seeds move less: stored and recomputed, `r_ab` is 0.94 and 0.93, `r_gm40` 0.37 and 0.31 and SSIM 0.35 and 0.33. R0 stays failed, and no result of P21 rests on a comparison with P18.
+For v6.1 this means: the P18 scores of single seeds should not be quoted as reproducible on another system; whether they repeat on their own system was not tested. The means over the three seeds move less: stored and recomputed, `r_ab` is 0.94 and 0.93, `r_gm40` 0.37 and 0.31 and SSIM 0.35 and 0.33. R0 stays failed, and no result of P21 rests on a comparison with P18.
 
 **R3 fails at 0.05 ms.** The declared rule: "A1 and A05 against A: mean rates within 10% per population, and paired score differences below 0.05 in size." A uses 0.2 ms. The collecting script applies the second part to the mean of the paired differences.
 
