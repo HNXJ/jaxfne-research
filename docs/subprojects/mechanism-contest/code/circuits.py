@@ -34,7 +34,8 @@ def wiring(seed: int):
 def run_batch(circuits: list[dict], protocol: list[tuple[float, float]], noise_seed: int) -> np.ndarray:
     """Simulate ``circuits`` under ``protocol`` = [(pA into E, pA into I), ...], one entry per 250 ms.
 
-    Each circuit is a dict with the keys of ``PARAMS`` and ``wiring_seed``. Returns the spike counts of the recorded cells in
+    Each circuit is a dict with the keys of ``PARAMS`` and ``wiring_seed``; an optional ``ext_i_hz`` gives the inhibitory cells a
+    background rate of their own. Returns the spike counts of the recorded cells in
     1 ms bins, uint8 ``[circuit, chunk, ms, cell]``; the first OBS_E cells are excitatory.
     """
     n_c = len(circuits)
@@ -54,7 +55,8 @@ def run_batch(circuits: list[dict], protocol: list[tuple[float, float]], noise_s
     b_vec = np.where(is_e, np.repeat([p["b_pA"] for p in circuits], N), 0.0)
     params = params._replace(**{f: jnp.asarray(getattr(params, f), jnp.float32) for f in params._fields if f != "labels"})
     params = params._replace(b_pA=jnp.asarray(b_vec, jnp.float32))
-    ext_hz = np.repeat([p["ext_hz"] for p in circuits], N).astype(np.float32)
+    ext_hz = np.where(is_e, np.repeat([p["ext_hz"] for p in circuits], N),
+                      np.repeat([p.get("ext_i_hz", p["ext_hz"]) for p in circuits], N)).astype(np.float32)
     n_steps = int(round(CHUNK_MS / DT_MS))
     fixed = dict(
         n_steps=n_steps, dt_ms=DT_MS,

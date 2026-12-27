@@ -57,7 +57,8 @@ def fp_ref(s, model=None):
 
     fp = B.fp_tables(s)
     tag = scale_tag(s)
-    geo = json.load(open(f"results/s7_geometry_s{tag}.json"))
+    with open(f"results/s7_geometry_s{tag}.json", encoding="utf-8") as fh:
+        geo = json.load(fh)
     root = geo["cortical"][0]
     wE_star = float(np.mean([fp["wpath"][t] for t in ("EE", "EPV", "ESST", "EVIP")]))
     if model is not None:

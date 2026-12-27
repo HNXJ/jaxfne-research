@@ -1,0 +1,32 @@
+# Learning at scale: does a circuit grown from a small genome still learn when it is large?
+
+A JDNA (genome) is a short JSON text that a compiler grows into a circuit of spiking cells; every added level doubles the circuit. The genomes of the
+[first contest](../jdna-contest/README.md) learn a pair of groups at 1,296 cells and lose reliable recall in larger networks. This study asks why, and what
+learning rule keeps a large network both quiet and able to recall. All results are simulations; nothing here is a model of a brain.
+
+**Main result (2026-12-26).** With a learning rule that has a resting weight, a genome of 448 bytes grows a network of 331,776 cells and 6.2 million synapses that
+learns the pair A-B, recalls it with 2.65 to 2.93 Hz, stays quiet, and holds its weights for 32 s with plasticity on. None of the three paired networks and two unpaired controls failed under
+rules fixed before the runs. One of the three passes a limit by only 0.07 Hz, because the baseline before learning was noisy; a secondary reading with a new baseline agrees.
+
+**What it does not show.** One genome, one size, three paired networks, 32 s. Cues to single groups erase the pair within 60 s. Deeper networks, where the learned
+input grows while inhibition stays fixed, noisy input and several stored pairs were not tested. The rule is of a known type (instar).
+
+| Step | Verdict by its own rule |
+|---|---|
+| Stage 1: why recall fails with size | the number of learned inputs per cell, one per level, drives a common rhythm near 4 Hz: supported |
+| Stage 2: screen of candidate genomes | none eligible |
+| Three learned levels only | supported on development seeds |
+| Tests 1 to 3: one link alone; no loop; inhibition added to frozen copies | undetermined; passed; undetermined |
+| Test 4: learning with fixed local inhibition | refuted, 0 of 3 |
+| Test 5: the same with long gaps between cues | recall supported; the cause of the failure of test 4 stays open |
+| Test 6: 8 s more of plasticity | undetermined; at the inhibition used in training all three networks burst |
+| Test 7: the new rule, small model | undetermined, 4 of 6 |
+| Test 8: again with a better baseline, new seeds | supported, 12 of 12 |
+| Test 9: the new rule at 331,776 cells | supported, 3 of 3 paired, no failure in 2 unpaired controls |
+
+## Files
+
+- [RESULTS.md](RESULTS.md): every result with its limits. [SPEC.md](SPEC.md): questions, predictions and rules, each written before its runs.
+- [slides/learning_so_far.pdf](slides/learning_so_far.pdf): 17 slides that explain the study from the start.
+- `genomes/`, `data/` (raw numbers), and the programs (`*.py`, `surrogate.c`).
+- [PROVENANCE.md](PROVENANCE.md): where the files come from, which commit fixed which rules, and how to run them here.

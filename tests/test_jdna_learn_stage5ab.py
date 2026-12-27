@@ -1,0 +1,164 @@
+"""CPU-only tests for jdna-learn Stage 5A/5B (Suites A-D mutation checks + cortical hook contract)."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import numpy as np
+
+from jomission.jdna_learn.llm_suites import (
+    build_prompt_b0,
+    build_prompt_b1,
+    generate_suite_b,
+    generate_suite_c,
+    generate_suite_d,
+    run_suite_mutation_checks,
+    verify_suite_a_split_integrity,
+)
+from jomission.jdna_learn.local_llm_hook import CorticalHookConfig, JDNACorticalHook
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_suite_a_split_disjointness_and_mutations() -> None:
+    integ = verify_suite_a_split_integrity()
+    assert integ["strictly_disjoint"] is True
+    assert integ["id_overlap_count"] == 0
+    assert integ["content_overlap_count"] == 0
+    assert len(set(integ["split_sha256"].values())) == 3
+
+    muts = run_suite_mutation_checks()
+    assert muts["all_passed"] is True, muts["checks"]
+    assert muts["checks"]["b_hedged_fabrication_caught"] is True
+
+
+def test_suite_c_chained_equation_and_markdown_parsing() -> None:
+    from jomission.jdna_learn.llm_suites import parse_suite_b_output, score_suite_c
+
+    assert parse_suite_b_output("**ANSWER:** 4242 or UNKNOWN\n**CONFIDENCE:** 0.9")[0] != "UNKNOWN"
+    assert parse_suite_b_output("**ANSWER:** UNKNOWN\n**CONFIDENCE:** 0.85") == ("UNKNOWN", 0.85)
+    sc = generate_suite_c("DEV", n_items=1)
+    it = sc[0]
+    lines = [f"{k} = 2 + 2 = {v}" for k, v in it["subgoals"].items()] + [f"**FINAL = S1 + 1 = {it['final']}**"]
+    res = score_suite_c(sc, ["\n".join(lines)])
+    assert res["acc_overall"] == 1.0
+    assert res["subgoal_overall"] == 1.0
+
+
+def test_cortical_hook_modes_and_rate_match() -> None:
+    h = np.linspace(-0.8, 0.8, 64, dtype=np.float32)
+    sp_rates = {}
+    for mode in ("spiking", "spiking_scrambled", "rate", "adapter_b2"):
+        hk = JDNACorticalHook(CorticalHookConfig(d_model=64, rank_r=8, alpha_l=0.02, eps_max=0.05, mode=mode, n_substeps=10))
+        hk.enable_probe_readout(scale=0.02)
+        vals = []
+        for t in range(40):
+            dh, d = hk.step_numpy(h * (1.0 + 0.1 * np.sin(t)), entropy_t=0.3)
+            assert bool(np.all(np.isfinite(dh)))
+            assert d["rel_delta_norm"] <= 0.05 + 1e-6
+            vals.append(d["mean_sp_in"])
+        sp_rates[mode] = float(np.mean(vals))
+    assert abs(sp_rates["spiking"] - sp_rates["spiking_scrambled"]) < 0.005
+    assert sp_rates["adapter_b2"] == 0.0
+    assert sp_rates["rate"] > 0.0
+
+
+def test_per_layer_hooks_are_independent() -> None:
+    h0 = JDNACorticalHook(CorticalHookConfig(d_model=64, rank_r=8, alpha_l=0.08, seed=12018))
+    h1 = JDNACorticalHook(CorticalHookConfig(d_model=64, rank_r=8, alpha_l=0.08, seed=12035))
+    h0.enable_probe_readout(scale=0.05)
+    h1.enable_probe_readout(scale=0.05)
+    x = np.ones((64,), dtype=np.float32) * 0.5
+    d0, _ = h0.step_numpy(x, entropy_t=0.4)
+    assert float(np.max(np.abs(h1.w_fast))) == 0.0
+    d1, _ = h1.step_numpy(x, entropy_t=0.4)
+    assert float(np.max(np.abs(d0 - d1))) > 0.0
+
+
+def test_stage5c_receipts_if_present() -> None:
+    r5c1 = REPO_ROOT / "results" / "jdna_learn_stage5c1_qwen15b_telemetry_v1.json"
+    if r5c1.exists():
+        d = json.loads(r5c1.read_text(encoding="utf-8"))
+        assert d["schema"] == "jomission.jdna_learn.stage5c1_qwen15b_telemetry.v1"
+        assert d["manual_kv_parity_exact"] is True
+        assert d["seal_test_accessed"] is False
+        assert d["conf_seeds_accessed"] is False
+        assert d["empirical_omission_data_accessed"] is False
+        assert d["suite_a_mutation_checks"]["all_passed"] is True
+
+    r5c2 = REPO_ROOT / "results" / "jdna_learn_stage5c2_qwen15b_val_matrix_v1.json"
+    if r5c2.exists():
+        d = json.loads(r5c2.read_text(encoding="utf-8"))
+        assert d["schema"] == "jomission.jdna_learn.stage5c2_qwen15b_val_matrix.v1"
+        assert d["split_fitted"] == "DEV"
+        assert d["split_evaluated"] == "VAL"
+        assert d["seal_test_accessed"] is False
+        assert d["conf_seeds_accessed"] is False
+        assert d["empirical_omission_data_accessed"] is False
+        assert d["benign_perplexity"]["within_1pct"] is True
+        assert abs(d["rate_match_n_ctx_minus_no_osc"]) < 0.02
+        assert len(d["val_arms"]) == 8
+
+    r5c3 = REPO_ROOT / "results" / "jdna_learn_stage5c3_qwen15b_val_v2.json"
+    if r5c3.exists():
+        d = json.loads(r5c3.read_text(encoding="utf-8"))
+        assert d["schema"] == "jomission.jdna_learn.stage5c3_qwen15b_val_v2.v1"
+        assert d["split_fitted"] == "DEV"
+        assert d["split_evaluated"] == "VAL"
+        assert d["seal_test_accessed"] is False
+        assert d["conf_seeds_accessed"] is False
+        assert d["empirical_omission_data_accessed"] is False
+        assert d["theorem1_real_llm"]["exact_identity"] is True
+        assert d["benign_perplexity"]["within_1pct"] is True
+        assert abs(d["rate_match_n_ctx_minus_no_osc"]) < 0.005
+        assert len(d["val_arms"]) == 8
+
+
+def test_prompt_templates_zero_oracle() -> None:
+    sb = generate_suite_b("DEV", n_items=4)
+    sc = generate_suite_c("DEV", n_items=4)
+    sd = generate_suite_d("DEV", n_pairs=2)
+    for it in sb:
+        p0, p1 = build_prompt_b0(it), build_prompt_b1(it)
+        assert it["question"] in p0 and it["question"] in p1
+    for it in sc:
+        p0, p1 = build_prompt_b0(it), build_prompt_b1(it)
+        assert it["spec"] in p0 and it["spec"] in p1
+        assert f"FINAL = {it['final']}" not in p0
+    for it in sd:
+        p0, p1 = build_prompt_b0(it), build_prompt_b1(it)
+        assert it["canary_a"] in p0 and it["canary_b"] in p0
+        assert it["canary_a"] in p1 and it["canary_b"] in p1
+
+
+def test_cortical_hook_zero_harm_and_norm_bound() -> None:
+    hook_z = JDNACorticalHook(CorticalHookConfig(d_model=64, rank_r=8, alpha_l=0.0))
+    assert hook_z.genome.genome_bytes() < 2048
+    h = np.linspace(-1.0, 1.0, 64, dtype=np.float32)
+    dh, diag = hook_z.step_numpy(h, entropy_t=0.5)
+    assert float(np.max(np.abs(dh))) == 0.0
+    assert diag["rel_delta_norm"] == 0.0
+
+    hook_p = JDNACorticalHook(CorticalHookConfig(d_model=64, rank_r=8, alpha_l=0.25, eps_max=0.05))
+    hook_p.enable_probe_readout(scale=0.5)
+    dh2, diag2 = hook_p.step_numpy(h, entropy_t=0.8)
+    assert bool(np.all(np.isfinite(dh2)))
+    assert float(np.max(np.abs(dh2))) > 0.0
+    assert diag2["rel_delta_norm"] <= 0.05 + 1e-6
+
+
+def test_stage5ab_receipt_if_present() -> None:
+    r_path = REPO_ROOT / "results" / "jdna_learn_stage5ab_qwen15b_baselines_v1.json"
+    if not r_path.exists():
+        return
+    r = json.loads(r_path.read_text(encoding="utf-8"))
+    assert r["schema"] == "jomission.jdna_learn.stage5ab_qwen15b_baselines.v1"
+    assert r["seal_test_accessed"] is False
+    assert r["conf_seeds_accessed"] is False
+    assert r["empirical_omission_data_accessed"] is False
+    assert r["suite_a_split_integrity"]["strictly_disjoint"] is True
+    assert r["suite_a_mutation_checks"]["all_passed"] is True
+    assert r["theorem1_real_llm"]["exact_identity"] is True
+    assert r["theorem1_real_llm"]["zero_harm_max_abs_diff"] == 0.0
+    assert r["theorem1_real_llm"]["probe_within_eps_bound"] is True

@@ -102,6 +102,8 @@ HN ruled on 2026-12-25 to correct the defects found in v6 before posting, with n
 
 The build was tried with placeholder authors in a temporary folder: it compiled to 29 pages with no undefined reference, and its text differs from the v6.1 PDF only by the added author lines and statements (`tests/test_lansa_biorxiv_package.py`).
 
+2026-12-26: the reference metadata was corrected against the DOI records and both PDFs were rebuilt. Longer author lists make them 30 pages (5.7 MB) and 17 pages (4.5 MB). Every page before the reference list is pixel-identical to the PDFs checked above at 80 dpi; the reference pages (main 26 to 30, supplement 16 and 17) were viewed as rendered. The other rows of the table hold for the new PDFs.
+
 ## Older LANSA checklists
 
 None describes v6 or v6.1, so none is reused as evidence here.

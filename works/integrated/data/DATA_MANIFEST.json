@@ -17,5 +17,41 @@
     "synthetic": true,
     "jaxfne_version": "0.5.19",
     "jnwb_version": "0.3.6"
+  },
+  "reproducibility_0519": {
+    "script": "works/integrated/info/reproduce_integrated_10seeds_0519.py",
+    "receipt": "works/integrated/data/integrated_0519_10seed_reproducibility.json",
+    "module": "jomission.integrated.dendritic_pharmacology_v4",
+    "platform": "cpu",
+    "jaxfne_version": "0.5.19",
+    "seeds": [1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009, 1010],
+    "checks_passed": "10/10",
+    "baseline_e_hz_mean": 16.55625,
+    "baseline_pv_hz_mean": 15.3,
+    "ht2a_dipole_ratio_mean": 5.515599949318118,
+    "ht1a_dipole_ratio_mean": 0.9776223821971348,
+    "propofol_dipole_ratio_mean": 0.9004273744788553,
+    "max_kirchhoff_error_nA": 0.0,
+    "repeat_run_seed": 1001,
+    "repeat_run_max_rel_diff": 0.0,
+    "tolerance_pct": 1.0,
+    "all_finite": true,
+    "passed": true
+  },
+  "contest4f_fractal_brains": {
+    "module": "jomission.integrated.fractal_contest4f",
+    "runner": "works/integrated/info/run_contest4f_fractal_brains.py",
+    "receipt": "works/integrated/data/jdna_contest4f_fractal_brains_v6.json",
+    "ledger": "works/integrated/data/contest4f_fractal_ledger.jsonl",
+    "synthesis": "docs/programme/SYNTHESIS_JDNA_CONTEST4F_FRACTAL_BRAINS_V6.md",
+    "jaxfne_version": "0.5.19",
+    "public_seeds": [11401, 11402],
+    "hidden_seeds": [11411, 11463, 11419, 11432, 11488, 11476, 11427],
+    "winner": null,
+    "n_hidden_finalists": 0,
+    "best_public_gates": "6/7",
+    "k1_local_epv_down_dE_hz": 0.35493827160493846,
+    "k4_both_epv_down_dE_hz": 0.49382716049382736,
+    "k3_inter_epv_max_ff_ratio": 1.6708162211572484
   }
 }
