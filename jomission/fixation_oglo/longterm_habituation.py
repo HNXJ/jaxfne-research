@@ -62,6 +62,19 @@ def validate_lthab_dev_seeds(seeds: list[int]) -> None:
                 )
 
 
+def validate_lthab_conf_seeds(seeds: list[int]) -> None:
+    """Validate that seeds belong strictly to the authorized confirmatory registry [12327..12334]."""
+    if not seeds:
+        raise ValueError("laminar-longterm-habituation: confirmatory seeds must be non-empty")
+    allowed = set(LT_HAB_CONF_SEEDS_8_LOCKED)
+    for s in seeds:
+        sv = int(s)
+        if sv not in allowed:
+            raise RuntimeError(
+                f"laminar-longterm-habituation: seed {sv} outside authorized confirmatory set {LT_HAB_CONF_SEEDS_8_LOCKED}"
+            )
+
+
 @dataclass(frozen=True)
 class LongTermHabConfig:
     """Parameters for the 4-timescale continuous 7-area laminar habituation stream."""
@@ -86,6 +99,8 @@ class LongTermHabConfig:
     eta_plast: float = 0.14
     w_max: float = 1.0
     plast_gain_hz: float = 2.4
+    decouple_surprise_baseline: bool = False
+    tau_surp_base_s: float = 20.0
     tau_hdp_s: float = 120.0
     hdp_gain: float = 0.18
     r_setpoint_hz: float = 5.2
@@ -108,6 +123,7 @@ def generate_multiblock_stream(
     trials_per_block: int = 15,
     dt_ms: float = 5.0,
     perturb_every: int = 5,
+    allow_confirmatory: bool = False,
 ) -> tuple[np.ndarray, dict[str, Any]]:
     """Build a continuous non-reset multi-block stimulus stream (531 ms stim / 500 ms delay).
 
@@ -118,11 +134,15 @@ def generate_multiblock_stream(
         trials_per_block: Number of trials per block segment.
         dt_ms: Integration step in ms.
         perturb_every: Insert one unannounced single-slot omission every k trials (0 = none).
+        allow_confirmatory: If True, validate against authorized confirmatory set [12327..12334].
 
     Returns:
         ``(stream, meta)`` where ``stream`` has shape ``(T, 2)`` in ``float32``.
     """
-    validate_lthab_dev_seeds([seed])
+    if allow_confirmatory:
+        validate_lthab_conf_seeds([seed])
+    else:
+        validate_lthab_dev_seeds([seed])
     if n_trials < 1 or trials_per_block < 1:
         raise ValueError("n_trials and trials_per_block must be >= 1")
     rng = np.random.default_rng(int(seed) + 77_000)
@@ -227,6 +247,7 @@ def _make_init_state(seed: int, cfg: LongTermHabConfig) -> tuple[Any, ...]:
         jnp.full((n_f,), 1.0 / n_f, dtype=jnp.float32),       # h_prev
         jnp.full((n_f, n_f), 0.5 / n_f, dtype=jnp.float32),   # w_slow in [0, w_max]
         jnp.float32(0.0),                                     # surprise_tr
+        jnp.float32(0.0),                                     # surp_ema
         jnp.zeros((n_k,), dtype=jnp.float32),                 # hdp_off
         jax.random.PRNGKey(int(seed)),                        # rng
     )
@@ -240,6 +261,7 @@ def run_continuous_lthab_stream(
     arm: str = "Full",
     init_state: tuple[Any, ...] | None = None,
     return_state: bool = False,
+    allow_confirmatory: bool = False,
 ) -> dict[str, Any]:
     """Run one continuous non-reset 4-timescale laminar stream on CPU/JAX.
 
@@ -249,7 +271,10 @@ def run_continuous_lthab_stream(
       - ``"C1_NoPlasticity"``: keeps slow habituation active, freezes w_slow (eta_plast=0).
       - ``"C2_RandomOnly"``: identical dynamics to ``"Full"`` (paired with random_only stream).
     """
-    validate_lthab_dev_seeds([seed])
+    if allow_confirmatory:
+        validate_lthab_conf_seeds([seed])
+    else:
+        validate_lthab_dev_seeds([seed])
     if arm not in ("Full", "C0_FastOnly", "C1_NoPlasticity", "C2_RandomOnly"):
         raise ValueError(f"Unknown arm: {arm!r}")
 
@@ -274,7 +299,9 @@ def run_continuous_lthab_stream(
     dec_ctx = jnp.float32(math.exp(-dt_ms / cfg.tau_ctx_ms))
     dec_hab = jnp.float32(math.exp(-dt_s / cfg.tau_hab_s))
     dec_surp = jnp.float32(math.exp(-dt_ms / 420.0))
+    dec_surp_base = jnp.float32(math.exp(-dt_s / cfg.tau_surp_base_s))
     dec_hdp = jnp.float32(math.exp(-dt_s / cfg.tau_hdp_s))
+    decouple_surp = jnp.float32(1.0 if cfg.decouple_surprise_baseline else 0.0)
     alpha_plast = jnp.float32(plast_active * cfg.eta_plast * (1.0 - math.exp(-1.031 / cfg.tau_plast_s)) * 60.0)
     h_gain = jnp.float32(hab_active * cfg.hab_gain)
     h_max = jnp.float32(cfg.hab_max)
@@ -300,7 +327,7 @@ def run_continuous_lthab_stream(
             (
                 r_e, r_pv, x_std, ctx_p, env_v0,
                 hi, el_s, t_hat, prev_ev, ph_s, n_valid,
-                h_hab, h_prev, w_slow, surp_tr, hdp_off,
+                h_hab, h_prev, w_slow, surp_tr, surp_ema, hdp_off,
                 rng,
             ) = carry
             rng, k_e, k_pv = jax.random.split(rng, 3)
@@ -350,6 +377,10 @@ def run_continuous_lthab_stream(
             h_prev_n = jnp.where(onset_ev, u_norm, h_prev)
             w_slow_n = jnp.where(do_tr, w_cand, w_slow)
             surp_tr_n = jnp.where(onset_ev, surp_onset, surp_tr * dec_surp)
+            surp_ema_n = surp_ema * dec_surp_base + (1.0 - dec_surp_base) * surp_tr_n
+            surp_eff = jnp.where(
+                decouple_surp > 0.5, jnp.maximum(0.0, surp_tr_n - surp_ema_n), surp_tr_n
+            )
 
             n_e_noise = jax.random.normal(k_e, (n_k, 3), dtype=jnp.float32) * noise_sd
             n_pv_noise = jax.random.normal(k_pv, (n_k,), dtype=jnp.float32) * (0.6 * noise_sd)
@@ -373,7 +404,7 @@ def run_continuous_lthab_stream(
                     lo_scale = 1.0 + 0.35 * (kk / max(1, n_k - 1))
 
                 omit_boost = gate_omit * (2.6 if kk == n_k - 1 else (1.1 if kk == n_k - 2 else 0.0))
-                tr_surp_boost = plast_g * hk * surp_tr_n
+                tr_surp_boost = plast_g * hk * surp_eff
                 inh_k = 0.28 * (r_pv[kk] - 5.0)
                 hdp_k = hdp_g * hdp_off[kk]
 
@@ -430,7 +461,7 @@ def run_continuous_lthab_stream(
             next_carry = (
                 r_e_arr, r_pv_arr, x_std_n, ctx_n, env_v0_n,
                 hi_n, el_s_n, t_hat_n, ev0, ph_s_n, n_valid_n,
-                h_hab_n, h_prev_n, w_slow_n, surp_tr_n, hdp_off_n,
+                h_hab_n, h_prev_n, w_slow_n, surp_tr_n, surp_ema_n, hdp_off_n,
                 rng,
             )
             return next_carry, (r_e_arr, r_pv_arr, gate_omit, t_hat_n, h_hab_n, w_slow_n, surp_tr_n)

@@ -50,7 +50,7 @@ OI_PURPLE = "#CC79A7"
 OI_GREY = "#555555"
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-OUT_JSON = ROOT / "results" / "fixation_oglo" / "laminar_longterm_habituation_pilot_v1.json"
+OUT_JSON = ROOT / "works" / "fixation-oglo" / "data" / "laminar_longterm_habituation_pilot_v1.json"
 FIG_DIR = ROOT / "docs" / "subprojects" / "laminar-longterm-habituation" / "figures"
 
 
