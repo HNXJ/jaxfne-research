@@ -2,7 +2,7 @@
 
 Unreviewed work in progress. These runs chose settings; they test nothing. They use the small stand-in network
 (5,184 cells carrying the learned input of a deeper network) and development seeds 1 to 3 only. No limit was fixed
-in advance. Tests 10 and 11 ([SPEC_DEPTH.md](../SPEC_DEPTH.md)) asked two of these questions again with new seeds and fixed limits; everything else here still needs such a test before it is reported as a result.
+in advance. Tests 10, 11 and 13 ([SPEC_DEPTH.md](../SPEC_DEPTH.md)) asked three of these questions again with new seeds and fixed limits; everything else here still needs such a test before it is reported as a result.
 
 `runs.json` holds every finished run, including the settings that failed. The programs are the ones that ran, with
 local paths replaced by the words `RESEARCH`, `JAXFNE`, `SCRATCH` and `VENV`; put your own paths back to run them.
@@ -29,7 +29,7 @@ What the five scans showed (sd is the swing of the network's rate; B is the extr
   | 20 % | 5.5 | 0.75 to 0.90 | 2.7 to 3.1 | 0.82 to 1.05 |
   | 25 % | 5.5 | 0.71 to 0.77 | 2.4 to 2.9 | 0.77 to 0.83 |
 
-  Of these rows only the last had an sd below 1 Hz in every network (two paired, two unpaired) and B above 2 Hz in every paired network. It was picked from many settings, so it needs a test with new seeds.
+  Of these rows only the last had an sd below 1 Hz in every network (two paired, two unpaired) and B above 2 Hz in every paired network. It was picked from many settings; test 13 tried it with new seeds and 57 inputs.
   One setting with a weaker weight, 0.375 nS with 170 pA, a spread of 20 % and c = 5, also met both limits in two paired networks (sd 0.81 to 0.87 Hz, B 2.3 to 3.1 Hz); no unpaired network was run.
 - The rule of the next point, which needs a trace of 1.0 in the partner cell, did not carry over to 55 inputs per level as it is: with a spread of 20 % and c = 4.5 the A-B byte reached only 1.7 to 1.8 and B 0.9 to 1.0 Hz (two networks).
 - Full-speed change only when the partner cell's trace is at least 1.0, fading otherwise at 0.003 per spike, and a
