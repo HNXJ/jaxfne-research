@@ -2,7 +2,7 @@
 
 2026-12-26, for HN. Text examined: v6.1 (`fc99b63e`). The manuscript is not changed; proposed text is in section 5. The network check (`P21`) is still running, and section 2 says what waits for it.
 
-Two earlier drafts of this report were rejected by independent reviews because they claimed more than the stored results show. The second said that the reference decides the alpha/beta profile first, and that passive noise gives both gradients whenever the reference is superficial. Neither holds in general. This version replaces both.
+Independent reviews rejected earlier drafts of this report because they claimed more than the stored results show. The second said that the reference decides the alpha/beta profile first, and that passive noise gives both gradients whenever the reference is superficial. Neither holds in general. This version replaces them.
 
 ## Result
 
@@ -10,8 +10,8 @@ Two earlier drafts of this report were rejected by independent reviews because t
 
 1. **v6.1 is wrong to say in general that passive noise reverses the alpha/beta profile and that recurrence is therefore required.** With the line source and the pial reference, the published cables give a positive `r_ab` in 57% of 60 geometries. By the rule declared beforehand, the sign depends on geometry. v6.1 used one geometry.
 2. **The sign depends on several choices at once.** Operator, reference, where the cables end, depth scale, and the cells nearest the probe each change it. No analysis here ranks them.
-3. **With the softened point operator, macaque counts and a pial reference, passive noise gives a positive alpha/beta profile in every geometry tested.** Both gradients are present in every geometry with the published cables, and with cables ended at the pia in a cortex of 1.25 mm or more. At 1.0 mm with ended cables gamma fails (17% positive).
-4. **Without a reference the passive alpha/beta profile is negative with macaque counts and in-degrees** (28 arms, highest median −0.21; 10 of them (e)). This is not general: with mouse counts or in-degrees, 7 of 12 arms have a positive median, up to +0.78. The P5 baseline network has +0.77 with the pial reference and −0.11 without, but 6 of its 16 sweep corners and some P4 arms stay positive without a reference.
+3. **With the softened point operator, macaque counts and a pial reference, passive noise gives a positive alpha/beta profile in every geometry tested.** Both gradients are present in every geometry with the published cables, and with cables ended at the pia in a cortex of 1.25 mm or more. At 1.0 mm with cables ended at −0.60 gamma fails (17% positive); ended at −0.70 it does not (e).
+4. **Without a reference the passive alpha/beta profile is negative with macaque counts and in-degrees** (28 arms, highest median −0.21; 10 of them (e), and 4 repeat a setting on its first 20 draws). This is not general: with mouse counts or in-degrees, 7 of 12 arms have a positive median, up to +0.78. The P5 baseline network has +0.77 with the pial reference and −0.11 without, but 6 of its 16 sweep corners and some P4 arms stay positive without a reference.
 5. **Recurrence may still matter.** With the published cables, the network gives `r_ab` 0.92 to 0.96 in three geometries where passive noise gives −0.20 to 0.09 (line source, pial reference; described, not tested). P21 examines the network with corrected cables and depth.
 6. **Two errors need correcting before upload.** In the cell-resolved model many dendrites extend above the brain surface, and depth proportions are used as millimetres.
 
@@ -25,7 +25,7 @@ New work: `P20` (analytic, declared first; `docs/programme/SPEC_LANSA_P20_PASSIV
 |---|---|
 | Strict reproduction | P20 matches P8's functions at equal rates and, with 12 rates fitted to them, P8's stored seed-1 maps (P20 Q0). P21 R0, reproducing P18: running. |
 | Justified correction | Cables ended at the pia; depth scaled to 1.75 mm (P20 Q3, P21). The published results stay as they were. |
-| Exploratory recovery | Pia at −0.70; ending only superficial or only deep cables; one cable seed; the mean of seven probes (follow-up). |
+| Exploratory recovery | Pia at −0.70; ending only superficial or only deep cables; P8's single cable seed for all geometries; the mean of seven probes (follow-up). |
 | Falsified as a general claim | "Passive noise reverses alpha/beta" (P20 Q1, declared rule). "Recurrence is required" rested on it. |
 | Negative results kept | P17c, the phase flip: `NULL_OR_INCONCLUSIVE`. P20 Q3: the declared survival rule fails (below). P11: superficial theta not reproduced. |
 
@@ -60,7 +60,7 @@ Passive model, macaque counts, central probe. Median over geometries and share p
 
 With the guide-tube reference (−0.80) the line source does worse: median `r_ab` −0.30 (17%) as published and −0.11 (40%) with ended cables at 1.75 mm.
 
-Under the point operator, ending the cables at 1.0 mm removes gamma, and correcting the depth as well restores it. Under the line source gamma stays, and alpha/beta does not come back reliably.
+Under the point operator, ending the cables at −0.60 at 1.0 mm removes gamma, and correcting the depth as well restores it. Under the line source gamma stays; alpha/beta is positive in every geometry at 1.0 mm, but not reliably once the depth is corrected too.
 
 **The declared rule for Q3 fails.** It asked for positive medians and a median SSIM within 0.05 of the 1.0 mm value. The SSIM differences are −0.051 (line source, published lengths), +0.052 (line source, scaled lengths), +0.16 and +0.20 (point operator). Three of the four are increases, but the rule was two-sided.
 
@@ -92,19 +92,19 @@ P21 R1, R2 and R4 use one setting: 1.75 mm, published cable lengths, pia at −0
 - **Animals.** The maps hold 11 areas and no variation between animals or sessions.
 - **The exact depth scale of each recording.** The axis is a proportion, and thickness is not given with the maps. That its zero is the middle of layer 4 is inferred from the source, not checked in the data.
 - **Dendrites as one unbranched cable.** Basal and oblique dendrites need reconstructed macaque cells, which would be a new model.
-- **Superficial theta.** Slow feedback and somatic h-current did not produce it. The passive model reaches at most about 60% of the recorded contrast (0.06 of 0.10), and with cables and depth corrected about 20 to 30% with the pial reference. The paper should report it as present in the data and not reproduced.
+- **Superficial theta.** Slow feedback and somatic h-current did not produce it. The passive model's median over geometries reaches at most 0.06 of the recorded 0.10. At 1.75 mm with cables ended at −0.60 and the pial reference it is 0.00 to 0.03, from none to about 30%. The paper should report it as present in the data and not reproduced.
 
 ## 4. What this does to the central contribution
 
 Proposed central statement:
 
-> In a cortical column model with macaque cell densities, uncoupled synaptic noise seen through a softened point operator and a pial reference already gives the deep alpha/beta profile in every geometry tested, and the superficial gamma profile in most. With a finite line source the alpha/beta sign changes with geometry, depth scale and probe position. Matching the two gradients therefore does not by itself identify a recurrent or oscillatory mechanism.
+> In a cortical column model with macaque cell densities, uncoupled synaptic noise seen through a softened point operator and a pial reference already gives the deep alpha/beta profile in every geometry tested, and the superficial gamma profile in all but one setting (a 1.0 mm cortex with dendrites ended at −0.60). With a finite line source the alpha/beta sign changes with geometry, depth scale and probe position. Matching the two gradients therefore does not by itself identify a recurrent or oscillatory mechanism.
 
 This is narrower than the claim in v6.1 and better supported: it rests on 20 to 60 geometries per setting instead of one, and says which measurement choices the result depends on. It applies to this model. The last sentence needs only that a passive source can give both gradients in some admissible settings, which the point-operator results show.
 
 A possible test in recordings, not tried here: compare the alpha/beta depth profile under references that can be recorded, such as a pial contact, a guide tube and a distant site. The model's "no reference" case cannot be obtained by re-referencing.
 
-P21 decides whether the paper can add what recurrence contributes. If R1 and R2 both hold, that is the second result. If R1 is not determined, the paper should say that recurrence is not shown to improve the match.
+P21 decides whether the paper can add what recurrence contributes. If R1 and R2 both hold, that is the second result. If R1 is not determined, or shows a worse match, the paper should say so. If R2 fails, the motif is not shown to survive the correction in the network. If R0 or R3 fails, that is reported first.
 
 Expected effect: three figures (1, 8 and 9) become one, with geometries and yardsticks; theta becomes one figure from the recordings and a short negative result; fewer claims, each with its conditions.
 
