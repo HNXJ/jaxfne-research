@@ -1,9 +1,9 @@
 """Test 12 (SPEC_DEPTH.md): the setting of test 10 with all 14 levels built, 1,327,104 cells, on the GPU.
 
-Cues, readouts and limits are those of test 9 (resting.py), without its single cues. A run saves its state after every readout and
-goes on from there when it is started again, so that a stop costs one stage at most.
+Cues, readouts and limits are those of test 9 (resting.py), without its single cues. A run saves its state after every readout, and
+inside a stage after the learning, after the sd and after every 8 cues of the readout. Started again, it goes on from there.
 
-usage: deep.py run ARM SEED --dir FOLDER [--depth 14] [--stop STAGE]      ARM: paired | unpaired | old
+usage: deep.py run ARM SEED --dir FOLDER [--depth 14] [--stop STAGE] [--halt N]      ARM: paired | unpaired | old
        deep.py verdict FOLDER --out OUT.json
 """
 from __future__ import annotations
@@ -26,7 +26,7 @@ import stage1 as s1
 import strict as sc
 import trained as tr
 
-DEPTH, TIMES = 14, (1, 8, 32)
+DEPTH, TIMES, CHUNK = 14, (1, 8, 32), 8  # levels, readouts (s), cues of a readout between two saves
 ARMS = {"paired": ("HG45", sp.PAIRED), "unpaired": ("HG45", sp.UNPAIRED), "old": ("HG", sp.PAIRED)}  # genome, cues of a round
 NETWORKS = {"paired": (95, 96, 97), "unpaired": (95,), "old": (95,)}
 
@@ -38,7 +38,7 @@ def save(path: Path, thing) -> None:
     new.replace(path)
 
 
-def run(arm: str, seed: int, folder: Path, levels: int, stop: int | None) -> None:
+def run(arm: str, seed: int, folder: Path, levels: int, stop: int | None, halt: int | None = None) -> None:
     commits = depth.source()
     name, cues = ARMS[arm]
     bench = tr.load_bench()
@@ -57,26 +57,64 @@ def run(arm: str, seed: int, folder: Path, levels: int, stop: int | None) -> Non
         done, st = 0, lab.sim.init()
         row = {**head, "cells": lab.sim.net.n_cells, "synapses": lab.sim.net.n_synapses, "after": [], "lost": 0, "finite": True, "finished": False}
 
-    def read(st) -> dict:
-        x = dr.settle(fz, tr.copy(st))
-        return {"free": dr.short(s1.watch(fz, tr.copy(x))), "probe": sp.probe(fz, x, trials), "bytes": rt.byte_means(lab, st)}
+    piece, saves = folder / f"{arm}_{seed}.part", 0
+
+    def keep(part: dict) -> None:
+        nonlocal saves
+        assert depth.source() == commits, "the code changed during the run"
+        save(piece, {**part, "head": head, "count": (lab.lost, lab.finite, fz.lost, fz.finite)})
+        saves += 1
+        if saves == halt:
+            raise SystemExit(f"halted after {halt} saves inside a stage")
+
+    def resume(stage: int) -> dict | None:
+        """What an interrupted run of this stage left behind."""
+        if not piece.exists():
+            return None
+        part = pickle.loads(piece.read_bytes())
+        assert part["head"] == head, "the saved part belongs to another run"
+        if part["stage"] != stage:
+            return None
+        lab.lost, lab.finite, fz.lost, fz.finite = part["count"]
+        return part
+
+    def read(st, part: dict) -> dict:
+        """sd and answers of a frozen copy: one continuous run over all cues, cut into pieces only to save it."""
+        if "free" not in part:
+            x = dr.settle(fz, tr.copy(st))
+            part.update(free=dr.short(s1.watch(fz, tr.copy(x))), x=jax.tree.map(np.asarray, x), n=0, ms=0,
+                        probe={"A": [], "C": [], "sham": [], "onset_ms": {"A": [], "C": [], "sham": []}})
+            keep(part)
+        while part["n"] < len(trials):
+            some, end = trials[part["n"]:part["n"] + CHUNK], []
+            got = sp.probe(fz, jax.tree.map(jnp.asarray, part["x"]), some, end)
+            for k in ("A", "C", "sham"):
+                part["probe"][k] += got[k]
+                part["probe"]["onset_ms"][k] += [part["ms"] + ms for ms in got["onset_ms"][k]]
+            part.update(x=jax.tree.map(np.asarray, end[0]), n=part["n"] + len(some), ms=part["ms"] + 10 * sum(gap + 5 for _, gap in some))
+            keep(part)
+        return {"free": part["free"], "probe": part["probe"], "bytes": rt.byte_means(lab, st)}
 
     for stage in range(done, 1 + len(TIMES)):
         if stage == stop:
             return
-        if stage == 0:
-            for _ in range(bench.WARM):
-                st, _ = lab.run(st)
-            r = row["before"] = read(st)
+        part = resume(stage)
+        if part:
+            st = jax.tree.map(jnp.asarray, part["st"])
         else:
             if stage == 1:
                 for _ in range(rt.ROUNDS):
                     for cue in cues:
                         st, _ = lab.run(st, cue)
-            for _ in range(20 * (TIMES[stage - 1] - (0, *TIMES)[stage - 1])):
+            for _ in range(20 * (TIMES[stage - 1] - (0, *TIMES)[stage - 1]) if stage else bench.WARM):
                 st, _ = lab.run(st)
-            r = {"s": TIMES[stage - 1], **read(st)}
-            row["after"].append(r)
+            part = {"stage": stage, "st": jax.tree.map(np.asarray, st)}
+            keep(part)
+        r = read(st, part)
+        if stage:
+            row["after"].append({"s": TIMES[stage - 1], **r})
+        else:
+            row["before"] = r
         row.update(lost=int(lab.lost + fz.lost), finite=bool(lab.finite and fz.finite), finished=stage == len(TIMES))
         lab.lost, fz.lost = row["lost"], 0
         assert depth.source() == commits, "the code changed during the run"
@@ -135,6 +173,7 @@ def main() -> None:
     p.add_argument("--out", type=Path)
     p.add_argument("--depth", type=int, default=DEPTH)
     p.add_argument("--stop", type=int, help="end before this stage (for tests)")
+    p.add_argument("--halt", type=int, help="end after this many saves inside a stage (for tests)")
     p.add_argument("--share", type=float, default=0.25, help="share of the cells of a type that may spike in one step")
     a = p.parse_args()
     if a.mode == "verdict":
@@ -146,7 +185,7 @@ def main() -> None:
     assert (seed in NETWORKS[arm]) == (a.depth == DEPTH), "the seeds of the test belong to 14 levels, and only they"
     tr.SHARE = a.share
     a.dir.mkdir(parents=True, exist_ok=True)
-    run(arm, seed, a.dir, a.depth, a.stop)
+    run(arm, seed, a.dir, a.depth, a.stop, a.halt)
 
 
 if __name__ == "__main__":
