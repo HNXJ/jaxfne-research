@@ -80,7 +80,7 @@ Reasons and evidence: [closure report](../../../../docs/laminar_motif/LANSA_SCIE
 | 5 | Mouse counts "isolate" the density gradient | They also change the inputs per cell; both effects given |
 | 6 | PV–SST phase flip stated as shown | Phase differs between bands; the spiking test was inconclusive |
 | 7 | No time-step or system check | Both reported, with the two failed rules |
-| 8 | Abstract of about 300 words; 12 figures; run names in the text | 187 words; 5 figures; run names only in the supplement |
+| 8 | Abstract of about 300 words; 12 figures; run names in the text | 199 words; 5 figures; run names only in the supplement |
 | 9 | Template called V1 in three figure panels | Captions say it is the mean of 11 areas |
 
 The v6.1 text, tables and 12 figures on the uncut geometry are kept in Parts VI and VII of the supplement, with the wording above corrected. The main figures are drawn by `scripts/build_lansa_v6_2_figures.py`.
@@ -97,7 +97,7 @@ The title is unchanged. HN may want to change it, because "Collective Covariance
 
 ## Check of the PDFs (2026-12-27)
 
-12 pages (main) and 45 pages (supplement), US letter. Every page was viewed as rendered; no unresolved reference and no Type 3 font. `PUBLICATION_MANIFEST.json` holds the checksums.
+13 pages (main) and 45 pages (supplement), US letter. Every page was viewed as rendered; no unresolved reference and no Type 3 font. `PUBLICATION_MANIFEST.json` holds the checksums.
 
 ## Older LANSA checklists
 

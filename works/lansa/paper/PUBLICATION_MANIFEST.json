@@ -6,16 +6,16 @@
   "zero_json_leaks_in_main_tex": true,
   "files": {
     "works/lansa/paper/figures/fig1_motif_and_yardsticks.png": {
-      "sha256": "4657dd2d1c83e4e7fa262d158587a82b36148b0228b0944c0e470e990264b8ba",
-      "bytes": 275196
+      "sha256": "f101822065dc3e20543639decd002fba52e0527d4f28df4f11bda7329e048cd9",
+      "bytes": 279658
     },
     "works/lansa/paper/figures/fig2_uncoupled_noise_geometry.png": {
       "sha256": "3d2d908b81c82f13ee163ea38fabff6109c3b016833e057e13ef214ec2bc208f",
       "bytes": 204580
     },
     "works/lansa/paper/figures/fig3_network_corrected_depth.png": {
-      "sha256": "e3e51d7f7cfd07c2974c14834b548bb6bae7b53b4695203cb9a386fb23e619bf",
-      "bytes": 102519
+      "sha256": "9b8cde8733cafd541ed7015431c098fea5bf6bf7e62feca24c35aede1511438c",
+      "bytes": 101831
     },
     "works/lansa/paper/figures/fig4_circuit_features.png": {
       "sha256": "aa14d85a3f259181f7a2287b942258f9fe32d698cf885c2e68297ccca907ca1a",
@@ -26,24 +26,24 @@
       "bytes": 102339
     },
     "works/lansa/paper/main.pdf": {
-      "sha256": "c8adb3c70598019e5303d5c370c13e870e0c84206ce7fad0cd654def546536c0",
-      "bytes": 1033941
+      "sha256": "958cd119f3503667d25908a8b1018802a03bb93cc25a7a14e34c986e5e263ad9",
+      "bytes": 1037580
     },
     "works/lansa/paper/main.tex": {
-      "sha256": "1ede5be724872198d0d8951a292acc22486ea46a510014f02d880fd01c511c98",
-      "bytes": 25319
+      "sha256": "6118dfbed31dc47c97fc53d0058f607fb2cee1feb1c99833f21cdf3969614bd5",
+      "bytes": 26430
     },
     "works/lansa/paper/refs.bib": {
-      "sha256": "a11d4dfcedb65e706b0f69e340c59ca633c1e64ab189f6fd4e2ba916f74a2b5c",
+      "sha256": "8c93b771e3aa22e092d354a8b491a597809a69986690708269ae27a05765755e",
       "bytes": 22045
     },
     "works/lansa/paper/supplement.pdf": {
-      "sha256": "5e64b3ff266e2132fcaf2987e180748383374e22a88276ec24491ad0e3052afe",
-      "bytes": 9884746
+      "sha256": "b362aaaa8fbed08376b2175658dde211550c7f13f21f396ef16a2d3c530d2226",
+      "bytes": 9887177
     },
     "works/lansa/paper/supplement.tex": {
-      "sha256": "1a90ef1d8ce0ab47a521b2fb77877de1fc5836ce6a99c2d801534a42fba9ac52",
-      "bytes": 113806
+      "sha256": "f8fcf57e230ad90667e28105856d80cba6265689ecc9e3a570e51b71f501f9e2",
+      "bytes": 115894
     },
     "works/lansa/paper/supplement_figures/detail_fig10_v6_p17b_phase_dipole_n5.png": {
       "sha256": "41b10c779f296d78d09f81dea4757402a3cdeee0b4612421b92f335c04180273",
