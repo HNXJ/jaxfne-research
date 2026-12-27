@@ -6,8 +6,8 @@
   ],
   "funding": "",
   "competing_interests": "",
-  "ai_use_approved": false,
-  "ai_use": "This work was performed extensively through multi-agent workflows with JaxFNE (simulation) and OCMA (research protocol). AI agents (mainly Claude; also Gemini, DeepSeek and GPT) helped plan the studies, write and run the code, analyze the results, organize the run records, write the formal proofs, draw the figures and draft the text. Separate agents reviewed and validated code, results, run records and the manuscript, and checked reproducibility. The authors take responsibility for all content.",
+  "ai_use_approved": true,
+  "ai_use": "This work was performed extensively through multi-agent workflows with JaxFNE (simulation) and OCMA (research protocol). The authors asked the research question, drafted the initial mathematical and biophysical ideas, and set the research plan and directions. AI agents (mainly Claude; also Gemini, DeepSeek and OpenAI models) followed and elaborated that plan, and helped write and run the code, analyze the results, organize the run records, write the formal proofs, draw the figures and draft the text. Separate agents reviewed, criticized and validated code, results, run records and the manuscript, and checked reproducibility. The authors take responsibility for all content.",
   "author_contributions": "",
   "acknowledgements": "",
   "licence": "CC BY",
@@ -18,7 +18,7 @@
     "authors": "HN, 2026-12-25: HN, AB for now. Provisional: initials only; AB has not yet agreed to posting. Set authors_final to true once names, order and consent are settled.",
     "funding": "HN, 2026-12-25: R00/R01, to be determined.",
     "competing_interests": "HN, 2026-12-25: to be determined later.",
-    "ai_use": "First sentence: HN, 2026-12-27, lightly edited. The rest follows the record and the submission standard; HN has not approved the full text yet. Set ai_use_approved to true once HN has.",
+    "ai_use": "HN approved the statement on 2026-12-27 and asked for two changes, made here: OpenAI instead of GPT, and the authors' question, initial ideas and directions.",
     "archive_doi": "The DOI that Zenodo reserves for the archive HN publishes."
   }
 }
