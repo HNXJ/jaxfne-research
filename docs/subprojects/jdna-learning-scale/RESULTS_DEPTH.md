@@ -66,3 +66,31 @@ The single cues went to A, B, C and D in random order, 100 to each, with plastic
 The verdict and every number of this section were recomputed from the raw runs by a second reader.
 
 Raw numbers: `data/depth_test11.json.gz`.
+
+## Test 13: 57 inputs per cell and level in the small model (2026-12-27, study commit `6de0d2ba`, jaxfne `9c9d3ca1`)
+
+**By the rule of SPEC_DEPTH.md: supported.** 12 of 12 paired networks pass, none of the 24 paired and unpaired networks has an sd above 1 Hz, and no unpaired network learned the pair. 12 of 12 shows a pass rate above 0.78 (one-sided 95 %) for networks of this small model:
+5,184 cells with the learned input of 14 levels, 57 inputs per cell and level, 3.9 million plastic synapses. It is a reason to write a test at size, no evidence about size.
+
+| Over 12 networks | paired | unpaired | untrained | even (no spread of the PV current) |
+|---|---|---|---|---|
+| B, mean of four times (Hz) | 2.69 (2.40 to 2.93; limit 2) | -0.25 to 0.35 | -0.13 to 0.10 | 0.67 to 5.21 |
+| D, mean of four times (Hz) | -0.32 to 0.35 | -0.08 to 0.29 | -0.11 to 0.18 | -2.14 to 2.27 |
+| largest sd of a network (Hz) | 0.69 to 0.94 (limit 1) | 0.76 to 0.94 (limit 1) | 0.36 to 0.41 | 11.1 to 11.9 |
+| in-group byte at 32 s | 2.92 to 3.07 | 3.12 to 3.31 | below 0.01 | 2.90 to 3.02 |
+| A-B byte at 32 s | 2.90 to 3.08 | 0.08 to 0.11 | below 0.01 | 2.78 to 3.02 |
+| C-D byte at 32 s | 0.06 to 0.08 | 0.09 to 0.11 | below 0.01 | 0.16 to 1.49 |
+
+- **The margin to bursts is thin.** The largest sd in one readout is 0.94 Hz in both arms, against 0.71 and 0.75 Hz in test 10 with one input per level. Single readouts of B in paired networks lie between 2.05 and 3.71 Hz.
+- **The spread of the PV current is needed at this setting, by the rule fixed for this question.** All 12 networks without it burst, and unlike the bursts of the old inhibition in test 10 these did not calm: all 12 are above 1 Hz at each of the four times, with a median sd of 11.5 Hz at 1 s and 6.6 Hz at 32 s.
+  The bursts also rewrite the weights: links between groups that were never paired rise up to 1.6 bytes. The B of these networks is read during bursts and means nothing.
+- **The weights hold** in the two arms with spread. From 1 to 32 s no in-group, A-B, A→B, C-D or cross mean moved at all: in the frozen copies no spike outside cues opened the gate of the rule, which needs two close spikes of a cell, so there was nothing to update (inferred). The test shows stability in quiet, not under activity.
+- **The price stays, as expected.** 20 cues to B alone take the A→B byte from about 3.0 to 0.65-0.76, and B to -0.22 to 1.03 Hz. 60 cues to A alone leave A→B at 2.92 to 3.09, but the mean of both directions falls to 1.77-1.87, so B→A is left at about 0.6 byte (derived).
+- **Prediction.** Supported was given 0.60, and "even" above 1 Hz in at least 10 of 12 networks 0.90; both came true. B and the largest sd lie in the ranges expected, except one network with a largest sd of 0.692 Hz, just below its range.
+- Before the 48 runs the program repeated the exploratory network with 55 inputs exactly, before learning and at 1 and 8 s. The job was stopped once by a time limit after 28 finished networks and went on from the same commit; the unfinished networks were started again, as the rules allow.
+- Not seen: sd comes from frozen copies at the four times. The learning network is not recorded.
+- Not tested: a network with all levels built. Cells of the small model share far more input than those of the full network (SPEC_DEPTH.md, limits of test 13), so neither its sd nor its B can be carried over. Also not tested: noise, several stored pairs, more than 32 s, and the rule of test 11 at 57 inputs.
+
+These numbers have not yet been recomputed by a second reader.
+
+Raw numbers: `data/depth_test13.json.gz` (verdict and all 48 runs).

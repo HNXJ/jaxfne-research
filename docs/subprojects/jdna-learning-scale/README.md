@@ -11,12 +11,14 @@ rules fixed before the runs. One of the three passes a limit by only 0.07 Hz, be
 **Since then, in the small model only (2026-12-27).** The small model has 5,184 cells that carry the learned input of a deeper network.
 
 - *Depth.* At 14 levels the old inhibition lets the network burst at first. With a stronger weight from excitatory to inhibitory cells 12 of 12 networks stay quiet and recall.
+- *Many inputs.* A billion plastic synapses at 14 levels need 57 learned inputs per cell and level. With 57, each 1/57 as strong, and with a different current for each inhibitory cell, 12 of 12 networks stay quiet and recall. The margin to bursts
+  is thin, and the cells of the small model share far more input than those of a full network would.
 - *Memory.* Under the rule of the main result, cues to single groups erase the pair. A second version changes a synapse at full speed only after at least two recent spikes of
   its source cell, and has a ceiling of 4 bytes instead of 5. It keeps 86 to 87 % of the link after 400 single cues in 12 of 12 networks. That is slower forgetting, not permanent memory, and the test cannot
   say which of the two changes does the work.
 
-**What is not shown.** The main result rests on one genome, one size and three paired networks. No network with all 14 levels built has been tested yet (test 12, rules fixed, is to do this), and the second version of the rule has not been tested at size. Noisy input,
-more than 32 s without cues, more than 400 single cues and more than one learned input per cell and level were not tested. A second stored pair was read once, without a limit set for it (test 11). The rule is of a known type (instar).
+**What is not shown.** The main result rests on one genome, one size and three paired networks. No network with all 14 levels built has been tested yet (test 12 is running), and the second version of the rule has not been tested at size. Noisy input,
+more than 32 s without cues and more than 400 single cues were not tested. More than one learned input per cell and level was tested in the small model only. A second stored pair was read once, without a limit set for it (test 11). The rule is of a known type (instar).
 
 | Step | Verdict by its own rule |
 |---|---|
@@ -32,13 +34,14 @@ more than 32 s without cues, more than 400 single cues and more than one learned
 | Test 9: the new rule at 331,776 cells | supported, 3 of 3 paired, no failure in 2 unpaired controls |
 | Test 10: 14 levels with stronger inhibition, small model | supported, 12 of 12 |
 | Test 11: a stored pair under 400 single cues, small model | supported, 12 of 12 |
-| Test 12: all 14 levels built, 1,327,104 cells | rules fixed, no result yet |
+| Test 12: all 14 levels built, 1,327,104 cells | running, no result yet |
+| Test 13: 57 learned inputs per cell and level, small model | supported, 12 of 12, with a thin margin to bursts |
 
 ## Files
 
 - [RESULTS.md](RESULTS.md): every result up to test 9 with its limits. [SPEC.md](SPEC.md): questions, predictions and rules, each written before its runs.
-- [RESULTS_DEPTH.md](RESULTS_DEPTH.md) and [SPEC_DEPTH.md](SPEC_DEPTH.md): the same for tests 10 to 12.
-- [exploratory/](exploratory/README.md): the scans that chose the settings of tests 10 to 12. They test nothing.
+- [RESULTS_DEPTH.md](RESULTS_DEPTH.md) and [SPEC_DEPTH.md](SPEC_DEPTH.md): the same for tests 10 to 13.
+- [exploratory/](exploratory/README.md): the scans that chose the settings of tests 10 to 13. They test nothing.
 - [slides/learning_so_far.pdf](slides/learning_so_far.pdf): 17 slides that explain the study from the start up to test 9.
 - `genomes/`, `data/` (raw numbers), and the programs (`*.py`, `surrogate.c`).
 - [PROVENANCE.md](PROVENANCE.md): where the files come from, which commit fixed which rules, and how to run them here.
