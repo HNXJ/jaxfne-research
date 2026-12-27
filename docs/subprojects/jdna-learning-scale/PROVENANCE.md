@@ -1,7 +1,7 @@
 # Provenance
 
 Moved on 2026-12-26 from [HNXJ/jaxfne](https://github.com/HNXJ/jaxfne), folder `artifacts/etudes/jdna/fractal/learning_scale/`, at commit `9c9d3ca1`, the last commit of the study there.
-Every file except this one and `README.md` is a byte-for-byte copy. All commit ids in `SPEC.md`, `RESULTS.md` and `data/` are commits of jaxfne, not of this repository.
+Every file except this one, `README.md` and the storyboard `slides/main.md` is a byte-for-byte copy. All commit ids in `SPEC.md`, `RESULTS.md` and `data/` are commits of jaxfne, not of this repository.
 Paths in the text such as `../SPEC.md` or `artifacts/etudes/jdna/fractal/SPEC.md` mean the older folder of the fractal compiler, which stays in jaxfne.
 
 ## Which commit fixed the rules, and which one holds the result
@@ -28,7 +28,11 @@ New runs are started inside jaxfne, where the programs find their simulator and 
 `docs/subprojects/jdna-contest/code` of this repository (the unchanged benchmark of the first contest), and run in `artifacts/etudes/jdna/fractal/learning_scale/`:
 
 ```
-python resting.py run paired 62 --out paired_62.json      # one network of test 9, about 5 GB of GPU memory
+python resting.py run paired 62 --out <folder outside the checkout>/paired_62.json      # one network of test 9, about 5 GB of GPU memory
 ```
 
+An output file inside the checkout counts as an uncommitted change and blocks the next run.
+
 `resting.py run` stops with an error in this folder, because it asks git about the simulator's sources.
+The steps that only read stored runs (`resting.py verdict`, `resting.py secondary`) and the small model (`surrogate.py`) do not ask git; for them set `PYTHONPATH` to a checkout of
+jaxfne `dev`, and `JDNA_CONTEST_CODE` as above. The programs add the folder five levels above themselves to the import path, so a clone directly under the root of the disk can fail with an `IndexError`.

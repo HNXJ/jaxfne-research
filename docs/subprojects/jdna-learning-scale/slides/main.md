@@ -1,9 +1,9 @@
 # Storyboard: what the learning study on jaxfne has done so far
 
-Audience: HN, fluent in neuroscience and mathematics, has not followed the tests one by one. Read alone or shown, about 17 minutes.
+For readers fluent in neuroscience and mathematics who have not followed the tests one by one. About 17 minutes.
 Take-home: a learned pair now holds at 331,776 cells with a rule that has a resting weight; depth and memory protection are open.
 
-R = `RESULTS.md`, S = `SPEC.md` in `artifacts/etudes/jdna/fractal/learning_scale/`; P = `artifacts/etudes/jdna/fractal/SPEC.md`; data = `data/*.json.gz` there. Figures: `figs.py`.
+R = `../RESULTS.md`, S = `../SPEC.md`; P = `artifacts/etudes/jdna/fractal/SPEC.md` in jaxfne; data = `../data/*.json.gz`. Figures: `figs.py`.
 
 | # | Title in short | Evidence and source | Note |
 |---|---|---|---|
