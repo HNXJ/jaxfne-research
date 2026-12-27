@@ -37,5 +37,21 @@
     "tolerance_pct": 1.0,
     "all_finite": true,
     "passed": true
+  },
+  "contest4f_fractal_brains": {
+    "module": "jomission.integrated.fractal_contest4f",
+    "runner": "works/integrated/info/run_contest4f_fractal_brains.py",
+    "receipt": "works/integrated/data/jdna_contest4f_fractal_brains_v6.json",
+    "ledger": "works/integrated/data/contest4f_fractal_ledger.jsonl",
+    "synthesis": "docs/programme/SYNTHESIS_JDNA_CONTEST4F_FRACTAL_BRAINS_V6.md",
+    "jaxfne_version": "0.5.19",
+    "public_seeds": [11401, 11402],
+    "hidden_seeds": [11411, 11463, 11419, 11432, 11488, 11476, 11427],
+    "winner": null,
+    "n_hidden_finalists": 0,
+    "best_public_gates": "6/7",
+    "k1_local_epv_down_dE_hz": 0.35493827160493846,
+    "k4_both_epv_down_dE_hz": 0.49382716049382736,
+    "k3_inter_epv_max_ff_ratio": 1.6708162211572484
   }
 }
