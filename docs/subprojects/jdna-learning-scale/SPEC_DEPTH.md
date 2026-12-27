@@ -79,9 +79,9 @@ min(x_pre, 1) is 1, and the resting weight of a paired link rises towards c.
 
 **Seen before** (`exploratory/`, development seeds 1 and 2; nothing here counts).
 - At 12 levels thresholds of 0.2, 0.5, 0.8, 1.0 and 1.3, slow rates of 0.001 to 0.01 and ceilings of 3.5, 4 and 5 were tried. Below 1.0 the unpaired links rose or the network burst; at 1.3 almost nothing was learned.
-- At 14 levels with 0.45 nS three settings of the new rule were tried. The setting above kept 86 and 87 % of the A-B byte after 400 single cues, with B 3.3 and 2.8 Hz, C-D 0.11 byte and sd at most 0.72 Hz. A slow rate of 0.003 kept 64 to 66 % with B about 1.5 Hz, below the limit.
+- At 14 levels two settings of the new rule were tried with 0.45 nS (slow rates 0.001 and 0.003), and the second also with 0.525 nS, where B was only 1.2 Hz. The setting above kept 86 and 87 % of the A-B byte after 400 single cues, with B 3.3 and 2.8 Hz, C-D 0.11 byte and sd at most 0.72 Hz. A slow rate of 0.003 kept 64 to 66 % with B about 1.5 Hz, below the limit.
 - The present rule kept 19 % in the same networks, with B 0.3 to 0.4 Hz.
-- No unpaired network was run with the new rule.
+- All these readouts were taken 1 s after the single cues; nothing was seen at 8 to 32 s. No unpaired network was run with the new rule.
 
 **Networks** (`protect.py`): those of test 10 (14 levels, 0.45 nS, 167 pA), seeds 83 to 94, not used before in this study.
 
@@ -96,24 +96,24 @@ min(x_pre, 1) is 1, and the resting weight of a paired link rises towards c.
 test 10. All limits use the four readouts after the single cues, unless they name the trained one.
 
 **A protected network passes** if all of these hold:
-- the limits of test 10 (sd, in-group byte, drift, B against 2 Hz and against the untrained network, last B, D), on the four readouts;
+- the limits of test 10 (sd, in-group byte, drift, B against 2 Hz and against the untrained network, last B, D), on the four readouts; with a ceiling of 4 bytes the upper limit of the in-group byte, 4.29, cannot be reached;
 - sd ≤ 1 Hz in the trained readout;
 - the A-B byte, mean of both directions, at 1 s is at least 70 % of its trained value;
 - the C-D byte is at no time above a quarter of the trained A-B byte.
 
 **Decision**, in this order.
 1. A run is missing: no verdict. A run that crashes or is stopped is repeated from the same commit; a finished run is never repeated.
-2. Six or fewer of the 12 protected networks pass, or three or more of the 24 protected and unpaired networks have an sd above 1 Hz in any readout after training: refuted in this form.
-3. An unpaired network has, in any readout after training, an A-B or A→B byte above a quarter of the trained A-B byte of the protected network of the same seed, or a B above half of the B of that network, both averaged over the four times: no verdict. The same if fewer than 10 of the
-   12 networks with the present rule lose at least half of their A-B byte, because the single cues are then no challenge.
+2. Six or fewer of the 12 protected networks pass, or three or more of the 24 protected and unpaired networks have an sd above 1 Hz in the trained readout or one of the four after the single cues: refuted in this form.
+3. An unpaired network has, in any of these five readouts, an A-B or A→B byte above a quarter of the trained A-B byte of the protected network of the same seed, or a B above half of the B of that network, both averaged over the four times: no verdict. The same if fewer than 10 of the
+   12 networks with the present rule have lost at least half of their trained A-B byte 1 s after the single cues, because the single cues are then no challenge.
 4. At least 10 of 12 pass and none of the 24 has an sd above 1 Hz: supported. Else undetermined.
 
 The seeds are not extended and no number is tuned on them. All 48 runs come from one commit of this repository and one of jaxfne, in clones of their own with nothing uncommitted.
 
-**Reported only.** After the last readout the protected networks are trained on a second pair (60 rounds of C+D, A, B) and read once more: the C-D byte and D show whether a protected network can still learn, and the A-B byte what the first pair loses.
+**Reported only.** After the last readout the protected networks are trained on a second pair (60 rounds of C+D, A, B) and read once more: the C-D byte and D show whether a protected network can still learn, and the A-B byte what the first pair loses, which includes the effect of 60 more cues each to A and to B alone. The program prints the number of networks with C-D above 2 bytes.
 
 **What the outcomes mean.**
-- Supported: the rule may be written into the simulator, off by default, with old genomes unchanged bit for bit, its tests first and a review by someone else. Then a test at size with its own rules.
+- Supported: the rule may be written into the simulator, off by default, with old genomes unchanged bit for bit, its tests first and a review by someone else. Then a test at size with its own rules. It says nothing about further learning; the count for the second pair is given beside it.
 - Otherwise the simulator is not touched.
 - Supported does not mean that the memory is permanent. In the exploratory runs the pair still faded, by 13 to 14 % in 400 cues: this is slower forgetting. The rule and its ceiling change together, so the test cannot say which of the two does the work.
 

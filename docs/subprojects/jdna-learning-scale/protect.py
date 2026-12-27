@@ -115,7 +115,8 @@ def verdict(runs: list) -> dict:
     else:
         label = "supported" if passed >= 10 and not bursts else "undetermined"
     return dict(verdict=label, passed=passed, of=len(SEEDS), missed=misses, burst=bursts, unpaired_that_learned=learned, present_rule_loses=lost,
-                kept={a: {s: kept(by[a][s]) for s in SEEDS} for a in ("protected", "present")}, B={a: {s: mean(by[a][s], "B") for s in SEEDS} for a in ARMS})
+                kept={a: {s: kept(by[a][s]) for s in SEEDS} for a in ("protected", "present")}, B={a: {s: mean(by[a][s], "B") for s in SEEDS} for a in ARMS},
+                second_pair_learned=[s for s in SEEDS if by["protected"][s]["second_pair"]["C_D"] > 2.0])
 
 
 def main() -> None:
