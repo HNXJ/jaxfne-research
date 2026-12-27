@@ -7,7 +7,7 @@
   "funding": "",
   "competing_interests": "",
   "ai_use_approved": false,
-  "ai_use": "This work was performed extensively through multi-agent workflows with JaxFNE (simulation) and OCMA (research protocol). AI agents (mainly Claude and Gemini; also DeepSeek and GPT for early drafts and reviews) helped plan the studies, write and run the code, write the formal proofs, draw the figures and draft the text. Separate agents reviewed the code, results, run records and manuscript, and checked reproducibility. The authors take responsibility for all content.",
+  "ai_use": "This work was performed extensively through multi-agent workflows with JaxFNE (simulation) and OCMA (research protocol). AI agents (mainly Claude; also Gemini, DeepSeek and GPT) helped plan the studies, write and run the code, analyze the results, organize the run records, write the formal proofs, draw the figures and draft the text. Separate agents reviewed and validated code, results, run records and the manuscript, and checked reproducibility. The authors take responsibility for all content.",
   "author_contributions": "",
   "acknowledgements": "",
   "licence": "CC BY",

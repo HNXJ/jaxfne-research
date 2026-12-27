@@ -25,7 +25,7 @@ HN's answers of 2026-12-25 are in [`AUTHOR_FIELDS.json`](AUTHOR_FIELDS.json), wi
 
 HN, 2026-12-27: the statement says that the work was performed extensively through multi-agent workflows, and what the agents did and checked. bioRxiv asks that AI use be detailed in the manuscript, so the text also names the models and says that agents wrote code and text. The record behind the wording:
 
-- Other models took part. A DeepSeek agent edited the first manuscript version on 2026-11-10 and 2026-11-11 (16 commits), and GPT-5.6 reviewed it (`docs/laminar_motif/CRITIC_ROUND3_ADJUDICATION_2026-11-11.md`).
+- HN's text of 2026-12-25 named Claude and Gemini. In the record Claude did most of the work; Gemini appears as a reviewer (`docs/receipts/lansa_score_cycle_2026-11-28.md`), and no commit credits it with code or text. A DeepSeek agent edited the first manuscript version on 2026-11-10 and 2026-11-11 (16 commits), and GPT-5.6 reviewed it (`docs/laminar_motif/CRITIC_ROUND3_ADJUDICATION_2026-11-11.md`).
 - Agents also planned studies and reviewed text (`docs/laminar_motif/EPH1_SPEC_DRAFT_2026-12-02.md`, `docs/laminar_motif/LANSA_LIT_LOOP_2026-12-03.md`).
 - The commits that added the Lean proofs and the figures of v5 and v6 name no agent. That agents made them is inferred from how this project works; HN should confirm it or strike "write the formal proofs, draw figures".
 
