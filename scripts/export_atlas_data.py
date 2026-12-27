@@ -917,8 +917,10 @@ def _extract_portfolio_dashboard(repo: Path, sources: dict[str, str]) -> dict[st
                 summary_clean = summary_clean[:180] + ("..." if len(summary_clean) > 180 else "")
             owner_raw = cols[-2] if len(cols) > 5 else ""
             owner_clean = "" if FIREWALL_RE.search(owner_raw) else owner_raw.replace("\\", "").replace('"', "'")
+            owner_clean = re.sub(r"\bHamm\b", "HN", owner_clean)
             if len(owner_clean) > 40:
                 owner_clean = owner_clean[:37] + "..."
+            summary_clean = re.sub(r"\bHamm\b", "HN", summary_clean)
             open_rows.append({
                 "id": cols[0],
                 "kind": raw_status,

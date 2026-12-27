@@ -1287,8 +1287,8 @@
       chartHost.replaceChildren(
         svg,
         drawLegend([
-          { label: "Per-seed value", color: "#4ade80" },
-          { label: "Mean +/- 1 SD band", color: "#38bdf8" },
+          ["Per-seed value", "#4ade80"],
+          ["Mean +/- 1 SD band", "#38bdf8"],
         ])
       );
     }
@@ -1299,13 +1299,13 @@
       const pad = { l: 56, r: 18, t: 28, b: 44 };
       const maxVal = Math.max(1, ...details.map((d) => Math.max(d.n_code_paths, d.n_doc_paths, d.lean_theorems)));
       const svg = makeSvg(w, h, "Portfolio composition across S1-S8");
-      const { sx, sy } = drawAxes(svg, w, h, pad, -0.5, details.length - 0.5, 0, maxVal * 1.12, "Series", "Count", "Lean 4 theorems, key docs, and code paths per series", { xTicks: details.length - 1, yTicks: 5 });
+      const { sx, sy } = drawAxes(svg, w, h, pad, -0.5, details.length - 0.5, 0, maxVal * 1.12, "Series", "Count", "Lean 4 theorems, key docs, and code paths per series", { hideXTicks: true });
       const bw = 12;
       details.forEach((d, idx) => {
         const cx = sx(idx);
         const bars = [
           { val: d.n_code_paths, dx: -bw - 1, color: "#38bdf8", name: "code paths" },
-          { val: d.n_doc_paths, dx: -bw / 2 + bw / 2 - 0.5, color: "#4ade80", name: "key docs" },
+          { val: d.n_doc_paths, dx: -0.5, color: "#4ade80", name: "key docs" },
           { val: d.lean_theorems, dx: bw + 1, color: "#c084fc", name: "Lean theorems" },
         ];
         bars.forEach((b) => {
@@ -1323,9 +1323,9 @@
       compHost.replaceChildren(
         svg,
         drawLegend([
-          { label: "Code paths", color: "#38bdf8" },
-          { label: "Key docs", color: "#4ade80" },
-          { label: "Lean 4 theorems", color: "#c084fc" },
+          ["Code paths", "#38bdf8"],
+          ["Key docs", "#4ade80"],
+          ["Lean 4 theorems", "#c084fc"],
         ])
       );
     }
@@ -1415,7 +1415,7 @@
       const yMin = Math.min(0, ...vals);
       const yMax = Math.max(0.01, ...vals) * 1.15;
       const svg = makeSvg(w, h, title);
-      const { sx, sy } = drawAxes(svg, w, h, pad, -0.5, items.length - 0.5, yMin, yMax, "", ylabel, title, { xTicks: Math.max(1, items.length - 1), yTicks: 5 });
+      const { sx, sy } = drawAxes(svg, w, h, pad, -0.5, items.length - 0.5, yMin, yMax, "", ylabel, title, { hideXTicks: true });
       const bw = Math.min(44, Math.max(18, (w - pad.l - pad.r) / (items.length * 1.7)));
       items.forEach((it, i) => {
         const cx = sx(i);
@@ -1554,7 +1554,7 @@
       });
       return seg;
     }));
-    const legend = drawLegend(entries.map(([k, v]) => ({ label: `${k} (${v})`, color: palette[k] || "#64748b" })));
+    const legend = drawLegend(entries.map(([k, v]) => [`${k} (${v})`, palette[k] || "#64748b"]));
 
     const openRows = pd.open_items_screened || [];
     const filter = el("input", {
