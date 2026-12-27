@@ -59,9 +59,21 @@ def test_cortical_hook_modes_and_rate_match() -> None:
             assert d["rel_delta_norm"] <= 0.05 + 1e-6
             vals.append(d["mean_sp_in"])
         sp_rates[mode] = float(np.mean(vals))
-    assert abs(sp_rates["spiking"] - sp_rates["spiking_scrambled"]) < 0.01
+    assert abs(sp_rates["spiking"] - sp_rates["spiking_scrambled"]) < 0.005
     assert sp_rates["adapter_b2"] == 0.0
     assert sp_rates["rate"] > 0.0
+
+
+def test_per_layer_hooks_are_independent() -> None:
+    h0 = JDNACorticalHook(CorticalHookConfig(d_model=64, rank_r=8, alpha_l=0.08, seed=12018))
+    h1 = JDNACorticalHook(CorticalHookConfig(d_model=64, rank_r=8, alpha_l=0.08, seed=12035))
+    h0.enable_probe_readout(scale=0.05)
+    h1.enable_probe_readout(scale=0.05)
+    x = np.ones((64,), dtype=np.float32) * 0.5
+    d0, _ = h0.step_numpy(x, entropy_t=0.4)
+    assert float(np.max(np.abs(h1.w_fast))) == 0.0
+    d1, _ = h1.step_numpy(x, entropy_t=0.4)
+    assert float(np.max(np.abs(d0 - d1))) > 0.0
 
 
 def test_stage5c_receipts_if_present() -> None:
@@ -86,6 +98,20 @@ def test_stage5c_receipts_if_present() -> None:
         assert d["empirical_omission_data_accessed"] is False
         assert d["benign_perplexity"]["within_1pct"] is True
         assert abs(d["rate_match_n_ctx_minus_no_osc"]) < 0.02
+        assert len(d["val_arms"]) == 8
+
+    r5c3 = REPO_ROOT / "results" / "jdna_learn_stage5c3_qwen15b_val_v2.json"
+    if r5c3.exists():
+        d = json.loads(r5c3.read_text(encoding="utf-8"))
+        assert d["schema"] == "jomission.jdna_learn.stage5c3_qwen15b_val_v2.v1"
+        assert d["split_fitted"] == "DEV"
+        assert d["split_evaluated"] == "VAL"
+        assert d["seal_test_accessed"] is False
+        assert d["conf_seeds_accessed"] is False
+        assert d["empirical_omission_data_accessed"] is False
+        assert d["theorem1_real_llm"]["exact_identity"] is True
+        assert d["benign_perplexity"]["within_1pct"] is True
+        assert abs(d["rate_match_n_ctx_minus_no_osc"]) < 0.005
         assert len(d["val_arms"]) == 8
 
 

@@ -79,6 +79,29 @@ class JDNACorticalHook:
         self.exc_pop_ema = 0.0
         self.ctc_pop_mult_ema = 1.0
         self._mc_rng = np.random.default_rng(self.cfg.seed + 707)
+        if self.cfg.mode in ("spiking", "spiking_scrambled"):
+            # Warm up EMA trackers to stationarity so short answers stay rate-matched (< 0.005).
+            a_ampa = float(np.exp(-1.0 / 5.0))
+            a_gaba = float(np.exp(-1.0 / 6.0))
+            d_idx = max(0, min(5, int(self.cfg.ctc_delay_steps)))
+            for _ in range(30):
+                self.v_e = self.v_e + (-self.v_e + 0.36 + 0.55 * self.g_ampa - 1.35 * self.g_gaba) * 0.10
+                self.v_pv = self.v_pv + (-self.v_pv + 1.35 * self.g_ampa - 0.20 * self.g_gaba) * (1.0 / 6.0)
+                e_pop = float(np.mean(self.v_e - 1.2 * self.g_gaba))
+                self.exc_ring = np.roll(self.exc_ring, 1)
+                self.exc_ring[0] = e_pop
+                e_del = float(self.exc_ring[d_idx])
+                self.exc_pop_ema = 0.92 * self.exc_pop_ema + 0.08 * e_del
+                ctc_mult = float(np.clip(1.0 + 0.70 * np.tanh(3.0 * (e_del - self.exc_pop_ema)), 0.35, 1.65))
+                self.ctc_pop_mult_ema = 0.96 * self.ctc_pop_mult_ema + 0.04 * ctc_mult
+                sp_e = (self.v_e >= 0.72).astype(np.float32)
+                sp_pv = (self.v_pv >= 0.52).astype(np.float32)
+                self.v_e = np.where(sp_e > 0.0, 0.0, self.v_e)
+                self.v_pv = np.where(sp_pv > 0.0, 0.0, self.v_pv)
+                self.g_ampa = a_ampa * self.g_ampa + sp_e
+                self.g_gaba = a_gaba * self.g_gaba + sp_pv
+            # Reset fast spike traces while preserving stationary ctc_pop_mult_ema.
+            self.tr_pre = np.zeros((r,), dtype=np.float32)
 
     def _run_microcircuit(self, x_res: np.ndarray, surprise: float) -> tuple[float, float]:
         """Advance pure-NumPy E-PV microcircuit by n_substeps (1 ms each)."""
@@ -120,6 +143,7 @@ class JDNACorticalHook:
 
                 p_in_base = np.clip(0.06 + 0.26 * in_mag, 0.02, 0.45)
                 if self.cfg.mode == "spiking":
+                    # Normalize by stationary running EMA; zero channel-wise reset covariance.
                     p_in = np.clip(p_in_base * ctc_norm, 0.0, 0.90)
                 else:  # spiking_scrambled: exact uniform timing control
                     p_in = np.clip(p_in_base, 0.0, 0.90)
@@ -331,12 +355,49 @@ def _generate_greedy(model: Any, tokenizer: Any, prompt: str, max_new_tokens: in
     return tokenizer.decode(gen[0, in_len:], skip_special_tokens=True)
 
 
+@contextmanager
+def attach_hf_cortical_hooks(
+    model: Any,
+    hooks_by_layer: dict[int, JDNACorticalHook],
+) -> Iterator[list[dict[str, float]]]:
+    """Attach independent per-layer `JDNACorticalHook` instances (zero cross-layer state aliasing)."""
+    import torch
+
+    telemetry: list[dict[str, float]] = []
+    handles = []
+
+    def _make_fn(layer_hook: JDNACorticalHook):
+        def _hook_fn(_module: Any, _inp: Any, output: Any) -> Any:
+            if layer_hook.cfg.alpha_l == 0.0:
+                return output
+            is_tuple = isinstance(output, tuple)
+            hidden = output[0] if is_tuple else output
+            last_h = hidden[:, -1, :].detach().float().cpu().numpy()[0]
+            delta_np, diag = layer_hook.step_numpy(last_h)
+            telemetry.append(diag)
+            delta_t = torch.from_numpy(delta_np).to(device=hidden.device, dtype=hidden.dtype)
+            hidden_out = hidden.clone()
+            hidden_out[:, -1, :] = hidden_out[:, -1, :] + delta_t
+            return (hidden_out,) + output[1:] if is_tuple else hidden_out
+        return _hook_fn
+
+    layers = model.model.layers
+    for idx, lh in hooks_by_layer.items():
+        handles.append(layers[idx].register_forward_hook(_make_fn(lh)))
+    try:
+        yield telemetry
+    finally:
+        for h in handles:
+            h.remove()
+
+
 def generate_greedy_with_telemetry(
     model: Any,
     tokenizer: Any,
     prompt: str,
     *,
     hook: JDNACorticalHook | None = None,
+    hooks_by_layer: dict[int, JDNACorticalHook] | None = None,
     layer_indices: tuple[int, ...] = (13, 27),
     max_new_tokens: int = 256,
 ) -> tuple[str, dict[str, float]]:
@@ -349,8 +410,18 @@ def generate_greedy_with_telemetry(
     input_ids = enc["input_ids"]
     eos_id = tokenizer.eos_token_id
 
-    if hook is not None:
-        hook.reset_state()
+    active_hooks: dict[int, JDNACorticalHook] = {}
+    if hooks_by_layer is not None:
+        active_hooks = dict(hooks_by_layer)
+    elif hook is not None:
+        active_hooks = {idx: hook for idx in layer_indices}
+
+    seen_ids: set[int] = set()
+    for lh in active_hooks.values():
+        if id(lh) not in seen_ids:
+            lh.reset_state()
+            lh._last_entropy = 0.0  # type: ignore[attr-defined]
+            seen_ids.add(id(lh))
 
     entropies: list[float] = []
     margins: list[float] = []
@@ -360,13 +431,13 @@ def generate_greedy_with_telemetry(
     sp_ins: list[float] = []
     coincs: list[float] = []
     gen_ids: list[int] = []
+    tok_strs: list[str] = []
 
     def _run_prefill_and_decode() -> None:
         nonlocal input_ids
         past = None
         next_in = input_ids
-        cur_entropy = 0.0
-        for step in range(max_new_tokens):
+        for _step in range(max_new_tokens):
             with torch.no_grad():
                 out = model(input_ids=next_in, past_key_values=past, use_cache=True)
             past = out.past_key_values
@@ -379,34 +450,32 @@ def generate_greedy_with_telemetry(
             tok_id = int(torch.argmax(logits).item())
             entropies.append(ent)
             margins.append(margin)
-            cur_entropy = ent
-            if hook is not None:
-                # Pass live causal token entropy into the hook on the next token step.
-                hook._last_entropy = cur_entropy  # type: ignore[attr-defined]
+            for lh in active_hooks.values():
+                lh._last_entropy = ent  # type: ignore[attr-defined]
             gen_ids.append(tok_id)
+            tok_strs.append(tokenizer.decode([tok_id], skip_special_tokens=False))
             if eos_id is not None and tok_id == int(eos_id):
                 break
             next_in = torch.tensor([[tok_id]], dtype=input_ids.dtype, device=model.device)
 
-    if hook is None:
+    if not active_hooks:
         _run_prefill_and_decode()
     else:
-        hook._last_entropy = 0.0  # type: ignore[attr-defined]
         handles = []
 
-        def _make_fn():
+        def _make_fn(layer_hook: JDNACorticalHook):
             def _fn(_mod: Any, _inp: Any, output: Any) -> Any:
                 is_tuple = isinstance(output, tuple)
                 hidden = output[0] if is_tuple else output
                 last_h = hidden[:, -1, :].detach().float().cpu().numpy()[0]
-                ent_in = float(getattr(hook, "_last_entropy", 0.0))
-                delta_np, diag = hook.step_numpy(last_h, entropy_t=ent_in)
+                ent_in = float(getattr(layer_hook, "_last_entropy", 0.0))
+                delta_np, diag = layer_hook.step_numpy(last_h, entropy_t=ent_in)
                 surprises.append(diag["surprise"])
                 writes.append(diag["active_write"])
                 rel_norms.append(diag["rel_delta_norm"])
                 sp_ins.append(diag.get("mean_sp_in", 0.0))
                 coincs.append(diag.get("stdp_coinc", 0.0))
-                if hook.cfg.alpha_l == 0.0:
+                if layer_hook.cfg.alpha_l == 0.0:
                     return output
                 delta_t = torch.from_numpy(delta_np).to(device=hidden.device, dtype=hidden.dtype)
                 hidden_out = hidden.clone()
@@ -414,8 +483,8 @@ def generate_greedy_with_telemetry(
                 return (hidden_out,) + output[1:] if is_tuple else hidden_out
             return _fn
 
-        for idx in layer_indices:
-            handles.append(model.model.layers[idx].register_forward_hook(_make_fn()))
+        for idx, lh in active_hooks.items():
+            handles.append(model.model.layers[idx].register_forward_hook(_make_fn(lh)))
         try:
             _run_prefill_and_decode()
         finally:
@@ -423,13 +492,29 @@ def generate_greedy_with_telemetry(
                 h.remove()
 
     decoded = tokenizer.decode(gen_ids, skip_special_tokens=True)
-    # Answer onset = entropy of first 8 generated tokens (before formatting completes).
+    # Causal answer-span slice: tokens on first line after `:`, else first 8 tokens.
+    span_idx: list[int] = []
+    after_colon = False
+    for i, ts in enumerate(tok_strs):
+        if after_colon:
+            if "\n" in ts:
+                break
+            span_idx.append(i)
+        elif ":" in ts:
+            after_colon = True
+    if not span_idx:
+        span_idx = list(range(min(8, len(entropies))))
+
+    ans_ent = float(np.mean([entropies[i] for i in span_idx])) if span_idx else 0.0
+    ans_min_m = float(np.min([margins[i] for i in span_idx])) if span_idx else 0.0
     onset_e = float(np.mean(entropies[:8])) if entropies else 0.0
     tel = {
         "n_gen_tokens": float(len(gen_ids)),
         "mean_entropy": float(np.mean(entropies)) if entropies else 0.0,
         "max_entropy": float(np.max(entropies)) if entropies else 0.0,
         "onset_entropy": onset_e,
+        "answer_span_entropy": ans_ent,
+        "answer_span_min_margin": ans_min_m,
         "min_margin": float(np.min(margins)) if margins else 0.0,
         "mean_margin": float(np.mean(margins)) if margins else 0.0,
         "mean_surprise": float(np.mean(surprises)) if surprises else 0.0,
@@ -440,6 +525,35 @@ def generate_greedy_with_telemetry(
         "mean_stdp_coinc": float(np.mean(coincs)) if coincs else 0.0,
     }
     return decoded, tel
+
+
+def two_phase_deliberative_decode(
+    model: Any,
+    tokenizer: Any,
+    base_prompt: str,
+    *,
+    hooks_by_layer: dict[int, JDNACorticalHook] | None = None,
+    plan_tokens: int = 128,
+    exec_tokens: int = 128,
+) -> tuple[str, dict[str, float]]:
+    """Domain-general two-phase working-memory decode: (1) order & base plan -> (2) isolated execution."""
+    plan_prompt = (
+        "Step 1 (Plan ONLY, do not answer yet): List the starting values and the strict prerequisite "
+        "order of items to evaluate (ignore unrelated distractors). Keep it concise.\n\n"
+        f"{base_prompt}"
+    )
+    plan_txt, _ = generate_greedy_with_telemetry(
+        model, tokenizer, plan_prompt, hooks_by_layer=hooks_by_layer, max_new_tokens=plan_tokens,
+    )
+    exec_prompt = (
+        "Step 2 (Execute): Using your ordered plan below, compute each item strictly in order and "
+        "output ONLY the exact requested final lines (no prose, no extra tags).\n\n"
+        f"Plan:\n{plan_txt}\n\n"
+        f"Original request:\n{base_prompt}"
+    )
+    return generate_greedy_with_telemetry(
+        model, tokenizer, exec_prompt, hooks_by_layer=hooks_by_layer, max_new_tokens=exec_tokens,
+    )
 
 
 def evaluate_arm_on_dev_suites(
