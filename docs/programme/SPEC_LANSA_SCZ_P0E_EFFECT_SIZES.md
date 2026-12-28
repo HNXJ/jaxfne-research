@@ -47,6 +47,10 @@ Leave out one cohort at a time; exclude studies the table rates at high risk of 
 - **Not settled:** these data do not decide which layers are affected more. The superficial-only perturbation is then a test of mechanism, not a picture of the disease, and the paper must say so.
 - A Q1 or Q3 result that does not pass is not evidence of no reduction or no specificity.
 
+## Outcome (added after the run at `b782ee40`; the plan above is unchanged)
+
+All three questions: **not settled**, with the same verdicts in every sensitivity analysis. HN allowed pooled values, not study values, to be public (2026-12-28): `results/lansa_scz/scz_p0e_pooled_v1.json`. The paper states that the superficial-only perturbation is a test of mechanism.
+
 ## Output
 
 Script `scripts/run_lansa_scz_p0e.py WORKBOOK OUT.json`, tests in `tests/test_lansa_scz_p0e.py` on made-up values with known answers. The script refuses a workbook with another hash and an output path inside the repository.

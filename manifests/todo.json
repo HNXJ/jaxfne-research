@@ -381,8 +381,8 @@
      "tests/test_scz_m3b_density_factorial.py"
     ],
     "downstream_unlock": [],
-    "progress": "dev@d0eb836: SCZ-H0-H3 complete; SCZ-M1-M4 verdict DISCRIMINATED_4WAY; SCZ-M3b verdict MEAN_CONDUCTANCE_DOMINANT_WITH_DENSITY_SIGNATURE; works/lansa-scz/paper/ and formal/scz_lean/ in place; SCZ-P0-P3 data-blocked on media-2.xlsx",
-    "blocked_by": "SCZ-P0-P3 data-blocked on media-2.xlsx",
+    "progress": "dev@d0eb836: SCZ-H0-H3 complete; SCZ-M1-M4 verdict DISCRIMINATED_4WAY; SCZ-M3b verdict MEAN_CONDUCTANCE_DOMINANT_WITH_DENSITY_SIGNATURE; works/lansa-scz/paper/ and formal/scz_lean/ in place; SCZ-P0E (effect sizes only, exploratory) not settled; SCZ-P0-P3 blocked, table received has no group means or SDs",
+    "blocked_by": "SCZ-P0-P3 needs group means and SDs; HN 2026-12-28: only effect sizes exist",
     "retired_because": ""
    },
    {
