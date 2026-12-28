@@ -2,7 +2,7 @@
 
 Paper: Zhang Q, Grødem S, Gracias A, Lensjø KK, Fyhn M, Stringer C, Pachitariu M (2025), "Spatial predictive coding in visual cortical neurons", bioRxiv, doi:10.1101/2025.09.17.676794 (preprint, not peer reviewed).
 
-**Parked (HN 2026-12-27, answer given in another session and relayed).** The omission rule covers this paper. Nothing runs or is tuned until the blind omission test is done, and the questions on the criteria (items 1 and 2 below) wait with it.
+**Parked (HN 2026-12-27).** The omission rule covers this paper. Nothing runs or is tuned until the blind omission test is done, and the questions on the criteria (items 1 and 2 below) wait with it.
 
 **Status: draft, not scored, not to be run.** 0 of 31 panels have a verdict. Nothing here is a replication result.
 

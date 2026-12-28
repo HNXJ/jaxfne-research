@@ -27,7 +27,7 @@ The next four steps have their commits in this repository:
 |---|---|---|
 | Test 10 | `db407f4b`, 2026-12-27 | `b4d48f7a`, completed `b266456f` |
 | Test 11 | `0dd88eda`, 2026-12-27 | `25100ab6`, corrected `2a18ccb8` |
-| Test 12 | `22a25ef0`, 2026-12-27; amendment `f814eda6`, before any readout after learning | in the commit that added `data/depth_test12.json.gz` |
+| Test 12 | `22a25ef0`, 2026-12-27; amendment `f814eda6`, before any readout after learning | `dc254689` |
 | Test 13 | `6de0d2ba`, 2026-12-27 | `5680e687`, corrected after the recomputation in the next commit of `RESULTS_DEPTH.md` |
 
 The learning rule with a resting weight (`instar_rate`, `instar_gate`) entered the simulator in jaxfne `f9077345`, was corrected after review in `6c13df73`, and is in jaxfne `dev`; it is off by default.

@@ -57,7 +57,7 @@ Protecting a pair at 14 levels with 57 inputs per level (`memory4` to `memory7`;
   |---|---|---|---|---|---|---|
   | protecting, paired | 35 % | 6 | 0.77 to 1.01 | 87 % | 2.4 to 2.8 | 1.9 to 2.6 |
   | protecting, paired | 45 % | 3 | 0.77 to 0.91 | 87 to 88 % | 2.3 to 2.4 | 1.95 to 2.45 |
-  | present rule, paired | 35 % | 3 | 0.46 to 0.54 | 15 to 16 % | 1.2 to 1.4 | 0.1 |
+  | present rule, paired | 35 % | 3 | 0.46 to 0.54 | 15 to 16 % | 1.1 to 1.4 | 0.1 |
   | protecting, unpaired | 35 % | 3 | 0.87 to 0.93 | no pair | -0.1 to 0.2 | -0.04 to 0.2 |
 
   A wider spread lowers sd and B together, so it does not open a gap between the two limits.

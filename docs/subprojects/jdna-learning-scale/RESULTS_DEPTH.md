@@ -92,7 +92,7 @@ Raw numbers: `data/depth_test11.json.gz`.
 - Not seen: sd comes from frozen copies at the three times. The learning network is not recorded, so a burst during training or before 1 s would be missed.
 - Not tested: other genomes, more than one learned input per cell and level at this size, noise, several stored pairs, more than 32 s, and single cues after learning, which erase the pair under this rule (tests 9 to 11). It is no step to a billion plastic synapses by itself.
 
-The verdict and the numbers of this section have not yet been recomputed by a second reader.
+The verdict and every number of the table were recomputed from the raw runs by a second reader.
 
 Raw numbers: `data/depth_test12.json.gz` (verdict and all five runs).
 
