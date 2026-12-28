@@ -518,6 +518,287 @@ Mouse counts & 0.38 [0.35, 0.41] & $-$0.21 [$-$0.28, $-$0.13] & 0.39 [0.36, 0.42
 \end{tabular}}
 \end{table}
 
+
+\clearpage
+\section*{Supplementary Note S7: Further Results, Methods and Run Names}
+\addcontentsline{toc}{section}{Supplementary Note S7: Further Results, Methods and Run Names}
+
+Equation and section numbers in this note refer to the main text.
+
+\subsubsection*{Definitions and conditions for the theory}
+\textbf{Questions kept separate.} We distinguish (1) emergence of the motif, that is, correct laminar polarity without a spectral loss; (2) quantitative match of normalized depth--frequency maps to empirical templates; (3) physiological admissibility, that is, realistic firing rates and low synchrony without artificial interneuron burst combs; and (4) identification of the biophysical, anatomical or dynamical factors that are necessary or sufficient.
+
+\textbf{Cable transfer.} The transfer function in Equation~(6) of the main text is the voltage-to-voltage ratio $H(L,\omega) = V(L,\omega)/V(0,\omega)$ of a semi-infinite cable. With the cable parameters of Methods~\S4, the electrotonic lengths $L/\lambda_0$ are about $0.43$, $0.17$ and $0.82$ for superficial, middle and deep excitatory neurons.
+
+\textbf{Two-population crossover.} The powers $A_S, A_D$ are in $\mathrm{mV}^2/\mathrm{Hz}$. When $\tau_D > \tau_S$ and $\tau_S^2/\tau_D^2 < A_S/A_D < 1$, $\mathcal{R}(\omega)$ increases strictly on $[0,\infty)$, with $P_D > P_S$ for $0 \le \omega < \omega_*$ and $P_S > P_D$ for $\omega > \omega_*$. For any $0 < \omega_{\alpha\beta} < \omega_\gamma$, the admissible region $\Omega_{\mathrm{SL}} \subset \mathbb{R}^4$ and its restriction $\Omega_{\mathrm{SL}}(\omega_{\alpha\beta},\omega_\gamma)$, which guarantees deep dominance on $[0,\omega_{\alpha\beta}]$ and superficial dominance on $[\omega_\gamma,\infty)$, are nonempty and open (Theorem~T7).
+
+\textbf{Quadratic form.} Let $\mathbf{K}_{\mathrm{phys}}(\mathbf{r},\omega) \in \mathbb{C}^{4N_E}$ be the physical, Kirchhoff-conserving, referenced transfer vector, with $\phi = \mathbf{K}_{\mathrm{phys}}^\mathsf{T}\mathbf{I}$. Then $P_\phi = \mathbf{K}_{\mathrm{phys}}^\mathsf{T}\mathbf{S}_I\mathbf{K}_{\mathrm{phys}}^*$, and $\mathbf{k} \equiv \mathbf{K}_{\mathrm{phys}}^*$ gives the form in Equation~(9) of the main text, with blocks $\mathbf{k}_i \in \mathbb{C}^4$ and $\mathbf{S}_{ij} \in \mathbb{C}^{4\times 4}$. The covariance $\mathbf{S}_I$ is Hermitian and positive semidefinite, so $P_\phi \ge 0$ (Theorem~T1). Its eigendecomposition is $\mathbf{S}_I = \sum_m \lambda_m\mathbf{u}_m\mathbf{u}_m^\dagger$ with $\lambda_1 \ge \lambda_2 \ge \dots \ge 0$. The basal and apical-tuft AMPA channels in $\mathbf{I}$ carry recurrent input.
+
+\subsubsection*{Uncoupled and recurrent models compared with the empirical template}
+Table~\ref{tab:hierarchy} lists the scores behind Figure~1 of the main text and the comparison of uncoupled and recurrent models. A $60\text{ s}$ Monte Carlo run gave $\mathrm{SSIM}_{100}=+0.403$ for the uncoupled model of Figure~1 and $+0.332$ for the version with realized 3D in-degrees and tuft routing in current units. In conductance units the latter gave $r_{\alpha\beta}=+0.670$, $r_{\gamma 40}=+0.576$ and $\mathrm{SSIM}_{100}=+0.407$. The depth at which the alpha/beta and gamma profiles cross ($z_{\mathrm{cross}}$) was $+0.184\text{ mm}$ for passive noise and $+0.007\text{ mm}$ for the recurrent network with the point-source operator, and $-0.037\text{ mm}$ for the recurrent network with the line-source operator.
+
+\begin{table}[htbp]
+\centering
+\caption{\textbf{Scores of uncoupled, replayed and recurrent models against the empirical template (mean of 11 areas).} Rows come from separate series and are not a controlled one-factor comparison. ``Point'' is the softened point-source operator ($r_0=0.10\text{ mm}$) and ``line'' the finite line-source operator (radial cutoff $0.03\text{ mm}$), both with exact projection of $4{,}490$ cells. ``Localized'' wiring decays with horizontal distance (Gaussian width $\sigma_{xy}=0.20\text{ mm}$); ``unrestricted'' wiring has no distance decay. \textsuperscript{*}One geometry; over 60 geometries the median $r_{\alpha\beta}$ is $+0.05$ and $57\%$ are positive.}
+\label{tab:hierarchy}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llcccc}
+\toprule
+Model & Projection & $r_{\alpha\beta}$ & $r_{\gamma 40}$ & $\mathrm{SSIM}_{100}$ & $l_2$ error \\
+\midrule
+Recurrent, unrestricted & Point & $+0.923$ & $+0.639$ & $+0.436$ & $0.363$ \\
+Recurrent, unrestricted & Line & $+0.885$ & $+0.646$ & $+0.434$ & $0.372$ \\
+Uncoupled Poisson sources (Figure~1) & Analytical & $+0.767$ & $+0.551$ & $+0.425$ & --- \\
+Passive uncoupled noise, unrestricted & Point & $+0.842$ & $+0.256$ & $+0.387$ & $0.207$ \\
+Passive uncoupled noise, localized & Point & $+0.777$ & $+0.277$ & $+0.384$ & $0.202$ \\
+Independent replay, unrestricted & Point & $+0.666$ & $+0.732$ & $+0.381$ & $0.301$ \\
+Independent-source limit of the coupled network & Population-factorized, pial & $+0.483$ & $+0.552$ & $+0.362$ & --- \\
+Uncoupled, realized in-degrees and tuft routing & Analytical, current units & $+0.439$ & $+0.560$ & $+0.352$ & --- \\
+Recurrent, localized & Line & $+0.919$ & $+0.246$ & $+0.310$ & $0.312$ \\
+Recurrent, localized & Point & $+0.978$ & $+0.101$ & $+0.266$ & $0.328$ \\
+Independent replay, localized & Point & $+0.737$ & $+0.187$ & $+0.255$ & $0.292$ \\
+Replay with within-layer correlations, localized & Point & $+0.892$ & $+0.138$ & $+0.220$ & $0.329$ \\
+Recurrent, localized ($n=5$) & Population-factorized, pial & $+0.768$ & $+0.321$ & $+0.218$ & --- \\
+Passive uncoupled noise, localized\textsuperscript{*} & Line & $-0.134$ & $+0.432$ & $+0.205$ & --- \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsubsection*{Composition, delays and firing rates of the recurrent column}
+Cell counts (E, PV, SST, VIP) were $1{,}513$, $63$, $106$, $51$ in the superficial layers, $1{,}811$, $115$, $64$, $29$ in the middle layer and $1{,}166$, $29$, $46$, $7$ in the deep layers. Conduction delays were $1.12\text{--}9.00\text{ ms}$ (mean $3.92$; within layers $3.51$, between layers $4.76\text{ ms}$). Mean inhibitory rates in the superficial, middle and deep layers ($n=5$ seeds) were $12.83$, $16.74$, $14.78\text{ Hz}$ (PV), $4.67$, $5.65$, $5.13\text{ Hz}$ (SST) and $7.31$, $6.00$, $4.39\text{ Hz}$ (VIP).
+
+\subsubsection*{Reference, wiring steps and near-field operator}
+The reference weighted sum of synaptic currents gave $r_{\gamma 40}=+0.52$ and $M=-0.06$. For the population-factorized LFP with a pial reference ($-0.70\text{ mm}$; the guide-tube reference is at $-0.80\text{ mm}$), the map averaged over five seeds scored $r_{\alpha\beta}=+0.786$, $r_{\gamma 40}=+0.323$ and $\mathrm{SSIM}_{100}=+0.265$; keeping the external AMPA current gave $+0.738$, $+0.431$ and $+0.169$. The wiring steps ($r_{\gamma 40}$, $\mathrm{SSIM}_{100}$; recurrent weight $w$) were: uniform wiring with $2\text{ ms}$ delays, $-0.671$, $-0.024$ ($w=0.35$); 2D decay, $-0.338$, $+0.080$ ($w=0.78$); 3D decay, $-0.088$, $+0.139$ ($w=0.78$); 3D decay with intralaminar PV, $+0.321$, $+0.218$ ($w=1.00$).
+
+Table~\ref{tab:nearfield} compares near-field operators in the cell-resolved projection. The line-source operator replaces the radial distance by $\max(r_\perp, r_{\perp,\mathrm{excl}})$, with no softening; its far-field error was $2.940\times 10^{-5}$ at $r_\perp=1.0\text{ mm}$. The current-balance error was $1.665\times 10^{-16}$, and the algebraic closure error was at most $2.01\times 10^{-16}$. Averaging over an 8-point disk (radius $0.025\text{ mm}$) changed $\mathrm{SSIM}_{100}$ by at most $0.002$.
+
+\begin{table}[htbp]
+\centering
+\caption{\textbf{Near-field operator and softening in the cell-resolved projection ($n=3$ paired seeds).} Lengths in mm: radial cutoff (line source), disk radius (disk average) or softening $r_0$ (point source).}
+\label{tab:nearfield}
+\small
+\begin{tabular}{llccccc}
+\toprule
+Wiring & Operator & $r_{\alpha\beta}$ & $r_{\gamma 40}$ & $\mathrm{SSIM}_{100}$ & $z_{\mathrm{cross}}$ (mm) & $l_2$ error \\
+\midrule
+Localized & Line, $0.020$ & $+0.910$ & $+0.257$ & $+0.313$ & $-0.045$ & $0.311$ \\
+Localized & Line, $0.030$ & $+0.919$ & $+0.246$ & $+0.310$ & $-0.037$ & $0.312$ \\
+Localized & Line, $0.050$ & $+0.931$ & $+0.221$ & $+0.302$ & $-0.033$ & $0.315$ \\
+Localized & Disk, $0.025$ & $+0.919$ & $+0.241$ & $+0.308$ & $-0.034$ & $0.313$ \\
+Localized & Point, $0.02$ & $+0.920$ & $+0.240$ & $+0.310$ & $-0.038$ & $0.309$ \\
+Localized & Point, $0.05$ & $+0.949$ & $+0.188$ & $+0.294$ & $-0.031$ & $0.315$ \\
+Localized & Point, $0.10$ & $+0.978$ & $+0.101$ & $+0.266$ & $+0.007$ & $0.328$ \\
+Localized & Point, $0.15$ & $+0.991$ & $+0.011$ & $+0.234$ & --- & $0.345$ \\
+Localized & Point, $0.20$ & $+0.996$ & $-0.075$ & $+0.205$ & $+0.138$ & $0.365$ \\
+\midrule
+Unrestricted & Line, $0.030$ & $+0.885$ & $+0.646$ & $+0.434$ & $-0.126$ & $0.372$ \\
+Unrestricted & Disk, $0.025$ & $+0.885$ & $+0.646$ & $+0.434$ & $-0.127$ & $0.373$ \\
+Unrestricted & Point, $0.10$ & $+0.923$ & $+0.639$ & $+0.436$ & $-0.116$ & $0.363$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection*{Collective modes, in-degree and network size}
+Modes were computed by an exact singular value decomposition over 12 multitaper realizations ($\lambda_{\min}/\lambda_{\max}\ge 1.39\times 10^{-4}$ for the $12\times 12$ dual Gram matrix; mode closure $\le 1.39\times 10^{-14}$). Table~\ref{tab:modes_scaling} gives the sweep of in-degree $K$. If inputs were independent, their summed mean and variance would scale as $K$ and $K$ for constant weights, as $1$ and $K^{-1}$ for weights $\propto K^{-1}$, and as $\sqrt{K}$ and $1$ for weights $\propto K^{-1/2}$; recurrent correlations break this assumption.
+
+\begin{table}[htbp]
+\centering
+\caption{\textbf{Collective modes and in-degree ($n=3$ seeds).} First-mode share is the fraction of gamma LFP power in the first mode; $\mathrm{PR}_\gamma$ is the participation ratio of the synaptic currents (at most 12). Top rows use the point-source operator ($r_0=0.10\text{ mm}$), the others the line-source operator (cutoff $0.030\text{ mm}$).}
+\label{tab:modes_scaling}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrccccc}
+\toprule
+Wiring & Edges & $r_{\alpha\beta}$ & $r_{\gamma 40}$ & $\mathrm{SSIM}_{100}$ & First-mode share & $\mathrm{PR}_\gamma$ \\
+\midrule
+Localized, $\sigma_{xy}=0.10\text{ mm}$ & --- & $+0.960$ & $+0.191$ & $+0.320$ & $0.114$ & $11.36$ \\
+Localized, $\sigma_{xy}=0.20\text{ mm}$ & $208{,}108$ & $+0.978$ & $+0.101$ & $+0.266$ & $0.152$ & $10.37$ \\
+Unrestricted & --- & $+0.923$ & $+0.639$ & $+0.436$ & $0.898$ & $1.67$ \\
+\midrule
+Uniform, edge-matched ($1\times$) & $208{,}108$ & $+0.955$ & $+0.248$ & $+0.315$ & $0.171$ & $10.92$ \\
+$3\times$, constant weights & $624{,}324$ & $+0.935$ & $+0.087$ & $+0.184$ & $0.623$ & $3.44$ \\
+$3\times$, weights $\propto K^{-1}$ & $624{,}324$ & $+0.933$ & $+0.094$ & $+0.226$ & $0.312$ & $7.47$ \\
+$3\times$, weights $\propto K^{-1/2}$ & $624{,}324$ & $+0.960$ & $+0.165$ & $+0.233$ & $0.457$ & $4.43$ \\
+$9\times$, constant weights & $1{,}872{,}869$ & $+0.909$ & $+0.210$ & $+0.263$ & $0.648$ & $2.90$ \\
+$9\times$, weights $\propto K^{-1}$ & $1{,}872{,}869$ & $+0.948$ & $+0.170$ & $+0.242$ & $0.361$ & $3.69$ \\
+$9\times$, weights $\propto K^{-1/2}$ & $1{,}872{,}869$ & $+0.977$ & $+0.221$ & $+0.253$ & $0.728$ & $1.47$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Power was also fitted as a power $\beta$ of neuron number. Subsampling cells at fixed disk radius ($0.80\text{ mm}$) gave gamma-band $\beta=0.964\text{--}0.992$ for single-cell power and $1.961\text{--}2.014$ for coherent power, close to the theoretical values of 1 and 2. These exponents describe subsampling within one fixed network and must not be extrapolated to larger networks simulated independently. Expanding the disk radius from $0.20$ to $0.80\text{ mm}$ without $1/r$ falloff gave $\beta=1.994$ for unrestricted and $1.342$ for localized wiring ($\sigma_{xy}=0.10\text{ mm}$); with $1/r$ falloff the values were $0.918$ and $0.490$.
+
+\subsubsection*{Response to injected noise}
+Each run lasted $9{,}000\text{ ms}$ with $80\text{ pA}$ noise. Stimulus amplitude and duration were calibrated on seed 1001 for signal-to-noise ratio and rate bounds; the near-field, in-degree and perturbation protocols had no such calibration. The lowest single-seed ratio was $2.151$ in the localized and $1.089$ in the unrestricted network (pooled $3.899$ and $1.378$). The largest relative rate change was $0.228$ and $0.108$. Cosines between responses at $40$ and $80\text{ pA}$ were $0.938$ (rates) and $0.870$ (LFP) in the localized network, and $-0.115$ and $-0.039$ in the unrestricted network.
+
+\subsubsection*{Perturbation growth and circuit perturbations}
+Twin simulations with shared seeds differed by a $+2.0\text{ pA}$ pulse to 50 middle-layer E cells for $1\text{ ms}$; growth was fitted over $0.02\text{--}0.34\text{ s}$, before saturation. In the $2\times 2\times 2$ design with the point-source operator, layer-specific morphology changed the $l_2$ map error by $-0.1259$, and uniform kinetics at equal peak gave $r_{\gamma 40}=+0.134$ and $\mathrm{SSIM}_{100}=+0.225$. Shuffled delays kept a mean of $3.92\text{ ms}$ and a standard deviation of $1.14\text{ ms}$. Nominal ephaptic coupling gave root-mean-square fields of $0.049$, $0.016$ and $0.186\text{ mV/mm}$ and voltage changes of $0.006$, $0.002$ and $0.022\text{ mV}$ in the superficial, middle and deep layers; $20$ times nominal coupling gave $0.445\text{ mV}$ in the deep layers.
+
+\subsubsection*{Names used in the code}
+\begin{center}
+\small
+\begin{tabular}{ll}
+\toprule
+Plain name & Code \\
+\midrule
+Empirical template & \texttt{PROTO} \\
+Recurrent network, localized wiring & \texttt{Baseline}, \texttt{sigma\_0.20\_raw} \\
+Localized wiring, $\sigma_{xy}=0.10\text{ mm}$ & \texttt{sigma\_0.10\_raw} \\
+Unrestricted wiring & \texttt{sigma\_inf\_raw} \\
+Uniform, edge-matched wiring & \texttt{sigma\_inf\_Kmatched}, \texttt{mK1\_base} \\
+$3\times$, $9\times$ in-degree, constant weights & \texttt{mK3\_w\_const}, \texttt{mK9\_w\_const} \\
+$3\times$, $9\times$ in-degree, weights $\propto K^{-1}$ & \texttt{mK3\_w\_invK}, \texttt{mK9\_w\_invK} \\
+$3\times$, $9\times$ in-degree, weights $\propto K^{-1/2}$ & \texttt{mK3\_w\_invSqrtK}, \texttt{mK9\_w\_invSqrtK} \\
+Passive uncoupled noise & \texttt{L0\_passive\_shot} \\
+Independent replay & \texttt{L1\_indep\_replay} \\
+Replay with within-layer correlations & \texttt{L2\_within\_replay} \\
+Closed-loop recurrent network & \texttt{L3\_closed\_loop} \\
+Line-source operator, cutoff $0.030\text{ mm}$ & \texttt{O1\_LSA\_excl0.030} \\
+Disk average & \texttt{O2\_DiskLSA\_a0.025} \\
+Point-source operator, $r_0=0.10\text{ mm}$ & \texttt{O3\_Point\_r0\_0.10} \\
+Uniform morphology & \texttt{M\_flat} \\
+PV projections across layers & \texttt{PV\_cross} \\
+Uniform kinetics, equal charge & \texttt{K\_flat\_charge} \\
+Uniform kinetics, equal peak & \texttt{K\_flat\_peak}; \texttt{KinFlatPeak} in the $2\times 2\times 2$ design \\
+Delays shuffled within strata & \texttt{Del\_shuffled\_strat} \\
+Ephaptic coupling, $20\times$ nominal; none & \texttt{Eph\_alpha20}; \texttt{Eph\_alpha0} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsubsection*{Anatomical changes, parameter sweep and cross-area prediction}
+Crossover depth $z_{\mathrm{cross}}$ (mm) for the rows of the main-text table of anatomical changes, with run codes:
+
+\begin{center}
+\footnotesize
+\begin{tabular}{llc}
+\toprule
+Change & Code & $z_{\mathrm{cross}}$ (mm) \\
+\midrule
+None & \texttt{Baseline\_Campbell} & $-0.064$ \\
+Uniform laminar density & \texttt{A1a\_Homog\_LayerDensity} & $0.195$ \\
+Uniform counts, all populations & \texttt{A1b\_Homog\_AllCounts} & $0.200$ \\
+Uniform morphology & \texttt{A2\_Homog\_Morphology} & $0.000$ \\
+Uniform synaptic kinetics & \texttt{A3\_Homog\_Kinetics} & $-0.300$ \\
+Uniform rates across layers & \texttt{A4a\_Homog\_LayerRates} & $0.010$ \\
+Uniform rates, all populations & \texttt{A4b\_Uniform\_AllRates} & $-0.035$ \\
+Superficial and deep morphology swapped & \texttt{A5\_Swap\_SD\_Morphology} & $0.094$ \\
+Superficial and deep density swapped & \texttt{A6\_Swap\_SD\_Density} & $0.200$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The recurrent network with uniform kinetics at equal charge is \texttt{K\_flat\_charge} ($\Delta\mathrm{SSIM}_{100}=-0.108$).
+
+The 250 draws were uniform over a superficial-to-deep density ratio of $0.8$ to $2.2$; cable lengths $L_S\in[0.25,0.45]$, $L_M\in[0.08,0.20]$ and $L_D\in[0.65,1.05]\text{ mm}$; synaptic time constants scaled by $0.7$ to $1.4$; and laminar rates scaled by $0.6$ to $1.6$. $M_{\mathrm{slope}}$ was positive in $86.8\%$ of draws, and $z_{\mathrm{cross}}$ lay in $[-0.35,0.30]\text{ mm}$ in $99.6\%$. In raw power, the deep-to-superficial alpha/beta ratio exceeded 1 in $44.0\%$ (median $0.944$, interquartile range $[0.741,1.193]$) and the superficial-to-deep gamma ratio in $58.4\%$ (median $1.105$, $[0.857,1.379]$).
+
+The nine predicted areas are V1, V3, V4, MT, MST, LIP, TEO, 8A and PFC; PMD and 7A lack complete matched laminar counts. MST has the lowest gamma score and the lowest density ratio ($1.15$). Mean $\mathrm{SSIM}_{100}$ was $0.293$ for matched areas, $0.301$ for other pairs ($\Delta=-0.008$) and $0.310$ with V1 counts for all areas ($\Delta=-0.017$; $r_{\alpha\beta}=0.472$, $r_{\gamma 40}=0.474$).
+
+\subsubsection*{Superficial theta and the PV--SST interaction}
+The joint criteria of the somatic $I_h$ test and of the rate-matched perturbations are recorded as inconclusive (\texttt{NULL\_OR\_INCONCLUSIVE}).
+
+\emph{Baseline.} With the line source the baseline of five seeds has $r_{\gamma 40}=0.434\pm0.051$ (SEM; SD $0.113$) and $\mathrm{SSIM}_{100}=0.367\pm0.017$ (SD $0.037$), against $0.246$ and $0.310$ in the earlier series. Wiring drawn per seed accounts for $68.4\%$ of the gamma shift; $30.2\%$ is what remains after two seeds are added, and there was no engine drift.
+
+\emph{Decomposition.} The log-power contrast is $\Delta_{\theta-\alpha\beta}=\Delta_0+\Delta_{\mathrm{coh},S}-\Delta_{\mathrm{coh},D}$, with single-cell, superficial-coherence and deep-coherence terms (closure error below $1.4\times10^{-16}$). The signs were $\Delta_0>0$, $-\Delta_{\mathrm{coh},D}>0$ and $\Delta_{\mathrm{coh},S}<0$. Slow feedback changed $-\Delta_{\mathrm{coh},D}$ by $-0.0728$ $[-0.1371,-0.0084]$ (paired effect size $d_z=-0.95$, $n=8$).
+
+\emph{Somatic $I_h$.} Superficial excitatory cells had $g_L=10\text{ nS}$, $a=12\text{ nS}$ and $\tau_w=80\text{ ms}$ (peak $5.4\text{ Hz}$, $Q=1.87$); the control had $g_L=22\text{ nS}$ and $a=0$, with the same DC resistance ($45.5\text{ M}\Omega$). Against the control, $I_h$ changed the net contrast by $-0.0922$ $[-0.1576,-0.0268]$ ($d_z=-1.75$) and the theta profile score $r_\theta$ by $-0.0886$ $[-0.1149,-0.0622]$ ($d_z=-4.17$); against the baseline the contrast changed by $-0.0832$ $[-0.2952,0.1288]$. The test concerns somatic $I_h$ with passive cables that do not feed back on the cell, not $I_h$ distributed along apical dendrites.
+
+\emph{Pairs of currents.} The opposite spatial profiles of PV and SST currents (cosine about $-0.73$) depended little on frequency. The six pairs close to $4.63\times10^{-16}$. SST carries $85.8\%$, $91.0\%$ and $92.3\%$ of the combined SST and VIP power at channel 4 in theta, alpha/beta and high beta ($22$--$30\text{ Hz}$); VIP carries the rest ($7.7\%$ to $14.2\%$). Share of power from the PV--SST product and phase cosines ($n=5$):
+
+\begin{center}
+\footnotesize
+\begin{tabular}{lccc}
+\toprule
+Quantity & Theta & Alpha/beta & High beta \\
+\midrule
+Line source, pial reference & $0.3806$ $[0.3632,0.3980]$ & $-0.6072$ $[-0.8435,-0.3709]$ & -- \\
+Line source, no reference & $0.3455$ $[0.3226,0.3685]$ & $-0.1319$ $[-0.2329,-0.0308]$ & -- \\
+Point source, pial reference & $0.3832$ & $-0.6203$ & -- \\
+Phase cosine, spiking & $-0.110$ $[-0.326,0.106]$ & $0.428$ & $0.545$ \\
+Phase cosine, currents & $-0.433$ & $0.279$ & $0.574$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+After removal of the aperiodic part, alpha/beta was raised by $3.33\text{ dB}$ $[2.87,3.80]$ and theta by $0.54\text{ dB}$.
+
+\emph{Linear model.} In a linearized model of the four superficial populations, kinetics alone ($\tau_{\mathrm{PV}}=4\text{ ms}$, $\tau_{\mathrm{SST}}=15\text{ ms}$) give a lag of only $20.9^\circ$ to $34.1^\circ$ (cosine above $0.82$). The model predicted that PV--SST mutual inhibition generates the anti-phase state in theta.
+
+\emph{Rate-matched perturbations} ($n=5$; the baseline was reproduced exactly). Without mutual inhibition the theta share changed by $-0.1524$ $[-0.2956,-0.0092]$ ($d_z=-1.32$). The mean spiking cosine was $0.216$; its difference was $0.4955$ $[0.2450,0.7459]$ from the circuit with uniform kinetics ($d_z=2.46$) and spanned zero from the baseline $[-0.0722,0.7230]$. Uniform kinetics at equal charge ($\tau_{\mathrm{PV}}=\tau_{\mathrm{SST}}=8\text{ ms}$) changed the alpha/beta share by $-0.4062$ $[-0.6926,-0.1198]$ ($d_z=-1.76$). Removing VIP disinhibition changed the theta share by $0.0035$ $[-0.0344,0.0414]$.
+
+\subsubsection*{Mouse cell counts}
+Five paired seeds (1001 to 1005), $N=5{,}000$. The layers hold $28.3\%$ (superficial), $29.7\%$ (middle) and $42.1\%$ (deep) of the cells with mouse counts; macaque has $1{,}733$ superficial and $1{,}248$ deep cells. Kirchhoff error $1.67\times10^{-16}$, closure error $3.11\times10^{-16}$. Differences from macaque counts: $r_{\alpha\beta}$ $-0.114$ $[-0.158,-0.071]$ ($d_z=-3.27$), $r_{\gamma 40}$ $-1.046$ $[-1.193,-0.898]$ ($d_z=-8.81$), $\mathrm{SSIM}_{100}$ $-0.367$ $[-0.423,-0.311]$ ($d_z=-8.12$). $\mathrm{SSIM}_{100}$ was $0.066$ without the pair terms and $0.022$ with unrestricted wiring.
+
+The PV--SST share in theta and alpha/beta was $0.241$ and $-0.159$ (line source, pial reference), $0.376$ and $-0.153$ (line source, no reference), and $0.247$ and $-0.174$ (point source, pial reference). The spatial cosine was $-0.645$, SST carried $75.9\%$ of the combined SST and VIP power in theta, and the spiking cosine in theta was $-0.042$ $[-0.157,0.073]$. Removing mutual inhibition changed the spiking cosine by $0.230$ $[0.088,0.373]$ ($d_z=2.01$) and the theta share by $-0.065$ $[-0.200,0.070]$.
+
+\subsubsection*{Validation at corrected geometry}
+Drive was recalibrated in eight iterations. With PV, SST and VIP cells made alike, the largest rate difference was in deep SST cells ($7.5$ against $5.5\text{ Hz}$). With mouse counts $r_{\gamma 40}$ was $-0.39$ with the line source and $-0.40$ with the point source. The median alpha/beta scores of uncoupled noise with the point source and a pial reference were $0.46$ to $0.94$ over the settings of the main-text figure. PV projections across layers and shuffled delays had no shown effect on $\mathrm{SSIM}_{100}$ after Holm correction. The Lean package uses Lean and Mathlib 4.28.0.
+
+\subsubsection*{Simulation series, seeds and software versions}
+The figures and run records use the codes below. Series \texttt{P0}--\texttt{P10} ran in \texttt{JaxFNE}~0.5.8 and \texttt{P11}--\texttt{P19} in 0.5.17.
+
+\begin{center}
+\footnotesize
+\begin{tabular}{lll}
+\toprule
+Plain name & Code & Seeds \\
+\midrule
+Three-seed contrasts in the uncut column & \texttt{P5}--\texttt{P8} & $n=3$ \\
+Slow interareal feedback & \texttt{P14} & $n=8$ \\
+Somatic $I_h$ resonance; five-seed baseline (\texttt{R0\_Baseline}) & \texttt{P16} & $n=5$, 1001--1005 \\
+Pairwise split of currents; SST/VIP separation & \texttt{P17a}, \texttt{P17b} & $n=5$ \\
+PV--SST, kinetics and VIP perturbations & \texttt{P17c} & $n=5$ \\
+Comparison of versions and settings & \texttt{P18} & $n=3$, 1001--1003 \\
+Mouse cell counts & \texttt{P19} & $n=5$, 1001--1005 \\
+Uncoupled noise across geometry and depth & \texttt{P20} & 60 or 20 draws \\
+Network at $1.0$ and $1.75\text{ mm}$ & \texttt{P21} & $n=5$, 1001--1005 \\
+Component and feature tests at $1.75\text{ mm}$ & \texttt{P22} & $n=8$, 1101--1108 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Observation operators: line source with pial reference, \texttt{LSA\_Pia}; line source without reference, \texttt{LSA\_Unipolar}; point source with pial reference, \texttt{Point\_Pia}; disk average of the line source, \texttt{O2\_DiskLSA\_a0.025}. Networks: edge-matched uniform wiring, \texttt{sigma\_inf\_Kmatched}; unrestricted wiring, \texttt{sigma\_inf\_raw}. In-degree scaling gave $208{,}108$, $624{,}324$ and $1{,}872{,}869$ edges.
+
+\subsubsection*{Difference between the three-seed and five-seed baselines}
+The baseline score $r_{\gamma 40}$ was $+0.2462$ in the three-seed series (\texttt{P8}, version 0.5.8) and $+0.4337$ in the five-seed series (\texttt{P16}, version 0.5.17), a shift of $+0.1874$. We changed the settings one after another in version 0.5.17, with seeds 1001--1003.
+
+\begin{center}
+\footnotesize
+\begin{tabular}{lccccc}
+\toprule
+Step & $r_{\alpha\beta}$ & $r_{\gamma 40}$ & $\mathrm{SSIM}_{100}$ & Change in $r_{\gamma 40}$ & Share of shift \\
+\midrule
+Settings of \texttt{P8} (\texttt{S0}) & $+0.9186$ & $+0.2462$ & $+0.3100$ & --- & --- \\
+Separate wiring per seed, 8 iterations (\texttt{S1}) & $+0.9404$ & $+0.3744$ & $+0.3518$ & $+0.1282$ & $68.4\%$ \\
+6 rate-matching iterations (\texttt{S2}) & $+0.9277$ & $+0.3770$ & $+0.3446$ & $+0.0026$ & $1.4\%$ \\
+Score convention of \texttt{P16} (\texttt{S3}) & $+0.9277$ & $+0.3770$ & $+0.3446$ & $0.0000$ & $0.0\%$ \\
+Seeds 1004 and 1005 added (\texttt{P16}) & --- & $+0.4337$ & $+0.3670$ & $+0.0566$ & $30.2\%$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+With the settings of \texttt{P8}, version 0.5.17 gave the scores of version 0.5.8 ($+0.919$, $+0.246$ and $+0.310$), so the two versions agree for this configuration. Step \texttt{S3} matched \texttt{P16} bit for bit on seeds 1001--1003. Seeds 1004 and 1005 scored $r_{\gamma 40}=+0.4979$ and $+0.5393$, and $\mathrm{SSIM}_{100}=+0.3850$ and $+0.4161$; adding them raised mean $\mathrm{SSIM}_{100}$ by $+0.0224$. The steps sum to the full shift by construction, so the last row is a remainder and not a separately tested cause.
+
+\subsubsection*{Normalization used for the profile scores}
+Profile correlations use power z-scored over depth, $\tilde{R}(z,f) = [P(z,f) - \mu_f]/\sigma_f$, with $\mu_f$ and $\sigma_f$ the mean and SD over depth at frequency $f$. Dividing by the maximum over depth instead gave nearly the same correlations for the uncoupled (Campbell) baseline: $r_{\alpha\beta} = 0.4401$ against $0.4389$ and $r_{\gamma 40} = 0.5607$ against $0.5595$.
+
+\subsubsection*{Construction of the mouse cell counts}
+The mouse V1 table \citep{Billeh2020} has $65{,}949$ neurons in L2--L6. They were apportioned to $N=5{,}000$ by the Hamilton (largest remainder) method. The counts for E/PV/SST/VIP are $1273/42/30/69$ (superficial), $1320/90/48/25$ (middle) and $1851/120/111/21$ (deep). Connectivity, cables, rate matching and observation operators were those of \texttt{P16}--\texttt{P17c}.
+
+\subsubsection*{Additional methods}
+\textbf{In-degree scaling.} The edge count of each block of the edge-matched uniform network was multiplied by $m_K \in \{1, 3, 9\}$ and limited to the counts of the unrestricted wiring. Weights were scaled by $1$, $1/m$ or $1/\sqrt{m}$, with $m$ the multiplier achieved.
+
+\textbf{Synchrony and units.} Spike synchrony is the variance of the 1-ms population rate divided by the sum of the variances of single neurons. The ephaptic operator $\mathbf{E}_{\mathrm{op}}$ gives mV when applied to synaptic currents, so the ephaptic current is in pA. The residual of the summed transmembrane current of each cable is below $10^{-12}$.
+
+\textbf{Perturbation growth.} The perturbation is applied at $t=1{,}000\text{ ms}$ of $2{,}500\text{ ms}$. The Euclidean norm $\|\Delta\mathrm{RWS}(t)\|_2$ of the difference is averaged in $20\text{ ms}$ bins, and $\log\|\Delta\mathrm{RWS}(t)\|_2$ is fitted by ordinary least squares over $0.02$--$0.34\text{ s}$ after the perturbation.
+
+\textbf{Driven susceptibility.} Each run lasted $9{,}000\text{ ms}$ with the first $1{,}000\text{ ms}$ discarded, giving 24 realizations per seed. The noise has zero mean, and susceptibility is in Hz/pA. The signal-to-noise ratio over 4--100 Hz uses 30 circular time shifts of at least $500\text{ ms}$, per seed and pooled over three seeds (72 realizations).
+
+\textbf{Component tests at $1.75\text{ mm}$.} Wiring was local. Simulations lasted $5\text{ s}$ with the first $1\text{ s}$ discarded ($\Delta t=0.2\text{ ms}$). Shuffled delays kept the drive of the unchanged network, and circuits seen through uniform morphology reused the currents of their layered counterpart. With uniform density, E cells per mm of depth fell by about $27\%$ in the middle layer and rose by about $22\%$ (superficial) and $13\%$ (deep). With one neuron type, PV, SST and VIP cells kept their connections and rate targets. The draws of uncoupled noise varied cell positions, cable lengths, diameters and input sites.
+
 \bibliographystyle{unsrtnat}
 \bibliography{refs}
 \end{document}
