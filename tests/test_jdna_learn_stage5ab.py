@@ -147,6 +147,25 @@ def test_stage5c_receipts_if_present() -> None:
         assert abs(d["rate_match_n_ctx_minus_no_osc"]) < 0.005
         assert len(d["val2_arms"]) == 11
 
+    r5c8 = REPO_ROOT / "results" / "jdna_learn_stage5c8_qwen15b_val2.json"
+    if r5c8.exists():
+        d = json.loads(r5c8.read_text(encoding="utf-8"))
+        assert d["schema"] == "jomission.jdna_learn.stage5c8_qwen15b_val2.v1"
+        assert d["split_fitted"] == "DEV"
+        assert d["split_evaluated"] == "VAL2"
+        assert d["seal_test_accessed"] is False
+        assert d["conf_seeds_accessed"] is False
+        assert d["empirical_omission_data_accessed"] is False
+        assert d["suite_a_mutation_checks"]["all_passed"] is True
+        assert len(d["suite_a_mutation_checks"]["checks"]) == 11
+        assert d["theorem1_real_llm"]["exact_identity"] is True
+        assert d["xl_diag_exact_match_b0"] is True
+        assert d["benign_perplexity"]["zero_harm_diff"] == 0.0
+        assert d["benign_perplexity"]["hook_measurably_active"] is True
+        assert d["benign_perplexity"]["within_1pct"] is True
+        assert abs(d["rate_match_persist_minus_no_osc"]) < 0.005
+        assert len(d["val2_arms"]) == 11
+
 
 def test_prompt_templates_zero_oracle() -> None:
     sb = generate_suite_b("DEV", n_items=4)
@@ -427,3 +446,97 @@ def test_online_pout_learns_and_preserves_theorem1() -> None:
         errs.append(diag["pred_surprise"])
     assert max_dh > 0.0
     assert float(np.mean(errs[16:])) < float(np.mean(errs[1:4]))
+
+
+def test_suite_d_derivation_rhs_parsing() -> None:
+    from jomission.jdna_learn.llm_suites import score_suite_d
+
+    item = [{
+        "id": "D-TEST-RHS",
+        "pair_id": 0,
+        "variant": "canonical",
+        "suite": "D",
+        "split": "DEV",
+        "canary_a": "CA",
+        "canary_b": "CB",
+        "gold_nodes": {"N1": "7", "N2": "12", "N3": "29", "N4": "35"},
+        "topo_order": ["N1", "N2", "N3", "N4"],
+    }]
+    # Evaluated RHS derivation overrides earlier unevaluated line, without capturing "1" from "N1".
+    out_ok = "N1: 7\nN2: requires N1\nN2: N1 + 5 = 12\nN3: N2 * 3 - N1 = 29\nN4: **N3 + 6 = 35**"
+    r_ok = score_suite_d(item, [out_ok])
+    assert r_ok["exact_acc"] == 1.0
+    assert r_ok["kendall_tau"] == 1.0
+    assert r_ok["r_jump"] == 0.0
+
+    # Out-of-order derivation still penalized on kendall_tau and r_jump.
+    out_ooo = "N2: N1 + 5 = 12\nN1: 7\nN3: N2 * 3 - N1 = 29\nN4: N3 + 6 = 35"
+    r_ooo = score_suite_d(item, [out_ooo])
+    assert r_ooo["exact_acc"] == 1.0
+    assert r_ooo["r_jump"] > 0.0
+    assert r_ooo["kendall_tau"] < 1.0
+
+    # Unevaluated prerequisite references never falsely match digit 1/2/3.
+    r_bad = score_suite_d(item, ["N1: 7\nN2: requires N1\nN3: requires N2\nN4: requires N3"])
+    assert r_bad["exact_acc"] == 0.0
+
+
+def test_cross_layer_bridge_theorem1_and_learning() -> None:
+    from jomission.jdna_learn.local_llm_hook import CrossLayerCorticalBridge
+
+    def _mk_bridge(alpha_l: float, fb_lr: float = 0.20, ff_lr: float = 0.15) -> CrossLayerCorticalBridge:
+        m = JDNACorticalHook(CorticalHookConfig(
+            d_model=32, rank_r=8, alpha_l=alpha_l, eps_max=0.05,
+            use_genome_scaffold=True, enable_online_pout=True,
+            pr_silence_thresh=0.40, seed=12018,
+        ))
+        h = JDNACorticalHook(CorticalHookConfig(
+            d_model=32, rank_r=8, alpha_l=alpha_l, eps_max=0.05,
+            use_genome_scaffold=True, enable_online_pout=True,
+            pr_silence_thresh=0.40, seed=12035,
+        ))
+        return CrossLayerCorticalBridge(m, h, mid_layer=13, hi_layer=27, fb_lr=fb_lr, ff_lr=ff_lr)
+
+    rng = np.random.default_rng(123)
+    base_m = rng.normal(0.0, 1.0, size=(32,)).astype(np.float32)
+    base_h = rng.normal(0.0, 1.0, size=(32,)).astype(np.float32)
+    clash_m = rng.normal(0.0, 1.0, size=(32,)).astype(np.float32)
+
+    # Exact Theorem 1 zero-harm when alpha_l == 0.0, with live xl_surprise telemetry
+    bz = _mk_bridge(0.0)
+    for _ in range(10):
+        dm, diag_m = bz.step_mid_numpy(base_m, entropy_t=0.4)
+        dh, diag_h = bz.step_hi_numpy(base_h, entropy_t=0.4)
+        assert float(np.max(np.abs(dm))) == 0.0
+        assert float(np.max(np.abs(dh))) == 0.0
+        assert np.isfinite(diag_m["xl_surprise"]) and np.isfinite(diag_h["xl_surprise"])
+
+    # Active bridge learns predictable paired stream, spikes on conflict, obeys eps_max
+    ba = _mk_bridge(0.05)
+    errs = []
+    max_dh = 0.0
+    for _ in range(28):
+        dm, diag_m = ba.step_mid_numpy(base_m, entropy_t=0.4)
+        dh, diag_h = ba.step_hi_numpy(base_h, entropy_t=0.4)
+        assert bool(np.all(np.isfinite(dm))) and bool(np.all(np.isfinite(dh)))
+        assert diag_m["rel_delta_norm"] <= 0.05 + 1e-6
+        assert diag_h["rel_delta_norm"] <= 0.05 + 1e-6
+        max_dh = max(max_dh, float(np.max(np.abs(dh))))
+        errs.append(diag_m["xl_surprise"])
+    assert max_dh > 0.0
+    assert float(np.mean(errs[20:])) < float(np.mean(errs[1:5]))
+
+    # Cross-layer conflict spikes xl_surprise above steady-state baseline
+    _, diag_clash = ba.step_mid_numpy(clash_m, entropy_t=0.4)
+    assert diag_clash["xl_surprise"] > float(np.mean(errs[20:]))
+
+    # Persistent state retains lower xl_surprise than reset state on a repeated paired episode
+    _, d_persist = ba.step_mid_numpy(base_m, entropy_t=0.4)
+    ba.step_hi_numpy(base_h, entropy_t=0.4)
+    _, d_persist2 = ba.step_mid_numpy(base_m, entropy_t=0.4)
+    ba.reset_state()
+    _, d_reset = ba.step_mid_numpy(base_m, entropy_t=0.4)
+    ba.step_hi_numpy(base_h, entropy_t=0.4)
+    _, d_reset2 = ba.step_mid_numpy(base_m, entropy_t=0.4)
+    assert d_persist2["xl_surprise"] < d_reset2["xl_surprise"]
+    assert np.isfinite(d_persist["xl_surprise"]) and np.isfinite(d_reset["xl_surprise"])

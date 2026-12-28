@@ -591,7 +591,7 @@
      "docs/subprojects/jdna-learn/SPEC_STAGE0_JDNA_LEARN_V1.md"
     ],
     "downstream_unlock": [],
-    "progress": "2026-12-27: Stage 5C-7 complete on fresh VAL2 (54000..54999, n=96/suite, 11 clean arms, online unit-sphere P_out + action-conditioned Platt calibration): action-cond Platt slashed Suite B AURC from 0.1987 (B0_bare) / 0.1250 (B0_const_conf) to 0.0336-0.0359 (-71.9% vs const, std=0.107-0.112, 38-40 uniq; B0_action_platt=0.0352 confirms calibration drives the drop). Online P_out achieved zero_harm=0.0, ppl=-0.012%, rate_match=-0.00152, sparse PR write=0.410 (5x lower rel_norm than non-PR B2/no_PR). Same-prompt N_ctx_learned_delib vs B1_delib_always (6516 vs 6503 tok): B a_ans 0.875 vs 0.854 (r_unsup 0.146 vs 0.104), C 0.427 vs 0.417, D 0.010 vs 0.000 (both tau=1.000; McNemar p=1.00). SEAL_TEST and CONF_SEEDS_8 remain LOCKED pending larger model scale (7B+ / 27B).",
+    "progress": "2026-12-27: Stage 5C-8 complete on fresh VAL2 (54000..54999, n=96/suite, 11 arms, Suite D RHS parser fix + L13<->L27 CrossLayerCorticalBridge + persist control): Suite A 11/11, diag_exact_b0=True, ppl=-0.012%, rate_match=-0.00168. Zero-harm xl_surprise AUROC=0.1032 (1-AUROC=0.8968, n_errors=12; stale-fact hallucinations show lower cross-layer mismatch than truthful UNKNOWN, post-hoc sign requiring prospective test). N_xl_pr_active edges B1_delib_always on B a_ans (0.875 vs 0.854), B aurc (0.0345 vs 0.0352), C (0.427 vs 0.417), D (0.031 vs 0.021) (McNemar p=1.00). Honest negative: N_xl_pr_persist lowers xl_surp (-0.022) but degrades B aurc (0.0419) and D acc (0.010). SEAL_TEST and CONF_SEEDS_8 remain LOCKED pending prospective sign-frozen test & larger model scale (7B+/27B).",
     "retired_because": ""
    }
      ]

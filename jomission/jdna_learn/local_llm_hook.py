@@ -100,6 +100,9 @@ class JDNACorticalHook:
         self.z_slow = np.zeros((r, r), dtype=np.float32)
         self.g_slow = 1.0
         self._prev_y_lat = np.zeros((r,), dtype=np.float32)
+        self._last_x_scaled = np.zeros((r,), dtype=np.float32)
+        self._last_y_lat = np.zeros((r,), dtype=np.float32)
+        self._ext_ff_drive: np.ndarray | None = None
         if self.cfg.enable_online_pout:
             self.p_out = np.zeros((r, self.cfg.d_model), dtype=np.float32)  # exact Theorem 1 zero-init
         # Fast E-PV/SST microcircuit state (pure NumPy, matches hdp_cascade.py)
@@ -229,6 +232,9 @@ class JDNACorticalHook:
 
         if self.cfg.alpha_l == 0.0:
             # Exact Theorem 1 zero-harm (zero perturbation) while still reporting live causal telemetry!
+            self._last_x_scaled = x_scaled.astype(np.float32)
+            self._last_y_lat = x_scaled.astype(np.float32)
+            self._ext_ff_drive = None
             self.x_pred = 0.80 * self.x_pred + 0.20 * x_scaled
             return np.zeros_like(h_vec), {
                 "active_write": active_write,
@@ -279,6 +285,12 @@ class JDNACorticalHook:
             else:
                 y_lat = self.w_fast @ x_eff + x_res
         self.x_pred = 0.80 * self.x_pred + 0.20 * x_scaled
+        ext_ff = self._ext_ff_drive
+        self._ext_ff_drive = None
+        if ext_ff is not None:
+            y_lat = y_lat + ext_ff
+        self._last_x_scaled = x_scaled.astype(np.float32)
+        self._last_y_lat = y_lat.astype(np.float32)
 
         if self.cfg.enable_online_pout:
             y_prev = self._prev_y_lat
@@ -308,6 +320,113 @@ class JDNACorticalHook:
             "mean_sp_in": mean_sp_in,
             "stdp_coinc": stdp_coinc,
         }
+
+
+class CrossLayerCorticalBridge:
+    """Bidirectional predictive-routing bridge coupling a mid-layer and high-layer `JDNACorticalHook`.
+
+    - Top-down alpha/beta predictive feedback ``w_fb`` predicts ``x_mid`` from ``y_hi_prev``.
+    - Bottom-up gamma-gated feedforward ``w_ff`` forwards ``u_ff = gamma_gate * (w_ff @ e_xl)``
+      into ``hi_hook`` inside the same causal forward pass (additive on ``y_lat`` before ``p_out``).
+    - Exact Theorem 1 zero-harm: when ``alpha_l == 0.0`` at both layers, ``delta_h == 0.0``
+      identically while still computing and logging live ``xl_surprise`` mismatch telemetry.
+    """
+
+    def __init__(
+        self,
+        mid_hook: JDNACorticalHook,
+        hi_hook: JDNACorticalHook,
+        *,
+        mid_layer: int = 13,
+        hi_layer: int = 27,
+        fb_lr: float = 0.12,
+        ff_lr: float = 0.10,
+        fb_decay: float = 0.005,
+        ff_decay: float = 0.005,
+        fb_max_norm: float = 1.5,
+        ff_max_norm: float = 1.5,
+    ) -> None:
+        if mid_hook.cfg.rank_r != hi_hook.cfg.rank_r:
+            raise ValueError("CrossLayerCorticalBridge requires equal rank_r on mid_hook and hi_hook")
+        self.mid_hook = mid_hook
+        self.hi_hook = hi_hook
+        self.mid_layer = int(mid_layer)
+        self.hi_layer = int(hi_layer)
+        self.fb_lr = float(fb_lr)
+        self.ff_lr = float(ff_lr)
+        self.fb_decay = float(fb_decay)
+        self.ff_decay = float(ff_decay)
+        self.fb_max_norm = float(fb_max_norm)
+        self.ff_max_norm = float(ff_max_norm)
+        self.reset_state()
+
+    def reset_episode_buffers(self) -> None:
+        """Reset fast transient per-episode buffers while preserving learned synaptic weights."""
+        r = self.mid_hook.cfg.rank_r
+        self.y_hi_prev = np.zeros((r,), dtype=np.float32)
+        self.last_e_xl = np.zeros((r,), dtype=np.float32)
+        self.mid_hook._prev_y_lat = np.zeros((r,), dtype=np.float32)
+        self.hi_hook._prev_y_lat = np.zeros((r,), dtype=np.float32)
+        self.mid_hook._ext_ff_drive = None
+        self.hi_hook._ext_ff_drive = None
+
+    def reset_state(self) -> None:
+        r = self.mid_hook.cfg.rank_r
+        self.mid_hook.reset_state()
+        self.hi_hook.reset_state()
+        self.w_fb = np.zeros((r, r), dtype=np.float32)
+        self.w_ff = np.zeros((r, r), dtype=np.float32)
+        self.y_hi_prev = np.zeros((r,), dtype=np.float32)
+        self.last_e_xl = np.zeros((r,), dtype=np.float32)
+        self.last_gamma_gate = 0.5
+        self.last_xl_surprise = 0.0
+
+    def step_mid_numpy(self, h_mid: np.ndarray, entropy_t: float = 0.0) -> tuple[np.ndarray, dict[str, float]]:
+        delta_mid, diag_mid = self.mid_hook.step_numpy(h_mid, entropy_t=entropy_t)
+        x_mid = self.mid_hook._last_x_scaled
+        x_pred_fb = self.w_fb @ self.y_hi_prev
+        e_xl = (x_mid - x_pred_fb).astype(np.float32)
+        xl_surprise = float(np.linalg.norm(e_xl) / (float(np.linalg.norm(x_mid)) + 1e-6))
+        gamma_gate = float(np.clip(0.25 + 0.75 * diag_mid["active_write"], 0.15, 1.0))
+
+        # Local 3-factor alpha/beta top-down predictive-coding update for w_fb.
+        yh_norm2 = float(np.dot(self.y_hi_prev, self.y_hi_prev))
+        if yh_norm2 > 1e-8:
+            lr_fb = self.fb_lr * (1.0 - 0.5 * gamma_gate) / (yh_norm2 + 0.5)
+            self.w_fb = (1.0 - self.fb_decay) * self.w_fb + lr_fb * np.outer(e_xl, self.y_hi_prev).astype(np.float32)
+            fb_n = float(np.linalg.norm(self.w_fb))
+            if fb_n > self.fb_max_norm:
+                self.w_fb = self.w_fb * (self.fb_max_norm / fb_n)
+
+        self.last_e_xl = e_xl
+        self.last_gamma_gate = gamma_gate
+        self.last_xl_surprise = xl_surprise
+        u_ff = (gamma_gate * (self.w_ff @ e_xl)).astype(np.float32)
+        if self.hi_hook.cfg.alpha_l > 0.0:
+            self.hi_hook._ext_ff_drive = u_ff
+        else:
+            self.hi_hook._ext_ff_drive = None
+        diag_out = dict(diag_mid)
+        diag_out["xl_surprise"] = xl_surprise
+        return delta_mid, diag_out
+
+    def step_hi_numpy(self, h_hi: np.ndarray, entropy_t: float = 0.0) -> tuple[np.ndarray, dict[str, float]]:
+        delta_hi, diag_hi = self.hi_hook.step_numpy(h_hi, entropy_t=entropy_t)
+        x_hi = self.hi_hook._last_x_scaled
+        e_xl = self.last_e_xl
+        e_norm2 = float(np.dot(e_xl, e_xl))
+        if e_norm2 > 1e-8:
+            stdp_mult = float(np.clip(0.30 + 2.80 * diag_hi["stdp_coinc"], 0.25, 1.35)) if self.hi_hook.cfg.mode in ("spiking", "spiking_scrambled") else 0.72
+            e_ff = (x_hi - (self.w_ff @ e_xl)).astype(np.float32)
+            lr_ff = self.ff_lr * stdp_mult * self.last_gamma_gate / (e_norm2 + 0.5)
+            self.w_ff = (1.0 - self.ff_decay) * self.w_ff + lr_ff * np.outer(e_ff, e_xl).astype(np.float32)
+            ff_n = float(np.linalg.norm(self.w_ff))
+            if ff_n > self.ff_max_norm:
+                self.w_ff = self.w_ff * (self.ff_max_norm / ff_n)
+        self.y_hi_prev = self.hi_hook._last_y_lat.astype(np.float32)
+        diag_out = dict(diag_hi)
+        diag_out["xl_surprise"] = self.last_xl_surprise
+        return delta_hi, diag_out
 
 
 @contextmanager
@@ -492,6 +611,8 @@ def generate_greedy_with_telemetry(
     *,
     hook: JDNACorticalHook | None = None,
     hooks_by_layer: dict[int, JDNACorticalHook] | None = None,
+    bridge: CrossLayerCorticalBridge | None = None,
+    reset_hooks: bool = True,
     layer_indices: tuple[int, ...] = (13, 27),
     max_new_tokens: int = 256,
 ) -> tuple[str, dict[str, float]]:
@@ -505,22 +626,34 @@ def generate_greedy_with_telemetry(
     eos_id = tokenizer.eos_token_id
 
     active_hooks: dict[int, JDNACorticalHook] = {}
-    if hooks_by_layer is not None:
-        active_hooks = dict(hooks_by_layer)
-    elif hook is not None:
-        active_hooks = {idx: hook for idx in layer_indices}
-
-    seen_ids: set[int] = set()
-    for lh in active_hooks.values():
-        if id(lh) not in seen_ids:
-            lh.reset_state()
+    if bridge is not None:
+        active_hooks = {bridge.mid_layer: bridge.mid_hook, bridge.hi_layer: bridge.hi_hook}
+        if reset_hooks:
+            bridge.reset_state()
+        else:
+            bridge.reset_episode_buffers()
+        for lh in active_hooks.values():
             lh._last_entropy = 0.0  # type: ignore[attr-defined]
-            seen_ids.add(id(lh))
+    else:
+        if hooks_by_layer is not None:
+            active_hooks = dict(hooks_by_layer)
+        elif hook is not None:
+            active_hooks = {idx: hook for idx in layer_indices}
+
+        seen_ids: set[int] = set()
+        for lh in active_hooks.values():
+            if id(lh) not in seen_ids:
+                if reset_hooks:
+                    lh.reset_state()
+                lh._last_entropy = 0.0  # type: ignore[attr-defined]
+                seen_ids.add(id(lh))
 
     entropies: list[float] = []
     margins: list[float] = []
     surprises: list[float] = []
     pred_surprises: list[float] = []
+    xl_surprises: list[float] = []
+    xl_mid_toks: list[float] = []
     writes: list[float] = []
     rel_norms: list[float] = []
     sp_ins: list[float] = []
@@ -558,33 +691,49 @@ def generate_greedy_with_telemetry(
     else:
         handles = []
 
-        def _make_fn(layer_hook: JDNACorticalHook):
+        def _make_fn(layer_idx: int, layer_hook: JDNACorticalHook):
+            def _step_one(h_np: np.ndarray, ent_val: float) -> tuple[np.ndarray, dict[str, float]]:
+                if bridge is not None:
+                    if layer_idx == bridge.mid_layer:
+                        d_np, d_diag = bridge.step_mid_numpy(h_np, entropy_t=ent_val)
+                        xl_mid_toks.append(float(d_diag.get("xl_surprise", 0.0)))
+                        return d_np, d_diag
+                    return bridge.step_hi_numpy(h_np, entropy_t=ent_val)
+                return layer_hook.step_numpy(h_np, entropy_t=ent_val)
+
             def _fn(_mod: Any, _inp: Any, output: Any) -> Any:
                 is_tuple = isinstance(output, tuple)
                 hidden = output[0] if is_tuple else output
                 ent_in = float(getattr(layer_hook, "_last_entropy", 0.0))
-                if layer_hook.cfg.enable_online_pout and int(hidden.shape[1]) > 1:
+                if (layer_hook.cfg.enable_online_pout or bridge is not None) and int(hidden.shape[1]) > 1:
                     if int(hidden.shape[0]) != 1:
                         raise ValueError(f"generate_greedy_with_telemetry requires batch_size == 1, got {int(hidden.shape[0])}")
-                    if layer_hook.cfg.alpha_l == 0.0:
+                    if layer_hook.cfg.alpha_l == 0.0 and bridge is None:
                         return output
-                    hidden_out = hidden.clone()
+                    hidden_out = hidden.clone() if layer_hook.cfg.alpha_l > 0.0 else None
                     for t_idx in range(int(hidden.shape[1])):
                         h_tok = hidden[0, t_idx, :].detach().float().cpu().numpy()
-                        delta_np, diag = layer_hook.step_numpy(h_tok, entropy_t=ent_in)
+                        delta_np, diag = _step_one(h_tok, ent_in)
                         surprises.append(diag["surprise"])
                         pred_surprises.append(diag.get("pred_surprise", 0.0))
+                        if "xl_surprise" in diag:
+                            xl_surprises.append(float(diag["xl_surprise"]))
                         writes.append(diag["active_write"])
                         rel_norms.append(diag["rel_delta_norm"])
                         sp_ins.append(diag.get("mean_sp_in", 0.0))
                         coincs.append(diag.get("stdp_coinc", 0.0))
-                        delta_t = torch.from_numpy(delta_np).to(device=hidden.device, dtype=hidden.dtype)
-                        hidden_out[0, t_idx, :] = hidden_out[0, t_idx, :] + delta_t
+                        if hidden_out is not None:
+                            delta_t = torch.from_numpy(delta_np).to(device=hidden.device, dtype=hidden.dtype)
+                            hidden_out[0, t_idx, :] = hidden_out[0, t_idx, :] + delta_t
+                    if hidden_out is None:
+                        return output
                     return (hidden_out,) + output[1:] if is_tuple else hidden_out
                 last_h = hidden[:, -1, :].detach().float().cpu().numpy()[0]
-                delta_np, diag = layer_hook.step_numpy(last_h, entropy_t=ent_in)
+                delta_np, diag = _step_one(last_h, ent_in)
                 surprises.append(diag["surprise"])
                 pred_surprises.append(diag.get("pred_surprise", 0.0))
+                if "xl_surprise" in diag:
+                    xl_surprises.append(float(diag["xl_surprise"]))
                 writes.append(diag["active_write"])
                 rel_norms.append(diag["rel_delta_norm"])
                 sp_ins.append(diag.get("mean_sp_in", 0.0))
@@ -598,7 +747,7 @@ def generate_greedy_with_telemetry(
             return _fn
 
         for idx, lh in active_hooks.items():
-            handles.append(model.model.layers[idx].register_forward_hook(_make_fn(lh)))
+            handles.append(model.model.layers[idx].register_forward_hook(_make_fn(idx, lh)))
         try:
             _run_prefill_and_decode()
         finally:
@@ -622,6 +771,13 @@ def generate_greedy_with_telemetry(
     ans_ent = float(np.mean([entropies[i] for i in span_idx])) if span_idx else 0.0
     ans_min_m = float(np.min([margins[i] for i in span_idx])) if span_idx else 0.0
     onset_e = float(np.mean(entropies[:8])) if entropies else 0.0
+    # Align generated-token xl_surprise from the tail of xl_mid_toks (prefill occupies the prefix).
+    n_gen = len(gen_ids)
+    gen_xl = xl_mid_toks[-n_gen:] if (n_gen > 0 and len(xl_mid_toks) >= n_gen) else xl_mid_toks
+    ans_xl = float(np.mean([gen_xl[i] for i in span_idx if i < len(gen_xl)])) if (span_idx and gen_xl) else 0.0
+    k_xl = max(1, min(4, len(xl_mid_toks) // 4)) if xl_mid_toks else 0
+    xl_early = float(np.mean(xl_mid_toks[1 : 1 + k_xl])) if len(xl_mid_toks) > 1 else (float(xl_mid_toks[0]) if xl_mid_toks else 0.0)
+    xl_late = float(np.mean(xl_mid_toks[-k_xl:])) if k_xl > 0 else 0.0
     tel = {
         "n_gen_tokens": float(len(gen_ids)),
         "mean_entropy": float(np.mean(entropies)) if entropies else 0.0,
@@ -635,6 +791,11 @@ def generate_greedy_with_telemetry(
         "max_surprise": float(np.max(surprises)) if surprises else 0.0,
         "mean_pred_surprise": float(np.mean(pred_surprises)) if pred_surprises else 0.0,
         "max_pred_surprise": float(np.max(pred_surprises)) if pred_surprises else 0.0,
+        "mean_xl_surprise": float(np.mean(xl_surprises)) if xl_surprises else 0.0,
+        "max_xl_surprise": float(np.max(xl_surprises)) if xl_surprises else 0.0,
+        "answer_span_xl_surprise": ans_xl,
+        "xl_fb_err_early": xl_early,
+        "xl_fb_err_late": xl_late,
         "mean_active_write": float(np.mean(writes)) if writes else 0.0,
         "mean_rel_delta_norm": float(np.mean(rel_norms)) if rel_norms else 0.0,
         "mean_sp_in": float(np.mean(sp_ins)) if sp_ins else 0.0,
@@ -678,6 +839,8 @@ def single_pass_deliberative_decode(
     base_prompt: str,
     *,
     hooks_by_layer: dict[int, JDNACorticalHook] | None = None,
+    bridge: CrossLayerCorticalBridge | None = None,
+    reset_hooks: bool = True,
     max_new_tokens: int = 256,
 ) -> tuple[str, dict[str, float]]:
     """Domain-general single-pass System-2 working-memory decode.
@@ -693,7 +856,13 @@ def single_pass_deliberative_decode(
         f"{base_prompt}"
     )
     return generate_greedy_with_telemetry(
-        model, tokenizer, delib_prompt, hooks_by_layer=hooks_by_layer, max_new_tokens=max_new_tokens,
+        model,
+        tokenizer,
+        delib_prompt,
+        hooks_by_layer=hooks_by_layer,
+        bridge=bridge,
+        reset_hooks=reset_hooks,
+        max_new_tokens=max_new_tokens,
     )
 
 
