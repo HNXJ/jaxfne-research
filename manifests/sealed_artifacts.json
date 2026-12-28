@@ -4109,6 +4109,21 @@
    "path": "results/jdna_learn_stage5c6_qwen15b_val2.json",
    "blob": "f022576c6e61ecf9d6fe76d12c9bc9b015080298",
    "sealed_in": "230634e4"
+  },
+  {
+   "path": "results/jdna_learn_stage5c7_qwen15b_val2.json",
+   "blob": "f14e05ad2202378779faf1b20df13c65ada29a27",
+   "sealed_in": "267f1851"
+  },
+  {
+   "path": "results/jdna_learn_stage5c8_qwen15b_val2.json",
+   "blob": "36df14342a85dc4a38a8e1a4021cd3e1cbfb1e9d",
+   "sealed_in": "a7963363"
+  },
+  {
+   "path": "results/jdna_learn_stage5c9_xl_decomp_val3.json",
+   "blob": "4099130764cdfbaeb51d39af472ee6b95c9564d1",
+   "sealed_in": "a3aab7a7"
   }
  ]
 }

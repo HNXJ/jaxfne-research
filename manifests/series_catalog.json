@@ -1,6 +1,6 @@
 {
   "schema": "jomission.series_catalog.v1",
-  "updated": "2026-12-26",
+  "updated": "2026-12-27",
   "repository": "HNXJ/jaxfne-research",
   "python_package": "jomission",
   "jaxfne_authority": "0.5.19",
@@ -187,7 +187,8 @@
         "docs/programme/SPEC_BIOPHYS_OED2_PROSPECTIVE_CONFIRM_V1.md",
         "docs/programme/NOTE_BIOPHYS_IDENTIFIABILITY_AND_OED_SYNTHESIS.md",
         "docs/programme/NOTE_BIOPHYS_IDENTIFIABILITY_AND_OED2_SYNTHESIS.md",
-        "docs/programme/SYNTHESIS_JAXFNE_INTEGRATED_INVERSE_MEG_SPIKING_V2.md"
+        "docs/programme/SYNTHESIS_JAXFNE_INTEGRATED_INVERSE_MEG_SPIKING_V2.md",
+        "docs/subprojects/biophys-oed-multitask/SPEC_v0.1.md"
       ],
       "atlas_pages": []
     },
@@ -205,7 +206,9 @@
         "jomission/agsdr_optax.py",
         "jomission/aspb_scp.py",
         "jomission/jacobian_fusion_gn.py",
-        "jomission/crn_best_iterate.py"
+        "jomission/crn_best_iterate.py",
+        "docs/subprojects/qlearning/qlearn_jaxfne.py",
+        "docs/subprojects/qlearning/ablation_corridor7.py"
       ],
       "formal_paths": [
         "formal/agsdr_lean"
@@ -214,7 +217,8 @@
         "docs/programme/SPEC_AGSDR_P0_P6.md",
         "docs/programme/NOTE_AGSDR_P5E_CLOSURE_AND_INFORMATIONAL_UTILITY.md",
         "docs/programme/NOTE_ASPB_SCP_THEORY_AND_QUALIFICATION.md",
-        "docs/programme/NOTE_JACOBIAN_FUSION_GN_THEORY.md"
+        "docs/programme/NOTE_JACOBIAN_FUSION_GN_THEORY.md",
+        "docs/subprojects/qlearning/README.md"
       ],
       "atlas_pages": []
     },
@@ -257,6 +261,9 @@
         "docs/subprojects/jdna-learn/SYNTHESIS_STAGE5C4_VAL_CLOSURE_V1.md",
         "docs/subprojects/jdna-learn/SYNTHESIS_BLOCK5C5_TRIMODEL_PREAUDIT_V1.md",
         "docs/subprojects/jdna-learn/SYNTHESIS_STAGE5C6_VAL2_CLOSURE_V1.md",
+        "docs/subprojects/jdna-learn/SYNTHESIS_STAGE5C7_ONLINE_POUT_V1.md",
+        "docs/subprojects/jdna-learn/SYNTHESIS_STAGE5C8_CROSS_LAYER_PR_V1.md",
+        "docs/subprojects/jdna-learn/SYNTHESIS_STAGE5C9_XL_DECOMP_V1.md",
         "docs/programme/SPEC_JAXFNE_INTEGRATED_CITY_BLUEPRINT_V1.md",
         "docs/programme/SPEC_AUTONOMOUS_CONTEST_SWARMS_V1.md",
         "docs/programme/SYNTHESIS_JDNA_CONTEST2C_DMS_V3.md",

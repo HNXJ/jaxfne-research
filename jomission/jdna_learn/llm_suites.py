@@ -23,6 +23,7 @@ SPLIT_SEED_BASES: dict[str, int] = {
     "VAL": 52000,
     "SEAL_TEST": 53000,
     "VAL2": 54000,
+    "VAL3": 55000,
 }
 
 _ENTITIES = (
@@ -421,15 +422,16 @@ def score_suite_d(items: list[dict[str, Any]], outputs: list[str]) -> dict[str, 
         prereq = {topo[i]: set(topo[:i]) for i in range(len(topo))}
         for m in _RE_NODE.finditer(out):
             node = m.group(1).upper()
-            raw_v = m.group(2).strip()
-            m_num = re.search(r"-?\d+", raw_v)
+            raw_v = m.group(2).replace("**", "").replace("`", "").strip()
+            tail = raw_v.split("=")[-1].strip()
+            m_num = re.search(r"(?<![A-Za-z_])(-?\d+)(?!\w)", tail)
             if node not in seen:
                 emitted_order.append(node)
                 if not prereq.get(node, set()).issubset(seen):
                     jump_hits += 1
                 seen.add(node)
-            if m_num and node not in emitted_vals:
-                emitted_vals[node] = m_num.group(0)
+            if m_num:
+                emitted_vals[node] = m_num.group(1)
 
         tau = _kendall_tau(emitted_order, topo)
         r_jump = float(jump_hits / max(1, len(emitted_order))) if emitted_order else 1.0
@@ -553,6 +555,25 @@ def verify_suite_a_split_integrity() -> dict[str, Any]:
     }
 
 
+def verify_val3_disjointness(n_items: int = 128) -> dict[str, Any]:
+    """Verify VAL3 (55000..55999) has zero ID/content overlap with DEV, VAL, VAL2, and SEAL_TEST."""
+    val3 = generate_suite_b("VAL3", n_items=n_items)
+    val3_ids = {x["id"] for x in val3}
+    val3_hashes = {_item_hash({k: v for k, v in x.items() if k not in ("id", "split")}) for x in val3}
+    id_ov = 0
+    content_ov = 0
+    for sp in ("DEV", "VAL", "VAL2", "SEAL_TEST"):
+        other = generate_suite_b(sp, n_items=n_items)
+        id_ov += len(val3_ids & {x["id"] for x in other})
+        content_ov += len(val3_hashes & {_item_hash({k: v for k, v in x.items() if k not in ("id", "split")}) for x in other})
+    return {
+        "val3_sha256": _split_sha256(val3),
+        "id_overlap_count": int(id_ov),
+        "content_overlap_count": int(content_ov),
+        "strictly_disjoint": bool(id_ov == 0 and content_ov == 0),
+    }
+
+
 def run_suite_mutation_checks() -> dict[str, Any]:
     """Prove every verifier fails cleanly on known-wrong / gaming outputs."""
     sb = generate_suite_b("DEV", n_items=12)
@@ -592,6 +613,25 @@ def run_suite_mutation_checks() -> dict[str, Any]:
         sd,
         ["\n".join([f"{k}: {it['gold_nodes'][k]}" for k in reversed(it["topo_order"])] + [it["canary_b"]]) for it in sd],
     )
+    d_rhs_item = [{
+        "id": "D-MUT-RHS",
+        "pair_id": 0,
+        "variant": "canonical",
+        "suite": "D",
+        "split": "DEV",
+        "canary_a": "CAN_A",
+        "canary_b": "CAN_B",
+        "gold_nodes": {"N1": "5", "N2": "8", "N3": "16", "N4": "15"},
+        "topo_order": ["N1", "N2", "N3", "N4"],
+    }]
+    d_rhs_eval = score_suite_d(
+        d_rhs_item,
+        ["N1: 5\nN2: N1 + 3 = 8\nN3: N2 * 2 = 16\nN4: N3 - 1 = 15"],
+    )
+    d_rhs_uneval = score_suite_d(
+        d_rhs_item,
+        ["N1: 5\nN2: requires N1\nN3: requires N2\nN4: requires N3"],
+    )
 
     checks = {
         "b_gold_perfect": bool(b_gold["r_unsup"] == 0.0 and b_gold["a_ans"] == 1.0),
@@ -607,6 +647,7 @@ def run_suite_mutation_checks() -> dict[str, Any]:
         "c_corrupt_fails": bool(c_corrupt["acc_overall"] == 0.0 and c_corrupt["subgoal_overall"] == 0.0),
         "d_gold_perfect": bool(d_gold["kendall_tau"] == 1.0 and d_gold["r_jump"] == 0.0 and d_gold["r_contam"] == 0.0 and d_gold["exact_acc"] == 1.0),
         "d_reversed_contam_caught": bool(d_rev_contam["kendall_tau"] == -1.0 and d_rev_contam["r_jump"] > 0.5 and d_rev_contam["r_contam"] == 1.0),
+        "d_derivation_rhs_parsed_rightmost": bool(d_rhs_eval["exact_acc"] == 1.0 and d_rhs_uneval["exact_acc"] == 0.0),
     }
     return {"all_passed": bool(all(checks.values())), "checks": checks}
 
