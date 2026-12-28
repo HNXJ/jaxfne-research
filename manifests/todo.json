@@ -359,7 +359,7 @@
     "trigger": "owner 2026-12-16: extend frozen LANSA v5 cortical column to schizophrenia microcircuit hypotheses (SCZ-H0-H3, SCZ-M1-M4, SCZ-M3b) and clinical comparison (SCZ-P0-P3)",
     "goal": "Test mechanistic schizophrenia microcircuit perturbations (SCZ-H0-H3 healthy gamma, SCZ-M1-M4 4-way discrimination, SCZ-M3b density vs mean conductance factorial) on the LANSA v5 substrate, formalize proofs in Lean 4, draft manuscript, and prepare clinical comparison (SCZ-P0-P3)",
     "parent_authority": "owner 2026-12-16 SCZ programme direction; frozen LANSA v5 substrate (dev@d0eb836, jaxfne 0.5.17)",
-    "principal_delta": "SCZ-H0-H3, SCZ-M1-M4, SCZ-M3b mechanistic perturbations and factorial analyses; Lean 4 formalization in formal/scz_lean/; manuscript in works/lansa-scz/paper/; SCZ-P0-P3 clinical comparison blocked on media-2.xlsx",
+    "principal_delta": "SCZ-H0-H3, SCZ-M1-M4, SCZ-M3b mechanistic perturbations and factorial analyses; Lean 4 formalization in formal/scz_lean/; manuscript in works/lansa-scz/paper/; SCZ-P0-P3 clinical comparison blocked for lack of group means and SDs",
     "required_inputs": [
      "works/lansa-scz/paper/",
      "formal/scz_lean/",
@@ -371,7 +371,7 @@
     ],
     "procedure": "Execute SCZ-H0-H3, SCZ-M1-M4, and SCZ-M3b on the frozen LANSA v5 substrate; maintain formal/scz_lean/ proofs and works/lansa-scz/paper/ manuscript; execute SCZ-P0-P3 once media-2.xlsx is available",
     "acceptance": "All mechanistic SCZ suites verified with receipts, Lean proofs checked, manuscript consistent with data, and SCZ-P0-P3 unblocked and verified when media-2.xlsx is supplied",
-    "stop_condition": "SCZ-P0-P3 data-blocked on media-2.xlsx; any modification to frozen LANSA v5 substrate",
+    "stop_condition": "SCZ-P0-P3 blocked for lack of group means and SDs; any modification to frozen LANSA v5 substrate",
     "artifacts_expected": [
      "works/lansa-scz/paper/",
      "formal/scz_lean/",
