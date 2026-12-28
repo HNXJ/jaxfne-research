@@ -1,6 +1,6 @@
 # SPEC_LANSA_SCZ_P0E: layer and cell-type pattern from effect sizes
 
-**Status:** DRAFT until the script below is reviewed; no scored run. New lineage beside `SPEC_LANSA_SCZ_P0_P3.md`, which is unchanged.
+**Status:** SEALED before the first scored run of the script below. New lineage beside `SPEC_LANSA_SCZ_P0_P3.md`, which is unchanged.
 
 **Why a new lineage.** `SCZ-P0` needs group means, SDs and sample sizes. HN states (2026-12-28) that the table supplied is all there is. It gives Hedges' g ± SE per study, area, layer and marker. `SCZ-P0` therefore cannot run on it, and `SCZ-P1`–`P3`, which need density ratios, stay blocked.
 
@@ -18,7 +18,7 @@
 
 1. **Study.** Values are averaged within a study; the SE of an average is the average of the SEs (full dependence, conservative for that SE). Differences are formed within study and area first, then averaged.
 2. **Cohort.** Studies naming the same single collection form one cohort (Stanley, Corsellis, Allegheny, Harvard, New South Wales) and are averaged by the same rule. A study naming several sources, another source or none is its own cohort; this assumes no shared donors and may understate the SE.
-3. **Pooling.** DerSimonian–Laird random effects over cohorts with the truncated Hartung–Knapp SE, as in `jomission/lansa_scz.py` (`fit_hierarchical_lrr`). Two-sided p from t with k − 1 df. Intervals shown are unadjusted 95%. Fewer than 3 cohorts: not pooled.
+3. **Pooling.** DerSimonian–Laird random effects over cohorts with the truncated Hartung–Knapp SE, as in `jomission/lansa_scz.py` (`fit_hierarchical_lrr`). Two-sided p from t with k − 1 df. Intervals shown are unadjusted 95%. Fewer than 3 cohorts: not pooled; an unpooled member counts as p = 1 in Holm.
 
 ## Questions
 
@@ -28,7 +28,7 @@
 | Q2 | Is the PV reduction larger in superficial than in deep layers? | g(superficial) − g(deep) | larger in superficial than deep if the 95% interval is below 0; else not settled |
 | Q3 | Is the reduction larger for PV than for CB and CR? | g(PV) − g(CB) and g(PV) − g(CR), all-layer values | larger for PV if both are < 0 with Holm-adjusted p < 0.05 over the two; else not settled |
 
-Q2 is the main question, because the model lowers PV only in superficial layers. **Similarity across layers is not tested:** from the reported SEs alone, the smallest possible 90% half-width for Q2 is about 0.40 in PFC, so a verdict within ±0.2 could not be reached.
+Q2 is the main question, because the model lowers PV only in superficial layers. **Similarity across layers is not tested:** from the reported SEs alone, a verdict within ±0.2 cannot be reached at any assumed correlation.
 
 For a difference within a study the correlation of the two values is not reported. The analysis assumes 0.5 and repeats with 0 and 0.8; a verdict that changes is reported as not settled.
 

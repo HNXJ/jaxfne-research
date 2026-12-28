@@ -17,7 +17,6 @@ from xml.etree import ElementTree
 import numpy as np
 from scipy import stats
 
-ROOT = Path(__file__).resolve().parents[1]
 SHA = "2732cfcf2b471524467f3844723925997d56fbdbc86635514a25f3ed5f80173c"
 NS = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
 MARKERS = {"AJ": "PV", "AK": "CB", "AL": "CR", "AM": "SST"}
@@ -165,7 +164,7 @@ def main() -> int:
     book, out = Path(sys.argv[1]), Path(sys.argv[2]).resolve()
     if hashlib.sha256(book.read_bytes()).hexdigest() != SHA:
         raise SystemExit("workbook is not the one named in the plan")
-    if out.is_relative_to(ROOT):
+    if any((d / ".git").exists() for d in out.parents):
         raise SystemExit("results stay outside the repository until HN allows it")
     out.write_text(json.dumps(analyse(read(book)), indent=1), encoding="utf-8")
     return 0

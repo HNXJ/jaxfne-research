@@ -81,3 +81,33 @@ def test_refuses_other_workbook_and_output_inside_repository(tmp_path, monkeypat
     monkeypatch.setattr(sys, "argv", ["x", str(f), str(ROOT / "o.json")])
     with pytest.raises(SystemExit, match="outside"):
         p0e.main()
+
+
+def test_read(tmp_path):
+    def row(r, **c):
+        return f'<row r="{r}">' + "".join(f'<c r="{k}{r}" t="inlineStr"><is><t>{v}</t></is></c>' for k, v in c.items()) + "</row>"
+    xml = ('<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>'
+           + row(1, A="#") + row(2, A="1", F="protein_density", N="Stanley", AH="High", AJ="PFC (L2): −0.5 ± 0.2\nACC: 0.1 ± 0.3", AK="NA")
+           + row(3, AL="EC: 0.2 ± 0.4") + row(4, A="2", F="mRNA", AJ="PFC: 1.0 ± 0.1") + "</sheetData></worksheet>")
+    with p0e.zipfile.ZipFile(tmp_path / "b.xlsx", "w") as z:
+        z.writestr("xl/worksheets/sheet1.xml", xml)
+    got = [(r["study"], r["cohort"], r["bias"], r["area"], r["layer"], r["marker"], r["g"], r["se"]) for r in p0e.read(tmp_path / "b.xlsx")]
+    s = ("1", "Stanley", "High")
+    assert got == [(*s, "PFC", "L2", "PV", -0.5, 0.2), (*s, "ACC", "all", "PV", 0.1, 0.3), (*s, "EC", "all", "CR", 0.2, 0.4)]
+
+
+def test_verdict_uses_holm():
+    res = {k: {"pooled": -1.0, "p": p} for k, p in (("a", 0.03), ("b", 0.04), ("c", 0.5))}
+    p0e.verdict_family(res, "lower")
+    assert {v["verdict"] for v in res.values()} == {"not settled"}
+
+
+def test_sensitivity_analyses_use_their_own_rows():
+    r = rows(-1.0, 0.0)
+    for x in r:
+        if x["study"] == "0":
+            x["bias"] = "High"
+    r += [{**x, "study": "9", "cohort": "c9", "area": "ACC"} for x in r if x["study"] == "1"]
+    a = p0e.analyse(r)
+    n = lambda k: k["Q2"]["cohorts"]  # noqa: E731
+    assert (n(a["main"]), n(a["secondary_areas"]), n(a["without_high_bias"]), n(a["leave_one_out"]["c1"])) == (6, 7, 5, 5)
