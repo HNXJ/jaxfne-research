@@ -5832,6 +5832,10 @@
    "first_tracked_commit": "ca40680"
   },
   {
+   "path": "results/lansa_scz/scz_p0e_pooled_v1.json",
+   "first_tracked_commit": "258d96e9"
+  },
+  {
    "path": "results/lansa_scz/scz_m2b_dual_ampa_nmda_v1.json",
    "first_tracked_commit": "e2689a0"
   },
