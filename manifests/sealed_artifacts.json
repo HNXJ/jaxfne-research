@@ -4124,6 +4124,11 @@
    "path": "results/jdna_learn_stage5c9_xl_decomp_val3.json",
    "blob": "4099130764cdfbaeb51d39af472ee6b95c9564d1",
    "sealed_in": "a3aab7a7"
+  },
+  {
+   "path": "results/jdna_learn_stage5c10a_qwen15b_l6_val3.json",
+   "blob": "308aa79aa4419e733c8c4c7fab9b73880dc1e54c",
+   "sealed_in": "c6b5f954"
   }
  ]
 }
