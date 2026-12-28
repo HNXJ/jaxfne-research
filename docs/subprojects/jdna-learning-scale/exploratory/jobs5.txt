@@ -1,0 +1,13 @@
+epv45jp20c55 paired 3 14 55 --epv 0.45 --pv 167 --jp 0.2 --c 5.5
+epv45jp20c55un unpaired 1 14 55 --epv 0.45 --pv 167 --jp 0.2 --c 5.5
+epv45jp20c55un unpaired 2 14 55 --epv 0.45 --pv 167 --jp 0.2 --c 5.5
+epv45jp20 paired 1 14 55 --epv 0.45 --pv 167 --jp 0.2
+epv45jp20 paired 2 14 55 --epv 0.45 --pv 167 --jp 0.2
+epv45jp20un unpaired 1 14 55 --epv 0.45 --pv 167 --jp 0.2
+epv45jp20un unpaired 2 14 55 --epv 0.45 --pv 167 --jp 0.2
+epv45jp25c55 paired 1 14 55 --epv 0.45 --pv 167 --jp 0.25 --c 5.5
+epv45jp25c55 paired 2 14 55 --epv 0.45 --pv 167 --jp 0.25 --c 5.5
+epv45jp25c55un unpaired 1 14 55 --epv 0.45 --pv 167 --jp 0.25 --c 5.5
+epv45jp25c55un unpaired 2 14 55 --epv 0.45 --pv 167 --jp 0.25 --c 5.5
+epv45jp20p1 paired 1 14 55 --epv 0.45 --pv 167 --jp 0.2 --c 4.5 --pre 1.0 --slow 0.001
+epv45jp20p1 paired 2 14 55 --epv 0.45 --pv 167 --jp 0.2 --c 4.5 --pre 1.0 --slow 0.001

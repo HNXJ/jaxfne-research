@@ -1,0 +1,15 @@
+protect 1 0.35
+protect 2 0.35
+protect 3 0.35
+protect 4 0.35
+protect 5 0.35
+protect 6 0.35
+old 1 0.35
+old 2 0.35
+old 3 0.35
+unpaired 1 0.35
+unpaired 2 0.35
+unpaired 3 0.35
+protect 1 0.45
+protect 2 0.45
+protect 3 0.45

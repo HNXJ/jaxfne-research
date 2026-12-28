@@ -1,0 +1,20 @@
+epv45 paired 1 14 1 --epv 0.45 --pv 167
+epv60 paired 1 14 1 --epv 0.6 --pv 161
+epv90 paired 1 14 1 --epv 0.9 --pv 149
+c4 paired 1 14 1 --c 4
+je02 paired 1 14 1 --je 0.02
+je05 paired 1 14 1 --je 0.05
+jp10 paired 1 14 1 --jp 0.1
+jp05je02 paired 1 14 1 --jp 0.05 --je 0.02
+epv45 paired 1 14 16 --epv 0.45 --pv 167
+epv60 paired 1 14 16 --epv 0.6 --pv 161
+epv90 paired 1 14 16 --epv 0.9 --pv 149
+c4 paired 1 14 16 --c 4
+c3 paired 1 14 16 --c 3
+je02 paired 1 14 16 --je 0.02
+je05 paired 1 14 16 --je 0.05
+jp10 paired 1 14 16 --jp 0.1
+jp05je02 paired 1 14 16 --jp 0.05 --je 0.02
+epv60 paired 1 20 1 --epv 0.6 --pv 161
+epv90 paired 1 20 1 --epv 0.9 --pv 149
+jp10 paired 1 20 1 --jp 0.1
