@@ -39,6 +39,14 @@
     "all_finite": true,
     "passed": true
   },
+  "wp1_ephaptic_ablation": {
+    "receipt": "works/fixation-oglo/data/techtree_lite_ephaptic_ablation_v1.json",
+    "runner": "works/fixation-oglo/info/run_wp1_ephaptic_ablation.py",
+    "synthesis": "docs/subprojects/omission-techtree/SYNTHESIS_WP1_EPHAPTIC_ABLATION.md",
+    "seeds": [14151, 14152, 14153, 14154, 14155, 14156, 14157, 14158, 14159, 14160],
+    "diffusive_minus_unipolar_err": -0.1931,
+    "diffusive_minus_unipolar_p_sf": 0.00195
+  },
   "laminar_longterm_habituation": {
     "spec": "docs/subprojects/laminar-longterm-habituation/SPEC_v0.1.md",
     "pilot_receipt": "works/fixation-oglo/data/laminar_longterm_habituation_pilot_v1.json",
