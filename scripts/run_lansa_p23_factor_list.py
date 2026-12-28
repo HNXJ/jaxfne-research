@@ -6,6 +6,7 @@ Usage: python scripts/run_lansa_p23_factor_list.py {seed N [--smoke] | collect}
 from __future__ import annotations
 
 import contextlib
+import hashlib
 import json
 import pathlib
 import subprocess
@@ -31,7 +32,7 @@ SIMULATED = ("base", "half_connections", "half_strength", "half_inhibitory", "do
 OBSERVED = ("lateral_shuffled", "depth_shuffled", "half_radius", "wide_sheet")  # the currents of base, observed differently
 ARMS = SIMULATED[1:] + OBSERVED
 SCORES = ("r_ab", "r_gm40")
-MARGIN = 0.05
+MARGIN = 0.10
 RADIUS = 0.80
 PATCH = RADIUS * np.sqrt(2 * np.pi / np.sqrt(3))  # spacing of a hexagonal lattice with one disk of tissue per site
 
@@ -144,9 +145,11 @@ def run_seed(seed, smoke):
 
     if smoke == (seed in SEEDS):
         raise SystemExit("a scored seed runs in full; a smoke run uses another seed")
+    if not smoke and (OUT_DIR / f"seed{seed}.json").exists():
+        raise SystemExit(f"seed {seed} is finished and is not repeated")
     t0 = time.time()
     sha = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
-    res = {"seed": seed, "commit": sha, "jaxfne": jaxfne.__version__, "backend": jax.default_backend(), "arms": {}}
+    res = {"seed": seed, "commit": sha, "jaxfne": jaxfne.__version__, "backend": jax.default_backend(), "script_sha256": hashlib.sha256(pathlib.Path(__file__).read_bytes()).hexdigest(), "arms": {}}
     base = None
 
     def report(arm):
@@ -201,6 +204,8 @@ def factor_verdict(line, point, p_holm):
 
 def collect():
     runs = [json.loads((OUT_DIR / f"seed{s}.json").read_text(encoding="utf-8")) for s in SEEDS]
+    if len({(r["jaxfne"], r["backend"], r["script_sha256"]) for r in runs}) != 1:
+        raise SystemExit("the seeds were not run with one engine, processor and script")
 
     def vals(arm, op, q):
         return [r["arms"][arm]["scores"][f"network/{op}/pia"][q] for r in runs]
@@ -210,7 +215,7 @@ def collect():
     verdict = {}
     for q in SCORES:
         adj = p22.holm([change[a]["lsa"][q]["p"] for a in ARMS])
-        verdict[q] = {a: {"p_holm": float(x), "verdict": factor_verdict(change[a]["lsa"][q], change[a]["point"][q], x)} for a, x in zip(ARMS, adj)}
+        verdict[q] = {a: {"p_holm": float(x), "smallest_limit_met": max(abs(change[a][op][q][e]) for op in p20.OPERATORS for e in ("lo90", "hi90")), "verdict": factor_verdict(change[a]["lsa"][q], change[a]["point"][q], x)} for a, x in zip(ARMS, adj)}
     OUT_JSON.write_text(json.dumps({"study": "LANSA-P23-FactorList", "spec": "docs/programme/SPEC_LANSA_P23_FACTOR_LIST.md", "jaxfne": runs[0]["jaxfne"],
                                     "backend": runs[0]["backend"], "seeds": SEEDS, "margin": MARGIN, "verdict": verdict, "table": table, "change_from_base": change},
                                    indent=1) + "\n", encoding="utf-8")
