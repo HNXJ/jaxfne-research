@@ -12,6 +12,7 @@ from jomission.fixation_oglo.longterm_habituation import (
     generate_multiblock_stream,
     run_continuous_lthab_stream,
     run_lthab_arm_metrics,
+    validate_lthab_conf_seeds,
     validate_lthab_dev_seeds,
 )
 
@@ -100,3 +101,32 @@ def test_negative_control_stationarity_and_determinism_smoke() -> None:
     assert float(np.max(np.abs(res_full_a["h_hab"]))) > 0.0
     assert m_c0["empirical_omission_data_accessed"] is False
     assert m_c0["use_is_stim_flag"] is False
+
+
+def test_conf_seed_validator_and_decoupled_surprise_baseline() -> None:
+    validate_lthab_conf_seeds(LT_HAB_CONF_SEEDS_8_LOCKED)
+    for bad in [12301, 12326, 12335, 1377, 3027]:
+        with pytest.raises(RuntimeError, match="outside authorized confirmatory set"):
+            validate_lthab_conf_seeds([bad])
+
+    cfg_dec = LongTermHabConfig(
+        dt_ms=5.0,
+        tau_hab_s=25.0,
+        tau_plast_s=60.0,
+        decouple_surprise_baseline=True,
+        tau_surp_base_s=20.0,
+    )
+    stream, meta = generate_multiblock_stream(
+        seed=12301, n_trials=20, block_mode="alternating", trials_per_block=10, dt_ms=5.0
+    )
+    full = run_continuous_lthab_stream(12301, stream, cfg_dec, arm="Full", return_state=True)
+    mid = stream.shape[0] // 2
+    p1 = run_continuous_lthab_stream(12301, stream[:mid], cfg_dec, arm="Full", return_state=True)
+    p2 = run_continuous_lthab_stream(
+        12301, stream[mid:], cfg_dec, arm="Full", init_state=p1["final_state"], return_state=True
+    )
+    np.testing.assert_allclose(p2["r_e"], full["r_e"][mid:], atol=1e-5, rtol=1e-5)
+
+    m_dec = run_lthab_arm_metrics(full, meta, cfg_dec)
+    assert m_dec["stationarity"]["stationarity_pass"] is True
+    assert m_dec["perturbation"]["pfc_s_omit_minus_intact_hz"] > 0.10

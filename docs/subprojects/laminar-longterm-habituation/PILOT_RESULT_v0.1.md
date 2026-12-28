@@ -2,7 +2,7 @@
 
 **Status:** `PILOT_EXECUTED` (public, firewall-clean; confirmatory `LT_HAB_CONF_SEEDS_8 = [12327..12334]` remain **`LOCKED_UNEXECUTED`**)  
 **Engine:** `jaxfne==0.5.19` (`JAX_PLATFORMS=cpu`, bit-exact repeat-run `max_rel_diff = 0.0`)  
-**Receipt:** [`results/fixation_oglo/laminar_longterm_habituation_pilot_v1.json`](../../../results/fixation_oglo/laminar_longterm_habituation_pilot_v1.json)  
+**Receipt:** [`works/fixation-oglo/data/laminar_longterm_habituation_pilot_v1.json`](../../../works/fixation-oglo/data/laminar_longterm_habituation_pilot_v1.json)  
 **Code:** [`jomission/fixation_oglo/longterm_habituation.py`](../../../jomission/fixation_oglo/longterm_habituation.py)  
 **Tests:** [`tests/test_laminar_longterm_habituation.py`](../../../tests/test_laminar_longterm_habituation.py) (`4 passed`)  
 **Design:** 20-trial smoke (`82.9 s` sim, `0.61 s` wall) followed by 60-trial (`247.7 s` continuous, `530 ms` discretized stim / `500 ms` delay, 4 alternating blocks × 15 trials: `AAAB`/`RRRR`/`BBBA`/`RRRR`, zero state resets, zero oracle flags) across dev seeds `[12301, 12302, 12303]`. Total pilot wall time: `11.98 s` (`peak_rss = 861.5 MB`).

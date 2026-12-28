@@ -1,0 +1,265 @@
+{
+  "schema": "jaxfne_research.laminar_longterm_habituation_conf.v1",
+  "spec": "docs/subprojects/laminar-longterm-habituation/SPEC_v0.1.md",
+  "protocol_sealed_commit": "c79fa037a07d2ce6752440e54ed7c402751a3f66",
+  "owner_authorization": "HN 2026-12-27",
+  "jaxfne_version": "0.5.19",
+  "conf_seeds": [
+    12327,
+    12328,
+    12329,
+    12330,
+    12331,
+    12332,
+    12333,
+    12334
+  ],
+  "lt_hab_conf_seeds_8_status": "EXECUTED_RETIRED_SINGLE_SHOT",
+  "empirical_omission_data_accessed": false,
+  "use_is_stim_flag": false,
+  "config": {
+    "dt_ms": 5.0,
+    "tau_std_ms": 950.0,
+    "tau_ctx_ms": 2400.0,
+    "tau_hab_s": 25.0,
+    "tau_plast_s": 60.0,
+    "tau_hdp_s": 120.0,
+    "decouple_surprise_baseline": true,
+    "tau_surp_base_s": 20.0,
+    "n_trials": 100,
+    "trials_per_block": 25,
+    "duration_s_per_run": 412.5
+  },
+  "determinism_repeat_seed_12327": {
+    "max_abs_diff": 0.0,
+    "max_rel_diff": 0.0
+  },
+  "summary_by_arm": {
+    "Full": {
+      "hab_slope_mean": -0.003395890711020658,
+      "hab_slope_sd": 0.00020693905468259646,
+      "struct_minus_rand_hz_mean": 0.02105413279724776,
+      "struct_minus_rand_hz_sd": 0.0029949917425477067,
+      "t8b_hab_gain_share_mean": 0.7150171189515946,
+      "t8b_sr_gain_share_mean": 0.7196547215471415,
+      "t8b_hab_gt_090_flag": false,
+      "t8b_sr_gt_090_flag": false,
+      "rate_ratio_mean": 0.9405864345188131,
+      "all_stationarity_pass": true,
+      "pfc_s_omit_minus_intact_hz_mean": 0.2553747266447989,
+      "pfc_s_omit_minus_intact_hz_sd": 0.013424168866271041
+    },
+    "C0_FastOnly": {
+      "hab_slope_mean": -0.0005688017875510162,
+      "hab_slope_sd": 0.0001994895915789127,
+      "struct_minus_rand_hz_mean": -0.012089195050233776,
+      "struct_minus_rand_hz_sd": 0.004594294757160339,
+      "t8b_hab_gain_share_mean": 0.14895601695225277,
+      "t8b_sr_gain_share_mean": 0.3148411720235676,
+      "t8b_hab_gt_090_flag": false,
+      "t8b_sr_gt_090_flag": false,
+      "rate_ratio_mean": 0.9965415676648586,
+      "all_stationarity_pass": true,
+      "pfc_s_omit_minus_intact_hz_mean": 0.48302040002944335,
+      "pfc_s_omit_minus_intact_hz_sd": 0.015566108808851247
+    },
+    "C1_NoPlasticity": {
+      "hab_slope_mean": -0.002688720791850275,
+      "hab_slope_sd": 0.00014851161439873882,
+      "struct_minus_rand_hz_mean": 0.01924069897814641,
+      "struct_minus_rand_hz_sd": 0.002853086260784313,
+      "t8b_hab_gain_share_mean": 0.5936930970732371,
+      "t8b_sr_gain_share_mean": 0.7045126763127036,
+      "t8b_hab_gt_090_flag": false,
+      "t8b_sr_gt_090_flag": false,
+      "rate_ratio_mean": 0.9520932827135337,
+      "all_stationarity_pass": true,
+      "pfc_s_omit_minus_intact_hz_mean": 0.4411316955971094,
+      "pfc_s_omit_minus_intact_hz_sd": 0.015342675385201242
+    },
+    "C2_RandomOnly": {
+      "hab_slope_mean": -0.003368590030179088,
+      "hab_slope_sd": 0.00023662656267796464,
+      "struct_minus_rand_hz_mean": 0.0,
+      "struct_minus_rand_hz_sd": 0.0,
+      "t8b_hab_gain_share_mean": 0.6654687083595392,
+      "t8b_sr_gain_share_mean": 0.0,
+      "t8b_hab_gt_090_flag": false,
+      "t8b_sr_gt_090_flag": false,
+      "rate_ratio_mean": 0.9392732909226318,
+      "all_stationarity_pass": true,
+      "pfc_s_omit_minus_intact_hz_mean": 0.24621215596270307,
+      "pfc_s_omit_minus_intact_hz_sd": 0.015365311459280058
+    }
+  },
+  "paired_contrasts_n8": {
+    "H1_slope_full_minus_c0": {
+      "n": 8,
+      "df": 7,
+      "values": [
+        -0.0028081527977811896,
+        -0.0027486765029911104,
+        -0.0027685319781918048,
+        -0.00281126305085474,
+        -0.003174622340991008,
+        -0.0029253140099950873,
+        -0.0026779249258321773,
+        -0.002702225781120017
+      ],
+      "mean": -0.002827088923469642,
+      "sd": 0.00015966697710784932,
+      "se": 5.6450801122258744e-05,
+      "ci95": [
+        -0.002960573856825176,
+        -0.002693603990114108
+      ],
+      "t_stat": -50.080581094798866,
+      "p_t_two_sided": 3.313781042873465e-10,
+      "p_sf_exact": 0.0078125,
+      "cohens_dz": -17.706159248947547,
+      "mde_80": 0.00018458056246726512,
+      "tost_90_bound": 0.0029340394035160646,
+      "n_positive": 0,
+      "p_sf_holm": 0.0390625,
+      "p_t_holm": 1.325512417149386e-09
+    },
+    "H2_sr_full_minus_c0": {
+      "n": 8,
+      "df": 7,
+      "values": [
+        0.03374504468394707,
+        0.030667049964985343,
+        0.0315954707948029,
+        0.03131505248919182,
+        0.034829561956161444,
+        0.03248754294007885,
+        0.033703208466509066,
+        0.03680369148417578
+      ],
+      "mean": 0.03314332784748153,
+      "sd": 0.002043024198106157,
+      "se": 0.0007223181323045359,
+      "ci95": [
+        0.031435316874469016,
+        0.03485133882049404
+      ],
+      "t_stat": 45.88466821639748,
+      "p_t_two_sided": 6.104036119226708e-10,
+      "p_sf_exact": 0.0078125,
+      "cohens_dz": 16.22268002415475,
+      "mde_80": 0.0023618068209931005,
+      "tost_90_bound": 0.03451181632701428,
+      "n_positive": 8,
+      "p_sf_holm": 0.0390625,
+      "p_t_holm": 1.8312108357680124e-09
+    },
+    "H3_slope_full_minus_c2": {
+      "n": 8,
+      "df": 7,
+      "values": [
+        -0.0004379552872052924,
+        0.0002776296998673743,
+        0.00019636071539841935,
+        -1.9972788072556043e-05,
+        -0.00034460011967836794,
+        -3.756385136939339e-05,
+        0.0005004930440758288,
+        -0.0003527968597485721
+      ],
+      "mean": -2.730068084156993e-05,
+      "sd": 0.0003374264165474078,
+      "se": 0.00011929825364607434,
+      "ci95": [
+        -0.0003093962245857446,
+        0.00025479486290260476
+      ],
+      "t_stat": -0.22884392694099,
+      "p_t_two_sided": 0.8255322535943814,
+      "p_sf_exact": 0.8046875,
+      "cohens_dz": -0.08090854628666642,
+      "mde_80": 0.00039007663880029944,
+      "tost_90_bound": 0.00025332059982402326,
+      "n_positive": 3,
+      "p_sf_holm": 0.8046875,
+      "p_t_holm": 0.8255322535943814
+    },
+    "H4_pfc_omit_full_vs_0": {
+      "n": 8,
+      "df": 7,
+      "values": [
+        0.2531639297269823,
+        0.23695907519031945,
+        0.272611339133622,
+        0.2400391503612349,
+        0.2746541816611572,
+        0.2540116439718645,
+        0.2581531635610972,
+        0.2534053295521135
+      ],
+      "mean": 0.2553747266447989,
+      "sd": 0.013424168866271041,
+      "se": 0.00474616041856679,
+      "ci95": [
+        0.2441518406171061,
+        0.26659761267249166
+      ],
+      "t_stat": 53.80659398822323,
+      "p_t_two_sided": 2.007537750739232e-10,
+      "p_sf_exact": 0.0078125,
+      "cohens_dz": 19.023503740811982,
+      "mde_80": 0.015518804732666574,
+      "tost_90_bound": 0.26436670063014056,
+      "n_positive": 8,
+      "p_sf_holm": 0.0390625,
+      "p_t_holm": 1.0037688753696161e-09
+    },
+    "H5_t8b_sr_full_minus_c1": {
+      "n": 8,
+      "df": 7,
+      "values": [
+        0.01487139220934297,
+        0.002795638118977428,
+        0.021217865001498692,
+        0.009078492264008475,
+        0.038084046576504715,
+        0.0029798476194979884,
+        0.008492095817411505,
+        0.02361698426826181
+      ],
+      "mean": 0.015142045234437948,
+      "sd": 0.01205043080123803,
+      "se": 0.004260470667887326,
+      "ci95": [
+        0.0050676329699518696,
+        0.025216457498924025
+      ],
+      "t_stat": 3.554078038506144,
+      "p_t_two_sided": 0.009292834079030983,
+      "p_sf_exact": 0.0078125,
+      "cohens_dz": 1.256556340946939,
+      "mde_80": 0.013930715891007028,
+      "tost_90_bound": 0.023213841809430806,
+      "n_positive": 8,
+      "p_sf_holm": 0.0390625,
+      "p_t_holm": 0.018585668158061966
+    }
+  },
+  "falsifiers": {
+    "stationarity_all_pass": true,
+    "c0_eliminates_slow_hab": true,
+    "h1_slope_full_vs_c0_holm_lt_005": true,
+    "h2_sr_full_vs_c0_holm_lt_005": true,
+    "h3_slope_full_vs_c2_holm_lt_005": false,
+    "h4_pfc_omit_full_vs_0_holm_lt_005": true,
+    "h5_t8b_sr_full_vs_c1_holm_lt_005": true,
+    "t8b_hab_amplitude_modulation_gt_090": false,
+    "t8b_struct_vs_rand_amplitude_modulation_gt_090": false,
+    "repeat_run_bit_exact": true
+  },
+  "elapsed_total_s": 43.54284838004969,
+  "peak_rss_mb": 8320.84765625,
+  "figures": [
+    "docs/subprojects/laminar-longterm-habituation/figures/V2_conf_multiblock_snapshots.png",
+    "docs/subprojects/laminar-longterm-habituation/figures/V3_conf_session_atlas.png"
+  ]
+}

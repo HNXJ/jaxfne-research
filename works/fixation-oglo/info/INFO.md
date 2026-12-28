@@ -7,3 +7,8 @@ Authoritative documentation and specs:
 - `docs/programme/SPEC_FIXATION_OGLO_5AREA_PROSPECTIVE_CONFIRM_V1.md`
 - `works/fixation-oglo/info/reproduce_fixation_oglo_10seeds_0519.py` (10-seed CPU `jaxfne>=0.5.19` reproducibility runner, disjoint seeds `[1001..1010]`)
 - `works/fixation-oglo/data/fixation_oglo_0519_10seed_reproducibility.json` (verified receipt, `max_rel_diff = 0.0`, `passed = true`)
+- `docs/subprojects/omission-techtree/TECH_TREE.md` (4-tier × 8-rung `AdexEph TFNE` omission tech tree)
+- `docs/subprojects/omission-techtree/SYNTHESIS_LITE_R1_FIXATION.md` (Lite Rung 1 `fixation task` qualification: 6/6 gates PASS, `succ = 10/10`, `err = 0.4733`, `max_rel_diff = 0.0`)
+- `works/fixation-oglo/info/run_techtree_lite_r1_fixation.py` & `works/fixation-oglo/data/techtree_lite_r1_fixation_v1.json`
+- `docs/subprojects/omission-techtree/SYNTHESIS_LITE_R2_FLASH.md` (Lite Rung 2 `fixation flash` qualification: 6/6 gates PASS, `succ = 10/10`, `err = 0.4379`, `dR = 19.10/17.92/17.50 Hz`, `t20 = 13.6/22.5/32.1 ms`, `max_rel_diff = 0.0`)
+- `works/fixation-oglo/info/run_techtree_lite_r2_flash.py` & `works/fixation-oglo/data/techtree_lite_r2_flash_v1.json`
