@@ -591,7 +591,7 @@
      "docs/subprojects/jdna-learn/SPEC_STAGE0_JDNA_LEARN_V1.md"
     ],
     "downstream_unlock": [],
-    "progress": "2026-12-27: Block 5C-5 pre-audit sealed at e91b33dd (REVISE_BEFORE_SEAL_TEST, 6 blockers B1-B6). Stage 5C-6 repaired B1-B6 and evaluated fresh VAL2 (54000..54999, n=96/suite, 11 fair arms, Dale genome wired, write_std=0.0603, tie-averaged AURC, per-item traces, exact McNemar p): N_ctx beats B1_prompt_modular on C v2 (0.427 vs 0.271, p=0.0041) and B0_platt/B1_ent/no_PR on B AURC (0.153 vs 0.164; B2 0.1635), but honestly does NOT beat B0_const_conf (B AURC 0.125), B1_prompt+Platt (B AURC 0.116, erratum noted from B1_delib_always row; runner fixed), B1_delib_always (D tau 1.000 vs 0.656 at 6503 vs 7515 tok), or B3_rate_PR (C tie 0.427). SEAL_TEST and CONF_SEEDS_8 stay LOCKED pending online readout learning / larger model scale.",
+    "progress": "2026-12-27: Stage 5C-7 complete on fresh VAL2 (54000..54999, n=96/suite, 11 clean arms, online unit-sphere P_out + action-conditioned Platt calibration): action-cond Platt slashed Suite B AURC from 0.1987 (B0_bare) / 0.1250 (B0_const_conf) to 0.0336-0.0359 (-71.9% vs const, std=0.107-0.112, 38-40 uniq; B0_action_platt=0.0352 confirms calibration drives the drop). Online P_out achieved zero_harm=0.0, ppl=-0.012%, rate_match=-0.00152, sparse PR write=0.410 (5x lower rel_norm than non-PR B2/no_PR). Same-prompt N_ctx_learned_delib vs B1_delib_always (6516 vs 6503 tok): B a_ans 0.875 vs 0.854 (r_unsup 0.146 vs 0.104), C 0.427 vs 0.417, D 0.010 vs 0.000 (both tau=1.000; McNemar p=1.00). SEAL_TEST and CONF_SEEDS_8 remain LOCKED pending larger model scale (7B+ / 27B).",
     "retired_because": ""
    }
      ]

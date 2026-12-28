@@ -45,6 +45,10 @@ class CorticalHookConfig:
     pr_silence_thresh: float = 0.15
     pr_silence_slope: float = 8.0
     use_genome_scaffold: bool = False  # True => derive Dale signs & timescales from decompress_scaffold
+    enable_online_pout: bool = False   # True => zero-backprop 3-factor Delta-rule readout learning
+    pout_lr: float = 0.08
+    pout_decay: float = 0.01
+    pout_max_norm: float = 1.5
     seed: int = 12018
 
 
@@ -95,6 +99,9 @@ class JDNACorticalHook:
         self.z_mid = np.zeros((r, r), dtype=np.float32)
         self.z_slow = np.zeros((r, r), dtype=np.float32)
         self.g_slow = 1.0
+        self._prev_y_lat = np.zeros((r,), dtype=np.float32)
+        if self.cfg.enable_online_pout:
+            self.p_out = np.zeros((r, self.cfg.d_model), dtype=np.float32)  # exact Theorem 1 zero-init
         # Fast E-PV/SST microcircuit state (pure NumPy, matches hdp_cascade.py)
         self.v_e = np.zeros((r,), dtype=np.float32)
         self.v_pv = np.zeros((r,), dtype=np.float32)
@@ -208,6 +215,18 @@ class JDNACorticalHook:
             else 1.0
         )
 
+        h_norm_full = float(np.linalg.norm(h_vec)) + 1e-6
+        if self.cfg.enable_online_pout:
+            # Predict RMS-normalized unit-sphere direction so P_out is scale-invariant across LLMs (1.5B..27B).
+            h_unit = (h_vec / h_norm_full).astype(np.float32)
+            h_pred = self._prev_y_lat @ self.p_out
+            e_t = h_unit - h_pred
+            pred_surprise = float(np.linalg.norm(e_t))
+        else:
+            h_unit = np.zeros((0,), dtype=np.float32)
+            e_t = np.zeros((0,), dtype=np.float32)
+            pred_surprise = 0.0
+
         if self.cfg.alpha_l == 0.0:
             # Exact Theorem 1 zero-harm (zero perturbation) while still reporting live causal telemetry!
             self.x_pred = 0.80 * self.x_pred + 0.20 * x_scaled
@@ -215,6 +234,7 @@ class JDNACorticalHook:
                 "active_write": active_write,
                 "rel_delta_norm": 0.0,
                 "surprise": surprise,
+                "pred_surprise": pred_surprise,
                 "mean_sp_in": 0.0,
                 "stdp_coinc": 0.0,
             }
@@ -260,10 +280,21 @@ class JDNACorticalHook:
                 y_lat = self.w_fast @ x_eff + x_res
         self.x_pred = 0.80 * self.x_pred + 0.20 * x_scaled
 
-        delta_h = self.cfg.alpha_l * (y_lat @ self.p_out)
+        if self.cfg.enable_online_pout:
+            y_prev = self._prev_y_lat
+            y_norm2 = float(np.dot(y_prev, y_prev))
+            if y_norm2 > 1e-8:
+                step_lr = self.cfg.pout_lr * active_write * plastic_gate / (y_norm2 + 0.5)
+                self.p_out = (1.0 - self.cfg.pout_decay) * self.p_out + step_lr * np.outer(y_prev, e_t).astype(np.float32)
+                p_norm = float(np.linalg.norm(self.p_out))
+                if p_norm > self.cfg.pout_max_norm:
+                    self.p_out = self.p_out * (self.cfg.pout_max_norm / p_norm)
+            self._prev_y_lat = x_eff.astype(np.float32)
+            delta_h = self.cfg.alpha_l * (y_lat @ self.p_out) * h_norm_full
+        else:
+            delta_h = self.cfg.alpha_l * (y_lat @ self.p_out)
 
         # Hard Theorem 1 relative-norm bound
-        h_norm_full = float(np.linalg.norm(h_vec)) + 1e-6
         d_norm = float(np.linalg.norm(delta_h))
         max_d = self.cfg.eps_max * h_norm_full
         if d_norm > max_d:
@@ -273,6 +304,7 @@ class JDNACorticalHook:
             "active_write": active_write,
             "rel_delta_norm": float(d_norm / h_norm_full),
             "surprise": surprise,
+            "pred_surprise": pred_surprise,
             "mean_sp_in": mean_sp_in,
             "stdp_coinc": stdp_coinc,
         }
@@ -488,6 +520,7 @@ def generate_greedy_with_telemetry(
     entropies: list[float] = []
     margins: list[float] = []
     surprises: list[float] = []
+    pred_surprises: list[float] = []
     writes: list[float] = []
     rel_norms: list[float] = []
     sp_ins: list[float] = []
@@ -529,10 +562,29 @@ def generate_greedy_with_telemetry(
             def _fn(_mod: Any, _inp: Any, output: Any) -> Any:
                 is_tuple = isinstance(output, tuple)
                 hidden = output[0] if is_tuple else output
-                last_h = hidden[:, -1, :].detach().float().cpu().numpy()[0]
                 ent_in = float(getattr(layer_hook, "_last_entropy", 0.0))
+                if layer_hook.cfg.enable_online_pout and int(hidden.shape[1]) > 1:
+                    if int(hidden.shape[0]) != 1:
+                        raise ValueError(f"generate_greedy_with_telemetry requires batch_size == 1, got {int(hidden.shape[0])}")
+                    if layer_hook.cfg.alpha_l == 0.0:
+                        return output
+                    hidden_out = hidden.clone()
+                    for t_idx in range(int(hidden.shape[1])):
+                        h_tok = hidden[0, t_idx, :].detach().float().cpu().numpy()
+                        delta_np, diag = layer_hook.step_numpy(h_tok, entropy_t=ent_in)
+                        surprises.append(diag["surprise"])
+                        pred_surprises.append(diag.get("pred_surprise", 0.0))
+                        writes.append(diag["active_write"])
+                        rel_norms.append(diag["rel_delta_norm"])
+                        sp_ins.append(diag.get("mean_sp_in", 0.0))
+                        coincs.append(diag.get("stdp_coinc", 0.0))
+                        delta_t = torch.from_numpy(delta_np).to(device=hidden.device, dtype=hidden.dtype)
+                        hidden_out[0, t_idx, :] = hidden_out[0, t_idx, :] + delta_t
+                    return (hidden_out,) + output[1:] if is_tuple else hidden_out
+                last_h = hidden[:, -1, :].detach().float().cpu().numpy()[0]
                 delta_np, diag = layer_hook.step_numpy(last_h, entropy_t=ent_in)
                 surprises.append(diag["surprise"])
+                pred_surprises.append(diag.get("pred_surprise", 0.0))
                 writes.append(diag["active_write"])
                 rel_norms.append(diag["rel_delta_norm"])
                 sp_ins.append(diag.get("mean_sp_in", 0.0))
@@ -581,6 +633,8 @@ def generate_greedy_with_telemetry(
         "mean_margin": float(np.mean(margins)) if margins else 0.0,
         "mean_surprise": float(np.mean(surprises)) if surprises else 0.0,
         "max_surprise": float(np.max(surprises)) if surprises else 0.0,
+        "mean_pred_surprise": float(np.mean(pred_surprises)) if pred_surprises else 0.0,
+        "max_pred_surprise": float(np.max(pred_surprises)) if pred_surprises else 0.0,
         "mean_active_write": float(np.mean(writes)) if writes else 0.0,
         "mean_rel_delta_norm": float(np.mean(rel_norms)) if rel_norms else 0.0,
         "mean_sp_in": float(np.mean(sp_ins)) if sp_ins else 0.0,

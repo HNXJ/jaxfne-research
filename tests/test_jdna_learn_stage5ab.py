@@ -131,6 +131,22 @@ def test_stage5c_receipts_if_present() -> None:
         assert abs(d["rate_match_n_ctx_minus_no_osc"]) < 0.005
         assert len(d["val_arms"]) == 8
 
+    r5c7 = REPO_ROOT / "results" / "jdna_learn_stage5c7_qwen15b_val2.json"
+    if r5c7.exists():
+        d = json.loads(r5c7.read_text(encoding="utf-8"))
+        assert d["schema"] == "jomission.jdna_learn.stage5c7_qwen15b_val2.v1"
+        assert d["split_fitted"] == "DEV"
+        assert d["split_evaluated"] == "VAL2"
+        assert d["seal_test_accessed"] is False
+        assert d["conf_seeds_accessed"] is False
+        assert d["empirical_omission_data_accessed"] is False
+        assert d["theorem1_real_llm"]["exact_identity"] is True
+        assert d["benign_perplexity"]["zero_harm_diff"] == 0.0
+        assert d["benign_perplexity"]["hook_measurably_active"] is True
+        assert d["benign_perplexity"]["within_1pct"] is True
+        assert abs(d["rate_match_n_ctx_minus_no_osc"]) < 0.005
+        assert len(d["val2_arms"]) == 11
+
 
 def test_prompt_templates_zero_oracle() -> None:
     sb = generate_suite_b("DEV", n_items=4)
@@ -371,3 +387,43 @@ def test_stage5c6_fixes_aurc_mcnemar_genome_and_val2_suites() -> None:
     sgn = hk.dale_sign[None, :]
     assert bool(np.all(hk.w_fast[np.broadcast_to(sgn >= 0.0, hk.w_fast.shape)] >= 0.0))
     assert bool(np.all(hk.w_fast[np.broadcast_to(sgn < 0.0, hk.w_fast.shape)] <= 0.0))
+
+
+def test_online_pout_learns_and_preserves_theorem1() -> None:
+    """Zero-backprop online P_out reduces prediction error on structured streams with exact zero-harm."""
+    # Exact zero-harm when alpha_l == 0.0 (even with enable_online_pout=True)
+    hz = JDNACorticalHook(
+        CorticalHookConfig(
+            d_model=32, rank_r=8, alpha_l=0.0, eps_max=0.05,
+            use_genome_scaffold=True, enable_online_pout=True, seed=12018,
+        )
+    )
+    rng = np.random.default_rng(77)
+    base_vec = rng.normal(0.0, 1.0, size=(32,)).astype(np.float32)
+    alt_vec = rng.normal(0.0, 1.0, size=(32,)).astype(np.float32)
+    seq = [base_vec + 0.05 * (alt_vec if t % 2 == 0 else -alt_vec) for t in range(24)]
+    for x in seq:
+        dhz, _ = hz.step_numpy(x, entropy_t=0.4)
+        assert float(np.max(np.abs(dhz))) == 0.0
+
+    # Active online learning WITHOUT calling enable_probe_readout()
+    hk = JDNACorticalHook(
+        CorticalHookConfig(
+            d_model=32, rank_r=8, alpha_l=0.05, eps_max=0.05,
+            use_genome_scaffold=True, enable_online_pout=True,
+            pout_lr=0.18, pout_decay=0.005, pout_max_norm=1.5,
+            pr_silence_thresh=0.40, seed=12018,
+        )
+    )
+    assert float(np.linalg.norm(hk.p_out)) == 0.0
+    errs = []
+    max_dh = 0.0
+    for x in seq:
+        dh, diag = hk.step_numpy(x, entropy_t=0.5)
+        assert bool(np.all(np.isfinite(dh)))
+        assert diag["rel_delta_norm"] <= 0.05 + 1e-6
+        assert float(np.linalg.norm(hk.p_out)) <= 1.5 + 1e-5
+        max_dh = max(max_dh, float(np.max(np.abs(dh))))
+        errs.append(diag["pred_surprise"])
+    assert max_dh > 0.0
+    assert float(np.mean(errs[16:])) < float(np.mean(errs[1:4]))
