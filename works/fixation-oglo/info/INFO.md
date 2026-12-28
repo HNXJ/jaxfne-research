@@ -12,3 +12,5 @@ Authoritative documentation and specs:
 - `works/fixation-oglo/info/run_techtree_lite_r1_fixation.py` & `works/fixation-oglo/data/techtree_lite_r1_fixation_v1.json`
 - `docs/subprojects/omission-techtree/SYNTHESIS_LITE_R2_FLASH.md` (Lite Rung 2 `fixation flash` qualification: 6/6 gates PASS, `succ = 10/10`, `err = 0.4379`, `dR = 19.10/17.92/17.50 Hz`, `t20 = 13.6/22.5/32.1 ms`, `max_rel_diff = 0.0`)
 - `works/fixation-oglo/info/run_techtree_lite_r2_flash.py` & `works/fixation-oglo/data/techtree_lite_r2_flash_v1.json`
+- `docs/subprojects/omission-techtree/SYNTHESIS_LITE_R3_LTHAB.md` (Lite Rung 3 `fixation longterm habituation` `v4b`: 6/6 gates / 9/9 sub-gates PASS, `succ = 10/10`, `err = 0.2137`, `H_drop = 3.80/4.40/3.75 Hz`, `Rec = 3.54/4.42/3.38 Hz`, `max_rel_diff = 0.0`)
+- `works/fixation-oglo/info/run_techtree_lite_r3_lthab.py` & `works/fixation-oglo/data/techtree_lite_r3_lthab_v1.json`
