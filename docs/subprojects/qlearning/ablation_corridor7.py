@@ -24,7 +24,7 @@ Eight unit-L2-norm feature arms:
 
 Run standalone (CPU-only, single-thread):
   JAX_PLATFORMS=cpu OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 \\
-    /home/hamm/.venvs/jomission0519gpu/bin/python docs/subprojects/qlearning/ablation_corridor7.py
+    python docs/subprojects/qlearning/ablation_corridor7.py
 """
 
 from __future__ import annotations

@@ -61,7 +61,7 @@ To test why the `jaxfne` network code gives lower `max |Q - Q*|` than tabular on
 ### Preconditions
 - `signed_corridor7` analytic $Q^*$ Bellman fixed-point residual: `1.11e-16`.
 - `network_norec` (`rec_ee` weight `0.0`) differs from `network` (`weight = 1.0`): `max |phi_net - phi_norec| = 0.0263` on seed `0`.
-- `network_orth` (symmetric Löwdin orthogonalization of rows `1..5`) has exact Gram matrix $I_5$ (`gram_cond = 1.00000000000003`). Individual `n = 20` trajectories differ from `tabular` by up to `0.1501` solely because exact `q[A_RIGHT] == q[A_LEFT]` tie-breaking in `qlearn_jaxfne.py` is broken by `~1e-16` float64 rounding; the distribution matches (`Wilcoxon p = 0.571`) and both hit `max_err < 3e-5` at `10_000` episodes.
+- `network_orth` (symmetric Löwdin orthogonalization of rows `1..5`) has exact Gram matrix $I_5$ (`gram_cond = 1.00000000000003`). Individual `n = 20` trajectories differ from `tabular` by up to `0.1501` solely because exact `q[A_RIGHT] == q[A_LEFT]` tie-breaking in `qlearn_jaxfne.py` is broken by `~1e-16` float64 rounding; the distribution matches (`Wilcoxon p = 0.571`) and both hit `max_err < 3.3e-5` at `10_000` episodes (`tabular` max `2.97e-5`, `network_orth` max `3.29e-5`).
 - Parity note on `net_seed = rl_seed in 0..4` (`1000` ep): `tabular` matches the earlier recorded table above to all 6 decimals; `network` under `jaxfne==0.5.19` CPU gives `max_err = 0.0745–0.0934` (`ep = 226–490`, `5/5` correct) versus `0.0820–0.1129` in the earlier `HNXJ/jaxfne` record.
 
 ### Block 2: `corridor7` (`n = 20`, `5` nets × `4` RL seeds, `1000` episodes)
@@ -82,7 +82,7 @@ Key paired Wilcoxon contrasts (`n = 20`, `max_err`):
 - `tabular_plus_dc` vs `tabular`: median diff `-0.2359` (`20/20` lower, `p = 1.91e-6`) — a purely synthetic common-mode vector reproduces most of the error reduction and the slow policy convergence (`241.0` vs `227.5` ep).
 - `network_norec` vs `network`: median diff `-0.0047` (`13/20` lower, `p = 0.0296`) — E→E recurrence is not required for the lower error.
 - `network_perm_states` vs `network`: median diff `+0.0886` (`20/20` higher, `p = 1.91e-6`; `838.5` vs `227.5` ep) — preserving spatial neighbor adjacency speeds convergence and lowers residual error relative to a non-adjacent permutation with identical Gram spectrum.
-- `network_centered` vs `network`: median diff `+2.2595` (`20/20` higher, `p = 1.91e-6`) — subtracting the mean makes the 5 non-terminal rows rank-4 ($\sum_{s=1}^5 \phi(s) = 0$), forcing $\sum_s Q(s,a) = 0$, which cannot represent all-positive $Q^*$.
+- `network_centered` vs `network`: median diff `+2.2595` (`20/20` higher, `p = 1.91e-6`) — subtracting the mean and renormalizing each row leaves a positive linear dependency $\sum_{s=1}^5 c_s \phi(s) = 0$ with $c_s = \lVert\phi_{\text{net}}(s) - \bar{\phi}\rVert_2 > 0$ (rank 4), forcing $\sum_{s=1}^5 c_s Q(s,a) = 0$, which cannot represent all-positive $Q^*$.
 
 ### Block 3: horizon check (`n = 5`, `10_000` episodes)
 
@@ -109,7 +109,7 @@ Both `network` (`20/20` worse, median diff `+0.9428`, `p = 1.91e-6`) and `tabula
 ## Limitations
 
 - The flat control never learns `corridor7`, so state information is required. The `corridor7` ablation above shows that the network's lower Q-error (`0.066` vs `0.355` median over `n = 20`) comes from positive common-mode feature overlap (`mean cos = 0.765`), not E→E recurrence, and reverses on `signed_corridor7` where `Q*(1, left) = -1.0` disagrees with the positive mean.
-- The `n = 20` ablation uses `5` network realizations × `4` independent RL seeds, so network-realization variance is estimated from `5` graphs.
+- The `n = 20` ablation uses `5` network realizations × `4` independent RL seeds, so network-realization variance is estimated from `5` graphs, and the paired Wilcoxon `p`-values treat all 20 trajectories as independent pairs (all reported major contrasts are unanimous, `20/20`).
 - Tabular seed 3 stays wrong in state 2 ($Q(2, \text{left}) = 0.722$ after 19 visits vs $Q^* = 0.9$): data-limited under fixed $\alpha$, $\epsilon$, and episode count (converges to `< 3e-5` by `10_000` episodes).
 - On the default dense backend the `connections()` rule is ignored (spike counts identical across seeds), so this study runs on the `edge_list` backend.
 
