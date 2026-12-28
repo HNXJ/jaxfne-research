@@ -143,5 +143,32 @@
     "all_finite": true,
     "empirical_omission_data_accessed": false,
     "passed": true
+  },
+  "omission_techtree_lite_r4_glo": {
+    "spec": "docs/subprojects/omission-techtree/SPEC_LITE_R4_GLO.md",
+    "synthesis": "docs/subprojects/omission-techtree/SYNTHESIS_LITE_R4_GLO.md",
+    "script": "works/fixation-oglo/info/run_techtree_lite_r4_glo.py",
+    "receipt": "works/fixation-oglo/data/techtree_lite_r4_glo_v2.json",
+    "preserved_negative_receipt": "works/fixation-oglo/data/techtree_lite_r4_glo_v1.json",
+    "parent_commit": "cbdc030f",
+    "tier": "lite",
+    "rung": "R4_fixation_glo",
+    "mechanism": "sSTD_plus_hebbian_transition_memory_T",
+    "areas": ["V1", "V4", "PFC"],
+    "n_neurons": 135,
+    "jaxfne_version": "0.5.19",
+    "platform": "cpu",
+    "seeds_v2": [14161, 14162, 14163, 14164, 14165, 14166, 14167, 14168, 14169, 14170],
+    "seeds_v1_negative": [14151, 14152, 14153, 14154, 14155, 14156, 14157, 14158, 14159, 14160],
+    "conf_seeds_locked": [14127, 14128, 14129, 14130, 14131, 14132, 14133, 14134],
+    "lo_mean_v1_hz": 1.3715277777777777,
+    "go_mean_pfc_hz": 2.751736111111111,
+    "go_on_a_pfc_hz": 2.3958333333333335,
+    "go_on_b_pfc_hz": 3.107638888888889,
+    "hierarchy_x_oddball_hz": 1.6319444444444444,
+    "repeat_run_max_rel_diff": 0.0,
+    "all_finite": true,
+    "empirical_omission_data_accessed": false,
+    "passed": true
   }
 }
