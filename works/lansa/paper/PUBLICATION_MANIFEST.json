@@ -66,24 +66,24 @@
       "bytes": 381226
     },
     "works/lansa/paper/main.pdf": {
-      "sha256": "d51016e786860b9602138abc9d1fd8db4f810a08eb0623a8c02538d2835b59d6",
-      "bytes": 6085621
+      "sha256": "8d7081bba8ed43ff96599425fe035767b96bd31db489f71256a2045c2b456eba",
+      "bytes": 5966392
     },
     "works/lansa/paper/main.tex": {
-      "sha256": "3b52400e09d3cbe9e311af9a44d4a040b5efea3c2071c8476ab905df20747265",
-      "bytes": 105904
+      "sha256": "02c45755cf6e9a497cbafaae191c868cba5b055a33ee3d13940318ce1ba210f0",
+      "bytes": 71756
     },
     "works/lansa/paper/refs.bib": {
       "sha256": "3fd7e0d91f9b158bb3e724ecb8465422ca51024f19c161f36f77340c43c8a4b6",
       "bytes": 22045
     },
     "works/lansa/paper/supplement.pdf": {
-      "sha256": "f0ffdc30c355394bc5a1aa14a50e5ee2f39a1c34e6845e9f5acf83043bc7ba0f",
-      "bytes": 4585450
+      "sha256": "bf21c224a43dd972edb3473340a3c10d2d50fea623656a7a3710bfa673dabb0d",
+      "bytes": 4708163
     },
     "works/lansa/paper/supplement.tex": {
-      "sha256": "0e8d30c4ccd6b4389ca5abd606eda51216eccfd7d477ddb54e4e951b68078fd9",
-      "bytes": 47357
+      "sha256": "2344677508154129bbb534e3d37fe0955a96fdf0675273b7ca77b79613976360",
+      "bytes": 75409
     },
     "works/lansa/paper/supplement_figures/figS01_empirical_11area_sl_maps.png": {
       "sha256": "c5a9b294a2cd4ba4d37719670f9cc31be21c0aa7f832c969327342dde712e118",
