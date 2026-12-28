@@ -103,5 +103,37 @@
     "all_finite": true,
     "empirical_omission_data_accessed": false,
     "passed": true
+  },
+  "omission_techtree_lite_r3_lthab": {
+    "spec": "docs/subprojects/omission-techtree/SPEC_LITE_R3_LTHAB.md",
+    "synthesis": "docs/subprojects/omission-techtree/SYNTHESIS_LITE_R3_LTHAB.md",
+    "script": "works/fixation-oglo/info/run_techtree_lite_r3_lthab.py",
+    "receipt": "works/fixation-oglo/data/techtree_lite_r3_lthab_v1.json",
+    "parent_commit": "a10c9538",
+    "tier": "lite",
+    "rung": "R3_longterm_habituation",
+    "mechanism": "presynaptic_EE_sSTD",
+    "areas": ["V1", "V4", "PFC"],
+    "n_neurons": 135,
+    "jaxfne_version": "0.5.19",
+    "platform": "cpu",
+    "seeds": [14141, 14142, 14143, 14144, 14145, 14146, 14147, 14148, 14149, 14150],
+    "conf_seeds_locked": [14127, 14128, 14129, 14130, 14131, 14132, 14133, 14134],
+    "success_rate_hab_full": 1.0,
+    "mean_active_error_hab_full": 0.2137271242507001,
+    "h_drop_hz_hab_full": {
+      "V1": 3.7962962962962954,
+      "V4": 4.398148148148148,
+      "PFC": 3.75
+    },
+    "rec_hz_hab_full": {
+      "V1": 3.5416666666666665,
+      "V4": 4.421296296296298,
+      "PFC": 3.3796296296296298
+    },
+    "repeat_run_max_rel_diff": 0.0,
+    "all_finite": true,
+    "empirical_omission_data_accessed": false,
+    "passed": true
   }
 }
