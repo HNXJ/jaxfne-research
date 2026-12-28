@@ -429,6 +429,81 @@ Step & \texttt{S\_E} & \texttt{S\_PV} & \texttt{S\_SST} & \texttt{S\_VIP} & \tex
 A fifth rule asked that the uncut circuit reproduce, within $0.05$, three seeds run earlier on a system with a GPU (series \texttt{P18}). Six of nine scores did. For seed 1002, $r_{\gamma 40}$ was $0.30$ lower and SSIM $0.08$ lower; for seed 1003, $r_{\gamma 40}$ was $0.06$ higher. The original code, run on the second system, gave the second system's scores to within $2\times 10^{-8}$. The code is therefore not the reason, and we infer that the system is; which part of it matters was not separated. Means over the three seeds, first and second system: $r_{\alpha\beta}$ $0.94$ and $0.93$, $r_{\gamma 40}$ $0.37$ and $0.31$, SSIM $0.35$ and $0.33$. With five other input draws and nothing else changed, $r_{\gamma 40}$ of seed 1002 ranged from $0.14$ to $0.35$. Scores of single columns should not be read as exact.
 
 \clearpage
+
+\paragraph{Components and circuit features (\texttt{P22}).}
+Eight seeds with their own wiring, positions, noise and dendrites; $1.75\text{ mm}$ cortex, cables ended at the pia, local wiring, unscaled cables, mean map of seven probes. The rules and the seeds were fixed before the runs. Eight questions were read on the same seeds, and only the feature test (Table~\ref{tab:chk_feat}) is corrected inside itself. The control of the component test asked that at least one gradient be lost, with both operators, when all three components are removed. None was, in the network or in uncoupled noise, so the test does not support joint necessity. Seed 1106 was stopped once by a time limit and started again from the beginning with the same code.
+
+\begin{table}[H]
+\centering
+\caption{\textbf{Removing components.} Mean and $95\%$ $t$ interval, eight seeds. Density: every cell type at one density over depth. Type: PV, SST and VIP cells made alike in time course, input sites and membrane. Morphology: one distribution of dendrites in all layers.}
+\label{tab:chk_comp}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\ifdim\width>\textwidth\textwidth\else\width\fi}{!}{\begin{tabular}{lcccc}
+\toprule
+Removed & $r_{\alpha\beta}$, line & $r_{\alpha\beta}$, point & $r_{\gamma 40}$, line & $r_{\gamma 40}$, point \\
+\midrule
+\multicolumn{5}{l}{\emph{Network}} \\
+Nothing & 0.85 [0.79, 0.91] & 0.90 [0.85, 0.95] & 0.50 [0.41, 0.58] & 0.41 [0.32, 0.51] \\
+Density & 0.79 [0.74, 0.84] & 0.84 [0.80, 0.88] & 0.54 [0.50, 0.58] & 0.49 [0.46, 0.53] \\
+Type & 0.91 [0.89, 0.92] & 0.93 [0.91, 0.94] & 0.20 [0.11, 0.29] & 0.05 [$-$0.05, 0.14] \\
+Morphology & 0.78 [0.77, 0.80] & 0.84 [0.84, 0.85] & 0.12 [0.08, 0.16] & $-$0.04 [$-$0.08, 0.00] \\
+Density, type & 0.88 [0.83, 0.93] & 0.91 [0.88, 0.95] & 0.50 [0.44, 0.57] & 0.37 [0.30, 0.44] \\
+Density, morphology & 0.84 [0.80, 0.88] & 0.90 [0.87, 0.93] & 0.54 [0.51, 0.57] & 0.45 [0.42, 0.47] \\
+Type, morphology & 0.90 [0.88, 0.92] & 0.94 [0.92, 0.95] & 0.33 [0.18, 0.47] & 0.10 [$-$0.04, 0.24] \\
+All three & 0.89 [0.83, 0.95] & 0.94 [0.90, 0.98] & 0.59 [0.50, 0.67] & 0.42 [0.34, 0.51] \\
+\midrule
+\multicolumn{5}{l}{\emph{Uncoupled noise}} \\
+Nothing & 0.15 [0.07, 0.23] & 0.56 [0.51, 0.62] & 0.67 [0.64, 0.70] & 0.51 [0.46, 0.55] \\
+Density & 0.28 [0.18, 0.37] & 0.64 [0.60, 0.68] & 0.49 [0.44, 0.55] & 0.49 [0.45, 0.53] \\
+Type & 0.11 [0.02, 0.19] & 0.61 [0.55, 0.67] & 0.64 [0.59, 0.69] & 0.47 [0.42, 0.52] \\
+Morphology & 0.31 [0.30, 0.33] & 0.60 [0.58, 0.62] & 0.68 [0.67, 0.70] & 0.47 [0.45, 0.49] \\
+Density, type & 0.18 [0.09, 0.26] & 0.68 [0.64, 0.72] & 0.52 [0.47, 0.56] & 0.42 [0.38, 0.46] \\
+Density, morphology & 0.19 [0.13, 0.24] & 0.50 [0.47, 0.53] & 0.83 [0.81, 0.85] & 0.68 [0.65, 0.70] \\
+Type, morphology & 0.00 [$-$0.03, 0.03] & 0.40 [0.37, 0.43] & 0.92 [0.91, 0.93] & 0.72 [0.70, 0.75] \\
+All three & $-$0.08 [$-$0.14, $-$0.02] & 0.36 [0.32, 0.40] & 0.83 [0.79, 0.87] & 0.73 [0.70, 0.75] \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{\textbf{Circuit features, change from the unchanged network.} Paired mean and $95\%$ $t$ interval, eight seeds. $p$: two-sided paired $t$ test on SSIM with the line source, Holm correction over five features. The last two arms have their own rules (main text).}
+\label{tab:chk_feat}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\ifdim\width>\textwidth\textwidth\else\width\fi}{!}{\begin{tabular}{lccccc}
+\toprule
+Change & SSIM, line & SSIM, point & $p$ & $r_{\alpha\beta}$, line & $r_{\gamma 40}$, line \\
+\midrule
+Uniform morphology & $-$0.16 [$-$0.18, $-$0.15] & $-$0.17 [$-$0.19, $-$0.15] & $<$0.001 & $-$0.07 [$-$0.12, $-$0.01] & $-$0.38 [$-$0.44, $-$0.31] \\
+PV cells project across layers & $-$0.02 [$-$0.04, 0.01] & $-$0.02 [$-$0.05, 0.01] & 0.241 & 0.04 [$-$0.01, 0.09] & $-$0.09 [$-$0.16, $-$0.02] \\
+One time course, equal charge & $-$0.05 [$-$0.09, $-$0.01] & $-$0.05 [$-$0.08, $-$0.01] & 0.047 & $-$0.02 [$-$0.05, 0.00] & $-$0.17 [$-$0.28, $-$0.06] \\
+One time course, equal peak & $-$0.03 [$-$0.05, $-$0.01] & $-$0.02 [$-$0.04, 0.01] & 0.047 & $-$0.18 [$-$0.25, $-$0.11] & 0.07 [0.03, 0.11] \\
+Delays shuffled within strata & $-$0.02 [$-$0.04, 0.00] & $-$0.02 [$-$0.04, 0.00] & 0.084 & $-$0.01 [$-$0.05, 0.03] & $-$0.06 [$-$0.12, 0.00] \\
+No PV--SST mutual inhibition & 0.01 [$-$0.01, 0.03] & 0.01 [$-$0.01, 0.04] & -- & 0.01 [$-$0.03, 0.06] & 0.04 [$-$0.04, 0.12] \\
+Mouse cell counts & $-$0.30 [$-$0.32, $-$0.28] & $-$0.29 [$-$0.31, $-$0.26] & -- & $-$0.09 [$-$0.15, $-$0.03] & $-$0.89 [$-$0.95, $-$0.83] \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{\textbf{PV--SST interaction.} Share of superficial power from the product of PV and SST/VIP currents, and cosine of the phase between superficial PV and SST spiking. Mean and $95\%$ $t$ interval, eight seeds.}
+\label{tab:chk_pvsst}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\ifdim\width>\textwidth\textwidth\else\width\fi}{!}{\begin{tabular}{lcccccc}
+\toprule
+Circuit & $\theta$, line & $\alpha/\beta$, line & $\theta$, point & $\alpha/\beta$, point & Spiking, $\theta$ & Spiking, $\alpha/\beta$ \\
+\midrule
+Unchanged & 0.36 [0.33, 0.38] & $-$0.16 [$-$0.19, $-$0.13] & 0.37 [0.34, 0.40] & $-$0.18 [$-$0.21, $-$0.14] & $-$0.32 [$-$0.39, $-$0.25] & 0.39 [0.33, 0.45] \\
+No mutual inhibition & 0.19 [0.15, 0.24] & $-$0.31 [$-$0.40, $-$0.23] & 0.20 [0.15, 0.25] & $-$0.34 [$-$0.43, $-$0.24] & 0.23 [0.17, 0.30] & 0.45 [0.41, 0.49] \\
+Mouse counts & 0.38 [0.35, 0.41] & $-$0.21 [$-$0.28, $-$0.13] & 0.39 [0.36, 0.42] & $-$0.21 [$-$0.28, $-$0.13] & $-$0.14 [$-$0.32, 0.04] & 0.21 [0.14, 0.29] \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
 \bibliographystyle{unsrtnat}
 \bibliography{refs}
 \end{document}

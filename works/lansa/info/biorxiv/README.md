@@ -80,7 +80,7 @@ Reasons and evidence: [closure report](../../../../docs/laminar_motif/LANSA_SCIE
 | 5 | Mouse counts "isolate" the density gradient | They also change the inputs per cell; both effects given |
 | 6 | PV–SST phase flip stated as shown | Phase differs between bands; the spiking test was inconclusive |
 | 7 | No time-step or system check | Both reported, with the two failed rules |
-| 8 | Density, neuron type and morphology not removed together in one design | Removed alone and in all combinations (`P22`) |
+| 8 | Density, neuron type and morphology not removed together in one design | Removed alone and in all combinations (`P22`): gamma weakens without type or morphology alone; alpha/beta never does; with all three removed both gradients stay |
 | 9 | Template called V1 in three figure panels | Captions say it is the mean of 11 areas |
 
 The numbers of the uncut geometry are unchanged. Figures 13 to 15 are drawn by `scripts/build_lansa_v6_2_figures.py`.
@@ -91,13 +91,13 @@ The title is unchanged.
 
 - Superficial theta is not reproduced (`P11`, `P21`).
 - The shift between the `P8` and `P16` baselines is explained only in part (`P18`).
-- The joint outcome of the PV–SST ablation is `NULL_OR_INCONCLUSIVE` (`P17c`).
-- The ablation, mouse and PV–SST results were not repeated in the corrected geometry.
+- The joint outcome of the PV–SST ablation in the uncut geometry is `NULL_OR_INCONCLUSIVE` (`P17c`); in the corrected geometry both parts of the rule were met (`P22`).
+- Layered density, neuron type and layered morphology are not shown to be jointly necessary: with all three removed the network keeps both gradients (`P22`). Slow feedback, the h-current, ephaptic coupling and in-degree scaling were not repeated in the corrected geometry.
 - The highest mean SSIM of the network is 0.436, below the 0.526 of a map without frequency dependence.
 
-## Check of the PDFs (2026-12-27)
+## Check of the PDFs (2026-12-28)
 
-13 pages (main) and 45 pages (supplement), US letter. Every page was viewed as rendered; no unresolved reference and no Type 3 font. `PUBLICATION_MANIFEST.json` holds the checksums.
+34 pages (main) and 23 pages (supplement), US letter. Every page was viewed as rendered; no unresolved reference and no Type 3 font. `PUBLICATION_MANIFEST.json` holds the checksums.
 
 ## Older LANSA checklists
 

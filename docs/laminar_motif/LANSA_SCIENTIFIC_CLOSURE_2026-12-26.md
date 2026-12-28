@@ -198,6 +198,22 @@ The mouse and theta sentences describe runs with the published cables. If rank 1
 
 Order proposed for the Results: (1) the motif, and what a score means; (2) uncoupled sources over operators, references and geometries; (3) what recurrence adds; (4) which circuit features change it; (5) superficial theta.
 
+## 2b. Components in the corrected geometry, P22 (2026-12-28)
+
+Eight new seeds, rules sealed first (`docs/programme/SPEC_LANSA_P22_CORRECTED_CIRCUIT.md`; scores in `results/lansa_divergence/lansa_p22_corrected_circuit_v1.json`).
+
+| Rule | Outcome |
+|---|---|
+| C0, components | **Control failed.** With layered density, neuron type and layered morphology all removed, the network keeps alpha/beta (0.89, 0.94) and gamma (0.59, 0.42; line, point). Alone: type and morphology strengthen gamma (lost with the point source only); density not shown. Uncoupled noise: control failed too. |
+| C1, recurrence and the match to V1 | Improves: +0.22 and +0.03 |
+| C2, both gradients | Repeat |
+| C3, features | Morphology and both kinetics arms change the map; PV across layers and shuffled delays not shown |
+| C4, mouse counts | Reverse gamma: −0.39 and −0.40 |
+| C5 and C6, PV–SST | Repeat; cutting mutual inhibition lowers the theta share and flips the spiking phase |
+| C7, superficial theta | Not shown |
+
+The components shape the motif, and a large change in counts reverses gamma, but joint necessity is not supported in this model. The density removal is moderate.
+
 ## Limits of this check
 
 The draws vary the model's geometry; they are not animals. A passive result shows that recurrence is not needed for a score, not that cortex works that way. The follow-up was chosen after P20 was known and has no closing rule. P20 used the mean rates of P5, because P8 did not store its own; the match to P8's stored maps (1.6e-6) uses 12 rates fitted to those maps. P21 moved from the GPU host to the Mac before any scored result, and its seven-probe average was added after P20 had shown how much one probe varies. The Mac crashed during seed 1003, which was run again on a newer system version; the three arms finished before the crash gave equal values at the three logged decimals (`results/lansa_divergence/p21/RUN_NOTES.md`). All five P21 seeds share one draw of cable lengths, diameters and input sites.
