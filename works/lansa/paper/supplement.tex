@@ -468,21 +468,35 @@ All three & $-$0.08 [$-$0.14, $-$0.02] & 0.36 [0.32, 0.40] & 0.83 [0.79, 0.87] &
 
 \begin{table}[H]
 \centering
-\caption{\textbf{Circuit features, change from the unchanged network.} Paired mean and $95\%$ $t$ interval, eight seeds. $p$: two-sided paired $t$ test on SSIM with the line source, Holm correction over five features. The last two arms have their own rules (main text).}
+\caption{\textbf{One change at a time, difference from the unchanged network.} Paired mean and $95\%$ $t$ interval, eight seeds. $p$: two-sided paired $t$ test on SSIM with the line source, Holm correction over five features. The other four rows have their own rules (main text).}
 \label{tab:chk_feat}
 \scriptsize
 \setlength{\tabcolsep}{2.5pt}
-\resizebox{\ifdim\width>\textwidth\textwidth\else\width\fi}{!}{\begin{tabular}{lccccc}
+\resizebox{\ifdim\width>\textwidth\textwidth\else\width\fi}{!}{\begin{tabular}{lcccc}
 \toprule
-Change & SSIM, line & SSIM, point & $p$ & $r_{\alpha\beta}$, line & $r_{\gamma 40}$, line \\
+Change & $r_{\alpha\beta}$, line & $r_{\alpha\beta}$, point & $r_{\gamma 40}$, line & $r_{\gamma 40}$, point \\
 \midrule
-Uniform morphology & $-$0.16 [$-$0.18, $-$0.15] & $-$0.17 [$-$0.19, $-$0.15] & $<$0.001 & $-$0.07 [$-$0.12, $-$0.01] & $-$0.38 [$-$0.44, $-$0.31] \\
-PV cells project across layers & $-$0.02 [$-$0.04, 0.01] & $-$0.02 [$-$0.05, 0.01] & 0.241 & 0.04 [$-$0.01, 0.09] & $-$0.09 [$-$0.16, $-$0.02] \\
-One time course, equal charge & $-$0.05 [$-$0.09, $-$0.01] & $-$0.05 [$-$0.08, $-$0.01] & 0.047 & $-$0.02 [$-$0.05, 0.00] & $-$0.17 [$-$0.28, $-$0.06] \\
-One time course, equal peak & $-$0.03 [$-$0.05, $-$0.01] & $-$0.02 [$-$0.04, 0.01] & 0.047 & $-$0.18 [$-$0.25, $-$0.11] & 0.07 [0.03, 0.11] \\
-Delays shuffled within strata & $-$0.02 [$-$0.04, 0.00] & $-$0.02 [$-$0.04, 0.00] & 0.084 & $-$0.01 [$-$0.05, 0.03] & $-$0.06 [$-$0.12, 0.00] \\
-No PV--SST mutual inhibition & 0.01 [$-$0.01, 0.03] & 0.01 [$-$0.01, 0.04] & -- & 0.01 [$-$0.03, 0.06] & 0.04 [$-$0.04, 0.12] \\
-Mouse cell counts & $-$0.30 [$-$0.32, $-$0.28] & $-$0.29 [$-$0.31, $-$0.26] & -- & $-$0.09 [$-$0.15, $-$0.03] & $-$0.89 [$-$0.95, $-$0.83] \\
+Uniform density & $-$0.06 [$-$0.12, 0.00] & $-$0.06 [$-$0.11, $-$0.01] & 0.04 [$-$0.06, 0.15] & 0.08 [$-$0.04, 0.20] \\
+Inhibitory types alike & 0.06 [0.01, 0.11] & 0.02 [$-$0.03, 0.08] & $-$0.30 [$-$0.40, $-$0.19] & $-$0.36 [$-$0.47, $-$0.26] \\
+Uniform morphology & $-$0.07 [$-$0.12, $-$0.01] & $-$0.06 [$-$0.11, $-$0.01] & $-$0.38 [$-$0.44, $-$0.31] & $-$0.45 [$-$0.52, $-$0.38] \\
+PV cells project across layers & 0.04 [$-$0.01, 0.09] & 0.03 [$-$0.01, 0.07] & $-$0.09 [$-$0.16, $-$0.02] & $-$0.10 [$-$0.17, $-$0.02] \\
+One time course, equal charge & $-$0.02 [$-$0.05, 0.00] & $-$0.02 [$-$0.04, 0.00] & $-$0.17 [$-$0.28, $-$0.06] & $-$0.16 [$-$0.28, $-$0.04] \\
+One time course, equal peak & $-$0.18 [$-$0.25, $-$0.11] & $-$0.15 [$-$0.21, $-$0.08] & 0.07 [0.03, 0.11] & 0.07 [0.03, 0.12] \\
+Delays shuffled within strata & $-$0.01 [$-$0.05, 0.03] & $-$0.01 [$-$0.04, 0.03] & $-$0.06 [$-$0.12, 0.00] & $-$0.05 [$-$0.12, 0.02] \\
+No PV--SST mutual inhibition & 0.01 [$-$0.03, 0.06] & 0.01 [$-$0.02, 0.05] & 0.04 [$-$0.04, 0.12] & 0.05 [$-$0.04, 0.13] \\
+Mouse cell counts & $-$0.09 [$-$0.15, $-$0.03] & $-$0.16 [$-$0.21, $-$0.10] & $-$0.89 [$-$0.95, $-$0.83] & $-$0.81 [$-$0.88, $-$0.74] \\
+\midrule
+ & SSIM, line & SSIM, point & $p$ & \\
+\midrule
+Uniform density & 0.01 [$-$0.02, 0.03] & 0.02 [$-$0.01, 0.05] & -- & \\
+Inhibitory types alike & $-$0.10 [$-$0.14, $-$0.06] & $-$0.12 [$-$0.16, $-$0.08] & -- & \\
+Uniform morphology & $-$0.16 [$-$0.18, $-$0.15] & $-$0.17 [$-$0.19, $-$0.15] & $<$0.001 & \\
+PV cells project across layers & $-$0.02 [$-$0.04, 0.01] & $-$0.02 [$-$0.05, 0.01] & 0.241 & \\
+One time course, equal charge & $-$0.05 [$-$0.09, $-$0.01] & $-$0.05 [$-$0.08, $-$0.01] & 0.047 & \\
+One time course, equal peak & $-$0.03 [$-$0.05, $-$0.01] & $-$0.02 [$-$0.04, 0.01] & 0.047 & \\
+Delays shuffled within strata & $-$0.02 [$-$0.04, 0.00] & $-$0.02 [$-$0.04, 0.00] & 0.084 & \\
+No PV--SST mutual inhibition & 0.01 [$-$0.01, 0.03] & 0.01 [$-$0.01, 0.04] & -- & \\
+Mouse cell counts & $-$0.30 [$-$0.32, $-$0.28] & $-$0.29 [$-$0.31, $-$0.26] & -- & \\
 \bottomrule
 \end{tabular}}
 \end{table}

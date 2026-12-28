@@ -96,29 +96,27 @@ def fig14(out: Path) -> None:
     save(fig, out, "fig14_v6_2_network_corrected_depth.png")
 
 
-REMOVED = [("base", "none"), ("density_flat", "density"), ("one_type", "neuron type"), ("same_dendrites", "morphology"),
-           ("density_flat_one_type", "density, type"), ("density_flat_same_dendrites", "density, morphology"),
-           ("one_type_same_dendrites", "type, morphology"), ("density_flat_one_type_same_dendrites", "all three")]
+CHANGED = [("same_dendrites", "Uniform morphology"), ("one_type", "Inhibitory types alike"), ("density_flat", "Uniform cell density"),
+           ("mouse", "Mouse cell counts"), ("kinetics_charge", "Equal kinetics (charge)"), ("kinetics_peak", "Equal kinetics (peak)"),
+           ("pv_across", "PV cells across layers"), ("delays_shuffled", "Delays shuffled"), ("no_pv_sst", "No PV\u2013SST inhibition")]
 
 
 def fig15(out: Path) -> None:
-    t = load("lansa_p22_corrected_circuit_v1.json")["table"]
-    fig, axs = plt.subplots(2, 2, figsize=(7.6, 5.0), sharex="row", sharey=True, layout="constrained")
-    for i, (score, name) in enumerate([("r_ab", RAB), ("r_gm40", RGM)]):
-        for j, (op, title) in enumerate(OPERATOR.items()):
-            ax = axs[i, j]
-            ax.axvline(0, color="k", lw=0.7)
-            for y, (arm, _) in enumerate(REMOVED):
-                for d, src, colour in ((-0.18, "network", RED), (0.18, "passive", BLUE)):
-                    c = t[arm]["pia"][f"{src}/{op}/pia"][score]
-                    ax.plot(c["values"], np.full(len(c["values"]), y + d), "o", ms=2.4, color=colour, alpha=0.4, mew=0)
-                    ax.errorbar(c["mean"], y + d, xerr=[[c["mean"] - c["lo"]], [c["hi"] - c["mean"]]], fmt="s", ms=3.5, color=colour, capsize=2, lw=1.1)
-            ax.set_xlabel(f"{name} with the template")
-            label(ax, "ABCD"[2 * i + j], title)
-        axs[i, 0].set_yticks(range(len(REMOVED)), [n for _, n in REMOVED], fontsize=8)
-        axs[i, 0].set_ylabel("Removed from the model")
-    axs[0, 0].invert_yaxis()
-    hand = [plt.Line2D([], [], marker="s", ls="", color=c, label=s) for c, s in ((RED, "Network"), (BLUE, "Uncoupled noise"))]
+    d = load("lansa_p22_corrected_circuit_v1.json")
+    fig, axs = plt.subplots(1, 2, figsize=(7.6, 4.0), sharey=True, layout="constrained")
+    for ax, score, name, letter in zip(axs, ("r_ab", "r_gm40"), (RAB, RGM), "AB"):
+        ax.axvline(0, color="k", lw=0.7)
+        for y, (arm, _) in enumerate(CHANGED):
+            for dy, op, colour in ((-0.18, "lsa", RED), (0.18, "point", BLUE)):
+                c = d["change_from_base"][arm]["pia"][f"network/{op}/pia"][score]
+                ax.plot(c["values"], np.full(len(c["values"]), y + dy), "o", ms=2.4, color=colour, alpha=0.4, mew=0)
+                ax.errorbar(c["mean"], y + dy, xerr=[[c["mean"] - c["lo"]], [c["hi"] - c["mean"]]], fmt="s", ms=3.5, color=colour, capsize=2, lw=1.1)
+        base = [d["table"]["base"]["pia"][f"network/{op}/pia"][score]["mean"] for op in OPERATOR]
+        ax.set_xlabel(f"Change in {name}")
+        label(ax, letter, f"{name}, unchanged network: {base[0]:.2f}, {base[1]:.2f}")
+    axs[0].set_yticks(range(len(CHANGED)), [n for _, n in CHANGED], fontsize=8)
+    axs[0].invert_yaxis()
+    hand = [plt.Line2D([], [], marker="s", ls="", color=c, label=s) for c, s in zip((RED, BLUE), OPERATOR.values())]
     fig.legend(handles=hand, loc="outside lower center", ncols=2, frameon=False, fontsize=8)
     save(fig, out, "fig15_v6_2_components.png")
 

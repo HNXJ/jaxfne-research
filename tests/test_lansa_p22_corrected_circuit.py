@@ -4,6 +4,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+from scipy import stats
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import run_lansa_p20_passive_geometry as p20  # noqa: E402
@@ -126,3 +127,17 @@ def test_collect_finds_a_planted_loss_and_reports_a_failed_control(tmp_path, mon
     monkeypatch.setattr(figures, "load", lambda name: out)
     figures.fig15(tmp_path)
     assert (tmp_path / "fig15_v6_2_components.png").stat().st_size > 10_000
+
+
+def test_interaction_with_density_quoted_in_the_paper() -> None:
+    root = Path(__file__).resolve().parents[1]
+    table = json.loads((root / "results/lansa_divergence/lansa_p22_corrected_circuit_v1.json").read_text(encoding="utf-8"))["table"]
+    tex = (root / "works/lansa/paper/main.tex").read_text(encoding="utf-8")
+    for op in ("lsa", "point"):
+        v = {a: np.array(t["pia"][f"network/{op}/pia"]["r_gm40"]["values"]) for a, t in table.items()}
+        for alone, both in (("same_dendrites", "density_flat_same_dendrites"), ("one_type", "density_flat_one_type")):
+            flat = v[both] - v["density_flat"]
+            x = flat - (v[alone] - v["base"])
+            half = stats.t.ppf(0.975, x.size - 1) * x.std(ddof=1) / x.size**0.5
+            assert f"${x.mean():.2f}$ $[{x.mean() - half:.2f},{x.mean() + half:.2f}]$" in tex
+            assert f"{flat.mean():.2f}$ $[" in tex and x.mean() - half > 0
