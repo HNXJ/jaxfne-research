@@ -106,6 +106,38 @@ Because `Q*(1, left) = -1.0` has the opposite sign from the positive values else
 
 Both `network` (`20/20` worse, median diff `+0.9428`, `p = 1.91e-6`) and `tabular_plus_dc` (`20/20` worse, median diff `+0.8741`, `p = 1.91e-6`) invert the sign of `Q(1, left)`. Thus, the network's lower `corridor7` Q-error at `1000` episodes is a **task-aligned positive common-mode sharing effect** (plus a smaller benefit from spatial neighbor overlap), **not** an effect of E→E recurrence or superior general function approximation.
 
+## Explicit-bias Pareto sweep (centered network + bias unit, `jaxfne==0.5.19`, CPU `float32`)
+
+Script: `ablation_bias_pareto.py` · Receipt: `ablation_bias_pareto_results.json` · Tests: `test_ablation_bias_pareto.py`.
+
+To test whether restoring an explicit constant bias coordinate to the rank-4 `network_centered` representation eliminates its zero-sum bias while controlling the trade-off between `corridor7` and `signed_corridor7`, we evaluated
+
+$$\phi_\beta(s) = \big[\sqrt{1 - \beta}\,\phi_{\text{centered}}(s),\;\sqrt{\beta}\big] \in \mathbb{R}^{41} \qquad (s \in \{1..5\},\; \beta \in \{0.05..0.80\})$$
+
+with unit-norm terminals `[phi_net(s), 0.0]`, across `net_seed in 0..4` × `rl_seed in (100, 101, 102, 103)` (`n = 20` paired trajectories reusing 5 network realizations, `1000` episodes). All $\beta$ are full rank `5` (`min_gram_eig >= 0.0601` on seed `0`) and preserve neighbor contrast (`adj_cos > nonadj_cos`); $\beta = 0.20$ yields `mean_offdiag_cos = +1.3e-5` on seed `0`.
+
+| arm | mean cos | `adj` cos | `nonadj` cos | min eig | `c7` ok | `c7` ep | `c7` med `max_err` | `sg` ok | `sg` med `Q(1,L)` | `sg` med `max_err` |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `tabular` | +0.000 | +0.000 | +0.000 | 1.000 | 15/20 | 4.0 | 0.3546 | 20/20 | -0.6688 | 0.3312 |
+| `network` (raw) | +0.765 | +0.844 | +0.712 | 0.058 | 20/20 | 227.5 | 0.0659 | 20/20 | +0.2161 | 1.2161 |
+| `network_bias_05` | -0.187 | +0.213 | -0.454 | 0.250 | 20/20 | 2.5 | 1.0770 | 20/20 | -1.2083 | 0.6718 |
+| `network_bias_15` | -0.062 | +0.296 | -0.301 | 0.262 | 20/20 | 2.5 | 0.3798 | 20/20 | -0.7310 | 0.2828 |
+| `network_bias_20` | +0.000 | +0.337 | -0.225 | 0.247 | 20/20 | 2.5 | 0.2736 | 20/20 | -0.6148 | 0.3852 |
+| `network_bias_35` | +0.188 | +0.461 | +0.005 | 0.201 | 20/20 | 4.0 | 0.1264 | 20/20 | -0.3045 | 0.6955 |
+| `network_bias_50` | +0.375 | +0.586 | +0.235 | 0.154 | 20/20 | 434.5 | 0.1018 | 20/20 | -0.0729 | 0.9271 |
+| `network_bias_65` | +0.563 | +0.710 | +0.464 | 0.108 | 20/20 | 261.5 | 0.0729 | 20/20 | +0.0419 | 1.0419 |
+| `network_bias_80` | +0.750 | +0.834 | +0.694 | 0.062 | 20/20 | 226.0 | 0.0641 | 20/20 | +0.2027 | 1.2027 |
+| `tabular_plus_dc_b20` | +0.000 | +0.000 | +0.000 | 1.000 | 0/20 | — | 0.3748 | 20/20 | -0.6493 | 0.3507 |
+| `tabular_plus_dc_b35` | +0.188 | +0.188 | +0.188 | 0.812 | 10/20 | 857.5 | 0.1762 | 20/20 | -0.4689 | 0.5311 |
+| `tabular_plus_dc_b50` | +0.375 | +0.375 | +0.375 | 0.625 | 15/20 | 562.0 | 0.1335 | 20/20 | -0.3159 | 0.6841 |
+| `tabular_plus_dc_b65` | +0.563 | +0.563 | +0.563 | 0.437 | 20/20 | 258.5 | 0.0753 | 20/20 | -0.1401 | 0.8599 |
+| `tabular_plus_dc_b80` | +0.750 | +0.750 | +0.750 | 0.250 | 20/20 | 236.0 | 0.1013 | 20/20 | +0.1169 | 1.1169 |
+
+Key findings (`n = 20`; paired Wilcoxon treats 20 trajectories as independent despite reusing 5 graphs):
+- **Monotonic Pareto trade-off ($\beta \in [0.15, 0.80]$):** Increasing the bias coordinate monotonically lowers `corridor7` `max_err` (`0.3798 → 0.0641`, matching raw `network`'s `0.0659` at $\beta = 0.80$) while monotonically raising `signed_corridor7` `max_err` (`0.2828 → 1.2027`, flipping `Q(1,L)` positive between $\beta = 0.50$ and `0.65`).
+- **Balanced regime ($\beta = 0.20$, `mean cos ≈ 0`):** Eliminates the rank-4 explosion of `network_centered` (`2.3246 → 0.2736`), hits `20/20` correct on `corridor7` in `2.5` median episodes (`91×` faster than raw `network`'s `227.5` ep, lower `max_err` than `tabular` `0.3546`, `17/20` pairs, `p = 1.05e-4`), and keeps the correct negative sign on `signed_corridor7` (`Q(1,L) = -0.6148`, `max_err = 0.3852` vs raw `network`'s `1.2161`).
+- **Neighbor-contrast isolation (`network_bias` vs matched `tabular_plus_dc`):** At every matched $\beta \ge 0.20$, `network_bias` achieves lower `corridor7` `max_err` (`15–20/20` pairs lower, `p <= 0.040`) and higher `signed_corridor7` `err(1, left)` (`19–20/20` pairs higher, `p <= 3.62e-5`), showing that positive adjacent overlap amplifies both sides of the trade-off relative to global common-mode sharing alone. (`tabular_plus_dc_b20` scores `0/20` on `corridor7` because the tiny residual `cos ≈ 1.3e-5` breaks exact zero-Q ties identically across states.)
+
 ## Limitations
 
 - The flat control never learns `corridor7`, so state information is required. The `corridor7` ablation above shows that the network's lower Q-error (`0.066` vs `0.355` median over `n = 20`) comes from positive common-mode feature overlap (`mean cos = 0.765`), not E→E recurrence, and reverses on `signed_corridor7` where `Q*(1, left) = -1.0` disagrees with the positive mean.
@@ -116,7 +148,7 @@ Both `network` (`20/20` worse, median diff `+0.9428`, `p = 1.91e-6`) and `tabula
 ## Tests & reproduce
 
 ```bash
-pytest -q docs/subprojects/qlearning/test_qlearn_jaxfne.py docs/subprojects/qlearning/test_ablation_corridor7.py
+pytest -q docs/subprojects/qlearning/test_qlearn_jaxfne.py docs/subprojects/qlearning/test_ablation_corridor7.py docs/subprojects/qlearning/test_ablation_bias_pareto.py
 ```
 
 1. Tabular baseline within `1e-2` of $Q^*$ (`2000` episodes, seed `0`).
@@ -129,3 +161,4 @@ pytest -q docs/subprojects/qlearning/test_qlearn_jaxfne.py docs/subprojects/qlea
 8. `corridor7` flat control is state-blind and never reaches the policy (seeds `0–4`).
 9. `corridor7` network features reach and hold the policy on `5/5` seeds; tabular on `>= 4/5`.
 10. `test_ablation_corridor7.py`: `signed_corridor7` Bellman residual, unit-norm stability across all 8 arms, non-vacuity of `network_norec`/`tabular_plus_dc`, Löwdin orthogonality, `run_corridor` parity, JSON receipt parity on seed `0`, and directional invariants on Blocks 2–4.
+11. `test_ablation_bias_pareto.py`: unit-norm stability, full rank 5 (`gram_min_eig > 1e-3`), neighbor geometry (`adj_cos > nonadj_cos`), matched-DC cosine parity, seed-0 `rl_seed=100` receipt parity, monotonic Pareto trade-off, and neighbor-contrast isolation invariants.
