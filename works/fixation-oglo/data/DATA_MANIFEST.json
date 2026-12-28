@@ -170,5 +170,39 @@
     "all_finite": true,
     "empirical_omission_data_accessed": false,
     "passed": true
+  },
+  "omission_techtree_lite_r5_oglo": {
+    "spec": "docs/subprojects/omission-techtree/SPEC_LITE_R5_OGLO.md",
+    "synthesis": "docs/subprojects/omission-techtree/SYNTHESIS_LITE_R5_OGLO.md",
+    "script": "works/fixation-oglo/info/run_techtree_lite_r5_oglo.py",
+    "receipt_v4": "works/fixation-oglo/data/techtree_lite_r5_oglo_v4.json",
+    "preserved_negative_receipts": [
+      "works/fixation-oglo/data/techtree_lite_r5_oglo_v1.json",
+      "works/fixation-oglo/data/techtree_lite_r5_oglo_v2.json",
+      "works/fixation-oglo/data/techtree_lite_r5_oglo_v3.json"
+    ],
+    "parent_commit": "4d8767b0",
+    "tier": "lite",
+    "rung": "R5_fixation_oglo",
+    "mechanism": "sSTD_plus_hebbian_T_plus_damped_resonator_bank_thr015",
+    "status": "CHECKPOINTED_PENDING_RULING",
+    "areas": ["V1", "V4", "PFC"],
+    "n_neurons": 135,
+    "jaxfne_version": "0.5.19",
+    "platform": "cpu",
+    "seeds_v4": [14201, 14202, 14203, 14204, 14205, 14206, 14207, 14208, 14209, 14210, 14211, 14212, 14213, 14214, 14215, 14216, 14217, 14218, 14219, 14220],
+    "conf_seeds_locked": [14127, 14128, 14129, 14130, 14131, 14132, 14133, 14134],
+    "total_aborts_v4": 0,
+    "dt005_all_completed_v4": true,
+    "pfc_aaaa_omit_minus_nostim_hz": 1.7013888888888893,
+    "pfc_aaab_omit_minus_nostim_hz": 3.428819444444445,
+    "id_flip_aaaa_minus_aaab_hz": 16.041666666666668,
+    "id_flip_full_minus_c0_hz": 15.104166666666668,
+    "nostim_ptemp_om_mean": 0.06057065846743812,
+    "nostim_e_om_mean": [0.0, 0.0],
+    "repeat_run_max_rel_diff": 0.0,
+    "all_finite": true,
+    "empirical_omission_data_accessed": false,
+    "passed": false
   }
 }
