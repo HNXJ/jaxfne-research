@@ -775,11 +775,14 @@ def generate_greedy_with_telemetry(
     n_gen = len(gen_ids)
     gen_xl = xl_mid_toks[-n_gen:] if (n_gen > 0 and len(xl_mid_toks) >= n_gen) else xl_mid_toks
     ans_xl = float(np.mean([gen_xl[i] for i in span_idx if i < len(gen_xl)])) if (span_idx and gen_xl) else 0.0
-    k_xl = max(1, min(4, len(xl_mid_toks) // 4)) if xl_mid_toks else 0
-    xl_early = float(np.mean(xl_mid_toks[1 : 1 + k_xl])) if len(xl_mid_toks) > 1 else (float(xl_mid_toks[0]) if xl_mid_toks else 0.0)
-    xl_late = float(np.mean(xl_mid_toks[-k_xl:])) if k_xl > 0 else 0.0
+    # Compute early/late convergence from decode-only interleaved gen_xl (not prefill where y_hi_prev == 0).
+    xl_src = gen_xl if gen_xl else xl_mid_toks
+    k_xl = max(1, min(4, len(xl_src) // 4)) if xl_src else 0
+    xl_early = float(np.mean(xl_src[:k_xl])) if k_xl > 0 else 0.0
+    xl_late = float(np.mean(xl_src[-k_xl:])) if k_xl > 0 else 0.0
     tel = {
         "n_gen_tokens": float(len(gen_ids)),
+        "n_answer_span_tokens": float(len(span_idx)),
         "mean_entropy": float(np.mean(entropies)) if entropies else 0.0,
         "max_entropy": float(np.max(entropies)) if entropies else 0.0,
         "onset_entropy": onset_e,
@@ -792,6 +795,7 @@ def generate_greedy_with_telemetry(
         "mean_pred_surprise": float(np.mean(pred_surprises)) if pred_surprises else 0.0,
         "max_pred_surprise": float(np.max(pred_surprises)) if pred_surprises else 0.0,
         "mean_xl_surprise": float(np.mean(xl_surprises)) if xl_surprises else 0.0,
+        "mean_gen_xl_surprise": float(np.mean(gen_xl)) if gen_xl else 0.0,
         "max_xl_surprise": float(np.max(xl_surprises)) if xl_surprises else 0.0,
         "answer_span_xl_surprise": ans_xl,
         "xl_fb_err_early": xl_early,
@@ -802,6 +806,141 @@ def generate_greedy_with_telemetry(
         "mean_stdp_coinc": float(np.mean(coincs)) if coincs else 0.0,
     }
     return decoded, tel
+
+
+def generate_greedy_with_diag_bridges(
+    model: Any,
+    tokenizer: Any,
+    prompt: str,
+    diag_bridges: dict[str, CrossLayerCorticalBridge],
+    *,
+    max_new_tokens: int = 64,
+) -> tuple[str, dict[str, float], dict[str, dict[str, float]]]:
+    """Single-pass greedy decode with multiple zero-harm (`alpha_l == 0.0`) diagnostic bridges.
+
+    Strictly asserts zero perturbation on every bridge so outputs are bit-identical to bare B0,
+    while recording per-bridge decode-only `gen_xl`, `answer_span_xl_surprise`, `xl_fb_err_early`,
+    and `xl_fb_err_late` simultaneously.
+    """
+    import torch
+
+    for name, br in diag_bridges.items():
+        if br.mid_hook.cfg.alpha_l != 0.0 or br.hi_hook.cfg.alpha_l != 0.0:
+            raise ValueError(f"Diagnostic bridge {name!r} must have alpha_l == 0.0 for exact zero-harm")
+        br.reset_state()
+        br.mid_hook._last_entropy = 0.0  # type: ignore[attr-defined]
+        br.hi_hook._last_entropy = 0.0  # type: ignore[attr-defined]
+
+    messages = [{"role": "user", "content": prompt}]
+    text = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+    enc = tokenizer(text, return_tensors="pt").to(model.device)
+    input_ids = enc["input_ids"]
+    eos_id = tokenizer.eos_token_id
+
+    entropies: list[float] = []
+    margins: list[float] = []
+    gen_ids: list[int] = []
+    tok_strs: list[str] = []
+    mid_logs: dict[str, list[float]] = {name: [] for name in diag_bridges}
+
+    handles = []
+    for name, br in diag_bridges.items():
+        def _make_mid(b_name: str, b_obj: CrossLayerCorticalBridge):
+            def _fn(_mod: Any, _inp: Any, output: Any) -> Any:
+                hidden = output[0] if isinstance(output, tuple) else output
+                ent_in = float(getattr(b_obj.mid_hook, "_last_entropy", 0.0))
+                if int(hidden.shape[1]) > 1:
+                    if int(hidden.shape[0]) != 1:
+                        raise ValueError("generate_greedy_with_diag_bridges requires batch_size == 1")
+                    for t_idx in range(int(hidden.shape[1])):
+                        h_tok = hidden[0, t_idx, :].detach().float().cpu().numpy()
+                        _, diag = b_obj.step_mid_numpy(h_tok, entropy_t=ent_in)
+                        mid_logs[b_name].append(float(diag["xl_surprise"]))
+                else:
+                    last_h = hidden[:, -1, :].detach().float().cpu().numpy()[0]
+                    _, diag = b_obj.step_mid_numpy(last_h, entropy_t=ent_in)
+                    mid_logs[b_name].append(float(diag["xl_surprise"]))
+                return output
+            return _fn
+
+        def _make_hi(b_obj: CrossLayerCorticalBridge):
+            def _fn(_mod: Any, _inp: Any, output: Any) -> Any:
+                hidden = output[0] if isinstance(output, tuple) else output
+                ent_in = float(getattr(b_obj.hi_hook, "_last_entropy", 0.0))
+                if int(hidden.shape[1]) > 1:
+                    for t_idx in range(int(hidden.shape[1])):
+                        h_tok = hidden[0, t_idx, :].detach().float().cpu().numpy()
+                        b_obj.step_hi_numpy(h_tok, entropy_t=ent_in)
+                else:
+                    last_h = hidden[:, -1, :].detach().float().cpu().numpy()[0]
+                    b_obj.step_hi_numpy(last_h, entropy_t=ent_in)
+                return output
+            return _fn
+
+        handles.append(model.model.layers[br.mid_layer].register_forward_hook(_make_mid(name, br)))
+        handles.append(model.model.layers[br.hi_layer].register_forward_hook(_make_hi(br)))
+
+    try:
+        past = None
+        next_in = input_ids
+        for _step in range(max_new_tokens):
+            with torch.no_grad():
+                out = model(input_ids=next_in, past_key_values=past, use_cache=True)
+            past = out.past_key_values
+            logits = out.logits[0, -1, :].float()
+            probs = torch.softmax(logits, dim=-1)
+            logp = torch.log_softmax(logits, dim=-1)
+            ent = float((-(probs * logp).sum()).item())
+            top2 = torch.topk(probs, k=2).values
+            margin = float((top2[0] - top2[1]).item())
+            tok_id = int(torch.argmax(logits).item())
+            entropies.append(ent)
+            margins.append(margin)
+            for br in diag_bridges.values():
+                br.mid_hook._last_entropy = ent  # type: ignore[attr-defined]
+                br.hi_hook._last_entropy = ent  # type: ignore[attr-defined]
+            gen_ids.append(tok_id)
+            tok_strs.append(tokenizer.decode([tok_id], skip_special_tokens=False))
+            if eos_id is not None and tok_id == int(eos_id):
+                break
+            next_in = torch.tensor([[tok_id]], dtype=input_ids.dtype, device=model.device)
+    finally:
+        for h in handles:
+            h.remove()
+
+    decoded = tokenizer.decode(gen_ids, skip_special_tokens=True)
+    span_idx: list[int] = []
+    after_colon = False
+    for i, ts in enumerate(tok_strs):
+        if after_colon:
+            if "\n" in ts:
+                break
+            span_idx.append(i)
+        elif ":" in ts:
+            after_colon = True
+    if not span_idx:
+        span_idx = list(range(min(8, len(entropies))))
+
+    n_gen = len(gen_ids)
+    base_tel = {
+        "n_gen_tokens": float(n_gen),
+        "n_answer_span_tokens": float(len(span_idx)),
+        "mean_entropy": float(np.mean(entropies)) if entropies else 0.0,
+        "answer_span_entropy": float(np.mean([entropies[i] for i in span_idx])) if span_idx else 0.0,
+        "answer_span_min_margin": float(np.min([margins[i] for i in span_idx])) if span_idx else 0.0,
+    }
+    br_tels: dict[str, dict[str, float]] = {}
+    for name, log in mid_logs.items():
+        gen_xl = log[-n_gen:] if (n_gen > 0 and len(log) >= n_gen) else log
+        ans_xl = float(np.mean([gen_xl[i] for i in span_idx if i < len(gen_xl)])) if (span_idx and gen_xl) else 0.0
+        k_xl = max(1, min(4, len(gen_xl) // 4)) if gen_xl else 0
+        br_tels[name] = {
+            "mean_gen_xl_surprise": float(np.mean(gen_xl)) if gen_xl else 0.0,
+            "answer_span_xl_surprise": ans_xl,
+            "xl_fb_err_early": float(np.mean(gen_xl[:k_xl])) if k_xl > 0 else 0.0,
+            "xl_fb_err_late": float(np.mean(gen_xl[-k_xl:])) if k_xl > 0 else 0.0,
+        }
+    return decoded, base_tel, br_tels
 
 
 def two_phase_deliberative_decode(

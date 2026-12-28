@@ -591,7 +591,7 @@
      "docs/subprojects/jdna-learn/SPEC_STAGE0_JDNA_LEARN_V1.md"
     ],
     "downstream_unlock": [],
-    "progress": "2026-12-27: Stage 5C-8 complete on fresh VAL2 (54000..54999, n=96/suite, 11 arms, Suite D RHS parser fix + L13<->L27 CrossLayerCorticalBridge + persist control): Suite A 11/11, diag_exact_b0=True, ppl=-0.012%, rate_match=-0.00168. Zero-harm xl_surprise AUROC=0.1032 (1-AUROC=0.8968, n_errors=12; stale-fact hallucinations show lower cross-layer mismatch than truthful UNKNOWN, post-hoc sign requiring prospective test). N_xl_pr_active edges B1_delib_always on B a_ans (0.875 vs 0.854), B aurc (0.0345 vs 0.0352), C (0.427 vs 0.417), D (0.031 vs 0.021) (McNemar p=1.00). Honest negative: N_xl_pr_persist lowers xl_surp (-0.022) but degrades B aurc (0.0419) and D acc (0.010). SEAL_TEST and CONF_SEEDS_8 remain LOCKED pending prospective sign-frozen test & larger model scale (7B+/27B).",
+    "progress": "2026-12-27: Stage 5C-9 complete on unseen VAL3 (55000..55999, n=128, strictly disjoint, sign-frozen -answer_span_xl_surprise, diag_exact_b0=True): monotonic hierarchy gradient L6_L27 > L13_L27 > L20_L27 > fb0 null (AUROC all: 0.7477/0.7117/0.6921/0.3678). First sig. zero-harm OOS Delta AURC vs B0_action_platt: L6_L27 -0.00150 [-0.00373,-0.00019], L13_L27 -0.00132 [-0.00338,-0.00006] (Delta AUROC +0.2590 [+0.0100,+0.4922] vs ent), L20_L27 -0.00076 (ns), null fb0 +0.00003. Only L6_L27 survives within-claim (0.7039 vs L13=0.5208, L20=0.5143) and OLS length-controlled (0.7122 vs 0.3884/0.4234) conditioning; all 3 achieve 1.0000 within unanswerable. SEAL_TEST and CONF_SEEDS_8 remain LOCKED pending active L6<->L27 coupling & larger model scale (7B+/27B).",
     "retired_because": ""
    }
      ]

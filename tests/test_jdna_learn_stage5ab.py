@@ -166,6 +166,21 @@ def test_stage5c_receipts_if_present() -> None:
         assert abs(d["rate_match_persist_minus_no_osc"]) < 0.005
         assert len(d["val2_arms"]) == 11
 
+    r5c9 = REPO_ROOT / "results" / "jdna_learn_stage5c9_xl_decomp_val3.json"
+    if r5c9.exists():
+        d = json.loads(r5c9.read_text(encoding="utf-8"))
+        assert d["schema"] == "jomission.jdna_learn.stage5c9_xl_decomp_val3.v1"
+        assert d["split_fitted"] == "DEV"
+        assert d["split_evaluated"] == "VAL3"
+        assert d["val3_disjointness"]["strictly_disjoint"] is True
+        assert d["seal_test_accessed"] is False
+        assert d["conf_seeds_accessed"] is False
+        assert d["empirical_omission_data_accessed"] is False
+        assert d["suite_a_mutation_checks"]["all_passed"] is True
+        assert d["diag_exact_match_b0"] is True
+        assert len(d["val3_trace"]) == 128
+        assert set(d["bridges"].keys()) == {"L6_L27", "L13_L27", "L20_L27", "L13_L27_fb0"}
+
 
 def test_prompt_templates_zero_oracle() -> None:
     sb = generate_suite_b("DEV", n_items=4)
@@ -540,3 +555,39 @@ def test_cross_layer_bridge_theorem1_and_learning() -> None:
     _, d_reset2 = ba.step_mid_numpy(base_m, entropy_t=0.4)
     assert d_persist2["xl_surprise"] < d_reset2["xl_surprise"]
     assert np.isfinite(d_persist["xl_surprise"]) and np.isfinite(d_reset["xl_surprise"])
+
+
+def test_val3_disjoint_and_decode_xl_early_late() -> None:
+    from jomission.jdna_learn.llm_suites import verify_val3_disjointness
+    from jomission.jdna_learn.local_llm_hook import CrossLayerCorticalBridge
+
+    v3 = verify_val3_disjointness(n_items=64)
+    assert v3["strictly_disjoint"] is True
+    assert v3["id_overlap_count"] == 0
+    assert v3["content_overlap_count"] == 0
+
+    rng = np.random.default_rng(55901)
+    bm = rng.normal(0.0, 1.0, size=(32,)).astype(np.float32)
+    bh = rng.normal(0.0, 1.0, size=(32,)).astype(np.float32)
+
+    def _mk(fb_lr: float) -> CrossLayerCorticalBridge:
+        m = JDNACorticalHook(CorticalHookConfig(d_model=32, rank_r=8, alpha_l=0.0, pr_silence_thresh=0.4, seed=12018))
+        h = JDNACorticalHook(CorticalHookConfig(d_model=32, rank_r=8, alpha_l=0.0, pr_silence_thresh=0.4, seed=12035))
+        return CrossLayerCorticalBridge(m, h, mid_layer=13, hi_layer=27, fb_lr=fb_lr, ff_lr=0.0)
+
+    b_null = _mk(0.0)
+    null_errs = []
+    for _ in range(12):
+        _, dm = b_null.step_mid_numpy(bm, entropy_t=0.3)
+        b_null.step_hi_numpy(bh, entropy_t=0.3)
+        null_errs.append(dm["xl_surprise"])
+    assert float(np.std(null_errs)) < 1e-6
+    assert abs(float(np.mean(null_errs)) - 1.0) < 1e-5
+
+    b_act = _mk(0.12)
+    act_errs = []
+    for _ in range(20):
+        _, dm = b_act.step_mid_numpy(bm, entropy_t=0.3)
+        b_act.step_hi_numpy(bh, entropy_t=0.3)
+        act_errs.append(dm["xl_surprise"])
+    assert float(np.mean(act_errs[-4:])) < float(np.mean(act_errs[1:5]))

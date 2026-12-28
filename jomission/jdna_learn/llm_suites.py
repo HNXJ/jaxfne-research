@@ -23,6 +23,7 @@ SPLIT_SEED_BASES: dict[str, int] = {
     "VAL": 52000,
     "SEAL_TEST": 53000,
     "VAL2": 54000,
+    "VAL3": 55000,
 }
 
 _ENTITIES = (
@@ -551,6 +552,25 @@ def verify_suite_a_split_integrity() -> dict[str, Any]:
         "id_overlap_count": int(id_overlap),
         "content_overlap_count": int(content_overlap),
         "strictly_disjoint": bool(id_overlap == 0 and content_overlap == 0),
+    }
+
+
+def verify_val3_disjointness(n_items: int = 128) -> dict[str, Any]:
+    """Verify VAL3 (55000..55999) has zero ID/content overlap with DEV, VAL, VAL2, and SEAL_TEST."""
+    val3 = generate_suite_b("VAL3", n_items=n_items)
+    val3_ids = {x["id"] for x in val3}
+    val3_hashes = {_item_hash({k: v for k, v in x.items() if k not in ("id", "split")}) for x in val3}
+    id_ov = 0
+    content_ov = 0
+    for sp in ("DEV", "VAL", "VAL2", "SEAL_TEST"):
+        other = generate_suite_b(sp, n_items=n_items)
+        id_ov += len(val3_ids & {x["id"] for x in other})
+        content_ov += len(val3_hashes & {_item_hash({k: v for k, v in x.items() if k not in ("id", "split")}) for x in other})
+    return {
+        "val3_sha256": _split_sha256(val3),
+        "id_overlap_count": int(id_ov),
+        "content_overlap_count": int(content_ov),
+        "strictly_disjoint": bool(id_ov == 0 and content_ov == 0),
     }
 
 
