@@ -91,7 +91,7 @@ The title is unchanged.
 
 - Superficial theta is not reproduced (`P11`, `P21`).
 - The shift between the `P8` and `P16` baselines is explained only in part (`P18`).
-- The joint outcome of the PV–SST ablation in the uncut geometry is `NULL_OR_INCONCLUSIVE` (`P17c`); in the corrected geometry both parts of the rule were met (`P22`).
+- The joint outcome of the PV–SST ablation in the uncut geometry is `NULL_OR_INCONCLUSIVE` (`P17c`); in the corrected geometry its two numerical parts were met with another measure, without the kinetics and VIP controls (`P22`).
 - Uniform density, a moderate change, had no reliable effect on gamma, and with density, neuron type and morphology all uniform the network keeps both gradients (`P22`). Slow feedback, the h-current, ephaptic coupling and in-degree scaling were not repeated in the corrected geometry.
 - The highest mean SSIM of the network is 0.436, below the 0.526 of a map without frequency dependence.
 

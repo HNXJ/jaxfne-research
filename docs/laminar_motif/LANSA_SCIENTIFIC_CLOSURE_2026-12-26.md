@@ -204,12 +204,12 @@ Eight new seeds, rules sealed first (`docs/programme/SPEC_LANSA_P22_CORRECTED_CI
 
 | Rule | Outcome |
 |---|---|
-| C0, components | **Control failed.** With layered density, neuron type and layered morphology all removed, the network keeps alpha/beta (0.89, 0.94) and gamma (0.59, 0.42; line, point). Alone: type and morphology strengthen gamma (lost with the point source only); density not shown. Uncoupled noise: control failed too. |
-| C1, recurrence and the match to V1 | Improves: +0.22 and +0.03 |
+| C0, components | **Control failed.** With layered density, neuron type and layered morphology all removed, the network keeps alpha/beta (0.89, 0.94) and gamma (0.59, 0.42; line, point). Alone: type and morphology strengthen gamma (lost with the point source only); density not shown. Morphology also strengthens alpha/beta slightly (−0.07, −0.06). Uncoupled noise: control failed too. |
+| C1, recurrence and the match to V1 | Improves: +0.22 and +0.03. Against the 11-area template it does not (−0.01, and −0.05 with an interval below zero) |
 | C2, both gradients | Repeat |
-| C3, features | Morphology and both kinetics arms change the map; PV across layers and shuffled delays not shown |
+| C3, features | Line source: morphology and both kinetics arms change the map. Point source, Holm: only morphology. PV across layers and shuffled delays not shown |
 | C4, mouse counts | Reverse gamma: −0.39 and −0.40 |
-| C5 and C6, PV–SST | Repeat; cutting mutual inhibition lowers the theta share and flips the spiking phase |
+| C5 and C6, PV–SST | Repeat; cutting mutual inhibition lowers the theta share and flips the spiking phase; the P17c kinetics and VIP controls were not repeated |
 | C7, superficial theta | Not shown |
 
 HN, 2026-12-28: the paper asks how much the motif changes when one component is replaced and the rest is held constant; joint necessity is a secondary question. The paper follows this order. The sealed rules and their outcomes above stay as they are, and the failed control is stated in the Results and the supplement.
