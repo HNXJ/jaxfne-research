@@ -67,10 +67,39 @@ The verdict and every number of this section were recomputed from the raw runs b
 
 Raw numbers: `data/depth_test11.json.gz`.
 
+## Test 12: all 14 levels built (2026-12-28, study commit `f814eda6`, jaxfne `9c9d3ca1`)
+
+**By the rule of SPEC_DEPTH.md: supported.** The three paired networks miss no limit, and the unpaired network is quiet and did not learn the pair. Each network has 1,327,104 cells and 27.1 million synapses, 18 million of them plastic. 3 of 3 shows a pass rate above
+0.37 (one-sided 95 %), and the three networks are nearly alike.
+
+| | paired 95 | paired 96 | paired 97 | unpaired 95 | old inhibition 95 (reported only) |
+|---|---|---|---|---|---|
+| B at 1, 8, 32 s (Hz; limit 2 for the mean) | 2.91, 2.95, 2.93 | 2.94, 2.96, 2.94 | 2.97, 2.92, 2.94 | 0.08, 0.08, 0.06 | -2.22, 2.89, 2.84 |
+| D at 1, 8, 32 s (Hz) | 0.07, 0.01, 0.09 | 0.07, 0.02, 0.05 | 0.09, 0.03, 0.08 | 0.10, 0.05, 0.07 | 0.05, 0.08, 0.07 |
+| sd before learning (Hz) | 0.16 | 0.16 | 0.17 | 0.16 | 1.97 |
+| sd at 1, 8, 32 s (Hz; limit 1) | 0.04, 0.03, 0.04 | 0.04, 0.03, 0.04 | 0.04, 0.03, 0.03 | 0.04, 0.04, 0.04 | 3.91, 0.09, 0.05 |
+| lower bound of the gain at 32 s (Hz; limit 0) | 2.66 | 2.79 | 2.86 | | |
+| in-group byte at 32 s | 3.55 | 3.55 | 3.55 | 3.72 | 3.36 |
+| A-B byte at 32 s | 3.54 | 3.54 | 3.54 | 0.08 | 3.29 |
+| C-D byte at 32 s | 0.04 | 0.04 | 0.04 | 0.08 | 0.05 |
+
+- **The full networks are far quieter than the small model.** Their largest sd after learning is 0.04 Hz, against 0.59 to 0.71 Hz for the paired networks of test 10. B is about the same (2.93 to 2.95 Hz here, 2.93 Hz on average there).
+- **The old inhibition bursts at first at this size too** (one network): sd 3.91 Hz at 1 s, 0.09 Hz at 8 s. The burst is in groups A and B (7.7 and 7.8 Hz, against 0.1 Hz or less in C and D). The A-B byte fell by 0.14 from 1 to 32 s and the in-group byte by 0.07. The small model showed the same burst and
+  the same calming in test 10, so its warning about bursts held here, although its sd in quiet networks is much larger.
+- **The weights hold.** From 1 to 32 s no in-group, A-B, A→B, C-D or cross mean of a paired or unpaired network moved by more than 0.0002 byte.
+- **Prediction.** Supported was given 0.80. B, the in-group byte and the sd lie in the ranges expected. That the old inhibition would burst at 1 s was given 0.5; it did.
+- The runs were stopped by time limits several times and went on from their saves, as the amendment allows. No run lost spikes or had a voltage that is not finite, and none was repeated with a larger share.
+- Not seen: sd comes from frozen copies at the three times. The learning network is not recorded, so a burst during training or before 1 s would be missed.
+- Not tested: other genomes, more than one learned input per cell and level at this size, noise, several stored pairs, more than 32 s, and single cues after learning, which erase the pair under this rule (tests 9 to 11). It is no step to a billion plastic synapses by itself.
+
+The verdict and the numbers of this section have not yet been recomputed by a second reader.
+
+Raw numbers: `data/depth_test12.json.gz` (verdict and all five runs).
+
 ## Test 13: 57 inputs per cell and level in the small model (2026-12-27, study commit `6de0d2ba`, jaxfne `9c9d3ca1`)
 
 **By the rule of SPEC_DEPTH.md: supported.** 12 of 12 paired networks pass, none of the 24 paired and unpaired networks has an sd above 1 Hz, and no unpaired network learned the pair. 12 of 12 shows a pass rate above 0.78 (one-sided 95 %) for networks of this small model:
-5,184 cells with the learned input of 14 levels, 57 inputs per cell and level, 3.9 million plastic synapses. By the rules it allows a test with 57 inputs and all levels built to be written only if test 12, which has no result yet, is supported too. It is no evidence about size.
+5,184 cells with the learned input of 14 levels, 57 inputs per cell and level, 3.9 million plastic synapses. By the rules it allows a test with 57 inputs and all levels built to be written only if test 12 is supported too, which it is. It is no evidence about size.
 
 Setting (`genomes/HK57.json`): that of test 10 (0.45 nS E→PV, 167 pA for PV) with three changes: 57 inputs per cell and level, each 1/57 as strong; a PV current drawn for each cell between 75 and 125 % of 167 pA; a ceiling c of 5.5 bytes instead of 5. Of the last two, only the need for the
 spread was tested.
