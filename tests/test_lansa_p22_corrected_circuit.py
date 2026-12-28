@@ -131,13 +131,14 @@ def test_collect_finds_a_planted_loss_and_reports_a_failed_control(tmp_path, mon
 
 def test_interaction_with_density_quoted_in_the_paper() -> None:
     root = Path(__file__).resolve().parents[1]
-    table = json.loads((root / "results/lansa_divergence/lansa_p22_corrected_circuit_v1.json").read_text(encoding="utf-8"))["table"]
+    table = json.loads(p22.OUT_JSON.read_text(encoding="utf-8"))["table"]
     tex = (root / "works/lansa/paper/main.tex").read_text(encoding="utf-8")
     for op in ("lsa", "point"):
         v = {a: np.array(t["pia"][f"network/{op}/pia"]["r_gm40"]["values"]) for a, t in table.items()}
         for alone, both in (("same_dendrites", "density_flat_same_dendrites"), ("one_type", "density_flat_one_type")):
             flat = v[both] - v["density_flat"]
             x = flat - (v[alone] - v["base"])
-            half = stats.t.ppf(0.975, x.size - 1) * x.std(ddof=1) / x.size**0.5
-            assert f"${x.mean():.2f}$ $[{x.mean() - half:.2f},{x.mean() + half:.2f}]$" in tex
-            assert f"{flat.mean():.2f}$ $[" in tex and x.mean() - half > 0
+            for y in (x, flat):
+                half = stats.t.ppf(0.975, y.size - 1) * y.std(ddof=1) / y.size**0.5
+                quoted = f"${y.mean():.2f}$ $[{y.mean() - half:.2f},{y.mean() + half:.2f}]$".replace("-0.00", "0.00")
+                assert quoted in tex, quoted

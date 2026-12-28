@@ -214,7 +214,7 @@ Eight new seeds, rules sealed first (`docs/programme/SPEC_LANSA_P22_CORRECTED_CI
 
 HN, 2026-12-28: the paper asks how much the motif changes when one component is replaced and the rest is held constant; joint necessity is a secondary question. The paper follows this order. The sealed rules and their outcomes above stay as they are, and the failed control is stated in the Results and the supplement.
 
-One at a time (network; line, point): uniform morphology lowers gamma by 0.38 and 0.45, identical inhibitory types by 0.30 and 0.36; mouse counts lower it by 0.89 and 0.81 and reverse it; uniform density, a moderate change, has no reliable effect (+0.04, +0.08). Alpha/beta stays positive in every circuit. Exploratory: with uniform density the effects of morphology and type on gamma nearly vanish; interactions +0.38 and +0.40 (morphology), +0.26 and +0.24 (type), all intervals above zero.
+One at a time (network; line, point): uniform morphology lowers gamma by 0.38 and 0.45, identical inhibitory types by 0.30 and 0.36; mouse counts lower it by 0.89 and 0.81 and reverse it; uniform density, a moderate change, has no reliable effect (+0.04, +0.08). Alpha/beta stays positive in every circuit. Exploratory: with uniform density the effects of morphology and type on gamma shrink (morphology 0.00 and −0.05, type −0.03 and −0.12); interactions +0.38 and +0.40 (morphology), +0.26 and +0.24 (type), all intervals above zero.
 
 ## Limits of this check
 
