@@ -40,7 +40,7 @@ The template `PROTO`, Figs. S1 and S2, and the template panels of Figs. 1, 3 and
 | [aidanmulvey-17/LANSA](https://github.com/aidanmulvey-17/LANSA), the file actually used (`spectrolaminar_data.mat`) | Public, with no licence. Its README called the file "**not included**" and pointed to the article until 2026-10-16, when the file was added. |
 
 - V1, V3, TEO, PMD, 8A and "PFC" are not named in the Dryad description. "PFC" may be its LPFC. The article describes V1, V3 and PMD; it does not name TEO or 8A. Where those two areas come from is unknown.
-- v6.2 credits the 11 areas to Mendoza-Halliday et al. (2024) and does not name the repository the file came from.
+- The paper credits the data file to Mulvey et al. (HN, 2026-12-28: Mulvey et al. is the source of the LANSA data) and most of the recordings to Mendoza-Halliday et al. (2024). The missing licence is still open.
 - `docs/laminar_motif/data/lansa_lfp_Y.json` was imported as private data (HN, 2026-11-06) and is now in this public repository, as is `lansa_density_X.json`.
 
 
