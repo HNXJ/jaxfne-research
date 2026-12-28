@@ -8,7 +8,7 @@
 
 ## Input
 
-- One workbook, SHA-256 `2732cfcf2b471524467f3844723925997d56fbdbc86635514a25f3ed5f80173c`, sheet `All studies`. Kept outside the repository; neither its values nor results from them are committed until HN allows it. It fits the study cited as `mulvey2025scz` (inferred from content and file metadata, not confirmed as the published supplement).
+- One workbook, SHA-256 `2732cfcf2b471524467f3844723925997d56fbdbc86635514a25f3ed5f80173c`, sheet `All studies`. Kept outside the repository; neither its values nor results from them are committed until HN allows it. Source: Mulvey et al., cited as `mulvey2025scz` (confirmed by HN on 2026-12-28, after the run).
 - Only construct `protein_density` (cells positive for the marker). A lower count of marker-positive cells is not by itself cell death. The mRNA constructs are not used.
 - Markers PV, CB and CR. SST has no neocortical density value and is not analysed.
 - Areas. Primary: table label PFC. Secondary: PFC, BrA, ACC, PCC, A1, PT, V1, V2. Excluded: EC, Sub, PrS, PaS, CA1–4, DG, Amy, CN, Put, VSt, TRN, IC.
