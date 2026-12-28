@@ -591,7 +591,7 @@
      "docs/subprojects/jdna-learn/SPEC_STAGE0_JDNA_LEARN_V1.md"
     ],
     "downstream_unlock": [],
-    "progress": "2026-12-28: Stage 5C-10A complete on unseen VAL3 (1.5B, n=96/suite, 7 arms): ppl=+0.014%, rate_match=-0.00199. Both active bridges beat B1_delib_always (0.0651) on AURC with 95% CI < 0: N_xl_L6_active -0.00108 [-0.00276,-0.00011] (Brier 0.1077), N_xl_L13_active -0.00131 [-0.00327,-0.00017] (Brier 0.1076). Rate-matched N_xl_L6_no_osc (0.0639, D=0.083) matches N_xl_L6_active (0.0641, D=0.073), confirming predictive feedback W_fb (not oscillation phase timing) drives the lift. C=0.375/D=0.073 tie B1_delib_always (p=1.00). Stage 5C-10B (Qwen2.5-3B-Instruct) queued; SEAL_TEST and CONF_SEEDS_8 remain LOCKED.",
+    "progress": "2026-12-28: Stage 5C-10B complete on Qwen2.5-3B-Instruct (36L, d=2048, VAL3 n_b=128, n_cd=64/suite): ppl=+0.162%, rate_match=-0.00180, diag_exact_b0=True, peak_vram=5.934 GiB. Cross-model ~22%->97% law confirmed & amplified: L8_L35 AUROC all=0.8065 (Delta=+0.1858 [+0.0535,+0.3179] vs ent 0.6209!), len-ctrl=0.8410, uns=1.0000 (25/25), claims=0.6954, dAURC=-0.00076 (ns). L17/L26 collapse (0.380/0.399; L17 dAURC=+0.00217 [+0.00017,+0.00513]); null fb0 exact dAURC=0.00000. Honest C/D format floor (0.000 across all 4 arms). SEAL_TEST and CONF_SEEDS_8 remain LOCKED pending 7B+/27B scale.",
     "retired_because": ""
    }
      ]

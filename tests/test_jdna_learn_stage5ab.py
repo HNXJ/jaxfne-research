@@ -197,6 +197,23 @@ def test_stage5c_receipts_if_present() -> None:
         assert abs(d["rate_match_L6_minus_no_osc"]) < 0.005
         assert len(d["val3_arms"]) == 7
 
+    r5c10b = REPO_ROOT / "results" / "jdna_learn_stage5c10b_qwen3b_val3.json"
+    if r5c10b.exists():
+        d = json.loads(r5c10b.read_text(encoding="utf-8"))
+        assert d["schema"] == "jomission.jdna_learn.stage5c10b_qwen3b_val3.v1"
+        assert d["n_layers"] == 36 and d["d_model"] == 2048
+        assert d["val3_disjointness"]["strictly_disjoint"] is True
+        assert d["seal_test_accessed"] is False
+        assert d["conf_seeds_accessed"] is False
+        assert d["empirical_omission_data_accessed"] is False
+        assert d["theorem1_L8_L35"]["exact_identity"] is True
+        assert d["benign_perplexity_L8_L35"]["zero_harm_diff"] == 0.0
+        assert d["benign_perplexity_L8_L35"]["within_1pct"] is True
+        assert d["diag_exact_match_b0"] is True
+        assert abs(d["cd_rate_match_L8_minus_no_osc"]) < 0.005
+        assert set(d["bridges"].keys()) == {"L8_L35", "L17_L35", "L26_L35", "L17_L35_fb0"}
+        assert len(d["val3_trace"]) == 128
+
 
 def test_prompt_templates_zero_oracle() -> None:
     sb = generate_suite_b("DEV", n_items=4)
