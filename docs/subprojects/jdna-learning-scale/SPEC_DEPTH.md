@@ -234,3 +234,38 @@ learning network is not recorded. Cues to single groups are expected to erase th
 **Prediction.** Supported 0.60, undetermined 0.28, refuted 0.10, no verdict 0.02. Expected: B 2.3 to 3.0 Hz, largest sd of a network 0.7 to 0.95 Hz, A-B byte about 2.95. "even" above 1 Hz in at least 10 of 12: 0.90, inferred from the sd of 1.4 Hz at a spread of 10 % and c = 5.
 
 **Cost.** 48 runs of about 10 minutes on one CPU each, 2 GB of memory per run.
+
+## Test 14: 57 inputs per cell and level with all 14 levels built, a billion plastic synapses (fixed 2026-12-28, before its runs)
+
+**Standing.** Tests 12 and 13 were both supported, and the section of test 13 allows this test to be written only then. Test 13 carried 57 inputs per cell and level on 5,184 cells; here every level is built: 1,327,104 cells, 1,018,036,224 synapses, 1,008,599,040 of them plastic.
+
+**Question.** Does the setting of test 13 keep a network of a billion plastic synapses quiet, with recall and with held weights?
+
+**Genomes.** HK57 (`genomes/HK57.json`), unchanged from test 13. "even" is HK57E: the same without the spread of the PV current.
+
+**Seen before.** With HK57 at 14 levels and development seed 1, 0.4 s and 3 s of network time were run for cost and correctness. Seen were: 1.4 to 3.0 s of computing per 50 ms, a peak of 3.0 GB of GPU memory, no lost spikes, as many deliveries as spikes times connections (19,182,939,144), and the mean bytes of the levels after 8 of the 60 rounds
+(0.93 in the group, 0.48 at the level of the link, 0.03 at the cross level). No sd, rate or answer was computed.
+
+**Networks** (`deep.py`, `--test 14`), seeds not used before in this study.
+
+| Arm | Genome | Cues of a round | Rounds | Seeds | Use |
+|---|---|---|---|---|---|
+| paired | HK57 | A+B, C, D | 60 | 113, 114, 115 | decides |
+| unpaired | HK57 | A, B, C, D | 60 | 113 | control; a burst counts against the rule |
+| even | HK57E | A+B, C, D | 60 | 113 | reported only: does the large network need the spread of the PV current? |
+
+**Procedure, limits for a paired network, decision and rules for runs** are those of test 12, with "even" in the place of "old". The order is paired 113, unpaired 113, paired 114, paired 115, even 113.
+
+**Changes to the program since test 12.** A readout holds two states on the GPU instead of three. The E rates of A, B, C and D of the learning network itself are kept for every 50 ms of learning and rest ("live"). They are reported, not judged: they show a burst during learning or between readouts, which tests 9 to 13 could not see. Before the runs, at 4 levels on the CPU:
+the program with `--test 12` must repeat the numbers of the version that ran test 12, "live" aside; a run of test 14 halted at every save must equal an unbroken one; and planted cases must trigger every rule of the decision. If one of these fails, no network is run.
+
+**What the outcomes mean.**
+- Supported: a genome of 505 bytes grows a network of 1.3 million cells and a billion plastic synapses that learns a pair, recalls it, is quiet at 1, 8 and 32 s and holds its weights for 32 s. The inhibition, the spread and the ceiling were set by hand for this depth. The peak of GPU memory is reported beside it.
+- Refuted by sd, rates or drift: the small model misleads about balance with many inputs. Refuted by B, the gain or D: balanced, but too weak or not specific.
+- In no case does it say anything about single cues after learning. They erase the pair under this rule, and at 57 inputs no setting of the protecting rule is ready for a test (`exploratory/README.md`).
+
+**Limits.** Those of test 12: three networks of one genome (3 of 3 shows a pass rate above 0.37, one-sided 95 %), one stored pair, no noise, 32 s. The synapses are many but weak: each is 1/57 as strong as in test 12, so the total learned input of a cell is about the same. The network stores one pair, not more than the network of test 12.
+
+**Prediction.** Supported 0.75, undetermined 0.10, refuted 0.12, no verdict 0.03. Expected: B 2.4 to 3.0 Hz, in-group byte 2.9 to 3.1, sd below 0.2 Hz, peak GPU memory below 6 GB. "even" has an sd above 1 Hz at 1 s: 0.75, because the small model burst strongly without the spread and test 12 showed that its warning about the old inhibition held at size.
+
+**Cost.** About 3 h per network on the GPU alone, longer when it is shared.

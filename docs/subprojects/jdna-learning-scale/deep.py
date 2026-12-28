@@ -1,10 +1,11 @@
-"""Test 12 (SPEC_DEPTH.md): the setting of test 10 with all 14 levels built, 1,327,104 cells, on the GPU.
+"""Tests 12 and 14 (SPEC_DEPTH.md): the settings of tests 10 and 13 with all 14 levels built, 1,327,104 cells, on the GPU.
 
 Cues, readouts and limits are those of test 9 (resting.py), without its single cues. A run saves its state after every readout, and
 inside a stage after the learning, after the sd and after every 8 cues of the readout. Started again, it goes on from there.
+"live" holds the E rates of A, B, C and D of the learning network itself in windows of 50 ms; it is reported only.
 
-usage: deep.py run ARM SEED --dir FOLDER [--depth 14] [--stop STAGE] [--halt N]      ARM: paired | unpaired | old
-       deep.py verdict FOLDER --out OUT.json
+usage: deep.py run ARM SEED --dir FOLDER [--depth 14] [--stop STAGE] [--halt N] [--test 12]      ARM: paired | unpaired | old (test 12) | even (test 14)
+       deep.py verdict FOLDER --out OUT.json [--test 12]
 """
 from __future__ import annotations
 
@@ -27,8 +28,11 @@ import strict as sc
 import trained as tr
 
 DEPTH, TIMES, CHUNK = 14, (1, 8, 32), 8  # levels, readouts (s), cues of a readout between two saves
-ARMS = {"paired": ("HG45", sp.PAIRED), "unpaired": ("HG45", sp.UNPAIRED), "old": ("HG", sp.PAIRED)}  # genome, cues of a round
-NETWORKS = {"paired": (95, 96, 97), "unpaired": (95,), "old": (95,)}
+TESTS = {  # genome and cues of a round; seeds. The last arm of a test is reported only
+    12: ({"paired": ("HG45", sp.PAIRED), "unpaired": ("HG45", sp.UNPAIRED), "old": ("HG", sp.PAIRED)}, {"paired": (95, 96, 97), "unpaired": (95,), "old": (95,)}),
+    14: ({"paired": ("HK57", sp.PAIRED), "unpaired": ("HK57", sp.UNPAIRED), "even": ("HK57E", sp.PAIRED)}, {"paired": (113, 114, 115), "unpaired": (113,), "even": (113,)}),
+}
+ARMS, NETWORKS = TESTS[14]
 
 
 def save(path: Path, thing) -> None:
@@ -78,10 +82,10 @@ def run(arm: str, seed: int, folder: Path, levels: int, stop: int | None, halt: 
         lab.lost, lab.finite, fz.lost, fz.finite = part["count"]
         return part
 
-    def read(st, part: dict) -> dict:
+    def read(part: dict) -> dict:
         """sd and answers of a frozen copy: one continuous run over all cues, cut into pieces only to save it."""
         if "free" not in part:
-            x = dr.settle(fz, tr.copy(st))
+            x = dr.settle(fz, jax.tree.map(jnp.asarray, part["st"]))
             part.update(free=dr.short(s1.watch(fz, tr.copy(x))), x=jax.tree.map(np.asarray, x), n=0, ms=0,
                         probe={"A": [], "C": [], "sham": [], "onset_ms": {"A": [], "C": [], "sham": []}})
             del x  # frees its GPU memory; the pieces below load their own copy
@@ -94,24 +98,24 @@ def run(arm: str, seed: int, folder: Path, levels: int, stop: int | None, halt: 
                 part["probe"]["onset_ms"][k] += [part["ms"] + ms for ms in got["onset_ms"][k]]
             part.update(x=jax.tree.map(np.asarray, end[0]), n=part["n"] + len(some), ms=part["ms"] + 10 * sum(gap + 5 for _, gap in some))
             keep(part)
-        return {"free": part["free"], "probe": part["probe"], "bytes": rt.byte_means(lab, st)}
+        return {"free": part["free"], "probe": part["probe"], "bytes": rt.byte_means(lab, jax.tree.map(jnp.asarray, part["st"]))}
 
     for stage in range(done, 1 + len(TIMES)):
         if stage == stop:
             return
         part = resume(stage)
-        if part:
-            st = jax.tree.map(jnp.asarray, part["st"])
-        else:
-            if stage == 1:
-                for _ in range(rt.ROUNDS):
-                    for cue in cues:
-                        st, _ = lab.run(st, cue)
-            for _ in range(20 * (TIMES[stage - 1] - (0, *TIMES)[stage - 1]) if stage else bench.WARM):
-                st, _ = lab.run(st)
-            part = {"stage": stage, "st": jax.tree.map(np.asarray, st)}
+        if not part:
+            windows = list(cues) * rt.ROUNDS if stage == 1 else []
+            windows += [""] * (20 * (TIMES[stage - 1] - (0, *TIMES)[stage - 1]) if stage else bench.WARM)
+            live = []
+            for cue in windows:
+                st, counts = lab.run(st, cue)
+                live.append([round(lab.rate(counts, k), 3) for k in "ABCD"])
+            part = {"stage": stage, "st": jax.tree.map(np.asarray, st), "live": live}
             keep(part)
-        r = read(st, part)
+        st = None  # a readout holds two states on the GPU; a third would not leave room at 57 inputs
+        r = {**read(part), "live": part["live"]}
+        st = jax.tree.map(jnp.asarray, part["st"])
         if stage:
             row["after"].append({"s": TIMES[stage - 1], **r})
         else:
@@ -121,9 +125,9 @@ def run(arm: str, seed: int, folder: Path, levels: int, stop: int | None, halt: 
         assert depth.source() == commits, "the code changed during the run"
         save(kept, (stage + 1, row, jax.tree.map(np.asarray, st)))
         out.write_text(json.dumps(row) + "\n")
-        q = sc.recall(r["probe"])
+        q, gpu = sc.recall(r["probe"]), jax.devices()[0].memory_stats() or {}
         s1.say(f"d {levels} {arm} {seed} stage {stage}: sd {r['free']['sd_hz']:.2f} Hz, E {r['free']['rate_E']:.2f}, PV {r['free']['rate_I']:.2f}, B {q['B']:.2f}, D {q['D']:.2f}, bytes "
-               + ", ".join(f"{k} {v:.3f}" for k, v in r["bytes"].items() if k != "levels") + f", lost {row['lost']}")
+               + ", ".join(f"{k} {v:.3f}" for k, v in r["bytes"].items() if k != "levels") + f", lost {row['lost']}, peak {gpu.get('peak_bytes_in_use', 0) / 1e9:.2f} GB")
 
 
 def valid(r: dict) -> bool:
@@ -145,28 +149,29 @@ def verdict(runs: list) -> dict:
     assert len(by) == len(runs) and set(by) <= wanted, "a network is given twice or is not part of the test"
     assert all(r["depth"] == DEPTH and r["genome"] == json.loads(tr.genome(ARMS[r["arm"]][0]).to_json()) for r in runs), "a run of another depth or genome"
     assert len({json.dumps(r["source"], sort_keys=True) for r in runs}) <= 1, "runs of different commits"
-    misses = {}
+    misses, extra = {}, list(ARMS)[-1]
     for (arm, seed), r in sorted(by.items()):
         if arm == "paired" and valid(r):  # the limits of test 9; there is no readout after single cues here, so the last one stands in for it
             misses[f"{arm} {seed}"] = [m for m in rt.failed({**r, "live": r["after"][-1]}) if m != "quiet_after_single_cues"]
-        elif arm != "old":
+        elif arm != extra:
             misses[f"{arm} {seed}"] = ["quiet"] if loud(r) else []
     failures = sum(map(bool, misses.values()))
     if failures >= 2:
         label = "refuted"
-    elif any(k not in by or not valid(by[k]) for k in wanted if k[0] != "old"):
+    elif any(k not in by or not valid(by[k]) for k in wanted if k[0] != extra):
         label = "no verdict: networks are missing or not valid"
     elif not all(rt.control(by["unpaired", s]) for s in NETWORKS["unpaired"]):
         label = "no verdict: an unpaired network learned the pair"
     else:
         label = ("supported", "undetermined")[failures]
-    old = by.get(("old", NETWORKS["old"][0]))
+    other = by.get((extra, NETWORKS[extra][0]))
     return {"verdict": label, "missed": misses, "B_D": {f"{a} {s}": rt.answers(r) for (a, s), r in by.items() if r["after"]},
             "B_before": {f"{a} {s}": before(r) for (a, s), r in by.items()},
-            "old_setting_sd": [p["free"]["sd_hz"] for p in old["after"]] if old else None}
+            f"{extra}_setting_sd": [p["free"]["sd_hz"] for p in other["after"]] if other else None}
 
 
 def main() -> None:
+    global ARMS, NETWORKS
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("mode", choices=("run", "verdict"))
     p.add_argument("what", nargs="+")
@@ -176,7 +181,9 @@ def main() -> None:
     p.add_argument("--stop", type=int, help="end before this stage (for tests)")
     p.add_argument("--halt", type=int, help="end after this many saves inside a stage (for tests)")
     p.add_argument("--share", type=float, default=0.25, help="share of the cells of a type that may spike in one step")
+    p.add_argument("--test", type=int, choices=tuple(TESTS), default=14)
     a = p.parse_args()
+    ARMS, NETWORKS = TESTS[a.test]
     if a.mode == "verdict":
         runs = [json.loads(f.read_text()) for f in sorted(Path(a.what[0]).glob("*.json"))]
         v = verdict(runs)
