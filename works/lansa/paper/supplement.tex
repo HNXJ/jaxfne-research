@@ -639,9 +639,9 @@ Power was also fitted as a power $\beta$ of neuron number. Subsampling cells at 
 Stimulus amplitude and duration were calibrated on seed 1001 for signal-to-noise ratio and rate bounds; the near-field, in-degree and perturbation protocols had no such calibration. The lowest single-seed ratio was $2.151$ in the localized and $1.089$ in the unrestricted network (pooled $3.899$ and $1.378$). The largest relative rate change was $0.228$ and $0.108$. Cosines between responses at $40$ and $80\text{ pA}$ were $0.938$ (rates) and $0.870$ (LFP) in the localized network, and $-0.115$ and $-0.039$ in the unrestricted network.
 
 \subsubsection*{Perturbation growth and circuit perturbations}
-\textbf{Perturbation growth.} The perturbation is applied at $t=1{,}000\text{ ms}$ of $2{,}500\text{ ms}$. The Euclidean norm $\|\Delta\mathrm{RWS}(t)\|_2$ of the difference is averaged in $20\text{ ms}$ bins, and $\log\|\Delta\mathrm{RWS}(t)\|_2$ is fitted by ordinary least squares over $0.02$--$0.34\text{ s}$ after the perturbation.
+Twin simulations with shared seeds differed by a $+2.0\text{ pA}$ pulse to 50 middle-layer E cells for $1\text{ ms}$. The perturbation is applied at $t=1{,}000\text{ ms}$ of $2{,}500\text{ ms}$. The Euclidean norm $\|\Delta\mathrm{RWS}(t)\|_2$ of the difference is averaged in $20\text{ ms}$ bins, and $\log\|\Delta\mathrm{RWS}(t)\|_2$ is fitted by ordinary least squares over $0.02$--$0.34\text{ s}$ after the perturbation, before saturation.
 
-Twin simulations with shared seeds differed by a $+2.0\text{ pA}$ pulse to 50 middle-layer E cells for $1\text{ ms}$, and growth was fitted before saturation. In the $2\times 2\times 2$ design with the point-source operator, layer-specific morphology changed the $l_2$ map error by $-0.1259$, and uniform kinetics at equal peak gave $r_{\gamma 40}=+0.134$ and $\mathrm{SSIM}_{100}=+0.225$. Shuffled delays kept a mean of $3.92\text{ ms}$ and a standard deviation of $1.14\text{ ms}$. Nominal ephaptic coupling gave root-mean-square fields of $0.049$, $0.016$ and $0.186\text{ mV/mm}$ and voltage changes of $0.006$, $0.002$ and $0.022\text{ mV}$ in the superficial, middle and deep layers; $20$ times nominal coupling gave $0.445\text{ mV}$ in the deep layers.
+In the $2\times 2\times 2$ design with the point-source operator, layer-specific morphology changed the $l_2$ map error by $-0.1259$, and uniform kinetics at equal peak gave $r_{\gamma 40}=+0.134$ and $\mathrm{SSIM}_{100}=+0.225$. Shuffled delays kept a mean of $3.92\text{ ms}$ and a standard deviation of $1.14\text{ ms}$. Nominal ephaptic coupling gave root-mean-square fields of $0.049$, $0.016$ and $0.186\text{ mV/mm}$ and voltage changes of $0.006$, $0.002$ and $0.022\text{ mV}$ in the superficial, middle and deep layers; $20$ times nominal coupling gave $0.445\text{ mV}$ in the deep layers.
 
 \subsubsection*{Names used in the code}
 \begin{center}
@@ -767,7 +767,7 @@ Component and feature tests at $1.75\text{ mm}$ & \texttt{P22} & $n=8$, 1101--11
 \end{center}
 
 \subsubsection*{Difference between the three-seed and five-seed baselines}
-The baseline score $r_{\gamma 40}$ was $+0.2462$ in the three-seed series (\texttt{P8}, version 0.5.8) and $+0.4337$ in the five-seed series (\texttt{P16}, version 0.5.17), a shift of $+0.1874$. We changed the settings one after another in version 0.5.17, with seeds 1001--1003.
+The baseline score $r_{\gamma 40}$ was $+0.2462$ in the three-seed series (\texttt{P8}, version 0.5.8) and $+0.4337$ in the five-seed series (\texttt{P16}, version 0.5.17), a shift of $+0.1874$. Over the five seeds, $r_{\gamma 40}=0.434\pm0.051$ (SEM; SD $0.113$) and $\mathrm{SSIM}_{100}=0.367\pm0.017$ (SD $0.037$). We changed the settings one after another in version 0.5.17, with seeds 1001--1003.
 
 \begin{center}
 \footnotesize
