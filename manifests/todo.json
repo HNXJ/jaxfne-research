@@ -591,7 +591,7 @@
      "docs/subprojects/jdna-learn/SPEC_STAGE0_JDNA_LEARN_V1.md"
     ],
     "downstream_unlock": [],
-    "progress": "2026-12-27: Stage 5C-9 complete on unseen VAL3 (55000..55999, n=128, strictly disjoint, sign-frozen -answer_span_xl_surprise, diag_exact_b0=True): monotonic hierarchy gradient L6_L27 > L13_L27 > L20_L27 > fb0 null (AUROC all: 0.7477/0.7117/0.6921/0.3678). First sig. zero-harm OOS Delta AURC vs B0_action_platt: L6_L27 -0.00150 [-0.00373,-0.00019], L13_L27 -0.00132 [-0.00338,-0.00006] (Delta AUROC +0.2590 [+0.0100,+0.4922] vs ent), L20_L27 -0.00076 (ns), null fb0 +0.00003. Only L6_L27 survives within-claim (0.7039 vs L13=0.5208, L20=0.5143) and OLS length-controlled (0.7122 vs 0.3884/0.4234) conditioning; all 3 achieve 1.0000 within unanswerable. SEAL_TEST and CONF_SEEDS_8 remain LOCKED pending active L6<->L27 coupling & larger model scale (7B+/27B).",
+    "progress": "2026-12-28: Stage 5C-10A complete on unseen VAL3 (1.5B, n=96/suite, 7 arms): ppl=+0.014%, rate_match=-0.00199. Both active bridges beat B1_delib_always (0.0651) on AURC with 95% CI < 0: N_xl_L6_active -0.00108 [-0.00276,-0.00011] (Brier 0.1077), N_xl_L13_active -0.00131 [-0.00327,-0.00017] (Brier 0.1076). Rate-matched N_xl_L6_no_osc (0.0639, D=0.083) matches N_xl_L6_active (0.0641, D=0.073), confirming predictive feedback W_fb (not oscillation phase timing) drives the lift. C=0.375/D=0.073 tie B1_delib_always (p=1.00). Stage 5C-10B (Qwen2.5-3B-Instruct) queued; SEAL_TEST and CONF_SEEDS_8 remain LOCKED.",
     "retired_because": ""
    }
      ]
