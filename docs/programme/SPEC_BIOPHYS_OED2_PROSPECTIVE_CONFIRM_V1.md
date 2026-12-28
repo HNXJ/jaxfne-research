@@ -25,8 +25,8 @@
 - **Primary tests:** Three paired two-sided Wilcoxon signed-rank tests (`m = 3`), controlled with **Holm–Bonferroni** at familywise $\alpha = 0.05$.
 - **Uncertainty reporting:** Median paired difference, 95% percentile bootstrap CI (`10,000` resamples), convergence fraction, `p90` tail risk, exact fwd-equiv evals, and wall-clock time.
 - **Stopping rule:** Execute all 30 seeds exactly once via `scripts/run_biophys_oed2_prospective_confirm_v1.py`. Report all positive, negative, and inconclusive results verbatim with zero retuning or extra seeds.
-- **Immutable receipt rule:** Runner embeds SHA-256 of this spec file, `HEAD` SHA, and `jaxfne` SHA into `results/biophysics/biophys_oed2_prospective_confirm_v1.json`, and **refuses to overwrite** any existing receipt file.
-- **Fail-closed authorization gate:** Runner refuses to execute unless `--owner-authorized-sha` is supplied, equals `git rev-parse HEAD`, and matches a non-placeholder 40-hex `Authorized Commit SHA:` line below.
+- **Immutable receipt rule:** Runner embeds SHA-256 of this spec file, `HEAD` SHA, and `jaxfne` SHA into `works/biophys-oed/data/biophys_oed2_prospective_confirm_v1.json`, and **refuses to overwrite** any existing receipt file.
+- **Fail-closed authorization gate:** Runner refuses to execute unless `--owner-authorized-sha` is supplied, matches a non-placeholder 40-hex `Authorized Commit SHA:` line below, and equals either `git rev-parse HEAD` or `git rev-parse HEAD~1` (when the tip commit is a signature-only update to this spec file).
 
 ## 4. Owner Authorization Gate
 - **Signature:** `______________________` (Owner `HN`)
