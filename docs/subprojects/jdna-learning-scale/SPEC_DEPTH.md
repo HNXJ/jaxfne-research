@@ -255,13 +255,16 @@ learning network is not recorded. Cues to single groups are expected to erase th
 | even | HK57E | A+B, C, D | 60 | 113 | reported only: does the large network need the spread of the PV current? |
 
 **Procedure, limits for a paired network, decision and rules for runs** are those of test 12, with "even" in the place of "old". The order is paired 113, unpaired 113, paired 114, paired 115, even 113.
+If "even" loses spikes or has a voltage that is not finite, it too is repeated once with `--share 0.5`. Whatever becomes of it, it does not change the verdict; if it is missing or not valid, that is said beside its numbers. "even" shows the spread to be needed at this size only if its sd is above 1 Hz at one of the three times.
+Before a repeat, the files of the first attempt are moved to a folder of their own.
 
 **Changes to the program since test 12.** A readout holds two states on the GPU instead of three. The E rates of A, B, C and D of the learning network itself are kept for every 50 ms of learning and rest ("live"). They are reported, not judged: they show a burst during learning or between readouts, which tests 9 to 13 could not see. Before the runs, at 4 levels on the CPU:
-the program with `--test 12` must repeat the numbers of the version that ran test 12, "live" aside; a run of test 14 halted at every save must equal an unbroken one; and planted cases must trigger every rule of the decision. If one of these fails, no network is run.
+the program with `--test 12` must repeat the numbers of the version that ran test 12, "live" aside; a run of test 14 halted at every save must equal an unbroken one; and planted cases must trigger every rule of the decision. If one of these fails, no network is run. A run counts as finished only with all three readouts and all 24 cues in each. The largest GPU memory of a run is kept with it.
+The rules and the program were read by an outside reviewer before the runs; its points on the missing-readout check, the memory record, the arm "even" and two sentences above were taken in.
 
 **What the outcomes mean.**
-- Supported: a genome of 505 bytes grows a network of 1.3 million cells and a billion plastic synapses that learns a pair, recalls it, is quiet at 1, 8 and 32 s and holds its weights for 32 s. The inhibition, the spread and the ceiling were set by hand for this depth. The peak of GPU memory is reported beside it.
-- Refuted by sd, rates or drift: the small model misleads about balance with many inputs. Refuted by B, the gain or D: balanced, but too weak or not specific.
+- Supported: a genome of 505 bytes grows a network of 1.3 million cells and a billion plastic synapses that learns a pair, recalls it, is quiet in frozen copies at 1, 8 and 32 s and holds its weights for 32 s. The inhibition, the spread and the ceiling were set by hand for this depth. The peak of GPU memory is reported beside it.
+- Refuted by sd, rates or drift: the small model misleads about balance with many inputs. Refuted only by B, the gain or D: balanced, but too weak or not specific.
 - In no case does it say anything about single cues after learning. They erase the pair under this rule, and at 57 inputs no setting of the protecting rule is ready for a test (`exploratory/README.md`).
 
 **Limits.** Those of test 12: three networks of one genome (3 of 3 shows a pass rate above 0.37, one-sided 95 %), one stored pair, no noise, 32 s. The synapses are many but weak: each is 1/57 as strong as in test 12, so the total learned input of a cell is about the same. The network stores one pair, not more than the network of test 12.

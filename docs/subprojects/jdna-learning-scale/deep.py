@@ -35,11 +35,16 @@ TESTS = {  # genome and cues of a round; seeds. The last arm of a test is report
 ARMS, NETWORKS = TESTS[14]
 
 
-def save(path: Path, thing) -> None:
+def save(path: Path, data: bytes) -> None:
     """Write beside the file and rename, so that a stop in between leaves the old file whole."""
     new = path.with_suffix(path.suffix + ".new")
-    new.write_bytes(pickle.dumps(thing))
+    new.write_bytes(data)
     new.replace(path)
+
+
+def peak() -> float:
+    """Largest GPU memory of this process so far (GB); 0 on the CPU."""
+    return (jax.devices()[0].memory_stats() or {}).get("peak_bytes_in_use", 0) / 1e9
 
 
 def run(arm: str, seed: int, folder: Path, levels: int, stop: int | None, halt: int | None = None) -> None:
@@ -55,7 +60,7 @@ def run(arm: str, seed: int, folder: Path, levels: int, stop: int | None, halt: 
         assert {k: row[k] for k in head} == head, "the saved state belongs to another run"
         st = jax.tree.map(jnp.asarray, st)
         lab.lost, lab.finite = row["lost"], row["finite"]
-        out.write_text(json.dumps(row) + "\n")  # a stop may have come between the two files
+        save(out, (json.dumps(row) + "\n").encode())  # a stop may have come between the two files
     else:
         assert not out.exists(), f"{out} exists without a state; move it aside, never overwrite a run"
         done, st = 0, lab.sim.init()
@@ -66,7 +71,8 @@ def run(arm: str, seed: int, folder: Path, levels: int, stop: int | None, halt: 
     def keep(part: dict) -> None:
         nonlocal saves
         assert depth.source() == commits, "the code changed during the run"
-        save(piece, {**part, "head": head, "count": (lab.lost, lab.finite, fz.lost, fz.finite)})
+        part["peak"] = max(part.get("peak", 0), peak())
+        save(piece, pickle.dumps({**part, "head": head, "count": (lab.lost, lab.finite, fz.lost, fz.finite)}))
         saves += 1
         if saves == halt:
             raise SystemExit(f"halted after {halt} saves inside a stage")
@@ -120,18 +126,22 @@ def run(arm: str, seed: int, folder: Path, levels: int, stop: int | None, halt: 
             row["after"].append({"s": TIMES[stage - 1], **r})
         else:
             row["before"] = r
-        row.update(lost=int(lab.lost + fz.lost), finite=bool(lab.finite and fz.finite), finished=stage == len(TIMES))
+        row.update(lost=int(lab.lost + fz.lost), finite=bool(lab.finite and fz.finite), finished=stage == len(TIMES),
+                   peak_GB=round(max(row.get("peak_GB", 0), part["peak"], peak()), 3))
         lab.lost, fz.lost = row["lost"], 0
         assert depth.source() == commits, "the code changed during the run"
-        save(kept, (stage + 1, row, jax.tree.map(np.asarray, st)))
-        out.write_text(json.dumps(row) + "\n")
-        q, gpu = sc.recall(r["probe"]), jax.devices()[0].memory_stats() or {}
+        save(kept, pickle.dumps((stage + 1, row, jax.tree.map(np.asarray, st))))
+        save(out, (json.dumps(row) + "\n").encode())
+        piece.unlink()
+        q = sc.recall(r["probe"])
         s1.say(f"d {levels} {arm} {seed} stage {stage}: sd {r['free']['sd_hz']:.2f} Hz, E {r['free']['rate_E']:.2f}, PV {r['free']['rate_I']:.2f}, B {q['B']:.2f}, D {q['D']:.2f}, bytes "
-               + ", ".join(f"{k} {v:.3f}" for k, v in r["bytes"].items() if k != "levels") + f", lost {row['lost']}, peak {gpu.get('peak_bytes_in_use', 0) / 1e9:.2f} GB")
+               + ", ".join(f"{k} {v:.3f}" for k, v in r["bytes"].items() if k != "levels") + f", lost {row['lost']}, peak {row['peak_GB']:.2f} GB")
 
 
 def valid(r: dict) -> bool:
-    return r["finished"] and not r["lost"] and r["finite"]
+    """Finished with every readout and every cue, no spike lost, all voltages finite."""
+    whole = [p["s"] for p in r["after"]] == list(TIMES) and all(len(p["probe"][k]) == 8 for p in (r["before"], *r["after"]) for k in ("A", "C", "sham"))
+    return bool(whole and r["finished"] and not r["lost"] and r["finite"])
 
 
 def loud(r: dict) -> bool:
@@ -167,7 +177,8 @@ def verdict(runs: list) -> dict:
     other = by.get((extra, NETWORKS[extra][0]))
     return {"verdict": label, "missed": misses, "B_D": {f"{a} {s}": rt.answers(r) for (a, s), r in by.items() if r["after"]},
             "B_before": {f"{a} {s}": before(r) for (a, s), r in by.items()},
-            f"{extra}_setting_sd": [p["free"]["sd_hz"] for p in other["after"]] if other else None}
+            f"{extra}_setting_sd": [p["free"]["sd_hz"] for p in other["after"]] if other else None,
+            "valid": {f"{a} {s}": valid(r) for (a, s), r in by.items()}, "peak_GB": {f"{a} {s}": r.get("peak_GB") for (a, s), r in by.items()}}
 
 
 def main() -> None:
