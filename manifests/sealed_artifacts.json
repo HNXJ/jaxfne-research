@@ -3904,6 +3904,271 @@
    "path": "results/integrated_city/jdna_contest4e_fractal_brains_v5.json",
    "blob": "a6bea869037d6ae3bcc8d8c9ac14e2ddd636e5d4",
    "sealed_in": "62a30b66"
+  },
+  {
+   "path": "results/omission_theory/om_spk2/check_vlix_unfinished_start.json",
+   "blob": "12818deed8dcd1543b64757e8b588546c15241b3",
+   "sealed_in": "a890a39e"
+  },
+  {
+   "path": "results/omission_theory/om_spk2/analysis.json",
+   "blob": "a0c82c4a75b16a44d02e968255f264cf90a23474",
+   "sealed_in": "33f1f467"
+  },
+  {
+   "path": "results/omission_theory/om_spk2/check.json",
+   "blob": "de8c3c04ec0a649d5600557efb1377e9d3da0f00",
+   "sealed_in": "33be5f80"
+  },
+  {
+   "path": "results/omission_theory/om_spk2/check_start.json",
+   "blob": "6febf3643da855512c3f98b9a5496eb4d953cbec",
+   "sealed_in": "33be5f80"
+  },
+  {
+   "path": "results/omission_theory/om_spk2/seed8019.json",
+   "blob": "6348de8d5c866d4588db960d18f35aead7c5c76b",
+   "sealed_in": "104f45fe"
+  },
+  {
+   "path": "results/omission_theory/om_spk2/seed8019_start.json",
+   "blob": "8cab1f3328a565572fa5ca5bd6da10d0a2a409c3",
+   "sealed_in": "5b1726a1"
+  },
+  {
+   "path": "results/omission_theory/om_spk2/seed8020.json",
+   "blob": "d61e282469c3e20172413092918b42c310763fcc",
+   "sealed_in": "b1925ce5"
+  },
+  {
+   "path": "results/omission_theory/om_spk2/seed8020_start.json",
+   "blob": "436cfdd71c92cb037308629705d47320ee5b7c25",
+   "sealed_in": "104f45fe"
+  },
+  {
+   "path": "results/omission_theory/om_spk2/seed8021.json",
+   "blob": "435b1ce12051154f80eb99f5adfeca94be6dd98a",
+   "sealed_in": "437b235d"
+  },
+  {
+   "path": "results/omission_theory/om_spk2/seed8021_start.json",
+   "blob": "4c334e375ae62ceea436a36c960d708aa05851d2",
+   "sealed_in": "b1925ce5"
+  },
+  {
+   "path": "results/omission_theory/om_spk2/seed8022.json",
+   "blob": "43282632d1cd397a768bbefecd4a60997c699082",
+   "sealed_in": "1f781733"
+  },
+  {
+   "path": "results/omission_theory/om_spk2/seed8022_start.json",
+   "blob": "ce50d5d86235c6a41c7414682a50451b2bc6f147",
+   "sealed_in": "437b235d"
+  },
+  {
+   "path": "results/omission_theory/om_spk2/seed8023_start.json",
+   "blob": "9c2184cdb98e4c85be194210d9d76f555aec54a7",
+   "sealed_in": "1f781733"
+  },
+  {
+   "path": "results/omission_theory/om_spk2b/analysis.json",
+   "blob": "f4db7a225fd34af69436373f9da499192f3fc2b2",
+   "sealed_in": "377b9501"
+  },
+  {
+   "path": "results/omission_theory/om_spk2b/check.json",
+   "blob": "772217271b3250016a293a301bbc5ba9413058fb",
+   "sealed_in": "377b9501"
+  },
+  {
+   "path": "results/omission_theory/om_spk2b/check_start.json",
+   "blob": "268ba0fb15bbd66eb1f0b76bb7d28a9c20c861cb",
+   "sealed_in": "377b9501"
+  },
+  {
+   "path": "results/omission_theory/om_spk2b/repeat1.json",
+   "blob": "76a57d8d791d55b08ea1fec3cbae2460384e6930",
+   "sealed_in": "377b9501"
+  },
+  {
+   "path": "results/omission_theory/om_spk2b/repeat2.json",
+   "blob": "76a57d8d791d55b08ea1fec3cbae2460384e6930",
+   "sealed_in": "377b9501"
+  },
+  {
+   "path": "results/omission_theory/om_spk2b/seed8035_start1.json",
+   "blob": "9362ff379210901f7f67f2ec005791da74c09b6e",
+   "sealed_in": "377b9501"
+  },
+  {
+   "path": "results/omission_theory/om_spk2b/seed8036_start1.json",
+   "blob": "2c1e95c9b6450d3995e0225671f58590b23494f2",
+   "sealed_in": "377b9501"
+  },
+  {
+   "path": "results/omission_theory/om_spk2b/seed8037_start1.json",
+   "blob": "ff2e6e7e1eb86e0561ebafae631b22a30175d70d",
+   "sealed_in": "377b9501"
+  },
+  {
+   "path": "results/omission_theory/om_spk2b/seed8038_start1.json",
+   "blob": "09b03be86490ad80b5f847d7b5ca86f8dbfbe438",
+   "sealed_in": "377b9501"
+  },
+  {
+   "path": "results/omission_theory/om_spk2b/seed8039_start1.json",
+   "blob": "8154476c8f58c0645896455086a443e7f4554b56",
+   "sealed_in": "377b9501"
+  },
+  {
+   "path": "results/omission_theory/om_spk2b/seed8040_start1.json",
+   "blob": "2e43061c14f206aefb4becbdb207558179671a87",
+   "sealed_in": "377b9501"
+  },
+  {
+   "path": "results/omission_theory/om_spk2b/seed8041_start1.json",
+   "blob": "6f6d0fa35bb39be73e879b4945aefe57d9155739",
+   "sealed_in": "377b9501"
+  },
+  {
+   "path": "results/omission_theory/om_spk2b/seed8042_start1.json",
+   "blob": "bdc19229a1c51f02484dec0b563d4306cbee6c65",
+   "sealed_in": "377b9501"
+  },
+  {
+   "path": "results/omission_theory/om_spk2b/seeds_compact.json",
+   "blob": "fa651538735c8bf15d6e0d7ad12dbe203c761d96",
+   "sealed_in": "377b9501"
+  },
+  {
+   "path": "results/jdna_learn_stage1_rung1_v1.json",
+   "blob": "eb08f22c0574410c88ce775c7b69abca536f8f50",
+   "sealed_in": "aaa40685"
+  },
+  {
+   "path": "results/jdna_learn_stage1b_rung1_v2.json",
+   "blob": "5eb46be73d154c1063ee8501406556d6c645e930",
+   "sealed_in": "4892e947"
+  },
+  {
+   "path": "results/jdna_learn_stage2_rung2_transformer_v1.json",
+   "blob": "f126ce9ab8021b2951c0b24438a348851673eeb7",
+   "sealed_in": "4892e947"
+  },
+  {
+   "path": "results/jdna_learn_stage2b_rung2_ctc_v1.json",
+   "blob": "fc5ba8d3403147082ad0aec3326d5d9d667464f8",
+   "sealed_in": "c6f2b1d1"
+  },
+  {
+   "path": "results/jdna_learn_stage3_rung3_game_v1.json",
+   "blob": "c0019013053956982286429bdf03642fb497b231",
+   "sealed_in": "c6f2b1d1"
+  },
+  {
+   "path": "results/jdna_learn_stage2c_delayed_ctc_v1.json",
+   "blob": "42b18ae8564dc988ea33e5724159a8922ce229d3",
+   "sealed_in": "aa27b870"
+  },
+  {
+   "path": "results/jdna_learn_stage4_scaleup_v1.json",
+   "blob": "52c6ca88f71992bd1100db22c55d4e7f5fc87353",
+   "sealed_in": "aa27b870"
+  },
+  {
+   "path": "results/jdna_learn_stage5ab_qwen15b_baselines_v1.json",
+   "blob": "0f8c7724a26d4741c08209a37a1283ca6fcc7e8f",
+   "sealed_in": "38a0418a"
+  },
+  {
+   "path": "results/jdna_learn_stage5c1_qwen15b_telemetry_v1.json",
+   "blob": "559688ab3e627f1c74f288fc4b4fb98aa188cc0d",
+   "sealed_in": "1149988d"
+  },
+  {
+   "path": "results/jdna_learn_stage5c2_qwen15b_val_matrix_v1.json",
+   "blob": "8b16b40390b14c5fec0183b2e39afe00d5bccc2f",
+   "sealed_in": "1149988d"
+  },
+  {
+   "path": "results/jdna_learn_stage5c3_qwen15b_val_v2.json",
+   "blob": "0f3e4bab859b980d5a4bfef8c4964cb4c0c74eb0",
+   "sealed_in": "dbb8d919"
+  },
+  {
+   "path": "results/jdna_learn_stage5c4_qwen15b_val_v3.json",
+   "blob": "ce15ed519c33f722f5d1a8d0e9bfed39c178d9b0",
+   "sealed_in": "b33413e8"
+  },
+  {
+   "path": "results/jdna_learn_step_numpy_ref_v1.json",
+   "blob": "041df84f5e64a5f75914ce778b3c4ac238e605e3",
+   "sealed_in": "e85b8457"
+  },
+  {
+   "path": "results/jdna_learn_stage5c6_qwen15b_val2.json",
+   "blob": "f022576c6e61ecf9d6fe76d12c9bc9b015080298",
+   "sealed_in": "230634e4"
+  },
+  {
+   "path": "results/jdna_learn_stage5c7_qwen15b_val2.json",
+   "blob": "f14e05ad2202378779faf1b20df13c65ada29a27",
+   "sealed_in": "267f1851"
+  },
+  {
+   "path": "results/jdna_learn_stage5c8_qwen15b_val2.json",
+   "blob": "36df14342a85dc4a38a8e1a4021cd3e1cbfb1e9d",
+   "sealed_in": "a7963363"
+  },
+  {
+   "path": "results/jdna_learn_stage5c9_xl_decomp_val3.json",
+   "blob": "4099130764cdfbaeb51d39af472ee6b95c9564d1",
+   "sealed_in": "a3aab7a7"
+  },
+  {
+   "path": "results/jdna_learn_stage5c10a_qwen15b_l6_val3.json",
+   "blob": "308aa79aa4419e733c8c4c7fab9b73880dc1e54c",
+   "sealed_in": "c6b5f954"
+  },
+  {
+   "path": "results/jdna_learn_stage5c10b_qwen3b_val3.json",
+   "blob": "b55dd0d5829919754129baed6bb1f217211b2d2a",
+   "sealed_in": "2dd3cdca"
+  },
+  {
+   "path": "results/jdna_learn_stage5c11a_qwen15b_val4.json",
+   "blob": "5e057676f46f94c292f21c1c930bbefd6dc5e9fb",
+   "sealed_in": "359b2a64"
+  },
+  {
+   "path": "results/jdna_learn_stage5c11b_qwen3b_val4.json",
+   "blob": "79f623280a0bed64de45c62e9b43978f0eea4a1f",
+   "sealed_in": "359b2a64"
+  },
+  {
+   "path": "results/jdna_learn_stage6a_causal_shift_assay_v1.json",
+   "blob": "30610037cbedd9676cb76e810ad61e3f9bfdee60",
+   "sealed_in": "b7bcf1fc"
+  },
+  {
+   "path": "results/jdna_learn_stage6b_mechanism_dev_v1.json",
+   "blob": "05609247e3c191ee99c4d48940ddd9b4506800c6",
+   "sealed_in": "10b3961d"
+  },
+  {
+   "path": "results/jdna_learn_stage6c_nonconvex_po_v1.json",
+   "blob": "ecf0d851a7c8ae5f7fd6045014a1402704252d32",
+   "sealed_in": "8ed50398"
+  },
+  {
+   "path": "results/jdna_learn_stage6d_credit_assignment_v1.json",
+   "blob": "586472ed55c5feb7b5f9000cd71f9905866ede98",
+   "sealed_in": "7fc50e6d"
+  },
+  {
+   "path": "results/jdna_learn_stage6e_jacobian_eligibility_v1.json",
+   "blob": "c66c264e85c7131b121d8f9b06de84c2f5491439",
+   "sealed_in": "8cc4481a"
   }
  ]
 }

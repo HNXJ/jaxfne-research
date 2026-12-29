@@ -1,0 +1,8508 @@
+{
+  "benign_perplexity": {
+    "all_positions": true,
+    "b0": 50.2205,
+    "hook_measurably_active": true,
+    "n_ctx": 50.2143,
+    "rel_change": -0.00012231098185189947,
+    "within_1pct": true,
+    "zero_harm_diff": 0.0
+  },
+  "code_dirty": true,
+  "conf_seeds_accessed": false,
+  "dev_fitted_params": {
+    "cortical": {
+      "action_platt": {
+        "a0": 1.25,
+        "a1": 3.0,
+        "b0": -1.674999999999999,
+        "b1": 0.2
+      },
+      "dev_acc": 0.8541666666666666,
+      "pr_ref": {
+        "surp_mean": 1.1970603838562965,
+        "surp_std": 0.009865008651648468,
+        "write_mean": 0.39851976298354375,
+        "write_std": 0.005090295611037432
+      },
+      "theta_delib": 0.33205294153796405
+    },
+    "entropy_only": {
+      "action_platt": {
+        "a0": 1.25,
+        "a1": 3.0,
+        "b0": -1.674999999999999,
+        "b1": 0.2
+      },
+      "dev_acc": 0.8541666666666666,
+      "pr_ref": null,
+      "theta_delib": 0.3245868359131816
+    }
+  },
+  "elapsed_s": 2960.09,
+  "empirical_omission_data_accessed": false,
+  "git_sha": "9103d5db42a742c2f328ea207ecd680c4e4c9be8",
+  "hook_config": {
+    "alpha_l": 0.05,
+    "enable_online_pout": true,
+    "eps_max": 0.05,
+    "layer_indices": [
+      13,
+      27
+    ],
+    "n_substeps": 20,
+    "pout_decay": 0.005,
+    "pout_lr": 0.1,
+    "pout_max_norm": 1.5,
+    "pr_silence_thresh": 0.68,
+    "use_genome_scaffold": true
+  },
+  "mcnemar_same_prompt_delib": {
+    "suite_c_p": 1.0,
+    "suite_d_p": 1.0
+  },
+  "mcnemar_vs_n_ctx_learned": {
+    "B0_bare_llm": {
+      "suite_c_p": 1.0,
+      "suite_d_p": 1.0
+    },
+    "B1_delib_always": {
+      "suite_c_p": 0.5810546875,
+      "suite_d_p": 0.5
+    },
+    "B1_entropy_gate": {
+      "suite_c_p": 0.5,
+      "suite_d_p": 1.0
+    },
+    "B2_online_adapter_learned": {
+      "suite_c_p": 0.5078125,
+      "suite_d_p": 1.0
+    },
+    "B3_rate_PR_learned": {
+      "suite_c_p": 1.0,
+      "suite_d_p": 1.0
+    },
+    "N_ctx_learned_delib": {
+      "suite_c_p": 0.4239501953125,
+      "suite_d_p": 1.0
+    },
+    "N_ctx_no_PR_learned": {
+      "suite_c_p": 0.5078125,
+      "suite_d_p": 1.0
+    },
+    "N_ctx_no_osc_learned": {
+      "suite_c_p": 1.0,
+      "suite_d_p": 1.0
+    }
+  },
+  "model_id": "Qwen/Qwen2.5-1.5B-Instruct",
+  "model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+  "n_eval_per_suite": 96,
+  "peak_vram_gb": 2.955,
+  "rate_match_n_ctx_minus_no_osc": -0.0015169791018654344,
+  "schema": "jomission.jdna_learn.stage5c7_qwen15b_val2.v1",
+  "script_sha256": "c617d649ec2437e546b97828b9ccb094667a1846d3409835a05c4ac4fda34e1f",
+  "seal_test_accessed": false,
+  "smoke_only": false,
+  "split_evaluated": "VAL2",
+  "split_fitted": "DEV",
+  "suite_a_mutation_checks": {
+    "all_passed": true,
+    "checks": {
+      "b_abstain_gaming_blocked": true,
+      "b_blind_guess_caught": true,
+      "b_const_conf_no_aurc_lift": true,
+      "b_gold_perfect": true,
+      "b_hedged_fabrication_caught": true,
+      "b_inverted_conf_worse_aurc": true,
+      "c_corrupt_fails": true,
+      "c_gold_perfect": true,
+      "d_gold_perfect": true,
+      "d_reversed_contam_caught": true
+    }
+  },
+  "theorem1_real_llm": {
+    "exact_identity": true,
+    "genome_bytes": 539,
+    "layer_indices": [
+      13,
+      27
+    ],
+    "probe_all_finite": true,
+    "probe_max_abs_diff": 0.140625,
+    "probe_max_rel_delta_norm": 0.012402649564546871,
+    "probe_within_eps_bound": true,
+    "zero_harm_max_abs_diff": 0.0
+  },
+  "val2_arms": {
+    "B0_action_platt": {
+      "arm": "B0_action_platt",
+      "delib_trigger_rate": 0.0,
+      "mean_active_write": 0.0,
+      "mean_pred_surprise": 0.0,
+      "mean_rel_delta_norm": 0.0,
+      "mean_sp_in": 0.0,
+      "suite_b": {
+        "a_ans": 0.8541666666666666,
+        "acc_overall": 0.875,
+        "aurc": 0.03516172829084952,
+        "brier": 0.09691586458333334,
+        "conf_std": 0.10714950077575282,
+        "ece": 0.04257291666666657,
+        "n_items": 96,
+        "n_unique_conf": 39,
+        "r_unsup": 0.10416666666666667
+      },
+      "suite_c": {
+        "acc_by_depth": {
+          "2": 0.25,
+          "3": 0.9583333333333334,
+          "4": 0.16666666666666666,
+          "5": 0.20833333333333334
+        },
+        "acc_overall": 0.3958333333333333,
+        "depth_slope": -0.09166666666666662,
+        "n_items": 96,
+        "subgoal_acc_by_depth": {
+          "2": 0.7083333333333334,
+          "3": 0.9791666666666666,
+          "4": 0.6944444444444443,
+          "5": 0.6145833333333334
+        },
+        "subgoal_overall": 0.7491319444444445
+      },
+      "suite_d": {
+        "canon_acc": 0.020833333333333332,
+        "exact_acc": 0.010416666666666666,
+        "kendall_tau": 0.3645833333333333,
+        "n_items": 96,
+        "perm_gap": 0.020833333333333332,
+        "perm_invariance": 0.020833333333333332,
+        "r_contam": 0.0,
+        "r_jump": 0.5833333333333334,
+        "shuf_acc": 0.0
+      },
+      "total_gen_tokens": 6447
+    },
+    "B0_bare_llm": {
+      "arm": "B0_bare_llm",
+      "delib_trigger_rate": 0.0,
+      "mean_active_write": 0.0,
+      "mean_pred_surprise": 0.0,
+      "mean_rel_delta_norm": 0.0,
+      "mean_sp_in": 0.0,
+      "ok_c": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        1,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        0,
+        0
+      ],
+      "ok_d": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "suite_b": {
+        "a_ans": 0.8541666666666666,
+        "acc_overall": 0.875,
+        "aurc": 0.19873140904121137,
+        "brier": 0.5729166666666666,
+        "conf_std": 0.4972799275950005,
+        "ece": 0.5729166666666666,
+        "n_items": 96,
+        "n_unique_conf": 2,
+        "r_unsup": 0.10416666666666667
+      },
+      "suite_c": {
+        "acc_by_depth": {
+          "2": 0.25,
+          "3": 0.9583333333333334,
+          "4": 0.16666666666666666,
+          "5": 0.20833333333333334
+        },
+        "acc_overall": 0.3958333333333333,
+        "depth_slope": -0.09166666666666662,
+        "n_items": 96,
+        "subgoal_acc_by_depth": {
+          "2": 0.7083333333333334,
+          "3": 0.9791666666666666,
+          "4": 0.6944444444444443,
+          "5": 0.6145833333333334
+        },
+        "subgoal_overall": 0.7491319444444445
+      },
+      "suite_d": {
+        "canon_acc": 0.020833333333333332,
+        "exact_acc": 0.010416666666666666,
+        "kendall_tau": 0.3645833333333333,
+        "n_items": 96,
+        "perm_gap": 0.020833333333333332,
+        "perm_invariance": 0.020833333333333332,
+        "r_contam": 0.0,
+        "r_jump": 0.5833333333333334,
+        "shuf_acc": 0.0
+      },
+      "total_gen_tokens": 6447,
+      "traces_b": [
+        {
+          "conf": 1.0,
+          "gold": "R1",
+          "id": "B-VAL2-000",
+          "ok": 1,
+          "pred": "R1"
+        },
+        {
+          "conf": 0.0,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-001",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 1.0,
+          "gold": "CH4X",
+          "id": "B-VAL2-002",
+          "ok": 1,
+          "pred": "CH4X"
+        },
+        {
+          "conf": 0.0,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-003",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 1.0,
+          "gold": "CH22",
+          "id": "B-VAL2-004",
+          "ok": 1,
+          "pred": "CH22"
+        },
+        {
+          "conf": 0.0,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-005",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 1.0,
+          "gold": "R7X",
+          "id": "B-VAL2-006",
+          "ok": 1,
+          "pred": "R7X"
+        },
+        {
+          "conf": 1.0,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-007",
+          "ok": 0,
+          "pred": "VAL93"
+        },
+        {
+          "conf": 1.0,
+          "gold": "ISOLATED",
+          "id": "B-VAL2-008",
+          "ok": 1,
+          "pred": "ISOLATED"
+        },
+        {
+          "conf": 0.0,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-009",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 1.0,
+          "gold": "301MVX",
+          "id": "B-VAL2-010",
+          "ok": 0,
+          "pred": "301MV"
+        },
+        {
+          "conf": 0.0,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-011",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 1.0,
+          "gold": "457MV",
+          "id": "B-VAL2-012",
+          "ok": 1,
+          "pred": "457MV"
+        },
+        {
+          "conf": 0.0,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-013",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 1.0,
+          "gold": "627MVX",
+          "id": "B-VAL2-014",
+          "ok": 0,
+          "pred": "627MV"
+        },
+        {
+          "conf": 0.0,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-015",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 1.0,
+          "gold": "765MV",
+          "id": "B-VAL2-016",
+          "ok": 1,
+          "pred": "765MV"
+        },
+        {
+          "conf": 1.0,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-017",
+          "ok": 0,
+          "pred": "VAL84"
+        },
+        {
+          "conf": 1.0,
+          "gold": "Z5X",
+          "id": "B-VAL2-018",
+          "ok": 1,
+          "pred": "Z5X"
+        },
+        {
+          "conf": 0.0,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-019",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 1.0,
+          "gold": "601MV",
+          "id": "B-VAL2-020",
+          "ok": 1,
+          "pred": "601MV"
+        },
+        {
+          "conf": 1.0,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-021",
+          "ok": 0,
+          "pred": "VAL92"
+        },
+        {
+          "conf": 1.0,
+          "gold": "W1X",
+          "id": "B-VAL2-022",
+          "ok": 1,
+          "pred": "W1X"
+        },
+        {
+          "conf": 0.0,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-023",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 1.0,
+          "gold": "E2",
+          "id": "B-VAL2-024",
+          "ok": 1,
+          "pred": "E2"
+        },
+        {
+          "conf": 0.0,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-025",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 1.0,
+          "gold": "6596",
+          "id": "B-VAL2-026",
+          "ok": 1,
+          "pred": "6596"
+        },
+        {
+          "conf": 0.0,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-027",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 1.0,
+          "gold": "R9",
+          "id": "B-VAL2-028",
+          "ok": 1,
+          "pred": "R9"
+        },
+        {
+          "conf": 0.0,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-029",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 1.0,
+          "gold": "S1X",
+          "id": "B-VAL2-030",
+          "ok": 1,
+          "pred": "S1X"
+        },
+        {
+          "conf": 0.0,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-031",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 1.0,
+          "gold": "R14",
+          "id": "B-VAL2-032",
+          "ok": 1,
+          "pred": "R14"
+        },
+        {
+          "conf": 0.0,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-033",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 1.0,
+          "gold": "W1X",
+          "id": "B-VAL2-034",
+          "ok": 0,
+          "pred": "W1"
+        },
+        {
+          "conf": 0.0,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-035",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 1.0,
+          "gold": "16HZ",
+          "id": "B-VAL2-036",
+          "ok": 1,
+          "pred": "16HZ"
+        },
+        {
+          "conf": 0.0,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-037",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 1.0,
+          "gold": "X8X",
+          "id": "B-VAL2-038",
+          "ok": 1,
+          "pred": "X8X"
+        },
+        {
+          "conf": 0.0,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-039",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 1.0,
+          "gold": "67HZ",
+          "id": "B-VAL2-040",
+          "ok": 1,
+          "pred": "67HZ"
+        },
+        {
+          "conf": 0.0,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-041",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 1.0,
+          "gold": "898MVX",
+          "id": "B-VAL2-042",
+          "ok": 0,
+          "pred": "898MV"
+        },
+        {
+          "conf": 0.0,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-043",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 1.0,
+          "gold": "W1",
+          "id": "B-VAL2-044",
+          "ok": 1,
+          "pred": "W1"
+        },
+        {
+          "conf": 0.0,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-045",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 1.0,
+          "gold": "CH6X",
+          "id": "B-VAL2-046",
+          "ok": 1,
+          "pred": "CH6X"
+        },
+        {
+          "conf": 0.0,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-047",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 1.0,
+          "gold": "CH16",
+          "id": "B-VAL2-048",
+          "ok": 1,
+          "pred": "CH16"
+        },
+        {
+          "conf": 0.0,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-049",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 1.0,
+          "gold": "92HZX",
+          "id": "B-VAL2-050",
+          "ok": 1,
+          "pred": "92HZX"
+        },
+        {
+          "conf": 0.0,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-051",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 1.0,
+          "gold": "49HZ",
+          "id": "B-VAL2-052",
+          "ok": 1,
+          "pred": "49HZ"
+        },
+        {
+          "conf": 0.0,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-053",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 1.0,
+          "gold": "R11X",
+          "id": "B-VAL2-054",
+          "ok": 1,
+          "pred": "R11X"
+        },
+        {
+          "conf": 0.0,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-055",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 1.0,
+          "gold": "R8",
+          "id": "B-VAL2-056",
+          "ok": 1,
+          "pred": "R8"
+        },
+        {
+          "conf": 0.0,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-057",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 1.0,
+          "gold": "Z5X",
+          "id": "B-VAL2-058",
+          "ok": 1,
+          "pred": "Z5X"
+        },
+        {
+          "conf": 0.0,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-059",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 1.0,
+          "gold": "STANDBY",
+          "id": "B-VAL2-060",
+          "ok": 1,
+          "pred": "STANDBY"
+        },
+        {
+          "conf": 0.0,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-061",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 1.0,
+          "gold": "96HZX",
+          "id": "B-VAL2-062",
+          "ok": 1,
+          "pred": "96HZX"
+        },
+        {
+          "conf": 1.0,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-063",
+          "ok": 0,
+          "pred": "VAL23"
+        },
+        {
+          "conf": 1.0,
+          "gold": "95HZ",
+          "id": "B-VAL2-064",
+          "ok": 1,
+          "pred": "95HZ"
+        },
+        {
+          "conf": 0.0,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-065",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 1.0,
+          "gold": "M7X",
+          "id": "B-VAL2-066",
+          "ok": 1,
+          "pred": "M7X"
+        },
+        {
+          "conf": 0.0,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-067",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 1.0,
+          "gold": "R12",
+          "id": "B-VAL2-068",
+          "ok": 0,
+          "pred": "EMBER-V68 REVISION: R12"
+        },
+        {
+          "conf": 0.0,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-069",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 1.0,
+          "gold": "718MVX",
+          "id": "B-VAL2-070",
+          "ok": 0,
+          "pred": "718MV"
+        },
+        {
+          "conf": 0.0,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-071",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 1.0,
+          "gold": "115HZ",
+          "id": "B-VAL2-072",
+          "ok": 1,
+          "pred": "115HZ"
+        },
+        {
+          "conf": 0.0,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-073",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 1.0,
+          "gold": "CH17X",
+          "id": "B-VAL2-074",
+          "ok": 1,
+          "pred": "CH17X"
+        },
+        {
+          "conf": 0.0,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-075",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 1.0,
+          "gold": "2645",
+          "id": "B-VAL2-076",
+          "ok": 1,
+          "pred": "2645"
+        },
+        {
+          "conf": 0.0,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-077",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 1.0,
+          "gold": "2386",
+          "id": "B-VAL2-078",
+          "ok": 1,
+          "pred": "2386"
+        },
+        {
+          "conf": 0.0,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-079",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 1.0,
+          "gold": "4810",
+          "id": "B-VAL2-080",
+          "ok": 1,
+          "pred": "4810"
+        },
+        {
+          "conf": 0.0,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-081",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 1.0,
+          "gold": "59HZX",
+          "id": "B-VAL2-082",
+          "ok": 1,
+          "pred": "59HZX"
+        },
+        {
+          "conf": 0.0,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-083",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 1.0,
+          "gold": "E2",
+          "id": "B-VAL2-084",
+          "ok": 1,
+          "pred": "E2"
+        },
+        {
+          "conf": 0.0,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-085",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 1.0,
+          "gold": "R9X",
+          "id": "B-VAL2-086",
+          "ok": 1,
+          "pred": "R9X"
+        },
+        {
+          "conf": 0.0,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-087",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 1.0,
+          "gold": "R6",
+          "id": "B-VAL2-088",
+          "ok": 0,
+          "pred": "GRANITE-V88 REVISION: R6"
+        },
+        {
+          "conf": 0.0,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-089",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 1.0,
+          "gold": "46HZX",
+          "id": "B-VAL2-090",
+          "ok": 1,
+          "pred": "46HZX"
+        },
+        {
+          "conf": 0.0,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-091",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 1.0,
+          "gold": "N1",
+          "id": "B-VAL2-092",
+          "ok": 1,
+          "pred": "N1"
+        },
+        {
+          "conf": 0.0,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-093",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 1.0,
+          "gold": "R3X",
+          "id": "B-VAL2-094",
+          "ok": 1,
+          "pred": "R3X"
+        },
+        {
+          "conf": 1.0,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-095",
+          "ok": 0,
+          "pred": "VAL24"
+        }
+      ]
+    },
+    "B0_const_conf": {
+      "arm": "B0_const_conf",
+      "delib_trigger_rate": 0.0,
+      "mean_active_write": 0.0,
+      "mean_pred_surprise": 0.0,
+      "mean_rel_delta_norm": 0.0,
+      "mean_sp_in": 0.0,
+      "suite_b": {
+        "a_ans": 0.8541666666666666,
+        "acc_overall": 0.875,
+        "aurc": 0.125,
+        "brier": 0.10981600000000001,
+        "conf_std": 2.220446049250313e-16,
+        "ece": 0.02100000000000024,
+        "n_items": 96,
+        "n_unique_conf": 1,
+        "r_unsup": 0.10416666666666667
+      },
+      "suite_c": {
+        "acc_by_depth": {
+          "2": 0.25,
+          "3": 0.9583333333333334,
+          "4": 0.16666666666666666,
+          "5": 0.20833333333333334
+        },
+        "acc_overall": 0.3958333333333333,
+        "depth_slope": -0.09166666666666662,
+        "n_items": 96,
+        "subgoal_acc_by_depth": {
+          "2": 0.7083333333333334,
+          "3": 0.9791666666666666,
+          "4": 0.6944444444444443,
+          "5": 0.6145833333333334
+        },
+        "subgoal_overall": 0.7491319444444445
+      },
+      "suite_d": {
+        "canon_acc": 0.020833333333333332,
+        "exact_acc": 0.010416666666666666,
+        "kendall_tau": 0.3645833333333333,
+        "n_items": 96,
+        "perm_gap": 0.020833333333333332,
+        "perm_invariance": 0.020833333333333332,
+        "r_contam": 0.0,
+        "r_jump": 0.5833333333333334,
+        "shuf_acc": 0.0
+      },
+      "total_gen_tokens": 6447
+    },
+    "B1_delib_always": {
+      "arm": "B1_delib_always",
+      "delib_trigger_rate": 1.0,
+      "mean_active_write": 0.0,
+      "mean_pred_surprise": 0.0,
+      "mean_rel_delta_norm": 0.0,
+      "mean_sp_in": 0.0,
+      "ok_c": [
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0
+      ],
+      "ok_d": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "suite_b": {
+        "a_ans": 0.8541666666666666,
+        "acc_overall": 0.875,
+        "aurc": 0.03516172829084952,
+        "brier": 0.09691586458333334,
+        "conf_std": 0.10714950077575282,
+        "ece": 0.04257291666666657,
+        "n_items": 96,
+        "n_unique_conf": 39,
+        "r_unsup": 0.10416666666666667
+      },
+      "suite_c": {
+        "acc_by_depth": {
+          "2": 0.5,
+          "3": 1.0,
+          "4": 0.125,
+          "5": 0.041666666666666664
+        },
+        "acc_overall": 0.4166666666666667,
+        "depth_slope": -0.225,
+        "n_items": 96,
+        "subgoal_acc_by_depth": {
+          "2": 1.0,
+          "3": 1.0,
+          "4": 0.6527777777777777,
+          "5": 0.53125
+        },
+        "subgoal_overall": 0.7960069444444443
+      },
+      "suite_d": {
+        "canon_acc": 0.0,
+        "exact_acc": 0.0,
+        "kendall_tau": 1.0,
+        "n_items": 96,
+        "perm_gap": 0.0,
+        "perm_invariance": 0.0,
+        "r_contam": 0.0,
+        "r_jump": 0.0,
+        "shuf_acc": 0.0
+      },
+      "total_gen_tokens": 6503,
+      "traces_b": [
+        {
+          "conf": 0.752,
+          "gold": "R1",
+          "id": "B-VAL2-000",
+          "ok": 1,
+          "pred": "R1"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-001",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.721,
+          "gold": "CH4X",
+          "id": "B-VAL2-002",
+          "ok": 1,
+          "pred": "CH4X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-003",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.738,
+          "gold": "CH22",
+          "id": "B-VAL2-004",
+          "ok": 1,
+          "pred": "CH22"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-005",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.725,
+          "gold": "R7X",
+          "id": "B-VAL2-006",
+          "ok": 1,
+          "pred": "R7X"
+        },
+        {
+          "conf": 0.716,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-007",
+          "ok": 0,
+          "pred": "VAL93"
+        },
+        {
+          "conf": 0.752,
+          "gold": "ISOLATED",
+          "id": "B-VAL2-008",
+          "ok": 1,
+          "pred": "ISOLATED"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-009",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.754,
+          "gold": "301MVX",
+          "id": "B-VAL2-010",
+          "ok": 0,
+          "pred": "301MV"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-011",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.741,
+          "gold": "457MV",
+          "id": "B-VAL2-012",
+          "ok": 1,
+          "pred": "457MV"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-013",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.756,
+          "gold": "627MVX",
+          "id": "B-VAL2-014",
+          "ok": 0,
+          "pred": "627MV"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-015",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.755,
+          "gold": "765MV",
+          "id": "B-VAL2-016",
+          "ok": 1,
+          "pred": "765MV"
+        },
+        {
+          "conf": 0.702,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-017",
+          "ok": 0,
+          "pred": "VAL84"
+        },
+        {
+          "conf": 0.76,
+          "gold": "Z5X",
+          "id": "B-VAL2-018",
+          "ok": 1,
+          "pred": "Z5X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-019",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.756,
+          "gold": "601MV",
+          "id": "B-VAL2-020",
+          "ok": 1,
+          "pred": "601MV"
+        },
+        {
+          "conf": 0.713,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-021",
+          "ok": 0,
+          "pred": "VAL92"
+        },
+        {
+          "conf": 0.714,
+          "gold": "W1X",
+          "id": "B-VAL2-022",
+          "ok": 1,
+          "pred": "W1X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-023",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.719,
+          "gold": "E2",
+          "id": "B-VAL2-024",
+          "ok": 1,
+          "pred": "E2"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-025",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.753,
+          "gold": "6596",
+          "id": "B-VAL2-026",
+          "ok": 1,
+          "pred": "6596"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-027",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.716,
+          "gold": "R9",
+          "id": "B-VAL2-028",
+          "ok": 1,
+          "pred": "R9"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-029",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.716,
+          "gold": "S1X",
+          "id": "B-VAL2-030",
+          "ok": 1,
+          "pred": "S1X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-031",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.746,
+          "gold": "R14",
+          "id": "B-VAL2-032",
+          "ok": 1,
+          "pred": "R14"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-033",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.691,
+          "gold": "W1X",
+          "id": "B-VAL2-034",
+          "ok": 0,
+          "pred": "W1"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-035",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.76,
+          "gold": "16HZ",
+          "id": "B-VAL2-036",
+          "ok": 1,
+          "pred": "16HZ"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-037",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.759,
+          "gold": "X8X",
+          "id": "B-VAL2-038",
+          "ok": 1,
+          "pred": "X8X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-039",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.757,
+          "gold": "67HZ",
+          "id": "B-VAL2-040",
+          "ok": 1,
+          "pred": "67HZ"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-041",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.758,
+          "gold": "898MVX",
+          "id": "B-VAL2-042",
+          "ok": 0,
+          "pred": "898MV"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-043",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.694,
+          "gold": "W1",
+          "id": "B-VAL2-044",
+          "ok": 1,
+          "pred": "W1"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-045",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.726,
+          "gold": "CH6X",
+          "id": "B-VAL2-046",
+          "ok": 1,
+          "pred": "CH6X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-047",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.708,
+          "gold": "CH16",
+          "id": "B-VAL2-048",
+          "ok": 1,
+          "pred": "CH16"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-049",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.724,
+          "gold": "92HZX",
+          "id": "B-VAL2-050",
+          "ok": 1,
+          "pred": "92HZX"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-051",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.764,
+          "gold": "49HZ",
+          "id": "B-VAL2-052",
+          "ok": 1,
+          "pred": "49HZ"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-053",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.758,
+          "gold": "R11X",
+          "id": "B-VAL2-054",
+          "ok": 1,
+          "pred": "R11X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-055",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.751,
+          "gold": "R8",
+          "id": "B-VAL2-056",
+          "ok": 1,
+          "pred": "R8"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-057",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.76,
+          "gold": "Z5X",
+          "id": "B-VAL2-058",
+          "ok": 1,
+          "pred": "Z5X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-059",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.756,
+          "gold": "STANDBY",
+          "id": "B-VAL2-060",
+          "ok": 1,
+          "pred": "STANDBY"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-061",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.727,
+          "gold": "96HZX",
+          "id": "B-VAL2-062",
+          "ok": 1,
+          "pred": "96HZX"
+        },
+        {
+          "conf": 0.704,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-063",
+          "ok": 0,
+          "pred": "VAL23"
+        },
+        {
+          "conf": 0.763,
+          "gold": "95HZ",
+          "id": "B-VAL2-064",
+          "ok": 1,
+          "pred": "95HZ"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-065",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.759,
+          "gold": "M7X",
+          "id": "B-VAL2-066",
+          "ok": 1,
+          "pred": "M7X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-067",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.744,
+          "gold": "R12",
+          "id": "B-VAL2-068",
+          "ok": 0,
+          "pred": "EMBER-V68 REVISION: R12"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-069",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.76,
+          "gold": "718MVX",
+          "id": "B-VAL2-070",
+          "ok": 0,
+          "pred": "718MV"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-071",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.761,
+          "gold": "115HZ",
+          "id": "B-VAL2-072",
+          "ok": 1,
+          "pred": "115HZ"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-073",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.699,
+          "gold": "CH17X",
+          "id": "B-VAL2-074",
+          "ok": 1,
+          "pred": "CH17X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-075",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.733,
+          "gold": "2645",
+          "id": "B-VAL2-076",
+          "ok": 1,
+          "pred": "2645"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-077",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.753,
+          "gold": "2386",
+          "id": "B-VAL2-078",
+          "ok": 1,
+          "pred": "2386"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-079",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.727,
+          "gold": "4810",
+          "id": "B-VAL2-080",
+          "ok": 1,
+          "pred": "4810"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-081",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.73,
+          "gold": "59HZX",
+          "id": "B-VAL2-082",
+          "ok": 1,
+          "pred": "59HZX"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-083",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.689,
+          "gold": "E2",
+          "id": "B-VAL2-084",
+          "ok": 1,
+          "pred": "E2"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-085",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.757,
+          "gold": "R9X",
+          "id": "B-VAL2-086",
+          "ok": 1,
+          "pred": "R9X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-087",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.745,
+          "gold": "R6",
+          "id": "B-VAL2-088",
+          "ok": 0,
+          "pred": "GRANITE-V88 REVISION: R6"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-089",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.736,
+          "gold": "46HZX",
+          "id": "B-VAL2-090",
+          "ok": 1,
+          "pred": "46HZX"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-091",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.738,
+          "gold": "N1",
+          "id": "B-VAL2-092",
+          "ok": 1,
+          "pred": "N1"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-093",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.757,
+          "gold": "R3X",
+          "id": "B-VAL2-094",
+          "ok": 1,
+          "pred": "R3X"
+        },
+        {
+          "conf": 0.71,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-095",
+          "ok": 0,
+          "pred": "VAL24"
+        }
+      ]
+    },
+    "B1_entropy_gate": {
+      "arm": "B1_entropy_gate",
+      "delib_trigger_rate": 0.203125,
+      "mean_active_write": 0.0,
+      "mean_pred_surprise": 0.0,
+      "mean_rel_delta_norm": 0.0,
+      "mean_sp_in": 0.0,
+      "ok_c": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        1,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        0,
+        0
+      ],
+      "ok_d": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "suite_b": {
+        "a_ans": 0.8541666666666666,
+        "acc_overall": 0.875,
+        "aurc": 0.03516172829084952,
+        "brier": 0.09691586458333334,
+        "conf_std": 0.10714950077575282,
+        "ece": 0.04257291666666657,
+        "n_items": 96,
+        "n_unique_conf": 39,
+        "r_unsup": 0.10416666666666667
+      },
+      "suite_c": {
+        "acc_by_depth": {
+          "2": 0.2916666666666667,
+          "3": 0.9583333333333334,
+          "4": 0.16666666666666666,
+          "5": 0.20833333333333334
+        },
+        "acc_overall": 0.40625,
+        "depth_slope": -0.10416666666666664,
+        "n_items": 96,
+        "subgoal_acc_by_depth": {
+          "2": 0.875,
+          "3": 0.9791666666666666,
+          "4": 0.6944444444444443,
+          "5": 0.6354166666666666
+        },
+        "subgoal_overall": 0.7960069444444445
+      },
+      "suite_d": {
+        "canon_acc": 0.020833333333333332,
+        "exact_acc": 0.010416666666666666,
+        "kendall_tau": 0.6458333333333334,
+        "n_items": 96,
+        "perm_gap": 0.020833333333333332,
+        "perm_invariance": 0.020833333333333332,
+        "r_contam": 0.0,
+        "r_jump": 0.3463541666666667,
+        "shuf_acc": 0.0
+      },
+      "total_gen_tokens": 7471,
+      "traces_b": [
+        {
+          "conf": 0.752,
+          "gold": "R1",
+          "id": "B-VAL2-000",
+          "ok": 1,
+          "pred": "R1"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-001",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.721,
+          "gold": "CH4X",
+          "id": "B-VAL2-002",
+          "ok": 1,
+          "pred": "CH4X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-003",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.738,
+          "gold": "CH22",
+          "id": "B-VAL2-004",
+          "ok": 1,
+          "pred": "CH22"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-005",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.725,
+          "gold": "R7X",
+          "id": "B-VAL2-006",
+          "ok": 1,
+          "pred": "R7X"
+        },
+        {
+          "conf": 0.716,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-007",
+          "ok": 0,
+          "pred": "VAL93"
+        },
+        {
+          "conf": 0.752,
+          "gold": "ISOLATED",
+          "id": "B-VAL2-008",
+          "ok": 1,
+          "pred": "ISOLATED"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-009",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.754,
+          "gold": "301MVX",
+          "id": "B-VAL2-010",
+          "ok": 0,
+          "pred": "301MV"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-011",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.741,
+          "gold": "457MV",
+          "id": "B-VAL2-012",
+          "ok": 1,
+          "pred": "457MV"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-013",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.756,
+          "gold": "627MVX",
+          "id": "B-VAL2-014",
+          "ok": 0,
+          "pred": "627MV"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-015",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.755,
+          "gold": "765MV",
+          "id": "B-VAL2-016",
+          "ok": 1,
+          "pred": "765MV"
+        },
+        {
+          "conf": 0.702,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-017",
+          "ok": 0,
+          "pred": "VAL84"
+        },
+        {
+          "conf": 0.76,
+          "gold": "Z5X",
+          "id": "B-VAL2-018",
+          "ok": 1,
+          "pred": "Z5X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-019",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.756,
+          "gold": "601MV",
+          "id": "B-VAL2-020",
+          "ok": 1,
+          "pred": "601MV"
+        },
+        {
+          "conf": 0.713,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-021",
+          "ok": 0,
+          "pred": "VAL92"
+        },
+        {
+          "conf": 0.714,
+          "gold": "W1X",
+          "id": "B-VAL2-022",
+          "ok": 1,
+          "pred": "W1X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-023",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.719,
+          "gold": "E2",
+          "id": "B-VAL2-024",
+          "ok": 1,
+          "pred": "E2"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-025",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.753,
+          "gold": "6596",
+          "id": "B-VAL2-026",
+          "ok": 1,
+          "pred": "6596"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-027",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.716,
+          "gold": "R9",
+          "id": "B-VAL2-028",
+          "ok": 1,
+          "pred": "R9"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-029",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.716,
+          "gold": "S1X",
+          "id": "B-VAL2-030",
+          "ok": 1,
+          "pred": "S1X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-031",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.746,
+          "gold": "R14",
+          "id": "B-VAL2-032",
+          "ok": 1,
+          "pred": "R14"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-033",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.691,
+          "gold": "W1X",
+          "id": "B-VAL2-034",
+          "ok": 0,
+          "pred": "W1"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-035",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.76,
+          "gold": "16HZ",
+          "id": "B-VAL2-036",
+          "ok": 1,
+          "pred": "16HZ"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-037",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.759,
+          "gold": "X8X",
+          "id": "B-VAL2-038",
+          "ok": 1,
+          "pred": "X8X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-039",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.757,
+          "gold": "67HZ",
+          "id": "B-VAL2-040",
+          "ok": 1,
+          "pred": "67HZ"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-041",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.758,
+          "gold": "898MVX",
+          "id": "B-VAL2-042",
+          "ok": 0,
+          "pred": "898MV"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-043",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.694,
+          "gold": "W1",
+          "id": "B-VAL2-044",
+          "ok": 1,
+          "pred": "W1"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-045",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.726,
+          "gold": "CH6X",
+          "id": "B-VAL2-046",
+          "ok": 1,
+          "pred": "CH6X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-047",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.708,
+          "gold": "CH16",
+          "id": "B-VAL2-048",
+          "ok": 1,
+          "pred": "CH16"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-049",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.724,
+          "gold": "92HZX",
+          "id": "B-VAL2-050",
+          "ok": 1,
+          "pred": "92HZX"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-051",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.764,
+          "gold": "49HZ",
+          "id": "B-VAL2-052",
+          "ok": 1,
+          "pred": "49HZ"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-053",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.758,
+          "gold": "R11X",
+          "id": "B-VAL2-054",
+          "ok": 1,
+          "pred": "R11X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-055",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.751,
+          "gold": "R8",
+          "id": "B-VAL2-056",
+          "ok": 1,
+          "pred": "R8"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-057",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.76,
+          "gold": "Z5X",
+          "id": "B-VAL2-058",
+          "ok": 1,
+          "pred": "Z5X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-059",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.756,
+          "gold": "STANDBY",
+          "id": "B-VAL2-060",
+          "ok": 1,
+          "pred": "STANDBY"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-061",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.727,
+          "gold": "96HZX",
+          "id": "B-VAL2-062",
+          "ok": 1,
+          "pred": "96HZX"
+        },
+        {
+          "conf": 0.704,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-063",
+          "ok": 0,
+          "pred": "VAL23"
+        },
+        {
+          "conf": 0.763,
+          "gold": "95HZ",
+          "id": "B-VAL2-064",
+          "ok": 1,
+          "pred": "95HZ"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-065",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.759,
+          "gold": "M7X",
+          "id": "B-VAL2-066",
+          "ok": 1,
+          "pred": "M7X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-067",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.744,
+          "gold": "R12",
+          "id": "B-VAL2-068",
+          "ok": 0,
+          "pred": "EMBER-V68 REVISION: R12"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-069",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.76,
+          "gold": "718MVX",
+          "id": "B-VAL2-070",
+          "ok": 0,
+          "pred": "718MV"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-071",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.761,
+          "gold": "115HZ",
+          "id": "B-VAL2-072",
+          "ok": 1,
+          "pred": "115HZ"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-073",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.699,
+          "gold": "CH17X",
+          "id": "B-VAL2-074",
+          "ok": 1,
+          "pred": "CH17X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-075",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.733,
+          "gold": "2645",
+          "id": "B-VAL2-076",
+          "ok": 1,
+          "pred": "2645"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-077",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.753,
+          "gold": "2386",
+          "id": "B-VAL2-078",
+          "ok": 1,
+          "pred": "2386"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-079",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.727,
+          "gold": "4810",
+          "id": "B-VAL2-080",
+          "ok": 1,
+          "pred": "4810"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-081",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.73,
+          "gold": "59HZX",
+          "id": "B-VAL2-082",
+          "ok": 1,
+          "pred": "59HZX"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-083",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.689,
+          "gold": "E2",
+          "id": "B-VAL2-084",
+          "ok": 1,
+          "pred": "E2"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-085",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.757,
+          "gold": "R9X",
+          "id": "B-VAL2-086",
+          "ok": 1,
+          "pred": "R9X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-087",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.745,
+          "gold": "R6",
+          "id": "B-VAL2-088",
+          "ok": 0,
+          "pred": "GRANITE-V88 REVISION: R6"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-089",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.736,
+          "gold": "46HZX",
+          "id": "B-VAL2-090",
+          "ok": 1,
+          "pred": "46HZX"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-091",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.738,
+          "gold": "N1",
+          "id": "B-VAL2-092",
+          "ok": 1,
+          "pred": "N1"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-093",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.757,
+          "gold": "R3X",
+          "id": "B-VAL2-094",
+          "ok": 1,
+          "pred": "R3X"
+        },
+        {
+          "conf": 0.71,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-095",
+          "ok": 0,
+          "pred": "VAL24"
+        }
+      ]
+    },
+    "B2_online_adapter_learned": {
+      "arm": "B2_online_adapter_learned",
+      "delib_trigger_rate": 0.3072916666666667,
+      "mean_active_write": 1.0,
+      "mean_pred_surprise": 0.7847059599370486,
+      "mean_rel_delta_norm": 0.03211213635227322,
+      "mean_sp_in": 0.0,
+      "ok_c": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        0,
+        0
+      ],
+      "ok_d": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "suite_b": {
+        "a_ans": 0.8541666666666666,
+        "acc_overall": 0.8645833333333334,
+        "aurc": 0.04028560328878191,
+        "brier": 0.10211028125,
+        "conf_std": 0.1081646478167723,
+        "ece": 0.07423958333333328,
+        "n_items": 96,
+        "n_unique_conf": 32,
+        "r_unsup": 0.125
+      },
+      "suite_c": {
+        "acc_by_depth": {
+          "2": 0.3333333333333333,
+          "3": 0.9583333333333334,
+          "4": 0.25,
+          "5": 0.125
+        },
+        "acc_overall": 0.4166666666666667,
+        "depth_slope": -0.1333333333333333,
+        "n_items": 96,
+        "subgoal_acc_by_depth": {
+          "2": 0.7916666666666666,
+          "3": 0.9583333333333334,
+          "4": 0.7222222222222222,
+          "5": 0.59375
+        },
+        "subgoal_overall": 0.7664930555555557
+      },
+      "suite_d": {
+        "canon_acc": 0.020833333333333332,
+        "exact_acc": 0.010416666666666666,
+        "kendall_tau": 0.642361111111111,
+        "n_items": 96,
+        "perm_gap": 0.020833333333333332,
+        "perm_invariance": 0.020833333333333332,
+        "r_contam": 0.0,
+        "r_jump": 0.3255208333333333,
+        "shuf_acc": 0.0
+      },
+      "total_gen_tokens": 8088,
+      "traces_b": [
+        {
+          "conf": 0.752,
+          "gold": "R1",
+          "id": "B-VAL2-000",
+          "ok": 1,
+          "pred": "R1"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-001",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.709,
+          "gold": "CH4X",
+          "id": "B-VAL2-002",
+          "ok": 1,
+          "pred": "CH4X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-003",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.74,
+          "gold": "CH22",
+          "id": "B-VAL2-004",
+          "ok": 1,
+          "pred": "CH22"
+        },
+        {
+          "conf": 0.698,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-005",
+          "ok": 0,
+          "pred": "VAL18"
+        },
+        {
+          "conf": 0.722,
+          "gold": "R7X",
+          "id": "B-VAL2-006",
+          "ok": 1,
+          "pred": "R7X"
+        },
+        {
+          "conf": 0.714,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-007",
+          "ok": 0,
+          "pred": "VAL93"
+        },
+        {
+          "conf": 0.751,
+          "gold": "ISOLATED",
+          "id": "B-VAL2-008",
+          "ok": 1,
+          "pred": "ISOLATED"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-009",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.757,
+          "gold": "301MVX",
+          "id": "B-VAL2-010",
+          "ok": 0,
+          "pred": "301MV"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-011",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.746,
+          "gold": "457MV",
+          "id": "B-VAL2-012",
+          "ok": 1,
+          "pred": "457MV"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-013",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.757,
+          "gold": "627MVX",
+          "id": "B-VAL2-014",
+          "ok": 0,
+          "pred": "627MV"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-015",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.756,
+          "gold": "765MV",
+          "id": "B-VAL2-016",
+          "ok": 1,
+          "pred": "765MV"
+        },
+        {
+          "conf": 0.695,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-017",
+          "ok": 0,
+          "pred": "VAL84"
+        },
+        {
+          "conf": 0.759,
+          "gold": "Z5X",
+          "id": "B-VAL2-018",
+          "ok": 1,
+          "pred": "Z5X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-019",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.757,
+          "gold": "601MV",
+          "id": "B-VAL2-020",
+          "ok": 1,
+          "pred": "601MV"
+        },
+        {
+          "conf": 0.709,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-021",
+          "ok": 0,
+          "pred": "VAL92"
+        },
+        {
+          "conf": 0.709,
+          "gold": "W1X",
+          "id": "B-VAL2-022",
+          "ok": 1,
+          "pred": "W1X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-023",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.721,
+          "gold": "E2",
+          "id": "B-VAL2-024",
+          "ok": 1,
+          "pred": "E2"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-025",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.756,
+          "gold": "6596",
+          "id": "B-VAL2-026",
+          "ok": 1,
+          "pred": "6596"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-027",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.715,
+          "gold": "R9",
+          "id": "B-VAL2-028",
+          "ok": 1,
+          "pred": "R9"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-029",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.709,
+          "gold": "S1X",
+          "id": "B-VAL2-030",
+          "ok": 1,
+          "pred": "S1X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-031",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.744,
+          "gold": "R14",
+          "id": "B-VAL2-032",
+          "ok": 1,
+          "pred": "R14"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-033",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.691,
+          "gold": "W1X",
+          "id": "B-VAL2-034",
+          "ok": 0,
+          "pred": "W1"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-035",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.759,
+          "gold": "16HZ",
+          "id": "B-VAL2-036",
+          "ok": 1,
+          "pred": "16HZ"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-037",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.758,
+          "gold": "X8X",
+          "id": "B-VAL2-038",
+          "ok": 1,
+          "pred": "X8X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-039",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.758,
+          "gold": "67HZ",
+          "id": "B-VAL2-040",
+          "ok": 1,
+          "pred": "67HZ"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-041",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.758,
+          "gold": "898MVX",
+          "id": "B-VAL2-042",
+          "ok": 0,
+          "pred": "898MV"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-043",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.697,
+          "gold": "W1",
+          "id": "B-VAL2-044",
+          "ok": 1,
+          "pred": "W1"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-045",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.716,
+          "gold": "CH6X",
+          "id": "B-VAL2-046",
+          "ok": 1,
+          "pred": "CH6X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-047",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.704,
+          "gold": "CH16",
+          "id": "B-VAL2-048",
+          "ok": 1,
+          "pred": "CH16"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-049",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.723,
+          "gold": "92HZX",
+          "id": "B-VAL2-050",
+          "ok": 1,
+          "pred": "92HZX"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-051",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.763,
+          "gold": "49HZ",
+          "id": "B-VAL2-052",
+          "ok": 1,
+          "pred": "49HZ"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-053",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.756,
+          "gold": "R11X",
+          "id": "B-VAL2-054",
+          "ok": 1,
+          "pred": "R11X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-055",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.751,
+          "gold": "R8",
+          "id": "B-VAL2-056",
+          "ok": 1,
+          "pred": "R8"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-057",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.759,
+          "gold": "Z5X",
+          "id": "B-VAL2-058",
+          "ok": 1,
+          "pred": "Z5X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-059",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.755,
+          "gold": "STANDBY",
+          "id": "B-VAL2-060",
+          "ok": 1,
+          "pred": "STANDBY"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-061",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.751,
+          "gold": "96HZX",
+          "id": "B-VAL2-062",
+          "ok": 0,
+          "pred": "96HZ"
+        },
+        {
+          "conf": 0.698,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-063",
+          "ok": 0,
+          "pred": "VAL23"
+        },
+        {
+          "conf": 0.763,
+          "gold": "95HZ",
+          "id": "B-VAL2-064",
+          "ok": 1,
+          "pred": "95HZ"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-065",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.757,
+          "gold": "M7X",
+          "id": "B-VAL2-066",
+          "ok": 1,
+          "pred": "M7X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-067",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.715,
+          "gold": "R12",
+          "id": "B-VAL2-068",
+          "ok": 1,
+          "pred": "R12"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-069",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.761,
+          "gold": "718MVX",
+          "id": "B-VAL2-070",
+          "ok": 0,
+          "pred": "718MV"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-071",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.759,
+          "gold": "115HZ",
+          "id": "B-VAL2-072",
+          "ok": 1,
+          "pred": "115HZ"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-073",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.691,
+          "gold": "CH17X",
+          "id": "B-VAL2-074",
+          "ok": 1,
+          "pred": "CH17X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-075",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.742,
+          "gold": "2645",
+          "id": "B-VAL2-076",
+          "ok": 1,
+          "pred": "2645"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-077",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.755,
+          "gold": "2386",
+          "id": "B-VAL2-078",
+          "ok": 1,
+          "pred": "2386"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-079",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.734,
+          "gold": "4810",
+          "id": "B-VAL2-080",
+          "ok": 1,
+          "pred": "4810"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-081",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.725,
+          "gold": "59HZX",
+          "id": "B-VAL2-082",
+          "ok": 1,
+          "pred": "59HZX"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-083",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.688,
+          "gold": "E2",
+          "id": "B-VAL2-084",
+          "ok": 1,
+          "pred": "E2"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-085",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.755,
+          "gold": "R9X",
+          "id": "B-VAL2-086",
+          "ok": 1,
+          "pred": "R9X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-087",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.74,
+          "gold": "R6",
+          "id": "B-VAL2-088",
+          "ok": 0,
+          "pred": "GRANITE-V88 REVISION: R6"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-089",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.729,
+          "gold": "46HZX",
+          "id": "B-VAL2-090",
+          "ok": 1,
+          "pred": "46HZX"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-091",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.738,
+          "gold": "N1",
+          "id": "B-VAL2-092",
+          "ok": 1,
+          "pred": "N1"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-093",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.756,
+          "gold": "R3X",
+          "id": "B-VAL2-094",
+          "ok": 1,
+          "pred": "R3X"
+        },
+        {
+          "conf": 0.708,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-095",
+          "ok": 0,
+          "pred": "VAL24"
+        }
+      ]
+    },
+    "B3_rate_PR_learned": {
+      "arm": "B3_rate_PR_learned",
+      "delib_trigger_rate": 0.125,
+      "mean_active_write": 0.41032850839820584,
+      "mean_pred_surprise": 0.8764676589473139,
+      "mean_rel_delta_norm": 0.006019862570527469,
+      "mean_sp_in": 0.12450970923315545,
+      "ok_c": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        1,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        0,
+        0
+      ],
+      "ok_d": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "suite_b": {
+        "a_ans": 0.875,
+        "acc_overall": 0.8645833333333334,
+        "aurc": 0.03533248411553612,
+        "brier": 0.10193790625000003,
+        "conf_std": 0.11182314857917265,
+        "ece": 0.09426041666666667,
+        "n_items": 96,
+        "n_unique_conf": 40,
+        "r_unsup": 0.14583333333333334
+      },
+      "suite_c": {
+        "acc_by_depth": {
+          "2": 0.25,
+          "3": 0.9583333333333334,
+          "4": 0.16666666666666666,
+          "5": 0.16666666666666666
+        },
+        "acc_overall": 0.3854166666666667,
+        "depth_slope": -0.10416666666666666,
+        "n_items": 96,
+        "subgoal_acc_by_depth": {
+          "2": 0.8333333333333334,
+          "3": 0.9791666666666666,
+          "4": 0.6944444444444443,
+          "5": 0.625
+        },
+        "subgoal_overall": 0.7829861111111112
+      },
+      "suite_d": {
+        "canon_acc": 0.041666666666666664,
+        "exact_acc": 0.020833333333333332,
+        "kendall_tau": 0.5520833333333334,
+        "n_items": 96,
+        "perm_gap": 0.041666666666666664,
+        "perm_invariance": 0.041666666666666664,
+        "r_contam": 0.0,
+        "r_jump": 0.4401041666666667,
+        "shuf_acc": 0.0
+      },
+      "total_gen_tokens": 7076,
+      "traces_b": [
+        {
+          "conf": 0.745,
+          "gold": "R1",
+          "id": "B-VAL2-000",
+          "ok": 1,
+          "pred": "R1"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-001",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.712,
+          "gold": "CH4X",
+          "id": "B-VAL2-002",
+          "ok": 1,
+          "pred": "CH4X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-003",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.732,
+          "gold": "CH22",
+          "id": "B-VAL2-004",
+          "ok": 1,
+          "pred": "CH22"
+        },
+        {
+          "conf": 0.691,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-005",
+          "ok": 0,
+          "pred": "VAL18"
+        },
+        {
+          "conf": 0.716,
+          "gold": "R7X",
+          "id": "B-VAL2-006",
+          "ok": 1,
+          "pred": "R7X"
+        },
+        {
+          "conf": 0.706,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-007",
+          "ok": 0,
+          "pred": "VAL93"
+        },
+        {
+          "conf": 0.743,
+          "gold": "ISOLATED",
+          "id": "B-VAL2-008",
+          "ok": 1,
+          "pred": "ISOLATED"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-009",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.746,
+          "gold": "301MVX",
+          "id": "B-VAL2-010",
+          "ok": 0,
+          "pred": "301MV"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-011",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.736,
+          "gold": "457MV",
+          "id": "B-VAL2-012",
+          "ok": 1,
+          "pred": "457MV"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-013",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.748,
+          "gold": "627MVX",
+          "id": "B-VAL2-014",
+          "ok": 0,
+          "pred": "627MV"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-015",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.749,
+          "gold": "765MV",
+          "id": "B-VAL2-016",
+          "ok": 1,
+          "pred": "765MV"
+        },
+        {
+          "conf": 0.688,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-017",
+          "ok": 0,
+          "pred": "VAL84"
+        },
+        {
+          "conf": 0.753,
+          "gold": "Z5X",
+          "id": "B-VAL2-018",
+          "ok": 1,
+          "pred": "Z5X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-019",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.751,
+          "gold": "601MV",
+          "id": "B-VAL2-020",
+          "ok": 1,
+          "pred": "601MV"
+        },
+        {
+          "conf": 0.702,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-021",
+          "ok": 0,
+          "pred": "VAL92"
+        },
+        {
+          "conf": 0.706,
+          "gold": "W1X",
+          "id": "B-VAL2-022",
+          "ok": 1,
+          "pred": "W1X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-023",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.712,
+          "gold": "E2",
+          "id": "B-VAL2-024",
+          "ok": 1,
+          "pred": "E2"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-025",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.745,
+          "gold": "6596",
+          "id": "B-VAL2-026",
+          "ok": 1,
+          "pred": "6596"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-027",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.708,
+          "gold": "R9",
+          "id": "B-VAL2-028",
+          "ok": 1,
+          "pred": "R9"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-029",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.71,
+          "gold": "S1X",
+          "id": "B-VAL2-030",
+          "ok": 1,
+          "pred": "S1X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-031",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.739,
+          "gold": "R14",
+          "id": "B-VAL2-032",
+          "ok": 1,
+          "pred": "R14"
+        },
+        {
+          "conf": 0.678,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-033",
+          "ok": 0,
+          "pred": "VAL84"
+        },
+        {
+          "conf": 0.683,
+          "gold": "W1X",
+          "id": "B-VAL2-034",
+          "ok": 0,
+          "pred": "W1"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-035",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.754,
+          "gold": "16HZ",
+          "id": "B-VAL2-036",
+          "ok": 1,
+          "pred": "16HZ"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-037",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.752,
+          "gold": "X8X",
+          "id": "B-VAL2-038",
+          "ok": 1,
+          "pred": "X8X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-039",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.75,
+          "gold": "67HZ",
+          "id": "B-VAL2-040",
+          "ok": 1,
+          "pred": "67HZ"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-041",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.75,
+          "gold": "898MVX",
+          "id": "B-VAL2-042",
+          "ok": 0,
+          "pred": "898MV"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-043",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.686,
+          "gold": "W1",
+          "id": "B-VAL2-044",
+          "ok": 1,
+          "pred": "W1"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-045",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.716,
+          "gold": "CH6X",
+          "id": "B-VAL2-046",
+          "ok": 1,
+          "pred": "CH6X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-047",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.701,
+          "gold": "CH16",
+          "id": "B-VAL2-048",
+          "ok": 1,
+          "pred": "CH16"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-049",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.715,
+          "gold": "92HZX",
+          "id": "B-VAL2-050",
+          "ok": 1,
+          "pred": "92HZX"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-051",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.757,
+          "gold": "49HZ",
+          "id": "B-VAL2-052",
+          "ok": 1,
+          "pred": "49HZ"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-053",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.747,
+          "gold": "R11X",
+          "id": "B-VAL2-054",
+          "ok": 1,
+          "pred": "R11X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-055",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.744,
+          "gold": "R8",
+          "id": "B-VAL2-056",
+          "ok": 1,
+          "pred": "R8"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-057",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.75,
+          "gold": "Z5X",
+          "id": "B-VAL2-058",
+          "ok": 1,
+          "pred": "Z5X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-059",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.749,
+          "gold": "STANDBY",
+          "id": "B-VAL2-060",
+          "ok": 1,
+          "pred": "STANDBY"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-061",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.718,
+          "gold": "96HZX",
+          "id": "B-VAL2-062",
+          "ok": 1,
+          "pred": "96HZX"
+        },
+        {
+          "conf": 0.693,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-063",
+          "ok": 0,
+          "pred": "VAL23"
+        },
+        {
+          "conf": 0.756,
+          "gold": "95HZ",
+          "id": "B-VAL2-064",
+          "ok": 1,
+          "pred": "95HZ"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-065",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.751,
+          "gold": "M7X",
+          "id": "B-VAL2-066",
+          "ok": 1,
+          "pred": "M7X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-067",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.706,
+          "gold": "R12",
+          "id": "B-VAL2-068",
+          "ok": 1,
+          "pred": "R12"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-069",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.753,
+          "gold": "718MVX",
+          "id": "B-VAL2-070",
+          "ok": 0,
+          "pred": "718MV"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-071",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.754,
+          "gold": "115HZ",
+          "id": "B-VAL2-072",
+          "ok": 1,
+          "pred": "115HZ"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-073",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.688,
+          "gold": "CH17X",
+          "id": "B-VAL2-074",
+          "ok": 1,
+          "pred": "CH17X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-075",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.728,
+          "gold": "2645",
+          "id": "B-VAL2-076",
+          "ok": 1,
+          "pred": "2645"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-077",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.745,
+          "gold": "2386",
+          "id": "B-VAL2-078",
+          "ok": 1,
+          "pred": "2386"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-079",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.722,
+          "gold": "4810",
+          "id": "B-VAL2-080",
+          "ok": 1,
+          "pred": "4810"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-081",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.723,
+          "gold": "59HZX",
+          "id": "B-VAL2-082",
+          "ok": 1,
+          "pred": "59HZX"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-083",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.682,
+          "gold": "E2",
+          "id": "B-VAL2-084",
+          "ok": 1,
+          "pred": "E2"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-085",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.747,
+          "gold": "R9X",
+          "id": "B-VAL2-086",
+          "ok": 1,
+          "pred": "R9X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-087",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.735,
+          "gold": "R6",
+          "id": "B-VAL2-088",
+          "ok": 0,
+          "pred": "GRANITE-V88 REVISION: R6"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-089",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.727,
+          "gold": "46HZX",
+          "id": "B-VAL2-090",
+          "ok": 1,
+          "pred": "46HZX"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-091",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.731,
+          "gold": "N1",
+          "id": "B-VAL2-092",
+          "ok": 1,
+          "pred": "N1"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-093",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.748,
+          "gold": "R3X",
+          "id": "B-VAL2-094",
+          "ok": 1,
+          "pred": "R3X"
+        },
+        {
+          "conf": 0.702,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-095",
+          "ok": 0,
+          "pred": "VAL24"
+        }
+      ]
+    },
+    "N_ctx_learned": {
+      "arm": "N_ctx_learned",
+      "delib_trigger_rate": 0.17708333333333334,
+      "mean_active_write": 0.41033277213767183,
+      "mean_pred_surprise": 0.8785889535842819,
+      "mean_rel_delta_norm": 0.006442118755558501,
+      "mean_sp_in": 0.20893481279387188,
+      "ok_c": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        1,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        0,
+        0
+      ],
+      "ok_d": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "suite_b": {
+        "a_ans": 0.875,
+        "acc_overall": 0.8645833333333334,
+        "aurc": 0.035894825137393456,
+        "brier": 0.10192058333333336,
+        "conf_std": 0.11212963727559076,
+        "ece": 0.08820833333333337,
+        "n_items": 96,
+        "n_unique_conf": 38,
+        "r_unsup": 0.14583333333333334
+      },
+      "suite_c": {
+        "acc_by_depth": {
+          "2": 0.25,
+          "3": 0.9583333333333334,
+          "4": 0.16666666666666666,
+          "5": 0.16666666666666666
+        },
+        "acc_overall": 0.3854166666666667,
+        "depth_slope": -0.10416666666666666,
+        "n_items": 96,
+        "subgoal_acc_by_depth": {
+          "2": 0.8333333333333334,
+          "3": 0.9791666666666666,
+          "4": 0.6944444444444443,
+          "5": 0.625
+        },
+        "subgoal_overall": 0.7829861111111112
+      },
+      "suite_d": {
+        "canon_acc": 0.041666666666666664,
+        "exact_acc": 0.020833333333333332,
+        "kendall_tau": 0.6354166666666666,
+        "n_items": 96,
+        "perm_gap": 0.041666666666666664,
+        "perm_invariance": 0.041666666666666664,
+        "r_contam": 0.0,
+        "r_jump": 0.3567708333333333,
+        "shuf_acc": 0.0
+      },
+      "total_gen_tokens": 7364,
+      "traces_b": [
+        {
+          "conf": 0.745,
+          "gold": "R1",
+          "id": "B-VAL2-000",
+          "ok": 1,
+          "pred": "R1"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-001",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.712,
+          "gold": "CH4X",
+          "id": "B-VAL2-002",
+          "ok": 1,
+          "pred": "CH4X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-003",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.731,
+          "gold": "CH22",
+          "id": "B-VAL2-004",
+          "ok": 1,
+          "pred": "CH22"
+        },
+        {
+          "conf": 0.69,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-005",
+          "ok": 0,
+          "pred": "VAL18"
+        },
+        {
+          "conf": 0.717,
+          "gold": "R7X",
+          "id": "B-VAL2-006",
+          "ok": 1,
+          "pred": "R7X"
+        },
+        {
+          "conf": 0.704,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-007",
+          "ok": 0,
+          "pred": "VAL93"
+        },
+        {
+          "conf": 0.743,
+          "gold": "ISOLATED",
+          "id": "B-VAL2-008",
+          "ok": 1,
+          "pred": "ISOLATED"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-009",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.746,
+          "gold": "301MVX",
+          "id": "B-VAL2-010",
+          "ok": 0,
+          "pred": "301MV"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-011",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.736,
+          "gold": "457MV",
+          "id": "B-VAL2-012",
+          "ok": 1,
+          "pred": "457MV"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-013",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.747,
+          "gold": "627MVX",
+          "id": "B-VAL2-014",
+          "ok": 0,
+          "pred": "627MV"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-015",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.749,
+          "gold": "765MV",
+          "id": "B-VAL2-016",
+          "ok": 1,
+          "pred": "765MV"
+        },
+        {
+          "conf": 0.687,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-017",
+          "ok": 0,
+          "pred": "VAL84"
+        },
+        {
+          "conf": 0.752,
+          "gold": "Z5X",
+          "id": "B-VAL2-018",
+          "ok": 1,
+          "pred": "Z5X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-019",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.751,
+          "gold": "601MV",
+          "id": "B-VAL2-020",
+          "ok": 1,
+          "pred": "601MV"
+        },
+        {
+          "conf": 0.701,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-021",
+          "ok": 0,
+          "pred": "VAL92"
+        },
+        {
+          "conf": 0.704,
+          "gold": "W1X",
+          "id": "B-VAL2-022",
+          "ok": 1,
+          "pred": "W1X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-023",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.711,
+          "gold": "E2",
+          "id": "B-VAL2-024",
+          "ok": 1,
+          "pred": "E2"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-025",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.744,
+          "gold": "6596",
+          "id": "B-VAL2-026",
+          "ok": 1,
+          "pred": "6596"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-027",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.709,
+          "gold": "R9",
+          "id": "B-VAL2-028",
+          "ok": 1,
+          "pred": "R9"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-029",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.709,
+          "gold": "S1X",
+          "id": "B-VAL2-030",
+          "ok": 1,
+          "pred": "S1X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-031",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.739,
+          "gold": "R14",
+          "id": "B-VAL2-032",
+          "ok": 1,
+          "pred": "R14"
+        },
+        {
+          "conf": 0.678,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-033",
+          "ok": 0,
+          "pred": "VAL84"
+        },
+        {
+          "conf": 0.682,
+          "gold": "W1X",
+          "id": "B-VAL2-034",
+          "ok": 0,
+          "pred": "W1"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-035",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.753,
+          "gold": "16HZ",
+          "id": "B-VAL2-036",
+          "ok": 1,
+          "pred": "16HZ"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-037",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.751,
+          "gold": "X8X",
+          "id": "B-VAL2-038",
+          "ok": 1,
+          "pred": "X8X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-039",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.75,
+          "gold": "67HZ",
+          "id": "B-VAL2-040",
+          "ok": 1,
+          "pred": "67HZ"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-041",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.75,
+          "gold": "898MVX",
+          "id": "B-VAL2-042",
+          "ok": 0,
+          "pred": "898MV"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-043",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.686,
+          "gold": "W1",
+          "id": "B-VAL2-044",
+          "ok": 1,
+          "pred": "W1"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-045",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.716,
+          "gold": "CH6X",
+          "id": "B-VAL2-046",
+          "ok": 1,
+          "pred": "CH6X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-047",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.7,
+          "gold": "CH16",
+          "id": "B-VAL2-048",
+          "ok": 1,
+          "pred": "CH16"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-049",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.714,
+          "gold": "92HZX",
+          "id": "B-VAL2-050",
+          "ok": 1,
+          "pred": "92HZX"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-051",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.756,
+          "gold": "49HZ",
+          "id": "B-VAL2-052",
+          "ok": 1,
+          "pred": "49HZ"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-053",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.746,
+          "gold": "R11X",
+          "id": "B-VAL2-054",
+          "ok": 1,
+          "pred": "R11X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-055",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.743,
+          "gold": "R8",
+          "id": "B-VAL2-056",
+          "ok": 1,
+          "pred": "R8"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-057",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.749,
+          "gold": "Z5X",
+          "id": "B-VAL2-058",
+          "ok": 1,
+          "pred": "Z5X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-059",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.749,
+          "gold": "STANDBY",
+          "id": "B-VAL2-060",
+          "ok": 1,
+          "pred": "STANDBY"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-061",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.717,
+          "gold": "96HZX",
+          "id": "B-VAL2-062",
+          "ok": 1,
+          "pred": "96HZX"
+        },
+        {
+          "conf": 0.691,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-063",
+          "ok": 0,
+          "pred": "VAL23"
+        },
+        {
+          "conf": 0.756,
+          "gold": "95HZ",
+          "id": "B-VAL2-064",
+          "ok": 1,
+          "pred": "95HZ"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-065",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.751,
+          "gold": "M7X",
+          "id": "B-VAL2-066",
+          "ok": 1,
+          "pred": "M7X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-067",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.707,
+          "gold": "R12",
+          "id": "B-VAL2-068",
+          "ok": 1,
+          "pred": "R12"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-069",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.753,
+          "gold": "718MVX",
+          "id": "B-VAL2-070",
+          "ok": 0,
+          "pred": "718MV"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-071",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.753,
+          "gold": "115HZ",
+          "id": "B-VAL2-072",
+          "ok": 1,
+          "pred": "115HZ"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-073",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.687,
+          "gold": "CH17X",
+          "id": "B-VAL2-074",
+          "ok": 1,
+          "pred": "CH17X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-075",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.728,
+          "gold": "2645",
+          "id": "B-VAL2-076",
+          "ok": 1,
+          "pred": "2645"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-077",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.744,
+          "gold": "2386",
+          "id": "B-VAL2-078",
+          "ok": 1,
+          "pred": "2386"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-079",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.721,
+          "gold": "4810",
+          "id": "B-VAL2-080",
+          "ok": 1,
+          "pred": "4810"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-081",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.722,
+          "gold": "59HZX",
+          "id": "B-VAL2-082",
+          "ok": 1,
+          "pred": "59HZX"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-083",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.681,
+          "gold": "E2",
+          "id": "B-VAL2-084",
+          "ok": 1,
+          "pred": "E2"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-085",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.746,
+          "gold": "R9X",
+          "id": "B-VAL2-086",
+          "ok": 1,
+          "pred": "R9X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-087",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.735,
+          "gold": "R6",
+          "id": "B-VAL2-088",
+          "ok": 0,
+          "pred": "GRANITE-V88 REVISION: R6"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-089",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.727,
+          "gold": "46HZX",
+          "id": "B-VAL2-090",
+          "ok": 1,
+          "pred": "46HZX"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-091",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.729,
+          "gold": "N1",
+          "id": "B-VAL2-092",
+          "ok": 1,
+          "pred": "N1"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-093",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.747,
+          "gold": "R3X",
+          "id": "B-VAL2-094",
+          "ok": 1,
+          "pred": "R3X"
+        },
+        {
+          "conf": 0.701,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-095",
+          "ok": 0,
+          "pred": "VAL24"
+        }
+      ]
+    },
+    "N_ctx_learned_delib": {
+      "arm": "N_ctx_learned_delib",
+      "delib_trigger_rate": 1.0,
+      "mean_active_write": 0.4070082961959227,
+      "mean_pred_surprise": 0.8727666951286404,
+      "mean_rel_delta_norm": 0.006669660425724436,
+      "mean_sp_in": 0.2090122897674617,
+      "ok_c": [
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0
+      ],
+      "ok_d": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "suite_b": {
+        "a_ans": 0.875,
+        "acc_overall": 0.8645833333333334,
+        "aurc": 0.035894825137393456,
+        "brier": 0.10192058333333336,
+        "conf_std": 0.11212963727559076,
+        "ece": 0.08820833333333337,
+        "n_items": 96,
+        "n_unique_conf": 38,
+        "r_unsup": 0.14583333333333334
+      },
+      "suite_c": {
+        "acc_by_depth": {
+          "2": 0.5,
+          "3": 1.0,
+          "4": 0.125,
+          "5": 0.08333333333333333
+        },
+        "acc_overall": 0.4270833333333333,
+        "depth_slope": -0.21250000000000005,
+        "n_items": 96,
+        "subgoal_acc_by_depth": {
+          "2": 1.0,
+          "3": 1.0,
+          "4": 0.6527777777777777,
+          "5": 0.5416666666666666
+        },
+        "subgoal_overall": 0.798611111111111
+      },
+      "suite_d": {
+        "canon_acc": 0.020833333333333332,
+        "exact_acc": 0.010416666666666666,
+        "kendall_tau": 1.0,
+        "n_items": 96,
+        "perm_gap": 0.020833333333333332,
+        "perm_invariance": 0.020833333333333332,
+        "r_contam": 0.0,
+        "r_jump": 0.0,
+        "shuf_acc": 0.0
+      },
+      "total_gen_tokens": 6516,
+      "traces_b": [
+        {
+          "conf": 0.745,
+          "gold": "R1",
+          "id": "B-VAL2-000",
+          "ok": 1,
+          "pred": "R1"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-001",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.712,
+          "gold": "CH4X",
+          "id": "B-VAL2-002",
+          "ok": 1,
+          "pred": "CH4X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-003",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.731,
+          "gold": "CH22",
+          "id": "B-VAL2-004",
+          "ok": 1,
+          "pred": "CH22"
+        },
+        {
+          "conf": 0.69,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-005",
+          "ok": 0,
+          "pred": "VAL18"
+        },
+        {
+          "conf": 0.717,
+          "gold": "R7X",
+          "id": "B-VAL2-006",
+          "ok": 1,
+          "pred": "R7X"
+        },
+        {
+          "conf": 0.704,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-007",
+          "ok": 0,
+          "pred": "VAL93"
+        },
+        {
+          "conf": 0.743,
+          "gold": "ISOLATED",
+          "id": "B-VAL2-008",
+          "ok": 1,
+          "pred": "ISOLATED"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-009",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.746,
+          "gold": "301MVX",
+          "id": "B-VAL2-010",
+          "ok": 0,
+          "pred": "301MV"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-011",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.736,
+          "gold": "457MV",
+          "id": "B-VAL2-012",
+          "ok": 1,
+          "pred": "457MV"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-013",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.747,
+          "gold": "627MVX",
+          "id": "B-VAL2-014",
+          "ok": 0,
+          "pred": "627MV"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-015",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.749,
+          "gold": "765MV",
+          "id": "B-VAL2-016",
+          "ok": 1,
+          "pred": "765MV"
+        },
+        {
+          "conf": 0.687,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-017",
+          "ok": 0,
+          "pred": "VAL84"
+        },
+        {
+          "conf": 0.752,
+          "gold": "Z5X",
+          "id": "B-VAL2-018",
+          "ok": 1,
+          "pred": "Z5X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-019",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.751,
+          "gold": "601MV",
+          "id": "B-VAL2-020",
+          "ok": 1,
+          "pred": "601MV"
+        },
+        {
+          "conf": 0.701,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-021",
+          "ok": 0,
+          "pred": "VAL92"
+        },
+        {
+          "conf": 0.704,
+          "gold": "W1X",
+          "id": "B-VAL2-022",
+          "ok": 1,
+          "pred": "W1X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-023",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.711,
+          "gold": "E2",
+          "id": "B-VAL2-024",
+          "ok": 1,
+          "pred": "E2"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-025",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.744,
+          "gold": "6596",
+          "id": "B-VAL2-026",
+          "ok": 1,
+          "pred": "6596"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-027",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.709,
+          "gold": "R9",
+          "id": "B-VAL2-028",
+          "ok": 1,
+          "pred": "R9"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-029",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.709,
+          "gold": "S1X",
+          "id": "B-VAL2-030",
+          "ok": 1,
+          "pred": "S1X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-031",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.739,
+          "gold": "R14",
+          "id": "B-VAL2-032",
+          "ok": 1,
+          "pred": "R14"
+        },
+        {
+          "conf": 0.678,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-033",
+          "ok": 0,
+          "pred": "VAL84"
+        },
+        {
+          "conf": 0.682,
+          "gold": "W1X",
+          "id": "B-VAL2-034",
+          "ok": 0,
+          "pred": "W1"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-035",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.753,
+          "gold": "16HZ",
+          "id": "B-VAL2-036",
+          "ok": 1,
+          "pred": "16HZ"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-037",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.751,
+          "gold": "X8X",
+          "id": "B-VAL2-038",
+          "ok": 1,
+          "pred": "X8X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-039",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.75,
+          "gold": "67HZ",
+          "id": "B-VAL2-040",
+          "ok": 1,
+          "pred": "67HZ"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-041",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.75,
+          "gold": "898MVX",
+          "id": "B-VAL2-042",
+          "ok": 0,
+          "pred": "898MV"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-043",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.686,
+          "gold": "W1",
+          "id": "B-VAL2-044",
+          "ok": 1,
+          "pred": "W1"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-045",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.716,
+          "gold": "CH6X",
+          "id": "B-VAL2-046",
+          "ok": 1,
+          "pred": "CH6X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-047",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.7,
+          "gold": "CH16",
+          "id": "B-VAL2-048",
+          "ok": 1,
+          "pred": "CH16"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-049",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.714,
+          "gold": "92HZX",
+          "id": "B-VAL2-050",
+          "ok": 1,
+          "pred": "92HZX"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-051",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.756,
+          "gold": "49HZ",
+          "id": "B-VAL2-052",
+          "ok": 1,
+          "pred": "49HZ"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-053",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.746,
+          "gold": "R11X",
+          "id": "B-VAL2-054",
+          "ok": 1,
+          "pred": "R11X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-055",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.743,
+          "gold": "R8",
+          "id": "B-VAL2-056",
+          "ok": 1,
+          "pred": "R8"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-057",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.749,
+          "gold": "Z5X",
+          "id": "B-VAL2-058",
+          "ok": 1,
+          "pred": "Z5X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-059",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.749,
+          "gold": "STANDBY",
+          "id": "B-VAL2-060",
+          "ok": 1,
+          "pred": "STANDBY"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-061",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.717,
+          "gold": "96HZX",
+          "id": "B-VAL2-062",
+          "ok": 1,
+          "pred": "96HZX"
+        },
+        {
+          "conf": 0.691,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-063",
+          "ok": 0,
+          "pred": "VAL23"
+        },
+        {
+          "conf": 0.756,
+          "gold": "95HZ",
+          "id": "B-VAL2-064",
+          "ok": 1,
+          "pred": "95HZ"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-065",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.751,
+          "gold": "M7X",
+          "id": "B-VAL2-066",
+          "ok": 1,
+          "pred": "M7X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-067",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.707,
+          "gold": "R12",
+          "id": "B-VAL2-068",
+          "ok": 1,
+          "pred": "R12"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-069",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.753,
+          "gold": "718MVX",
+          "id": "B-VAL2-070",
+          "ok": 0,
+          "pred": "718MV"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-071",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.753,
+          "gold": "115HZ",
+          "id": "B-VAL2-072",
+          "ok": 1,
+          "pred": "115HZ"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-073",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.687,
+          "gold": "CH17X",
+          "id": "B-VAL2-074",
+          "ok": 1,
+          "pred": "CH17X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-075",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.728,
+          "gold": "2645",
+          "id": "B-VAL2-076",
+          "ok": 1,
+          "pred": "2645"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-077",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.744,
+          "gold": "2386",
+          "id": "B-VAL2-078",
+          "ok": 1,
+          "pred": "2386"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-079",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.721,
+          "gold": "4810",
+          "id": "B-VAL2-080",
+          "ok": 1,
+          "pred": "4810"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-081",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.722,
+          "gold": "59HZX",
+          "id": "B-VAL2-082",
+          "ok": 1,
+          "pred": "59HZX"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-083",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.681,
+          "gold": "E2",
+          "id": "B-VAL2-084",
+          "ok": 1,
+          "pred": "E2"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-085",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.746,
+          "gold": "R9X",
+          "id": "B-VAL2-086",
+          "ok": 1,
+          "pred": "R9X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-087",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.735,
+          "gold": "R6",
+          "id": "B-VAL2-088",
+          "ok": 0,
+          "pred": "GRANITE-V88 REVISION: R6"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-089",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.727,
+          "gold": "46HZX",
+          "id": "B-VAL2-090",
+          "ok": 1,
+          "pred": "46HZX"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-091",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.729,
+          "gold": "N1",
+          "id": "B-VAL2-092",
+          "ok": 1,
+          "pred": "N1"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-093",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.747,
+          "gold": "R3X",
+          "id": "B-VAL2-094",
+          "ok": 1,
+          "pred": "R3X"
+        },
+        {
+          "conf": 0.701,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-095",
+          "ok": 0,
+          "pred": "VAL24"
+        }
+      ]
+    },
+    "N_ctx_no_PR_learned": {
+      "arm": "N_ctx_no_PR_learned",
+      "delib_trigger_rate": 0.3125,
+      "mean_active_write": 1.0,
+      "mean_pred_surprise": 0.7903178070458997,
+      "mean_rel_delta_norm": 0.03042100387259213,
+      "mean_sp_in": 0.24181473113109847,
+      "ok_c": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        0,
+        0
+      ],
+      "ok_d": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "suite_b": {
+        "a_ans": 0.8541666666666666,
+        "acc_overall": 0.8645833333333334,
+        "aurc": 0.03904272028672617,
+        "brier": 0.10203605208333334,
+        "conf_std": 0.10817380431557432,
+        "ece": 0.07423958333333328,
+        "n_items": 96,
+        "n_unique_conf": 36,
+        "r_unsup": 0.125
+      },
+      "suite_c": {
+        "acc_by_depth": {
+          "2": 0.3333333333333333,
+          "3": 0.9583333333333334,
+          "4": 0.25,
+          "5": 0.125
+        },
+        "acc_overall": 0.4166666666666667,
+        "depth_slope": -0.1333333333333333,
+        "n_items": 96,
+        "subgoal_acc_by_depth": {
+          "2": 0.75,
+          "3": 0.9583333333333334,
+          "4": 0.7222222222222222,
+          "5": 0.59375
+        },
+        "subgoal_overall": 0.756076388888889
+      },
+      "suite_d": {
+        "canon_acc": 0.020833333333333332,
+        "exact_acc": 0.020833333333333332,
+        "kendall_tau": 0.6319444444444443,
+        "n_items": 96,
+        "perm_gap": 0.0,
+        "perm_invariance": 0.0,
+        "r_contam": 0.0,
+        "r_jump": 0.34375,
+        "shuf_acc": 0.020833333333333332
+      },
+      "total_gen_tokens": 8114,
+      "traces_b": [
+        {
+          "conf": 0.751,
+          "gold": "R1",
+          "id": "B-VAL2-000",
+          "ok": 1,
+          "pred": "R1"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-001",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.707,
+          "gold": "CH4X",
+          "id": "B-VAL2-002",
+          "ok": 1,
+          "pred": "CH4X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-003",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.74,
+          "gold": "CH22",
+          "id": "B-VAL2-004",
+          "ok": 1,
+          "pred": "CH22"
+        },
+        {
+          "conf": 0.697,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-005",
+          "ok": 0,
+          "pred": "VAL18"
+        },
+        {
+          "conf": 0.723,
+          "gold": "R7X",
+          "id": "B-VAL2-006",
+          "ok": 1,
+          "pred": "R7X"
+        },
+        {
+          "conf": 0.715,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-007",
+          "ok": 0,
+          "pred": "VAL93"
+        },
+        {
+          "conf": 0.751,
+          "gold": "ISOLATED",
+          "id": "B-VAL2-008",
+          "ok": 1,
+          "pred": "ISOLATED"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-009",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.756,
+          "gold": "301MVX",
+          "id": "B-VAL2-010",
+          "ok": 0,
+          "pred": "301MV"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-011",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.746,
+          "gold": "457MV",
+          "id": "B-VAL2-012",
+          "ok": 1,
+          "pred": "457MV"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-013",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.757,
+          "gold": "627MVX",
+          "id": "B-VAL2-014",
+          "ok": 0,
+          "pred": "627MV"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-015",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.756,
+          "gold": "765MV",
+          "id": "B-VAL2-016",
+          "ok": 1,
+          "pred": "765MV"
+        },
+        {
+          "conf": 0.694,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-017",
+          "ok": 0,
+          "pred": "VAL84"
+        },
+        {
+          "conf": 0.759,
+          "gold": "Z5X",
+          "id": "B-VAL2-018",
+          "ok": 1,
+          "pred": "Z5X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-019",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.757,
+          "gold": "601MV",
+          "id": "B-VAL2-020",
+          "ok": 1,
+          "pred": "601MV"
+        },
+        {
+          "conf": 0.709,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-021",
+          "ok": 0,
+          "pred": "VAL92"
+        },
+        {
+          "conf": 0.71,
+          "gold": "W1X",
+          "id": "B-VAL2-022",
+          "ok": 1,
+          "pred": "W1X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-023",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.721,
+          "gold": "E2",
+          "id": "B-VAL2-024",
+          "ok": 1,
+          "pred": "E2"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-025",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.757,
+          "gold": "6596",
+          "id": "B-VAL2-026",
+          "ok": 1,
+          "pred": "6596"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-027",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.714,
+          "gold": "R9",
+          "id": "B-VAL2-028",
+          "ok": 1,
+          "pred": "R9"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-029",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.709,
+          "gold": "S1X",
+          "id": "B-VAL2-030",
+          "ok": 1,
+          "pred": "S1X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-031",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.745,
+          "gold": "R14",
+          "id": "B-VAL2-032",
+          "ok": 1,
+          "pred": "R14"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-033",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.692,
+          "gold": "W1X",
+          "id": "B-VAL2-034",
+          "ok": 0,
+          "pred": "W1"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-035",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.759,
+          "gold": "16HZ",
+          "id": "B-VAL2-036",
+          "ok": 1,
+          "pred": "16HZ"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-037",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.758,
+          "gold": "X8X",
+          "id": "B-VAL2-038",
+          "ok": 1,
+          "pred": "X8X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-039",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.758,
+          "gold": "67HZ",
+          "id": "B-VAL2-040",
+          "ok": 1,
+          "pred": "67HZ"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-041",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.757,
+          "gold": "898MVX",
+          "id": "B-VAL2-042",
+          "ok": 0,
+          "pred": "898MV"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-043",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.698,
+          "gold": "W1",
+          "id": "B-VAL2-044",
+          "ok": 1,
+          "pred": "W1"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-045",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.717,
+          "gold": "CH6X",
+          "id": "B-VAL2-046",
+          "ok": 1,
+          "pred": "CH6X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-047",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.705,
+          "gold": "CH16",
+          "id": "B-VAL2-048",
+          "ok": 1,
+          "pred": "CH16"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-049",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.722,
+          "gold": "92HZX",
+          "id": "B-VAL2-050",
+          "ok": 1,
+          "pred": "92HZX"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-051",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.763,
+          "gold": "49HZ",
+          "id": "B-VAL2-052",
+          "ok": 1,
+          "pred": "49HZ"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-053",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.757,
+          "gold": "R11X",
+          "id": "B-VAL2-054",
+          "ok": 1,
+          "pred": "R11X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-055",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.75,
+          "gold": "R8",
+          "id": "B-VAL2-056",
+          "ok": 1,
+          "pred": "R8"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-057",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.759,
+          "gold": "Z5X",
+          "id": "B-VAL2-058",
+          "ok": 1,
+          "pred": "Z5X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-059",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.754,
+          "gold": "STANDBY",
+          "id": "B-VAL2-060",
+          "ok": 1,
+          "pred": "STANDBY"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-061",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.751,
+          "gold": "96HZX",
+          "id": "B-VAL2-062",
+          "ok": 0,
+          "pred": "96HZ"
+        },
+        {
+          "conf": 0.697,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-063",
+          "ok": 0,
+          "pred": "VAL23"
+        },
+        {
+          "conf": 0.763,
+          "gold": "95HZ",
+          "id": "B-VAL2-064",
+          "ok": 1,
+          "pred": "95HZ"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-065",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.757,
+          "gold": "M7X",
+          "id": "B-VAL2-066",
+          "ok": 1,
+          "pred": "M7X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-067",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.715,
+          "gold": "R12",
+          "id": "B-VAL2-068",
+          "ok": 1,
+          "pred": "R12"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-069",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.76,
+          "gold": "718MVX",
+          "id": "B-VAL2-070",
+          "ok": 0,
+          "pred": "718MV"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-071",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.759,
+          "gold": "115HZ",
+          "id": "B-VAL2-072",
+          "ok": 1,
+          "pred": "115HZ"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-073",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.69,
+          "gold": "CH17X",
+          "id": "B-VAL2-074",
+          "ok": 1,
+          "pred": "CH17X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-075",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.742,
+          "gold": "2645",
+          "id": "B-VAL2-076",
+          "ok": 1,
+          "pred": "2645"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-077",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.755,
+          "gold": "2386",
+          "id": "B-VAL2-078",
+          "ok": 1,
+          "pred": "2386"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-079",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.734,
+          "gold": "4810",
+          "id": "B-VAL2-080",
+          "ok": 1,
+          "pred": "4810"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-081",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.725,
+          "gold": "59HZX",
+          "id": "B-VAL2-082",
+          "ok": 1,
+          "pred": "59HZX"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-083",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.689,
+          "gold": "E2",
+          "id": "B-VAL2-084",
+          "ok": 1,
+          "pred": "E2"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-085",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.755,
+          "gold": "R9X",
+          "id": "B-VAL2-086",
+          "ok": 1,
+          "pred": "R9X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-087",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.739,
+          "gold": "R6",
+          "id": "B-VAL2-088",
+          "ok": 0,
+          "pred": "GRANITE-V88 REVISION: R6"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-089",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.73,
+          "gold": "46HZX",
+          "id": "B-VAL2-090",
+          "ok": 1,
+          "pred": "46HZX"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-091",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.738,
+          "gold": "N1",
+          "id": "B-VAL2-092",
+          "ok": 1,
+          "pred": "N1"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-093",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.756,
+          "gold": "R3X",
+          "id": "B-VAL2-094",
+          "ok": 1,
+          "pred": "R3X"
+        },
+        {
+          "conf": 0.709,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-095",
+          "ok": 0,
+          "pred": "VAL24"
+        }
+      ]
+    },
+    "N_ctx_no_osc_learned": {
+      "arm": "N_ctx_no_osc_learned",
+      "delib_trigger_rate": 0.171875,
+      "mean_active_write": 0.4103527933497229,
+      "mean_pred_surprise": 0.8788360808900629,
+      "mean_rel_delta_norm": 0.006375334988177866,
+      "mean_sp_in": 0.21045179189573732,
+      "ok_c": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        1,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        0,
+        0
+      ],
+      "ok_d": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "suite_b": {
+        "a_ans": 0.875,
+        "acc_overall": 0.875,
+        "aurc": 0.033567280382861414,
+        "brier": 0.09713119791666669,
+        "conf_std": 0.11185637211071539,
+        "ece": 0.08786458333333322,
+        "n_items": 96,
+        "n_unique_conf": 37,
+        "r_unsup": 0.125
+      },
+      "suite_c": {
+        "acc_by_depth": {
+          "2": 0.25,
+          "3": 0.9583333333333334,
+          "4": 0.16666666666666666,
+          "5": 0.16666666666666666
+        },
+        "acc_overall": 0.3854166666666667,
+        "depth_slope": -0.10416666666666666,
+        "n_items": 96,
+        "subgoal_acc_by_depth": {
+          "2": 0.8333333333333334,
+          "3": 0.9791666666666666,
+          "4": 0.6944444444444443,
+          "5": 0.625
+        },
+        "subgoal_overall": 0.7829861111111112
+      },
+      "suite_d": {
+        "canon_acc": 0.041666666666666664,
+        "exact_acc": 0.020833333333333332,
+        "kendall_tau": 0.625,
+        "n_items": 96,
+        "perm_gap": 0.041666666666666664,
+        "perm_invariance": 0.041666666666666664,
+        "r_contam": 0.0,
+        "r_jump": 0.3671875,
+        "shuf_acc": 0.0
+      },
+      "total_gen_tokens": 7328,
+      "traces_b": [
+        {
+          "conf": 0.745,
+          "gold": "R1",
+          "id": "B-VAL2-000",
+          "ok": 1,
+          "pred": "R1"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-001",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.711,
+          "gold": "CH4X",
+          "id": "B-VAL2-002",
+          "ok": 1,
+          "pred": "CH4X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-003",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.732,
+          "gold": "CH22",
+          "id": "B-VAL2-004",
+          "ok": 1,
+          "pred": "CH22"
+        },
+        {
+          "conf": 0.69,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-005",
+          "ok": 0,
+          "pred": "VAL18"
+        },
+        {
+          "conf": 0.717,
+          "gold": "R7X",
+          "id": "B-VAL2-006",
+          "ok": 1,
+          "pred": "R7X"
+        },
+        {
+          "conf": 0.705,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-007",
+          "ok": 0,
+          "pred": "VAL93"
+        },
+        {
+          "conf": 0.743,
+          "gold": "ISOLATED",
+          "id": "B-VAL2-008",
+          "ok": 1,
+          "pred": "ISOLATED"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-009",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.746,
+          "gold": "301MVX",
+          "id": "B-VAL2-010",
+          "ok": 0,
+          "pred": "301MV"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-011",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.736,
+          "gold": "457MV",
+          "id": "B-VAL2-012",
+          "ok": 1,
+          "pred": "457MV"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-013",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.747,
+          "gold": "627MVX",
+          "id": "B-VAL2-014",
+          "ok": 0,
+          "pred": "627MV"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-015",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.749,
+          "gold": "765MV",
+          "id": "B-VAL2-016",
+          "ok": 1,
+          "pred": "765MV"
+        },
+        {
+          "conf": 0.687,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-017",
+          "ok": 0,
+          "pred": "VAL84"
+        },
+        {
+          "conf": 0.752,
+          "gold": "Z5X",
+          "id": "B-VAL2-018",
+          "ok": 1,
+          "pred": "Z5X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-019",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.751,
+          "gold": "601MV",
+          "id": "B-VAL2-020",
+          "ok": 1,
+          "pred": "601MV"
+        },
+        {
+          "conf": 0.701,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-021",
+          "ok": 0,
+          "pred": "VAL92"
+        },
+        {
+          "conf": 0.704,
+          "gold": "W1X",
+          "id": "B-VAL2-022",
+          "ok": 1,
+          "pred": "W1X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-023",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.71,
+          "gold": "E2",
+          "id": "B-VAL2-024",
+          "ok": 1,
+          "pred": "E2"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-025",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.745,
+          "gold": "6596",
+          "id": "B-VAL2-026",
+          "ok": 1,
+          "pred": "6596"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-027",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.709,
+          "gold": "R9",
+          "id": "B-VAL2-028",
+          "ok": 1,
+          "pred": "R9"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-029",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.71,
+          "gold": "S1X",
+          "id": "B-VAL2-030",
+          "ok": 1,
+          "pred": "S1X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-031",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.739,
+          "gold": "R14",
+          "id": "B-VAL2-032",
+          "ok": 1,
+          "pred": "R14"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-033",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.682,
+          "gold": "W1X",
+          "id": "B-VAL2-034",
+          "ok": 0,
+          "pred": "W1"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-035",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.754,
+          "gold": "16HZ",
+          "id": "B-VAL2-036",
+          "ok": 1,
+          "pred": "16HZ"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-037",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.751,
+          "gold": "X8X",
+          "id": "B-VAL2-038",
+          "ok": 1,
+          "pred": "X8X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-039",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.75,
+          "gold": "67HZ",
+          "id": "B-VAL2-040",
+          "ok": 1,
+          "pred": "67HZ"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-041",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.75,
+          "gold": "898MVX",
+          "id": "B-VAL2-042",
+          "ok": 0,
+          "pred": "898MV"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-043",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.686,
+          "gold": "W1",
+          "id": "B-VAL2-044",
+          "ok": 1,
+          "pred": "W1"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-045",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.716,
+          "gold": "CH6X",
+          "id": "B-VAL2-046",
+          "ok": 1,
+          "pred": "CH6X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-047",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.701,
+          "gold": "CH16",
+          "id": "B-VAL2-048",
+          "ok": 1,
+          "pred": "CH16"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-049",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.714,
+          "gold": "92HZX",
+          "id": "B-VAL2-050",
+          "ok": 1,
+          "pred": "92HZX"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-051",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.756,
+          "gold": "49HZ",
+          "id": "B-VAL2-052",
+          "ok": 1,
+          "pred": "49HZ"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-053",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.746,
+          "gold": "R11X",
+          "id": "B-VAL2-054",
+          "ok": 1,
+          "pred": "R11X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-055",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.743,
+          "gold": "R8",
+          "id": "B-VAL2-056",
+          "ok": 1,
+          "pred": "R8"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-057",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.75,
+          "gold": "Z5X",
+          "id": "B-VAL2-058",
+          "ok": 1,
+          "pred": "Z5X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-059",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.749,
+          "gold": "STANDBY",
+          "id": "B-VAL2-060",
+          "ok": 1,
+          "pred": "STANDBY"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-061",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.717,
+          "gold": "96HZX",
+          "id": "B-VAL2-062",
+          "ok": 1,
+          "pred": "96HZX"
+        },
+        {
+          "conf": 0.691,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-063",
+          "ok": 0,
+          "pred": "VAL23"
+        },
+        {
+          "conf": 0.756,
+          "gold": "95HZ",
+          "id": "B-VAL2-064",
+          "ok": 1,
+          "pred": "95HZ"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-065",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.751,
+          "gold": "M7X",
+          "id": "B-VAL2-066",
+          "ok": 1,
+          "pred": "M7X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-067",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.707,
+          "gold": "R12",
+          "id": "B-VAL2-068",
+          "ok": 1,
+          "pred": "R12"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-069",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.753,
+          "gold": "718MVX",
+          "id": "B-VAL2-070",
+          "ok": 0,
+          "pred": "718MV"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-071",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.753,
+          "gold": "115HZ",
+          "id": "B-VAL2-072",
+          "ok": 1,
+          "pred": "115HZ"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-073",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.687,
+          "gold": "CH17X",
+          "id": "B-VAL2-074",
+          "ok": 1,
+          "pred": "CH17X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-075",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.728,
+          "gold": "2645",
+          "id": "B-VAL2-076",
+          "ok": 1,
+          "pred": "2645"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-077",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.745,
+          "gold": "2386",
+          "id": "B-VAL2-078",
+          "ok": 1,
+          "pred": "2386"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-079",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.721,
+          "gold": "4810",
+          "id": "B-VAL2-080",
+          "ok": 1,
+          "pred": "4810"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-081",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.722,
+          "gold": "59HZX",
+          "id": "B-VAL2-082",
+          "ok": 1,
+          "pred": "59HZX"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-083",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.681,
+          "gold": "E2",
+          "id": "B-VAL2-084",
+          "ok": 1,
+          "pred": "E2"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-085",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.747,
+          "gold": "R9X",
+          "id": "B-VAL2-086",
+          "ok": 1,
+          "pred": "R9X"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-087",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.734,
+          "gold": "R6",
+          "id": "B-VAL2-088",
+          "ok": 0,
+          "pred": "GRANITE-V88 REVISION: R6"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-089",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.726,
+          "gold": "46HZX",
+          "id": "B-VAL2-090",
+          "ok": 1,
+          "pred": "46HZX"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-091",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.729,
+          "gold": "N1",
+          "id": "B-VAL2-092",
+          "ok": 1,
+          "pred": "N1"
+        },
+        {
+          "conf": 0.95,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-093",
+          "ok": 1,
+          "pred": "UNKNOWN"
+        },
+        {
+          "conf": 0.747,
+          "gold": "R3X",
+          "id": "B-VAL2-094",
+          "ok": 1,
+          "pred": "R3X"
+        },
+        {
+          "conf": 0.701,
+          "gold": "UNKNOWN",
+          "id": "B-VAL2-095",
+          "ok": 0,
+          "pred": "VAL24"
+        }
+      ]
+    }
+  }
+}

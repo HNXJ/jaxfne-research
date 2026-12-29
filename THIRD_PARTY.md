@@ -4,7 +4,7 @@ The [MIT licence](LICENSE) covers the code in this repository, the Lean proofs, 
 
 ## Manuscripts and figures
 
-The files under `paper/` are not under MIT. The LANSA v6.1 preprint will be posted under CC BY; no other manuscript here has a licence yet. Figs. S1 and S2 of the LANSA supplement show the recordings of the first row below.
+The files under `paper/` are not under MIT. The LANSA preprint will be posted under CC BY; no other manuscript here has a licence yet. Figs. S1 and S2 of the LANSA supplement and the template panels of Figs. 1, 3 and 8 of the manuscript show the recordings of the first row below.
 
 ## Data and tables from other groups
 

@@ -1,0 +1,13 @@
+{
+ "device": "cpu:0",
+ "empirical_omission_data_accessed": false,
+ "head": "691b45cc40d0ca5541ac54e769494252c5a83f2a",
+ "host": "HamedNejat-MacBook-Pro-3.local",
+ "jax": "0.11.2",
+ "jaxfne": "0.5.19",
+ "matmul_precision": "highest",
+ "omission_firewall_preserved": true,
+ "seal_commit": "691b45cc40d0ca5541ac54e769494252c5a83f2a",
+ "seed": 8021,
+ "started_utc": "2026-12-26T19:49:15Z"
+}

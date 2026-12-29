@@ -1,0 +1,104 @@
+{
+  "schema_version": "lite_r6_v4_devcheck_8",
+  "tag": "DEV_CHECK_PRE_FREEZE",
+  "author": "HN",
+  "engine": "jaxfne==0.5.19",
+  "zero_omissions_verified": true,
+  "empirical_omission_data_accessed": false,
+  "candidate": {
+    "name": "C_V1M_100",
+    "w_v1m": 1.0,
+    "tau_r_ctx_s": 0.08,
+    "g_ctx_pA": 240.0
+  },
+  "seeds": [
+    14393,
+    14394,
+    14395,
+    14396,
+    14397,
+    14398,
+    14399,
+    14400
+  ],
+  "elapsed_s": 241.04861864098348,
+  "closure": {
+    "n_done": 117,
+    "n_total": 120,
+    "total_aborts": 3,
+    "aborts_by_cond": {
+      "AAAB_std": 1,
+      "AAAA_rep_go": 1,
+      "AAAC_nov_go": 1
+    },
+    "max_r50": 0.9895865654463246,
+    "max_rate_hz": 16.81766704416761,
+    "nostim_yh_max_ev": 0.0,
+    "nostim_e_sum_ev": 0.0,
+    "aaab_e_sum_ev": NaN,
+    "aaaa_e_sum_ev": NaN,
+    "aaac_e_sum_ev": NaN
+  },
+  "contrasts": {
+    "expch_lo_v1_ch": {
+      "mean": NaN,
+      "p_sf": NaN,
+      "n_pos": 5,
+      "n": 8
+    },
+    "expch_lo_sstd_abl": {
+      "mean": NaN,
+      "p_sf": NaN,
+      "n_pos": 6,
+      "n": 8
+    },
+    "pure_ssa_v1_ch": {
+      "mean": NaN,
+      "p_sf": NaN,
+      "n_pos": 3,
+      "n": 8
+    },
+    "t_selectivity": {
+      "mean": 0.501232795925789,
+      "p_sf": 0.0078125,
+      "n_pos": 8,
+      "n": 8
+    },
+    "t_vs_nostim": {
+      "mean": 0.7104566903918751,
+      "p_sf": 0.0078125,
+      "n_pos": 8,
+      "n": 8
+    },
+    "rep_go_pfc": {
+      "mean": NaN,
+      "p_sf": NaN,
+      "n_pos": 7,
+      "n": 8
+    },
+    "rep_go_ctx_abl": {
+      "mean": NaN,
+      "p_sf": NaN,
+      "n_pos": 7,
+      "n": 8
+    },
+    "nov_go_pfc": {
+      "mean": NaN,
+      "p_sf": NaN,
+      "n_pos": 7,
+      "n": 8
+    },
+    "nov_go_ctx_abl": {
+      "mean": NaN,
+      "p_sf": NaN,
+      "n_pos": 7,
+      "n": 8
+    }
+  },
+  "freeze_gate": {
+    "stable_fixation": false,
+    "endogenous_T_learning": true,
+    "positive_ctx_and_lo": false
+  },
+  "freeze_gate_pass": false
+}

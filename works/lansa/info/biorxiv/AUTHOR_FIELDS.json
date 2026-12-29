@@ -2,12 +2,13 @@
   "authors_final": false,
   "authors": [
     {"name": "HN", "affiliations": [], "orcid": "", "corresponding": false, "email": ""},
+    {"name": "AM", "affiliations": [], "orcid": "", "corresponding": false, "email": ""},
     {"name": "AB", "affiliations": [], "orcid": "", "corresponding": false, "email": ""}
   ],
   "funding": "",
   "competing_interests": "",
-  "ai_use_approved": false,
-  "ai_use": "AI agents (mainly Claude and Gemini; also DeepSeek and GPT for early drafts and reviews) helped plan the work, write code, run and check simulations, write the formal proofs, draw figures, and draft and review text. The authors take responsibility for the content.",
+  "ai_use_approved": true,
+  "ai_use": "This work was performed extensively through multi-agent workflows with JaxFNE (simulation) and OCMA (research protocol). The authors asked the research question, drafted the initial mathematical and biophysical insights, and set the research plan and directions. AI agents (mainly Claude; also Gemini, DeepSeek and OpenAI models) followed and elaborated that plan, and helped write and run the code, analyze the results, organize the run records, write the formal proofs, draw the figures and draft the text. Separate agents reviewed, criticized and validated code, results, run records and the manuscript, and checked reproducibility. The authors take responsibility for all content.",
   "author_contributions": "",
   "acknowledgements": "",
   "licence": "CC BY",
@@ -15,10 +16,10 @@
   "article_type": "New Results",
   "archive_doi": "",
   "notes": {
-    "authors": "HN, 2026-12-25: HN, AB for now. Provisional: initials only; AB has not yet agreed to posting. Set authors_final to true once names, order and consent are settled.",
+    "authors": "HN, 2026-12-29: HN, AM, AB for now, initials only, until HN checks. The order is as HN wrote it, not confirmed; no corresponding author is named. The agreement of AM and AB to posting is not recorded. Set authors_final to true once names, order and consent are settled.",
     "funding": "HN, 2026-12-25: R00/R01, to be determined.",
     "competing_interests": "HN, 2026-12-25: to be determined later.",
-    "ai_use": "HN gave a shorter text on 2026-12-25 and asked for a check against the record. This is the corrected text; HN has not approved it yet; set ai_use_approved to true once HN has.",
+    "ai_use": "HN approved the statement on 2026-12-27 and asked for two changes, made here: OpenAI instead of GPT, and the authors' question, initial ideas and directions.",
     "archive_doi": "The DOI that Zenodo reserves for the archive HN publishes."
   }
 }

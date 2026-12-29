@@ -357,3 +357,79 @@ footer.panel-foot code { font-size: 12px; }
   .ctrl-bar select, .ctrl-bar input[type="range"] { max-width: 100%; }
   code { overflow-wrap: anywhere; }
 }
+
+.quick-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 6px;
+}
+.quick-links a { text-decoration: none; display: inline-flex; align-items: center; }
+.filter-group { display: flex; flex-wrap: wrap; gap: 6px; }
+.search-input {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 5px 10px;
+  font-size: 13px;
+  min-width: 210px;
+  flex: 1;
+  max-width: 320px;
+}
+.project-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 12px;
+  margin: 10px 0;
+}
+.project-card { display: flex; flex-direction: column; gap: 6px; }
+.project-card-head { display: flex; align-items: baseline; gap: 8px; }
+.project-card-head h4 { margin: 0; font-size: 15px; }
+.series-id {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 4px;
+  padding: 1px 6px;
+  flex: none;
+}
+.pill-row { display: flex; flex-wrap: wrap; gap: 5px; }
+.status-pill {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+.status-ok { color: var(--ok); border-color: var(--ok); background: rgba(74, 222, 128, 0.1); }
+.status-warn { color: var(--warn); border-color: var(--warn); background: rgba(251, 146, 60, 0.1); }
+.status-active { color: var(--accent); border-color: var(--accent); background: rgba(56, 189, 248, 0.1); }
+.card-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 4px; }
+.card-link { font-size: 12px; }
+.size-bar-wrap { display: flex; align-items: center; gap: 8px; min-width: 150px; }
+.size-bar-track {
+  flex: 1;
+  height: 8px;
+  background: rgba(139, 148, 158, 0.25);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.size-bar-fill { height: 100%; background: var(--ok); border-radius: 999px; }
+.subtab-bar { gap: 6px; }
+.stacked-bar {
+  display: flex;
+  height: 14px;
+  width: 100%;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  margin: 8px 0;
+}
+.stacked-seg { height: 100%; }

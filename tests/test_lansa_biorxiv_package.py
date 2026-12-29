@@ -1,7 +1,8 @@
-"""LANSA v6.1 and its bioRxiv package: only the listed corrections differ from v6,
-blanks stay HN's, and the build adds only the author fields."""
+"""LANSA v6.2 and its bioRxiv package: the files are the pinned ones, blanks stay HN's,
+and the build adds only the author fields."""
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import shutil
@@ -15,8 +16,6 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import build_lansa_biorxiv_upload as b  # noqa: E402
-import build_lansa_v6_1 as v61  # noqa: E402
-from verify_lansa_v6_publication_package import verify_lansa_v6  # noqa: E402
 
 FILLED = {
     "authors_final": True,
@@ -37,9 +36,22 @@ FILLED = {
 }
 
 
-def test_supplement_copy_is_the_v6_1_file() -> None:
-    copy = b.PACKAGE / "upload" / "LANSA_v6_1_supplement.pdf"
-    assert copy.read_bytes() == (b.SOURCE / "supplement.pdf").read_bytes()
+# HN, 2026-12-27: fix the preprint. v6.2 corrects v6.1 (0c97f303). A new text needs HN's word and a new pin.
+# HN, 2026-12-28: the text with the factor runs (P23) approved as the working version; not a word on submission.
+# HN, 2026-12-29: the text with layer against distance (P24) approved as the new working version; not approval for any submission or upload.
+PINNED = "f44e61f034b59527c3cd85b4d188faa07fa74c38223148aaf90641253b1e1698"
+
+
+def test_manuscript_is_the_pinned_v6_2() -> None:
+    files = sorted((p.relative_to(b.SOURCE).as_posix(), p) for p in b.SOURCE.rglob("*") if p.suffix in {".tex", ".bib", ".pdf", ".png"})
+    lines = "".join(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {rel}\n" for rel, p in files)
+    assert len(files) == 34 and hashlib.sha256(lines.encode()).hexdigest() == PINNED
+
+
+def test_form_abstract_is_the_abstract_of_the_manuscript() -> None:
+    tex = (b.SOURCE / "main.tex").read_text(encoding="utf-8")
+    abstract = tex.split("\\begin{abstract}")[1].split("\\end{abstract}")[0].strip().replace("--", "–").replace("~", " ")
+    assert abstract in (b.PACKAGE / "FORM_TEXT.md").read_text(encoding="utf-8") and len(abstract.split()) <= 200
 
 
 def test_missing_names_every_blank_required_field() -> None:
@@ -75,8 +87,10 @@ def test_build_keeps_the_manuscript_text(tmp_path: Path) -> None:
 
     def words(pdf: Path) -> str:
         t = subprocess.run(["pdftotext", str(pdf), "-"], capture_output=True, text=True, check=True).stdout
-        t = re.sub(r"\n\d{1,2}\n+\f", "\n", t)  # page numbers move with the longer title block
-        return "".join(sorted(re.sub(r"\s", "", t)))
+        left = list(re.sub(r"\s", "", t))
+        for c in "".join(str(n + 1) for n in range(t.count("\f"))):  # the longer title block can change the number of pages
+            left.remove(c)
+        return "".join(sorted(left))
 
     # The underscore of the test email is drawn as a rule, so pdftotext does not return it.
     new, old = words(tmp_path / "main.pdf"), words(b.SOURCE / "main.pdf")
@@ -84,34 +98,9 @@ def test_build_keeps_the_manuscript_text(tmp_path: Path) -> None:
     for c in re.sub(r"\s", "", b.NO_DOI_YET):
         old.remove(c)
     added = "TestAuthor1,*,OtherAuthor1,21Dept.A&B2InstituteC*Correspondence:ta@example.org" +"".join(
-        t.replace(" ", "") + "None(test)." for t in ("Funding", "Competing Interests", "Use of Generative AI"))
+        t.replace(" ", "") + "None(test)." for t in ("Funding", "Competing Interests", "Multi-Agent Workflow and Use of AI"))
     added += "Archivedversion:https://doi.org/10.5281/zenodo.0"
     assert new == "".join(sorted([*old, *added]))
-
-
-CORRECTED_FIGURES = {
-    "figures/fig12_v6_p19_mouse_vs_macaque.png",
-    "supplement_figures/figS02_empirical_profiles_and_cross_area_matrix.png",
-    "supplement_figures/figS12_lean4_proof_architecture_and_3layer_map.png",
-    "supplement_figures/figS14_dendritic_arborization_and_expression.png",
-}
-
-
-def test_v6_1_differs_from_v6_only_by_the_listed_corrections() -> None:
-    def files(d: Path) -> dict[str, bytes]:
-        return {p.relative_to(d).as_posix(): p.read_bytes() for p in d.rglob("*") if p.suffix in {".tex", ".bib", ".png"}}
-
-    old, new = files(v61.V6), files(v61.OUT)
-    assert {k for k in old | new if old.get(k) != new.get(k)} == {"main.tex", "refs.bib"} | CORRECTED_FIGURES
-    assert new["main.tex"].decode() == v61.edit(old["main.tex"].decode(), v61.MAIN_EDITS)
-    assert new["refs.bib"].decode() == v61.edit(old["refs.bib"].decode(), v61.ref_edits())
-
-
-@pytest.mark.skipif(shutil.which("pdffonts") is None, reason="needs poppler")
-def test_v6_1_matches_its_manifest() -> None:
-    res = verify_lansa_v6(paper_dir=v61.OUT)
-    assert res["status"] == "PASS", res["errors"]
-    assert (v61.OUT / "PUBLICATION_MANIFEST.json").is_file()
 
 
 def test_archive_selection_follows_imports_and_withholds_other_groups_tables() -> None:

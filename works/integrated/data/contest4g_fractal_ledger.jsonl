@@ -1,0 +1,6 @@
+{"downstream_mean_delta_e_hz": 0.27777777777777785, "genome_bytes": 1645, "max_ff_ratio_d4_over_d3": 4.656418244793682, "n_gates_passed": 6, "name": "L0_OrigCounts_J5_Baseline", "passed": false, "use_gcd_counts": false}
+{"downstream_mean_delta_e_hz": 0.23148148148148154, "genome_bytes": 1753, "max_ff_ratio_d4_over_d3": 2.5291333995505365, "n_gates_passed": 5, "name": "L1_OrigCounts_FineInter_w008_006", "passed": false, "use_gcd_counts": false}
+{"downstream_mean_delta_e_hz": 0.23148148148148162, "genome_bytes": 1753, "max_ff_ratio_d4_over_d3": 2.1682312627776836, "n_gates_passed": 5, "name": "L2_OrigCounts_FineInter_w008_008", "passed": false, "use_gcd_counts": false}
+{"downstream_mean_delta_e_hz": 0.20061728395061737, "genome_bytes": 1645, "max_ff_ratio_d4_over_d3": 5.903406522975753, "n_gates_passed": 5, "name": "L3_GCDCounts_LocalOnly_k12_w012", "passed": false, "use_gcd_counts": true}
+{"downstream_mean_delta_e_hz": 0.3395061728395062, "genome_bytes": 1753, "max_ff_ratio_d4_over_d3": 3.529551775011871, "n_gates_passed": 6, "name": "L4_GCDCounts_Both_k12_w012_006", "passed": false, "use_gcd_counts": true}
+{"downstream_mean_delta_e_hz": 0.3395061728395062, "genome_bytes": 1752, "max_ff_ratio_d4_over_d3": 3.0878513080691823, "n_gates_passed": 6, "name": "L5_GCDCounts_Both_k16_w012_010", "passed": false, "use_gcd_counts": true}

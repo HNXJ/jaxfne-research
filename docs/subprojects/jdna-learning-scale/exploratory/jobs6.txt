@@ -1,0 +1,16 @@
+k57p0.7c4.5 paired 1 14 57 --epv 0.45 --pv 167 --jp 0.25 --c 4.5 --pre 0.7 --slow 0.001
+k57p0.7c4.5 paired 2 14 57 --epv 0.45 --pv 167 --jp 0.25 --c 4.5 --pre 0.7 --slow 0.001
+k57p0.7c5.0 paired 1 14 57 --epv 0.45 --pv 167 --jp 0.25 --c 5.0 --pre 0.7 --slow 0.001
+k57p0.7c5.0 paired 2 14 57 --epv 0.45 --pv 167 --jp 0.25 --c 5.0 --pre 0.7 --slow 0.001
+k57p0.8c4.5 paired 1 14 57 --epv 0.45 --pv 167 --jp 0.25 --c 4.5 --pre 0.8 --slow 0.001
+k57p0.8c4.5 paired 2 14 57 --epv 0.45 --pv 167 --jp 0.25 --c 4.5 --pre 0.8 --slow 0.001
+k57p0.8c5.0 paired 1 14 57 --epv 0.45 --pv 167 --jp 0.25 --c 5.0 --pre 0.8 --slow 0.001
+k57p0.8c5.0 paired 2 14 57 --epv 0.45 --pv 167 --jp 0.25 --c 5.0 --pre 0.8 --slow 0.001
+k57p0.9c4.5 paired 1 14 57 --epv 0.45 --pv 167 --jp 0.25 --c 4.5 --pre 0.9 --slow 0.001
+k57p0.9c4.5 paired 2 14 57 --epv 0.45 --pv 167 --jp 0.25 --c 4.5 --pre 0.9 --slow 0.001
+k57p0.9c5.0 paired 1 14 57 --epv 0.45 --pv 167 --jp 0.25 --c 5.0 --pre 0.9 --slow 0.001
+k57p0.9c5.0 paired 2 14 57 --epv 0.45 --pv 167 --jp 0.25 --c 5.0 --pre 0.9 --slow 0.001
+k57p1.0c4.5 paired 1 14 57 --epv 0.45 --pv 167 --jp 0.25 --c 4.5 --pre 1.0 --slow 0.001
+k57p1.0c4.5 paired 2 14 57 --epv 0.45 --pv 167 --jp 0.25 --c 4.5 --pre 1.0 --slow 0.001
+k57p1.0c5.0 paired 1 14 57 --epv 0.45 --pv 167 --jp 0.25 --c 5.0 --pre 1.0 --slow 0.001
+k57p1.0c5.0 paired 2 14 57 --epv 0.45 --pv 167 --jp 0.25 --c 5.0 --pre 1.0 --slow 0.001

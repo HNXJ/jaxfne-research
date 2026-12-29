@@ -1,0 +1,36 @@
+# Multi-Area Laminar `AdexEph TFNE` Omission Technology Tree
+
+**Author:** HN  
+**Engine authority:** `jaxfne==0.5.19` (`make_adex_params`, `ephaptic_kernel`, `ephaptic_rule_params`, `simulate_adex_hdp_registered(..., dt_ms=0.1, decay="exp", hdp_rule="ephaptic_field", return_state=True)`)  
+**Principle:** Strictly sequential mastery — each rung must reach independent `VERDICT: ACCEPT` against its frozen pre-execution gates before the next rung begins.  
+**Firewalls:** `empirical_omission_data_accessed = false` · zero oracle stimulus flags · continuous `state` carry with zero membrane resets across task epochs.
+
+## 1. Architecture Tiers (`N = 45` neurons/area = 3 layers `S/M/D` × `(12 E + 3 PV)`)
+
+| Tier | Areas | Total Neurons (`N`) | Seed Namespace (Confirmatory Locked) | Status |
+|---|---|---:|---|---|
+| **Lite** | `V1, V4, PFC` (3 areas) | `135` | `[14100..14899]` (`[14127..14134]` locked) | **ACTIVE (R1–R6 QUALIFIED; `v1–v3` preserved; R7 eligible)** |
+| **Mid** | `V1, V4, TEO, FEF, PFC` (5 areas) | `225` | `[15100..15899]` (`[15127..15134]` locked) | `LOCKED` (awaits Lite R1–R8) |
+| **Large** | `V1, V2, V4, TEO, LIP, FEF, PFC` (7 areas) | `315` | `[16100..16899]` (`[16127..16134]` locked) | `LOCKED` (awaits Mid R1–R8) |
+| **Extra** | `V1, V2, V4, MT, TEO, TE, LIP, 7A, FEF, PFC` (10 areas) | `450` | `[17100..17899]` (`[17127..17134]` locked) | `LOCKED` (awaits Large R1–R8) |
+
+Each cortical area spans `S` (superficial L2/3), `M` (middle L4), and `D` (deep L5/6) layers with `12 E` (3 per cardinal direction `+x, -x, +y, -y`) and `3 PV` interneurons per layer (`E:PV = 4:1`, `dt = 0.1 ms`, `decay = "exp"`). Ephaptic coupling uses a sparse 3D Gaussian kernel (`sigma = 100 µm`, `cutoff = 300 µm`, `normalize = "row"`, `v_rest = -65.0 mV`) with `5000 µm` inter-area spacing along `x`, guaranteeing strictly within-column lateral voltage coupling and zero cross-area ephaptic leakage.
+
+## 2. Sequential Rung Progression (`Lite` Tier)
+
+| Rung | Task | Core Requirement | Status | Spec / Receipt |
+|---:|---|---|---|---|
+| **R1** | `fixation task` | Autonomous closed-loop 2D fixation (`FixationBoat`) with continuous `AdexEph` (`dt = 0.1 ms`), `alpha = 0` bitwise parity, `V0–V3` | **QUALIFIED (6/6 PASS, critic ACCEPT 93/100)** | [`SPEC_LITE_R1_FIXATION.md`](SPEC_LITE_R1_FIXATION.md) · [`SYNTHESIS_LITE_R1_FIXATION.md`](SYNTHESIS_LITE_R1_FIXATION.md) |
+| **R2** | `fixation flash` | Fixation + luminance/contrast flash transient propagation `V1(M→S)→V4(M→S)→PFC(M→S→D)` | **QUALIFIED (6/6 PASS, critic ACCEPT 91/100)** | [`SPEC_LITE_R2_FLASH.md`](SPEC_LITE_R2_FLASH.md) · [`SYNTHESIS_LITE_R2_FLASH.md`](SYNTHESIS_LITE_R2_FLASH.md) |
+| **R3** | `fixation longterm habituation` | Continuous non-reset multi-block adaptation & habituation without losing fixation | **QUALIFIED (6/6 PASS, 9/9 sub-gates, critic ACCEPT 95/100)** | [`SPEC_LITE_R3_LTHAB.md`](SPEC_LITE_R3_LTHAB.md) · [`SYNTHESIS_LITE_R3_LTHAB.md`](SYNTHESIS_LITE_R3_LTHAB.md) |
+| **R4** | `fixation glo` | Local–global oddball dissociation (`LO` vs `GO`) in autonomous `AdexEph` | **QUALIFIED (`v2`, 6/6 PASS, 10/10 gate keys, critic ACCEPT 93/100)** | [`SPEC_LITE_R4_GLO.md`](SPEC_LITE_R4_GLO.md) · [`SYNTHESIS_LITE_R4_GLO.md`](SYNTHESIS_LITE_R4_GLO.md) |
+| **R5** | `fixation oglo` | Omitted-stimulus paradigm (`OGLO`) with zero oracle flags and strict firewall | **QUALIFIED (`v9`, `n=20`, 6/6 PASS, 10/10 gate keys, `dt=0.05` `n=6`, critic `ACCEPT` 97/100; `v1–v8` negatives preserved)** | [`SPEC_LITE_R5_OGLO.md`](SPEC_LITE_R5_OGLO.md) · [`SYNTHESIS_LITE_R5_OGLO.md`](SYNTHESIS_LITE_R5_OGLO.md) |
+| **R6** | `fixation fourglo` | Four-stimulus `GLO` sequence structure | **QUALIFIED (`v4` EGM, `6/6` PASS, `300/300` `0` ab, `dt=0.05` `30/30` `0` ab; `v1–v3` preserved)** | [`SPEC_LITE_R6_FOURGLO.md`](SPEC_LITE_R6_FOURGLO.md) · [`DESIGN_LITE_R6_EGM.md`](DESIGN_LITE_R6_EGM.md) · [`SYNTHESIS_LITE_R6_FOURGLO.md`](SYNTHESIS_LITE_R6_FOURGLO.md) |
+| **R7** | `fixation dms` | Delayed match-to-sample (`DMS`) working memory & motor choice | `DESIGN_READY` (`devcheck_8` `184/184`, `0` ab; qual `[14441..14460]` pending) | [`DESIGN_LITE_R7_DMS.md`](DESIGN_LITE_R7_DMS.md) · [`SPEC_LITE_R7_DMS.md`](SPEC_LITE_R7_DMS.md) |
+| **R8** | `fixation gdms` | Graded/generalized `DMS` (`GDMS`) | `LOCKED` (awaits R7) | — |
+
+## 3. Shared Invariants
+
+- **Strict sequential gate:** No rung `k+1` begins until rung `k` has a passing pre-execution spec review, passing receipts on disjoint dev seeds, inspected `V0–V3` visualizations, and independent post-execution `VERDICT: ACCEPT`.
+- **Ephaptic terminology:** `ephaptic_field` is a lateral distance-weighted voltage coupling rule carried by the HDP registry (`Phi_i = alpha * sum_j M_ij (v_j - v_rest)` in `mV/ms`, injected as `C_pF * drive_bias` in `pA` with 1-step lag); every rung compares `alpha = 0.02 1/ms` against exact `alpha = 0.0` ablation.
+- **Visualization contract (`manifests/visualization_contract.json`):** `V0` schematic + kernel, `V1` initial 1 s spontaneous raster, `V2` closed-loop trial raster + trajectory + readout, `V3` multi-seed summary atlas.

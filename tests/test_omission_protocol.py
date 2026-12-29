@@ -43,7 +43,7 @@ def test_control_block_is_balanced() -> None:
     assert [block.count(s) for s in ("AAAA", "AAAB", "AAAO")] == [17, 17, 6]
 
 
-@pytest.mark.parametrize("seed", [1377, 2026, 2030, 3027, 4027, 4034, 5027, 6027, 7027, 0, 8026])
+@pytest.mark.parametrize("seed", [1377, 2026, 2030, 3027, 4027, 4034, 5027, 6027, 7027, 0, 8017, 8027])
 def test_locked_and_unlisted_seeds_refused(seed: int) -> None:
     with pytest.raises(RuntimeError):
         op.generate_blocks(P, 2, seed=seed)

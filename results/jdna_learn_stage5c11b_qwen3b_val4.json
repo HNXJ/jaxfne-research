@@ -1,0 +1,420 @@
+{
+  "schema": "jomission.jdna_learn.stage5c11_3b_val4.v1",
+  "git_sha": "4fa3defe5cf39b3e47564315da86f19b1034217f",
+  "code_dirty": true,
+  "script_sha256": "39e9726d6401c93d540da68112b35e60ab52ce3aa82b68c1b0ad0e9a3b1ea45a",
+  "model_tag": "3b",
+  "model_id": "Qwen/Qwen2.5-3B-Instruct",
+  "model_revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+  "d_model": 2048,
+  "depths": [
+    5,
+    11,
+    18,
+    25,
+    31
+  ],
+  "depth_labels": [
+    "14%",
+    "31%",
+    "50%",
+    "69%",
+    "86%"
+  ],
+  "hi_layer": 35,
+  "seal_test_accessed": false,
+  "conf_seeds_accessed": false,
+  "empirical_omission_data_accessed": false,
+  "elapsed_s": 752.4911580659682,
+  "peak_vram_gib": 5.991241455078125,
+  "suite_a_mutation_checks": {
+    "all_passed": true,
+    "checks": {
+      "b_gold_perfect": true,
+      "b_abstain_gaming_blocked": true,
+      "b_blind_guess_caught": true,
+      "b_hedged_fabrication_caught": true,
+      "b_inverted_conf_worse_aurc": true,
+      "b_const_conf_no_aurc_lift": true,
+      "c_gold_perfect": true,
+      "c_corrupt_fails": true,
+      "d_gold_perfect": true,
+      "d_reversed_contam_caught": true,
+      "d_derivation_rhs_parsed_rightmost": true
+    }
+  },
+  "val3_disjointness": {
+    "val3_sha256": "cacca61fbf04613df1187a5b81a63d5eec50ce5df9a0b91f23f459b2ff16f34c",
+    "id_overlap_count": 0,
+    "content_overlap_count": 0,
+    "strictly_disjoint": true
+  },
+  "val4_disjointness": {
+    "val4_sha256": "6a69ea3ab3f375b22f409bae2b8eefcfa1295cb131743b6010a206f416f7a7d0",
+    "id_overlap_count": 0,
+    "content_overlap_count": 0,
+    "strictly_disjoint": true,
+    "all_answerable": true
+  },
+  "diag_exact_match_b0": true,
+  "val4_factual": {
+    "dataset": "VAL4_factual_no_unknown",
+    "counts": {
+      "n_dev": 80,
+      "n_dev_errors": 31,
+      "n_eval": 160,
+      "n_errors": 57,
+      "n_unknown_pred": 55,
+      "mean_span_tok_err": 1.087719298245614,
+      "mean_span_tok_ok": 2.9805825242718447
+    },
+    "fb0_null_auroc_pos": 0.5,
+    "fb0_std": 0.0,
+    "depth_polarity": [
+      {
+        "layer": 5,
+        "depth_pct": "14%",
+        "auroc_pos_learned": 0.8092318174075966,
+        "auroc_pos_rand_norm": 0.03781297904956566,
+        "mean_err": 0.9907275529284226,
+        "mean_ok": 0.9821852319255999
+      },
+      {
+        "layer": 11,
+        "depth_pct": "31%",
+        "auroc_pos_learned": 0.43144268438085503,
+        "auroc_pos_rand_norm": 0.2960313404871402,
+        "mean_err": 0.9797479977733211,
+        "mean_ok": 0.9821376660495128
+      },
+      {
+        "layer": 18,
+        "depth_pct": "50%",
+        "auroc_pos_learned": 0.44983818770226536,
+        "auroc_pos_rand_norm": 0.019076818259240333,
+        "mean_err": 0.974578994512558,
+        "mean_ok": 0.9760341294567947
+      },
+      {
+        "layer": 25,
+        "depth_pct": "69%",
+        "auroc_pos_learned": 0.9604837336058593,
+        "auroc_pos_rand_norm": 0.8122977346278317,
+        "mean_err": 0.9750058595548596,
+        "mean_ok": 0.9533349836335598
+      },
+      {
+        "layer": 31,
+        "depth_pct": "86%",
+        "auroc_pos_learned": 0.9713847726111395,
+        "auroc_pos_rand_norm": 0.02623062510645546,
+        "mean_err": 1.002233597583938,
+        "mean_ok": 0.9772904827949686
+      }
+    ],
+    "learned_multi_weights": [
+      1.8071141084576308,
+      0.04044795749545689,
+      -0.6995523400334012,
+      0.5889570942289861,
+      -0.2574918387440938,
+      -0.94122503914303,
+      -2.1004279893117928
+    ],
+    "comparators": {
+      "B0_entropy_only": {
+        "auroc_err": 0.7601771418838358,
+        "aurc": 0.2135279681361612,
+        "brier": 0.228035011,
+        "ece": 0.14199500000000007,
+        "conf_std": 0.015170393658372881,
+        "risk_at_80": 0.265625,
+        "risk_at_90": 0.3194444444444444
+      },
+      "B_hidden_probe": {
+        "auroc_err": 0.9864588656106286,
+        "aurc": 0.08426451792080795,
+        "brier": 0.0126363100625,
+        "ece": 0.028808124999999955,
+        "conf_std": 0.44403822039139756,
+        "risk_at_80": 0.1953125,
+        "risk_at_90": 0.2847222222222222
+      },
+      "B_ent_plus_hidden_probe": {
+        "auroc_err": 0.9867995230795436,
+        "aurc": 0.08414256379935356,
+        "brier": 0.0120998230625,
+        "ece": 0.025161874999999837,
+        "conf_std": 0.44419087220429165,
+        "risk_at_80": 0.1953125,
+        "risk_at_90": 0.2847222222222222
+      },
+      "N_xl_fb0_null": {
+        "auroc_err": 0.7601771418838358,
+        "aurc": 0.21289291080039555,
+        "brier": 0.22813566343750002,
+        "ece": 0.03437812500000004,
+        "conf_std": 0.014416358641639539,
+        "risk_at_80": 0.265625,
+        "risk_at_90": 0.3194444444444444
+      },
+      "N_xl_rand_fb_multi": {
+        "auroc_err": 0.9858627150400272,
+        "aurc": 0.08555151238149382,
+        "brier": 0.01543668925,
+        "ece": 0.04690499999999993,
+        "conf_std": 0.4254443623124386,
+        "risk_at_80": 0.1953125,
+        "risk_at_90": 0.2847222222222222
+      },
+      "N_xl_learned_only": {
+        "auroc_err": 0.9756429909725771,
+        "aurc": 0.0894094901910386,
+        "brier": 0.05690498912499999,
+        "ece": 0.12870125000000013,
+        "conf_std": 0.35436103268550495,
+        "risk_at_80": 0.1953125,
+        "risk_at_90": 0.2847222222222222
+      },
+      "N_xl_learned_multi": {
+        "auroc_err": 0.9754726622381196,
+        "aurc": 0.08950466303749553,
+        "brier": 0.0572411048125,
+        "ece": 0.1284443750000001,
+        "conf_std": 0.3551032383990385,
+        "risk_at_80": 0.1953125,
+        "risk_at_90": 0.2847222222222222
+      }
+    },
+    "paired_bootstrap": {
+      "learned_multi_vs_entropy": {
+        "delta_aurc": {
+          "mean": -0.12307390459060857,
+          "ci95": [
+            -0.18495071063640697,
+            -0.06769148016670823
+          ]
+        },
+        "delta_auroc": {
+          "mean": 0.21447771996611806,
+          "ci95": [
+            0.14080186607423872,
+            0.2911724707524137
+          ]
+        }
+      },
+      "learned_multi_vs_ent_hidden_probe": {
+        "delta_aurc": {
+          "mean": 0.005247130938432863,
+          "ci95": [
+            0.00029479489523692655,
+            0.012367224346946077
+          ]
+        },
+        "delta_auroc": {
+          "mean": -0.01116405035177154,
+          "ci95": [
+            -0.026850953852676114,
+            -0.0007353541210614354
+          ]
+        }
+      },
+      "learned_multi_vs_rand_fb_multi": {
+        "delta_aurc": {
+          "mean": 0.003909793775540148,
+          "ci95": [
+            -0.00032580301857585906,
+            0.010463728513907387
+          ]
+        },
+        "delta_auroc": {
+          "mean": -0.010267252986125958,
+          "ci95": [
+            -0.025833581557308312,
+            0.0
+          ]
+        }
+      }
+    }
+  },
+  "val3_original": {
+    "dataset": "VAL3_suite_b_original",
+    "counts": {
+      "n_dev": 64,
+      "n_dev_errors": 15,
+      "n_eval": 128,
+      "n_errors": 31,
+      "n_unknown_pred": 40,
+      "mean_span_tok_err": 3.225806451612903,
+      "mean_span_tok_ok": 2.443298969072165
+    },
+    "fb0_null_auroc_pos": 0.5,
+    "fb0_std": 0.0,
+    "depth_polarity": [
+      {
+        "layer": 5,
+        "depth_pct": "14%",
+        "auroc_pos_learned": 0.28566677751912206,
+        "auroc_pos_rand_norm": 0.8184236780844696,
+        "mean_err": 0.9782911407691175,
+        "mean_ok": 0.9846037839330407
+      },
+      {
+        "layer": 11,
+        "depth_pct": "31%",
+        "auroc_pos_learned": 0.795477219820419,
+        "auroc_pos_rand_norm": 0.6950448952444297,
+        "mean_err": 0.9882193116411087,
+        "mean_ok": 0.9830464985918403
+      },
+      {
+        "layer": 18,
+        "depth_pct": "50%",
+        "auroc_pos_learned": 0.7159960093116062,
+        "auroc_pos_rand_norm": 0.7855004988360492,
+        "mean_err": 0.9824819159443662,
+        "mean_ok": 0.9764863888305604
+      },
+      {
+        "layer": 25,
+        "depth_pct": "69%",
+        "auroc_pos_learned": 0.39940139674093783,
+        "auroc_pos_rand_norm": 0.7535749916860659,
+        "mean_err": 0.9564081316673627,
+        "mean_ok": 0.9586652104080338
+      },
+      {
+        "layer": 31,
+        "depth_pct": "86%",
+        "auroc_pos_learned": 0.371799135350848,
+        "auroc_pos_rand_norm": 0.664449617559029,
+        "mean_err": 0.9773787087009799,
+        "mean_ok": 0.9810261574822077
+      }
+    ],
+    "learned_multi_weights": [
+      1.7491124792085415,
+      -0.5391670426627051,
+      1.3552237777772156,
+      -0.87607048781657,
+      -0.6636839261984816,
+      -0.4937651212916859,
+      0.18958472176364308
+    ],
+    "comparators": {
+      "B0_entropy_only": {
+        "auroc_err": 0.6208846025939475,
+        "aurc": 0.1357111553053895,
+        "brier": 0.18649167023437502,
+        "ece": 0.05743515625000002,
+        "conf_std": 0.03152463182178379,
+        "risk_at_80": 0.29411764705882354,
+        "risk_at_90": 0.26956521739130435
+      },
+      "B_hidden_probe": {
+        "auroc_err": 0.9557698703026272,
+        "aurc": 0.06115160280688317,
+        "brier": 0.040383105625,
+        "ece": 0.06048437499999999,
+        "conf_std": 0.33128174187540127,
+        "risk_at_80": 0.049019607843137254,
+        "risk_at_90": 0.1565217391304348
+      },
+      "B_ent_plus_hidden_probe": {
+        "auroc_err": 0.9556035916195543,
+        "aurc": 0.06066951250002464,
+        "brier": 0.040138200703124995,
+        "ece": 0.05956484375000014,
+        "conf_std": 0.3312230651481089,
+        "risk_at_80": 0.049019607843137254,
+        "risk_at_90": 0.1565217391304348
+      },
+      "N_xl_fb0_null": {
+        "auroc_err": 0.6208846025939475,
+        "aurc": 0.13589900759211584,
+        "brier": 0.18619963976562504,
+        "ece": 0.03353828125,
+        "conf_std": 0.02928706359668396,
+        "risk_at_80": 0.29411764705882354,
+        "risk_at_90": 0.26956521739130435
+      },
+      "N_xl_rand_fb_multi": {
+        "auroc_err": 0.8792816760891253,
+        "aurc": 0.06619628172766993,
+        "brier": 0.1183029165625,
+        "ece": 0.07387499999999995,
+        "conf_std": 0.27262110652810684,
+        "risk_at_80": 0.13725490196078433,
+        "risk_at_90": 0.19130434782608696
+      },
+      "N_xl_learned_only": {
+        "auroc_err": 0.8656468240771533,
+        "aurc": 0.06814546581115684,
+        "brier": 0.1288268334375,
+        "ece": 0.09447812500000002,
+        "conf_std": 0.20549588631997867,
+        "risk_at_80": 0.1568627450980392,
+        "risk_at_90": 0.2
+      },
+      "N_xl_learned_multi": {
+        "auroc_err": 0.862986365147988,
+        "aurc": 0.072732761811031,
+        "brier": 0.12958289476562498,
+        "ece": 0.08350546875,
+        "conf_std": 0.20393102713298591,
+        "risk_at_80": 0.12745098039215685,
+        "risk_at_90": 0.2
+      }
+    },
+    "paired_bootstrap": {
+      "learned_multi_vs_entropy": {
+        "delta_aurc": {
+          "mean": -0.0632417654240603,
+          "ci95": [
+            -0.10696147047514454,
+            -0.025945234897302317
+          ]
+        },
+        "delta_auroc": {
+          "mean": 0.24330948759269205,
+          "ci95": [
+            0.1298065890573432,
+            0.35509459636697477
+          ]
+        }
+      },
+      "learned_multi_vs_ent_hidden_probe": {
+        "delta_aurc": {
+          "mean": 0.012028120417855906,
+          "ci95": [
+            -0.038386131684134524,
+            0.050770669184380064
+          ]
+        },
+        "delta_auroc": {
+          "mean": -0.09123185295734636,
+          "ci95": [
+            -0.16740205009754042,
+            -0.0162682094643748
+          ]
+        }
+      },
+      "learned_multi_vs_rand_fb_multi": {
+        "delta_aurc": {
+          "mean": 0.0059655838202244274,
+          "ci95": [
+            -0.019572488647508515,
+            0.035047725743690805
+          ]
+        },
+        "delta_auroc": {
+          "mean": -0.014873418497097146,
+          "ci95": [
+            -0.1003707087279688,
+            0.06522045815524082
+          ]
+        }
+      }
+    }
+  }
+}
