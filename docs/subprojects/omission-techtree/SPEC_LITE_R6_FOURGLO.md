@@ -181,3 +181,11 @@ Every gate below must evaluate `True` individually; no waivers or retrospective 
 - **Unchanged gates & outputs:** `R6-G1..R6-G6` and Holm-Bonferroni (`m = 4`) criteria are **100% identical** to `v1–v3` (zero waivers, zero relaxations). Receipt: `works/fixation-oglo/data/techtree_lite_r6_fourglo_v4.json`. Figures (preserving `v3` PNGs): `docs/subprojects/omission-techtree/figures/lite_r6_v4_v{0_schematic,1_spont_raster,2_closed_loop,3_atlas}.png`.
 - **Pre-execution critic (`v4`):** `2196b107-db34-46a3-88e7-285ef9ac5556`: `VERDICT: ACCEPT`, `96/100` (zero P0/P1; P2 hygiene items resolved before seal).
 - **Fail-closed authorization:** requires `--owner-authorized-v4` (`owner_authorized_v4=True`). No post-hoc retuning if any gate fails; `R7` remains `LOCKED` unless all `6/6` gates evaluate `True`.
+- **Single-shot qualification result (`QUALIFIED`, `6/6 PASS`, zero waivers):**
+  - Pre-execution freeze SHA: `09059061380f7d6ea0b06ae920d49a624acb79cd`
+  - Receipt: `works/fixation-oglo/data/techtree_lite_r6_fourglo_v4.json` (`sha256: 3f009a30018cd3b9b302e613c986de48f708f3ee19df2cc65aa074c1907d876f`, `891.3 s`, `passed = true`)
+  - Gates: `R6-G1 = True`, `R6-G2 = True`, `R6-G3 = True`, `R6-G4 = True`, `R6-G5 = True`, `R6-G6 = True`
+  - Closure: `300/300` (`0` aborts, `max_r50 = 0.835`, `max_rate = 14.68 Hz`, `repeat_diff = 0.0`), `NS_yh = 0.0`, `NS_e = 0.0`, `pre_p4_yhat = 0.650`, `max_p3_eneg = 0.100`, `dt = 0.05 ms` `30/30` (`0` aborts, `max_rate = 14.39 Hz`, `T_sel = +0.471`, `NS_yh = 0.0`).
+  - Contrasts (`n = 20`, exact paired two-sided sign-flip): `ExpCh LO V1_ch = +4.340 Hz (p=6.48e-5, 18/20; sSTD abl = +4.063 Hz, p=1.35e-4, 18/20)`, `Pure SSA V1_ch = +2.118 Hz (p=0.0292, p_holm=0.0585, 14/20)`, `ExpCh LO V1 matched = -0.382 Hz (p=0.305, p_holm=0.305)`, `T_sel = +0.483 (p=1.91e-6, 20/20)`, `T_vs_NoStim = +0.493 (p=1.91e-6, 20/20)`, `Rep GO PFC = +2.387 Hz (p=0.000732, p_holm=0.00220, 13/20; ctx abl = +2.205 Hz, p=0.0158, 14/20)`, `Nov GO PFC = +5.903 Hz (p=0.000114, p_holm=0.000458, 15/20; ctx abl = +4.861 Hz, p=0.000248, 16/20)`.
+  - Visualizations: `docs/subprojects/omission-techtree/figures/lite_r6_v4_v{0_schematic,1_spont_raster,2_closed_loop,3_atlas}.png` (visually inspected).
+  - Historical `v1–v3` negative receipts remain preserved verbatim. `R7` (`fixation dms`) is eligible to begin once post-execution audit is pushed.

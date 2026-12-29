@@ -9,7 +9,7 @@
 
 | Tier | Areas | Total Neurons (`N`) | Seed Namespace (Confirmatory Locked) | Status |
 |---|---|---:|---|---|
-| **Lite** | `V1, V4, PFC` (3 areas) | `135` | `[14100..14899]` (`[14127..14134]` locked) | **ACTIVE (R1–R5 QUALIFIED; R6 PARTIAL_NEGATIVE, `v1–v3` preserved)** |
+| **Lite** | `V1, V4, PFC` (3 areas) | `135` | `[14100..14899]` (`[14127..14134]` locked) | **ACTIVE (R1–R6 QUALIFIED; `v1–v3` preserved; R7 eligible)** |
 | **Mid** | `V1, V4, TEO, FEF, PFC` (5 areas) | `225` | `[15100..15899]` (`[15127..15134]` locked) | `LOCKED` (awaits Lite R1–R8) |
 | **Large** | `V1, V2, V4, TEO, LIP, FEF, PFC` (7 areas) | `315` | `[16100..16899]` (`[16127..16134]` locked) | `LOCKED` (awaits Mid R1–R8) |
 | **Extra** | `V1, V2, V4, MT, TEO, TE, LIP, 7A, FEF, PFC` (10 areas) | `450` | `[17100..17899]` (`[17127..17134]` locked) | `LOCKED` (awaits Large R1–R8) |
@@ -25,7 +25,7 @@ Each cortical area spans `S` (superficial L2/3), `M` (middle L4), and `D` (deep 
 | **R3** | `fixation longterm habituation` | Continuous non-reset multi-block adaptation & habituation without losing fixation | **QUALIFIED (6/6 PASS, 9/9 sub-gates, critic ACCEPT 95/100)** | [`SPEC_LITE_R3_LTHAB.md`](SPEC_LITE_R3_LTHAB.md) · [`SYNTHESIS_LITE_R3_LTHAB.md`](SYNTHESIS_LITE_R3_LTHAB.md) |
 | **R4** | `fixation glo` | Local–global oddball dissociation (`LO` vs `GO`) in autonomous `AdexEph` | **QUALIFIED (`v2`, 6/6 PASS, 10/10 gate keys, critic ACCEPT 93/100)** | [`SPEC_LITE_R4_GLO.md`](SPEC_LITE_R4_GLO.md) · [`SYNTHESIS_LITE_R4_GLO.md`](SYNTHESIS_LITE_R4_GLO.md) |
 | **R5** | `fixation oglo` | Omitted-stimulus paradigm (`OGLO`) with zero oracle flags and strict firewall | **QUALIFIED (`v9`, `n=20`, 6/6 PASS, 10/10 gate keys, `dt=0.05` `n=6`, critic `ACCEPT` 97/100; `v1–v8` negatives preserved)** | [`SPEC_LITE_R5_OGLO.md`](SPEC_LITE_R5_OGLO.md) · [`SYNTHESIS_LITE_R5_OGLO.md`](SYNTHESIS_LITE_R5_OGLO.md) |
-| **R6** | `fixation fourglo` | Four-stimulus `GLO` sequence structure | **PARTIAL_NEGATIVE (`v1–v3` preserved, `v3` `4/6` PASS, `300/300` `0` ab, zero waivers)** | [`SPEC_LITE_R6_FOURGLO.md`](SPEC_LITE_R6_FOURGLO.md) · [`SYNTHESIS_LITE_R6_FOURGLO.md`](SYNTHESIS_LITE_R6_FOURGLO.md) |
+| **R6** | `fixation fourglo` | Four-stimulus `GLO` sequence structure | **QUALIFIED (`v4` EGM, `6/6` PASS, `300/300` `0` ab, `dt=0.05` `30/30` `0` ab; `v1–v3` preserved)** | [`SPEC_LITE_R6_FOURGLO.md`](SPEC_LITE_R6_FOURGLO.md) · [`DESIGN_LITE_R6_EGM.md`](DESIGN_LITE_R6_EGM.md) · [`SYNTHESIS_LITE_R6_FOURGLO.md`](SYNTHESIS_LITE_R6_FOURGLO.md) |
 | **R7** | `fixation dms` | Delayed match-to-sample (`DMS`) working memory & motor choice | `LOCKED` (awaits R6) | — |
 | **R8** | `fixation gdms` | Graded/generalized `DMS` (`GDMS`) | `LOCKED` (awaits R7) | — |
 

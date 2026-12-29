@@ -122,3 +122,25 @@ def test_egm_closed_loop_repeat_determinism_and_dt005() -> None:
 
     r_005 = run_adexeph_fourglo_egm_trial(net, seed=14135, probe_seq="AAAB", dt_ms_override=0.05)
     assert r_005["completed"] and r_005["aborts"] == 0 and r_005["all_finite"]
+
+
+def test_r6_v4_receipt_schema_if_present() -> None:
+    import json
+    from pathlib import Path
+    from jomission.omission_techtree.lite_r6_fourglo import FOURGLO_COND_NAMES
+
+    root = Path(__file__).resolve().parents[1]
+    rp = root / "works/fixation-oglo/data/techtree_lite_r6_fourglo_v4.json"
+    if not rp.exists():
+        pytest.skip("R6 v4 receipt not yet generated")
+    data = json.loads(rp.read_text(encoding="utf-8"))
+    assert data["schema_version"] == "lite_r6_fourglo_v4"
+    assert data["zero_omissions_verified"] is True
+    assert data["empirical_omission_data_accessed"] is False
+    assert data["ctx_source"] == "v1_m"
+    assert data["seeds"] == LITE_R6_V4_DEV_SEEDS_20
+    assert data["dt005_seeds"] == LITE_R6_V4_DEV_SEEDS_20[:6]
+    assert set(data["summaries"].keys()) == set(FOURGLO_COND_NAMES)
+    assert len(data["gates"]) == 6
+    assert data["passed"] == all(data["gates"].values())
+    assert data["passed"] is True
