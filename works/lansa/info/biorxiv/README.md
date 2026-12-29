@@ -69,7 +69,7 @@ HN's steps: make a new Zenodo upload, let Zenodo reserve a DOI, put it in `archi
 
 ## What v6.2 changes
 
-Reasons and evidence: [closure report](../../../../docs/laminar_motif/LANSA_SCIENTIFIC_CLOSURE_2026-12-26.md), section 5. The story, the section order and the 12 figures are those of v6.1 (HN, 2026-12-27). False statements are corrected, and a validation section with Figures 13 to 15 (`P20` to `P22`) and Table S12 (`P23`) is added at the end of the Results.
+Reasons and evidence: [closure report](../../../../docs/laminar_motif/LANSA_SCIENTIFIC_CLOSURE_2026-12-26.md), section 5. The story, the section order and the 12 figures are those of v6.1 (HN, 2026-12-27). False statements are corrected, and a validation section with Figures 13 to 15 (`P20` to `P22`) and Tables S12 and S13 (`P23`, `P24`) is added at the end of the Results.
 
 | # | v6.1 | v6.2 |
 |---|---|---|
@@ -82,7 +82,7 @@ Reasons and evidence: [closure report](../../../../docs/laminar_motif/LANSA_SCIE
 | 7 | No time-step or system check | Both reported, with the two failed rules |
 | 8 | Components changed one at a time only in the uncut geometry, and never together | Each changed alone with the rest held constant, with its effect size (Figure 15), and in combination (`P22`, Table S9) |
 | 9 | Template called V1 in three figure panels | Captions say it is the mean of 11 areas |
-| 10 | Permuted input sources, fewer or weaker connections, number of inhibitory cells, cell positions and tissue extent not tested in the recurrent network at corrected depth | Ten further factors, each with its effect size or its limit (`P23`, Table S12) |
+| 10 | Permuted input sources, fewer or weaker connections, number of inhibitory cells, cell positions and tissue extent not tested in the recurrent network at corrected depth | Ten further factors, each with its effect size or its limit (`P23`, Table S12); layer and horizontal distance of the inputs separated (`P24`, Table S13) |
 
 The numbers of the uncut geometry are unchanged. Figures 13 to 15 are drawn by `scripts/build_lansa_v6_2_figures.py`.
 
@@ -98,7 +98,7 @@ The title is unchanged.
 
 ## Check of the PDFs (2026-12-28)
 
-30 pages (main) and 31 pages (supplement), US letter. Every page was viewed as rendered; no unresolved reference and no Type 3 font. `PUBLICATION_MANIFEST.json` holds the checksums.
+30 pages (main) and 32 pages (supplement), US letter. Every page was viewed as rendered; no unresolved reference and no Type 3 font. `PUBLICATION_MANIFEST.json` holds the checksums.
 
 ## Older LANSA checklists
 

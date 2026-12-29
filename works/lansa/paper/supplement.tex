@@ -523,7 +523,7 @@ Mouse counts & 0.38 [0.35, 0.41] & $-$0.21 [$-$0.28, $-$0.13] & 0.39 [0.36, 0.42
 \paragraph{Ten further factors (\texttt{P23}).}
 Eight new seeds, otherwise the network of \texttt{P22}; the rules and seeds were fixed before the scored runs. A factor \emph{changes} a score if the paired $t$ test with the line source gives $p<0.05$ after Holm correction over the ten factors and the $95\%$ intervals of both operators lie on the same side of zero. Otherwise its effect is \emph{within 0.10} if the $90\%$ intervals of both operators lie between $-0.10$ and $0.10$ (two one-sided tests, not corrected over factors), and \emph{not settled} if they do not. The limit of $0.10$ is about a fifth of the gamma score of the unchanged network. It was raised from $0.05$ before the scored runs, because eight seeds could rarely meet the smaller limit even without an effect.
 
-Permuting the sources of inputs keeps the number of inputs and outputs of each cell, the weights and the delays; it removes both the dependence on distance and, for most connection types, the dependence on layer, so it does not tell the two apart. The rows marked with a dagger change the measurement and not the dynamics. In the $0.40\text{ mm}$ row the outer probes lie $0.10\text{ mm}$ from the edge of the tissue. In the $3.8\text{ mm}$ row the added tissue is uncorrelated with the column, which activity in real cortex need not be. Rates were matched less well where the number of inhibitory cells changed: with twice as many, SST cells fired $26\%$ (superficial) and $23\%$ (middle) below the unchanged network on average, and with half as many, middle PV cells fired $12\%$ above it. In the other new simulations the average rate of every cell group stayed within $10\%$.
+Permuting the sources of inputs keeps the number of inputs and outputs of each cell, the weights and the delays; it removes both the dependence on distance and, for most connection types, the dependence on layer, so it does not tell the two apart; \texttt{P24} below does. The rows marked with a dagger change the measurement and not the dynamics. In the $0.40\text{ mm}$ row the outer probes lie $0.10\text{ mm}$ from the edge of the tissue. In the $3.8\text{ mm}$ row the added tissue is uncorrelated with the column, which activity in real cortex need not be. Rates were matched less well where the number of inhibitory cells changed: with twice as many, SST cells fired $26\%$ (superficial) and $23\%$ (middle) below the unchanged network on average, and with half as many, middle PV cells fired $12\%$ above it. In the other new simulations the average rate of every cell group stayed within $10\%$.
 
 \begin{table}[H]
 \centering
@@ -558,6 +558,57 @@ Lateral positions permuted within layers\textsuperscript{\dag} & $-$0.12 [$-$0.1
 Depths permuted within layers\textsuperscript{\dag} & $-$0.09 [$-$0.10, $-$0.07] & $-$0.07 [$-$0.08, $-$0.05] & changes \\
 Only tissue within $0.40\text{ mm}$\textsuperscript{\dag} & 0.13 [0.10, 0.15] & 0.10 [0.06, 0.13] & changes \\
 Tissue out to $3.8\text{ mm}$, uncorrelated copies\textsuperscript{\dag} & $-$0.08 [$-$0.08, $-$0.07] & $-$0.09 [$-$0.09, $-$0.08] & changes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+
+\paragraph{Layer against distance of the inputs to excitatory cells (\texttt{P24}).}
+Eight new seeds, otherwise the network of \texttt{P22}. Sources were swapped between pairs of synapses of one receptor type onto excitatory cells. Every cell kept its number of inputs, every source its number of outputs, and every synapse its weight and delay. With the layer kept, each cell kept its number of inputs from each layer; with the distance kept, each synapse stayed in its ring of horizontal distance ($0.05\text{ mm}$ wide). The control kept both, so only the identity of the source and its exact depth within the layer were lost. The contrasts, the rules for reading them and the seeds were fixed before the scored runs; the scores of one short unscored trial were seen before the reading rules were set. No average rate of a cell group differed by more than $10\%$ from the unchanged network or the control.
+
+Losing the layer alone gave $98\%$ of the gamma effect of losing both, and losing the distance alone $14\%$ and $15\%$ (line, point). The distance effect is marginal (Holm-corrected $p=0.046$), and the control itself lowered gamma by a similar amount that is not settled ($p=0.050$). Limits: these sizes belong to the two losses tested here (inputs from the own layer from $77\%$ to $43\%$, mean distance from $0.24$ to $0.67\text{ mm}$). Distance is horizontal only. Receptors tied to one layer keep it in every version. PV sources, which are few, mixed less across layers when distance was kept. The wiring onto inhibitory cells was unchanged, so the loss of layer also breaks the match between a cell's inputs and the inhibitory cells it drives, and the test does not separate the two.
+
+\begin{table}[H]
+\centering
+\caption{\textbf{Inputs of excitatory cells: layer against horizontal distance.} Top: wiring onto excitatory cells and mean scores (line, point). Bottom: paired mean and $95\%$ $t$ interval, eight seeds; readings as in Table~\ref{tab:chk_factors}, with Holm correction over the seven contrasts. In parentheses: the smallest limit that both $90\%$ intervals meet.}
+\label{tab:chk_split}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccccc}
+\toprule
+Wiring onto excitatory cells & Own layer & Distance (mm) & \multicolumn{2}{c}{$r_{\gamma 40}$} & \multicolumn{2}{c}{$r_{\alpha\beta}$} \\
+\midrule
+Unchanged network & 77\% & 0.23 & 0.52 & 0.42 & 0.84 & 0.90 \\
+Both kept (control) & 77\% & 0.24 & 0.43 & 0.34 & 0.84 & 0.90 \\
+Layer free, distance kept & 43\% & 0.24 & $-$0.26 & $-$0.30 & 0.90 & 0.94 \\
+Distance free, layer kept & 77\% & 0.67 & 0.33 & 0.25 & 0.88 & 0.92 \\
+Both free & 40\% & 0.68 & $-$0.27 & $-$0.31 & 0.93 & 0.96 \\
+\bottomrule
+\end{tabular}
+
+\vspace{6pt}
+\begin{tabular}{lccl}
+\toprule
+Contrast & Line & Point & Reading \\
+\midrule
+\multicolumn{4}{l}{\emph{Gamma, $r_{\gamma 40}$}} \\
+Both free $-$ unchanged network & $-$0.79 [$-$0.86, $-$0.72] & $-$0.73 [$-$0.79, $-$0.67] & changes \\
+Both kept $-$ unchanged network & $-$0.09 [$-$0.17, $-$0.02] & $-$0.08 [$-$0.16, 0.00] & not settled (0.151) \\
+Layer free $-$ both kept & $-$0.69 [$-$0.78, $-$0.59] & $-$0.64 [$-$0.73, $-$0.54] & changes \\
+Distance free $-$ both kept & $-$0.10 [$-$0.17, $-$0.03] & $-$0.10 [$-$0.17, $-$0.02] & changes \\
+Both free $-$ both kept & $-$0.70 [$-$0.79, $-$0.61] & $-$0.65 [$-$0.74, $-$0.56] & changes \\
+Layer free $-$ distance free & $-$0.59 [$-$0.66, $-$0.52] & $-$0.54 [$-$0.61, $-$0.48] & changes \\
+Interaction of the two losses & 0.09 [$-$0.01, 0.18] & 0.08 [$-$0.02, 0.18] & not settled (0.164) \\
+\midrule
+\multicolumn{4}{l}{\emph{Alpha/beta, $r_{\alpha\beta}$}} \\
+Both free $-$ unchanged network & 0.08 [0.06, 0.11] & 0.06 [0.04, 0.08] & changes \\
+Both kept $-$ unchanged network & 0.00 [$-$0.04, 0.03] & 0.00 [$-$0.03, 0.03] & within 0.10 (0.035) \\
+Layer free $-$ both kept & 0.06 [0.03, 0.10] & 0.05 [0.02, 0.07] & changes \\
+Distance free $-$ both kept & 0.04 [$-$0.02, 0.10] & 0.02 [$-$0.02, 0.07] & within 0.10 (0.085) \\
+Both free $-$ both kept & 0.09 [0.06, 0.12] & 0.06 [0.04, 0.09] & changes \\
+Layer free $-$ distance free & 0.02 [$-$0.05, 0.09] & 0.02 [$-$0.03, 0.08] & within 0.10 (0.079) \\
+Interaction of the two losses & $-$0.02 [$-$0.06, 0.03] & $-$0.01 [$-$0.05, 0.03] & within 0.10 (0.055) \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -808,6 +859,7 @@ Uncoupled noise across geometry and depth & \texttt{P20} & 60 or 20 draws \\
 Network at $1.0$ and $1.75\text{ mm}$ & \texttt{P21} & $n=5$, 1001--1005 \\
 Component and feature tests at $1.75\text{ mm}$ & \texttt{P22} & $n=8$, 1101--1108 \\
 Ten further factors at $1.75\text{ mm}$ & \texttt{P23} & $n=8$, 1201--1208 \\
+Layer against distance of inputs at $1.75\text{ mm}$ & \texttt{P24} & $n=8$, 1301--1308 \\
 \bottomrule
 \end{tabular}
 \end{center}
