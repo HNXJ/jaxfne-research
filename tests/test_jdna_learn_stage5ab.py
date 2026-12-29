@@ -635,3 +635,90 @@ def test_val3_disjoint_and_decode_xl_early_late() -> None:
         b_act.step_hi_numpy(bh, entropy_t=0.3)
         act_errs.append(dm["xl_surprise"])
     assert float(np.mean(act_errs[-4:])) < float(np.mean(act_errs[1:5]))
+
+
+def test_stage5c11_factual_suite_exact_fb0_and_rand_norm_matched() -> None:
+    from jomission.jdna_learn.llm_suites import (
+        generate_suite_b_factual,
+        verify_val4_factual_disjointness,
+    )
+    from jomission.jdna_learn.local_llm_hook import CrossLayerCorticalBridge
+
+    v4 = verify_val4_factual_disjointness(n_items=80)
+    assert v4["strictly_disjoint"] is True
+    assert v4["all_answerable"] is True
+    items = generate_suite_b_factual("VAL4", n_items=40)
+    assert all(it["answerable"] and it["gold"] != "UNKNOWN" for it in items)
+
+    rng = np.random.default_rng(56101)
+    bm = rng.normal(0.0, 1.0, size=(32,)).astype(np.float32)
+    bh = rng.normal(0.0, 1.0, size=(32,)).astype(np.float32)
+
+    def _mk(fb_mode: str, fb_lr: float = 0.12) -> CrossLayerCorticalBridge:
+        m = JDNACorticalHook(CorticalHookConfig(d_model=32, rank_r=8, alpha_l=0.0, pr_silence_thresh=0.4, seed=12018))
+        h = JDNACorticalHook(CorticalHookConfig(d_model=32, rank_r=8, alpha_l=0.0, pr_silence_thresh=0.4, seed=12035))
+        return CrossLayerCorticalBridge(m, h, mid_layer=13, hi_layer=27, fb_lr=fb_lr, ff_lr=0.0, fb_mode=fb_mode)
+
+    # Exact bit-for-bit fb0 == 1.0 (zero denominator artifact).
+    bz = _mk("zero", fb_lr=0.0)
+    z_errs = []
+    for _ in range(12):
+        _, dm = bz.step_mid_numpy(bm, entropy_t=0.3)
+        bz.step_hi_numpy(bh, entropy_t=0.3)
+        z_errs.append(dm["xl_surprise"])
+    assert float(np.std(z_errs)) == 0.0
+    assert float(z_errs[0]) == 1.0
+
+    # Norm-matched random feedback matches ||w_fb||_F trajectory while keeping higher error than learned.
+    bl = _mk("learned")
+    br = _mk("rand_norm_matched")
+    l_errs, r_errs = [], []
+    for _ in range(24):
+        _, dl = bl.step_mid_numpy(bm, entropy_t=0.3)
+        bl.step_hi_numpy(bh, entropy_t=0.3)
+        _, dr = br.step_mid_numpy(bm, entropy_t=0.3)
+        br.step_hi_numpy(bh, entropy_t=0.3)
+        assert abs(float(np.linalg.norm(bl.w_fb)) - float(np.linalg.norm(br.w_fb))) < 1e-5
+        l_errs.append(dl["xl_surprise"])
+        r_errs.append(dr["xl_surprise"])
+    assert float(np.mean(l_errs[-6:])) < float(np.mean(r_errs[-6:]))
+
+
+def test_stage5c11_receipt_schemas_and_invariants() -> None:
+    expected_comparators = {
+        "B0_entropy_only",
+        "B_hidden_probe",
+        "B_ent_plus_hidden_probe",
+        "N_xl_fb0_null",
+        "N_xl_rand_fb_multi",
+        "N_xl_learned_only",
+        "N_xl_learned_multi",
+    }
+    cases = (
+        ("jdna_learn_stage5c11a_qwen15b_val4.json", "jomission.jdna_learn.stage5c11_1p5b_val4.v1", "1p5b"),
+        ("jdna_learn_stage5c11b_qwen3b_val4.json", "jomission.jdna_learn.stage5c11_3b_val4.v1", "3b"),
+    )
+    for fname, schema, tag in cases:
+        p = REPO_ROOT / "results" / fname
+        if not p.exists():
+            continue
+        d = json.loads(p.read_text(encoding="utf-8"))
+        assert d["schema"] == schema
+        assert d["model_tag"] == tag
+        assert d["seal_test_accessed"] is False
+        assert d["conf_seeds_accessed"] is False
+        assert d["empirical_omission_data_accessed"] is False
+        assert d["diag_exact_match_b0"] is True
+        assert d["suite_a_mutation_checks"]["all_passed"] is True
+        assert d["val3_disjointness"]["strictly_disjoint"] is True
+        assert d["val4_disjointness"]["strictly_disjoint"] is True
+        assert d["val4_disjointness"]["all_answerable"] is True
+        for ds_key in ("val4_factual", "val3_original"):
+            ds = d[ds_key]
+            assert ds["fb0_null_auroc_pos"] == 0.5
+            assert ds["fb0_std"] == 0.0
+            assert len(ds["depth_polarity"]) == 5
+            assert set(ds["comparators"].keys()) == expected_comparators
+            for comp in ds["comparators"].values():
+                for m in ("auroc_err", "aurc", "brier", "ece", "risk_at_80", "risk_at_90"):
+                    assert np.isfinite(comp[m])

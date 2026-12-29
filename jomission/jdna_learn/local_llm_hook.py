@@ -345,9 +345,12 @@ class CrossLayerCorticalBridge:
         ff_decay: float = 0.005,
         fb_max_norm: float = 1.5,
         ff_max_norm: float = 1.5,
+        fb_mode: str = "learned",  # "learned" | "rand_norm_matched" | "zero"
     ) -> None:
         if mid_hook.cfg.rank_r != hi_hook.cfg.rank_r:
             raise ValueError("CrossLayerCorticalBridge requires equal rank_r on mid_hook and hi_hook")
+        if fb_mode not in ("learned", "rand_norm_matched", "zero"):
+            raise ValueError(f"Unknown fb_mode: {fb_mode!r}")
         self.mid_hook = mid_hook
         self.hi_hook = hi_hook
         self.mid_layer = int(mid_layer)
@@ -358,6 +361,11 @@ class CrossLayerCorticalBridge:
         self.ff_decay = float(ff_decay)
         self.fb_max_norm = float(fb_max_norm)
         self.ff_max_norm = float(ff_max_norm)
+        self.fb_mode = str(fb_mode)
+        rng = np.random.default_rng(int(mid_hook.cfg.seed) + 991)
+        r = mid_hook.cfg.rank_r
+        raw_dir = rng.normal(0.0, 1.0, size=(r, r)).astype(np.float32)
+        self._w_fb_rand_dir = (raw_dir / max(1e-6, float(np.linalg.norm(raw_dir)))).astype(np.float32)
         self.reset_state()
 
     def reset_episode_buffers(self) -> None:
@@ -375,6 +383,7 @@ class CrossLayerCorticalBridge:
         self.mid_hook.reset_state()
         self.hi_hook.reset_state()
         self.w_fb = np.zeros((r, r), dtype=np.float32)
+        self._w_fb_shadow = np.zeros((r, r), dtype=np.float32)
         self.w_ff = np.zeros((r, r), dtype=np.float32)
         self.y_hi_prev = np.zeros((r,), dtype=np.float32)
         self.last_e_xl = np.zeros((r,), dtype=np.float32)
@@ -386,17 +395,27 @@ class CrossLayerCorticalBridge:
         x_mid = self.mid_hook._last_x_scaled
         x_pred_fb = self.w_fb @ self.y_hi_prev
         e_xl = (x_mid - x_pred_fb).astype(np.float32)
-        xl_surprise = float(np.linalg.norm(e_xl) / (float(np.linalg.norm(x_mid)) + 1e-6))
+        xl_surprise = float(np.linalg.norm(e_xl) / max(1e-6, float(np.linalg.norm(x_mid))))
         gamma_gate = float(np.clip(0.25 + 0.75 * diag_mid["active_write"], 0.15, 1.0))
 
         # Local 3-factor alpha/beta top-down predictive-coding update for w_fb.
         yh_norm2 = float(np.dot(self.y_hi_prev, self.y_hi_prev))
-        if yh_norm2 > 1e-8:
+        if yh_norm2 > 1e-8 and self.fb_mode != "zero":
             lr_fb = self.fb_lr * (1.0 - 0.5 * gamma_gate) / (yh_norm2 + 0.5)
-            self.w_fb = (1.0 - self.fb_decay) * self.w_fb + lr_fb * np.outer(e_xl, self.y_hi_prev).astype(np.float32)
-            fb_n = float(np.linalg.norm(self.w_fb))
-            if fb_n > self.fb_max_norm:
-                self.w_fb = self.w_fb * (self.fb_max_norm / fb_n)
+            if self.fb_mode == "learned":
+                self.w_fb = (1.0 - self.fb_decay) * self.w_fb + lr_fb * np.outer(e_xl, self.y_hi_prev).astype(np.float32)
+                fb_n = float(np.linalg.norm(self.w_fb))
+                if fb_n > self.fb_max_norm:
+                    self.w_fb = self.w_fb * (self.fb_max_norm / fb_n)
+            else:
+                # Track exact Frobenius norm of a paired learned shadow matrix, applied along fixed random direction.
+                e_sh = (x_mid - self._w_fb_shadow @ self.y_hi_prev).astype(np.float32)
+                self._w_fb_shadow = (1.0 - self.fb_decay) * self._w_fb_shadow + lr_fb * np.outer(e_sh, self.y_hi_prev).astype(np.float32)
+                sh_n = float(np.linalg.norm(self._w_fb_shadow))
+                if sh_n > self.fb_max_norm:
+                    self._w_fb_shadow = self._w_fb_shadow * (self.fb_max_norm / sh_n)
+                    sh_n = self.fb_max_norm
+                self.w_fb = (sh_n * self._w_fb_rand_dir).astype(np.float32)
 
         self.last_e_xl = e_xl
         self.last_gamma_gate = gamma_gate
@@ -842,6 +861,7 @@ def generate_greedy_with_diag_bridges(
     gen_ids: list[int] = []
     tok_strs: list[str] = []
     mid_logs: dict[str, list[float]] = {name: [] for name in diag_bridges}
+    mid_x_logs: dict[str, list[np.ndarray]] = {name: [] for name in diag_bridges}
 
     handles = []
     for name, br in diag_bridges.items():
@@ -856,10 +876,12 @@ def generate_greedy_with_diag_bridges(
                         h_tok = hidden[0, t_idx, :].detach().float().cpu().numpy()
                         _, diag = b_obj.step_mid_numpy(h_tok, entropy_t=ent_in)
                         mid_logs[b_name].append(float(diag["xl_surprise"]))
+                        mid_x_logs[b_name].append(b_obj.mid_hook._last_x_scaled.copy())
                 else:
                     last_h = hidden[:, -1, :].detach().float().cpu().numpy()[0]
                     _, diag = b_obj.step_mid_numpy(last_h, entropy_t=ent_in)
                     mid_logs[b_name].append(float(diag["xl_surprise"]))
+                    mid_x_logs[b_name].append(b_obj.mid_hook._last_x_scaled.copy())
                 return output
             return _fn
 
@@ -934,11 +956,16 @@ def generate_greedy_with_diag_bridges(
         gen_xl = log[-n_gen:] if (n_gen > 0 and len(log) >= n_gen) else log
         ans_xl = float(np.mean([gen_xl[i] for i in span_idx if i < len(gen_xl)])) if (span_idx and gen_xl) else 0.0
         k_xl = max(1, min(4, len(gen_xl) // 4)) if gen_xl else 0
+        x_log = mid_x_logs[name]
+        gen_x = x_log[-n_gen:] if (n_gen > 0 and len(x_log) >= n_gen) else x_log
+        span_xs = [gen_x[i] for i in span_idx if i < len(gen_x)]
+        mean_x = np.mean(span_xs, axis=0).astype(np.float32) if span_xs else np.zeros((diag_bridges[name].mid_hook.cfg.rank_r,), dtype=np.float32)
         br_tels[name] = {
             "mean_gen_xl_surprise": float(np.mean(gen_xl)) if gen_xl else 0.0,
             "answer_span_xl_surprise": ans_xl,
             "xl_fb_err_early": float(np.mean(gen_xl[:k_xl])) if k_xl > 0 else 0.0,
             "xl_fb_err_late": float(np.mean(gen_xl[-k_xl:])) if k_xl > 0 else 0.0,
+            "answer_span_x_proj": [float(v) for v in mean_x],
         }
     return decoded, base_tel, br_tels
 

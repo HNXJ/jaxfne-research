@@ -591,7 +591,7 @@
      "docs/subprojects/jdna-learn/SPEC_STAGE0_JDNA_LEARN_V1.md"
     ],
     "downstream_unlock": [],
-    "progress": "2026-12-28: Stage 5C-10B complete on Qwen2.5-3B-Instruct (36L, d=2048, VAL3 n_b=128, n_cd=64/suite): ppl=+0.162%, rate_match=-0.00180, diag_exact_b0=True, peak_vram=5.934 GiB. Cross-model ~22%->97% law confirmed & amplified: L8_L35 AUROC all=0.8065 (Delta=+0.1858 [+0.0535,+0.3179] vs ent 0.6209!), len-ctrl=0.8410, uns=1.0000 (25/25), claims=0.6954, dAURC=-0.00076 (ns). L17/L26 collapse (0.380/0.399; L17 dAURC=+0.00217 [+0.00017,+0.00513]); null fb0 exact dAURC=0.00000. Honest C/D format floor (0.000 across all 4 arms). SEAL_TEST and CONF_SEEDS_8 remain LOCKED pending 7B+/27B scale.",
+    "progress": "2026-12-29: Stage 5C-11A/B complete on Qwen2.5-1.5B (615.97s, 3.010 GiB) and Qwen2.5-3B (752.49s, 5.991 GiB) across VAL4_factual (n_eval=160, all_answerable=True) and VAL3_orig (n_eval=128). Exact fb0=0.5000 (std=0.0) verified on all 4 cells. DECISIVE FALSIFICATION of passive xl_surprise: B_hidden_probe beats N_xl_learned_multi in 4/4 cells (1.5B VAL4 1.0000 vs 0.9562, 1.5B VAL3 0.8638 vs 0.7795, 3B VAL4 0.9865 vs 0.9755, 3B VAL3 0.9558 vs 0.8630; sig. on 3/4 AUROC) and norm-matched random feedback N_xl_rand_fb_multi beats N_xl_learned_multi in 4/4 point estimates (0.9765/0.8156/0.9859/0.8793). Residual UNKNOWN-prediction confound remains on VAL4_factual (41/160 on 1.5B, 55/160 on 3B). Fixed depth-polarity law falsified. SEAL_TEST and CONF_SEEDS_8 remain LOCKED; pivot next step to causal intervention / online adaptation.",
     "retired_because": ""
    }
      ]
