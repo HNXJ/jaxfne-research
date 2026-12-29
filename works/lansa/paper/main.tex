@@ -1,5 +1,5 @@
 \documentclass[11pt]{article}
-\usepackage[margin=0.95in]{geometry}
+\usepackage[margin=0.85in]{geometry}
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
 \usepackage{graphicx}
@@ -17,162 +17,494 @@
     urlcolor=blue!60!black
 }
 
-\newcommand{\rab}{r_{\alpha\beta}}
-\newcommand{\rgm}{r_{\gamma}}
-
 \title{\textbf{Spectrolaminar Emergence in Cortical Columns from Architecture and Collective Covariance}}
 \author{}
 \date{}
 
+\usepackage{placeins}
+\emergencystretch=4em
 \begin{document}
 \maketitle
 
 \begin{abstract}
-Across macaque cortex, alpha/beta power (10--30~Hz) is strongest in deep layers and gamma power (40--100~Hz) in superficial layers. This motif is often read as a sign of separate laminar oscillators. We asked how much of it arises without recurrent coupling, in a model column of 5,000 neurons with macaque cell counts, mouse connectivity and passive dendrites. Uncoupled synaptic noise, seen through a softened point-source operator with a pial reference, gave the deep alpha/beta profile in every geometry tested. It also gave the superficial gamma profile, except in most geometries of a 1.0~mm cortex with dendrites ended at the pia. Under a finite line-source operator the sign of the passive alpha/beta profile varied with cable geometry and depth scale. With dendrites ended at the pia and a 1.75~mm cortex, the recurrent network with local wiring kept both gradients under both operators (five seeds); at 1.0~mm it lost superficial gamma. In an exploratory comparison with uncoupled noise, it strengthened alpha/beta, weakened gamma, and did not improve the match to an 11-area template. The model did not reproduce the superficial theta seen in recordings. The two gradients alone therefore do not identify a recurrent or oscillatory mechanism.
+Cortical field potentials show a spectrolaminar motif: alpha/beta power (10--30 Hz) is strongest in deep layers and gamma (40--150 Hz) in superficial layers. It is often attributed to oscillators, but their necessity is unclear. We simulated a 5,000-neuron column with macaque densities and mouse connectivity, without an oscillatory objective. Uncoupled noise gave both gradients under a softened point source with a pial reference in all but one geometric setting; under a line source, alpha/beta depended on geometry. Superficial parvalbumin (PV) and somatostatin (SST) currents formed opposite dipoles whose interaction added to theta and subtracted from alpha/beta. In a 1.75 mm cortex with dendrites ended at the pia, the recurrent network kept both gradients. Uniform dendritic morphology and identical interneuron subclasses each strongly reduced gamma, and mouse cell counts or mixing excitatory cells' inputs across layers reversed it, whereas uniform cell density had no reliable effect on gamma. Alpha/beta stayed positive throughout. Both gradients remained with density, subclass and morphology uniform. Relative to uncoupled noise, recurrence improved the match to V1 but not the 11-area template. Spectral matches were modest, and superficial theta was not reproduced. Laminar gradients depend on anatomy and recording geometry and do not alone identify an oscillator.
 \end{abstract}
 
 \section{Introduction}
-Laminar recordings in primate cortex often show stronger alpha/beta power in deep layers and stronger gamma power in superficial and middle layers \citep{Maier2010,Buffalo2011,vanKerkoerle2014,Bastos2015,Haegens2015,Bastos2020,MendozaHalliday2024}. How universal this spectrolaminar motif is, and what generates it, is still debated \citep{Mackey2026,Major2026,Mulvey2024}. The local field potential (LFP) depends on the currents that cells generate, but also on dendritic geometry, the reference electrode and the orientation of the probe \citep{Buzsaki2012,Einevoll2013,Mazzoni2015,Hagen2016,Herreras2016,Hagen2018,Rimehaug2023,Meneghetti2025,Ness2025}. Laminar circuit models have explained frequency-specific interactions between layers \citep{Mejias2016,Tahvili2025}, and a data-driven spiking model of mouse V1 \citep{Billeh2020,Ito2026} produces the motif without being trained on spectra \citep{Herrera2026}.
+Laminar recordings across primate neocortex often show a spectrolaminar (SL) motif: alpha/beta power ($10\text{--}30\text{ Hz}$) is strongest in deep (infragranular) layers, and gamma power ($40\text{--}150\text{ Hz}$) in superficial (supragranular) and middle (L4) layers \citep{Maier2010,Buffalo2011,vanKerkoerle2014,Bastos2015,Haegens2015,Bastos2020,MendozaHalliday2024}. How universal the motif is, and what generates it, remain under study \citep{Mackey2026,Major2026,Mulvey2024}. Its interpretation is difficult because local field potential (LFP) spectra depend jointly on transmembrane currents, dendritic geometry, electrode reference and probe orientation \citep{Buzsaki2012,Einevoll2013,Mazzoni2015,Hagen2016,Herreras2016,Hagen2018,Rimehaug2023,Meneghetti2025,Ness2025}.
 
-Superficial cortex holds many small pyramidal cells, and deep cortex fewer, larger ones with long apical dendrites \citep{OKusky1982,Amatrudo2012,Gilman2017,Chen2023}. Such a gradient alone could shape spectra by depth, because long passive dendrites filter fast currents more strongly \citep{Rall1959,Pettersen2008}. This suggests a question that comes before any search for oscillators: how much of the motif is already present when cells are not coupled at all?
+Laminar circuit models have addressed frequency-specific inter-laminar interactions \citep{Mejias2016,Tahvili2025}. Herrera et al.\ \citep{Herrera2026} showed that the SL motif can emerge in a data-driven spiking model of mouse primary visual cortex (V1) \citep{Billeh2020,Ito2026} constrained by independent physiology, without an oscillatory training objective. It remains unclear how much of the motif requires collective oscillations at all.
 
-We answer it with one model column observed in two ways. In the first, synaptic inputs are independent noise at fixed rates. In the second, the same cells form a spiking network with recurrent connections. We compare both with recorded maps from 11 macaque areas \citep{MendozaHalliday2024}, and vary the choices that turn currents into an LFP: the field operator, the reference, the ends of the dendrites and the thickness of the cortex. These choices decide more of the answer than we expected.
+Cortical anatomy suggests an alternative. Superficial pyramidal neurons are densely packed and generally small, whereas deep ones are sparser and larger, with extended dendrites \citep{OKusky1982,Amatrudo2012,Gilman2017,Chen2023}. Whether these contrasts map onto superficial gamma and deep alpha/beta is a hypothesis. We propose that \emph{the SL motif arises, at least in part, from the heterogeneous density, activity, morphology, cell type and temporal current kinetics of cortical neurons, without a dedicated oscillator, and that recurrent dynamics then reshape it through geometry-weighted current covariance.}
+
+To test this hypothesis, we derived how source heterogeneity and current covariance shape LFP spectra, and built a 5,000-neuron column with macaque cell densities and mouse V1 connectivity \citep{Chen2023,JaxFNE,Jomission}. We compared uncoupled and recurrent networks at matched firing rates, and perturbed the anatomy, cell counts, synaptic kinetics and inhibitory interneuron subclasses (parvalbumin, PV; somatostatin, SST; vasoactive intestinal peptide, VIP; Pvalb, Sst and Vip in \citep{Herrera2026}). We ask separately whether the polarity of the motif emerges, how well the SL map matches recordings, whether activity stays at realistic rates and low synchrony, and which components matter.
+
+Both uncoupled sources and low-synchrony recurrent networks produced the polarity of the motif without a spectral objective, in many but not all geometries and observation operators, that is, models of how currents reach the electrode (Section~\ref{sec:validation}). Uncoupled sources matched part of the empirical map under a softened point source, but under a finite line source their alpha/beta gradient depended on geometry. In a thicker cortex with dendrites ended at the pia, the recurrent network kept both gradients; uniform morphology and identical interneuron subclasses lowered gamma, and mouse cell counts or mixing excitatory cells' inputs across layers reversed it, but both gradients remained when density, subclass and morphology were all uniform. The column did not reproduce superficial theta ($4\text{--}8\text{ Hz}$) dominance, and somatic resonance of the hyperpolarization-activated current $I_h$ alone did not produce it. Instead, perisomatic PV and apical SST currents formed opposite dipoles (spatial cosine about $-0.73$) whose relative phase differed between theta and alpha/beta, which shaped the contrast between the two bands. The joint test of the part played by PV--SST mutual inhibition was inconclusive in the uncut column (Section~\ref{sec:theta_dipole}).
 
 \section{Results}
 
-\subsection{The motif, and what a score means}
-The recorded maps give relative power at 21 depths and 150 frequencies in 11 areas. Their mean is the template (Figure~\ref{fig:motif}A). We use three scores. The correlation of the model's alpha/beta depth profile with that of the template is $\rab$, that of the gamma profile (40--100~Hz) is $\rgm$, and SSIM is the structural similarity of the whole map from 4 to 100~Hz.
-
-These scores need yardsticks (Figure~\ref{fig:motif}C). Each area, scored against the mean of the other ten, reaches an SSIM of 0.79 on average, but V1 only 0.41 with $\rgm=-0.05$. V1 is therefore not typical of the template (Figure~\ref{fig:motif}B), although the model uses V1 cell counts. A map that repeats the template's own depth profile at every frequency, and so contains no frequency dependence, scores 0.53. No mean or median SSIM of the model in this paper exceeds that value; the highest network mean is 0.44. Two unrelated smooth depth profiles both correlate positively with the template in about 25\% of random draws. Positive values of $\rab$ and $\rgm$ thus show the direction of the two gradients, not a quantitative match.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\textwidth]{figures/fig1_motif_and_yardsticks.png}
-\caption{\textbf{The motif and its yardsticks.} (\textbf{A}) Mean relative LFP power over 11 macaque areas, the template. Each frequency is scaled to its maximum over depth. Depth is a proportion of cortical thickness; negative is superficial and the dashed line marks layer 4. (\textbf{B}) V1 alone. (\textbf{C}) SSIM of recorded areas and simple maps (grey), of the recurrent network (red) and of uncoupled noise (blue). Dots are areas or seeds, bars are means. ``Uncut'' and ``corrected'' are the two geometries defined in the text; model values use the line source and a pial reference, except the uncut network, which has unrestricted wiring and is shown with its best operator. The corrected network has local wiring.}
-\label{fig:motif}
-\end{figure}
-
-\subsection{Uncoupled sources give the motif under some observations and not others}
-For independent synaptic events the LFP power at depth $z$ is a sum over sources,
+\subsection{In theory, heterogeneous sources can produce a laminar spectral crossover without an oscillator}
+To determine which source properties can produce the SL motif, we started from the electroquasistatic relation between the extracellular potential $\phi$ at position $\mathbf{r}$ and the transmembrane current-source density $j_m$ in tissue of conductivity $\sigma$ \citep{Buzsaki2012,Einevoll2013,Herreras2016},
 \begin{equation}
-P(z,\omega)=\sum_i \nu_i\,\bigl|K_i(z,\omega)\bigr|^2 ,
-\label{eq:campbell}
+\nabla \cdot \left[\sigma(\mathbf{r})\,\nabla\phi(\mathbf{r},t)\right] = -j_m(\mathbf{r},t).
+\label{eq:eqs_pde}
 \end{equation}
-\begin{equation*}
-\text{power at a depth and frequency}=\sum_{\text{sources}}\text{event rate}\times\bigl|\text{synapse, dendrite and field gain}\bigr|^2 ,
-\end{equation*}
-so that depth and frequency structure can come only from where cells lie, how they are shaped, what drives them and how the field is measured. We evaluated this sum for the 4,490 excitatory cells of the column, with the synaptic input numbers of the wired model and the firing rates of the network.
-
-Two field operators were compared. A finite line source treats each dendritic segment as a thin line, with a minimum distance of 0.03~mm to the probe. A softened point source smooths each segment over 0.10~mm. In one version of the model, which we call \emph{uncut}, the cortex was 1.0~mm thick and dendrites kept their drawn length even where this took them above the brain surface. In the geometry examined first, 85\% of superficial and 41\% of deep dendrites did so. In the other settings dendrites end at the pia and the thickness is 1.0 to 2.0~mm; macaque V1 measures about 1.5 to 2.0~mm. We drew 20 or 60 geometries per setting.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\textwidth]{figures/fig2_uncoupled_noise_geometry.png}
-\caption{\textbf{Uncoupled noise: the observation decides the alpha/beta profile.} Each dot is one drawn geometry; bars are medians and percentages give the share of positive values. Top, alpha/beta profile; bottom, gamma profile. Left of the dotted line dendrites are uncut; to its right they end at the pia (depth $-0.60$ on the axis of Figure~\ref{fig:motif}). ``Scaled'' means that dendrites lengthen with thickness. There are 60 draws at 1.0 and 1.75~mm and 20 at the other values.}
-\label{fig:passive}
-\end{figure}
-
-With the softened point source and a pial reference, uncoupled noise gave a positive alpha/beta profile in every geometry of every setting of Figure~\ref{fig:passive}, with medians from 0.46 to 0.94 (Figure~\ref{fig:passive}B). The gamma profile was also positive in every geometry, with one exception: in a 1.0~mm cortex with dendrites ended at the pia it was positive in only 17\% (Figure~\ref{fig:passive}E).
-
-With the line source the gamma profile was positive in at least 98\% of geometries, but the sign of the alpha/beta profile depended on geometry and thickness (Figure~\ref{fig:passive}A,D). It was positive in 57\% of the 60 uncut geometries, in all of them once dendrites ended at the pia at 1.0~mm, and in 53\% at 1.75~mm. In the uncut geometry examined first it was negative ($-0.13$), and three single changes made it clearly positive: ending dendrites at the pia (0.75), or leaving out the 20 or 50 cells nearest the probe (0.53 and 0.67). A few nearby cells can thus decide what a line-source probe records. In an exploratory analysis the mean of seven probes varied less, but at 1.75~mm it was still not always positive (85\% of 20 geometries, median 0.13).
-
-Without a reference the median alpha/beta profile was negative in every setting with macaque counts and inputs (Figure~\ref{fig:passive}C; highest median $-0.21$). Where the pia is placed matters too: with the pia at the reference contact ($-0.70$) and a thickness of 1.75~mm, the line source gave a positive alpha/beta profile in only 12\% of geometries, and the point-source median fell to 0.24 (exploratory; Supplementary Table~S1). A rule set in advance asked whether the passive scores survive the change to 1.75~mm, with SSIM within 0.05 of its value at 1.0~mm. It failed: SSIM moved by 0.051 to 0.052 with the line source and by 0.16 to 0.20 with the point source. Uncoupled sources are therefore enough for both gradients in many admissible settings, but not in all.
-
-\subsection{Recurrence strengthens alpha/beta and weakens gamma}
-Recurrent connections make synaptic currents covary. With current covariance $\mathbf{S}$ and field gains $\mathbf{k}$, power splits into a part from single cells and a part from pairs,
+In an unbounded homogeneous isotropic conductor with $\phi(\infty)=0$, the potential is the distance-weighted sum of all currents in the tissue volume $\Omega$,
 \begin{equation}
-P=\mathbf{k}^{\dagger}\mathbf{S}\,\mathbf{k}=\sum_i \mathbf{k}_i^{\dagger}\mathbf{S}_{ii}\mathbf{k}_i+\sum_{i\neq j}\mathbf{k}_i^{\dagger}\mathbf{S}_{ij}\mathbf{k}_j ,
-\label{eq:quad}
+\phi(\mathbf{r},t) = \frac{1}{4\pi\sigma}\int_{\Omega} \frac{j_m(\mathbf{r}',t)}{\left|\mathbf{r}-\mathbf{r}'\right|}\,d^3\mathbf{r}'.
+\label{eq:eqs_green}
 \end{equation}
-\begin{equation*}
-\text{LFP power}=\text{power of each cell alone}+\text{power from currents shared between cells}.
-\end{equation*}
-We simulated the spiking column in the \emph{corrected} geometry: 1.75~mm thick, dendrites ended at the pia, local wiring, five seeds, and the mean map of seven probes with a pial reference. The full network was compared with the same currents without the pair term, and with uncoupled noise at the rates of the same run (Figure~\ref{fig:network}).
+A medium with frequency-independent resistivity does not itself select frequencies, so laminar spectral contrast must originate in the currents, their covariance and the frequency-dependent response of dendritic cables.
 
-\begin{figure}[t]
+For independent Poisson sources, power at angular frequency $\omega>0$ is the sum over neuronal classes $c$ of density $\rho_c$, event rate $\nu_c$ and squared transfer kernel $K_c$, which combines morphology, synaptic kinetics, cable dynamics and volume conduction \citep{Rall1959,Pettersen2008}:
+\begin{equation}
+P_\phi(\mathbf{r},\omega) = \sum_{c}\int_{\Omega} \rho_c(\mathbf{r}')\,\nu_c(\mathbf{r}')\left|K_c(\mathbf{r},\mathbf{r}',\omega)\right|^2 d^3\mathbf{r}'.
+\label{eq:campbell_continuum}
+\end{equation}
+For a finite set of sources $i$ with rates $\nu_i$ and kernels $K_i$, and a contact at depth $z$, this becomes
+\begin{equation}
+P_\phi(z,\omega) = \sum_{i} \nu_i \left|K_i(z,\omega)\right|^2.
+\label{eq:campbell_het}
+\end{equation}
+Scaling all densities or rates by one factor leaves the normalized SL map $R(z,\omega) = P_\phi(z,\omega)/\max_{z'} P_\phi(z',\omega)$ unchanged (Theorem~T5; theorems are listed in Table~\ref{tab:lean_theorems}). Laminar contrast that depends on frequency therefore requires heterogeneity across depth, cell type, morphology or kinetics.
+
+Passive dendrites provide one such mechanism \citep{Rall1959}. In a cable with membrane time constant $\tau_m$ and space constant $\lambda_0$, voltage $V$ spreads with propagation constant $\gamma(\omega)$,
+\begin{equation}
+\tau_m \frac{\partial V}{\partial t} = \lambda_0^2 \frac{\partial^2 V}{\partial x^2} - V, \qquad \gamma(\omega) = \frac{\sqrt{1 + i\omega\tau_m}}{\lambda_0},
+\label{eq:cable_pde}
+\end{equation}
+and voltage transfer over a length $L$ of a semi-infinite cable, $H(L,\omega) = e^{-\gamma(\omega)L}$, falls at high frequency ($\omega\tau_m \gg 1$) as
+\begin{equation}
+\left|H(L,\omega)\right|^2 \approx \exp\!\left[-\frac{2L}{\lambda_0}\sqrt{\frac{\omega\tau_m}{2}}\right].
+\label{eq:cable_hf}
+\end{equation}
+Long deep dendrites ($L = 0.85\text{ mm}$, $L/\lambda_0 \approx 0.82$) thus attenuate fast voltage signals more than short superficial ones ($0.35\text{ mm}$, $0.43$), without resonance. The LFP reflects transmembrane currents rather than voltage, so its laminar polarity must be computed with the full current-conserving cable model.
+
+To test whether heterogeneity alone can reverse laminar dominance, we considered independent superficial ($S$) and deep ($D$) low-pass populations with low-frequency powers $A_l>0$, time constants $\tau_l>0$ and power ratio $\mathcal{R}$:
+\begin{equation}
+P_l(\omega) = \frac{A_l}{1 + \omega^2\tau_l^2}, \qquad \mathcal{R}(\omega) = \frac{P_S(\omega)}{P_D(\omega)} = \frac{A_S}{A_D}\,\frac{1 + \omega^2\tau_D^2}{1 + \omega^2\tau_S^2}.
+\label{eq:two_pop_ratio}
+\end{equation}
+If the deep population is slower and stronger at low frequency, within the bounds below, deep power dominates below a single crossover frequency $\omega_*$ and superficial power above it (Theorem~T6):
+\begin{equation}
+\frac{\tau_S^2}{\tau_D^2} < \frac{A_S}{A_D} < 1 \implies \omega_* = \sqrt{\frac{A_D - A_S}{A_S\tau_D^2 - A_D\tau_S^2}} > 0.
+\label{eq:crossover_freq}
+\end{equation}
+For any pair of alpha/beta and gamma frequencies, the parameters that place the crossover between them form a nonempty open set (Theorem~T7; Supplementary Note~S1). In this two-population limit, the crossover therefore needs no exact parameter values.
+
+Recurrence adds correlations between sources. Let $\mathbf{I}(\omega) \in \mathbb{C}^{4N_E}$ contain the Fourier-transformed currents of the $N_E = 4{,}490$ excitatory (E) neurons, each with four synaptic channels (basal AMPA, apical-tuft AMPA, PV GABA, and SST/VIP GABA). Let $\mathbf{k}(\mathbf{r},\omega)$ be the conjugate of the referenced, current-conserving transfer vector from these currents to the electrode, so that $\phi = \mathbf{k}^\dagger\mathbf{I}$ (Supplementary Note~S7). Power is then set by the current covariance $\mathbf{S}_I(\omega) = \mathbb{E}[\mathbf{I}\mathbf{I}^\dagger]$ (expectation $\mathbb{E}$, conjugate transpose $\dagger$) weighted by geometry (Theorems~T1--T2, T4),
+\begin{equation}
+P_\phi(\mathbf{r},\omega) = \mathbf{k}^\dagger(\mathbf{r},\omega)\,\mathbf{S}_I(\omega)\,\mathbf{k}(\mathbf{r},\omega) = \sum_{i,j=1}^{N_E} \mathbf{k}_i^\dagger(\mathbf{r},\omega)\,\mathbf{S}_{ij}(\omega)\,\mathbf{k}_j(\mathbf{r},\omega) = P_{\mathrm{self}} + P_{\mathrm{within}} + P_{\mathrm{between}},
+\label{eq:quad_proj}
+\end{equation}
+where $\mathbf{k}_i$ and $\mathbf{S}_{ij}$ are the blocks of neurons $i$ and $j$. The three terms are single-cell power (including covariance between the four channels of a cell) and cross-power within and between layers. With eigenvalues $\lambda_m$ and orthonormal eigenvectors $\mathbf{u}_m$ of $\mathbf{S}_I$, the same power separates into the strength of each current mode and the sensitivity of the electrode to it (Theorem~T3):
+\begin{equation}
+P_\phi(\mathbf{r},\omega) = \sum_{m} \lambda_m(\omega)\left|\mathbf{k}^\dagger(\mathbf{r},\omega)\,\mathbf{u}_m(\omega)\right|^2.
+\label{eq:modal_proj}
+\end{equation}
+A strong current mode is thus invisible to the electrode if $\mathbf{k}^\dagger\mathbf{u}_m = 0$, whereas a weaker mode aligned with asymmetric laminar dipoles can dominate the LFP \citep{Herreras2016,Ness2025}.
+
+Across contacts, we organize the cross-spectral matrix $\mathbf{S}_y$ into observation, circuit response and input fluctuations,
+\begin{equation}
+\mathbf{S}_y(\omega) \sim \mathbf{H}(\omega)\,\mathbf{R}(\omega)\,\mathbf{Q}(\omega)\,\mathbf{R}^\dagger(\omega)\,\mathbf{H}^\dagger(\omega), \qquad \mathbf{R}(\omega) = [i\omega\mathbb{I} - \mathbf{A}(\omega)]^{-1},
+\label{eq:hrq}
+\end{equation}
+where $\mathbf{H}$ stacks $\mathbf{k}^\dagger$ over contacts, $\mathbf{R}$ is the linearized recurrent response with effective Jacobian $\mathbf{A}$ (including delays), $\mathbb{I}$ is the identity matrix and $\mathbf{Q}$ is the covariance of the driving fluctuations. This is an organizing framework, not an exact model of the nonlinear spiking network: $\mathbf{Q}$ may depend on recurrent state and connectivity, and a change in morphology can alter both $\mathbf{H}$ and $\mathbf{R}$.
+
+\subsection{Uncoupled sources can give both gradients of the SL motif, depending on geometry and observation operator}
+To test whether the SL motif requires network interactions, we first simulated $5{,}000$ uncoupled Poisson neurons at the target firing rates (Figure~\ref{fig:fig1}). We compared each SL map with the empirical template, the mean of 11 macaque areas, by the correlation of the alpha/beta ($r_{\alpha\beta}$, $10\text{--}30\text{ Hz}$) and gamma ($r_{\gamma 40}$, $40\text{--}100\text{ Hz}$) depth profiles and by the structural similarity of the maps ($\mathrm{SSIM}_{100}$, $4\text{--}100\text{ Hz}$). The uncoupled model gave $r_{\alpha\beta}=0.77$, $r_{\gamma 40}=0.55$ and $\mathrm{SSIM}_{100}=0.425$. With the realized 3D in-degrees and tuft routing of the network, the values were $0.44$, $0.56$ and $0.352$, close to the independent-source limit of the coupled network ($0.48$, $0.55$, $0.362$). Rates, positions, morphology and synaptic kinetics thus give both gradients without correlated activity in these models.
+
+\begin{figure}[htbp]
 \centering
-\includegraphics[width=\textwidth]{figures/fig3_network_corrected_depth.png}
-\caption{\textbf{The recurrent network in the corrected geometry.} Scores of the network, of the same currents without the pair term of Equation~\ref{eq:quad}, and of uncoupled noise at the same rates. (\textbf{A}) Alpha/beta profile. (\textbf{B}) Gamma profile. (\textbf{C}) SSIM with the 11-area template. (\textbf{D}) SSIM with V1 alone (exploratory). Dots are five seeds; squares and lines are means and 95\% $t$ intervals. The five seeds share one draw of dendrite lengths, diameters and input sites.}
-\label{fig:network}
+\includegraphics[width=\textwidth]{figures/fig7_spatial_point_process_toy_model.png}
+\caption{\textbf{SL motif of uncoupled, rate-matched sources.} (\textbf{A}) 3D positions of the E, PV and SST sources. (\textbf{B}) Analytical SL map without correlations. (\textbf{C}) Monte Carlo realization ($60\text{ s}$). (\textbf{D}) Empirical template, the mean of 11 areas (the panel title says V1). (\textbf{E}) Convergence with simulated time. (\textbf{F}) Effect of pairwise correlation ($0$ to $0.05$), compared with an earlier coupled baseline.}
+\label{fig:fig1}
 \end{figure}
 
-Both gradients were present in the network with both operators. With the line source $\rab$ was 0.81 [0.73, 0.89] and $\rgm$ 0.54 [0.51, 0.57]; with the softened point source they were 0.88 [0.82, 0.94] and 0.46 [0.42, 0.49]. This met the rule set before the runs, that all four intervals lie above zero. The depth scale mattered here too. In a 1.0~mm cortex with dendrites ended at the pia, the network with local wiring had no superficial gamma: $\rgm$ was 0.05 [$-0.04$, 0.13] with the line source and $-0.11$ [$-0.19$, $-0.03$] with the point source. With unrestricted wiring it was 0.40 and 0.34 (Supplementary Table~S5).
+We then asked what recurrence adds, using the exact projection of all $4{,}490$ excitatory cells. With a softened point-source operator ($r_0=0.10\text{ mm}$), uncoupled noise with passive cables (``uncoupled noise'' below) had a higher map similarity than the recurrent network, but a lower $r_{\alpha\beta}$ ($\mathrm{SSIM}_{100}=0.384$ vs.\ $0.266$; $r_{\alpha\beta}=0.78$ vs.\ $0.98$; $r_{\gamma 40}=0.28$ vs.\ $0.10$). Independent replay of the network currents ($\mathrm{SSIM}_{100}=0.255$) and replay with within-layer correlations ($0.220$) did not exceed either. With a finite line-source operator the order reversed: uncoupled noise lost the alpha/beta gradient ($r_{\alpha\beta}=-0.13$, $r_{\gamma 40}=0.43$, $\mathrm{SSIM}_{100}=0.205$), whereas the recurrent network kept both ($0.92$, $0.25$, $0.310$; paired $\mathrm{SSIM}_{100}$ difference in Table~\ref{tab:contrasts}).
 
-Recurrence did not improve the overall match. The rule compared SSIM with and without the pair term and asked for the same answer from both operators. The change was $-0.01$ [$-0.07$, 0.06] with the line source and $-0.07$ [$-0.11$, $-0.03$] with the point source, so by the rule the effect is not determined. With dendrites lengthened to match the thicker cortex, both intervals were below zero.
+These values for uncoupled noise come from one geometry, and their intervals leave out the spread over geometries. Over 60 geometries of the same kind, the line-source $r_{\alpha\beta}$ of uncoupled noise had a median of $0.05$ and was positive in $57\%$ (Supplementary Table~S2). The result for uncoupled noise therefore depends on operator and geometry, and recurrence is not required for a positive alpha/beta profile. The highest $\mathrm{SSIM}_{100}$ among the models compared here was $0.436$ (Supplementary Note~S7), so they reproduce the direction of the two gradients, not a quantitative match to the recordings.
 
-The comparison with uncoupled noise is exploratory. There the network raised $\rab$ by 0.79 (line) and 0.37 (point), and lowered $\rgm$ by 0.17 and 0.10; all four intervals exclude zero. The choice of target matters: against V1 alone, recurrence with local wiring raised SSIM with both operators, by 0.26 and 0.04 over uncoupled noise (Figure~\ref{fig:network}D). We chose this comparison after seeing the data, so it needs a test on new seeds.
+\subsection{The rate-matched recurrent column shows the SL motif, and the observation operator shapes it}
+To study the motif in a recurrent circuit, we built a $5{,}000$-neuron column of adaptive exponential integrate-and-fire (AdEx) cells with macaque laminar counts of E, PV, SST and VIP cells \citep{Chen2023}, mouse V1 connection probabilities \citep{Billeh2020} with 3D distance decay (``localized'' wiring), intralaminar PV projections, distance-dependent delays, measured synaptic kinetics \citep{Campagnola2022} and nominal ephaptic coupling \citep{Anastassiou2011} (Figure~\ref{fig:fig2}). External drive was calibrated to target rates with no spectral objective. Excitatory rates were $1.72$, $4.01$ and $4.95\text{ Hz}$ in the superficial, middle and deep layers ($n=5$ seeds; Figure~\ref{fig:fig3}A,B). Synchrony was low (index $0.0000$) and spiking was more regular than Poisson (Fano factor $0.83$; coefficient of variation of interspike intervals $\mathrm{CV}_{\mathrm{ISI}}=0.50$), so the network is not in the canonical asynchronous-irregular state \citep{Brunel2000}.
 
-\subsection{Dendrites, inhibition and cell counts change the profiles}
-The network results in this section come from the uncut geometry and have not been repeated in the corrected one. They describe how that model responds, not which features are necessary.
-
-We changed one feature of the network at a time (Figure~\ref{fig:features}A; three seeds sharing one set of cell positions, line source). SSIM fell when all layers received the same dendrites ($-0.18$ [$-0.20$, $-0.15$]), when parvalbumin (PV) cells projected across layers ($-0.11$ [$-0.19$, $-0.04$]) and when all synapses had the same time course at fixed charge ($-0.11$ [$-0.14$, $-0.08$]). Flattening the time course at fixed peak, shuffling conduction delays and strong ephaptic coupling gave intervals that include zero. Wiring without distance dependence gave the highest SSIM (0.43 to 0.44) and concentrated gamma power in one collective mode, but raising the number of connections alone reproduced only the concentration, not the score (Supplementary Part~VI).
-
-\begin{figure}[t]
+\begin{figure}[htbp]
 \centering
-\includegraphics[width=\textwidth]{figures/fig4_circuit_features.png}
-\caption{\textbf{Circuit features in the uncut geometry.} (\textbf{A}) Change in SSIM when one feature of the network is altered; dots are three seeds, squares and lines are means and nominal 95\% $t$ intervals. (\textbf{B}) Scores with macaque or mouse V1 cell counts, all else unchanged; dots are five seeds, bars means, lines 95\% $t$ intervals. Both panels use the line source and a pial reference.}
-\label{fig:features}
+\includegraphics[width=\textwidth]{figures/fig1_architecture_overview.png}
+\caption{\textbf{Architecture of the column with macaque cell counts and mouse V1 connectivity.} (\textbf{A}) Laminar counts of E, PV, SST and VIP cells. (\textbf{B}) Connection probabilities among the 12 populations, before distance decay and intralaminar PV restriction. (\textbf{C}) Pipeline from spiking to cable LFP and dynamical analysis.}
+\label{fig:fig2}
 \end{figure}
 
-Cell counts change gamma strongly. In an analytic form of the uncoupled model (1.0~mm cortex, only superficial dendrites ended at the pia), exchanging superficial and deep densities reversed the gamma profile ($\rgm$ from 0.56 to $-0.18$). In the network, replacing the macaque counts, which are higher in superficial than in deep layers, by mouse counts, which are lower, did the same ($\rgm$ from 0.43 to $-0.61$) and left the alpha/beta profile positive (Figure~\ref{fig:features}B). The counts also set how many inputs each cell receives, so this does not isolate the density gradient. When the two were varied separately for uncoupled noise, with dendrites ended at the pia in a 1.0 or 1.75~mm cortex, the number of inputs had the larger effect on $\rgm$ in all four settings tested (0.32 to 0.57, against 0.20 to 0.33 for the number of sources). With both changed, gamma was reversed in every geometry at both thicknesses (Supplementary Table~S4). Living mouse V1 does show superficial and middle-layer gamma \citep{Herrera2026}, so the model with mouse counts lacks something that the mouse has.
-
-A broader sweep of the analytic model varied densities, dendrite lengths, time constants and rates over plausible ranges. Both correlations were positive in 95\% of 250 draws. In only 5\%, however, was raw alpha/beta power larger in deep layers and raw gamma power larger in superficial layers at once. The motif in this model is a pattern of relative power. Cell counts of nine separate areas predicted positive gradients in all nine, but no better than the V1 counts did, so counts alone do not explain the differences between areas.
-
-\subsection{Superficial theta is in the recordings but not in the model}
-Relative to alpha/beta, theta power (4--8~Hz) was more superficial in all 11 recorded areas, by 0.10 (SD 0.06) $\log_{10}$ units (Figure~\ref{fig:theta}A; exact sign-flip test, $p=0.001$ if areas are independent). The network in the corrected geometry gave 0.00 [$-0.12$, 0.12] with the line source and 0.00 [$-0.13$, 0.13] with the point source (Figure~\ref{fig:theta}B). Five seeds show no effect, but do not exclude one of the recorded size. The median for uncoupled noise was 0.06 or less in every setting.
-
-\begin{figure}[t]
+\begin{figure}[htbp]
 \centering
-\includegraphics[width=\textwidth]{figures/fig5_superficial_theta.png}
-\caption{\textbf{Superficial theta.} (\textbf{A}) Superficial-to-deep ratio of theta power relative to that of alpha/beta, in $\log_{10}$ units, for 11 recorded areas; positive means that theta is more superficial. The dashed line is the mean, repeated in B. (\textbf{B}) The same measure in the network, corrected geometry; dots are five seeds, squares and lines are means and 95\% $t$ intervals. (\textbf{C}) Share of superficial power from the interaction of PV and SST currents, uncut geometry; positive values add power. Dots are five seeds, bars means, lines 95\% $t$ intervals.}
-\label{fig:theta}
+\includegraphics[width=\textwidth]{figures/fig2_rate_matched_spiking_to_lfp.png}
+\caption{\textbf{From rate-matched spiking to laminar LFP ($n=5$ seeds).} (\textbf{A}) Spike raster ($2\text{ s}$). (\textbf{B}) Achieved and target firing rates. (\textbf{C}) Population spectra, with a peak near $26\text{ Hz}$ and a smaller one near $52\text{ Hz}$. (\textbf{D}) Laminar reference weighted sum (RWS) of synaptic currents. (\textbf{E}) SL map of the RWS proxy. (\textbf{F}--\textbf{G}) SL maps of the population-factorized cable LFP with pial (\textbf{F}) and guide-tube (\textbf{G}) reference. (\textbf{H}) Empirical template, the mean of 11 areas (the panel title says V1).}
+\label{fig:fig3}
 \end{figure}
 
-Two additions meant to produce it did not, in the uncut geometry. Slow feedback from other areas gave no detectable rise ($-0.06$ [$-0.25$, 0.14], eight seeds), and a subthreshold resonance from the h-current at the soma lowered it relative to a control with matched resistance ($-0.09$ [$-0.16$, $-0.03$]). H-current along the dendrites was not tested.
+We next tested how the recording setup affects the motif, first with a population-factorized cable LFP, which projects population currents rather than single cells; a reference weighted sum (RWS) of synaptic currents \citep{Mazzoni2015} served as a proxy (Figure~\ref{fig:fig3}D--G). Both gradients were positive with a pial reference ($r_{\alpha\beta}=0.77$, $r_{\gamma 40}=0.32$, $\mathrm{SSIM}_{100}=0.218$) and with a guide-tube reference ($0.71$, $0.28$, $0.19$). Tilting the probe from perpendicular to parallel to the cortical surface reversed $M$, here the depth slope of relative alpha/beta minus gamma (50--150 Hz) power, from $0.073$ to $-0.132$ (one drawn geometry; Figure~\ref{fig:fig4}A--D). The motif is thus a property of source and probe together.
 
-The analysis did point to one interaction. PV synapses near the soma and somatostatin (SST) synapses on apical dendrites had opposite spatial profiles, and the relative phase of their currents differed between bands. Together they added superficial power in theta and removed it in alpha/beta (Figure~\ref{fig:theta}C). Cutting the mutual inhibition between PV and SST cells reduced the theta part ($-0.15$ [$-0.30$, $-0.01$]). In spiking, the theta phase of the intact network could not be told from zero, and the cut did not reliably change it (+0.33 [$-0.07$, 0.72]), so the joint rule set for this experiment was not met.
+Adding spatial structure to the wiring in steps, from uniform connections with one delay, to 2D decay, 3D decay and intralaminar PV targeting, changed $r_{\gamma 40}$ from $-0.671$ to $-0.338$, $-0.088$ and $0.321$. Recurrent weights changed along these steps, so the effect of each step cannot be isolated.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_angular_probe_and_2x2x2_celltypes.png}
+\caption{\textbf{Probe angle and cell-type gains.} (\textbf{A}) Slope $M$ against probe angle. (\textbf{B}--\textbf{D}) Population-factorized SL maps at $0^\circ$, $45^\circ$ and $90^\circ$. Bottom rows: SL maps at the eight corners of the $\mathrm{E}\times\mathrm{PV}\times\mathrm{SST}$ gain sweep ($n=3$ seeds).}
+\label{fig:fig4}
+\end{figure}
+
+The population-factorized value also differed between two calculations with different cell placement: $r_{\gamma 40}$ was $0.32$ with all somata on the probe axis and $-0.505$ with somata spread over the $0.80\text{ mm}$ disk (perpendicular probe). We therefore also projected each cell separately. The cell-resolved result depended on the near-field operator ($n=3$; Figure~\ref{fig:fig8}A, Table~\ref{tab:contrasts}). Relative to the point-source operator, the finite line-source operator \citep{HoltKoch1999} raised $r_{\gamma 40}$ from $0.10$ to $0.25$ and lowered $r_{\alpha\beta}$ from $0.98$ to $0.92$. Increasing the point-source softening from $0.02$ to $0.20\text{ mm}$ conversely raised $r_{\alpha\beta}$ ($0.920$ to $0.996$) and lowered $r_{\gamma 40}$ ($0.240$ to $-0.075$). The line-source operator limits the radial distance to at least $0.03\text{ mm}$; it does not remove the tissue volume taken by the probe. Near-field assumptions therefore trade one gradient against the other. We use the line-source operator below unless noted.
+
+\subsection{More inputs per cell concentrate collective modes but do not explain the better match of unrestricted wiring}
+To ask how connectivity shapes collective activity, we decomposed the synaptic-current covariance into modes and measured their effective number, the gamma participation ratio $\mathrm{PR}_\gamma$ (at most 12, the number of spectral realizations; Theorem~T8). $\mathrm{PR}_\gamma$ describes intracellular currents and does not depend on the LFP operator. Removing the distance decay of connections (unrestricted wiring) reduced $\mathrm{PR}_\gamma$ from $10.37$ to $1.67$ and raised the share of gamma LFP power in the first mode from $15.2\%$ to $89.8\%$ (point-source operator, $n=3$). It also improved the match to the template (line-source $r_{\gamma 40}=0.65$ vs.\ $0.25$, $\mathrm{SSIM}_{100}=0.434$ vs.\ $0.310$). Uniform wiring with the edge count of the localized network did not ($0.25$, $0.315$).
+
+To test whether more inputs per cell explain this gain, we raised the in-degree up to ninefold with synaptic weights constant or scaled by $K^{-1}$ or $K^{-1/2}$, where $K$ is the in-degree. Under all three rules, modes became concentrated ($\mathrm{PR}_\gamma$ from $10.92$ to $1.47\text{--}3.69$; first-mode share from $17.1\%$ to $36.1\text{--}72.8\%$; Figure~\ref{fig:fig8}B), yet $\mathrm{SSIM}_{100}$ reached only $0.242\text{--}0.263$. Neither in-degree nor mode concentration alone therefore explains the better match of unrestricted wiring; which of its laminar connections matter was not isolated. A low $\mathrm{PR}_\gamma$ alone does not show synchrony or closeness to instability.
+
+Interactions between layers were often destructive: between-layer cross-power was negative in $33.2\text{--}46.4\%$ of gamma depth--frequency bins, whereas within-layer cross-power was never negative in the regimes tested. The latter is an empirical finding, not a mathematical necessity. Scaling with neuron number and disk radius is given in Supplementary Note~S7.
+
+To test the response to input, we injected $80\text{ pA}$ band-limited noise ($2\text{--}150\text{ Hz}$; $n=3$; Figure~\ref{fig:fig8}C), with amplitude and duration calibrated on one of the seeds. The localized network responded reliably (pooled signal-to-noise ratio $3.90$), with similar response directions at $40$ and $80\text{ pA}$ (cosine $0.94$ for rates, $0.87$ for LFP); this does not establish strict linearity. In the unrestricted network a linear response could not be identified (ratio $1.38$; cosines $-0.115$ and $-0.04$). Ongoing fluctuations, nonstationarity, nonlinearity or estimator variance could each account for this. A $240\text{ pA}$ drive, tested in one seed, did not help (ratio $1.34$) and shifted rates by $+69.9\%$.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4_lyapunov_dynamics_celltype_2x2x2.png}
+\caption{\textbf{Perturbation growth across E, PV and SST gains ($n=3$ seeds).} (\textbf{A}) Divergence of the RWS between twin simulations after a brief current pulse to 50 middle-layer E cells. (\textbf{B}) Projected growth rate $\hat{\lambda}_{\mathrm{RWS}}$ against RWS depth slope $M$ (alpha/beta minus 50--150 Hz gamma). (\textbf{C}) $\mathrm{CV}_{\mathrm{ISI}}$ and Fano factor at each corner. (\textbf{D}) Superficial against deep RWS trajectories.}
+\label{fig:fig5}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig5_poisson_drive_2x2x2_sweeps.png}
+\caption{\textbf{SL motif across layer-specific Poisson drive ($n=3$ seeds).} Top two rows: SL maps at the eight corners of the superficial $\times$ middle $\times$ deep drive sweep. (\textbf{I}) Excitatory firing rates by layer. (\textbf{J}) Factorial main effects on RWS depth slope $M$ and on the SSIM of the population-factorized LFP.}
+\label{fig:fig6}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig6_lyapunov_dynamics_drive_2x2x2.png}
+\caption{\textbf{Perturbation growth across layer-specific drive ($n=3$ seeds).} (\textbf{A}) Divergence of the RWS between twin simulations. (\textbf{B}) $\hat{\lambda}_{\mathrm{RWS}}$ against RWS depth slope $M$. (\textbf{C}) $\mathrm{CV}_{\mathrm{ISI}}$ and Fano factor at each corner. (\textbf{D}) Range of $\hat{\lambda}_{\mathrm{RWS}}$ in the gain (intrinsic) and drive (extrinsic) sweeps.}
+\label{fig:fig7}
+\end{figure}
+
+To test robustness to excitability, we varied E, PV and SST gains and, separately, the drive to each layer ($n=3$). The $\mathrm{SSIM}_{100}$ of the population-factorized LFP (pial reference) stayed positive at all 16 corners ($0.160\text{--}0.257$ for gains, Figure~\ref{fig:fig4}; $0.085\text{--}0.284$ for drive, Figure~\ref{fig:fig6}). The growth rate of a small perturbation, $\hat{\lambda}_{\mathrm{RWS}}$, ranged from $-6.23$ to $19.34\text{ s}^{-1}$ across gains and from $-16.24$ to $33.43\text{ s}^{-1}$ across drive (Figures~\ref{fig:fig5}, \ref{fig:fig7}). A positive map similarity thus occurred over a wide range of sensitivity. This rate uses a projected signal over a finite window; it compares sensitivity and is neither a Lyapunov exponent nor proof of chaos.
+
+\subsection{Morphology, PV targeting and synaptic kinetics contribute conditionally to the SL motif}
+To find which components support the motif, we first varied morphology, synaptic kinetics and PV targeting in a $2\times 2\times 2$ design with the point-source operator ($n=3$). Layer-specific morphology had the largest effect ($\Delta\mathrm{SSIM}_{100}=0.073$, $\Delta r_{\gamma 40}=0.154$), followed by intralaminar PV targeting ($0.043$) and charge-matched kinetics ($0.034$). Morphology also interacted positively with PV targeting ($0.042$) and with kinetics ($0.036$), so the effects of PV targeting and kinetics depend on morphology.
+
+We then perturbed one component at a time with the line-source operator (Figure~\ref{fig:fig8}D, Table~\ref{tab:contrasts}). $\mathrm{SSIM}_{100}$ fell with uniform morphology ($-0.179$), with PV projections across layers ($-0.113$) and with uniform kinetics at equal charge ($-0.108$). The effect of uniform kinetics at equal peak was uncertain ($-0.057$ $[-0.123,0.010]$).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig8_v5_p8_synthesis.png}
+\caption{\textbf{Effects of observation operator, connectivity and circuit components ($n=3$ seeds).} (\textbf{A}) SL maps for the localized network with line-source and point-source operators, for unrestricted wiring, and for the empirical template, the mean of 11 areas (the panel title says V1). (\textbf{B}) $\mathrm{PR}_\gamma$ and first-mode share of gamma LFP power against in-degree. (\textbf{C}) Mean rate susceptibility of each layer to noise injected into the same layer. (\textbf{D}) Paired differences in $\mathrm{SSIM}_{100}$ for observation operators (top) and circuit perturbations (bottom), with nominal $95\%$ intervals.}
+\label{fig:fig8}
+\end{figure}
+
+Two further perturbations were inconclusive. Shuffling delays within strata, which keeps their overall distribution, gave $\Delta\mathrm{SSIM}_{100}=-0.043$ $[-0.149,0.063]$, so a role of delay structure remains open. Strong ephaptic coupling ($20$ times nominal) compared with none gave $-0.003$ $[-0.081,0.074]$; this does not support an improvement of the motif, but it does not prove a negligible effect.
+
+\begin{table}[htbp]
+\centering
+\caption{\textbf{Paired differences between model configurations ($A-B$, $n=3$ seeds).} Mean $\pm$ SEM; nominal, unadjusted $95\%$ $t$ intervals ($\mathrm{df}=2$). Intervals describe variability between simulation seeds, not biological populations. All seeds share one set of cell positions and cables, so geometry is not included; Supplementary Table~S2 gives the spread over geometries for uncoupled noise. Line-source operator unless noted.}
+\label{tab:contrasts}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+Difference ($A-B$) & $\Delta r_{\alpha\beta}$ & $\Delta r_{\gamma 40}$ & $\Delta\mathrm{SSIM}_{100}$ & $95\%$ interval ($\mathrm{SSIM}_{100}$) \\
+\midrule
+\multicolumn{5}{l}{\emph{Observation operator}} \\
+Line source $-$ point source, localized wiring & $-0.059\pm 0.014$ & $+0.145\pm 0.010$ & $+0.044\pm 0.007$ & $[+0.013, +0.076]$ \\
+Disk average $-$ line source, localized wiring & $+0.001\pm 0.001$ & $-0.006\pm 0.000$ & $-0.002\pm 0.000$ & $[-0.004, -0.000]$ \\
+Line source $-$ point source, unrestricted wiring & $-0.038\pm 0.001$ & $+0.007\pm 0.001$ & $-0.002\pm 0.001$ & $[-0.005, +0.000]$ \\
+\midrule
+\multicolumn{5}{l}{\emph{Ninefold $-$ onefold in-degree, uniform wiring}} \\
+Constant weights & $-0.046\pm 0.002$ & $-0.038\pm 0.011$ & $-0.052\pm 0.010$ & $[-0.096, -0.007]$ \\
+Weights $\propto K^{-1}$ & $-0.007\pm 0.008$ & $-0.078\pm 0.080$ & $-0.072\pm 0.027$ & $[-0.188, +0.043]$ \\
+Weights $\propto K^{-1/2}$ & $+0.022\pm 0.002$ & $-0.027\pm 0.046$ & $-0.062\pm 0.023$ & $[-0.162, +0.039]$ \\
+\midrule
+\multicolumn{5}{l}{\emph{Perturbation $-$ localized recurrent network}} \\
+Uniform morphology & $-0.042\pm 0.009$ & $-0.382\pm 0.040$ & $-0.179\pm 0.006$ & $[-0.203, -0.154]$ \\
+PV projections across layers & $+0.040\pm 0.015$ & $-0.336\pm 0.063$ & $-0.113\pm 0.017$ & $[-0.186, -0.040]$ \\
+Uniform kinetics, equal charge & $-0.078\pm 0.017$ & $-0.277\pm 0.057$ & $-0.108\pm 0.007$ & $[-0.139, -0.078]$ \\
+Uncoupled noise & $-1.053\pm 0.019$ & $+0.186\pm 0.055$ & $-0.105\pm 0.010$ & $[-0.150, -0.061]$ \\
+Uniform kinetics, equal peak & $-0.121\pm 0.023$ & $+0.020\pm 0.070$ & $-0.057\pm 0.015$ & $[-0.123, +0.010]$ \\
+Delays shuffled within strata & $+0.032\pm 0.015$ & $-0.111\pm 0.066$ & $-0.043\pm 0.025$ & $[-0.149, +0.063]$ \\
+\midrule
+Ephaptic coupling, $20\times$ nominal $-$ none & $-0.008\pm 0.008$ & $+0.011\pm 0.045$ & $-0.003\pm 0.018$ & $[-0.081, +0.074]$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Cell density and dendritic morphology shape the SL motif of uncoupled sources}
+To test which anatomical features shape the SL motif without recurrence, we changed one feature at a time in the uncoupled model (Figure~\ref{fig:fig9}B, Table~\ref{tab:campbell_anatomy}). Uniform laminar density lowered the gamma profile score $r_{\gamma 40}$ from $0.56$ to $0.24$, and swapping superficial and deep densities reversed its sign ($-0.18$). Uniform morphology removed the superficial-minus-deep contrast $M_{\mathrm{slope}}$, and swapping superficial and deep morphologies reversed it and lowered $r_{\alpha\beta}$ from $0.44$ to $0.06$. Uniform synaptic kinetics barely changed the overall match here ($\Delta\mathrm{SSIM}_{100}=0.03$) but lowered it by $0.11$ in the recurrent network at equal charge. This suggests, but does not show, that kinetics act mainly through recurrence, because the two models differ in more than recurrence.
+
+\begin{table}[htbp]
+\centering
+\caption{\textbf{Single anatomical changes in the uncoupled model.} Current units, pial reference, no fit to LFP data.}
+\label{tab:campbell_anatomy}
+\small
+\begin{tabular}{lccccc}
+\toprule
+Change & $r_{\alpha\beta}$ & $r_{\gamma 40}$ & $\mathrm{SSIM}_{100}$ & $\Delta\mathrm{SSIM}_{100}$ & $M_{\mathrm{slope}}$ \\
+\midrule
+None & $0.439$ & $0.560$ & $0.352$ & $0.000$ & $0.025$ \\
+Uniform laminar density & $0.693$ & $0.243$ & $0.279$ & $-0.073$ & $0.042$ \\
+Uniform counts, all populations & $0.776$ & $0.092$ & $0.235$ & $-0.117$ & $0.065$ \\
+Uniform morphology & $0.457$ & $0.522$ & $0.263$ & $-0.089$ & $-0.005$ \\
+Uniform synaptic kinetics & $0.244$ & $0.714$ & $0.380$ & $0.027$ & $0.049$ \\
+Uniform rates across layers & $0.375$ & $0.634$ & $0.362$ & $0.010$ & $0.039$ \\
+Uniform rates, all populations & $0.303$ & $0.483$ & $0.296$ & $-0.056$ & $-0.025$ \\
+Superficial and deep morphology swapped & $0.056$ & $0.811$ & $0.311$ & $-0.042$ & $-0.013$ \\
+Superficial and deep density swapped & $0.867$ & $-0.179$ & $0.152$ & $-0.201$ & $0.040$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+To test robustness, we drew 250 parameter sets over physiological ranges of density ratio, cable length, kinetics and firing rate (Supplementary Note~S7). Both profile scores were positive in $94.8\%$ of draws and above $0.3$ in $53.2\%$ (median $\mathrm{SSIM}_{100}=0.34$, interquartile range $0.31$ to $0.36$; Figure~\ref{fig:fig9}C). In raw power, however, only $4.8\%$ of draws had both stronger deep alpha/beta and stronger superficial gamma. The motif in this model is thus a pattern of relative, not raw, power.
+
+To test whether cell counts explain differences between areas, we predicted nine macaque areas from their own laminar counts \citep{Chen2023}, with V1 morphology and kinetics and no fit. Both scores were positive in all nine (means $0.48$ for alpha/beta and $0.45$ for gamma), although gamma in MST was near zero ($0.002$; Figure~\ref{fig:fig9}D). The match of an area to its own prediction (mean $\mathrm{SSIM}_{100}=0.29$) did not exceed that to predictions for other areas ($0.30$) or from V1 counts alone ($0.31$). Counts therefore give positive gradients in all nine areas but, with V1 morphology and kinetics, do not explain how areas differ.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig9_v5_campbell_anatomy_robustness.png}
+\caption{\textbf{Anatomical sensitivity, robustness and cross-area prediction of the uncoupled model.} (\textbf{A}) Time-constant and DC power ratios for which two nonoscillatory populations cross over at some frequency (light) and between $30$ and $40\text{ Hz}$ at $\tau_D=15\text{ ms}$ (dark; Theorems~T6--T7). (\textbf{B}) Change in $\mathrm{SSIM}_{100}$ for each anatomical change. (\textbf{C}) Profile scores of 250 parameter draws. (\textbf{D}) Predictions for nine macaque areas from laminar cell counts.}
+\label{fig:fig9}
+\end{figure}
+
+\subsection{The interaction of PV and SST currents adds to superficial theta and subtracts from alpha/beta}\label{sec:theta_dipole}
+To examine why superficial theta ($4\text{--}8\text{ Hz}$) does not exceed alpha/beta in the isolated column, we split the difference in log power into single-cell and coherence terms ($n=5$ to $8$ paired seeds). Single-cell power and deep coherence favored superficial theta, but superficial coherence between cells opposed it in every condition tested. Neither of two candidate mechanisms rescued theta. Slow interareal feedback weakened the deep coherence term ($-0.07$ $[-0.14,-0.01]$, $n=8$). Somatic $I_h$ resonance in superficial excitatory cells lowered the theta contrast relative to a control of equal input resistance ($-0.09$ $[-0.16,-0.03]$, $n=5$), while its contrast with the baseline was inconclusive; dendritic $I_h$ was not tested. In these simulations the baseline gamma score was higher than in the earlier series ($0.43$ against $0.25$), a shift only partly explained (Supplementary Note~S7).
+
+We next asked which pair of synaptic currents separates the two bands. Perisomatic PV and apical SST currents have opposite spatial profiles (cosine about $-0.73$), so their product adds power when they are in anti-phase and removes it when they are in phase (Theorems~T9--T14). The product added to superficial theta ($0.38$ of power $[0.36,0.40]$) and subtracted from alpha/beta ($-0.61$ $[-0.84,-0.37]$; $n=5$), and the sign changed with both operators and without a reference, in one cell geometry (Figure~\ref{fig:fig10}). The phase cosine of the reconstructed currents changed sign accordingly ($-0.43$ in theta, $0.28$ in alpha/beta). The test on spiking was inconclusive, because its theta interval spans zero ($-0.11$ $[-0.33,0.11]$). There was no sign of a narrowband theta oscillator (peak $0.54\text{ dB}$ above the aperiodic spectrum).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig10_v6_p17b_phase_dipole_n5.png}
+\caption{\textbf{PV--SST interaction in theta and alpha/beta.} (\textbf{A}) Share of superficial power from the PV--SST product for three combinations of operator and reference ($95\%$ $t$ intervals); ``invariance'' in the panel title refers to these, not to cell geometry. (\textbf{B}) SST and VIP shares of apical inhibitory power onto superficial excitatory cells. (\textbf{C}) Phase cosine between PV and SST, for spiking and for reconstructed currents (mean $\pm$ SEM, five seeds).}
+\label{fig:fig10}
+\end{figure}
+
+To test the source of the anti-phase state, we removed mutual inhibition between superficial PV and SST cells, which generates this state in a linear model, at matched rates. The removal lowered the PV--SST share of theta power (theta share) by $0.15$ $[0.01,0.30]$ in five of five seeds (Figure~\ref{fig:fig11}). The mean phase cosine between PV and SST spiking (spiking cosine) became positive ($0.22$), but its change from baseline spanned zero $[-0.07,0.72]$, so the joint criterion set in advance, a change in both measures, was inconclusive. Uniform kinetics at equal charge deepened the alpha/beta cancellation ($-0.41$ $[-0.69,-0.12]$), and removing VIP disinhibition had no shown effect on theta ($0.00$ $[-0.03,0.04]$). Mutual inhibition thus contributes to the theta interaction, but its effect on spiking phase was not established here.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig11_v6_p17c_causal_ablation.png}
+\caption{\textbf{Rate-matched perturbations of the superficial inhibitory circuit.} (\textbf{A}) PV--SST share of power in the baseline, with uniform kinetics at equal charge, without PV--SST mutual inhibition, and without VIP disinhibition. (\textbf{B}) Phase cosine between PV and SST spiking. (\textbf{C}) Paired differences in the theta share ($95\%$ $t$ intervals, $n=5$).}
+\label{fig:fig11}
+\end{figure}
+
+\subsection{Mouse cell counts reverse the gamma gradient of the model}\label{sec:mouse_control}
+To test how cell counts affect superficial gamma, we replaced only the 12 population counts with those of mouse V1 \citep{Billeh2020}, whose superficial-to-deep ratio is $0.67$ against $1.39$ in macaque, in line with known species differences \citep{Glatigny2024}. Scored against the macaque template, the network kept deep alpha/beta ($r_{\alpha\beta}=0.81$, change $-0.11$ $[-0.16,-0.07]$) but gamma became deep ($r_{\gamma 40}=-0.61$, change $-1.05$ $[-1.19,-0.90]$) and $\mathrm{SSIM}_{100}$ fell from $0.37$ to $0.00$ ($n=5$; Figure~\ref{fig:fig12}). Gamma was also reversed without the pair terms (products of currents of different cells) and with unrestricted wiring ($-0.31$ in both). The counts also set the number of inputs per cell, so this does not isolate the density gradient; Supplementary Table~S5 separates the two for uncoupled noise. Mouse V1 itself has superficial and middle gamma despite its low ratio \citep{Herrera2026}. The model with mouse counts therefore lacks something that mouse V1 has, possibly dendritic morphology, laminar thickness or drive.
+
+The PV--SST product again changed sign between theta and alpha/beta ($0.24$ and $-0.16$). Removing mutual inhibition raised the spiking cosine in theta by $0.23$ $[0.09,0.37]$, but its effect on the theta share was inconclusive ($-0.07$ $[-0.20,0.07]$).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig12_v6_p19_mouse_vs_macaque.png}
+\caption{\textbf{The network with mouse and macaque cell counts.} (\textbf{A}) Share of neurons in each layer. (\textbf{B}) Scores against the macaque template with the line source (mean $\pm$ SEM, $n=5$). (\textbf{C}) PV--SST share of power for three combinations of operator and reference, in one cell geometry (the panel title calls this ``geometry-invariant''). (\textbf{D}) Theta share with and without PV--SST mutual inhibition, for both sets of counts.}
+\label{fig:fig12}
+\end{figure}
+
+\subsection{The mathematical statements are machine-checked}
+We formalized the spectral, algebraic and dimensional statements in Lean~4 with Mathlib (Table~\ref{tab:lean_theorems}). All 28 theorems compile with no unproved steps and only the standard Lean axioms. They verify the mathematics, not its biophysical realization (Supplementary Note~S6; identifiers in Supplementary Table~S1).
+
+\begin{table}[htbp]
+\centering
+\caption{\textbf{Machine-checked statements (28 theorems in groups T1--T14).} $\Omega_{\mathrm{SL}}$, set of power and time-constant ratios that satisfy the condition of T6, with band frequencies in brackets where the crossover lies between them; $\varphi_1,\varphi_2$, contributions of two current channels to the potential in one realization (in T9--T11, $r$ is the magnitude and $\phi$ the phase of the cross-spectrum of two sources with weights $k_1,k_2$).}
+\label{tab:lean_theorems}
+\footnotesize
+\begin{tabular}{ll}
+\toprule
+Group & Statement \\
+\midrule
+T1 (Positivity) & $\mathbf{S} \succeq 0 \implies \operatorname{Re}(\mathbf{k}^\dagger\mathbf{S}\mathbf{k}) \ge 0,\ \operatorname{Im}=0$ \\
+T2 (Layer split) & $\mathbf{k}^\dagger\mathbf{S}\mathbf{k} = P_{\mathrm{self}} + P_{\mathrm{within}} + P_{\mathrm{between}}$ \\
+T3 (Modes) & $\mathbf{k}^\dagger(\sum_m \lambda_m\mathbf{u}_m\mathbf{u}_m^\dagger)\mathbf{k} = \sum_m \lambda_m\|\mathbf{k}^\dagger\mathbf{u}_m\|^2$; null modes are invisible \\
+T4 (Additivity) & Diagonal $\mathbf{S} \implies \mathbf{k}^\dagger\mathbf{S}\mathbf{k} = \sum_i S_{ii}\|k_i\|^2$ \\
+T5 (Invariance) & $\boldsymbol{\nu}\mapsto c\boldsymbol{\nu}\ (c>0)$ leaves $P(z)/P_{\max}$ unchanged \\
+T5b (Coherence) & Uniform $\rho_{\mathrm{corr}}$ scales $P_{\mathrm{cross}}/P_{\mathrm{self}}$ by $(N-1)\rho_{\mathrm{corr}}$ \\
+T6 (Crossover) & $\tau_S^2/\tau_D^2 < A_S/A_D < 1 \implies \exists!\,\omega_* > 0$ reversal \\
+T7 (Robustness) & $\Omega_{\mathrm{SL}}$ and $\Omega_{\mathrm{SL}}(\omega_{\alpha\beta},\omega_\gamma)$ are nonempty and open \\
+T8 (Rank bound) & $1 \le \mathrm{PR}(\widehat{\mathbf{S}}) \le \operatorname{rank}(\widehat{\mathbf{S}}) \le \min(N,R)$ \\
+T9--T11 (Dipole) & $k_1 k_2 < 0, r > 0 \implies (P_{\mathrm{cross}}>0 \iff \cos\phi<0)$ \\
+T12 (Contrast) & Opposite dipoles, anti-phase in theta and in phase in alpha/beta, raise theta/(alpha/beta) \\
+T13 (Two channels) & $\sum_r \|\varphi_1+\varphi_2\|^2 = \sum_r \|\varphi_1\|^2 + \sum_r \|\varphi_2\|^2 + 2\operatorname{Re}\sum_r \varphi_1\varphi_2^*$ \\
+T14 (Bound) & $(\operatorname{Re}\sum_r \varphi_1\varphi_2^*)^2 \le (\sum_r \|\varphi_1\|^2)(\sum_r \|\varphi_2\|^2)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+\subsection{The recurrent network keeps both gradients at corrected depth, and among circuit changes gamma depends most on cell counts, inputs to excitatory cells, morphology and interneuron subclass}\label{sec:validation}
+To test which results hold beyond one column of $1.0\text{ mm}$ whose cables may pass the brain surface, we varied geometry, cortical depth and components. Paired values are for the line source and then the point source, with a pial reference.
+
+\textbf{What a score means.} Each recorded area, scored against the mean of the other ten, reaches $\mathrm{SSIM}_{100}=0.79$ on average ($0.41$ for V1). A map that repeats the template's depth profile at every frequency, and so has no frequency dependence, scores $0.53$, more than any mean or median model score here.
+
+\textbf{Uncoupled noise depends on geometry.} We redrew the cell geometry at five cortical depths (Figure~\ref{fig:fig13}; Supplementary Tables~S2--S4). With the point source, alpha/beta was positive in every geometry, and so was gamma, except in a $1.0\text{ mm}$ cortex with cables ended at the pia ($17\%$ positive). With the line source, gamma was positive in at least $98\%$, but alpha/beta was positive in only $57\%$ of 60 geometries with uncut cables, which may pass the pia, in all with cables ended at $1.0\text{ mm}$, and in $53\%$ at $1.75\text{ mm}$. Without a reference the median alpha/beta score was negative in every setting. A rule set in advance, that the scores survive the change to $1.75\text{ mm}$ with $\mathrm{SSIM}_{100}$ within $0.05$, failed (changes of $0.051$ to $0.052$ with the line source and $0.16$ to $0.20$ with the point source).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig13_v6_2_uncoupled_noise_geometry.png}
+\caption{\textbf{Uncoupled noise across geometry and depth.} Top, alpha/beta profile; bottom, gamma profile. Each dot is one drawn geometry; bars are medians and percentages give the share of positive values. Left of the dotted line cables are uncut; to its right they end at the pia. ``Scaled'' means that cables lengthen with thickness. There are 60 draws at $1.0$ and $1.75\text{ mm}$ and 20 at the other values.}
+\label{fig:fig13}
+\end{figure}
+
+\textbf{The recurrent network keeps both gradients at corrected depth.} In a $1.75\text{ mm}$ cortex with cables ended at the pia (Figure~\ref{fig:fig14}), $r_{\alpha\beta}$ was $0.81$ $[0.73,0.89]$ and $0.88$ $[0.82,0.94]$, and $r_{\gamma 40}$ was $0.54$ $[0.51,0.57]$ and $0.46$ $[0.42,0.49]$ ($n=5$). At $1.0\text{ mm}$ with ended cables the network had no superficial gamma ($0.05$ $[-0.04,0.13]$ and $-0.11$ $[-0.19,-0.03]$; Supplementary Table~S6). The pair terms changed $\mathrm{SSIM}_{100}$ by $-0.01$ $[-0.07,0.06]$ and $-0.07$ $[-0.11,-0.03]$, so by the rule set in advance an effect of recurrence on the overall match is not determined. In an exploratory comparison with uncoupled noise, recurrence raised $r_{\alpha\beta}$ by $0.79$ and $0.37$ and lowered $r_{\gamma 40}$ by $0.17$ and $0.10$. Superficial theta was not shown ($0.00$ $[-0.12,0.12]$ against $0.10$ in the recordings).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig14_v6_2_network_corrected_depth.png}
+\caption{\textbf{The recurrent network at corrected depth.} Cortex $1.75\text{ mm}$ thick, cables ended at the pia, localized wiring, pial reference. Scores of the network, of the same currents without the pair terms, and of uncoupled noise at the same rates. (\textbf{A}) Alpha/beta profile. (\textbf{B}) Gamma profile. (\textbf{C}) $\mathrm{SSIM}_{100}$ with the 11-area template. (\textbf{D}) $\mathrm{SSIM}_{100}$ with V1 alone (exploratory). Dots are five seeds; squares and lines are means and $95\%$ $t$ intervals. The seeds share one draw of cable lengths, diameters and input sites.}
+\label{fig:fig14}
+\end{figure}
+
+\textbf{The gradients repeat in new seeds with new dendrites.} Eight further seeds, each with its own wiring, positions, noise and dendrites, gave $r_{\alpha\beta}$ of $0.85$ $[0.79,0.91]$ and $0.90$ $[0.85,0.95]$ and $r_{\gamma 40}$ of $0.50$ $[0.41,0.58]$ and $0.41$ $[0.32,0.51]$. By a rule set in advance, recurrence improved the match to V1 alone over uncoupled noise, by $0.22$ $[0.19,0.24]$ and $0.03$ $[0.02,0.05]$. It did not improve the match to the 11-area template ($-0.01$ $[-0.04,0.03]$), which was lower with the point source ($-0.05$ $[-0.07,-0.02]$). Superficial theta was again not shown ($0.06$ $[-0.03,0.14]$).
+
+\textbf{Effect of one component with the rest held constant.} In these eight seeds we replaced one component at a time by a uniform or different pattern (Figure~\ref{fig:fig15}; Supplementary Table~S10). External drive was recalibrated toward the same rate targets, which were met only within about a third; with shuffled delays and uniform morphology the drive was left unchanged.
+\begin{itemize}
+\item \emph{Dendritic morphology.} One distribution of dendrites in all layers lowered gamma by $0.38$ $[0.31,0.44]$ and $0.45$ $[0.38,0.52]$, most of its value, and alpha/beta by $0.07$ and $0.06$. It changes only how the currents project to the electrodes.
+\item \emph{Inhibitory interneuron subclass.} Making PV, SST and VIP cells alike in time course, input sites and membrane lowered gamma by $0.30$ $[0.19,0.40]$ and $0.36$ $[0.26,0.47]$ and changed alpha/beta by $0.06$ and $0.02$, reliably only with the line source. Some rates also changed, by up to $36\%$.
+\item \emph{Cell density.} The effect depended on the replacement. One density at all depths, a moderate change in this column, had no reliable effect on gamma ($0.04$ $[-0.06,0.15]$ and $0.08$ $[-0.04,0.20]$) and changed alpha/beta by $-0.06$ with both operators, reliably only with the point source. Mouse counts, which also change the number of inputs per cell, lowered gamma by $0.89$ $[0.83,0.95]$ and $0.81$ $[0.74,0.88]$, which reversed its sign, and alpha/beta by $0.09$ and $0.16$.
+\item \emph{Synaptic kinetics.} One time course at equal charge lowered gamma by $0.17$ $[0.06,0.28]$ and $0.16$ $[0.04,0.28]$, with no reliable effect on alpha/beta. At equal peak it lowered alpha/beta by $0.18$ $[0.11,0.25]$ and $0.15$ $[0.08,0.21]$ and raised gamma by $0.07$.
+\item \emph{Connections.} PV projections across layers lowered gamma by $0.09$ $[0.02,0.16]$ and $0.10$ $[0.02,0.17]$, although in this geometry they add only about $0.5\%$ of edges. Shuffled delays and the loss of PV--SST mutual inhibition had no reliable effect on either gradient.
+\end{itemize}
+Alpha/beta stayed positive in every circuit ($0.67$ or more) and changed by at most $0.18$. Dendritic morphology, inhibitory interneuron subclass and laminar cell counts thus each influence the depth profile of gamma. Of five circuit features tested on $\mathrm{SSIM}_{100}$ with Holm correction, only uniform morphology lowered it with both operators ($-0.16$ and $-0.17$); uniform kinetics did so only with the line source ($-0.05$ at equal charge, $-0.03$ at equal peak). PV projections across layers and shuffled delays had no shown effect on it.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig15_v6_2_components.png}
+\caption{\textbf{How much each component changes the SL motif.} Recurrent network, cortex $1.75\text{ mm}$ thick, cables ended at the pia, pial reference. Each row changes one component and holds the others and the firing-rate targets. Values are paired differences from the unchanged network, whose scores are given in the panel titles (line, point). (\textbf{A}) Alpha/beta profile. (\textbf{B}) Gamma profile. Dots are eight seeds; squares and lines are means and $95\%$ $t$ intervals, not corrected for the number of rows.}
+\label{fig:fig15}
+\end{figure}
+
+\textbf{Ten further factors, including a test for effects too small to matter.} In eight other seeds we changed the wiring, the number of inhibitory cells and the tissue that contributes to the field. By rules set in advance, a factor changed a gradient, or its effect was shown to lie within $\pm 0.10$, or neither was settled (Supplementary Table~S12).
+\begin{itemize}
+\item \emph{Which cells contact excitatory neurons.} Permuting the sources of these inputs, with the numbers of inputs, weights and delays kept, lowered gamma by $0.78$ $[0.70,0.85]$ and $0.72$ $[0.65,0.78]$, which reversed its sign, and raised alpha/beta by $0.08$ and $0.06$. This permutation removes the layer and the distance of the inputs together; the next paragraph separates them. The same permutation of inputs to PV cells had an effect within $0.10$ on both gradients.
+\item \emph{Tissue that contributes to the field.} With only the tissue within $0.40\text{ mm}$, gamma rose by $0.13$ and $0.10$ and alpha/beta fell by $0.11$ and $0.07$. Added uncorrelated tissue out to $3.8\text{ mm}$ did the opposite ($-0.08$ and $-0.09$; $0.04$ and $0.03$).
+\item \emph{Position of cells within a layer.} Permuting lateral positions when the field is computed lowered gamma by $0.12$ and $0.11$ and raised alpha/beta by $0.06$ and $0.04$. Permuting depths lowered gamma by $0.09$ and $0.07$, with an effect on alpha/beta within $0.10$.
+\item \emph{Amount of connectivity and number of inhibitory cells.} Half of the connections at twice the strength, or recurrent connections half as strong, had effects within $0.10$ on both gradients. So did twice as many inhibitory cells, although SST cells then fired about a quarter below the unchanged network. With half as many, middle-layer PV cells fired $12\%$ above it; the effect on gamma was within $0.10$ and that on alpha/beta was not settled ($-0.07$ $[-0.12,-0.01]$ and $-0.05$ $[-0.10,0.00]$).
+\end{itemize}
+For four of the five effects on gamma counted as within $0.10$, a $90\%$ interval extends to at least $0.09$, so effects just under the limit are not excluded.
+
+\textbf{The layer of the inputs matters more than their horizontal distance.} In eight further seeds we rewired the inputs to excitatory cells in four ways (Supplementary Table~S13). A control kept how many inputs each cell receives from each layer and the horizontal distance of each synapse, and lost only which cell provides the input and its depth within the layer. The other three lost the layer, the distance, or both. The control itself changed gamma by $-0.09$ $[-0.17,-0.02]$ and $-0.08$ $[-0.16,0.00]$, which is not settled (corrected $p=0.050$). Changes from this control were as follows. Losing both: $-0.70$ $[-0.79,-0.61]$ and $-0.65$ $[-0.74,-0.56]$. Losing only the layer (inputs from a cell's own layer, mostly excitatory and SST, fell from $77\%$ to $43\%$): $-0.69$ $[-0.78,-0.59]$ and $-0.64$ $[-0.73,-0.54]$, which reversed gamma in every seed. Losing only the distance (mean distance rose from $0.24$ to $0.67\text{ mm}$): $-0.10$ $[-0.17,-0.03]$ and $-0.10$ $[-0.17,-0.02]$, which met the rule for a change (corrected $p=0.046$) but reversed gamma in no seed. Losing the layer lowered gamma more than losing the distance (difference $-0.59$ $[-0.66,-0.52]$ and $-0.54$ $[-0.61,-0.48]$). Delays were not adjusted to the new distances. The wiring onto inhibitory cells was unchanged, so the test does not separate the layer of a cell's inputs from their match with the inhibitory cells that it drives.
+
+\textbf{Joint removal did not abolish the motif.} To test whether the components are needed together, we made density, interneuron subclass and morphology uniform in all combinations (Supplementary Table~S9). The control set in advance, that at least one gradient be lost when all three are uniform, failed: the network kept both (alpha/beta $0.89$ and $0.94$, gamma $0.59$ and $0.42$). The test therefore does not show that the motif depends on the three together. None of the three uniform replacements alone met the rule for a loss, which required both operators: without layered morphology or without distinct subclasses gamma was no longer reliably above zero with the point source but stayed above zero with the line source.
+
+\textbf{Exploratory: the effects depend on layered density.} With density already uniform, uniform morphology changed gamma by only $0.00$ $[-0.04,0.05]$ and $-0.05$ $[-0.10,0.00]$, and identical subclasses by $-0.03$ $[-0.08,0.02]$ and $-0.12$ $[-0.18,-0.06]$. These effects were smaller than with layered density by $0.38$ $[0.28,0.48]$ and $0.40$ $[0.29,0.51]$ for morphology, and by $0.26$ $[0.14,0.39]$ and $0.24$ $[0.10,0.38]$ for subclass. In this model, layered density lowers gamma when morphology or subclass is uniform, and layered morphology and distinct subclasses counteract this. With all three uniform, layer-specific connections, firing-rate targets, input sites on excitatory cells and layer thickness remain; we did not test which of these carries the motif.
+
+\textbf{The PV--SST interaction repeats.} The PV--SST product again added to superficial theta ($0.36$ of power $[0.33,0.38]$) and subtracted from alpha/beta ($-0.16$ $[-0.19,-0.13]$; line source, Supplementary Table~S11). Removing mutual inhibition lowered the theta share by $0.16$ $[0.10,0.22]$ and raised the spiking cosine by $0.56$ $[0.46,0.65]$. Both numerical parts of the criterion that was inconclusive in Section~\ref{sec:theta_dipole} were thus met, but with a different measure and geometry, and without repeating the controls for kinetics and VIP cells.
 
 \section{Discussion}
-In this model, the deep alpha/beta and superficial gamma gradients do not need recurrent coupling. Independent synaptic events, passed through layer-specific dendrites and seen through a softened point source with a pial reference, give both in most settings. Recurrence changes the balance, with stronger alpha/beta and weaker gamma, but does not bring the map closer to the 11-area template. Finding the two gradients in a recording or a model therefore does not show that oscillators or recurrent loops produced them. This agrees with the emergence of the motif in a model not trained on spectra \citep{Herrera2026}, and with the view that source models and field models must be tested together \citep{Ness2025,Meneghetti2025}. It does not show that cortex works this way: a mechanism that is sufficient in a model may be a minor one in tissue.
+In this model the SL motif depends jointly on the sources, on how electrodes observe them, and on recurrent dynamics (Equations~\eqref{eq:quad_proj}--\eqref{eq:hrq}).
 
-The second result concerns measurement. For uncoupled sources the sign of the alpha/beta profile changed with the operator, the reference, the ends of the dendrites and the thickness of the cortex. The first geometry we examined gave a reversed alpha/beta profile with the line source, which would have suggested that recurrence is required. Sixty geometries showed that this does not hold. Models of laminar LFP should report how scores vary over geometries, and yardsticks such as a map without frequency dependence.
+\subsection{The SL motif does not by itself identify an oscillator}
+Because uncoupled sources can give both gradients, the gradients do not single out a recurrent oscillatory mechanism \citep{MendozaHalliday2024,Mackey2026}. Nor can population firing rates alone separate the generation of currents from their observation \citep{Ness2025,Meneghetti2025}: reference, operator and dendritic geometry could each reverse a gradient without any coupling. In the corrected geometry, recurrence improved the match to V1 over uncoupled noise, but not to the 11-area template.
 
-The dependence on the reference can be tested. The alpha/beta depth profile can be compared in the same recording under references that can be placed, such as a pial contact, a guide tube and a distant site. A strong change would mean that part of the motif lies in the measurement.
+\subsection{Several circuit components shape gamma, and their effects interact}
+The effects of changing one component at a time (Figure~\ref{fig:fig15}) hold around this circuit only. In an exploratory analysis, morphology and subclass mattered less once density was uniform, and with all three uniform both gradients remained. Morphology and subclass therefore shape gamma when the rest is held constant, but making all three uniform does not abolish the motif. Permuting which cells contact excitatory neurons reversed gamma, as mouse cell counts did, whereas replacing the recurrent connections by half as many at twice the strength, or halving the strength of all of them, had effects within $0.10$ with the external drive recalibrated. In this model, which cells contact excitatory neurons thus mattered more than these changes in the number or strength of recurrent connections. Of these inputs, the layer mattered more than the horizontal distance: mixing them across layers reversed gamma, whereas mixing them across distance within layers lowered it by about $0.10$ and reversed it in no seed. Mixing across layers also breaks the match between a cell's inputs and the inhibitory cells that it drives, which we did not test separately.
 
-\paragraph{Limitations.}
-(1)~The model joins macaque cell counts \citep{Chen2023} to connection probabilities \citep{Billeh2020}, synaptic kinetics \citep{Campagnola2022} and firing rates \citep{Siegle2021} measured mostly in mouse. We found no complete macaque set by layer and cell class.
-(2)~The recorded maps are normalised by frequency and cover 11 areas without variation between animals. Absolute power and narrow spectral peaks are not tested, and the exact depth scale of each recording is unknown.
-(3)~Each excitatory cell is one unbranched passive cable; fields from interneurons, active dendrites, NMDA currents and layered conductivity are left out.
-(4)~The time step has not converged for firing rates. In the uncut circuit, mean rates fell by up to 14\% when the step was reduced from 0.2 to 0.05~ms, while mean scores changed by at most 0.04. The corrected circuit was not checked.
-(5)~Scores of single columns are not portable. The same circuit run on two computer systems differed by up to 0.30 in $\rgm$ for one of three seeds, which failed our rule for reproduction (0.05); the code was not the reason. Means over the three seeds differed by at most 0.06.
-(6)~The five seeds of the corrected network share one draw of dendrites, so their intervals leave out that source of variation. Four rules were read on the same seeds without correction.
-(7)~The network results with mouse counts, with single features changed and on PV--SST interaction use the uncut geometry. Whether they hold in the corrected one is not known.
+\subsection{PV and SST currents interact differently in theta and alpha/beta}
+Superficial PV and SST currents formed opposite extracellular dipoles, whose interaction added to theta (4--8 Hz) and subtracted from alpha/beta. Cutting PV--SST mutual inhibition reduced, but did not abolish, the contribution to theta. The joint test was inconclusive in the uncut column; in the thicker cortex theta share and spiking phase both changed, but with a different measure and without all controls.
+
+\subsection{The results complement those of a mouse V1 model analyzed by firing rates}
+Herrera et al.\ \citep{Herrera2026} obtained the SL motif in a spiking model of mouse V1 that, like ours, had no oscillatory objective. In both models inhibitory interneurons shape gamma, and no single component was found solely responsible for it. They analyzed firing-rate spectra under visual drive and traced 50--80 Hz gamma mainly to L4, with the time course of PV-to-excitatory synapses as a key determinant. We used macaque cell counts, Poisson drive and simulated field potentials, and did not silence L4 or exchange PV kinetics between layers, so our results neither confirm nor contradict that mechanism. They add the effects of dendritic morphology and electrode reference, which firing rates do not capture. One difference is unresolved: mouse counts reversed gamma in our column, although mouse V1 and their model show the motif.
+
+\subsection{Limitations of the study}
+\textbf{Mixed species.} Macaque cell densities \citep{Chen2023} were combined with mouse connection probabilities \citep{Billeh2020}, synaptic kinetics \citep{Campagnola2022} and firing-rate targets \citep{Siegle2021}. Primate inter-laminar connection strengths or mouse dendrites could change the results.
+
+\textbf{Qualitative match.} The narrowband peaks and absolute power of the recordings were not reproduced, and superficial theta dominance was not shown.
+
+\textbf{Biophysics.} Dendrites are unbranched passive cables without feedback onto spiking, interneuron cables and NMDA currents are omitted, tissue is homogeneous and isotropic without a pial or cerebrospinal-fluid boundary, and the near-field cutoff does not model displaced tissue. The negative $I_h$ result therefore does not rule out dendritic $I_h$ gradients or active apical conductances. Equation~\eqref{eq:hrq} is a linearized framework whose input covariance can depend on the recurrent state.
+
+\textbf{Geometry.} Figures~\ref{fig:fig1}--\ref{fig:fig12} use a $1.0\text{ mm}$ column in which, in cell-resolved form, $85\%$ of superficial and $41\%$ of deep cables pass the brain surface. Section~\ref{sec:validation} gives the results that hold after correction; slow feedback, $I_h$, ephaptic coupling and in-degree scaling were not repeated there.
+
+\textbf{Statistics and numerics.} Three-seed intervals are nominal and per contrast, and those that cross zero are underpowered; we did not add seeds to reach significance. The ephaptic contrast was inconclusive, so whether ephaptic coupling of physiological strength ($\alpha_{\mathrm{eph}}$ up to $1$ \citep{Anastassiou2011}) has a functional role remains open. At a time step of $0.05$ instead of $0.2\text{ ms}$, mean rates fell by up to $14\%$ and mean scores changed by at most $0.04$. On two computer systems $r_{\gamma 40}$ of the same circuit differed by up to $0.30$ in one of three seeds, which failed our rule of $0.05$; three-seed means differed by at most $0.06$. Baseline scores of the three- and five-seed series also differ, in part through per-seed wiring (Supplementary Note~S7).
+
+\subsection{Conclusions}
+Cell counts, the layers that provide input to excitatory cells, dendritic morphology and inhibitory interneuron subclass shape the gamma gradient of this column, and in many geometries both gradients arise without coupling between neurons. Laminar field-potential gradients should therefore be interpreted together with the geometry and reference of the recording.
 
 \section{Methods}
 
-\paragraph{Recorded template.}
-Maps of relative LFP power \citep{MendozaHalliday2024} cover 21 depths, 1 to 150~Hz, and V1, V3, V4, MT, MST, LIP, TEO, PMD, 7A, 8A and PFC. Each frequency is divided by its maximum over depth, per area, and areas are averaged. Recorded depths are proportions of cortical thickness ($-0.60$ to $+0.40$ around layer 4). The uncut model uses the same numbers as millimetres, that is, a 1.0~mm cortex; in thicker models all depths are multiplied by the thickness, and the model is scored at the matching proportions.
+\paragraph{1. Spiking model.}
+All 5,000 neurons follow adaptive exponential integrate-and-fire (AdEx) dynamics \citep{Brette2005}, integrated at $\Delta t = 0.2\text{ ms}$ in \texttt{JaxFNE} \citep{JaxFNE}:
+\begin{equation*}
+C_m \frac{dV_j}{dt} = -g_L (V_j - E_L) + g_L \Delta_T \exp\!\left(\frac{V_j - V_T}{\Delta_T}\right) - w_j + I_{\mathrm{syn},j}(t) + I_{\mathrm{eph},j}(t) + I_{\mathrm{stim},j}(t),
+\end{equation*}
+\begin{equation*}
+\tau_w \frac{dw_j}{dt} = a (V_j - E_L) - w_j,
+\end{equation*}
+where $V_j$ is membrane potential, $w_j$ adaptation, and $I_{\mathrm{syn}}$, $I_{\mathrm{eph}}$ and $I_{\mathrm{stim}}$ the synaptic, ephaptic and stimulus currents. At $V_j \ge 0\text{ mV}$ a spike occurs, $V_j \leftarrow V_{\mathrm{reset}}$, $w_j \leftarrow w_j + b$, and the cell is refractory for $T_{\mathrm{ref}}$ (Table~\ref{tab:adex_params}). The synaptic current is $I_{\mathrm{syn},j} = \sum_r g_{j,r}(E_{\mathrm{rev},r} - V_j)$ over synapse types $r$. Conductances $g_{j,r}$ decay exponentially with time constants of $2.0\text{ ms}$ (AMPA), $4/4/8\text{ ms}$ (PV in superficial/middle/deep layers, S/M/D), $15.0\text{ ms}$ (SST) and $8.0\text{ ms}$ (VIP); reversal potentials $E_{\mathrm{rev},r}$ are $0\text{ mV}$ (excitatory) and $-80\text{ mV}$ (inhibitory).
 
-\paragraph{Column.}
-The column has 5,000 neurons in a disk of radius 0.80~mm: superficial (1,513 excitatory, 63 PV, 106 SST, 51 VIP), middle (1,811, 115, 64, 29) and deep (1,166, 29, 46, 7), following macaque V1 counts \citep{Chen2023}. Connection probabilities come from the mouse V1 data set \citep{Billeh2020}, reduced to 12 populations, and fall with distance (0.20~mm laterally; vertically 0.15~mm for PV and 0.50~mm otherwise). PV cells project only within their layer. Delays grow with distance (1 to 9~ms). Unrestricted wiring omits the distance dependence. Neurons are adaptive exponential integrate-and-fire units \citep{Brette2005}, integrated at 0.2~ms in JaxFNE \citep{JaxFNE}, with synaptic decay times of 2~ms (excitatory), 4 to 8~ms (PV), 15~ms (SST) and 8~ms (VIP). Poisson input to each population was adjusted until rates approached targets from mouse recordings \citep{Siegle2021}; no spectrum entered this step. All parameters are in the supplement.
+\begin{table}[htbp]
+\centering
+\caption{\textbf{AdEx parameters by cell type (\texttt{JaxFNE} defaults).} VIP cells use the SST parameters. Capacitance $C_m$ (pF); leak conductance $g_L$ (nS); leak, threshold and reset potentials $E_L$, $V_T$, $V_{\mathrm{reset}}$ and slope factor $\Delta_T$ (mV); adaptation time constant $\tau_w$ and refractory period $T_{\mathrm{ref}}$ (ms); adaptation coupling $a$ (nS) and spike increment $b$ (pA).}
+\label{tab:adex_params}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lcccccccccc}
+\toprule
+Class & $C_m$ & $g_L$ & $E_L$ & $V_T$ & $\Delta_T$ & $V_{\mathrm{reset}}$ & $\tau_w$ & $a$ & $b$ & $T_{\mathrm{ref}}$ \\
+\midrule
+E & $200.0$ & $10.0$ & $-65.0$ & $-50.0$ & $2.0$ & $-65.0$ & $500.0$ & $4.0$ & $50.0$ & $5.0$ \\
+PV & $200.0$ & $10.0$ & $-65.0$ & $-50.0$ & $0.5$ & $-65.0$ & $500.0$ & $0.0$ & $0.0$ & $5.0$ \\
+SST/VIP & $200.0$ & $10.0$ & $-55.0$ & $-50.0$ & $2.0$ & $-65.0$ & $500.0$ & $4.0$ & $80.0$ & $5.0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-\paragraph{Dendrites and field.}
-Each excitatory cell drives a passive cable of 32 segments \citep{Rall1959} running up from the soma, with mean length 0.35, 0.12 and 0.85~mm in the superficial, middle and deep layers. Excitatory, PV, and SST and VIP inputs enter at different distances along it. Membrane currents sum to zero at every frequency. In the uncut geometry cables were not ended at the surface; in the others they stop at the pia, at depth $-0.60$ times the thickness. An exploratory variant places the pia at $-0.70$. ``Scaled'' cables are lengthened in proportion to thickness. Potentials at 21 contacts are computed in a uniform medium (0.30~S/m) with the finite line source \citep{HoltKoch1999,Hagen2018} (minimum distance 0.03~mm) or a point source softened by 0.10~mm. The pial reference is a contact at $-0.70$ and the guide tube one at $-0.80$, times the thickness.
+\paragraph{2. Anatomy and connectivity.}
+Laminar counts follow macaque densities \citep{Chen2023} ($N=5{,}000$ neurons, of which $N_E=4{,}490$ excitatory). Cells lie in a disk of radius $0.80\text{ mm}$, with layer borders at $z = -0.60$, $-0.175$, $+0.175$ and $+0.40\text{ mm}$. The 19-population mouse V1 connectivity matrix \citep{Billeh2020} was collapsed to $12\times 12$ probabilities (Supplementary Note~S6), scaled by $0.10/\bar{p}_{EE}$ (mean within-layer E-to-E probability $\bar{p}_{EE}$), capped at $0.55$, and multiplied by $\exp(-\Delta r_{xy}^2 / 2\sigma_{xy}^2 - \Delta z^2 / 2\sigma_z^2)$ for horizontal and vertical distances $\Delta r_{xy}$ and $\Delta z$, with $\sigma_{xy}=0.20\text{ mm}$ and $\sigma_z = 0.15\text{ mm}$ (PV) or $0.50\text{ mm}$ (others). PV cells do not project across layers. Delays are $\mathrm{clip}(1.0 + d_{3\mathrm{D}}/0.15 + U(0,1.5), 1.0, 9.0)\text{ ms}$ for a distance $d_{3\mathrm{D}}$ in mm and a uniform random term $U$. This gives $208{,}108$ edges. Weights are $2.0\text{ nS}$ (E to E), $3.0$ (E to inhibitory), $10.0$ (PV to S and M), $5.0$ (PV to D), $2.667$ (SST), $5.0$ (VIP) and $2.0$ (external). In-degree scaling is described in Supplementary Note~S7.
 
-\paragraph{Uncoupled noise.}
-Equation~\ref{eq:campbell} was evaluated for all excitatory cells with their four input classes, the realised input numbers and the mean rates of the network. A geometry is one draw of cell positions, cable lengths, diameters and input sites. The questions and closing rules were written before any draw except the first. The analyses with the pia at $-0.70$, with only some cables ended, and with seven probes were added after the results were known and are exploratory.
+\paragraph{3. Firing-rate matching.}
+The external Poisson drive of each population was adjusted by proportional multiplicative updates over 8 iterations ($1{,}500\text{ ms}$ each, first $500\text{ ms}$ discarded) toward Neuropixels rates \citep{Siegle2021}: $2/4/5\text{ Hz}$ (E, S/M/D), $15/18/16$ (PV), $6/7/8$ (SST) and $8/6/5$ (VIP). No spectral objective was used.
 
-\paragraph{Network in the corrected geometry.}
-Seeds 1001 to 1005; 5~s simulated and the first second dropped. Spectra use four windows of 1~s with three tapers \citep{Thomson1982}. Seven probes, one central and six at 0.30~mm, are averaged after normalisation. Four rules were fixed before the runs: whether recurrence changes SSIM (interval above or below zero with both operators), whether both gradients survive (intervals of $\rab$ and $\rgm$ above zero with both operators), whether the time step is small enough (rates within 10\% and scores within 0.05), and whether superficial theta is present (interval above zero). A fifth required agreement with an earlier run within 0.05. The second was met. The first was not determined. Theta was not shown. The time step met its rule at 0.1~ms for mean differences and failed at 0.05~ms, and the agreement failed (limitations 4 and 5).
+\paragraph{4. Dendritic cables and ephaptic coupling.}
+Each E neuron is mapped, without feedback onto spiking, to an unbranched passive Rall cable \citep{Rall1959} of 32 segments, solved in the frequency domain (membrane resistance $R_m = 20\text{ k}\Omega\cdot\text{cm}^2$, axial resistivity $R_a = 150\;\Omega\cdot\text{cm}$, capacitance $c_m = 1.0\;\mu\text{F/cm}^2$). Each layer has 100 templates (truncated normal, SD $20\%$, $0.6$--$1.4$ of the mean) with S/M/D means of length $L = 0.35/0.12/0.85\text{ mm}$, diameter $d = 2.0/1.5/3.2\;\mu\text{m}$ and soma diameter $16/14/22\;\mu\text{m}$; the uniform morphology has $L=0.50\text{ mm}$, $d=2.4\;\mu\text{m}$ and soma $17\;\mu\text{m}$. Inputs arrive at fractional positions $0.05$--$0.20$ (basal AMPA), $0.70$--$0.90$ (apical AMPA), $0.00$--$0.05$ (PV) and $0.65$--$0.95$ (SST, VIP). Cell-resolved cables start at the soma and are not ended at the brain surface; the population-factorized and uncoupled (Campbell) models end superficial, but not deep, cables at $-0.60\text{ mm}$. Transmembrane currents of each cable sum to zero. The ephaptic current is $I_{\mathrm{eph},j} = \alpha_{\mathrm{eph}} g_L (\mathbf{E}_{\mathrm{op}} \mathbf{I}_{\mathrm{syn}})_j$, where $\mathbf{E}_{\mathrm{op}}$ maps synaptic currents to extracellular potential and the coupling $\alpha_{\mathrm{eph}}$ is $1$ (nominal) unless stated.
 
-\paragraph{Scores and statistics.}
-$\rab$ (10--30~Hz) and $\rgm$ (40--100~Hz) are Pearson correlations over depth between band-averaged profiles, after each frequency is standardised over depth. SSIM is computed from 4 to 100~Hz on maps scaled to the maximum over depth. The theta contrast is $\log_{10}$ of the superficial-to-deep ratio in theta minus that in alpha/beta. Intervals are 95\% $t$ intervals over seeds. They describe variation of the simulation, not of animals, and are not corrected for multiple comparisons unless stated.
+\paragraph{5. Extracellular potentials.}
+Potentials at 21 contacts ($-0.60$ to $+0.40\text{ mm}$, $0.05\text{ mm}$ steps) in homogeneous tissue (conductivity $\sigma_s = 0.30\text{ S/m}$) are referenced to a pial ($-0.70\text{ mm}$) or guide-tube ($-0.80\text{ mm}$) electrode. The softened point source uses
+\begin{equation*}
+G_{\mathrm{pt}}(\Delta z, r_\perp; r_0) = \frac{1}{4\pi\sigma_s\sqrt{\Delta z^2 + r_\perp^2 + r_0^2}},
+\end{equation*}
+with axial distance $\Delta z$, radial distance $r_\perp$ and softening length $r_0$. The finite line source \citep{HoltKoch1999,Hagen2018} integrates a uniform current density along each segment at radial distance $\max(r_\perp, 0.030\text{ mm})$, without softening. The disk operator averages it over 8 points at a radius of $0.025\text{ mm}$.
 
-\paragraph{Formal checks.}
-The algebraic statements behind Equations~\ref{eq:campbell} and~\ref{eq:quad} were proved in Lean~4 (Supplementary Table~S8). The proofs concern the mathematics, not the biology.
+\paragraph{6. Macaque template.}
+Macaque spectra from the data file of Mulvey et al.\ \citep{Mulvey2024}, with recordings of most areas described in \citep{MendozaHalliday2024} (Supplementary Note~S6), cover 21 depth bins ($-0.60$ to $+0.40$ of cortical thickness from L4, read as mm by the $1.0\text{ mm}$ model), 1--150 Hz and 11 areas (V1, V3, V4, MT, MST, LIP, TEO, PMD, 7A, 8A, PFC). Power was divided by its maximum over depth for each area and frequency, then averaged over areas (\texttt{PROTO} in the figures).
 
-\paragraph{Data and code.}
-Code, stored results and proofs are in the project repository \citep{Jomission}. The supplement gives the full parameters, the theory, and the complete results for both geometries.
+\paragraph{7. Scores.}
+Maps $R(z,f) = P(z,f)/\max_{z'} P(z',f)$ of power $P$ are compared with the template over 4--100 Hz by structural similarity ($\mathrm{SSIM}_{100}$) and $l_2$ error. The profile scores $r_{\alpha\beta}$ (10--30 Hz) and $r_{\gamma 40}$ (40--100 Hz) are Pearson correlations with the template of band-averaged depth profiles of power z-scored over depth. The crossover depth $z_{\mathrm{cross}}$ is the zero crossing of $\bar{R}_{\alpha\beta}(z)-\bar{R}_{\gamma}(z)$ nearest L4, and $M_{\mathrm{slope}} = (\bar{R}_{\gamma,S} - \bar{R}_{\alpha\beta,S}) - (\bar{R}_{\gamma,D} - \bar{R}_{\alpha\beta,D})$, with bars for means over band and layer. Raw-power ratios are $\mathrm{DS}_{\alpha\beta} = \bar{P}_{\alpha\beta,D}/\bar{P}_{\alpha\beta,S}$ and $\mathrm{SD}_{\gamma 40} = \bar{P}_{\gamma 40,S}/\bar{P}_{\gamma 40,D}$.
+
+\paragraph{8. Covariance and modes.}
+Currents in 1-ms bins ($5{,}000\text{ ms}$, first $1{,}000\text{ ms}$ discarded) were divided into four $1{,}000\text{ ms}$ segments with three discrete prolate spheroidal (DPSS) tapers ($NW=2.0$) \citep{Thomson1982}, giving 12 realizations. Singular values $s_m$ of the current matrix $\mathbf{Q}_f \in \mathbb{C}^{4N_E \times 12}$ give $\lambda_m = s_m^2 / 12$ and the participation ratio
+\begin{equation*}
+\mathrm{PR} = \frac{\left(\sum_m \lambda_m\right)^2}{\sum_m \lambda_m^2} \le \operatorname{rank}(\widehat{\mathbf{S}}_I) \le 12,
+\end{equation*}
+where $\widehat{\mathbf{S}}_I$ is the sample covariance (Theorem~T8). The first-mode share of field-potential power is $M_1 = \sum_c P_{\mathrm{mode},1}(c) / \sum_{c,m} P_{\mathrm{mode},m}(c)$, where $P_{\mathrm{mode},m}(c)$ is the power of mode $m$ at contact $c$.
+
+\paragraph{9. Uncoupled sources, parameter sweep and cross-area prediction.}
+For uncoupled Poisson sources at the target rates, power is $\sum_i |\mathbf{k}_i(\mathbf{r},\omega)|^2 S_{ii}^{\mathrm{shot}}(\omega)$, with $\mathbf{k}_i$ the transfer kernel and $S_{ii}^{\mathrm{shot}}$ the shot-noise spectrum of source $i$; Monte Carlo runs lasted 2--60 s. The network-matched version uses the realized in-degrees and the superficial-to-deep apical input of the network. The sweep drew 250 parameter sets, uniformly and independently (ranges in Supplementary Note~S7). In the sweep and the nine-area prediction \citep{Chen2023}, in-degrees scale with the presynaptic population count at fixed connection probability.
+
+\paragraph{10. Perturbation growth.}
+Paired simulations with the same Poisson input differ by $+2.0\text{ pA}$ on 50 middle-layer E cells for $1\text{ ms}$. The rate $\hat{\lambda}_{\mathrm{RWS}}$ is the slope of the log norm of the difference in the three-layer reference weighted sum, from $0.02$ to $0.34\text{ s}$ after the perturbation (Supplementary Note~S7).
+
+\paragraph{11. Driven susceptibility.}
+Flat-spectrum noise (2--150 Hz, SD $80.0\text{ pA}$) was injected into the E cells of one layer at a time. Susceptibility is $\hat{\chi}_{ml}(\omega) = S_{Y_m U_l}(\omega)/S_{U_l U_l}(\omega)$, where $U_l$ is the input to layer $l$ and $Y_m$ the E firing rate of layer $m$. Signal-to-noise ratio was measured against circular time shifts (Supplementary Note~S7).
+
+\paragraph{12. Statistics, data and code availability.}
+Paired contrasts are given as mean $\pm$ SEM or with nominal, unadjusted $95\%$ $t$ intervals ($\mathrm{df}=n-1$) over simulation seeds; $n$ is stated with each result. Core simulations ran in \texttt{JaxFNE} v0.5.8 (\texttt{P0}--\texttt{P10}) and v0.5.17 (\texttt{P11}--\texttt{P19}) / JAX GPU \citep{JaxFNE,Jomission}, and the network runs of series \texttt{P21}--\texttt{P24} in v0.5.17 on a CPU; archived numerical receipts, Lean~4.28.0 proofs, and Supplementary Information (Figures~S1--S14, Notes~S1--S7) are maintained in the project repository. Supplementary Note~S7 lists the series behind these codes.
+
+\paragraph{13. Superficial theta and the PV--SST interaction.}
+These tests used the uncut $1.0\text{ mm}$ column with 6 rate-matching iterations and separate wiring for each seed. We tested slow interareal feedback kinetics ($n=8$) and somatic $I_h$ resonance in superficial E cells against a passive control matched in DC resistance ($n=5$). Power at $z=-0.40\text{ mm}$ was then split into the self and pairwise terms of four synaptic currents (basal AMPA, apical AMPA, PV, SST/VIP) under three operators: the line source with and without pial reference, and the point source with it ($n=5$). SST and VIP currents were separated afterwards. Rate-matched perturbations ($n=5$) were uniform kinetics at matched charge ($\tau_{\mathrm{PV}}=\tau_{\mathrm{SST}}=8\text{ ms}$), loss of superficial PV--SST mutual inhibition, and loss of superficial VIP disinhibition.
+
+\paragraph{14. Mouse cell counts.}
+Only the 12 population counts were replaced, by mouse V1 L2--L6 counts \citep{Billeh2020} apportioned to $N=5{,}000$ (Supplementary Note~S7), with the settings and seeds of the five-seed theta tests.
+
+\paragraph{15. Validation across geometry, depth and components.}
+Uncoupled noise (Equation~\eqref{eq:campbell_het}) was evaluated for 60 or 20 draws of cell positions and cables per setting, at thicknesses of $1.0$ to $2.0\text{ mm}$, with cables uncut or ended at the pia ($-0.60$ of the thickness from L4). The network was simulated at $1.0$ and $1.75\text{ mm}$ with cables ended at the pia (five seeds). Depths are proportions of thickness in every score, and network scores use the mean map of seven pial-referenced probes, one central and six at $0.30\text{ mm}$. Rules were written before the runs; later analyses are marked exploratory (Supplementary Part~V).
+
+Component tests used the $1.75\text{ mm}$ network and eight new seeds, each with its own wiring, positions, input noise and dendrites, and 8 rate-matching iterations. Three components were made uniform, alone and in all combinations: \emph{density} (one density at all depths for each cell type, column totals kept), \emph{interneuron subclass} (PV, SST and VIP cells with one $6\text{ ms}$ time course at equal charge, the same input sites and the PV membrane) and \emph{morphology} (one distribution of dendrites). Further perturbations let PV cells project across layers, equalized synaptic time courses at equal charge or equal peak, permuted delays within strata, cut superficial PV--SST mutual inhibition, or used the mouse counts. A component counts as needed for a gradient if the unchanged network has the gradient ($95\%$ $t$ interval above zero with both operators), the interval is no longer above zero with either operator after removal, and the paired change is below zero with both. These rules were fixed before the scored seeds; one unscored seed was seen before that. The five feature contrasts on $\mathrm{SSIM}_{100}$ use two-sided paired $t$ tests with Holm correction.
+
+Ten further factors were tested in eight other seeds of the same network. Six were simulated anew: half of the recurrent connections at twice the strength; all recurrent connections at half the strength; half or twice as many inhibitory cells, with excitatory cells filling each layer to its old total and connection probabilities kept; and the sources of all inputs to PV or to excitatory cells permuted within each receptor type. Four changed only the computed field: lateral positions or depths permuted among the excitatory cells of a layer, tissue limited to $0.40\text{ mm}$, or 18 uncorrelated copies of the column around it. The decision rules, fixed before the scored seeds, are given with Supplementary Table~S12; the scores of one short unscored trial were seen before that. To separate layer from distance, sources were swapped between pairs of synapses of one receptor type onto excitatory cells, in eight more seeds and four versions: keeping only each cell's number of inputs from each layer, keeping only the $0.05\text{ mm}$ ring of horizontal distance of each synapse, keeping both (control), or keeping neither (Supplementary Table~S13).
 
 \bibliographystyle{unsrtnat}
 \bibliography{refs}

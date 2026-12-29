@@ -1,6 +1,6 @@
 # Prospective Confirmatory Protocol — `SCI-BIOPHYS-IDENT-OED-2` (`SPEC_BIOPHYS_OED2_PROSPECTIVE_CONFIRM_V1`)
 
-**Status:** **UNSIGNED / UNEXECUTED** (owner authorization required before any execution)
+**Status:** **SIGNED / AUTHORIZED** (HN, 2026-12-28)
 **Programme:** `SCI-BIOPHYS-IDENT-OED-2`
 **Reserved Confirmation Seeds (UNEXECUTED):** `9901..9930` ($n = 30$ independent seeds; disjoint from all dev seeds `9301..9899`)
 **Engine Pin:** `HNXJ/jaxfne@dev@c9d1c144e0b57539167d85e09bbaae2ac9e8a372` (`float64`, CPU, `integrator="exp"`, `substep_events=True`, `return_crossing_dt=True`)
@@ -25,10 +25,10 @@
 - **Primary tests:** Three paired two-sided Wilcoxon signed-rank tests (`m = 3`), controlled with **Holm–Bonferroni** at familywise $\alpha = 0.05$.
 - **Uncertainty reporting:** Median paired difference, 95% percentile bootstrap CI (`10,000` resamples), convergence fraction, `p90` tail risk, exact fwd-equiv evals, and wall-clock time.
 - **Stopping rule:** Execute all 30 seeds exactly once via `scripts/run_biophys_oed2_prospective_confirm_v1.py`. Report all positive, negative, and inconclusive results verbatim with zero retuning or extra seeds.
-- **Immutable receipt rule:** Runner embeds SHA-256 of this spec file, `HEAD` SHA, and `jaxfne` SHA into `results/biophysics/biophys_oed2_prospective_confirm_v1.json`, and **refuses to overwrite** any existing receipt file.
-- **Fail-closed authorization gate:** Runner refuses to execute unless `--owner-authorized-sha` is supplied, equals `git rev-parse HEAD`, and matches a non-placeholder 40-hex `Authorized Commit SHA:` line below.
+- **Immutable receipt rule:** Runner embeds SHA-256 of this spec file, `HEAD` SHA, and `jaxfne` SHA into `works/biophys-oed/data/biophys_oed2_prospective_confirm_v1.json`, and **refuses to overwrite** any existing receipt file.
+- **Fail-closed authorization gate:** Runner refuses to execute unless `--owner-authorized-sha` is supplied, matches a non-placeholder 40-hex `Authorized Commit SHA:` line below, and equals either `git rev-parse HEAD` or `git rev-parse HEAD~1` (when the tip commit is a signature-only update to this spec file).
 
 ## 4. Owner Authorization Gate
-- **Signature:** `______________________` (Owner `HN`)
-- **Date (ISO):** `__________`
-- **Authorized Commit SHA:** `________________________________________`
+- **Signature:** `HN (authorized 2026-12-28)` (Owner `HN`)
+- **Date (ISO):** `2026-12-28`
+- **Authorized Commit SHA:** `80b3f417ef0ff64cc49489d5502ea8fb268383ec`

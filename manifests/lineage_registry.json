@@ -5788,12 +5788,124 @@
    "first_tracked_commit": "600d477a"
   },
   {
+   "path": "results/lansa_divergence/lansa_p22_corrected_circuit_v1.json",
+   "first_tracked_commit": "d4b8331c"
+  },
+  {
+   "path": "results/lansa_divergence/p22/seed1101.json",
+   "first_tracked_commit": "07f74b3b"
+  },
+  {
+   "path": "results/lansa_divergence/p22/seed1102.json",
+   "first_tracked_commit": "07f74b3b"
+  },
+  {
+   "path": "results/lansa_divergence/p22/seed1103.json",
+   "first_tracked_commit": "b395348f"
+  },
+  {
+   "path": "results/lansa_divergence/p22/seed1104.json",
+   "first_tracked_commit": "b395348f"
+  },
+  {
+   "path": "results/lansa_divergence/p22/seed1105.json",
+   "first_tracked_commit": "b395348f"
+  },
+  {
+   "path": "results/lansa_divergence/p22/seed1106.json",
+   "first_tracked_commit": "d4b8331c"
+  },
+  {
+   "path": "results/lansa_divergence/p22/seed1107.json",
+   "first_tracked_commit": "d4b8331c"
+  },
+  {
+   "path": "results/lansa_divergence/p22/seed1108.json",
+   "first_tracked_commit": "d4b8331c"
+  },
+  {
+   "path": "results/lansa_divergence/lansa_p23_factor_list_v1.json",
+   "first_tracked_commit": "648af4f9"
+  },
+  {
+   "path": "results/lansa_divergence/p23/seed1201.json",
+   "first_tracked_commit": "648af4f9"
+  },
+  {
+   "path": "results/lansa_divergence/p23/seed1202.json",
+   "first_tracked_commit": "648af4f9"
+  },
+  {
+   "path": "results/lansa_divergence/p23/seed1203.json",
+   "first_tracked_commit": "648af4f9"
+  },
+  {
+   "path": "results/lansa_divergence/p23/seed1204.json",
+   "first_tracked_commit": "648af4f9"
+  },
+  {
+   "path": "results/lansa_divergence/p23/seed1205.json",
+   "first_tracked_commit": "648af4f9"
+  },
+  {
+   "path": "results/lansa_divergence/p23/seed1206.json",
+   "first_tracked_commit": "648af4f9"
+  },
+  {
+   "path": "results/lansa_divergence/p23/seed1207.json",
+   "first_tracked_commit": "648af4f9"
+  },
+  {
+   "path": "results/lansa_divergence/p23/seed1208.json",
+   "first_tracked_commit": "648af4f9"
+  },
+  {
+   "path": "results/lansa_divergence/lansa_p24_layer_vs_distance_v1.json",
+   "first_tracked_commit": "e59bae6c"
+  },
+  {
+   "path": "results/lansa_divergence/p24/seed1301.json",
+   "first_tracked_commit": "e59bae6c"
+  },
+  {
+   "path": "results/lansa_divergence/p24/seed1302.json",
+   "first_tracked_commit": "e59bae6c"
+  },
+  {
+   "path": "results/lansa_divergence/p24/seed1303.json",
+   "first_tracked_commit": "e59bae6c"
+  },
+  {
+   "path": "results/lansa_divergence/p24/seed1304.json",
+   "first_tracked_commit": "e59bae6c"
+  },
+  {
+   "path": "results/lansa_divergence/p24/seed1305.json",
+   "first_tracked_commit": "e59bae6c"
+  },
+  {
+   "path": "results/lansa_divergence/p24/seed1306.json",
+   "first_tracked_commit": "e59bae6c"
+  },
+  {
+   "path": "results/lansa_divergence/p24/seed1307.json",
+   "first_tracked_commit": "e59bae6c"
+  },
+  {
+   "path": "results/lansa_divergence/p24/seed1308.json",
+   "first_tracked_commit": "e59bae6c"
+  },
+  {
    "path": "results/agsdr/agsdr_p5d_state_dependent_and_biophys_v1.json",
    "first_tracked_commit": "890a455"
   },
   {
    "path": "results/agsdr/agsdr_p5e_beat_all_validation_v1.json",
    "first_tracked_commit": "ca40680"
+  },
+  {
+   "path": "results/lansa_scz/scz_p0e_pooled_v1.json",
+   "first_tracked_commit": "258d96e9"
   },
   {
    "path": "results/lansa_scz/scz_m2b_dual_ampa_nmda_v1.json",

@@ -198,6 +198,24 @@ The mouse and theta sentences describe runs with the published cables. If rank 1
 
 Order proposed for the Results: (1) the motif, and what a score means; (2) uncoupled sources over operators, references and geometries; (3) what recurrence adds; (4) which circuit features change it; (5) superficial theta.
 
+## 2b. Components in the corrected geometry, P22 (2026-12-28)
+
+Eight new seeds, rules sealed first (`docs/programme/SPEC_LANSA_P22_CORRECTED_CIRCUIT.md`; scores in `results/lansa_divergence/lansa_p22_corrected_circuit_v1.json`).
+
+| Rule | Outcome |
+|---|---|
+| C0, components | **Control failed.** With layered density, neuron type and layered morphology all removed, the network keeps alpha/beta (0.89, 0.94) and gamma (0.59, 0.42; line, point). Alone: type and morphology strengthen gamma (lost with the point source only); density not shown. Morphology also strengthens alpha/beta slightly (−0.07, −0.06). Uncoupled noise: control failed too. |
+| C1, recurrence and the match to V1 | Improves: +0.22 and +0.03. Against the 11-area template it does not (−0.01, and −0.05 with an interval below zero) |
+| C2, both gradients | Repeat |
+| C3, features | Line source: morphology and both kinetics arms change the map. Point source, Holm: only morphology. PV across layers and shuffled delays not shown |
+| C4, mouse counts | Reverse gamma: −0.39 and −0.40 |
+| C5 and C6, PV–SST | Repeat; cutting mutual inhibition lowers the theta share and flips the spiking phase; the P17c kinetics and VIP controls were not repeated |
+| C7, superficial theta | Not shown |
+
+HN, 2026-12-28: the paper asks how much the motif changes when one component is replaced and the rest is held constant; joint necessity is a secondary question. The paper follows this order. The sealed rules and their outcomes above stay as they are, and the failed control is stated in the Results and the supplement.
+
+One at a time (network; line, point): uniform morphology lowers gamma by 0.38 and 0.45, identical inhibitory types by 0.30 and 0.36; mouse counts lower it by 0.89 and 0.81 and reverse it; uniform density, a moderate change, has no reliable effect (+0.04, +0.08). Alpha/beta stays positive in every circuit. Exploratory: with uniform density the effects of morphology and type on gamma shrink (morphology 0.00 and −0.05, type −0.03 and −0.12); interactions +0.38 and +0.40 (morphology), +0.26 and +0.24 (type), all intervals above zero.
+
 ## Limits of this check
 
 The draws vary the model's geometry; they are not animals. A passive result shows that recurrence is not needed for a score, not that cortex works that way. The follow-up was chosen after P20 was known and has no closing rule. P20 used the mean rates of P5, because P8 did not store its own; the match to P8's stored maps (1.6e-6) uses 12 rates fitted to those maps. P21 moved from the GPU host to the Mac before any scored result, and its seven-probe average was added after P20 had shown how much one probe varies. The Mac crashed during seed 1003, which was run again on a newer system version; the three arms finished before the crash gave equal values at the three logged decimals (`results/lansa_divergence/p21/RUN_NOTES.md`). All five P21 seeds share one draw of cable lengths, diameters and input sites.

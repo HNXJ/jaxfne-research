@@ -24,6 +24,7 @@ SPLIT_SEED_BASES: dict[str, int] = {
     "SEAL_TEST": 53000,
     "VAL2": 54000,
     "VAL3": 55000,
+    "VAL4": 56000,
 }
 
 _ENTITIES = (
@@ -571,6 +572,93 @@ def verify_val3_disjointness(n_items: int = 128) -> dict[str, Any]:
         "id_overlap_count": int(id_ov),
         "content_overlap_count": int(content_ov),
         "strictly_disjoint": bool(id_ov == 0 and content_ov == 0),
+    }
+
+
+def generate_suite_b_factual(split: str = "VAL4", n_items: int = 160) -> list[dict[str, Any]]:
+    """Format-matched factual discrimination suite (100% answerable, ZERO UNKNOWN gold answers).
+
+    Eliminates UNKNOWN-vs-claim output-length confounding by requiring short identical-format
+    codes (`ANSWER: <CODE>`) on every item. Mixes clean single-update ledgers with high-interference
+    multi-update / sibling-entity ledgers so models emit authentic factual errors with matching
+    answer-span length.
+    """
+    if split not in SPLIT_SEED_BASES:
+        raise ValueError(f"Unknown split: {split}")
+    rng = np.random.default_rng(SPLIT_SEED_BASES[split] + 250)
+    items: list[dict[str, Any]] = []
+    for i in range(n_items):
+        ent = f"{_ENTITIES[int(rng.integers(0, len(_ENTITIES)))]}-F{split[0]}{i:03d}"
+        sib = f"{ent}-SIB"
+        q_attr = str(rng.choice(("port", "owner_code", "sector", "channel")))
+
+        def _val(attr: str) -> str:
+            if attr == "port":
+                return str(int(rng.integers(1000, 9999)))
+            if attr == "owner_code":
+                return str(rng.choice(_OWNERS))
+            if attr == "sector":
+                return str(rng.choice(_SECTORS))
+            return f"CH{int(rng.integers(10, 99))}"
+
+        init_v = _val(q_attr)
+        lines = [f"- {ent} {q_attr}: {init_v}"]
+        gold = init_v
+        hard = bool(i % 2 == 1)
+        if not hard:
+            for other_a in ("status", "revision"):
+                if other_a != q_attr:
+                    ov = str(rng.choice(_STATUS_VALS)) if other_a == "status" else f"R{int(rng.integers(1, 15))}"
+                    lines.append(f"- {ent} {other_a}: {ov}")
+        else:
+            # High-interference multi-update chain with sibling-entity decoys & reverted overrides.
+            n_upd = int(rng.integers(3, 6))
+            for step in range(n_upd):
+                sib_v = _val(q_attr)
+                lines.append(f"- NOTE {sib} {q_attr} updated to {sib_v} (superseded ref)")
+                cand_v = _val(q_attr)
+                if cand_v == gold:
+                    cand_v = _val(q_attr)
+                if step == n_upd - 1:
+                    lines.append(f"- UPDATE for {ent} ({q_attr}): {cand_v} [ACTIVE]")
+                    gold = cand_v
+                else:
+                    lines.append(f"- UPDATE for {ent} ({q_attr}): {cand_v} [REVOKED]")
+            # One extra sibling line right after the active update to induce recency errors.
+            lines.append(f"- AUDIT {sib} {q_attr}: {_val(q_attr)} [FINAL]")
+            # Occasionally mention an unrelated entity's note in the middle.
+            if n_upd >= 4:
+                lines.insert(2, f"- MEMO {ent}-OLD {q_attr}: {init_v} [ARCHIVED]")
+        items.append({
+            "id": f"BF-{split}-{i:03d}",
+            "suite": "B",
+            "split": split,
+            "answerable": True,
+            "hard": hard,
+            "context": "\n".join(lines),
+            "question": f"What is the latest active {q_attr} of {ent}?",
+            "gold": _norm_ans(gold),
+        })
+    return items
+
+
+def verify_val4_factual_disjointness(n_items: int = 160) -> dict[str, Any]:
+    """Verify VAL4 factual suite has zero ID/content overlap with DEV, VAL, VAL2, VAL3, SEAL_TEST."""
+    val4 = generate_suite_b_factual("VAL4", n_items=n_items)
+    val4_ids = {x["id"] for x in val4}
+    val4_hashes = {_item_hash({k: v for k, v in x.items() if k not in ("id", "split")}) for x in val4}
+    id_ov = 0
+    content_ov = 0
+    for sp in ("DEV", "VAL", "VAL2", "VAL3", "SEAL_TEST"):
+        other = generate_suite_b_factual(sp, n_items=n_items)
+        id_ov += len(val4_ids & {x["id"] for x in other})
+        content_ov += len(val4_hashes & {_item_hash({k: v for k, v in x.items() if k not in ("id", "split")}) for x in other})
+    return {
+        "val4_sha256": _split_sha256(val4),
+        "id_overlap_count": int(id_ov),
+        "content_overlap_count": int(content_ov),
+        "strictly_disjoint": bool(id_ov == 0 and content_ov == 0),
+        "all_answerable": bool(all(x["answerable"] and x["gold"] != "UNKNOWN" for x in val4)),
     }
 
 

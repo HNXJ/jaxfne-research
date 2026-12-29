@@ -17,6 +17,12 @@
     "formal/scz_lean/"
   ],
   "note": "Legacy sealed receipts stay at their original paths behind manifests/sealed_artifacts.json for immutable audit provenance.",
+  "power_mde_audit": {
+    "receipt": "works/lansa-scz/data/scz_m2b_power_mde_v1.json",
+    "runner": "works/lansa-scz/info/run_scz_m2b_power_mde.py",
+    "source_receipt": "results/lansa_scz/scz_m2b_dual_ampa_nmda_v1.json",
+    "preserved_verdict": "NULL_OR_INCONCLUSIVE"
+  },
   "nwb_dandi_freeze": {
     "nwb_path": "works/lansa-scz/data/lansa-scz_sim_0519.nwb",
     "certificate_path": "works/lansa-scz/data/lansa-scz_nwb_dandi_certificate.json",

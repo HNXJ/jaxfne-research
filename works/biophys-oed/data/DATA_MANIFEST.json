@@ -8,6 +8,15 @@
     "jomission/integrated/inverse_meg_eeg_spiking.py"
   ],
   "note": "Legacy sealed receipts stay at their original paths behind manifests/sealed_artifacts.json for immutable audit provenance.",
+  "prospective_confirmation_v1": {
+    "receipt": "works/biophys-oed/data/biophys_oed2_prospective_confirm_v1.json",
+    "spec": "docs/programme/SPEC_BIOPHYS_OED2_PROSPECTIVE_CONFIRM_V1.md",
+    "synthesis": "docs/programme/SYNTHESIS_BIOPHYS_OED2_PROSPECTIVE_CONFIRM_V1.md",
+    "runner": "scripts/run_biophys_oed2_prospective_confirm_v1.py",
+    "seeds_retired": "9901..9930",
+    "confirmed_of_3": 0,
+    "repeat_check_max_abs_diff_pct": 0.0
+  },
   "nwb_dandi_freeze": {
     "nwb_path": "works/biophys-oed/data/biophys-oed_sim_0519.nwb",
     "certificate_path": "works/biophys-oed/data/biophys-oed_nwb_dandi_certificate.json",

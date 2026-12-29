@@ -6,32 +6,32 @@ A posted preprint gets a DOI and cannot be removed, only withdrawn with the orig
 
 ## Only HN can give
 
-HN's answers of 2026-12-25 are in [`AUTHOR_FIELDS.json`](AUTHOR_FIELDS.json), with a note on each open one. The build refuses to run while a field is open.
+HN's answers of 2026-12-25 and 2026-12-29 are in [`AUTHOR_FIELDS.json`](AUTHOR_FIELDS.json), with a note on each open one. The build refuses to run while a field is open.
 
 | Item | State |
 |---|---|
-| Authors | **Open.** HN, AB for now, by initials. Full names, final order, affiliations, corresponding author and email are missing. bioRxiv takes its metadata from the PDF, so the names must be in it. |
-| Consent of every author to posting | **Open.** AB's agreement is not recorded. |
+| Authors | **Open.** HN, AM, AB for now, initials only, until HN checks (2026-12-29). Full names, final order, affiliations, corresponding author and email are missing. bioRxiv takes its metadata from the PDF, so the names must be in it. |
+| Consent of every author to posting | **Open.** The agreement of AM and AB is not recorded. |
 | Funding | **Open.** R00/R01, to be determined. |
 | Competing interests | **Open.** To be determined later. |
-| Use of generative AI | Filled in with a corrected text; **HN reads it before posting** (see below). |
+| Multi-agent workflow and use of AI | **Approved** by HN, 2026-12-27, with two changes that are in the text (see below). |
 | Terms of the recordings behind the empirical template | **Open.** Findings below; HN decides. |
 | Archive DOI | **Open.** HN publishes the archive (see below). |
 | Preprint licence | CC BY |
 | Subject category, article type | Neuroscience, New Results |
 | Author contributions, acknowledgements | Optional, blank |
 
-### Use of generative AI: what the record shows
+### Multi-agent workflow and use of AI: what the record shows
 
-HN's text: "AI agents (Claude, Gemini) helped write code, run and check simulations, and draft text. The authors take responsibility for the content." It says too little:
+HN, 2026-12-27: the statement says that the work was performed extensively through multi-agent workflows, and what the agents did and checked. bioRxiv asks that AI use be detailed in the manuscript, so the text also names the models and says that agents wrote code and text. That the authors asked the question, drafted the first mathematical and biophysical ideas and gave the directions is HN's statement of the same day. The record behind the rest:
 
-- Other models took part. A DeepSeek agent edited the first manuscript version on 2026-11-10 and 2026-11-11 (16 commits), and GPT-5.6 reviewed it (`docs/laminar_motif/CRITIC_ROUND3_ADJUDICATION_2026-11-11.md`).
+- HN's text of 2026-12-25 named Claude and Gemini. In the record Claude did most of the work; Gemini appears as a reviewer (`docs/receipts/lansa_score_cycle_2026-11-28.md`), and no commit credits it with code or text. A DeepSeek agent edited the first manuscript version on 2026-11-10 and 2026-11-11 (16 commits), and GPT-5.6 reviewed it (`docs/laminar_motif/CRITIC_ROUND3_ADJUDICATION_2026-11-11.md`).
 - Agents also planned studies and reviewed text (`docs/laminar_motif/EPH1_SPEC_DRAFT_2026-12-02.md`, `docs/laminar_motif/LANSA_LIT_LOOP_2026-12-03.md`).
-- The commits that added the Lean proofs and the figures of v5 and v6 name no agent. That agents made them is inferred from how this project works; HN should confirm it or strike "write the formal proofs, draw figures".
+- The commits that added the Lean proofs and the figures of v5 and v6 name no agent. That agents helped make them is inferred from how this project works; HN approved the text with these words in it.
 
 ### Terms of the recordings (read 2026-12-25)
 
-The template `PROTO`, Figs. 1, 5A, S1 and S2, and the template panels of Figs. S15, S17 and S22 use processed values, not raw recordings and not a digitised figure: relative LFP power at 21 depths and 150 frequencies in 11 areas.
+The template `PROTO`, Figs. S1 and S2, and the template panels of Figs. 1, 3 and 8 use processed values, not raw recordings and not a digitised figure: relative LFP power at 21 depths and 150 frequencies in 11 areas.
 
 | Source | Stated terms |
 |---|---|
@@ -40,7 +40,7 @@ The template `PROTO`, Figs. 1, 5A, S1 and S2, and the template panels of Figs. S
 | [aidanmulvey-17/LANSA](https://github.com/aidanmulvey-17/LANSA), the file actually used (`spectrolaminar_data.mat`) | Public, with no licence. Its README called the file "**not included**" and pointed to the article until 2026-10-16, when the file was added. |
 
 - V1, V3, TEO, PMD, 8A and "PFC" are not named in the Dryad description. "PFC" may be its LPFC. The article describes V1, V3 and PMD; it does not name TEO or 8A. Where those two areas come from is unknown.
-- v6.2 credits the 11 areas to Mendoza-Halliday et al. (2024) and does not name the repository the file came from.
+- The paper credits the data file to Mulvey et al. (HN, 2026-12-28: Mulvey et al. is the source of the LANSA data) and most of the recordings to Mendoza-Halliday et al. (2024). The missing licence is still open.
 - `docs/laminar_motif/data/lansa_lfp_Y.json` was imported as private data (HN, 2026-11-06) and is now in this public repository, as is `lansa_density_X.json`.
 
 
@@ -69,7 +69,7 @@ HN's steps: make a new Zenodo upload, let Zenodo reserve a DOI, put it in `archi
 
 ## What v6.2 changes
 
-Reasons and evidence: [closure report](../../../../docs/laminar_motif/LANSA_SCIENTIFIC_CLOSURE_2026-12-26.md), section 5. No simulation was run for v6.2; its new numbers come from the stored results of `P20` and `P21`.
+Reasons and evidence: [closure report](../../../../docs/laminar_motif/LANSA_SCIENTIFIC_CLOSURE_2026-12-26.md), section 5. The story, the section order and the 12 figures are those of v6.1 (HN, 2026-12-27). False statements are corrected, and a validation section with Figures 13 to 15 (`P20` to `P22`) and Tables S12 and S13 (`P23`, `P24`) is added at the end of the Results.
 
 | # | v6.1 | v6.2 |
 |---|---|---|
@@ -80,24 +80,25 @@ Reasons and evidence: [closure report](../../../../docs/laminar_motif/LANSA_SCIE
 | 5 | Mouse counts "isolate" the density gradient | They also change the inputs per cell; both effects given |
 | 6 | PV–SST phase flip stated as shown | Phase differs between bands; the spiking test was inconclusive |
 | 7 | No time-step or system check | Both reported, with the two failed rules |
-| 8 | Abstract of about 300 words; 12 figures; run names in the text | 199 words; 5 figures; run names only in the supplement |
+| 8 | Components changed one at a time only in the uncut geometry, and never together | Each changed alone with the rest held constant, with its effect size (Figure 15), and in combination (`P22`, Table S9) |
 | 9 | Template called V1 in three figure panels | Captions say it is the mean of 11 areas |
+| 10 | Permuted input sources, fewer or weaker connections, number of inhibitory cells, cell positions and tissue extent not tested in the recurrent network at corrected depth | Ten further factors, each with its effect size or its limit (`P23`, Table S12); layer and horizontal distance of the inputs separated (`P24`, Table S13) |
 
-The v6.1 text, tables and 12 figures on the uncut geometry are kept in Parts VI and VII of the supplement, with the wording above corrected. The main figures are drawn by `scripts/build_lansa_v6_2_figures.py`.
+The numbers of the uncut geometry are unchanged. Figures 13 to 15 are drawn by `scripts/build_lansa_v6_2_figures.py`.
 
-The title is unchanged. HN may want to change it, because "Collective Covariance" is no longer a main result.
+The title is unchanged.
 
 ## Limits that stay stated
 
 - Superficial theta is not reproduced (`P11`, `P21`).
 - The shift between the `P8` and `P16` baselines is explained only in part (`P18`).
-- The joint outcome of the PV–SST ablation is `NULL_OR_INCONCLUSIVE` (`P17c`).
-- The ablation, mouse and PV–SST results were not repeated in the corrected geometry.
+- The joint outcome of the PV–SST ablation in the uncut geometry is `NULL_OR_INCONCLUSIVE` (`P17c`); in the corrected geometry its two numerical parts were met with another measure, without the kinetics and VIP controls (`P22`).
+- Uniform density, a moderate change, had no reliable effect on gamma, and with density, neuron type and morphology all uniform the network keeps both gradients (`P22`). Slow feedback, the h-current, ephaptic coupling and in-degree scaling were not repeated in the corrected geometry.
 - The highest mean SSIM of the network is 0.436, below the 0.526 of a map without frequency dependence.
 
-## Check of the PDFs (2026-12-27)
+## Check of the PDFs (2026-12-28)
 
-13 pages (main) and 45 pages (supplement), US letter. Every page was viewed as rendered; no unresolved reference and no Type 3 font. `PUBLICATION_MANIFEST.json` holds the checksums.
+30 pages (main) and 33 pages (supplement), US letter. Every page was viewed as rendered; no unresolved reference and no Type 3 font. `PUBLICATION_MANIFEST.json` holds the checksums.
 
 ## Older LANSA checklists
 
