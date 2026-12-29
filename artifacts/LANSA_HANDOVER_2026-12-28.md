@@ -15,7 +15,7 @@ For the session that takes over LANSA and LANSA-SCZ. HN decides when it takes ef
 - The summary was recomputed from the seed scores with separate code: 20 of 20 verdicts and all 40 corrected p values and limits agree. The scores themselves were not recomputed from the currents.
 - Rates: with twice as many inhibitory cells, SST cells fire 26 % (superficial) and 23 % (middle) below base on average, so that arm is not rate-matched. The paper says so.
 - `e_inputs_shuffled` removes layer and distance together and cannot tell them apart.
-- P24 separates them (`results/lansa_divergence/lansa_p24_layer_vs_distance_v1.json`, commit `e59bae6c`): the layer carries the effect, the distance effect is marginal. Recomputed from the seed scores with separate code: 14 of 14 verdicts agree.
+- P24 separates them (`results/lansa_divergence/lansa_p24_layer_vs_distance_v1.json`, commit `e59bae6c`): the layer carries the effect; losing the distance lowers gamma by about 0.10 (corrected p 0.046) and reverses it in no seed. Recomputed from the seed scores with separate code: 14 of 14 verdicts agree.
 
 ## Next steps
 
