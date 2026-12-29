@@ -15,6 +15,7 @@ from jomission.omission_techtree.lite_r7_dms import (
     DMSState,
     build_dms_schedule,
     dms_step,
+    run_lite_r7_qualification,
     validate_r7_dev_seeds,
 )
 
@@ -121,3 +122,10 @@ def test_qual_conditions_use_orthogonal_y_ablations_and_dt005_subset() -> None:
         assert t_tok in {"C", "D"}, f"{name} test {t_tok} not orthogonal y-axis"
     assert set(DMS_QUAL_DT005_COND_NAMES).issubset(set(DMS_QUAL_COND_NAMES))
     assert DMS_QUAL_DT005_COND_NAMES == ("NoStim", "CC_D100", "CD_D100", "CAC_dist", "CAD_dist")
+
+
+def test_qualification_runner_fail_closed_guards() -> None:
+    with pytest.raises(RuntimeError, match="owner_authorized_r7"):
+        run_lite_r7_qualification(owner_authorized_r7=False)
+    with pytest.raises(RuntimeError, match="omission current"):
+        run_lite_r7_qualification(dms_params=DMSParams(g_om_pA=1.0), owner_authorized_r7=True)

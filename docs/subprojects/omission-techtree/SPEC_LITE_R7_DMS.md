@@ -1,7 +1,7 @@
 # Lite Rung 7 (`fixation dms`) — Pre-Execution Qualification Specification
 
 **Author:** HN  
-**Status:** `DRAFT_PRE_EXEC` (reserved seeds `[14441..14460]` **NOT executed**)  
+**Status:** `FROZEN_PRE_EXEC` (critic `8b3b2ea6` `ACCEPT 96/100`; ready for single-shot `[14441..14460]`)  
 **Design & dev-check basis:** [`DESIGN_LITE_R7_DMS.md`](DESIGN_LITE_R7_DMS.md) · [`techtree_lite_r7_dms_devcheck_8.json`](../../../works/fixation-oglo/data/techtree_lite_r7_dms_devcheck_8.json)  
 **Module:** [`jomission/omission_techtree/lite_r7_dms.py`](../../../jomission/omission_techtree/lite_r7_dms.py) (zero changes to `adexeph_tfne.py`, `lite_r1..r6`, `lite_r6_fourglo.py`, `lite_r6_fundaid.py`, `lite_r6_egm.py`)  
 **Reserved Qualification Seeds:** `LITE_R7_QUAL_SEEDS_20 = [14441..14460]` (`dt = 0.05 ms` on `[14441..14446]`).  
