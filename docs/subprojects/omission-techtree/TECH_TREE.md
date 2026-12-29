@@ -9,7 +9,7 @@
 
 | Tier | Areas | Total Neurons (`N`) | Seed Namespace (Confirmatory Locked) | Status |
 |---|---|---:|---|---|
-| **Lite** | `V1, V4, PFC` (3 areas) | `135` | `[14100..14899]` (`[14127..14134]` locked) | **ACTIVE (R1–R4 QUALIFIED; R5 CHECKPOINTED_PENDING_RULING)** |
+| **Lite** | `V1, V4, PFC` (3 areas) | `135` | `[14100..14899]` (`[14127..14134]` locked) | **ACTIVE (R1–R5 QUALIFIED; R6 READY_NEXT)** |
 | **Mid** | `V1, V4, TEO, FEF, PFC` (5 areas) | `225` | `[15100..15899]` (`[15127..15134]` locked) | `LOCKED` (awaits Lite R1–R8) |
 | **Large** | `V1, V2, V4, TEO, LIP, FEF, PFC` (7 areas) | `315` | `[16100..16899]` (`[16127..16134]` locked) | `LOCKED` (awaits Mid R1–R8) |
 | **Extra** | `V1, V2, V4, MT, TEO, TE, LIP, 7A, FEF, PFC` (10 areas) | `450` | `[17100..17899]` (`[17127..17134]` locked) | `LOCKED` (awaits Large R1–R8) |
@@ -24,8 +24,8 @@ Each cortical area spans `S` (superficial L2/3), `M` (middle L4), and `D` (deep 
 | **R2** | `fixation flash` | Fixation + luminance/contrast flash transient propagation `V1(M→S)→V4(M→S)→PFC(M→S→D)` | **QUALIFIED (6/6 PASS, critic ACCEPT 91/100)** | [`SPEC_LITE_R2_FLASH.md`](SPEC_LITE_R2_FLASH.md) · [`SYNTHESIS_LITE_R2_FLASH.md`](SYNTHESIS_LITE_R2_FLASH.md) |
 | **R3** | `fixation longterm habituation` | Continuous non-reset multi-block adaptation & habituation without losing fixation | **QUALIFIED (6/6 PASS, 9/9 sub-gates, critic ACCEPT 95/100)** | [`SPEC_LITE_R3_LTHAB.md`](SPEC_LITE_R3_LTHAB.md) · [`SYNTHESIS_LITE_R3_LTHAB.md`](SYNTHESIS_LITE_R3_LTHAB.md) |
 | **R4** | `fixation glo` | Local–global oddball dissociation (`LO` vs `GO`) in autonomous `AdexEph` | **QUALIFIED (`v2`, 6/6 PASS, 10/10 gate keys, critic ACCEPT 93/100)** | [`SPEC_LITE_R4_GLO.md`](SPEC_LITE_R4_GLO.md) · [`SYNTHESIS_LITE_R4_GLO.md`](SYNTHESIS_LITE_R4_GLO.md) |
-| **R5** | `fixation oglo` | Omitted-stimulus paradigm (`OGLO`) with zero oracle flags and strict firewall | `CHECKPOINTED_PENDING_RULING` (`v4` `n=20`: `255/255` `0` aborts, `14/14` contrasts `p<=0.02965`, critic `ACCEPT` 95/100; sole miss `NoStim p_temp=0.0606` vs `<0.05`, `e_om=0.0`; `v1–v4` preserved) | [`SPEC_LITE_R5_OGLO.md`](SPEC_LITE_R5_OGLO.md) · [`SYNTHESIS_LITE_R5_OGLO.md`](SYNTHESIS_LITE_R5_OGLO.md) |
-| **R6** | `fixation fourglo` | Four-stimulus `GLO` sequence structure | `LOCKED` (awaits R5 ruling) | — |
+| **R5** | `fixation oglo` | Omitted-stimulus paradigm (`OGLO`) with zero oracle flags and strict firewall | **QUALIFIED (`v9`, `n=20`, 6/6 PASS, 10/10 gate keys, `dt=0.05` `n=6`, critic `ACCEPT` 97/100; `v1–v8` negatives preserved)** | [`SPEC_LITE_R5_OGLO.md`](SPEC_LITE_R5_OGLO.md) · [`SYNTHESIS_LITE_R5_OGLO.md`](SYNTHESIS_LITE_R5_OGLO.md) |
+| **R6** | `fixation fourglo` | Four-stimulus `GLO` sequence structure | `READY_NEXT` (awaits R6 pre-exec spec) | — |
 | **R7** | `fixation dms` | Delayed match-to-sample (`DMS`) working memory & motor choice | `LOCKED` (awaits R6) | — |
 | **R8** | `fixation gdms` | Graded/generalized `DMS` (`GDMS`) | `LOCKED` (awaits R7) | — |
 

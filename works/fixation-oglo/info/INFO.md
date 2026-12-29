@@ -16,5 +16,5 @@ Authoritative documentation and specs:
 - `works/fixation-oglo/info/run_techtree_lite_r3_lthab.py` & `works/fixation-oglo/data/techtree_lite_r3_lthab_v1.json`
 - `docs/subprojects/omission-techtree/SYNTHESIS_LITE_R4_GLO.md` (Lite Rung 4 `fixation glo` `v2`: 6/6 gates / 10/10 gate keys PASS, `V1 LO_mean = +1.37 Hz`, `PFC GO_mean = +2.75 Hz`, `Interac = +1.63 Hz`, `max_rel_diff = 0.0`; `v1` negative receipt preserved)
 - `works/fixation-oglo/info/run_techtree_lite_r4_glo.py`, `works/fixation-oglo/data/techtree_lite_r4_glo_v2.json` & `works/fixation-oglo/data/techtree_lite_r4_glo_v1.json`
-- `docs/subprojects/omission-techtree/SYNTHESIS_LITE_R5_OGLO.md` (Lite Rung 5 `fixation oglo` checkpoint `v4` `n=20`: `255/255` `0` aborts, `14/14` contrasts `p <= 0.02965`, `id_flip = +16.04 Hz`; sole miss `NoStim p_temp = 0.0606` vs `< 0.05` with `e_om = 0.0000`; `v1–v4` preserved verbatim, `R6` locked pending ruling)
-- `works/fixation-oglo/info/run_techtree_lite_r5_oglo.py` & `works/fixation-oglo/data/techtree_lite_r5_oglo_v{1,2,3,4}.json`
+- `docs/subprojects/omission-techtree/SYNTHESIS_LITE_R5_OGLO.md` (Lite Rung 5 `fixation oglo` **QUALIFIED** `v9`, `n=20`: strict `10/10` noncompensatory PASS, `270/270` `0` aborts, `dt=0.05` `n=6` PASS, `id_flip = +16.82 Hz`, `NoStim p_temp = 0.0060`, `AAAA_std I_om_A = 12.58 pA`; `v1–v8` preserved verbatim)
+- `works/fixation-oglo/info/run_techtree_lite_r5_oglo.py` & `works/fixation-oglo/data/techtree_lite_r5_oglo_v{1,2,3,4,5,6,7,8,9}.json`

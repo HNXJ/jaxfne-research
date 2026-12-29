@@ -59,6 +59,11 @@ LITE_R5_DEV_SEEDS_10: list[int] = list(range(14171, 14181))
 LITE_R5_V2_DEV_SEEDS_10: list[int] = list(range(14181, 14191))
 LITE_R5_V3_DEV_SEEDS_10: list[int] = list(range(14191, 14201))
 LITE_R5_V4_DEV_SEEDS_20: list[int] = list(range(14201, 14221))
+LITE_R5_V5_DEV_SEEDS_20: list[int] = list(range(14221, 14241))
+LITE_R5_V6_DEV_SEEDS_20: list[int] = list(range(14241, 14261))
+LITE_R5_V7_DEV_SEEDS_20: list[int] = list(range(14261, 14281))
+LITE_R5_V8_DEV_SEEDS_20: list[int] = list(range(14281, 14301))
+LITE_R5_V9_DEV_SEEDS_20: list[int] = list(range(14301, 14321))
 
 JITTER_OFFSETS: dict[int, tuple[int, int, int, int]] = {
     0: (0, 33, 52, 86),
@@ -100,12 +105,17 @@ class LiteR5Params:
     eta_osc: float = 10.0
     th_temp: float = 0.12
     th_temp_width: float = 0.25
+    # Entrainment-confidence readout gate on Hebbian tempo weights w_osc (v6: zero at <=0.25, full 1.0 at >=0.30)
+    w_conc_thr: float = 0.05
+    w_conc_width: float = 0.05
     # Optional causal lag on p_temp before e_om comparator (0 = exact v1 timing)
     om_lag_steps: int = 0
-    # Supralinear dendritic coincidence threshold on e_om (v3: suppresses subthreshold motor noise)
-    e_om_thr: float = 0.15
-    # Symmetric omission negative prediction-error current on PFC(S, m) (pA) — v3 refined
-    g_om_pA: float = 480.0
+    # Supralinear dendritic coincidence threshold on e_om (v7: 0.05 paired with causal s_veto)
+    e_om_thr: float = 0.05
+    # Causal sensory-presence veto gain on max(y_any_prev, sum(y_env)) (v7: 4.0 eliminates present-tone leak)
+    veto_gain: float = 4.0
+    # Symmetric omission negative prediction-error current on PFC(S, m) (pA) — v8 paired with s_veto
+    g_om_pA: float = 600.0
 
     @property
     def om_win_start(self) -> int:
@@ -339,7 +349,12 @@ def run_adexeph_oglo_trial(
 
         # Pre-chunk R5 endogenous temporal expectation & conduction-matched negative prediction error
         r_temp = float(np.sum(w_osc * np.maximum(0.0, np.real(z_osc))))
-        p_temp = float(np.clip((r_temp - params.th_temp) / params.th_temp_width, 0.0, 1.0))
+        if params.w_conc_thr > 0.0:
+            w_conc = float(np.max(w_osc)) - (1.0 / n_osc)
+            c_ent = float(np.clip((w_conc - params.w_conc_thr) / params.w_conc_width, 0.0, 1.0))
+        else:
+            c_ent = 1.0
+        p_temp = c_ent * float(np.clip((r_temp - params.th_temp) / params.th_temp_width, 0.0, 1.0))
         ptemp_min_seen = min(ptemp_min_seen, p_temp)
         ptemp_max_seen = max(ptemp_max_seen, p_temp)
         if params.om_lag_steps > 0:
@@ -347,7 +362,11 @@ def run_adexeph_oglo_trial(
             ptemp_buf.append(p_temp)
         else:
             p_temp_om = p_temp
-        e_om = p_temp_om * (1.0 - y_any_prev) * np.maximum(0.0, y_hat - y_tgt_prev)
+        if params.veto_gain > 0.0:
+            s_veto = float(np.clip(1.0 - params.veto_gain * max(y_any_prev, float(y_env[0] + y_env[1])), 0.0, 1.0))
+        else:
+            s_veto = 1.0 - y_any_prev
+        e_om = p_temp_om * s_veto * np.maximum(0.0, y_hat - y_tgt_prev)
         if params.e_om_thr > 0.0:
             e_om_drive = np.clip((e_om - params.e_om_thr) / (1.0 - params.e_om_thr), 0.0, 1.0)
         else:
@@ -941,6 +960,7 @@ def run_lite_r5_qualification(
     receipt_path: Path | None = None,
     params: LiteR5Params = LiteR5Params(),
     max_workers: int = 6,
+    n_dt005_seeds: int = 6,
 ) -> dict[str, Any]:
     """Execute full 10-seed Tier 1 Lite Rung 5 qualification and evaluate gates R5-G1..R5-G6."""
     import jax
@@ -961,7 +981,7 @@ def run_lite_r5_qualification(
     else:
         bundles = [_run_seed_bundle((s, params)) for s in use_seeds]
 
-    dt005_seeds = use_seeds[:3]
+    dt005_seeds = use_seeds[: int(n_dt005_seeds)]
     if max_workers > 1 and len(dt005_seeds) > 1:
         ctx = multiprocessing.get_context("spawn")
         with concurrent.futures.ProcessPoolExecutor(max_workers=min(int(max_workers), len(dt005_seeds)), mp_context=ctx) as ex:
@@ -1189,15 +1209,20 @@ def run_lite_r5_qualification(
 
     p4 = params.r4
     receipt: dict[str, Any] = {
-        "schema": "techtree_lite_r5_oglo_v4",
+        "schema": "techtree_lite_r5_oglo_v9",
         "tier": "lite",
         "rung": "R5_fixation_oglo",
-        "mechanism": "sSTD_plus_hebbian_T_plus_damped_resonator_bank_thr015",
+        "mechanism": "sSTD_plus_hebbian_T_plus_damped_resonator_bank_cent_sveto",
         "parent_commit": "4d8767b0",
         "parent_negative_receipts": [
             "works/fixation-oglo/data/techtree_lite_r5_oglo_v1.json",
             "works/fixation-oglo/data/techtree_lite_r5_oglo_v2.json",
             "works/fixation-oglo/data/techtree_lite_r5_oglo_v3.json",
+            "works/fixation-oglo/data/techtree_lite_r5_oglo_v4.json",
+            "works/fixation-oglo/data/techtree_lite_r5_oglo_v5.json",
+            "works/fixation-oglo/data/techtree_lite_r5_oglo_v6.json",
+            "works/fixation-oglo/data/techtree_lite_r5_oglo_v7.json",
+            "works/fixation-oglo/data/techtree_lite_r5_oglo_v8.json",
         ],
         "areas": list(net.areas),
         "n_neurons": int(net.n_neurons),
@@ -1214,6 +1239,7 @@ def run_lite_r5_qualification(
             "g_fb": p4.g_fb,
             "g_om_pA": params.g_om_pA,
             "e_om_thr": params.e_om_thr,
+            "veto_gain": params.veto_gain,
             "om_lag_steps": params.om_lag_steps,
             "osc_periods_s": list(params.osc_periods_s),
             "damping_cycles": params.damping_cycles,
@@ -1221,6 +1247,8 @@ def run_lite_r5_qualification(
             "eta_osc": params.eta_osc,
             "th_temp": params.th_temp,
             "th_temp_width": params.th_temp_width,
+            "w_conc_thr": params.w_conc_thr,
+            "w_conc_width": params.w_conc_width,
             "om_win_steps": [params.om_win_start, params.om_win_end],
             "r4_win_steps": [p4.probe_p4_step, p4.probe_p4_step + p4.evoked_window_steps],
             "pre_p4_win_steps": [p4.probe_p4_step - p4.pre_p4_steps, p4.probe_p4_step],
