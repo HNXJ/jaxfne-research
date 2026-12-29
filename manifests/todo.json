@@ -591,7 +591,7 @@
      "docs/subprojects/jdna-learn/SPEC_STAGE0_JDNA_LEARN_V1.md"
     ],
     "downstream_unlock": [],
-    "progress": "2026-12-29: Stage 6E Jacobian-propagating forward eligibility vs exact RTRL & fixed buffers complete (239.34s CPU, Stages 6A-6D untouched). F6=CLOSE_LOCAL_ELIGIBILITY_BRANCH (F1=True, F4=True, F2=False, F3=False, F5=False). All 6/6 gradient checks pass (RTRL vs FD 3.177e-09, diag W_rec 0.0, BPTT1 vs Trunc1 3.331e-16, d_t=0 0.0). Dense-W_rec alignment: DiagJac_Sym cos=+0.9410 vs RTRL_DFA cos=-0.1861, DiagJac_DFA=-0.0523, CA_DFA_Imm=-0.0417. DiagJac_DFA beats CA_DFA_Imm in 0/3 primary regimes and trails B_lag_buffer_k2 across R1 (-0.3535), R2 (-0.0575), R3 (-0.0326), R4 memory-budget 184<=224 floats (-0.0529). F2 caveat: R3/R4 RTRL_Exact stalled at 0.5784/0.5725 at calibrated eta=0.20; norm_matched_008 lifts R3 RTRL_Exact to 0.6436 (DiagJac_DFA 0.6321 vs Imm 0.6230, null). Local eligibility branch closed; downstream LLM integration stays deferred; SEAL_TEST & CONF_SEEDS_8 locked.",
+    "progress": "2026-12-29: Stage 6E closure (CLOSE_LOCAL_ELIGIBILITY_BRANCH, a194b4e7) formally accepted and cross-stage synthesis published (docs/subprojects/jdna-learn/SYNTHESIS_STAGE5_TO_STAGE6E_CLOSURE_V1.md). All Stage 5-6 receipts, specs, implementations, negative findings, and frozen criteria (D1-D5, E1-E5, F1-F6) preserved immutable. Incremental fixed-DFA and scalar-eligibility optimization PAUSED; reopen only when a materially distinct mechanistic hypothesis warrants investigation. Downstream LLM integration stays deferred; SEAL_TEST & CONF_SEEDS_8 locked.",
     "retired_because": ""
    }
      ]
