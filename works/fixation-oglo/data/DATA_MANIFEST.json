@@ -225,5 +225,37 @@
     "all_finite": true,
     "empirical_omission_data_accessed": false,
     "passed": true
+  },
+  "omission_techtree_lite_r6_fourglo": {
+    "spec": "docs/subprojects/omission-techtree/SPEC_LITE_R6_FOURGLO.md",
+    "synthesis": "docs/subprojects/omission-techtree/SYNTHESIS_LITE_R6_FOURGLO.md",
+    "script": "works/fixation-oglo/info/run_techtree_lite_r6_fourglo.py",
+    "receipt_latest": "works/fixation-oglo/data/techtree_lite_r6_fourglo_v3.json",
+    "preserved_negative_receipts": [
+      "works/fixation-oglo/data/techtree_lite_r6_fourglo_v1.json",
+      "works/fixation-oglo/data/techtree_lite_r6_fourglo_v2.json",
+      "works/fixation-oglo/data/techtree_lite_r6_fourglo_v3.json"
+    ],
+    "preserved_negative_sha256": {
+      "v1": "ab7d99d7bfca675cfdcaa55cd37257e4fcee10a5f936718b587dee47f77e74c2",
+      "v2": "8ca688fb3e1cf7451334e192058ff6c3daa5dffc2f52af96667aa0a5a0e1799a",
+      "v3": "acec7aa080288aa7fd333e02c7b22a8c6977a8114cb5908ad95dd8c00cbf23be"
+    },
+    "tier": "lite",
+    "rung": "R6_fixation_fourglo",
+    "status": "PARTIAL_NEGATIVE",
+    "areas": ["V1", "V4", "PFC"],
+    "n_neurons": 135,
+    "jaxfne_version": "0.5.19",
+    "platform": "cpu",
+    "seeds_v1": [14321, 14322, 14323, 14324, 14325, 14326, 14327, 14328, 14329, 14330, 14331, 14332, 14333, 14334, 14335, 14336, 14337, 14338, 14339, 14340],
+    "seeds_v2": [14341, 14342, 14343, 14344, 14345, 14346, 14347, 14348, 14349, 14350, 14351, 14352, 14353, 14354, 14355, 14356, 14357, 14358, 14359, 14360],
+    "seeds_v3": [14361, 14362, 14363, 14364, 14365, 14366, 14367, 14368, 14369, 14370, 14371, 14372, 14373, 14374, 14375, 14376, 14377, 14378, 14379, 14380],
+    "gates_passed_v3": 4,
+    "gates_total": 6,
+    "total_aborts_v3": 0,
+    "zero_omissions_verified": true,
+    "empirical_omission_data_accessed": false,
+    "passed": false
   }
 }

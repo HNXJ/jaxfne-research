@@ -18,3 +18,5 @@ Authoritative documentation and specs:
 - `works/fixation-oglo/info/run_techtree_lite_r4_glo.py`, `works/fixation-oglo/data/techtree_lite_r4_glo_v2.json` & `works/fixation-oglo/data/techtree_lite_r4_glo_v1.json`
 - `docs/subprojects/omission-techtree/SYNTHESIS_LITE_R5_OGLO.md` (Lite Rung 5 `fixation oglo` **QUALIFIED** `v9`, `n=20`: strict `10/10` noncompensatory PASS, `270/270` `0` aborts, `dt=0.05` `n=6` PASS, `id_flip = +16.82 Hz`, `NoStim p_temp = 0.0060`, `AAAA_std I_om_A = 12.58 pA`; `v1–v8` preserved verbatim)
 - `works/fixation-oglo/info/run_techtree_lite_r5_oglo.py` & `works/fixation-oglo/data/techtree_lite_r5_oglo_v{1,2,3,4,5,6,7,8,9}.json`
+- `docs/subprojects/omission-techtree/SYNTHESIS_LITE_R6_FOURGLO.md` (Lite Rung 6 `fixation fourglo` **PARTIAL_NEGATIVE**, `v1–v3` preserved verbatim, `60` disjoint seeds, `v3` `4/6` PASS & `300/300` `0` aborts, zero waivers; `R7` remains `LOCKED`)
+- `works/fixation-oglo/info/run_techtree_lite_r6_fourglo.py` & `works/fixation-oglo/data/techtree_lite_r6_fourglo_v{1,2,3}.json`
