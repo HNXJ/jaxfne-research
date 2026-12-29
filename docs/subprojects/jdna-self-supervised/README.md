@@ -18,6 +18,11 @@ The stream has six equally frequent transitions: A, B, C → D and E → F, G, H
 - **The first test counts as not confirmed.** Stage 0 (seeds 1 to 10) met every limit on R, but its control failed, in part because it was wrongly designed. Stage 0b replaced the control after those results were seen, and ran on new seeds.
 - **Limits.** Spikes were forced, without recurrence or inhibition. This checks algebra, not a circuit. Whether the source-gated rule keeps a recurrent network quiet is unknown.
 
+## Neighbouring studies (2026-12-29)
+
+- [jdna-learning-scale](../jdna-learning-scale/README.md) (called "jaxfne lane `learning_scale`" in SPEC.md, moved here since) uses the target-gated rule on cued pairs, up to a billion plastic synapses. It does not test sequences or forward against backward probability. Its test 11 has a second version of the rule that protects a stored pair; that version is not compared here.
+- [jdna-learn](../jdna-learn/README.md) attaches an adaptive module to an existing model. Its branch on local eligibility rules is closed. Its closure asks any new rule to beat simple baselines; stage 1 here will therefore include one, a table of counted transitions.
+
 ## Next
 
 Stage 1: the same stream in a grown circuit of about 5,000 cells, where the network acts on its own spikes. Then anticipatory activity, then two regions with E, PV, SST and VIP cells. Plan: [SPEC.md](SPEC.md).
