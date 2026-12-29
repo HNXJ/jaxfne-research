@@ -38,7 +38,8 @@ FILLED = {
 
 # HN, 2026-12-27: fix the preprint. v6.2 corrects v6.1 (0c97f303). A new text needs HN's word and a new pin.
 # HN, 2026-12-28: the text with the factor runs (P23) approved as the working version; not a word on submission.
-PINNED = "1663d168707a12b5555350bac7614a3e870571ddae786fe210bb409933d7b98a"
+# HN, 2026-12-29: the text with layer against distance (P24) approved as the new working version; not approval for any submission or upload.
+PINNED = "f44e61f034b59527c3cd85b4d188faa07fa74c38223148aaf90641253b1e1698"
 
 
 def test_manuscript_is_the_pinned_v6_2() -> None:
