@@ -162,3 +162,22 @@ Every gate below must evaluate `True` individually; no waivers or retrospective 
   - Validated on reserved pilot seeds `[14135..14138]` (`V3_g360_e25`: `ab = 0 {}`, `max_r_50 = 0.780`, `NoStim yh_max = 0.0000, e_sum = 0.0000`, `NoSTD_AB T_row0 = [0.096, 0.103, 0.061, 0.048]`, `e_sum: AAAB = 0.0574, AAAA = 0.0944, AAAC = 0.1145`, `Pure SSA V1_ch = +5.38 Hz [NoSTD=-0.87]`, `ExpCh LO V1_ch = +4.17 Hz [NoSTD=-1.35]`, `Rep GO = +0.22 Hz [S=+0.65, NoCtx=-1.17]`, `Nov GO = +1.56 Hz [S=+1.95, NoCtx=-0.13]`).
 - **Observability improvement (non-gating):** `receipt["closure"]` records `aborts_by_cond` and `incomplete_by_cond`, and `_pair_contrast` returns `p_sf_two_sided = NaN` if any paired difference is non-finite.
 - **Unchanged gates:** `R6-G1..R6-G6` and Holm-Bonferroni (`m = 4`) criteria remain 100% identical to `v1` and `v2` (zero waivers, zero relaxations). `v3` writes to `works/fixation-oglo/data/techtree_lite_r6_fourglo_v3.json`.
+
+## 7. Lineage `v4` Addendum (Endogenous Event-Gated Memory & Fresh Disjoint Seeds `[14401..14420]`)
+
+- **Preserved `v3` negative receipt:** `works/fixation-oglo/data/techtree_lite_r6_fourglo_v3.json` (`LITE_R6_V3_DEV_SEEDS_20 = [14361..14380]`, `passed = false`, `4/6` gates True; `R6-G1`, `R6-G3`, `R6-G5`, `R6-G6` True; `R6-G2`, `R6-G4` False; `300/300`, `0` aborts).
+- **Pre-freeze diagnostic provenance:**
+  - Fundaid `HYBRID_DIAGNOSTIC` (`[14381..14392]`, `SYNTHESIS_LITE_R6_FUNDAID.md`) + 4-confounder open-loop factorization (`[14135..14138]`, `g_ctx_pA = 0.0`) established that evoked peaks are preserved identically `V1(S) → PFC(M)` (`14.06, 17.19, 12.50, 17.19 Hz`) while the all-to-all `w_nS = 12.0` relay amplifies spontaneous synchronous burst variance (`NS_sd: 6.91 → 14.37 Hz`, `NS_p95: 16.67 → 50.00 Hz`).
+  - EGM development (`DESIGN_LITE_R6_EGM.md`, `jomission/omission_techtree/lite_r6_egm.py`) passed:
+    - `120/120`, `0` aborts on `[14393..14400]` (`NS_yh = 0.0000`, `NS_e = 0.0000`, `preP4 = 0.535`, `T_sel = +0.451 p=0.00781 8/8`, `Rep GO = +2.496 [+3.668 abl p=0.02344]`, `Nov GO = +5.751 p=0.03125 [+5.425 abl p=0.03906]`, `Pure SSA = +2.517 p=0.0781`).
+    - `64/64`, `0` aborts across all 4 closed-loop anti-memorization controls on `[14135..14138]` (`SOA_040`, `SOA_060`, `GAP_JITTER`, `ORDER_BBBA`).
+- **Fresh disjoint `v4` qualification seeds:** `LITE_R6_V4_DEV_SEEDS_20 = [14401..14420]` (`dt = 0.05 ms` cohort `[14401..14406]`), strictly disjoint from `R1–R5` (`[14101..14320]`), locked confirmatory (`[14127..14134]`), pilots (`[14135..14138]`), `v1–v3` (`[14321..14380]`), Fundaid (`[14381..14392]`), and EGM dev check (`[14393..14400]`).
+- **Exact frozen `v4` mechanism & parameters (`EGMParams`, `adexeph_tfne.py` unchanged):**
+  - Context afferent: `ctx_source = "v1_m"` (zero-oracle `V1(M, E)` channel firing rates; `tau_r_ctx_s = 0.08 s`, `r_ctx_base_hz = 8.0`, `y_norm_hz = 8.0`, `wta_margin = 0.20`).
+  - Unitary refractory onset event: `env_decay = 0.85`, `evt_thr = 0.32`, `ref_steps = 10` (`200 ms`), `onset_lag_steps = 12` (`240 ms`).
+  - Event-gated repetition state: `tau_seq_s = 0.50 s`, `g_thr = 0.20`, `g_width = 0.08`, `tau_hold_s = 4.0 s`, `tau_gap_s = 0.08 s`, `k_sw = 2.0`, `c_rep_max = 4.0`, `th_rep = 2.20`, `th_width = 0.25`.
+  - Transition memory & comparator (unchanged from `v3`): `eta_T = 2.5`, `tau_T_s = 25.0 s`, `yhat_wta_gain = 3.0`, `p_pred_thr = 0.08`, `p_pred_width = 0.25`, `s_ch_contrast_thr = 1.5`, `s_ch_contrast_width = 3.0`, `s_ch_rate_thr_hz = 5.5`, `s_ch_rate_width_hz = 2.5`.
+  - Electrical operating point: `x_static_nostd = 0.65`, `g_ctx_pA = 240.0 pA` (`mode = "xy"` into `PFC(S)`), `g_fb = 0.0`, `g_om_pA = 0.0`.
+- **Unchanged gates & outputs:** `R6-G1..R6-G6` and Holm-Bonferroni (`m = 4`) criteria are **100% identical** to `v1–v3` (zero waivers, zero relaxations). Receipt: `works/fixation-oglo/data/techtree_lite_r6_fourglo_v4.json`. Figures (preserving `v3` PNGs): `docs/subprojects/omission-techtree/figures/lite_r6_v4_v{0_schematic,1_spont_raster,2_closed_loop,3_atlas}.png`.
+- **Pre-execution critic (`v4`):** `2196b107-db34-46a3-88e7-285ef9ac5556`: `VERDICT: ACCEPT`, `96/100` (zero P0/P1; P2 hygiene items resolved before seal).
+- **Fail-closed authorization:** requires `--owner-authorized-v4` (`owner_authorized_v4=True`). No post-hoc retuning if any gate fails; `R7` remains `LOCKED` unless all `6/6` gates evaluate `True`.
