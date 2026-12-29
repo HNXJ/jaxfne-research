@@ -1,0 +1,460 @@
+{
+  "arms": {
+    "alpha_0": {
+      "alpha": 0.0,
+      "completed_count": 10,
+      "mean_active_error": {
+        "ci95_high": 0.43762691772452433,
+        "ci95_low": 0.34236785491293387,
+        "max": 0.5034367936937297,
+        "mean": 0.3899973863187291,
+        "min": 0.30002485064607426,
+        "n": 10,
+        "sd": 0.06658149381024221,
+        "se": 0.021054917045676816
+      },
+      "mean_exc_rate_hz": {
+        "ci95_high": 4.344452302309718,
+        "ci95_low": 4.004489277828484,
+        "max": 4.655764635603345,
+        "mean": 4.174470790069101,
+        "min": 3.821978913219789,
+        "n": 10,
+        "sd": 0.23761776929275485,
+        "se": 0.07514133634935226
+      },
+      "mean_phi_mV_per_ms": {
+        "ci95_high": 0.0,
+        "ci95_low": 0.0,
+        "max": 0.0,
+        "mean": 0.0,
+        "min": 0.0,
+        "n": 10,
+        "sd": 0.0,
+        "se": 0.0
+      },
+      "mode": "unipolar",
+      "n_seeds": 10,
+      "per_seed": [
+        {
+          "completed": true,
+          "final_radius": 0.12001842158763676,
+          "mean_active_error": 0.3581803838052076,
+          "mean_exc_rate_hz": 4.049984944293889,
+          "mean_phi_mV_per_ms": 0.0,
+          "seed": 14151
+        },
+        {
+          "completed": true,
+          "final_radius": 0.06049022954218143,
+          "mean_active_error": 0.3664563755423497,
+          "mean_exc_rate_hz": 4.029629629629629,
+          "mean_phi_mV_per_ms": 0.0,
+          "seed": 14152
+        },
+        {
+          "completed": true,
+          "final_radius": 0.1405955203125575,
+          "mean_active_error": 0.5034367936937297,
+          "mean_exc_rate_hz": 4.015371580731058,
+          "mean_phi_mV_per_ms": 0.0,
+          "seed": 14153
+        },
+        {
+          "completed": true,
+          "final_radius": 0.043646181815613846,
+          "mean_active_error": 0.36777613523958097,
+          "mean_exc_rate_hz": 4.0931804820693705,
+          "mean_phi_mV_per_ms": 0.0,
+          "seed": 14154
+        },
+        {
+          "completed": true,
+          "final_radius": 0.08229764130958961,
+          "mean_active_error": 0.30002485064607426,
+          "mean_exc_rate_hz": 4.655764635603345,
+          "mean_phi_mV_per_ms": 0.0,
+          "seed": 14155
+        },
+        {
+          "completed": true,
+          "final_radius": 0.23275725101083583,
+          "mean_active_error": 0.32323930789300553,
+          "mean_exc_rate_hz": 4.205571117335824,
+          "mean_phi_mV_per_ms": 0.0,
+          "seed": 14156
+        },
+        {
+          "completed": true,
+          "final_radius": 0.06970949592483815,
+          "mean_active_error": 0.4157030188508958,
+          "mean_exc_rate_hz": 4.446597760551249,
+          "mean_phi_mV_per_ms": 0.0,
+          "seed": 14157
+        },
+        {
+          "completed": true,
+          "final_radius": 0.09966663113281181,
+          "mean_active_error": 0.49163931470792976,
+          "mean_exc_rate_hz": 4.267310789049919,
+          "mean_phi_mV_per_ms": 0.0,
+          "seed": 14158
+        },
+        {
+          "completed": true,
+          "final_radius": 0.10542549874172004,
+          "mean_active_error": 0.41325920151742035,
+          "mean_exc_rate_hz": 3.821978913219789,
+          "mean_phi_mV_per_ms": 0.0,
+          "seed": 14159
+        },
+        {
+          "completed": true,
+          "final_radius": 0.049709693160574595,
+          "mean_active_error": 0.3602584812910973,
+          "mean_exc_rate_hz": 4.159318048206938,
+          "mean_phi_mV_per_ms": 0.0,
+          "seed": 14160
+        }
+      ]
+    },
+    "diffusive_002": {
+      "alpha": 0.02,
+      "completed_count": 10,
+      "mean_active_error": {
+        "ci95_high": 0.3213458798079698,
+        "ci95_low": 0.2833906630645431,
+        "max": 0.34470429084778187,
+        "mean": 0.30236827143625644,
+        "min": 0.27123256707982846,
+        "n": 10,
+        "sd": 0.026528867218305118,
+        "se": 0.008389164415401953
+      },
+      "mean_exc_rate_hz": {
+        "ci95_high": 3.451828514598766,
+        "ci95_low": 3.078585957627614,
+        "max": 3.7962962962962963,
+        "mean": 3.26520723611319,
+        "min": 2.8814814814814813,
+        "n": 10,
+        "sd": 0.26087855856660846,
+        "se": 0.08249704377721141
+      },
+      "mean_phi_mV_per_ms": {
+        "ci95_high": 0.0002644200109797744,
+        "ci95_low": -0.0008791863090665127,
+        "max": 0.00104699509871036,
+        "mean": -0.00030738314904336917,
+        "min": -0.0013387899834133746,
+        "n": 10,
+        "sd": 0.0007993257005909912,
+        "se": 0.000252768980617733
+      },
+      "mode": "diffusive",
+      "n_seeds": 10,
+      "per_seed": [
+        {
+          "completed": true,
+          "final_radius": 0.19230099620601385,
+          "mean_active_error": 0.27123256707982846,
+          "mean_exc_rate_hz": 3.562460765850596,
+          "mean_phi_mV_per_ms": -0.000890805015344386,
+          "seed": 14151
+        },
+        {
+          "completed": true,
+          "final_radius": 0.0487258458560562,
+          "mean_active_error": 0.2763044645366637,
+          "mean_exc_rate_hz": 3.1134259259259256,
+          "mean_phi_mV_per_ms": -0.0005008842880780406,
+          "seed": 14152
+        },
+        {
+          "completed": true,
+          "final_radius": 0.22272912544243917,
+          "mean_active_error": 0.28318739583972463,
+          "mean_exc_rate_hz": 3.348499361430396,
+          "mean_phi_mV_per_ms": 0.0008881871255166986,
+          "seed": 14153
+        },
+        {
+          "completed": true,
+          "final_radius": 0.09946112654901508,
+          "mean_active_error": 0.2809915278286962,
+          "mean_exc_rate_hz": 3.1529374201787994,
+          "mean_phi_mV_per_ms": -0.0004624691752002851,
+          "seed": 14154
+        },
+        {
+          "completed": true,
+          "final_radius": 0.11069595003392557,
+          "mean_active_error": 0.2960858707855208,
+          "mean_exc_rate_hz": 3.2060185185185186,
+          "mean_phi_mV_per_ms": -0.0010376443829045456,
+          "seed": 14155
+        },
+        {
+          "completed": true,
+          "final_radius": 0.1371289877470147,
+          "mean_active_error": 0.34411294892557764,
+          "mean_exc_rate_hz": 3.1668222844693434,
+          "mean_phi_mV_per_ms": -0.0008253038338945099,
+          "seed": 14156
+        },
+        {
+          "completed": true,
+          "final_radius": 0.1272384941288007,
+          "mean_active_error": 0.3002149870740697,
+          "mean_exc_rate_hz": 3.7962962962962963,
+          "mean_phi_mV_per_ms": -0.0013387899834133746,
+          "seed": 14157
+        },
+        {
+          "completed": true,
+          "final_radius": 0.07611164941943971,
+          "mean_active_error": 0.31771776568392085,
+          "mean_exc_rate_hz": 3.0827454438565547,
+          "mean_phi_mV_per_ms": 8.001529937563834e-06,
+          "seed": 14158
+        },
+        {
+          "completed": true,
+          "final_radius": 0.33011314944713904,
+          "mean_active_error": 0.30913089576078073,
+          "mean_exc_rate_hz": 3.3413848631239933,
+          "mean_phi_mV_per_ms": 0.00104699509871036,
+          "seed": 14159
+        },
+        {
+          "completed": true,
+          "final_radius": 0.08984198535261215,
+          "mean_active_error": 0.34470429084778187,
+          "mean_exc_rate_hz": 2.8814814814814813,
+          "mean_phi_mV_per_ms": 3.888143423682777e-05,
+          "seed": 14160
+        }
+      ]
+    },
+    "unipolar_002": {
+      "alpha": 0.02,
+      "completed_count": 10,
+      "mean_active_error": {
+        "ci95_high": 0.5342895001191116,
+        "ci95_low": 0.45669597796958245,
+        "max": 0.5886771094672971,
+        "mean": 0.495492739044347,
+        "min": 0.3899673631361356,
+        "n": 10,
+        "sd": 0.05423413229386894,
+        "se": 0.01715033849715182
+      },
+      "mean_exc_rate_hz": {
+        "ci95_high": 6.405374177464708,
+        "ci95_low": 6.184539623105151,
+        "max": 6.488715277777778,
+        "mean": 6.294956900284929,
+        "min": 6.075139888089528,
+        "n": 10,
+        "sd": 0.15435271018002805,
+        "se": 0.048810612718874706
+      },
+      "mean_phi_mV_per_ms": {
+        "ci95_high": 0.13929634964537174,
+        "ci95_low": 0.13311300616904437,
+        "max": 0.14072848425234016,
+        "mean": 0.13620467790720805,
+        "min": 0.12823150566330663,
+        "n": 10,
+        "sd": 0.004321859078227242,
+        "se": 0.0013666918413473912
+      },
+      "mode": "unipolar",
+      "n_seeds": 10,
+      "per_seed": [
+        {
+          "completed": true,
+          "final_radius": 0.08090436174206357,
+          "mean_active_error": 0.3899673631361356,
+          "mean_exc_rate_hz": 6.488715277777778,
+          "mean_phi_mV_per_ms": 0.13332700249156915,
+          "seed": 14151
+        },
+        {
+          "completed": true,
+          "final_radius": 0.19382027603226115,
+          "mean_active_error": 0.5136634075255233,
+          "mean_exc_rate_hz": 6.467764060356653,
+          "mean_phi_mV_per_ms": 0.12823150566330663,
+          "seed": 14152
+        },
+        {
+          "completed": true,
+          "final_radius": 0.17894049417450483,
+          "mean_active_error": 0.5068212599371148,
+          "mean_exc_rate_hz": 6.427804616210413,
+          "mean_phi_mV_per_ms": 0.13114514062855986,
+          "seed": 14153
+        },
+        {
+          "completed": true,
+          "final_radius": 0.147727325485033,
+          "mean_active_error": 0.5177331148762213,
+          "mean_exc_rate_hz": 6.075139888089528,
+          "mean_phi_mV_per_ms": 0.14033621160996904,
+          "seed": 14154
+        },
+        {
+          "completed": true,
+          "final_radius": 0.21572454997935245,
+          "mean_active_error": 0.42734432863855604,
+          "mean_exc_rate_hz": 6.178513071895424,
+          "mean_phi_mV_per_ms": 0.13990398567608175,
+          "seed": 14155
+        },
+        {
+          "completed": true,
+          "final_radius": 0.33922090836174623,
+          "mean_active_error": 0.5886771094672971,
+          "mean_exc_rate_hz": 6.154870624048706,
+          "mean_phi_mV_per_ms": 0.14072848425234016,
+          "seed": 14156
+        },
+        {
+          "completed": true,
+          "final_radius": 0.24221297542778797,
+          "mean_active_error": 0.5253936870907809,
+          "mean_exc_rate_hz": 6.278723979453906,
+          "mean_phi_mV_per_ms": 0.13435330203849905,
+          "seed": 14157
+        },
+        {
+          "completed": true,
+          "final_radius": 0.1751570633836251,
+          "mean_active_error": 0.4882150374202605,
+          "mean_exc_rate_hz": 6.1264271790587586,
+          "mean_phi_mV_per_ms": 0.1381609245742622,
+          "seed": 14158
+        },
+        {
+          "completed": true,
+          "final_radius": 0.18329411272061813,
+          "mean_active_error": 0.49184820666018836,
+          "mean_exc_rate_hz": 6.320450885668277,
+          "mean_phi_mV_per_ms": 0.13616563115214955,
+          "seed": 14159
+        },
+        {
+          "completed": true,
+          "final_radius": 0.2569769861003695,
+          "mean_active_error": 0.5052638756913914,
+          "mean_exc_rate_hz": 6.431159420289853,
+          "mean_phi_mV_per_ms": 0.13969459098534306,
+          "seed": 14160
+        }
+      ]
+    }
+  },
+  "elapsed_s": 28.29965534294024,
+  "empirical_omission_data_accessed": false,
+  "eph_cross_area_edges": 0,
+  "n_neurons": 135,
+  "paired_contrasts_active_error": {
+    "diffusive_minus_alpha0": {
+      "ci95_high": -0.03427646362946325,
+      "ci95_low": -0.14098176613548202,
+      "max": 0.02087364103257211,
+      "mean": -0.08762911488247264,
+      "min": -0.2202493978540051,
+      "n": 10,
+      "n_a_gt_b": 1,
+      "n_a_lt_b": 9,
+      "p_sign_flip_exact": 0.009765625,
+      "sd": 0.07458186369496884,
+      "se": 0.023584856141632308
+    },
+    "diffusive_minus_unipolar": {
+      "ci95_high": -0.15982173907982491,
+      "ci95_low": -0.226427196136356,
+      "max": -0.11873479605630716,
+      "mean": -0.19312446760809046,
+      "min": -0.24456416054171948,
+      "n": 10,
+      "n_a_gt_b": 0,
+      "n_a_lt_b": 10,
+      "p_sign_flip_exact": 0.001953125,
+      "sd": 0.046554004373410625,
+      "se": 0.014721668802141744
+    },
+    "unipolar_minus_alpha0": {
+      "ci95_high": 0.1638066771332672,
+      "ci95_low": 0.04718402831796854,
+      "max": 0.2654378015742916,
+      "mean": 0.10549535272561786,
+      "min": -0.003424277287669253,
+      "n": 10,
+      "n_a_gt_b": 9,
+      "n_a_lt_b": 1,
+      "p_sign_flip_exact": 0.005859375,
+      "sd": 0.08151361078985002,
+      "se": 0.025776867040040286
+    }
+  },
+  "paired_contrasts_exc_rate_hz": {
+    "diffusive_minus_alpha0": {
+      "ci95_high": -0.6697442470147692,
+      "ci95_low": -1.1487828608970516,
+      "max": -0.4805940500957959,
+      "mean": -0.9092635539559104,
+      "min": -1.449746117084826,
+      "n": 10,
+      "n_a_gt_b": 0,
+      "n_a_lt_b": 10,
+      "p_sign_flip_exact": 0.001953125,
+      "sd": 0.33482490341264864,
+      "se": 0.1058809312129854
+    },
+    "diffusive_minus_unipolar": {
+      "ci95_high": -2.829143677803114,
+      "ci95_low": -3.2303556505403654,
+      "max": -2.4824276831576095,
+      "mean": -3.0297496641717396,
+      "min": -3.5496779388083715,
+      "n": 10,
+      "n_a_gt_b": 0,
+      "n_a_lt_b": 10,
+      "p_sign_flip_exact": 0.001953125,
+      "sd": 0.2804278321763009,
+      "se": 0.08867906689805638
+    },
+    "unipolar_minus_alpha0": {
+      "ci95_high": 2.36018048976697,
+      "ci95_low": 1.880791730664687,
+      "max": 2.4984719724484874,
+      "mean": 2.1204861102158286,
+      "min": 1.5227484362920798,
+      "n": 10,
+      "n_a_gt_b": 10,
+      "n_a_lt_b": 0,
+      "p_sign_flip_exact": 0.001953125,
+      "sd": 0.3350696380458695,
+      "se": 0.10595832309931578
+    }
+  },
+  "repeat_check_diffusive_max_abs_diff": 0.0,
+  "roadmap_id": "WP-1",
+  "schema_version": "jaxfne_research.wp1_ephaptic_ablation.v1",
+  "seeds": [
+    14151,
+    14152,
+    14153,
+    14154,
+    14155,
+    14156,
+    14157,
+    14158,
+    14159,
+    14160
+  ],
+  "tier": "lite"
+}

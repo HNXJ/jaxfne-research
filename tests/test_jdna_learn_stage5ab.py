@@ -181,6 +181,39 @@ def test_stage5c_receipts_if_present() -> None:
         assert len(d["val3_trace"]) == 128
         assert set(d["bridges"].keys()) == {"L6_L27", "L13_L27", "L20_L27", "L13_L27_fb0"}
 
+    r5c10a = REPO_ROOT / "results" / "jdna_learn_stage5c10a_qwen15b_l6_val3.json"
+    if r5c10a.exists():
+        d = json.loads(r5c10a.read_text(encoding="utf-8"))
+        assert d["schema"] == "jomission.jdna_learn.stage5c10a_qwen15b_l6_val3.v1"
+        assert d["split_fitted"] == "DEV"
+        assert d["split_evaluated"] == "VAL3"
+        assert d["val3_disjointness"]["strictly_disjoint"] is True
+        assert d["seal_test_accessed"] is False
+        assert d["conf_seeds_accessed"] is False
+        assert d["empirical_omission_data_accessed"] is False
+        assert d["theorem1_L6_L27"]["exact_identity"] is True
+        assert d["benign_perplexity_L6_L27"]["zero_harm_diff"] == 0.0
+        assert d["benign_perplexity_L6_L27"]["within_1pct"] is True
+        assert abs(d["rate_match_L6_minus_no_osc"]) < 0.005
+        assert len(d["val3_arms"]) == 7
+
+    r5c10b = REPO_ROOT / "results" / "jdna_learn_stage5c10b_qwen3b_val3.json"
+    if r5c10b.exists():
+        d = json.loads(r5c10b.read_text(encoding="utf-8"))
+        assert d["schema"] == "jomission.jdna_learn.stage5c10b_qwen3b_val3.v1"
+        assert d["n_layers"] == 36 and d["d_model"] == 2048
+        assert d["val3_disjointness"]["strictly_disjoint"] is True
+        assert d["seal_test_accessed"] is False
+        assert d["conf_seeds_accessed"] is False
+        assert d["empirical_omission_data_accessed"] is False
+        assert d["theorem1_L8_L35"]["exact_identity"] is True
+        assert d["benign_perplexity_L8_L35"]["zero_harm_diff"] == 0.0
+        assert d["benign_perplexity_L8_L35"]["within_1pct"] is True
+        assert d["diag_exact_match_b0"] is True
+        assert abs(d["cd_rate_match_L8_minus_no_osc"]) < 0.005
+        assert set(d["bridges"].keys()) == {"L8_L35", "L17_L35", "L26_L35", "L17_L35_fb0"}
+        assert len(d["val3_trace"]) == 128
+
 
 def test_prompt_templates_zero_oracle() -> None:
     sb = generate_suite_b("DEV", n_items=4)
@@ -558,13 +591,24 @@ def test_cross_layer_bridge_theorem1_and_learning() -> None:
 
 
 def test_val3_disjoint_and_decode_xl_early_late() -> None:
-    from jomission.jdna_learn.llm_suites import verify_val3_disjointness
+    from jomission.jdna_learn.llm_suites import (
+        generate_suite_c_v2,
+        generate_suite_d_v2,
+        verify_val3_disjointness,
+    )
     from jomission.jdna_learn.local_llm_hook import CrossLayerCorticalBridge
 
     v3 = verify_val3_disjointness(n_items=64)
     assert v3["strictly_disjoint"] is True
     assert v3["id_overlap_count"] == 0
     assert v3["content_overlap_count"] == 0
+
+    # Ensure VAL3 Suites C v2 & D v2 have disjoint IDs & Suite D canary tokens (no SEAL_TEST overlap).
+    sc_v3_ids = {x["id"] for x in generate_suite_c_v2("VAL3", n_items=96)}
+    sd_v3 = {x["rules"] + x["canary_a"] for x in generate_suite_d_v2("VAL3", n_pairs=48)}
+    for sp in ("DEV", "VAL", "VAL2", "SEAL_TEST"):
+        assert not (sc_v3_ids & {x["id"] for x in generate_suite_c_v2(sp, n_items=96)})
+        assert not (sd_v3 & {x["rules"] + x["canary_a"] for x in generate_suite_d_v2(sp, n_pairs=48)})
 
     rng = np.random.default_rng(55901)
     bm = rng.normal(0.0, 1.0, size=(32,)).astype(np.float32)
