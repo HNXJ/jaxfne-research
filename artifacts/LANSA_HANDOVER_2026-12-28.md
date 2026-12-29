@@ -4,7 +4,7 @@ For the session that takes over LANSA and LANSA-SCZ. HN decides when it takes ef
 
 ## Where things are
 
-- The paper with the factor runs is on branch `_temp_lansa_p23_paper`. `dev` has the version before them until HN approves the new text; `test_manuscript_is_the_pinned_v6_2` fails on the branch for that reason. `main` is untouched at `18da3159`.
+- The paper with the factor runs is on `dev`. HN approved this text as the working version on 2026-12-28; that is not approval to submit. `main` is untouched at `18da3159`.
 - **LANSA paper** (`works/lansa/paper/`): shortened and restyled after Herrera et al. 2026 on HN's order, 30 pages plus a 31-page supplement; removed detail is in Supplementary Note S7. Story and figure order are fixed by HN. "Necessary" means one component changed with the rest held constant; joint removal is secondary and did not abolish the motif.
 - **LANSA-SCZ paper** (`works/lansa-scz/paper/`): 11 pages, with an exploratory meta-analysis of the Mulvey et al. effect sizes (`docs/programme/SPEC_LANSA_SCZ_P0E_EFFECT_SIZES.md`). All three questions: not settled.
 - HN allows only the pooled values of that table to be public. The workbook and study values stay off the repository, and so do numbers from the sensitivity analyses.
@@ -18,7 +18,7 @@ For the session that takes over LANSA and LANSA-SCZ. HN decides when it takes ef
 
 ## Next steps
 
-1. Send HN the rebuilt PDFs, with the factor results and the credit to Mulvey et al. With HN's word on the text: set the new pin, then merge to `dev`.
+1. When the P24 runs (layer against distance) are collected: recompute, review, and add them to the paper. The new text needs HN's word and a new pin.
 2. Ask HN the items below, one at a time.
 
 ## Waiting for HN
