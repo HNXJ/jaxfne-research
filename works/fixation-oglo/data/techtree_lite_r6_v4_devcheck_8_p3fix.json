@@ -1,0 +1,101 @@
+{
+  "schema_version": "lite_r6_v4_devcheck_8_p3fix",
+  "tag": "DEV_CHECK_PRE_FREEZE",
+  "author": "HN",
+  "engine": "jaxfne==0.5.19",
+  "zero_omissions_verified": true,
+  "empirical_omission_data_accessed": false,
+  "candidate": {
+    "name": "C_V1M_100_th160",
+    "w_v1m": 1.0,
+    "tau_r_ctx_s": 0.08,
+    "th_rep": 1.6,
+    "g_ctx_pA": 240.0
+  },
+  "seeds": [
+    14393,
+    14394,
+    14395,
+    14396,
+    14397,
+    14398,
+    14399,
+    14400
+  ],
+  "elapsed_s": 239.47850718500558,
+  "closure": {
+    "n_done": 120,
+    "n_total": 120,
+    "total_aborts": 0,
+    "aborts_by_cond": {},
+    "max_r50": 0.7847440455662014,
+    "max_rate_hz": 14.588235294117647,
+    "nostim_yh_max_ev": 0.0,
+    "nostim_e_sum_ev": 0.0,
+    "aaab_e_sum_ev": 0.08257145191166933,
+    "aaaa_e_sum_ev": 0.2882666484985615,
+    "aaac_e_sum_ev": 0.33415697618406903
+  },
+  "contrasts": {
+    "expch_lo_v1_ch": {
+      "mean": 1.6493055555555551,
+      "p_sf": 0.1875,
+      "n_pos": 4,
+      "n": 8
+    },
+    "expch_lo_sstd_abl": {
+      "mean": 1.9097222222222223,
+      "p_sf": 0.140625,
+      "n_pos": 6,
+      "n": 8
+    },
+    "pure_ssa_v1_ch": {
+      "mean": 2.083333333333333,
+      "p_sf": 0.0625,
+      "n_pos": 5,
+      "n": 8
+    },
+    "t_selectivity": {
+      "mean": 0.2122337611487387,
+      "p_sf": 0.015625,
+      "n_pos": 7,
+      "n": 8
+    },
+    "t_vs_nostim": {
+      "mean": 0.23876469170792625,
+      "p_sf": 0.0078125,
+      "n_pos": 8,
+      "n": 8
+    },
+    "rep_go_pfc": {
+      "mean": -0.13020833333333365,
+      "p_sf": 0.921875,
+      "n_pos": 4,
+      "n": 8
+    },
+    "rep_go_ctx_abl": {
+      "mean": 1.0416666666666663,
+      "p_sf": 0.2890625,
+      "n_pos": 5,
+      "n": 8
+    },
+    "nov_go_pfc": {
+      "mean": 2.517361111111111,
+      "p_sf": 0.046875,
+      "n_pos": 6,
+      "n": 8
+    },
+    "nov_go_ctx_abl": {
+      "mean": 2.1918402777777777,
+      "p_sf": 0.109375,
+      "n_pos": 5,
+      "n": 8
+    }
+  },
+  "freeze_gate": {
+    "stable_fixation": true,
+    "endogenous_T_learning": true,
+    "positive_ctx_and_lo": false
+  },
+  "freeze_gate_pass": false
+}
