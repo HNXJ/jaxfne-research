@@ -28,6 +28,7 @@ For the session that takes over LANSA and LANSA-SCZ. HN decides when it takes ef
 - Funding; competing interests.
 - Use of AI: the statement is approved (2026-12-27); nothing is needed unless it changes.
 - Terms of the 11-area recordings: the file used is in a public repository of Mulvey et al. without a licence.
+  HN confirmed on 2026-12-28 that "LANSA data too" means this file (reported by the session that wrote this note).
 - Archive DOI and the upload itself. Nothing has been submitted or published.
 - OPEN-88 items 2 and 3 (`docs/OPEN.md`).
 
