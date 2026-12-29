@@ -98,7 +98,7 @@ The title is unchanged.
 
 ## Check of the PDFs (2026-12-28)
 
-30 pages (main) and 32 pages (supplement), US letter. Every page was viewed as rendered; no unresolved reference and no Type 3 font. `PUBLICATION_MANIFEST.json` holds the checksums.
+30 pages (main) and 33 pages (supplement), US letter. Every page was viewed as rendered; no unresolved reference and no Type 3 font. `PUBLICATION_MANIFEST.json` holds the checksums.
 
 ## Older LANSA checklists
 
