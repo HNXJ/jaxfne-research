@@ -4159,6 +4159,11 @@
    "path": "results/jdna_learn_stage6c_nonconvex_po_v1.json",
    "blob": "ecf0d851a7c8ae5f7fd6045014a1402704252d32",
    "sealed_in": "8ed50398"
+  },
+  {
+   "path": "results/jdna_learn_stage6d_credit_assignment_v1.json",
+   "blob": "586472ed55c5feb7b5f9000cd71f9905866ede98",
+   "sealed_in": "7fc50e6d"
   }
  ]
 }
