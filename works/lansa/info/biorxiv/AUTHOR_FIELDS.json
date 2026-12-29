@@ -2,6 +2,7 @@
   "authors_final": false,
   "authors": [
     {"name": "HN", "affiliations": [], "orcid": "", "corresponding": false, "email": ""},
+    {"name": "AM", "affiliations": [], "orcid": "", "corresponding": false, "email": ""},
     {"name": "AB", "affiliations": [], "orcid": "", "corresponding": false, "email": ""}
   ],
   "funding": "",
@@ -15,7 +16,7 @@
   "article_type": "New Results",
   "archive_doi": "",
   "notes": {
-    "authors": "HN, 2026-12-25: HN, AB for now. Provisional: initials only; AB has not yet agreed to posting. Set authors_final to true once names, order and consent are settled.",
+    "authors": "HN, 2026-12-29: HN, AM, AB for now, initials only, until HN checks. The order is as HN wrote it, not confirmed; no corresponding author is named. The agreement of AM and AB to posting is not recorded. Set authors_final to true once names, order and consent are settled.",
     "funding": "HN, 2026-12-25: R00/R01, to be determined.",
     "competing_interests": "HN, 2026-12-25: to be determined later.",
     "ai_use": "HN approved the statement on 2026-12-27 and asked for two changes, made here: OpenAI instead of GPT, and the authors' question, initial ideas and directions.",

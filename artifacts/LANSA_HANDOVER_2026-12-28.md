@@ -25,7 +25,7 @@ For the session that takes over LANSA and LANSA-SCZ. HN decides when it takes ef
 ## Waiting for HN
 
 - Read the LANSA paper; confirm its title.
-- Author names, order, affiliations, corresponding author; consent of every author.
+- Authors: HN, AM, AB for now, initials only, until HN checks (2026-12-29). Open: names, confirmed order, affiliations, corresponding author; consent of every author.
 - Funding; competing interests.
 - Use of AI: the statement is approved (2026-12-27); nothing is needed unless it changes.
 - Terms of the 11-area recordings: the file used is in a public repository of Mulvey et al. without a licence.

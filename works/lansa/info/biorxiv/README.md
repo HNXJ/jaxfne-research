@@ -6,12 +6,12 @@ A posted preprint gets a DOI and cannot be removed, only withdrawn with the orig
 
 ## Only HN can give
 
-HN's answers of 2026-12-25 are in [`AUTHOR_FIELDS.json`](AUTHOR_FIELDS.json), with a note on each open one. The build refuses to run while a field is open.
+HN's answers of 2026-12-25 and 2026-12-29 are in [`AUTHOR_FIELDS.json`](AUTHOR_FIELDS.json), with a note on each open one. The build refuses to run while a field is open.
 
 | Item | State |
 |---|---|
-| Authors | **Open.** HN, AB for now, by initials. Full names, final order, affiliations, corresponding author and email are missing. bioRxiv takes its metadata from the PDF, so the names must be in it. |
-| Consent of every author to posting | **Open.** AB's agreement is not recorded. |
+| Authors | **Open.** HN, AM, AB for now, initials only, until HN checks (2026-12-29). Full names, final order, affiliations, corresponding author and email are missing. bioRxiv takes its metadata from the PDF, so the names must be in it. |
+| Consent of every author to posting | **Open.** The agreement of AM and AB is not recorded. |
 | Funding | **Open.** R00/R01, to be determined. |
 | Competing interests | **Open.** To be determined later. |
 | Multi-agent workflow and use of AI | **Approved** by HN, 2026-12-27, with two changes that are in the text (see below). |
