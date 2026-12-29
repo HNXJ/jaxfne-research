@@ -158,8 +158,21 @@ def make_figS02_empirical_profiles_and_cross_area(y_data: dict[str, Any], campbe
     plt.close(fig)
 
 
-def make_figS03_campbell_9_interventions(p5: dict[str, Any]) -> None:
-    """Fig S3: 3x3 SL maps for all 9 Campbell single-factor anatomical interventions."""
+FIGS03_LABELS = {
+    "Baseline_Campbell": "No change",
+    "A1a_Homog_LayerDensity": "Uniform laminar density",
+    "A1b_Homog_AllCounts": "Uniform counts, all populations",
+    "A2_Homog_Morphology": "Uniform morphology",
+    "A3_Homog_Kinetics": "Uniform synaptic kinetics",
+    "A4a_Homog_LayerRates": "Uniform rates across layers",
+    "A4b_Uniform_AllRates": "Uniform rates, all populations",
+    "A5_Swap_SD_Morphology": "Sup. and deep morphology swapped",
+    "A6_Swap_SD_Density": "Sup. and deep density swapped",
+}
+
+
+def campbell_intervention_maps(p5: dict[str, Any]) -> dict[str, tuple[dict[str, float], np.ndarray]]:
+    """Scores and maps of the 9 single changes; the scores equal `part1_interventions` in CAMPBELL_JSON."""
     mod_a = p5["module_a_rate_matched_baseline"]
     rates_base = {k: float(v["mean"]) for k, v in mod_a["rates_hz"].items()}
     sp_base = p9.build_macaque_allen_spec(n_total=5000, w_rec_scale=1.00, seed=1)
@@ -202,11 +215,7 @@ def make_figS03_campbell_9_interventions(p5: dict[str, Any]) -> None:
     mean_rate_all = float(np.mean(list(rates_base.values())))
     rates_unif_all = {k: mean_rate_all for k in pop_names}
 
-    taus_homog = {
-        (lay, comp): (2.0 if comp.startswith("AMPA") else 8.0)
-        for lay in ("S", "M", "D")
-        for comp in ("AMPA_basal", "AMPA_tuft", "GABA_PV", "GABA_SST_VIP")
-    }
+    taus_homog = {k: 5.0 for k in p9.BASELINE_TAUS}
 
     specs = [
         ("Baseline_Campbell", K_base, base_counts, rates_base, p9.BASELINE_TAUS),
@@ -220,13 +229,24 @@ def make_figS03_campbell_9_interventions(p5: dict[str, Any]) -> None:
         ("A6_Swap_SD_Density", K_base, counts_swap_sd, rates_base, p9.BASELINE_TAUS),
     ]
 
+    # Uniform kinetics keep the charge of each synapse (weight times time constant).
+    return {
+        name: p9.compute_campbell_scores(
+            K_use, cnt, rt, tu, base_counts, edge_counts, pop_names, charge_preserve_tau=name == "A3_Homog_Kinetics"
+        )
+        for name, K_use, cnt, rt, tu in specs
+    }
+
+
+def make_figS03_campbell_9_interventions(p5: dict[str, Any], out_dir: pathlib.Path = OUT_DIR) -> None:
+    """Fig S3: 3x3 SL maps for all 9 Campbell single-factor anatomical interventions."""
     f100 = (FREQS >= 4.0) & (FREQS <= 100.0)
     f_sub = FREQS[f100]
-    fig, axes = plt.subplots(3, 3, figsize=(11.5, 8.6), sharex=True, sharey=True, constrained_layout=True)
+    # Drawn at the printed text width (6.8 in), so font sizes are the sizes on the page.
+    fig, axes = plt.subplots(3, 3, figsize=(6.8, 6.4), sharex=True, sharey=True, constrained_layout=True)
     im = None
-    for idx, (name, K_use, cnt, rt, tu) in enumerate(specs):
+    for idx, (name, (sc, R_c)) in enumerate(campbell_intervention_maps(p5).items()):
         ax = axes.ravel()[idx]
-        sc, R_c = p9.compute_campbell_scores(K_use, cnt, rt, tu, base_counts, edge_counts, pop_names)
         im = ax.imshow(
             R_c[:, f100],
             aspect="auto",
@@ -238,18 +258,18 @@ def make_figS03_campbell_9_interventions(p5: dict[str, Any]) -> None:
         )
         ax.axhline(0.0, color="white", ls="--", lw=0.7, alpha=0.8)
         ax.set_title(
-            f"{name}\nSSIM={sc['ssim_100']:.3f}, r_ab={sc['r_ab']:+.2f}, r_gm={sc['r_gm40']:+.2f}",
-            fontsize=8.2,
+            f"{FIGS03_LABELS[name]}\n"
+            rf"SSIM {sc['ssim_100']:.3f}, $r_{{\alpha\beta}}$ {sc['r_ab']:.2f}, $r_{{\gamma 40}}$ {sc['r_gm40']:.2f}",
+            fontsize=7.0,
         )
         if idx >= 6:
             ax.set_xlabel("Frequency (Hz)")
         if idx % 3 == 0:
-            ax.set_ylabel("Depth rel. L4 (mm)")
+            ax.set_ylabel("Depth from L4 (mm)")
     if im is not None:
         cbar = fig.colorbar(im, ax=axes.ravel().tolist(), shrink=0.85, pad=0.02)
-        cbar.set_label("Column max-normalized power")
-    fig.suptitle("Figure S3. Spectrolaminar Maps Across All 9 Single-Factor Campbell Anatomical Interventions (4–100 Hz)")
-    fig.savefig(OUT_DIR / "figS03_campbell_9_interventions_maps.png", dpi=180)
+        cbar.set_label("Power / maximum over depth")
+    fig.savefig(out_dir / "figS03_campbell_9_interventions_maps.png", dpi=300)
     plt.close(fig)
 
 
