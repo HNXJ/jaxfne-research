@@ -591,7 +591,7 @@
      "docs/subprojects/jdna-learn/SPEC_STAGE0_JDNA_LEARN_V1.md"
     ],
     "downstream_unlock": [],
-    "progress": "2026-12-29: Stage 6A minimal shared causal nonstationary-shift benchmark complete (pure-NumPy CPU, 7.90s, DEV_SEEDS_8=[12018..12025], 7/7 assay-sensitivity checks A1-A7 PASS, exact alpha0=0.0 and rand_norm_err<1e-12). Matched eta=0.60, 6 arms + 2 ablations: JDNA beats B_online_lora on S0 regret (-22.39 [-28.63,-16.66]), S1 acc (+0.0651 [+0.0477,+0.0771]), and S3 ret16 (+0.1016 [+0.0469,+0.1641]); W_fb ablation hurts S1/S3 (rec80 55.5->94.9); honest negative: B_online_lora crushes JDNA on S2_rule_switch (dRegret=+234.41 [+214.32,+256.53]) due to frozen P_in, and W_slow is not yet separated from smaller disruption on S3. Stage 5C-11 passive xl_surprise remains closed. SEAL_TEST and CONF_SEEDS_8 remain LOCKED.",
+    "progress": "2026-12-29: Stage 6B fair-comparator 2x2 factorial complete (pure-NumPy CPU, 32.26s, CAL_SEEDS_4->DEV_SEEDS_8, Stage 6A untouched). Removing raw-token W_fb shortcut flips internal p_hat_prev W_fb harmful in 8/8 cells (+7.8 to +99.2 regret). Locally plastic DFA P1 repairs S2_rule_switch (C2=True, -233.15 regret at F0) and JDNA_F0_P1 (320 params, eta*=0.60) beats calibrated B_online_lora (320 params, eta*=0.35) on S0 (-13.12) & S3 (-9.95); HOWEVER convex B_online_linear_256 (256 params, eta*=1.00, 1024 FLOPs) dominates both on S0 (66.58), S1 (254.51, rec80=38.8), S3 (190.14, rec80=38.8), and S2 rec80 (74.9). W_slow fails Pareto gate (C4=False, S2 +15.07 drag). C1=False solely via A4 (LoRA S2 acc 0.4776<0.50); C3=False; C5=False (downstream LLM integration deferred). SEAL_TEST and CONF_SEEDS_8 remain LOCKED.",
     "retired_because": ""
    }
      ]
