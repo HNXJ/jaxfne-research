@@ -28,10 +28,10 @@ def counts(sp, *keys):
     return np.unique(np.stack(keys), axis=1, return_counts=True)
 
 
-@pytest.mark.parametrize("arm", p24.KEPT)
-def test_each_rewiring_keeps_and_loses_what_it_names(arm) -> None:
+@pytest.mark.parametrize("arm,keep_layer,keep_distance", [("both_kept", True, True), ("layer_lost", False, True), ("distance_lost", True, False), ("both_lost", False, False)])
+def test_each_rewiring_keeps_and_loses_what_it_names(arm, keep_layer, keep_distance) -> None:
     sp, x, y = toy()
-    keep_layer, keep_distance = p24.KEPT[arm]
+    assert p24.KEPT[arm] == (keep_layer, keep_distance)
     out = p24.rewire(sp, x, y, 1, layer=keep_layer, distance=keep_distance, sweeps=1500)
     pre0, pre1, post, rec = sp["edge_pre"], out["edge_pre"], sp["edge_post"], sp["edge_receptor"]
     lay, e = np.asarray(sp["neuron_layer"]), np.asarray(sp["neuron_ctype"])[post] == "E"
@@ -83,10 +83,24 @@ def test_collect_tells_a_layer_effect_from_a_distance_effect(tmp_path, monkeypat
     assert all(v[c].startswith("does not matter") for c in ("identity", "distance", "interaction"))
     assert out["contrast"]["layer"]["lsa"]["r_gm40"]["mean"] < -0.5 and "variance_share" not in out["contrast"]["interaction"]["lsa"]["r_gm40"]
     assert not any(out["rates_unmatched"].values())
+    assert out["reading_r_gm40"] == "layer carries the effect" and abs(out["fraction_of_both_r_gm40"]["layer"]["lsa"] - 1) < 0.1
+
+
+@pytest.mark.parametrize("shift,said", [
+    ({"distance_lost": -0.6, "both_lost": -0.6}, "distance carries the effect"),
+    ({"layer_lost": -0.4, "distance_lost": -0.03, "both_lost": -0.6}, "layer carries the effect"),
+    ({"layer_lost": -0.4, "distance_lost": -0.4, "both_lost": -0.6}, "each loss alone lowers gamma"),
+    ({"layer_lost": -0.03, "both_lost": -0.6}, "either cue is enough; only losing both lowers gamma by more than the limit"),
+    (dict.fromkeys(p24.KEPT, -0.6), "the rewiring itself accounts for the change; layer and distance cannot be separated"),
+    ({"layer_lost": -0.6}, "P23 not repeated; the split is not interpreted"),
+    ({"both_lost": 0.6}, "P23 not repeated; the split is not interpreted"),
+])
+def test_reading_follows_the_plan(tmp_path, monkeypatch, shift, said) -> None:
+    assert planted(tmp_path, monkeypatch, shift)["reading_r_gm40"] == said
 
 
 def test_collect_finds_an_interaction_and_names_unmatched_rates(tmp_path, monkeypatch) -> None:
     out = planted(tmp_path, monkeypatch, {"both_lost": -0.6}, fast=1.2)
     v = {c: x["verdict"] for c, x in out["verdict"]["r_gm40"].items()}
     assert v["interaction"] == "matters" and v["layer"].startswith("does not matter")
-    assert list(out["rates_unmatched"]["layer_lost"]) == ["S_E"] and not out["rates_unmatched"]["both_lost"]
+    assert [k for k, v in out["rates_unmatched"].items() if v] == ["layer_lost against base", "layer_lost against both_kept"]

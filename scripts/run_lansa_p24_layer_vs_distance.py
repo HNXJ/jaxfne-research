@@ -32,6 +32,7 @@ RING_MM = 0.05
 SWEEPS = 4000  # with rings; the share of inputs from the own layer is steady from 2,000 on
 RATE_LIMIT = 0.10
 CONTRASTS = {  # name: (arms added, arms subtracted)
+    "repeat": (("both_lost",), ("base",)),
     "identity": (("both_kept",), ("base",)),
     "layer": (("layer_lost",), ("both_kept",)),
     "distance": (("distance_lost",), ("both_kept",)),
@@ -134,6 +135,30 @@ def run_seed(seed, smoke):
     tmp.rename(OUT_DIR / f"seed{seed}.json")
 
 
+def reading(verdict, contrast):
+    """What the gamma verdicts say about layer and distance; the rules were fixed before the first scored seed."""
+    g = {c: [contrast[c][op]["r_gm40"]["mean"] for op in p20.OPERATORS] for c in contrast}
+
+    def lowers(c):
+        return verdict[c]["verdict"] == "matters" and max(g[c]) < 0
+
+    def carries(c):
+        return lowers(c) and max(g[c]) < -p23.MARGIN
+
+    if not lowers("repeat"):
+        return "P23 not repeated; the split is not interpreted"
+    if not carries("both"):
+        return "the rewiring itself accounts for the change; layer and distance cannot be separated" if carries("identity") else "not settled"
+    found = [c for c in ("layer", "distance") if carries(c)]
+    if len(found) == 2:
+        return "each loss alone lowers gamma"
+    if found:
+        return f"{found[0]} carries the effect"
+    if any(verdict[c]["verdict"].startswith("no reliable") for c in ("layer", "distance")):
+        return "not settled"
+    return "either cue is enough; only losing both lowers gamma by more than the limit"
+
+
 def collect():
     runs = [json.loads((OUT_DIR / f"seed{s}.json").read_text(encoding="utf-8")) for s in SEEDS]
     if len({(r["jaxfne"], r["backend"], r["script_sha256"]) for r in runs}) != 1:
@@ -156,11 +181,14 @@ def collect():
         verdict[q] = {c: {"p_holm": float(p), "verdict": p23.factor_verdict(contrast[c]["lsa"][q], contrast[c]["point"][q], p)} for c, p in zip(CONTRASTS, adj)}
     wired = {a: {k: float(np.mean([r["arms"][a]["wiring"][k] for r in runs])) for k in runs[0]["arms"]["base"]["wiring"]} for a in ARMS}
     rates = {a: {g: float(np.mean([r["arms"][a]["rates_hz"][g] for r in runs])) for g in runs[0]["arms"]["base"]["rates_hz"]} for a in ARMS}
-    unmatched = {a: {g: v / rates["base"][g] - 1 for g, v in rates[a].items() if abs(v / rates["base"][g] - 1) > RATE_LIMIT} for a in KEPT}
+    unmatched = {f"{a} against {ref}": {g: v / rates[ref][g] - 1 for g, v in rates[a].items() if abs(v / rates[ref][g] - 1) > RATE_LIMIT}
+                 for a in KEPT for ref in ("base", "both_kept") if a != ref}
+    said = reading(verdict["r_gm40"], contrast)
+    part = {c: {op: contrast[c][op]["r_gm40"]["mean"] / contrast["both"][op]["r_gm40"]["mean"] for op in p20.OPERATORS} for c in ("layer", "distance")}
     OUT_JSON.write_text(json.dumps({"study": "LANSA-P24-LayerVsDistance", "spec": "docs/programme/SPEC_LANSA_P24_LAYER_VS_DISTANCE.md", "jaxfne": runs[0]["jaxfne"],
-                                    "backend": runs[0]["backend"], "seeds": SEEDS, "margin": p23.MARGIN, "verdict": verdict, "rates_hz": rates, "rates_unmatched": unmatched, "wiring": wired, "table": table,
+                                    "backend": runs[0]["backend"], "seeds": SEEDS, "margin": p23.MARGIN, "reading_r_gm40": said, "fraction_of_both_r_gm40": part, "verdict": verdict, "rates_hz": rates, "rates_unmatched": unmatched, "wiring": wired, "table": table,
                                     "contrast": contrast}, indent=1) + "\n", encoding="utf-8")
-    print(json.dumps({"verdict": verdict, "wiring": wired, "rates_unmatched": unmatched}, indent=1))
+    print(json.dumps({"reading": said, "fraction_of_both": part, "verdict": verdict, "wiring": wired, "rates_unmatched": unmatched}, indent=1))
 
 
 if __name__ == "__main__":
