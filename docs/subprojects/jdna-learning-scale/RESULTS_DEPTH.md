@@ -127,3 +127,33 @@ spread was tested.
 The verdict and every number of this section were recomputed from the raw runs by a second reader.
 
 Raw numbers: `data/depth_test13.json.gz` (verdict and all 48 runs).
+
+## Test 14: a billion plastic synapses, all 14 levels built (2026-12-29, study commit `95987fae`, jaxfne `9c9d3ca1`)
+
+**By the rule of SPEC_DEPTH.md: supported.** The three paired networks miss no limit, and the unpaired network is quiet and did not learn the pair. Each network has 1,327,104 cells and 1,018,036,224 synapses, 1,008,599,040 of them plastic, grown from a genome of 505 bytes. 3 of 3 shows a pass rate above
+0.37 (one-sided 95 %), and the three networks are nearly alike.
+
+| | paired 113 | paired 114 | paired 115 | unpaired 113 | even 113 (no spread of the PV current; reported only) |
+|---|---|---|---|---|---|
+| B at 1, 8, 32 s (Hz; limit 2 for the mean) | 2.64, 2.60, 2.63 | 2.65, 2.60, 2.63 | 2.63, 2.61, 2.59 | 0.07, 0.05, 0.06 | -0.52, 9.27, 5.17 |
+| D at 1, 8, 32 s (Hz) | 0.03, 0.01, 0.05 | -0.01, 0.08, 0.07 | 0.05, 0.07, 0.05 | 0.05, 0.12, 0.04 | -0.73, -4.08, -2.64 |
+| sd before learning (Hz) | 0.02 | 0.02 | 0.02 | 0.02 | 0.16 |
+| sd at 1, 8, 32 s (Hz; limit 1) | 0.05, 0.05, 0.05 | 0.05, 0.05, 0.05 | 0.05, 0.05, 0.05 | 0.05, 0.05, 0.05 | 10.81, 9.90, 8.85 |
+| lower bound of the gain at 32 s (Hz; limit 0) | 2.51 | 2.43 | 2.44 | | |
+| in-group byte at 32 s | 3.00 | 3.00 | 3.00 | 3.16 | 2.97 |
+| A-B byte at 32 s | 3.00 | 2.99 | 2.99 | 0.10 | 2.83 |
+| C-D byte at 32 s | 0.07 | 0.07 | 0.07 | 0.10 | 0.13 |
+| peak GPU memory (GB) | 5.38 | 5.36 | 5.37 | 5.36 | 5.35 |
+
+- **What the number of synapses does and does not mean.** Each plastic synapse is 1/57 as strong as in test 12, so the total learned input of a cell is about the same. The network stores one pair, like that of test 12. The test shows that learning, quiet and recall survive at this number of synapses on one GPU; it does not show that more synapses store more.
+- **The spread of the PV current is needed at this size, by the rule fixed for this question** (one network). Without it the network bursts at all three times. The bursts rewrite the weights: from 1 to 32 s the A-B byte fell from 3.72 to 2.83, and the cross level, between groups never paired, rose from 0.18 to 0.55. B and D of this network are read during bursts and mean nothing.
+- **The small model foresaw this.** In test 13 its networks without the spread had an sd of 11.1 to 11.9 Hz at their largest, and B of the paired ones was 2.69 Hz on average (here 2.61 to 2.63). In quiet networks its sd is again much larger than that of the full network (up to 0.94 against 0.05 Hz).
+- **No burst during learning either.** The rates of the learning network itself were kept in windows of 50 ms. In the paired networks no group was above 5.4 Hz in a window after the last cue, and from 1 to 32 s all stayed between 4.3 and 4.8 Hz. Bursts shorter than a window that leave its mean unchanged would not show.
+- **The weights hold.** From 1 to 32 s no in-group, A-B, A→B, C-D or cross mean of a paired or unpaired network moved at all. As in test 13, no spike outside cues opened the gate of the rule (inferred), so this shows stability in quiet, not under activity.
+- **Prediction.** Supported was given 0.75, and an sd of "even" above 1 Hz at 1 s 0.75; both came true. B, the in-group byte, the sd and the peak of memory lie in the ranges expected. The computing time does not: about 5 h per network, not 3.
+- The runs were stopped by time limits many times and went on from their saves, as the rules allow. No run lost spikes or had a voltage that is not finite, and none was repeated.
+- Not tested: other genomes, noise, several stored pairs, more than 32 s, and single cues after learning, which erase the pair under this rule (tests 9 to 11). No setting of the protecting rule is ready for a test at 57 inputs (`exploratory/README.md`).
+
+The verdict and the numbers of this section have not yet been recomputed by a second reader.
+
+Raw numbers: `data/depth_test14.json.gz` (verdict and all five runs).
