@@ -4134,6 +4134,16 @@
    "path": "results/jdna_learn_stage5c10b_qwen3b_val3.json",
    "blob": "b55dd0d5829919754129baed6bb1f217211b2d2a",
    "sealed_in": "2dd3cdca"
+  },
+  {
+   "path": "results/jdna_learn_stage5c11a_qwen15b_val4.json",
+   "blob": "5e057676f46f94c292f21c1c930bbefd6dc5e9fb",
+   "sealed_in": "359b2a64"
+  },
+  {
+   "path": "results/jdna_learn_stage5c11b_qwen3b_val4.json",
+   "blob": "79f623280a0bed64de45c62e9b43978f0eea4a1f",
+   "sealed_in": "359b2a64"
   }
  ]
 }
