@@ -82,6 +82,7 @@ Reasons and evidence: [closure report](../../../../docs/laminar_motif/LANSA_SCIE
 | 7 | No time-step or system check | Both reported, with the two failed rules |
 | 8 | Components changed one at a time only in the uncut geometry, and never together | Each changed alone with the rest held constant, with its effect size (Figure 15), and in combination (`P22`, Table S9) |
 | 9 | Template called V1 in three figure panels | Captions say it is the mean of 11 areas |
+| 10 | Connectivity, cell ratio, cell positions and tissue extent not varied one at a time | Ten further factors, each with its effect size or its limit (`P23`, Table S12) |
 
 The numbers of the uncut geometry are unchanged. Figures 13 to 15 are drawn by `scripts/build_lansa_v6_2_figures.py`.
 
@@ -97,7 +98,7 @@ The title is unchanged.
 
 ## Check of the PDFs (2026-12-28)
 
-29 pages (main) and 30 pages (supplement), US letter. Every page was viewed as rendered; no unresolved reference and no Type 3 font. `PUBLICATION_MANIFEST.json` holds the checksums.
+30 pages (main) and 31 pages (supplement), US letter. Every page was viewed as rendered before the factor list (`P23`) was added; of the build with it, only the supplement page with Table S12. No unresolved reference. `PUBLICATION_MANIFEST.json` holds the checksums.
 
 ## Older LANSA checklists
 
