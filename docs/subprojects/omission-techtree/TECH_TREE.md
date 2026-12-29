@@ -26,7 +26,7 @@ Each cortical area spans `S` (superficial L2/3), `M` (middle L4), and `D` (deep 
 | **R4** | `fixation glo` | Local–global oddball dissociation (`LO` vs `GO`) in autonomous `AdexEph` | **QUALIFIED (`v2`, 6/6 PASS, 10/10 gate keys, critic ACCEPT 93/100)** | [`SPEC_LITE_R4_GLO.md`](SPEC_LITE_R4_GLO.md) · [`SYNTHESIS_LITE_R4_GLO.md`](SYNTHESIS_LITE_R4_GLO.md) |
 | **R5** | `fixation oglo` | Omitted-stimulus paradigm (`OGLO`) with zero oracle flags and strict firewall | **QUALIFIED (`v9`, `n=20`, 6/6 PASS, 10/10 gate keys, `dt=0.05` `n=6`, critic `ACCEPT` 97/100; `v1–v8` negatives preserved)** | [`SPEC_LITE_R5_OGLO.md`](SPEC_LITE_R5_OGLO.md) · [`SYNTHESIS_LITE_R5_OGLO.md`](SYNTHESIS_LITE_R5_OGLO.md) |
 | **R6** | `fixation fourglo` | Four-stimulus `GLO` sequence structure | **QUALIFIED (`v4` EGM, `6/6` PASS, `300/300` `0` ab, `dt=0.05` `30/30` `0` ab; `v1–v3` preserved)** | [`SPEC_LITE_R6_FOURGLO.md`](SPEC_LITE_R6_FOURGLO.md) · [`DESIGN_LITE_R6_EGM.md`](DESIGN_LITE_R6_EGM.md) · [`SYNTHESIS_LITE_R6_FOURGLO.md`](SYNTHESIS_LITE_R6_FOURGLO.md) |
-| **R7** | `fixation dms` | Delayed match-to-sample (`DMS`) working memory & motor choice | `LOCKED` (awaits R6) | — |
+| **R7** | `fixation dms` | Delayed match-to-sample (`DMS`) working memory & motor choice | `DESIGN_READY` (`devcheck_8` `184/184`, `0` ab; qual `[14441..14460]` pending) | [`DESIGN_LITE_R7_DMS.md`](DESIGN_LITE_R7_DMS.md) · [`SPEC_LITE_R7_DMS.md`](SPEC_LITE_R7_DMS.md) |
 | **R8** | `fixation gdms` | Graded/generalized `DMS` (`GDMS`) | `LOCKED` (awaits R7) | — |
 
 ## 3. Shared Invariants
