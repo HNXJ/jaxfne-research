@@ -4164,6 +4164,11 @@
    "path": "results/jdna_learn_stage6d_credit_assignment_v1.json",
    "blob": "586472ed55c5feb7b5f9000cd71f9905866ede98",
    "sealed_in": "7fc50e6d"
+  },
+  {
+   "path": "results/jdna_learn_stage6e_jacobian_eligibility_v1.json",
+   "blob": "c66c264e85c7131b121d8f9b06de84c2f5491439",
+   "sealed_in": "8cc4481a"
   }
  ]
 }
