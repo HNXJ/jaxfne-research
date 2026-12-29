@@ -7,11 +7,16 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
+from jomission.omission_techtree.adexeph_tfne import build_adexeph_network, validate_techtree_seeds
 from jomission.omission_techtree.lite_r6_egm import (
+    EGM_DEV_SEEDS_8,
     EGMParams,
     EGMState,
+    LITE_R6_V4_DEV_SEEDS_20,
     build_variable_schedule,
     egm_step,
+    run_adexeph_fourglo_egm_trial,
+    run_lite_r6_v4_qualification,
     validate_egm_dev_seeds,
 )
 
@@ -63,7 +68,6 @@ def test_egm_variable_soa_and_gap_jitter_p2_p3_separation() -> None:
         state = EGMState.zeros(params)
         yh_hist = np.zeros(n_active)
         en_hist = np.zeros(n_active)
-        tok_map = {"A": 0, "B": 1, "C": 2, "D": 3}
         for t in range(n_active):
             r = np.zeros(4)
             for seq_o in onsets:
@@ -90,3 +94,31 @@ def test_egm_forbids_omissions_and_reserved_qualification_seeds() -> None:
     with pytest.raises(RuntimeError, match="reserved"):
         validate_egm_dev_seeds([14420])
     assert validate_egm_dev_seeds([14393, 14400]) == [14393, 14400]
+
+
+def test_v4_seeds_disjoint_and_owner_auth_guard() -> None:
+    validate_techtree_seeds(LITE_R6_V4_DEV_SEEDS_20, "lite")
+    assert len(LITE_R6_V4_DEV_SEEDS_20) == 20
+    assert LITE_R6_V4_DEV_SEEDS_20 == list(range(14401, 14421))
+    s_v4 = set(LITE_R6_V4_DEV_SEEDS_20)
+    assert not (s_v4 & set(range(14101, 14321)))   # R1-R5 + pilots + locked confirmatory
+    assert not (s_v4 & set(range(14321, 14381)))   # R6 v1-v3
+    assert not (s_v4 & set(range(14381, 14393)))   # Fundaid v1-v2
+    assert not (s_v4 & set(EGM_DEV_SEEDS_8))       # EGM dev check
+    with pytest.raises(RuntimeError, match="owner_authorized_v4"):
+        run_lite_r6_v4_qualification(owner_authorized_v4=False)
+
+
+def test_egm_closed_loop_repeat_determinism_and_dt005() -> None:
+    net = build_adexeph_network("lite")
+    r_a = run_adexeph_fourglo_egm_trial(net, seed=14135, probe_seq="AAAB", record_trace=True)
+    r_b = run_adexeph_fourglo_egm_trial(net, seed=14135, probe_seq="AAAB")
+    assert r_a["completed"] and r_a["aborts"] == 0 and r_a["all_finite"]
+    assert r_a["T_mat"] == r_b["T_mat"]
+    assert r_a["ev"] == r_b["ev"]
+    assert r_a["err"] == r_b["err"]
+    assert r_a["yhat_ev_mean"] == r_b["yhat_ev_mean"]
+    assert set(r_a["trace"].keys()) == {"spike_chunks_20ms", "traj_r", "yhat_trace", "eprev_trace"}
+
+    r_005 = run_adexeph_fourglo_egm_trial(net, seed=14135, probe_seq="AAAB", dt_ms_override=0.05)
+    assert r_005["completed"] and r_005["aborts"] == 0 and r_005["all_finite"]

@@ -33,7 +33,7 @@ From the causal filtered `V1(M)` channel rate `r_ctx_f[m]` (`tau_r_ctx_s = 0.08 
 - **Within-sequence hold (`SOA <= 0.60 s`):** `exp(-0.50 / 0.50) = 0.368 > 0.28 = g_thr + g_width` → `g_hold = 1.0` across pulses.
 - **Inter-sequence clear (`G_min = 1.00 s`):** `exp(-0.90 / 0.50) = 0.165 < 0.20 = g_thr` → `g_hold = 0.0`, clearing `c_rep` with `tau_gap_s = 0.08 s` before the next sequence.
 - **P2 vs P3 separation (unitary events, `tau_hold_s = 4.0 s`):** `c_2 ≈ 1.88 < 2.20 = th_rep` vs `c_3 ≈ 2.66 > 2.45 = th_rep + th_width`.
-- **Channel equivariance & boundedness:** verified by unit tests (`test_omission_techtree_lite_r6_egm.py`, `4/4 PASS`).
+- **Channel equivariance & boundedness:** verified by unit tests (`test_omission_techtree_lite_r6_egm.py`, `6/6 PASS`).
 
 ---
 
