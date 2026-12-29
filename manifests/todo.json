@@ -591,7 +591,7 @@
      "docs/subprojects/jdna-learn/SPEC_STAGE0_JDNA_LEARN_V1.md"
     ],
     "downstream_unlock": [],
-    "progress": "2026-12-29: Stage 5C-11A/B complete on Qwen2.5-1.5B (615.97s, 3.010 GiB) and Qwen2.5-3B (752.49s, 5.991 GiB) across VAL4_factual (n_eval=160, all_answerable=True) and VAL3_orig (n_eval=128). Exact fb0=0.5000 (std=0.0) verified on all 4 cells. DECISIVE FALSIFICATION of passive xl_surprise: B_hidden_probe beats N_xl_learned_multi in 4/4 cells (1.5B VAL4 1.0000 vs 0.9562, 1.5B VAL3 0.8638 vs 0.7795, 3B VAL4 0.9865 vs 0.9755, 3B VAL3 0.9558 vs 0.8630; sig. on 3/4 AUROC) and norm-matched random feedback N_xl_rand_fb_multi beats N_xl_learned_multi in 4/4 point estimates (0.9765/0.8156/0.9859/0.8793). Residual UNKNOWN-prediction confound remains on VAL4_factual (41/160 on 1.5B, 55/160 on 3B). Fixed depth-polarity law falsified. SEAL_TEST and CONF_SEEDS_8 remain LOCKED; pivot next step to causal intervention / online adaptation.",
+    "progress": "2026-12-29: Stage 6A minimal shared causal nonstationary-shift benchmark complete (pure-NumPy CPU, 7.90s, DEV_SEEDS_8=[12018..12025], 7/7 assay-sensitivity checks A1-A7 PASS, exact alpha0=0.0 and rand_norm_err<1e-12). Matched eta=0.60, 6 arms + 2 ablations: JDNA beats B_online_lora on S0 regret (-22.39 [-28.63,-16.66]), S1 acc (+0.0651 [+0.0477,+0.0771]), and S3 ret16 (+0.1016 [+0.0469,+0.1641]); W_fb ablation hurts S1/S3 (rec80 55.5->94.9); honest negative: B_online_lora crushes JDNA on S2_rule_switch (dRegret=+234.41 [+214.32,+256.53]) due to frozen P_in, and W_slow is not yet separated from smaller disruption on S3. Stage 5C-11 passive xl_surprise remains closed. SEAL_TEST and CONF_SEEDS_8 remain LOCKED.",
     "retired_because": ""
    }
      ]
