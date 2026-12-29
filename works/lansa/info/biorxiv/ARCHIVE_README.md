@@ -45,4 +45,4 @@ This list comes from reading the code, not from running it, so it may miss somet
 
 ## Licence
 
-Code, proofs and simulation results: MIT (`LICENSE`). Manuscript and figures: CC BY 4.0, except the recordings shown in Figs. 1, 5A, S1 and S2 and in the template panels of Figs. S15, S17 and S22, whose terms are not stated by their source. Other groups' material: `THIRD_PARTY.md`.
+Code, proofs and simulation results: MIT (`LICENSE`). Manuscript and figures: CC BY 4.0, except the recordings shown in Figs. S1 and S2 of the supplement and in the template panels of Figs. 1, 3 and 8 of the manuscript, whose terms are not stated by their source. Other groups' material: `THIRD_PARTY.md`.

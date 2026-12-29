@@ -18,7 +18,7 @@ The bioRxiv form's abstract is replaced by the PDF's, so change both together.
 
 ## Data and code (from Methods, the reference list and supplementary Note S6)
 
-- Simulation engine: JaxFNE 0.5.8 (`P0`–`P10`) and 0.5.17 (`P11`–`P23`), https://github.com/HNXJ/jaxfne, concept DOI https://doi.org/10.5281/zenodo.21448155
+- Simulation engine: JaxFNE 0.5.8 (`P0`–`P10`) and 0.5.17 (`P11`–`P19`, `P21`–`P23`), https://github.com/HNXJ/jaxfne, concept DOI https://doi.org/10.5281/zenodo.21448155
 - Receipts, analysis code and Lean proofs: https://github.com/HNXJ/jaxfne-research, commit `648af4f98de9`; MIT licence; archive DOI to be added by HN
 - Empirical template: data file of Mulvey et al., https://doi.org/10.1101/2024.03.27.587084; recordings of most areas in Mendoza-Halliday et al. (2024), https://doi.org/10.1038/s41593-023-01554-7
 - Connectivity and mouse V1 counts: Billeh et al. (2020), https://doi.org/10.1016/j.neuron.2020.01.040
