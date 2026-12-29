@@ -976,6 +976,11 @@ def run_lite_r7_qualification(
         "visualization": vis_paths,
     }
 
+    if receipt_path is not None:
+        rp = Path(receipt_path)
+        rp.parent.mkdir(parents=True, exist_ok=True)
+        rp.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
+
     if fig_dir is not None:
         fig_dir = Path(fig_dir)
         fig_dir.mkdir(parents=True, exist_ok=True)
@@ -985,7 +990,7 @@ def run_lite_r7_qualification(
         v3 = fig_dir / "lite_r7_v3_atlas.png"
         _plot_v0_schematic(net, v0)
         spont = run_spontaneous_1s(net, seed=use_seeds[0], alpha=0.02, params=base_params.r4.r3.r1)
-        _plot_v1_spont(net, spont, v1)
+        _plot_v1_spont(spont, v1)
         demo_m = run_adexeph_dms_trial(
             net, seed=use_seeds[0], sample_tok="C", test_tok="C", delay_steps=50,
             dms_params=dms_params, base_params=base_params, record_trace=True,
