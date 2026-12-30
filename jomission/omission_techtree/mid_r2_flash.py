@@ -46,6 +46,8 @@ from jomission.omission_techtree.lite_r2_flash import (
 from jomission.omission_techtree.mid_r1_fixation import _get_mid_stepper
 
 MID_R2_DEV_SEEDS_10: list[int] = list(range(15111, 15121))
+MID_R2_V2_DEV_SEEDS_10: list[int] = [15121, 15122, 15123, 15124, 15125, 15126, 15137, 15138, 15139, 15140]
+MID_R2_V2_PARAMS: LiteR2Params = LiteR2Params(flash_duration_steps=3)
 
 MID_AREA_COLORS: dict[str, str] = {
     "V1": OI_BLUE,
@@ -370,6 +372,9 @@ def generate_mid_r2_v0_to_v3_figures(
     low_metrics: dict[str, Any],
     receipt: dict[str, Any],
     fig_dir: Path,
+    *,
+    fig_prefix: str = "mid_r2",
+    flash_dur_ms: int = 100,
 ) -> dict[str, str]:
     import matplotlib
 
@@ -425,7 +430,7 @@ def generate_mid_r2_v0_to_v3_figures(
     ax.legend(frameon=False, fontsize=7.5, loc="lower right")
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    p0 = fig_dir / "mid_r2_v0_schematic.png"
+    p0 = fig_dir / f"{fig_prefix}_v0_schematic.png"
     fig.savefig(p0, dpi=250)
     plt.close(fig)
     paths["V0"] = str(p0)
@@ -443,7 +448,7 @@ def generate_mid_r2_v0_to_v3_figures(
     ax.set_title(f"Mid R2 V1. Spontaneous 1.0 s AdexEph TFNE raster (α=0.02, seed={seed0})", fontsize=10.5, fontweight="bold")
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    p1 = fig_dir / "mid_r2_v1_spont_raster.png"
+    p1 = fig_dir / f"{fig_prefix}_v1_spont_raster.png"
     fig.savefig(p1, dpi=250, bbox_inches="tight")
     plt.close(fig)
     paths["V1"] = str(p1)
@@ -497,7 +502,7 @@ def generate_mid_r2_v0_to_v3_figures(
     ax.legend(frameon=False, fontsize=7.2, loc="upper right")
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    p2 = fig_dir / "mid_r2_v2_closed_loop.png"
+    p2 = fig_dir / f"{fig_prefix}_v2_closed_loop.png"
     fig.savefig(p2, dpi=250)
     plt.close(fig)
     paths["V2"] = str(p2)
@@ -507,7 +512,7 @@ def generate_mid_r2_v0_to_v3_figures(
     plt.subplots_adjust(wspace=0.30, left=0.06, right=0.98, top=0.83, bottom=0.19)
     ax = axes[0]
     t_rel = np.arange(600, dtype=np.float64) - 100.0
-    ax.axvspan(0, 100, color=OI_ORANGE, alpha=0.16, label="Flash [0,100) ms")
+    ax.axvspan(0, flash_dur_ms, color=OI_ORANGE, alpha=0.16, label=f"Flash [0,{flash_dur_ms}) ms")
     for a in areas:
         ax.plot(t_rel, high_metrics["_grand_causal_hz"][a], color=area_cols[a], lw=1.7, label=a)
     ax.axhline(0.0, color="#555555", lw=0.7, ls="--")
@@ -548,15 +553,15 @@ def generate_mid_r2_v0_to_v3_figures(
         t_lo = [m - high_metrics["areas"][a]["t20_ms"]["ci95_low"] for a, m in zip(areas, t_m)]
         t_hi = [high_metrics["areas"][a]["t20_ms"]["ci95_high"] - m for a, m in zip(areas, t_m)]
         ax.bar(x, t_m, width=0.58, yerr=[t_lo, t_hi], capsize=3, color=[area_cols[a] for a in areas], edgecolor="white")
-        for xi, m in zip(x, t_m):
-            ax.text(xi, m + 1.5, f"{m:.1f}", ha="center", va="bottom", fontsize=7.5, fontweight="bold")
+        for xi, m, hi in zip(x, t_m, t_hi):
+            ax.text(xi, m + hi + 1.0, f"{m:.1f}", ha="center", va="bottom", fontsize=7.5, fontweight="bold")
     ax.set_xticks(x)
     ax.set_xticklabels(areas, fontsize=8.5, fontweight="bold")
     ax.set_ylabel("Cumulative t₂₀ latency (ms, 95% t₉ CI)", fontsize=9)
     ax.set_title("C. Ascending latency V1→V4→TEO→FEF→PFC", fontsize=9.8, fontweight="bold")
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    p3 = fig_dir / "mid_r2_v3_atlas.png"
+    p3 = fig_dir / f"{fig_prefix}_v3_atlas.png"
     fig.savefig(p3, dpi=250)
     plt.close(fig)
     paths["V3"] = str(p3)
@@ -571,6 +576,9 @@ def run_mid_r2_qualification(
     fig_dir: Path | None = None,
     out_json: Path | None = None,
     owner_authorized_mid_r2: bool = False,
+    fig_prefix: str = "mid_r2",
+    schema_version: str = "v1",
+    parent_commit: str = "3fbcdfe6",
 ) -> dict[str, Any]:
     import jax
     import jaxfne
@@ -717,10 +725,10 @@ def run_mid_r2_qualification(
     )
 
     receipt: dict[str, Any] = {
-        "schema": "techtree_mid_r2_flash_v1",
+        "schema": f"techtree_mid_r2_flash_{schema_version}",
         "tier": "mid",
         "rung": "R2_flash",
-        "parent_commit": "3fbcdfe6",
+        "parent_commit": parent_commit,
         "areas": areas,
         "n_neurons": int(net.n_neurons),
         "eph_kernel_pairs": int(len(net.eph_kernel["src"])),
@@ -805,7 +813,17 @@ def run_mid_r2_qualification(
         out_json.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
 
     if fig_dir is not None and trial_v2 is not None:
-        fig_paths = generate_mid_r2_v0_to_v3_figures(net, spont_v1, trial_v2, high_m, low_m, receipt, fig_dir)
+        fig_paths = generate_mid_r2_v0_to_v3_figures(
+            net,
+            spont_v1,
+            trial_v2,
+            high_m,
+            low_m,
+            receipt,
+            fig_dir,
+            fig_prefix=fig_prefix,
+            flash_dur_ms=int(params.flash_duration_steps * 20),
+        )
         receipt["visualization"] = fig_paths
         receipt["gates"]["MR2-G6_visualizations_generated"] = True
 

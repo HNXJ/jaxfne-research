@@ -15,14 +15,18 @@ from jomission.omission_techtree.adexeph_tfne import (
     verify_alpha0_bitwise_parity,
 )
 from jomission.omission_techtree.lite_r2_flash import LiteR2Params
+from jomission.omission_techtree.mid_r1_fixation import MID_R1_DEV_SEEDS_10
 from jomission.omission_techtree.mid_r2_flash import (
     MID_R2_DEV_SEEDS_10,
+    MID_R2_V2_DEV_SEEDS_10,
+    MID_R2_V2_PARAMS,
     _paired_mid_flash_metrics,
     run_mid_r2_qualification,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
 RECEIPT = ROOT / "works" / "fixation-oglo" / "data" / "techtree_mid_r2_flash_v1.json"
+RECEIPT_V2 = ROOT / "works" / "fixation-oglo" / "data" / "techtree_mid_r2_flash_v2.json"
 FIG_DIR = ROOT / "docs" / "subprojects" / "omission-techtree" / "figures"
 
 
@@ -114,6 +118,53 @@ def test_mid_r2_receipt_and_figures():
         "mid_r2_v1_spont_raster.png",
         "mid_r2_v2_closed_loop.png",
         "mid_r2_v3_atlas.png",
+    ):
+        p = FIG_DIR / fn
+        assert p.exists() and p.stat().st_size > 10_000, f"Missing figure: {p}"
+
+
+def test_mid_r2_v2_seed_firewall_and_params():
+    assert MID_R2_V2_DEV_SEEDS_10 == [15121, 15122, 15123, 15124, 15125, 15126, 15137, 15138, 15139, 15140]
+    assert len(set(MID_R2_V2_DEV_SEEDS_10)) == 10
+    assert validate_techtree_seeds(MID_R2_V2_DEV_SEEDS_10, "mid") == MID_R2_V2_DEV_SEEDS_10
+    assert set(MID_R2_V2_DEV_SEEDS_10).isdisjoint(MID_R1_DEV_SEEDS_10)
+    assert set(MID_R2_V2_DEV_SEEDS_10).isdisjoint(MID_R2_DEV_SEEDS_10)
+    assert set(MID_R2_V2_DEV_SEEDS_10).isdisjoint({15135, 15136})
+    assert set(MID_R2_V2_DEV_SEEDS_10).isdisjoint(range(15127, 15135))
+    assert MID_R2_V2_PARAMS.flash_duration_steps == 3
+
+
+def test_mid_r2_v2_receipt_and_figures():
+    if not RECEIPT_V2.exists():
+        pytest.skip("Mid R2 v2 receipt not yet generated")
+    d = json.loads(RECEIPT_V2.read_text(encoding="utf-8"))
+    assert d["schema"] == "techtree_mid_r2_flash_v2"
+    assert d["tier"] == "mid"
+    assert d["areas"] == ["V1", "V4", "TEO", "FEF", "PFC"]
+    assert d["n_neurons"] == 225
+    assert d["params"]["flash_duration_steps"] == 3
+    assert d["eph_cross_area_edges"] == 0
+    assert d["empirical_omission_data_accessed"] is False
+    assert d["all_finite"] is True
+    assert d["passed"] is True
+    for k in (
+        "MR2-G1_frozen_parity_and_preflash_zero",
+        "MR2-G2_physiological_admissibility_and_recovery",
+        "MR2-G3_fixation_preservation",
+        "MR2-G4_propagation_latency_monotonicity",
+        "MR2-G4a_evoked_propagation",
+        "MR2-G4b_ascending_latency",
+        "MR2-G4c_contrast_monotonicity",
+        "MR2-G5_ephaptic_dt_and_determinism",
+        "MR2-G6_visualizations_generated",
+    ):
+        assert d["gates"][k] is True
+    assert d["repeat_run_check"]["max_rel_diff"] <= 0.01
+    for fn in (
+        "mid_r2_v2_v0_schematic.png",
+        "mid_r2_v2_v1_spont_raster.png",
+        "mid_r2_v2_v2_closed_loop.png",
+        "mid_r2_v2_v3_atlas.png",
     ):
         p = FIG_DIR / fn
         assert p.exists() and p.stat().st_size > 10_000, f"Missing figure: {p}"
