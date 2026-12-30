@@ -341,7 +341,111 @@ def fig8(out: Path) -> None:
     save(fig, out, "fig8_mouse_counts.png")
 
 
-FIGURES = {"fig1": fig1, "fig2": fig2, "fig4": fig4, "fig5": fig5, "fig6": fig6, "fig7": fig7, "fig8": fig8}
+MEDIA = {"uniform": ("Same conductor above the pia", GREY), "csf": ("Fluid above the pia", BLUE), "layer": ("1 mm of fluid under an insulator", GREEN)}
+MARK = {"lsa": "s", "point": "o"}
+
+
+def mark(ax: Any, x: float, s: Any, colour: str, op: str, shape: str | None = None) -> None:
+    """Mean and 95% interval; filled for the line source, open for the softened point."""
+    ax.errorbar(x, s["mean"], yerr=[[s["mean"] - s["lo"]], [s["hi"] - s["mean"]]], fmt=shape or MARK[op], ms=3.8, color=colour, mfc=colour if op == "lsa" else "w", mew=0.9, capsize=1.6, lw=0.9)
+
+
+def electrode_key() -> list[Any]:
+    return [plt.Line2D([], [], marker=MARK[o], ls="", color="k", mfc="k" if o == "lsa" else "w", label=n) for o, n in OPERATOR.items()]
+
+
+def fig9(out: Path) -> None:
+    a, b = load("lansa_p28_surface_and_effects_v1.json")["table"]["base"], load("lansa_p29_fluid_thickness_and_counts_v1.json")
+    refs = {"none": "None", "pia": "Above\nthe pia", "shank": "Along\nthe shank", "bipolar": "Bipolar", "csd": "CSD"}
+    fig, axs = plt.subplots(2, 2, figsize=(7.6, 5.4), layout="constrained", width_ratios=(1.5, 1), sharey=True)
+    for row, (score, name, band) in enumerate((("r_ab", RAB, "Alpha/beta"), ("r_gm40", RGM, "Gamma"))):
+        ax = axs[row, 0]
+        ax.axhline(0, color="k", lw=0.7)
+        ax.axvline(2.5, color=GREY, lw=0.7, ls=":")
+        for x, ref in enumerate(refs):
+            for i, (m, (_, colour)) in enumerate(MEDIA.items()):
+                for j, op in enumerate(OPERATOR):
+                    mark(ax, x + 0.26 * (i - 1) + 0.10 * (j - 0.5), a[f"{m}/network/{op}/{ref}"][score], colour, op)
+        ax.set_xticks(range(len(refs)), refs.values(), fontsize=8)
+        ax.set_ylabel(name)
+        label(ax, "AC"[row], f"{band}, by reference")
+        ax = axs[row, 1]
+        ax.axhline(0, color="k", lw=0.7)
+        mm = b["thickness_mm"]
+        for ref, colour in (("none", "k"), ("shank", RED)):
+            for j, op in enumerate(OPERATOR):
+                q = [b["table"]["base"][f"{'layer' if t == 1 else f'fluid{t:g}'}/network/{op}/{ref}"][score] for t in mm]
+                x = np.arange(len(mm)) + 0.12 * (j - 0.5) + (0.05 if ref == "shank" else -0.05)
+                ax.plot(x, [v["mean"] for v in q], color=colour, lw=0.9, ls="-" if op == "lsa" else ":")
+                for u, v in zip(x, q):
+                    mark(ax, u, v, colour, op)
+        ax.set_xticks(range(len(mm)), [f"{t:g}" for t in mm])
+        ax.set_xlabel("Thickness of the fluid (mm)")
+        label(ax, "BD"[row], f"{band}, by fluid thickness")
+    axs[0, 0].set_ylim(-0.5, 1.02)
+    axs[1, 1].text(0.1, 0.92, "No reference", fontsize=8)
+    axs[1, 1].text(2.2, 0.0, "Along the shank", fontsize=8, color=RED, va="bottom")
+    hand = [plt.Line2D([], [], marker="s", ls="", color=c, label=n) for n, c in MEDIA.values()] + electrode_key()
+    fig.legend(handles=hand, loc="outside lower center", ncols=3, frameon=False, fontsize=8)
+    save(fig, out, "fig9_reference_and_surface.png")
+
+
+CIRCUITS = {"base": "Unchanged", "equal_counts": "Equal cell\nnumbers", "same_dendrites": "Uniform\ndendrites", "one_type": "Inhibitory\ntypes alike", "mouse": "Mouse\ncounts"}
+
+
+def fig10(out: Path) -> None:
+    import run_lansa_p20_passive_geometry as p20
+    import run_lansa_p30_band_contrast as p30
+
+    d = load("lansa_p30_band_contrast_v1.json")
+    maps = [np.load(RES / "p30" / f"seed{s}_maps.npz") for s in d["seeds"]]
+    centred = lambda v: v - v.mean()
+    views = (("uniform/network/lsa/none", "No reference", "-"), ("uniform/network/lsa/pia", "Above the pia", "--"), ("csf/network/lsa/shank", "Shank, fluid", ":"))
+    fig = plt.figure(figsize=(7.6, 5.8), layout="constrained")
+    grid = fig.add_gridspec(2, 3)
+    ax, bx, cx = (fig.add_subplot(grid[0, i]) for i in range(3))
+    for view, name, ls in views:
+        ab, gm = (np.array([centred(p30.bands(np.log10(m[f"base/{view}"]))[k]) for m in maps]).mean(axis=0) for k in (0, 1))
+        ax.plot(ab, p20.CHANNELS, color="#d08c2f", ls=ls, lw=1.4)
+        ax.plot(gm, p20.CHANNELS, color="#8c6bb1", ls=ls, lw=1.4)
+        bx.plot(centred(ab - gm), p20.CHANNELS, color=RED, ls=ls, lw=1.4, label=name)
+    for arm, colour in (("base", RED), ("equal_counts", BLUE), ("same_dendrites", GREEN), ("mouse", GREY)):
+        v = np.array([centred(np.subtract(*p30.bands(np.log10(m[f"{arm}/uniform/network/lsa/none"])))) for m in maps]).mean(axis=0)
+        cx.plot(v, p20.CHANNELS, color=colour, lw=1.4, label=CIRCUITS[arm].replace("\n", " "))
+    for x in (bx, cx):
+        x.plot(centred(p30.TEMPLATE_DIFF), p20.CHANNELS, color="k", lw=1.8, label="Recordings")
+    for x, letter, title in ((ax, "A", "Each band"), (bx, "B", "Difference of the bands"), (cx, "C", "Difference, no reference")):
+        x.axvline(0, color="k", lw=0.6)
+        for b in BORDERS:
+            x.axhline(b, color="0.7", lw=0.6, ls="--")
+        x.set(ylim=(0.425, -0.625), yticks=[-0.6, -0.3, 0, 0.3], xlabel="Log10 power, mean removed")
+        label(x, letter, title)
+    ax.set_ylabel("Depth (share of thickness, L4 = 0)")
+    ax.legend(handles=[plt.Line2D([], [], color=c, lw=1.6, label=n) for c, n in (("#d08c2f", "Alpha/beta"), ("#8c6bb1", "Gamma"))], frameon=False, fontsize=7, loc="upper left", bbox_to_anchor=(0, -0.2), ncols=2, handlelength=1.2)
+    for x in (bx, cx):
+        x.legend(frameon=False, fontsize=7, loc="upper left", bbox_to_anchor=(-0.1, -0.2), ncols=2, handlelength=1.6, columnspacing=0.8)
+    shapes = {"none": "s", "pia": "^", "shank": "D"}
+    low = grid[1, :].subgridspec(1, 2)
+    for x, letter, key, name, title in ((fig.add_subplot(low[0]), "D", "contrast", "Match of the difference ($r$)", "Shape of the difference"),
+                                        (fig.add_subplot(low[1]), "E", "slope", "Slope of the difference", "Size of the difference")):
+        x.axhline(0, color="k", lw=0.7)
+        if key == "slope":
+            x.axhline(d["template_slope"], color="k", lw=1, ls="--")
+            x.text(4.5, d["template_slope"] + 0.008, "recordings", fontsize=7.5, ha="right")
+        for i, arm in enumerate(CIRCUITS):
+            for j, view in enumerate(p30.VIEWS):
+                m, ref = view.split("/")
+                mark(x, i + 0.13 * (j - 2.5), d["table"][arm][f"{m}/network/lsa/{ref}"][key], MEDIA[m][1], "lsa", shapes[ref])
+        x.set_xticks(range(len(CIRCUITS)), CIRCUITS.values(), fontsize=7.5)
+        x.set_ylabel(name)
+        label(x, letter, title)
+    hand = [plt.Line2D([], [], marker=s, ls="", color="k", label=n) for s, n in (("s", "No reference"), ("^", "Above the pia"), ("D", "Along the shank"))]
+    hand += [plt.Line2D([], [], lw=3, color=MEDIA[m][1], label=MEDIA[m][0]) for m in p30.MEDIA]
+    fig.legend(handles=hand, loc="outside lower center", ncols=5, frameon=False, fontsize=7.5, columnspacing=1.2)
+    save(fig, out, "fig10_band_difference.png")
+
+
+FIGURES = {"fig1": fig1, "fig2": fig2, "fig4": fig4, "fig5": fig5, "fig6": fig6, "fig7": fig7, "fig8": fig8, "fig9": fig9, "fig10": fig10}
 
 
 def main() -> int:
