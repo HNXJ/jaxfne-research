@@ -164,14 +164,14 @@ def generate_mid_r4_v0_to_v3_figures(
                      arrowprops=dict(arrowstyle="->", color=OI_GREEN, lw=1.4))
         ax0.annotate("", xy=(area_x[ai] + 0.40, layer_y["D"]), xytext=(area_x[ai + 1] - 0.40, layer_y["D"]),
                      arrowprops=dict(arrowstyle="->", color=OI_ORANGE, lw=1.1, ls="--"))
-    ax0.annotate("A:(0,1) / B:(2,3)\n+220 pA", xy=(area_x[0] - 0.40, layer_y["M"]), xytext=(-0.52, layer_y["M"] + 0.85),
-                 fontsize=7.0, color=OI_VERMILION, fontweight="bold",
+    ax0.annotate("A:(0,1) / B:(2,3)\n+220 pA", xy=(area_x[0] - 0.40, layer_y["M"]), xytext=(-0.54, layer_y["S"] + 0.12),
+                 fontsize=6.8, color=OI_VERMILION, fontweight="bold",
                  arrowprops=dict(arrowstyle="->", color=OI_VERMILION, lw=1.2))
     # Contextual surprise feedback PFC(S) -> V4(S) (frozen Lite R4 rule)
     ax0.annotate(
         f"e_prev (g_fb={params.g_fb:.2f})",
         xy=(area_x[1], layer_y["S"] + 0.27),
-        xytext=(area_x[4], layer_y["S"] + 0.27),
+        xytext=(area_x[4], layer_y["S"] + 0.34),
         ha="center",
         va="bottom",
         fontsize=6.8,
@@ -327,7 +327,8 @@ def generate_mid_r4_v0_to_v3_figures(
     ax.set_xticklabels(arm_lbls)
     ax.set_ylabel("Evoked contrast Δrate (Hz, mean ± SE)")
     ax.set_title("C. Causal Ablations (LO vs GO)", fontsize=10, fontweight="bold")
-    ax.legend(loc="upper right", fontsize=8, frameon=True)
+    ax.set_ylim(top=4.35)
+    ax.legend(loc="upper left", fontsize=8, ncol=2, frameon=True)
 
     fig.suptitle(f"V3: Mid R4 5-Area GLO Atlas (passed = {receipt['passed']}, seeds = {receipt['seeds'][0]}..{receipt['seeds'][-1]})", fontsize=11, fontweight="bold")
     fig.tight_layout(rect=[0, 0, 1, 0.94])
@@ -685,7 +686,7 @@ def run_mid_r4_qualification(
         "passed": False,
     }
 
-    # Receipt-before-plot persistence so plotting failures never lose simulation output.
+    # Receipt-before-plot persistence (initial snapshot before V0-V3 render), then final update.
     if out_json is not None:
         out_json.parent.mkdir(parents=True, exist_ok=True)
         out_json.write_text(json.dumps(receipt, indent=2))
@@ -716,6 +717,7 @@ def run_mid_r4_qualification(
             params=params,
             record_trace=True,
         )
+        receipt["passed"] = bool(all(k == "MR4-G6_visualizations_generated" or v for k, v in receipt["gates"].items()))
         vpaths = generate_mid_r4_v0_to_v3_figures(
             net, params, fig_dir, receipt, spont, tr_as, tr_bs, fig_prefix=fig_prefix
         )
