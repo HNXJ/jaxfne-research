@@ -11,11 +11,13 @@ from jomission.omission_techtree.lite_r7_dms import (
     DMS_QUAL_COND_NAMES,
     DMS_QUAL_CONDITIONS,
     DMS_QUAL_DT005_COND_NAMES,
+    DMS_V2_PARAMS,
     DMSParams,
     DMSState,
     build_dms_schedule,
     dms_step,
     run_lite_r7_qualification,
+    run_lite_r7_v2_qualification,
     validate_r7_dev_seeds,
 )
 
@@ -129,3 +131,46 @@ def test_qualification_runner_fail_closed_guards() -> None:
         run_lite_r7_qualification(owner_authorized_r7=False)
     with pytest.raises(RuntimeError, match="omission current"):
         run_lite_r7_qualification(dms_params=DMSParams(g_om_pA=1.0), owner_authorized_r7=True)
+    with pytest.raises(RuntimeError, match="owner_authorized_r7_v2"):
+        run_lite_r7_v2_qualification(owner_authorized_r7_v2=False)
+
+
+def test_schmitt_catches_smooth_ramp_and_preserves_nostim_and_equivariance() -> None:
+    # Smooth ramp that rises past 0.40 with per-step dy < 0.32 (missed by diff, caught by schmitt)
+    tr = np.full((60, 4), 4.0, dtype=np.float64)
+    tr[10, 0] = 16.0
+    tr[11, 0] = 16.0
+    tr[12, 0] = 16.0
+    tr[13, 0] = 18.0
+    tr[14, 0] = 18.0
+    st_diff = DMSState.zeros(DMSParams(onset_mode="diff"))
+    st_sch = DMSState.zeros(DMS_V2_PARAMS)
+    u_diff = []
+    u_sch = []
+    for t in range(60):
+        _, _, _, ud = dms_step(st_diff, tr[t], params=DMSParams(onset_mode="diff"))
+        _, _, _, us = dms_step(st_sch, tr[t], params=DMS_V2_PARAMS)
+        u_diff.append(float(np.sum(ud)))
+        u_sch.append(float(np.sum(us)))
+    assert sum(u_diff) == 0.0
+    assert sum(u_sch) == 1.0
+    assert st_sch.m_wm[0] > 0.70
+
+    # NoStim exact zero fixed point under schmitt
+    ns = np.full((120, 4), 4.0, dtype=np.float64)
+    st_ns = DMSState.zeros(DMS_V2_PARAMS)
+    for t in range(120):
+        m, dm, dn, u = dms_step(st_ns, ns[t], params=DMS_V2_PARAMS)
+        assert np.all(m == 0.0) and dm == 0.0 and dn == 0.0 and np.all(u == 0.0)
+
+    # Channel permutation equivariance under schmitt
+    perm = [2, 0, 3, 1]
+    tr_p = tr[:, perm]
+    st_a = DMSState.zeros(DMS_V2_PARAMS)
+    st_b = DMSState.zeros(DMS_V2_PARAMS)
+    for t in range(60):
+        ma, dma, dna, _ = dms_step(st_a, tr[t], params=DMS_V2_PARAMS)
+        mb, dmb, dnb, _ = dms_step(st_b, tr_p[t], params=DMS_V2_PARAMS)
+        np.testing.assert_allclose(mb, ma[perm], atol=1e-12)
+        np.testing.assert_allclose(dmb, dma, atol=1e-12)
+        np.testing.assert_allclose(dnb, dna, atol=1e-12)
