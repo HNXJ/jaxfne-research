@@ -34,7 +34,7 @@ Each cortical area spans `S` (superficial L2/3), `M` (middle L4), and `D` (deep 
 | Rung | Task | Core Requirement | Status | Spec / Receipt |
 |---:|---|---|---|---|
 | **R1** | `fixation task` | Zero-shot 5-area closed-loop 2D fixation (`LiteR1Params` frozen, `dt = 0.1 ms`), `alpha = 0` bitwise parity, `V0–V3` | **QUALIFIED (6/6 PASS, `10/10`, `err=0.4560`, critic `ACCEPT` 97/100)** | [`SPEC_MID_R1_FIXATION.md`](SPEC_MID_R1_FIXATION.md) · [`SYNTHESIS_MID_R1_FIXATION.md`](SYNTHESIS_MID_R1_FIXATION.md) |
-| **R2** | `fixation flash` | Fixation + ascending luminance flash transient `V1→V4→TEO→FEF→PFC` | `NEXT` | — |
+| **R2** | `fixation flash` | Fixation + ascending luminance flash transient `V1→V4→TEO→FEF→PFC` | **`PARTIAL_NEGATIVE` (`v1`, 5/6 PASS, `PFC tail=-5.04 Hz`; `v2` in progress)** | [`SPEC_MID_R2_FLASH.md`](SPEC_MID_R2_FLASH.md) · [`SYNTHESIS_MID_R2_FLASH.md`](SYNTHESIS_MID_R2_FLASH.md) |
 
 ## 4. Shared Invariants
 

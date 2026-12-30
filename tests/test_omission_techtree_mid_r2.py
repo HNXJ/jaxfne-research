@@ -87,10 +87,10 @@ def test_mid_r2_receipt_and_figures():
     assert d["eph_cross_area_edges"] == 0
     assert d["empirical_omission_data_accessed"] is False
     assert d["all_finite"] is True
-    assert d["passed"] is True
+    assert d["passed"] is False
+    assert d["gates"]["MR2-G2_physiological_admissibility_and_recovery"] is False
     for k in (
         "MR2-G1_frozen_parity_and_preflash_zero",
-        "MR2-G2_physiological_admissibility_and_recovery",
         "MR2-G3_fixation_preservation",
         "MR2-G4_propagation_latency_monotonicity",
         "MR2-G4a_evoked_propagation",
