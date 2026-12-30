@@ -48,6 +48,7 @@ from jomission.omission_techtree.lite_r5_oglo import (
 from jomission.omission_techtree.mid_r2_flash import MID_AREA_COLORS
 
 MID_R5_DEV_SEEDS_10: list[int] = list(range(15201, 15211))
+MID_R5_V2_DEV_SEEDS_20: list[int] = list(range(15211, 15231))
 MID_R5_PARAMS: LiteR5Params = LiteR5Params()
 
 
@@ -348,6 +349,8 @@ def run_mid_r5_qualification(
     n_dt005_seeds: int = 3,
     fig_prefix: str = "mid_r5",
     parent_commit: str = "a0eb6571",
+    schema_name: str = "techtree_mid_r5_oglo_v1",
+    parent_negative_receipt: str | None = None,
 ) -> dict[str, Any]:
     """Execute Tier 2 Mid R5 continuous non-reset OGLO qualification and evaluate MR5-G1..MR5-G6."""
     if not owner_authorized_mid_r5:
@@ -606,11 +609,12 @@ def run_mid_r5_qualification(
 
     p4 = params.r4
     receipt: dict[str, Any] = {
-        "schema": "techtree_mid_r5_oglo_v1",
+        "schema": schema_name,
         "tier": "mid",
         "rung": "R5_fixation_oglo",
         "mechanism": "frozen_lite_r5_v9_sSTD_plus_hebbian_T_plus_resonator_cent_sveto",
         "parent_commit": parent_commit,
+        **({"parent_negative_receipt": parent_negative_receipt} if parent_negative_receipt else {}),
         "areas": list(net.areas),
         "n_neurons": int(net.n_neurons),
         "eph_kernel_pairs": int(net.eph_kernel["src"].size),

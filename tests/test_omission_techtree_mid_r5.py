@@ -8,6 +8,7 @@ from jomission.omission_techtree.lite_r5_oglo import LiteR5Params
 from jomission.omission_techtree.mid_r5_oglo import (
     MID_R5_DEV_SEEDS_10,
     MID_R5_PARAMS,
+    MID_R5_V2_DEV_SEEDS_20,
     run_mid_r5_qualification,
 )
 
@@ -42,6 +43,14 @@ def test_mid_r5_seed_firewall() -> None:
         | {15135, 15136, 15191, 15192}  # diagnostic
     )
     assert mid_r5.isdisjoint(used)
+
+
+def test_mid_r5_v2_seeds_disjoint() -> None:
+    mid_r5_v2 = set(MID_R5_V2_DEV_SEEDS_20)
+    assert len(mid_r5_v2) == 20
+    assert MID_R5_V2_DEV_SEEDS_20 == list(range(15211, 15231))
+    prior = set(MID_R5_DEV_SEEDS_10) | set(range(15101, 15181)) | {15191, 15192}
+    assert mid_r5_v2.isdisjoint(prior)
 
 
 def test_mid_r5_network_shape() -> None:
