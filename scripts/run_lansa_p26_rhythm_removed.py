@@ -28,6 +28,8 @@ DT = 0.2
 CUTS = {"base": (), "loop_open": (("M_E", "M_PV"),), "no_middle_e": (("M_E", "M_PV"), ("M_E", "M_E"))}
 EDGE_KEYS = ("edge_pre", "edge_post", "edge_weight_nS", "edge_receptor", "edge_delay_steps")
 GRADIENTS = ("r_ab", "r_gm40")
+SOURCES = ("network", "self")
+PRESENT = 5.0  # power of the spike count over that of independent cells
 SCORES = (*GRADIENTS, "ssim_100", *p25.V1_ALONE, "r_ab_no_band")
 
 
@@ -50,6 +52,21 @@ def scores(m):
     return {**p21.score(m), "r_ab_no_band": float(np.corrcoef(z[:, k].mean(axis=1), p20.PROTO[:, k].mean(axis=1))[0, 1])}
 
 
+def observe(sp, q, seed):
+    """Maps per source and operator as in P25, and the absolute field power, both as means over probes."""
+    maps = p21.cell_sums(p22.geometry(sp, seed), q, depth=p22.DEPTH, cap=True, length_scale=1.0)
+    maps = {(s, o): maps[(s, o, "pia")] for s in SOURCES for o in p20.OPERATORS}
+    return {k: (v / v.max(axis=1, keepdims=True)).mean(axis=0) for k, v in maps.items()}, {k: v.mean(axis=0) for k, v in maps.items()}
+
+
+def band_over_flanks(p):
+    """Field power at 20 to 28 Hz over its flanks, per layer."""
+    f = p20.FREQS
+    band, flanks = (f >= 20) & (f <= 28), ((f >= 10) & (f <= 15)) | ((f >= 35) & (f <= 45))
+    layers = {"superficial": p20.SUP, "middle": ~(p20.SUP | p20.DEEP), "deep": p20.DEEP}
+    return {k: float(p[m][:, band].mean() / p[m][:, flanks].mean()) for k, m in layers.items()}
+
+
 def run_seed(seed, smoke):
     import jax
     import jaxfne
@@ -65,14 +82,17 @@ def run_seed(seed, smoke):
     sha = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
     base = p25.p24.build_base(seed)[0]
     res = {"seed": seed, "commit": sha, "jaxfne": jaxfne.__version__, "backend": jax.default_backend(), "arms": {}}
+    kept = {}
     for arm, pairs in CUTS.items():
         sp = cut(base, pairs)
         hz = p25.calibrate(sp, DT, 1 if smoke else 8)
         cur, rates, spikes = p21.simulate(sp, hz, seed, DT, duration_ms=2000 if smoke else 5000)
-        maps = p25.observe(sp, p21.taper_spectra(cur), seed)
+        maps, power = observe(sp, p21.taper_spectra(cur), seed)
+        kept.update({f"{arm}/{s}/{o}": m.astype(np.float32) for (s, o), m in maps.items()})
         res["arms"][arm] = {"n_edges": int(sp["edge_pre"].size), "drive_hz": hz, "rates_hz": rates,
                             "spikes": {p: rhythm.count_spectrum(spikes[:, sl], DT).round(4).tolist() for p, sl in sp["pop_slices"].items()},
-                            "scores": {o: scores(m) for o, m in maps.items()}}
+                            "scores": {o: scores(maps[("network", o)]) for o in p20.OPERATORS}, "scores_self": {o: scores(maps[("self", o)]) for o in p20.OPERATORS},
+                            "field_band_over_flanks": {f"{s}/{o}": band_over_flanks(p) for (s, o), p in power.items()}}
         print(f"seed {seed} {arm} done", flush=True)
         del cur, spikes
         _JIT_SCAN_P1_CACHE.clear()
@@ -81,6 +101,7 @@ def run_seed(seed, smoke):
     if smoke:
         return
     OUT_DIR.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(OUT_DIR / f"seed{seed}_maps.npz", **kept)
     tmp = OUT_DIR / f"seed{seed}.tmp"
     tmp.write_text(json.dumps(res) + "\n", encoding="utf-8")
     tmp.rename(OUT_DIR / f"seed{seed}.json")
@@ -88,8 +109,8 @@ def run_seed(seed, smoke):
 
 def analyse(runs):
     """Tables and verdicts R1 to R4 from the stored seeds."""
-    def vals(arm, op, k):
-        return np.array([r["arms"][arm]["scores"][op][k] for r in runs])
+    def vals(arm, op, k, src="scores"):
+        return np.array([r["arms"][arm][src][op][k] for r in runs])
 
     ops, cuts = tuple(p20.OPERATORS), tuple(a for a in CUTS if a != "base")
     power = {a: np.array([np.mean(np.asarray(r["arms"][a]["spikes"]["M_E"])[rhythm.BAND]) for r in runs]) for a in CUTS}
@@ -107,13 +128,18 @@ def analyse(runs):
             said.append("within the limit")
         return " and ".join(said) or "not settled"
 
-    present = bool((power["base"] > 5).all())
-    removed = {a: present and bool((power[a] <= 0.2 * power["base"]).all()) for a in cuts}
+    present = bool((power["base"] > PRESENT).all())
+    shown = {a: {k: all(table[a][o][k]["lo"] > 0 for o in ops) for k in GRADIENTS} for a in CUTS}
+    removed = {a: present and bool((power[a] <= np.minimum(0.2 * power["base"], PRESENT)).all()) for a in cuts}
     verdict = {"R1": {"base": "present" if present else "not present", **{a: "removed" if removed[a] else "not removed" for a in cuts}},
-               "R2": {a: {k: ("present" if all(table[a][o][k]["lo"] > 0 for o in ops) else "not shown") if removed[a] else "not answered" for k in GRADIENTS} for a in cuts},
+               "R2": {a: {k: ("present" if shown[a][k] else "not shown") if removed[a] and shown["base"][k] else "not answered" for k in GRADIENTS} for a in cuts},
                "R3": {a: {k: reading(a, k) for k in GRADIENTS} for a in cuts},
-               "R4": {a: {g: round(rates[a][g] / v - 1, 4) for g, v in rates["base"].items() if abs(rates[a][g] - v) > 0.10 * v} for a in cuts}}
+               "R4": {a: {g: round(rates[a][g] / v - 1, 4) if v else None for g, v in rates["base"].items() if abs(rates[a][g] - v) > 0.10 * v} for a in cuts}}
     return {"verdict": verdict, "power_20_28_hz": {a: p25.summary(v) for a, v in power.items()}, "table": table, "change_from_base": change,
+            "table_self": {a: {o: {k: p25.summary(vals(a, o, k, "scores_self")) for k in SCORES} for o in ops} for a in CUTS},
+            "highest_10_30_hz": {a: {g: p25.summary([max(r["arms"][a]["spikes"][g][9:30]) for r in runs]) for g in rates["base"] if g.endswith("_E")} for a in CUTS},
+            "field_band_over_flanks": {a: {s: {lay: p25.summary([r["arms"][a]["field_band_over_flanks"][s][lay] for r in runs]) for lay in x} for s, x in runs[0]["arms"][a]["field_band_over_flanks"].items()} for a in CUTS},
+            "drive_hz": {a: {g: float(np.mean([r["arms"][a]["drive_hz"][g] for r in runs])) for g in runs[0]["arms"][a]["drive_hz"]} for a in CUTS},
             "p_holm": {f"{a}/{k}": v for (a, k), v in p_holm.items()}, "rates_hz": rates,
             "mean_spike_spectra": {a: {g: np.mean([r["arms"][a]["spikes"][g] for r in runs], axis=0).round(3).tolist() for g in rates["base"]} for a in CUTS}}
 

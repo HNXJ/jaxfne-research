@@ -30,15 +30,22 @@ Rhythm: power of the spike count of middle E cells at 20 to 28 Hz, divided by th
 
 | id | question | rule |
 |---|---|---|
-| R1 | Is the rhythm there, and does the cut remove it? | present in base if above 5 in every seed; removed if at least 80% lower than in base in every seed. If not removed, R2 is not answered for that cut |
-| R2 | Are the gradients present without the rhythm? | 95% t interval of `r_ab` and of `r_gm40` above zero with both operators, each gradient on its own |
+| R1 | Is the rhythm there, and does the cut remove it? | present in base if above 5 in every seed; removed if, in every seed, at least 80% lower than in base and not above 5. If not removed, R2 is not answered for that cut |
+| R2 | Are the gradients present without the rhythm? | a gradient counts as present if the 95% t interval of `r_ab` and of `r_gm40` lies above zero with both operators, each gradient on its own; not answered for a gradient that base does not have |
 | R3 | Does the cut change a gradient? | `r_ab` and `r_gm40`, cut minus base: "changed" if the 95% intervals exclude zero on the same side with both operators and the Holm-corrected p (four tests: two cuts, two gradients, line source) is below 0.05; "within the limit" if both 90% intervals lie within 0.10; both may hold; else "not settled" |
 | R4 | Do the rates match? | every cell group within 10% of base (mean over seeds); others are named |
 
-Reported without a rule: `ssim_100`; the scores against V1 alone; `r_ab` computed without 20 to 28 Hz; the spectra of all cell groups.
+Reported without a rule: `ssim_100`; the scores against V1 alone; `r_ab` computed without 20 to 28 Hz; the spectra of all cell groups; the highest value between 10 and 30 Hz in
+each E group, because a weaker or slower rhythm can remain; field power at 20 to 28 Hz over its flanks (10 to 15 and 35 to 45 Hz) in each layer; the scores of the same currents
+without cross-power between cells; and the drive.
 
-If a gradient is not shown without the rhythm, the paper says that this gradient depends on a rhythm of the network, and title, abstract and conclusions are changed to fit.
+If a gradient is not shown without the rhythm, the paper says that this gradient depends on the middle-layer loop that makes the rhythm, does not claim that it is independent of a rhythm, and
+its title, abstract and conclusions are changed to fit.
 No seed is repeated, dropped or added after its scores are seen, and every verdict is reported.
 
 Limits: the cut also removes the feedback that these connections give apart from the rhythm, so a change does not single out the rhythm as its cause. Presence of a gradient after
-the cut shows that the rhythm is not needed for it. Weaker, broader rhythms remain (below 20 Hz), and other loops are not tested.
+the cut shows that the rhythm is not needed for it. Weaker, broader rhythms remain (below 20 Hz; in the trials up to 10 times
+the independent level without E to PV connections), and other loops are not tested. `no_middle_e` also removes a current that the electrode sees, that of middle E cells onto middle E cells, and
+replaces it by external input, which is not part of the computed field; `loop_open` does not, because PV cells do not contribute to the field.
+
+An outside reviewer read this plan and the code before any scored run; the threshold of 5 in "removed", the condition on base in R2, the wording on what absence means and the added reports follow from that.
