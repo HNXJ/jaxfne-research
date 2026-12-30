@@ -33,6 +33,8 @@ CIRCUITS = ("base", "one_type", "kinetics_charge", "mouse", "both_kept", "layer_
 EFFECTS = {"same_dendrites": ("same_dendrites", "base"), "one_type": ("one_type", "base"), "kinetics_charge": ("kinetics_charge", "base"),
            "mouse": ("mouse", "base"), "layer": ("layer_lost", "both_kept")}
 SCORES = ("r_ab", "r_gm40", "ssim_100")
+V1_ALONE = ("r_ab_V1", "r_gm40_V1", "ssim_V1")  # reported without a rule
+ENGINE = ("0.5.17", "cpu")
 LIMIT = 0.10
 
 
@@ -66,7 +68,7 @@ def calibrate(sp, dt_ms, n_iters=8):
         spikes = np.asarray(sim["spikes"][500 * per_ms:])
         for p, sl in sp["pop_slices"].items():
             lay, ct = p.split("_")
-            rate, goal = float(np.count_nonzero(spikes[:, sl]) / (sl.stop - sl.start)), float(em.INDEPENDENT_RATE_TARGETS_HZ[(lay, ct)])
+            rate, goal = float(np.count_nonzero(spikes[:, sl]) / ((sl.stop - sl.start) * spikes.shape[0] * dt_ms * 1e-3)), float(em.INDEPENDENT_RATE_TARGETS_HZ[(lay, ct)])
             if ct != "SST":
                 hz[p] = float(np.clip(hz[p] * ((goal + 1.0) / (rate + 1.0)) ** 0.35, 0.0, 6000.0))
             elif rate < 5.0 and hz[p] < 1200.0:
@@ -94,6 +96,21 @@ def observe(sp, q, seed, uniform=False, one_type=False):
     return {o: (v / v.max(axis=1, keepdims=True)).mean(axis=0) for o in p20.OPERATORS for v in [maps[("network", o, "pia")]]}
 
 
+def code_sha256():
+    """One digest over this file and every loaded module of the repository."""
+    files = {pathlib.Path(f).resolve() for m in list(sys.modules.values()) if (f := getattr(m, "__file__", None))}
+    own = sorted(f.relative_to(ROOT).as_posix() for f in files | {pathlib.Path(__file__).resolve()} if f.suffix == ".py" and f.is_relative_to(ROOT))
+    return hashlib.sha256("".join(f"{f} {hashlib.sha256((ROOT / f).read_bytes()).hexdigest()}\n" for f in own).encode()).hexdigest()
+
+
+def uncoupled(sp, rates, seed):
+    """Map of uncoupled noise at the rates of the network, per operator, pial reference; for display only."""
+    spec, geo = p22.input_spectra(sp, rates, "base"), p22.geometry(sp, seed)
+    views = [p20.passive_maps({lay: {**g, "rho": np.hypot(g["x_mm"] - x, g["y_mm"] - y)} for lay, g in geo.items()}, spec, thickness=p22.DEPTH, cap=True)
+             for x, y in p21.PROBES]
+    return {o: np.mean([(v := m[(o, "pia")]) / v.max(axis=0, keepdims=True) for m in views], axis=0) for o in p20.OPERATORS}
+
+
 def run_seed(seed, smoke):
     import jax
     import jaxfne
@@ -104,10 +121,12 @@ def run_seed(seed, smoke):
         raise SystemExit("a scored seed runs in full; a smoke run uses another seed")
     if not smoke and (OUT_DIR / f"seed{seed}.json").exists():
         raise SystemExit(f"seed {seed} is finished and is not repeated")
+    if (jaxfne.__version__, jax.default_backend()) != ENGINE:
+        raise SystemExit(f"needs jaxfne {ENGINE[0]} on {ENGINE[1]}, found {jaxfne.__version__} on {jax.default_backend()}")
     t0 = time.time()
     sha = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
     res = {"seed": seed, "commit": sha, "jaxfne": jaxfne.__version__, "backend": jax.default_backend(),
-           "script_sha256": hashlib.sha256(pathlib.Path(__file__).read_bytes()).hexdigest(), "arms": {}}
+           "arms": {}}
     kept = {}
 
     def record(name, maps, **row):
@@ -126,10 +145,11 @@ def run_seed(seed, smoke):
             record(f"{arm}@{dt}", observe(sp, q, seed, one_type=arm == "one_type"), rates_hz=rates, drive_hz=hz, n_edges=int(sp["edge_pre"].size), **extra)
             if arm == "base":
                 record(f"same_dendrites@{dt}", observe(sp, q, seed, uniform=True))
+                record(f"uncoupled@{dt}", uncoupled(sp, rates, seed))
             del q
             _JIT_SCAN_P1_CACHE.clear()
             jax.clear_caches()
-    res["seconds"] = time.time() - t0
+    res["seconds"], res["code_sha256"] = time.time() - t0, code_sha256()
     if smoke:
         print(json.dumps({a: r.get("rates_hz") for a, r in res["arms"].items()}))
         return
@@ -168,12 +188,12 @@ def analyse(runs):
     ops, (coarse, fine) = tuple(p20.OPERATORS), STEPS
     table = {a: {o: {k: summary(vals(a, o, k)) for k in runs[0]["arms"][a]["scores"][o]} for o in ops} for a in runs[0]["arms"]}
     rates = {a: {g: float(np.mean([r["arms"][a]["rates_hz"][g] for r in runs])) for g in x["rates_hz"]} for a, x in runs[0]["arms"].items() if "rates_hz" in x}
-    off = {c: {g: round(rates[f"{c}@{fine}"][g] / v - 1, 4) for g, v in rates[f"{c}@{coarse}"].items() if abs(rates[f"{c}@{fine}"][g] / v - 1) > 0.10} for c in CIRCUITS}
+    off = {c: {g: round(rates[f"{c}@{fine}"][g] / v - 1, 4) if v else None for g, v in rates[f"{c}@{coarse}"].items() if abs(rates[f"{c}@{fine}"][g] - v) > 0.10 * v} for c in CIRCUITS}
     step = {o: {k: summary(vals(f"base@{fine}", o, k) - vals(f"base@{coarse}", o, k)) for k in SCORES} for o in ops}
     effect, change = {}, {}
     for name, (a, b) in EFFECTS.items():
-        d = {dt: {o: {k: vals(f"{a}@{dt}", o, k) - vals(f"{b}@{dt}", o, k) for k in SCORES} for o in ops} for dt in STEPS}
-        effect[name] = {str(dt): {o: {k: summary(d[dt][o][k]) for k in SCORES} for o in ops} for dt in STEPS}
+        d = {dt: {o: {k: vals(f"{a}@{dt}", o, k) - vals(f"{b}@{dt}", o, k) for k in (*SCORES, *V1_ALONE)} for o in ops} for dt in STEPS}
+        effect[name] = {str(dt): {o: {k: summary(d[dt][o][k]) for k in (*SCORES, *V1_ALONE)} for o in ops} for dt in STEPS}
         change[name] = {o: {k: summary(d[fine][o][k] - d[coarse][o][k]) for k in SCORES} for o in ops}
     p_holm = dict(zip(EFFECTS, map(float, p22.holm([effect[e][str(fine)][ops[0]]["r_gm40"]["p"] for e in EFFECTS]))))
     share = {dt: {b: summary([r["arms"][f"base@{dt}"]["pv_sst_share"]["lsa/pia"][b] for r in runs]) for b in ("theta", "ab")} for dt in STEPS}
@@ -192,8 +212,8 @@ def analyse(runs):
 
 def collect():
     runs = [json.loads((OUT_DIR / f"seed{s}.json").read_text(encoding="utf-8")) for s in SEEDS]
-    if len({(r["jaxfne"], r["backend"], r["script_sha256"]) for r in runs}) != 1:
-        raise SystemExit("the seeds were not run with one engine, processor and script")
+    if {(r["jaxfne"], r["backend"]) for r in runs} != {ENGINE} or len({r["code_sha256"] for r in runs}) != 1:
+        raise SystemExit("the seeds were not run with the declared engine and processor and one version of the code")
     out = analyse(runs)
     OUT_JSON.write_text(json.dumps({"study": "LANSA-P25-TimeStep", "spec": "docs/programme/SPEC_LANSA_P25_TIME_STEP_CORRECTED_DEPTH.md", "jaxfne": runs[0]["jaxfne"],
                                     "backend": runs[0]["backend"], "seeds": SEEDS, "steps_ms": STEPS, "limit": LIMIT, **out}, indent=1) + "\n", encoding="utf-8")

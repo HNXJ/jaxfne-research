@@ -22,7 +22,7 @@ def seeds(effect=-0.5, fine_effect=None, fine_base=0.0, fine_rate=1.0, share=(0.
             fine = dt == p25.STEPS[1]
             for arm in (*p25.CIRCUITS, "same_dendrites"):
                 g = 0.5 + fine * fine_base + (0 if arm in ("base", "both_kept") else fine_effect if fine else effect)
-                arms[f"{arm}@{dt}"] = {"scores": {o: {k: v + rng.normal(0, 0.01) for k, v in (("r_ab", 0.8), ("r_gm40", g), ("ssim_100", 0.3))} for o in ("lsa", "point")}}
+                arms[f"{arm}@{dt}"] = {"scores": {o: {k: v + rng.normal(0, 0.01) for k, v in (("r_ab", 0.8), ("r_gm40", g), ("ssim_100", 0.3), ("r_ab_V1", 0.8), ("r_gm40_V1", 0.7), ("ssim_V1", 0.4))} for o in ("lsa", "point")}}
                 if arm != "same_dendrites":
                     arms[f"{arm}@{dt}"]["rates_hz"] = {x: 5.0 * (fine_rate if fine else 1.0) for x in GROUPS}
             arms[f"base@{dt}"]["pv_sst_share"] = {"lsa/pia": {b: s + rng.normal(0, 0.01) for b, s in zip(("theta", "ab"), share)}}
@@ -81,3 +81,32 @@ def test_calibration_equals_the_one_of_p5_at_its_step() -> None:
     assert set(old) == set(new)
     for k, v in old.items():
         assert new[k] == pytest.approx(v, rel=1e-9), k
+
+
+@pytest.mark.parametrize("dt", p25.STEPS)
+def test_one_cell_keeps_its_times_at_both_steps(dt) -> None:
+    """Refractory time, passive decay and spike threshold of the engine do not depend on the step."""
+    import jax.numpy as jnp
+    from jaxfne import emitters_adex as ea
+
+    p = ea.make_adex_params(["E", "PV"])
+    v = w = jnp.zeros(2)
+    state, held = (v + 100.0, w, w), 0
+    state, spk = ea.adex_step(state, w, p, dt)
+    assert bool(spk.all())
+    while float(state[2].max()) > 0:
+        state, spk = ea.adex_step(state, w, p, dt)
+        held += 1
+    assert held * dt == pytest.approx(5.0)
+    pv = (jnp.full(2, -60.0), w, w)
+    for _ in range(int(round(20.0 / dt))):
+        pv, _ = ea.adex_step(pv, w, p, dt)
+    assert float(pv[0][1]) + 65.0 == pytest.approx(5.0 * np.exp(-1.0), rel=0.02)
+    below, at = (ea.adex_step((jnp.array([-40.0 + d, -47.5 + d]), w, w), jnp.zeros(2), p, 1e-9)[1] for d in (-0.01, 0.01))
+    assert not below.any() and at.all()
+
+
+def test_code_digest_covers_the_reused_modules(monkeypatch) -> None:
+    old = p25.code_sha256()
+    monkeypatch.delitem(sys.modules, "run_lansa_p22_corrected_circuit")
+    assert p25.code_sha256() != old

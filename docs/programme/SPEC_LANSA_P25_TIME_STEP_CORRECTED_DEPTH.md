@@ -41,15 +41,20 @@ Effects, on `r_gm40`: same_dendrites, one_type, kinetics_charge and mouse minus 
 A result that is both "within the limit" and "differs" is reported as both. T4 is the main question. No seed is repeated, dropped or added after its scores are seen, and
 every verdict is reported, whichever way it falls. If an effect is not shown at 0.05 ms, the paper says so beside that effect.
 
-Limits: 0.05 ms is a smaller step, not the limit of zero step; convergence order is not estimated. Other rows of P22 and P23 are not repeated.
+The scores against V1 alone (`r_ab_V1`, `r_gm40_V1`, `ssim_V1`) are reported for every effect without a rule: earlier series showed that V1's gamma
+profile does not follow the template, so the effects need not carry over.
+
+The ephaptic term uses the currents of the step before, and a synaptic jump is held for one step, so the ephaptic delay and the charge of a synapse
+(about 4% for 2 ms AMPA) shrink with the step. Both belong to what is tested. Limits: 0.05 ms is a smaller step, not the limit of zero step; convergence order is not estimated. Other rows of P22 and P23 are not repeated.
 
 ## Maps
 
 For each circuit and step the network map (pial reference, both operators, mean over probes, each frequency divided by its maximum over depth) is
-stored per seed. The means over seeds are for display; no rule uses them.
+stored per seed, with the map of uncoupled noise at the rates of the base circuit. The means over seeds are for display; no rule uses them.
 
 ## Running
 
 jaxfne 0.5.17 on a processor, as in P21 to P24, but on a Linux workstation; those series ran on a Mac. Both steps run on the same system. The base circuit
 at 0.2 ms is therefore also a repeat of P22 in new seeds on a second system: its scores are reported next to those of P22, without a rule. A trial on seed 1 (one calibration step, 1 s analysed) checks only that the code runs. A finished seed is
-saved and not repeated. Nothing is changed after the first scored seed.
+saved and not repeated. Nothing is changed after the first scored seed: a digest of the code is
+stored with each seed, and seeds with different digests are not collected.
