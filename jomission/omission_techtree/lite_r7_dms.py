@@ -67,16 +67,19 @@ DMS_DEV_SEEDS_8: list[int] = list(range(14421, 14429))
 DMS_PILOT_SEEDS_4: list[int] = [14135, 14136, 14137, 14138]
 RESERVED_R7_QUAL_RANGE: tuple[int, int] = (14441, 14460)
 RESERVED_R7_V2_QUAL_RANGE: tuple[int, int] = (14461, 14480)
+RESERVED_R7_V3_QUAL_RANGE: tuple[int, int] = (14481, 14500)
 LITE_R7_QUAL_SEEDS_20: list[int] = list(range(14441, 14461))
 LITE_R7_DT005_SEEDS_6: list[int] = list(range(14441, 14447))
 LITE_R7_V2_QUAL_SEEDS_20: list[int] = list(range(14461, 14481))
 LITE_R7_V2_DT005_SEEDS_6: list[int] = list(range(14461, 14467))
+LITE_R7_V3_QUAL_SEEDS_20: list[int] = list(range(14481, 14501))
+LITE_R7_V3_DT005_SEEDS_6: list[int] = list(range(14481, 14487))
 
 
 def validate_r7_dev_seeds(seeds: list[int]) -> list[int]:
     """Fail-closed seed guard protecting locked confirmatory and reserved R7 qualification seeds."""
     checked = validate_techtree_seeds(seeds, "lite")
-    for rlo, rhi in (RESERVED_R7_QUAL_RANGE, RESERVED_R7_V2_QUAL_RANGE):
+    for rlo, rhi in (RESERVED_R7_QUAL_RANGE, RESERVED_R7_V2_QUAL_RANGE, RESERVED_R7_V3_QUAL_RANGE):
         for sv in checked:
             if rlo <= sv <= rhi:
                 raise RuntimeError(f"Seed {sv} overlaps reserved R7 qualification range [{rlo}..{rhi}]")
@@ -108,14 +111,16 @@ class DMSParams:
     tail_steps: int = 35         # 700 ms post-test closed-loop readout tail
     choice_window_steps: int = 20 # 400 ms post-test readout window for delta_px & PFC(S)
     evoked_window_steps: int = 8  # 160 ms post-test evoked window for comparator
-    # Additive R7 v2 onset detector mode ("diff" preserves R7 v1 bit-for-bit)
+    # Additive R7 v2/v3 onset detector mode ("diff" preserves R7 v1 bit-for-bit; dwell_steps=1 preserves R7 v2)
     onset_mode: str = "diff"
     y_hi: float = 0.40
     y_lo: float = 0.10
+    dwell_steps: int = 1
     g_om_pA: float = 0.0
 
 
 DMS_V2_PARAMS: DMSParams = DMSParams(onset_mode="schmitt", y_hi=0.40, y_lo=0.10)
+DMS_V3_PARAMS: DMSParams = DMSParams(onset_mode="schmitt", y_hi=0.40, y_lo=0.10, dwell_steps=2)
 
 
 @dataclass
@@ -128,6 +133,7 @@ class DMSState:
     d_match: float
     d_nonmatch: float
     armed: np.ndarray | None = None
+    dwell_ctr: np.ndarray | None = None
 
     @classmethod
     def zeros(cls, params: DMSParams = DMSParams()) -> "DMSState":
@@ -140,6 +146,7 @@ class DMSState:
             d_match=0.0,
             d_nonmatch=0.0,
             armed=np.ones(4, dtype=bool),
+            dwell_ctr=np.zeros(4, dtype=np.int32),
         )
 
 
@@ -189,14 +196,24 @@ def dms_step(
     elif params.onset_mode == "schmitt":
         if state.armed is None:
             state.armed = np.ones(4, dtype=bool)
+        if state.dwell_ctr is None:
+            state.dwell_ctr = np.zeros(4, dtype=np.int32)
+        req_dwell = max(1, int(params.dwell_steps))
         for m in range(4):
             if state.ref_ctr[m] > 0:
                 state.ref_ctr[m] -= 1
-            elif state.armed[m] and y_tgt[m] >= params.y_hi:
-                u_evt[m] = 1.0
-                state.armed[m] = False
-                state.ref_ctr[m] = params.ref_steps
-            elif (not state.armed[m]) and y_tgt[m] <= params.y_lo:
+                state.dwell_ctr[m] = 0
+            elif state.armed[m]:
+                if y_tgt[m] >= params.y_hi:
+                    state.dwell_ctr[m] += 1
+                    if state.dwell_ctr[m] >= req_dwell:
+                        u_evt[m] = 1.0
+                        state.armed[m] = False
+                        state.ref_ctr[m] = params.ref_steps
+                        state.dwell_ctr[m] = 0
+                else:
+                    state.dwell_ctr[m] = 0
+            elif y_tgt[m] <= params.y_lo:
                 state.armed[m] = True
     else:
         raise ValueError(f"Unknown onset_mode: {params.onset_mode!r}")
@@ -1080,4 +1097,28 @@ def run_lite_r7_v2_qualification(
         tag="QUAL_LITE_R7_DMS_V2",
         fig_prefix="lite_r7_v2",
         label_prefix="Lite R7 v2 (EGM-WM Schmitt)",
+    )
+
+
+def run_lite_r7_v3_qualification(
+    *,
+    seeds: list[int] | None = None,
+    fig_dir: Path | None = None,
+    receipt_path: Path | None = None,
+    max_workers: int = 8,
+    owner_authorized_r7_v3: bool = False,
+) -> dict[str, Any]:
+    """Single-shot frozen Lite R7 v3 (dwell-gated Schmitt trigger) qualification on [14481..14500]."""
+    if not owner_authorized_r7_v3:
+        raise RuntimeError("Lite R7 v3 qualification requires explicit owner_authorized_r7_v3=True")
+    return run_lite_r7_qualification(
+        seeds=list(LITE_R7_V3_QUAL_SEEDS_20 if seeds is None else seeds),
+        fig_dir=fig_dir,
+        receipt_path=receipt_path,
+        dms_params=DMS_V3_PARAMS,
+        max_workers=max_workers,
+        owner_authorized_r7=True,
+        tag="QUAL_LITE_R7_DMS_V3",
+        fig_prefix="lite_r7_v3",
+        label_prefix="Lite R7 v3 (EGM-WM Dwell-Schmitt)",
     )
