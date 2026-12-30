@@ -187,6 +187,40 @@ def fig4(out: Path) -> None:
     save(fig, out, "fig4_network.png")
 
 
+CUT_NAMES = [("base", "Unchanged", GREY), ("loop_open", "No middle E to PV", RED), ("no_middle_e", "No middle E to PV or E", BLUE)]
+
+
+def fig5(out: Path) -> None:
+    import json
+
+    folder = RES / "p26"
+    runs = [json.loads(p.read_text(encoding="utf-8"))["arms"] for p in sorted(folder.glob("seed*.json"))]
+    table = load("lansa_p26_rhythm_removed_v1.json")["table"]
+    fig, axs = plt.subplots(1, 4, figsize=(7.6, 2.7), layout="constrained", width_ratios=(1.25, 1.25, 1, 1))
+    hz = np.arange(1, 101)
+    for ax, letter, pop, title in ((axs[0], "A", "M_E", "Middle E cells"), (axs[1], "B", "M_PV", "Middle PV cells")):
+        ax.axvspan(20, 28, color="0.92", lw=0)
+        ax.axhline(1, color="k", lw=0.7, ls="--")
+        for arm, _, colour in CUT_NAMES:
+            s = np.array([r[arm]["spikes"][pop] for r in runs])
+            ax.semilogy(hz, s.T, color=colour, lw=0.4, alpha=0.3)
+            ax.semilogy(hz, s.mean(axis=0), color=colour, lw=1.6)
+        ax.set(xlim=(4, 60), ylim=(0.1, 200), xlabel="Frequency (Hz)", xticks=[4, 20, 40, 60])
+        label(ax, letter, title)
+    axs[0].set_ylabel("Spike power / independent cells")
+    for ax, letter, score, name, title in ((axs[2], "C", "r_ab", RAB, "Alpha/beta profile"), (axs[3], "D", "r_gm40", RGM, "Gamma profile")):
+        ax.axhline(0, color="k", lw=0.7)
+        for i, op in enumerate(OPERATOR):
+            for j, (arm, _, colour) in enumerate(CUT_NAMES):
+                dots(ax, 4 * i + j, table[arm][op][score], colour)
+        ax.set_xticks([1, 5], ["Line\nsource", "Softened\npoint"], fontsize=7.5)
+        ax.set(ylabel=name, ylim=(-0.05, 1.02))
+        label(ax, letter, title)
+    hand = [plt.Line2D([], [], color=c, lw=2, label=n) for _, n, c in CUT_NAMES]
+    fig.legend(handles=hand, loc="outside lower center", ncols=3, frameon=False, fontsize=8)
+    save(fig, out, "fig5_rhythm.png")
+
+
 FACTORS = [("e_inputs_shuffled", "Sources of inputs to E cells permuted"), ("pv_inputs_shuffled", "Sources of inputs to PV cells permuted"),
            ("half_connections", "Half of the connections, twice as strong"), ("half_strength", "Connections half as strong"),
            ("half_inhibitory", "Half as many inhibitory cells*"), ("double_inhibitory", "Twice as many inhibitory cells*"),
@@ -307,7 +341,7 @@ def fig8(out: Path) -> None:
     save(fig, out, "fig8_mouse_counts.png")
 
 
-FIGURES = {"fig1": fig1, "fig2": fig2, "fig4": fig4, "fig6": fig6, "fig7": fig7, "fig8": fig8}
+FIGURES = {"fig1": fig1, "fig2": fig2, "fig4": fig4, "fig5": fig5, "fig6": fig6, "fig7": fig7, "fig8": fig8}
 
 
 def main() -> int:

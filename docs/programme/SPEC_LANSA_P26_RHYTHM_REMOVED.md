@@ -49,3 +49,5 @@ the independent level without E to PV connections), and other loops are not test
 replaces it by external input, which is not part of the computed field; `loop_open` does not, because PV cells do not contribute to the field.
 
 An outside reviewer read this plan and the code before any scored run; the threshold of 5 in "removed", the condition on base in R2, the wording on what absence means and the added reports follow from that.
+
+Correction, 2026-12-30, after the runs: at 25 Hz the mean power of the middle E cells in P25 was 71 (0.2 ms) and 68 (0.05 ms) times the independent level, not "about 60" (that was the value at 24 and 26 Hz). No rule used it.
