@@ -827,8 +827,8 @@ def fig10() -> Any:
             seed_bar(ax, x + dx, values, 0.36, colour, label=name if x == 0 else None)
     ax.axhline(0, color="k", lw=0.8)
     ax.set_xticks(x3, [n for _, n in BANDS])
-    ax.set_ylabel("PV\u2013SST phase cosine (unitless)")
-    label(ax, "C", "Phase between PV and SST (mean \u00b1 SEM, dots: 5 seeds)")
+    ax.set_ylabel("PV\u2013SST coherency, real part")
+    label(ax, "C", "Coherency of PV and SST (mean \u00b1 SEM, dots: 5 seeds)")
     ax.legend(loc="upper left")
     return fig
 
@@ -868,8 +868,8 @@ def fig11() -> Any:
                ("spk_cos_PV_SST_high_beta", "high beta, 22\u201330 Hz", HIGH_BETA)])
     ax.tick_params(axis="x", rotation=30)
     ax.set_ylim(-0.45, 0.95)
-    ax.set_ylabel("PV\u2013SST spiking phase\ncosine (unitless)")
-    label(ax, "B", "Spiking phase (mean \u00b1 SEM, n = 5)")
+    ax.set_ylabel("PV\u2013SST spiking coherency,\nreal part")
+    label(ax, "B", "PV and SST spiking (mean \u00b1 SEM, n = 5)")
     ax.legend(loc="upper center", ncols=2, columnspacing=0.8)
 
     ax = fig.add_subplot(gs[1, 1])

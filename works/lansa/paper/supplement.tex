@@ -505,7 +505,7 @@ Mouse cell counts & $-$0.30 [$-$0.32, $-$0.28] & $-$0.29 [$-$0.31, $-$0.26] & --
 
 \begin{table}[H]
 \centering
-\caption{\textbf{PV--SST interaction.} Share of superficial power from the product of PV and SST/VIP currents, and cosine of the phase between superficial PV and SST spiking. Mean and $95\%$ $t$ interval, eight seeds.}
+\caption{\textbf{PV--SST interaction.} Share of superficial power from the product of PV and SST/VIP currents, and real part of the coherency between superficial PV and SST spiking. Mean and $95\%$ $t$ interval, eight seeds.}
 \label{tab:chk_pvsst}
 \scriptsize
 \setlength{\tabcolsep}{2.5pt}
@@ -892,7 +892,7 @@ The joint criteria of the somatic $I_h$ test and of the rate-matched perturbatio
 
 \emph{Somatic $I_h$.} Superficial excitatory cells had $g_L=10\text{ nS}$, $a=12\text{ nS}$ and $\tau_w=80\text{ ms}$ (peak $5.4\text{ Hz}$, $Q=1.87$); the control had $g_L=22\text{ nS}$ and $a=0$, with the same DC resistance ($45.5\text{ M}\Omega$). Against the control, $I_h$ changed the net contrast by $-0.0922$ $[-0.1576,-0.0268]$ ($d_z=-1.75$) and the theta profile score $r_\theta$ by $-0.0886$ $[-0.1149,-0.0622]$ ($d_z=-4.17$); against the baseline the contrast changed by $-0.0832$ $[-0.2952,0.1288]$. The test concerns somatic $I_h$ with passive cables that do not feed back on the cell, not $I_h$ distributed along apical dendrites.
 
-\emph{Pairs of currents.} The opposite spatial profiles of PV and SST currents (cosine about $-0.73$) depended little on frequency. The six pairs close to $4.63\times10^{-16}$. SST carries $85.8\%$, $91.0\%$ and $92.3\%$ of the combined SST and VIP power at channel 4 in theta, alpha/beta and high beta ($22$--$30\text{ Hz}$); VIP carries the rest ($7.7\%$ to $14.2\%$). Share of power from the PV--SST product and phase cosines ($n=5$):
+\emph{Pairs of currents.} The opposite spatial profiles of PV and SST currents (cosine about $-0.73$) depended little on frequency. The six pairs close to $4.63\times10^{-16}$. SST carries $85.8\%$, $91.0\%$ and $92.3\%$ of the combined SST and VIP power at channel 4 in theta, alpha/beta and high beta ($22$--$30\text{ Hz}$); VIP carries the rest ($7.7\%$ to $14.2\%$). Share of power from the PV--SST product and real coherencys ($n=5$):
 
 \begin{center}
 \footnotesize
@@ -903,8 +903,8 @@ Quantity & Theta & Alpha/beta & High beta \\
 Line source, pial reference & $0.3806$ $[0.3632,0.3980]$ & $-0.6072$ $[-0.8435,-0.3709]$ & -- \\
 Line source, no reference & $0.3455$ $[0.3226,0.3685]$ & $-0.1319$ $[-0.2329,-0.0308]$ & -- \\
 Point source, pial reference & $0.3832$ & $-0.6203$ & -- \\
-Phase cosine, spiking & $-0.110$ $[-0.326,0.106]$ & $0.428$ & $0.545$ \\
-Phase cosine, currents & $-0.433$ & $0.279$ & $0.574$ \\
+Real coherency, spiking & $-0.110$ $[-0.326,0.106]$ & $0.428$ & $0.545$ \\
+Real coherency, currents & $-0.433$ & $0.279$ & $0.574$ \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -913,14 +913,14 @@ After removal of the aperiodic part, alpha/beta was raised by $3.33\text{ dB}$ $
 
 \emph{Linear model.} In a linearized model of the four superficial populations, kinetics alone ($\tau_{\mathrm{PV}}=4\text{ ms}$, $\tau_{\mathrm{SST}}=15\text{ ms}$) give a lag of only $20.9^\circ$ to $34.1^\circ$ (cosine above $0.82$). The model predicted that PV--SST mutual inhibition generates the anti-phase state in theta.
 
-\emph{Rate-matched perturbations} ($n=5$; the baseline was reproduced exactly). Without mutual inhibition the theta share changed by $-0.1524$ $[-0.2956,-0.0092]$ ($d_z=-1.32$). The mean spiking cosine was $0.216$; its difference was $0.4955$ $[0.2450,0.7459]$ from the circuit with uniform kinetics ($d_z=2.46$) and spanned zero from the baseline $[-0.0722,0.7230]$. Uniform kinetics at equal charge ($\tau_{\mathrm{PV}}=\tau_{\mathrm{SST}}=8\text{ ms}$) changed the alpha/beta share by $-0.4062$ $[-0.6926,-0.1198]$ ($d_z=-1.76$). Removing VIP disinhibition changed the theta share by $0.0035$ $[-0.0344,0.0414]$.
+\emph{Rate-matched perturbations} ($n=5$; the baseline was reproduced exactly). Without mutual inhibition the theta share changed by $-0.1524$ $[-0.2956,-0.0092]$ ($d_z=-1.32$). The mean real coherency of spiking was $0.216$; its difference was $0.4955$ $[0.2450,0.7459]$ from the circuit with uniform kinetics ($d_z=2.46$) and spanned zero from the baseline $[-0.0722,0.7230]$. Uniform kinetics at equal charge ($\tau_{\mathrm{PV}}=\tau_{\mathrm{SST}}=8\text{ ms}$) changed the alpha/beta share by $-0.4062$ $[-0.6926,-0.1198]$ ($d_z=-1.76$). Removing VIP disinhibition changed the theta share by $0.0035$ $[-0.0344,0.0414]$.
 
 \subsubsection*{Mouse cell counts}
 The mouse V1 table \citep{Billeh2020} has $65{,}949$ neurons in L2--L6. They were apportioned to $N=5{,}000$ by the Hamilton (largest remainder) method. The counts for E/PV/SST/VIP are $1273/42/30/69$ (superficial), $1320/90/48/25$ (middle) and $1851/120/111/21$ (deep). Connectivity, cables, rate matching and observation operators were those of \texttt{P16}--\texttt{P17c}.
 
 Five paired seeds (1001 to 1005), $N=5{,}000$. The layers hold $28.3\%$ (superficial), $29.7\%$ (middle) and $42.1\%$ (deep) of the cells with mouse counts; macaque has $1{,}733$ superficial and $1{,}248$ deep cells. Kirchhoff error $1.67\times10^{-16}$, closure error $3.11\times10^{-16}$. Differences from macaque counts: $r_{\alpha\beta}$ $-0.114$ $[-0.158,-0.071]$ ($d_z=-3.27$), $r_{\gamma 40}$ $-1.046$ $[-1.193,-0.898]$ ($d_z=-8.81$), $\mathrm{SSIM}_{100}$ $-0.367$ $[-0.423,-0.311]$ ($d_z=-8.12$). $\mathrm{SSIM}_{100}$ was $0.066$ without the pair terms and $0.022$ with unrestricted wiring.
 
-The PV--SST share in theta and alpha/beta was $0.241$ and $-0.159$ (line source, pial reference), $0.376$ and $-0.153$ (line source, no reference), and $0.247$ and $-0.174$ (point source, pial reference). The spatial cosine was $-0.645$, SST carried $75.9\%$ of the combined SST and VIP power in theta, and the spiking cosine in theta was $-0.042$ $[-0.157,0.073]$. Removing mutual inhibition changed the spiking cosine by $0.230$ $[0.088,0.373]$ ($d_z=2.01$) and the theta share by $-0.065$ $[-0.200,0.070]$.
+The PV--SST share in theta and alpha/beta was $0.241$ and $-0.159$ (line source, pial reference), $0.376$ and $-0.153$ (line source, no reference), and $0.247$ and $-0.174$ (point source, pial reference). The spatial cosine was $-0.645$, SST carried $75.9\%$ of the combined SST and VIP power in theta, and the real coherency of spiking in theta was $-0.042$ $[-0.157,0.073]$. Removing mutual inhibition changed the real coherency of spiking by $0.230$ $[0.088,0.373]$ ($d_z=2.01$) and the theta share by $-0.065$ $[-0.200,0.070]$.
 
 \subsubsection*{Validation at corrected geometry}
 Drive was recalibrated in eight iterations. With PV, SST and VIP cells made alike, the largest rate difference was in deep SST cells ($7.5$ against $5.5\text{ Hz}$). With mouse counts $r_{\gamma 40}$ was $-0.39$ with the line source and $-0.40$ with the point source. The median alpha/beta scores of uncoupled noise with the point source and a pial reference were $0.46$ to $0.94$ over the settings of Figure~3 of the main text. The Lean package uses Lean and Mathlib 4.28.0.
@@ -1009,7 +1009,7 @@ Mouse cell counts, $r_{\gamma 40}$ & $-1.05$ $[-1.19,-0.90]$ & $-0.89$ $[-0.95,-
 PV--SST share of theta power & $0.38$ $[0.36,0.40]$ & $0.36$ $[0.33,0.38]$ & held \\
 PV--SST share of alpha/beta power & $-0.61$ $[-0.84,-0.37]$ & $-0.16$ $[-0.19,-0.13]$ & same sign, smaller \\
 Mutual inhibition: theta share & $-0.15$ $[-0.30,-0.01]$ & $-0.16$ $[-0.22,-0.10]$ & held \\
-Mutual inhibition: spiking cosine in theta & inconclusive & $+0.56$ $[0.46,0.65]$ & shown at $1.75$ mm \\
+Mutual inhibition: real coherency of spiking in theta & inconclusive & $+0.56$ $[0.46,0.65]$ & shown at $1.75$ mm \\
 \bottomrule
 \end{tabular}}
 \end{table}
@@ -1178,28 +1178,28 @@ To test whether cell counts explain differences between areas, we predicted nine
 \subsubsection*{The interaction of PV and SST currents adds to superficial theta and subtracts from alpha/beta}
 To examine why superficial theta ($4\text{--}8\text{ Hz}$) does not exceed alpha/beta in the isolated column, we split the difference in log power into single-cell and coherence terms ($n=5$ to $8$ paired seeds). Single-cell power and deep coherence favored superficial theta, but superficial coherence between cells opposed it in every condition tested. Neither of two candidate mechanisms rescued theta. Slow interareal feedback weakened the deep coherence term ($-0.07$ $[-0.14,-0.01]$, $n=8$). Somatic $I_h$ resonance in superficial excitatory cells lowered the theta contrast relative to a control of equal input resistance ($-0.09$ $[-0.16,-0.03]$, $n=5$), while its contrast with the baseline was inconclusive; dendritic $I_h$ was not tested. In these simulations the baseline gamma score was higher than in the earlier series ($0.43$ against $0.25$), a shift only partly explained (Note~S7).
 
-We next asked which pair of synaptic currents separates the two bands. Perisomatic PV and apical SST currents have opposite spatial profiles (cosine about $-0.73$), so their product adds power when they are in anti-phase and removes it when they are in phase (Theorems~T9--T14). The product added to superficial theta ($0.38$ of power $[0.36,0.40]$) and subtracted from alpha/beta ($-0.61$ $[-0.84,-0.37]$; $n=5$), and the sign changed with both operators and without a reference, in one cell geometry (Figure~\ref{fig:fig10}). The phase cosine of the reconstructed currents changed sign accordingly ($-0.43$ in theta, $0.28$ in alpha/beta). The test on spiking was inconclusive, because its theta interval spans zero ($-0.11$ $[-0.33,0.11]$). There was no sign of a narrowband theta oscillator (peak $0.54\text{ dB}$ above the aperiodic spectrum).
+We next asked which pair of synaptic currents separates the two bands. Perisomatic PV and apical SST currents have opposite spatial profiles (cosine about $-0.73$), so their product adds power when they are in anti-phase and removes it when they are in phase (Theorems~T9--T14). The product added to superficial theta ($0.38$ of power $[0.36,0.40]$) and subtracted from alpha/beta ($-0.61$ $[-0.84,-0.37]$; $n=5$), and the sign changed with both operators and without a reference, in one cell geometry (Figure~\ref{fig:fig10}). The real coherency of the reconstructed currents changed sign accordingly ($-0.43$ in theta, $0.28$ in alpha/beta). The test on spiking was inconclusive, because its theta interval spans zero ($-0.11$ $[-0.33,0.11]$). There was no sign of a narrowband theta oscillator (peak $0.54\text{ dB}$ above the aperiodic spectrum).
 
 \begin{figure}[H]
 \centering
 \sfig{figA10_pv_sst_interaction.png}
-\caption{\textbf{PV--SST interaction in theta and alpha/beta.} (\textbf{A}) Share of superficial power from the PV--SST product for three combinations of operator and reference ($95\%$ $t$ intervals). (\textbf{B}) SST and VIP shares of apical inhibitory power onto superficial excitatory cells. (\textbf{C}) Phase cosine between PV and SST, for spiking and for reconstructed currents (mean $\pm$ SEM, five seeds).}
+\caption{\textbf{PV--SST interaction in theta and alpha/beta.} (\textbf{A}) Share of superficial power from the PV--SST product for three combinations of operator and reference ($95\%$ $t$ intervals). (\textbf{B}) SST and VIP shares of apical inhibitory power onto superficial excitatory cells. (\textbf{C}) Real coherency between PV and SST, for spiking and for reconstructed currents (mean $\pm$ SEM, five seeds).}
 \label{fig:fig10}
 \end{figure}
 
-To test the source of the anti-phase state, we removed mutual inhibition between superficial PV and SST cells, which generates this state in a linear model, at matched rates. The removal lowered the PV--SST share of theta power (theta share) by $0.15$ $[0.01,0.30]$ in five of five seeds (Figure~\ref{fig:fig11}). The mean phase cosine between PV and SST spiking (spiking cosine) became positive ($0.22$), but its change from baseline spanned zero $[-0.07,0.72]$, so the joint criterion set in advance, a change in both measures, was inconclusive. Uniform kinetics at equal charge deepened the alpha/beta cancellation ($-0.41$ $[-0.69,-0.12]$), and removing VIP disinhibition had no shown effect on theta ($0.00$ $[-0.03,0.04]$). Mutual inhibition thus contributes to the theta interaction, but its effect on spiking phase was not established here.
+To test the source of the anti-phase state, we removed mutual inhibition between superficial PV and SST cells, which generates this state in a linear model, at matched rates. The removal lowered the PV--SST share of theta power (theta share) by $0.15$ $[0.01,0.30]$ in five of five seeds (Figure~\ref{fig:fig11}). The mean real coherency between PV and SST spiking (real coherency of spiking) became positive ($0.22$), but its change from baseline spanned zero $[-0.07,0.72]$, so the joint criterion set in advance, a change in both measures, was inconclusive. Uniform kinetics at equal charge deepened the alpha/beta cancellation ($-0.41$ $[-0.69,-0.12]$), and removing VIP disinhibition had no shown effect on theta ($0.00$ $[-0.03,0.04]$). Mutual inhibition thus contributes to the theta interaction, but its effect on spiking phase was not established here.
 
 \begin{figure}[H]
 \centering
 \sfig{figA11_inhibitory_perturbations.png}
-\caption{\textbf{Rate-matched perturbations of the superficial inhibitory circuit.} (\textbf{A}) PV--SST share of power in the baseline, with uniform kinetics at equal charge, without PV--SST mutual inhibition, and without VIP disinhibition. (\textbf{B}) Phase cosine between PV and SST spiking. (\textbf{C}) Paired differences in the theta share ($95\%$ $t$ intervals, $n=5$).}
+\caption{\textbf{Rate-matched perturbations of the superficial inhibitory circuit.} (\textbf{A}) PV--SST share of power in the baseline, with uniform kinetics at equal charge, without PV--SST mutual inhibition, and without VIP disinhibition. (\textbf{B}) Real coherency between PV and SST spiking. (\textbf{C}) Paired differences in the theta share ($95\%$ $t$ intervals, $n=5$).}
 \label{fig:fig11}
 \end{figure}
 
 \subsubsection*{Mouse cell counts reverse the gamma gradient of the model}
 To test how cell counts affect superficial gamma, we replaced only the 12 population counts with those of mouse V1 \citep{Billeh2020}, whose superficial-to-deep ratio is $0.67$ against $1.39$ in macaque, in line with known species differences \citep{Glatigny2024}. Scored against the macaque template, the network kept deep alpha/beta ($r_{\alpha\beta}=0.81$, change $-0.11$ $[-0.16,-0.07]$) but gamma became deep ($r_{\gamma 40}=-0.61$, change $-1.05$ $[-1.19,-0.90]$) and $\mathrm{SSIM}_{100}$ fell from $0.37$ to $0.00$ ($n=5$; Figure~\ref{fig:fig12}). Gamma was also reversed without the pair terms (products of currents of different cells) and with unrestricted wiring ($-0.31$ in both). The counts also set the number of inputs per cell, so this does not isolate the density gradient; Table~\ref{tab:chk_mouse} separates the two for uncoupled noise. Mouse V1 itself has superficial and middle gamma despite its low ratio \citep{Herrera2026}. The model with mouse counts therefore lacks something that mouse V1 has, possibly dendritic morphology, laminar thickness or drive.
 
-The PV--SST product again changed sign between theta and alpha/beta ($0.24$ and $-0.16$). Removing mutual inhibition raised the spiking cosine in theta by $0.23$ $[0.09,0.37]$, but its effect on the theta share was inconclusive ($-0.07$ $[-0.20,0.07]$).
+The PV--SST product again changed sign between theta and alpha/beta ($0.24$ and $-0.16$). Removing mutual inhibition raised the real coherency of spiking in theta by $0.23$ $[0.09,0.37]$, but its effect on the theta share was inconclusive ($-0.07$ $[-0.20,0.07]$).
 
 \begin{figure}[H]
 \centering
@@ -1228,7 +1228,7 @@ Paired simulations with the same Poisson input differ by $+2.0\text{ pA}$ on 50 
 Flat-spectrum noise (2--150 Hz, SD $80.0\text{ pA}$) was injected into the E cells of one layer at a time. Susceptibility is $\hat{\chi}_{ml}(\omega) = S_{Y_m U_l}(\omega)/S_{U_l U_l}(\omega)$, where $U_l$ is the input to layer $l$ and $Y_m$ the E firing rate of layer $m$. Signal-to-noise ratio was measured against circular time shifts (Note~S7).
 
 \paragraph{Superficial theta and the PV--SST interaction.}
-These tests used the uncut $1.0\text{ mm}$ column with 6 rate-matching iterations and separate wiring for each seed. We tested slow interareal feedback kinetics ($n=8$) and somatic $I_h$ resonance in superficial E cells against a passive control matched in DC resistance ($n=5$). Power at $z=-0.40\text{ mm}$ was then split into the self and pairwise terms of four synaptic currents (basal AMPA, apical AMPA, PV, SST/VIP) under three operators: the line source with and without pial reference, and the point source with it ($n=5$). SST and VIP currents were separated afterwards. Rate-matched perturbations ($n=5$) were uniform kinetics at matched charge ($\tau_{\mathrm{PV}}=\tau_{\mathrm{SST}}=8\text{ ms}$), loss of superficial PV--SST mutual inhibition, and loss of superficial VIP disinhibition.
+These tests used the uncut $1.0\text{ mm}$ column with 6 rate-matching iterations and separate wiring for each seed. We tested slow interareal feedback kinetics ($n=8$) and somatic $I_h$ resonance in superficial E cells against a passive control matched in DC resistance ($n=5$). Power at $z=-0.40\text{ mm}$ was then split into the self and pairwise terms of four synaptic currents (basal AMPA, apical AMPA, PV, SST/VIP) under three operators: the line source with and without pial reference, and the point source with it ($n=5$). SST and VIP currents were separated afterwards. Rate-matched perturbations ($n=5$) were uniform kinetics at matched charge ($\tau_{\mathrm{PV}}=\tau_{\mathrm{SST}}=8\text{ ms}$), loss of superficial PV--SST mutual inhibition, and loss of superficial VIP disinhibition. The real coherency of two signals is $\operatorname{Re}(S_{12})/\sqrt{S_{11}S_{22}}$: the cosine of their phase difference multiplied by their coherence. It has the sign of the cosine but a smaller size.
 
 \paragraph{Slow feedback.}
 Two columns of $5{,}000$ cells stand for V1 and V4. Superficial E cells of V1 project to middle E cells of V4 (probability $0.025$, $2\text{ nS}$, AMPA), and deep E cells of V4 to superficial SST cells of V1 (probability $0.06$), each with a delay of $15\text{ ms}$. The feedback synapse carried the same charge ($6\text{ nS}\cdot\text{ms}$) in four versions: $1.5\text{ nS}$ with a decay of $2\text{ ms}$ plus $0.06\text{ nS}$ with $50\text{ ms}$; $0.12\text{ nS}$ with $50\text{ ms}$; $0.06\text{ nS}$ with $100\text{ ms}$; and $0.04\text{ nS}$ with $150\text{ ms}$ ($n=8$, seeds 1001--1008).

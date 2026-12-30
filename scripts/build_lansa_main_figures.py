@@ -249,7 +249,7 @@ def fig7(out: Path) -> None:
     bands = {"theta": ("Theta (4\u20138 Hz)", "#8c6bb1"), "ab": ("Alpha/beta (10\u201330 Hz)", "#d08c2f")}
     fig, axs = plt.subplots(1, 2, figsize=(7.6, 3.1), layout="constrained")
     get = (lambda r, b: r["pv_sst_share"]["lsa/pia"][b], lambda r, b: r["phase"][b]["spk_cos_PV_SST"])
-    for ax, letter, title, name, g in zip(axs, "AB", ("Product of PV and SST/VIP currents", "PV and SST spiking"), ("Share of superficial power", "Cosine of phase difference"), get):
+    for ax, letter, title, name, g in zip(axs, "AB", ("Product of PV and SST/VIP currents", "PV and SST spiking"), ("Share of superficial power", "Real part of coherency"), get):
         ax.axhline(0, color="k", lw=0.7)
         for x, (arm, _) in enumerate(arms):
             for dx, b in ((-0.25, "theta"), (0.13, "ab")):
