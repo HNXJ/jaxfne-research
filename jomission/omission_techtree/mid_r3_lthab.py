@@ -48,7 +48,9 @@ from jomission.omission_techtree.lite_r3_lthab import (
 from jomission.omission_techtree.mid_r2_flash import MID_AREA_COLORS
 
 MID_R3_DEV_SEEDS_10: list[int] = list(range(15141, 15151))
+MID_R3_V2_DEV_SEEDS_10: list[int] = list(range(15161, 15171))
 MID_R3_PARAMS: LiteR3Params = LiteR3Params(evoked_window_steps=8)
+MID_R3_V2_PARAMS: LiteR3Params = LiteR3Params(evoked_window_steps=8, u_dep=2.40)
 
 _MID_SSTD_STEPPER_CACHE: dict[tuple[Any, ...], tuple[Any, Any]] = {}
 
@@ -420,6 +422,9 @@ def generate_mid_r3_v0_to_v3_figures(
     c0_m: dict[str, Any],
     receipt: dict[str, Any],
     fig_dir: Path,
+    *,
+    fig_prefix: str = "mid_r3",
+    u_dep_label: float = 1.20,
 ) -> dict[str, str]:
     import matplotlib
 
@@ -453,7 +458,7 @@ def generate_mid_r3_v0_to_v3_figures(
     for xi in area_x[:-1]:
         ax.annotate("", xy=(xi + 1.06, 1.0), xytext=(xi + 0.39, 2.0), arrowprops={"arrowstyle": "->", "color": OI_BLUE, "lw": 1.5})
         ax.annotate("", xy=(xi + 0.39, 0.0), xytext=(xi + 1.06, 0.0), arrowprops={"arrowstyle": "->", "color": OI_VERMILION, "lw": 1.3, "ls": "--"})
-    ax.text(0.5 * area_x[-1], -0.54, "Causal sSTD (flash + 50% E→E): τ_fast=0.10 s, τ_rec=4.5 s, u_dep=1.20/(Hz·s), r_set=14 Hz, x_min=0.45", ha="center", va="center", fontsize=6.5, color="#333333")
+    ax.text(0.5 * area_x[-1], -0.54, f"Causal sSTD (flash + 50% E→E): τ_fast=0.10 s, τ_rec=4.5 s, u_dep={u_dep_label:.2f}/(Hz·s), r_set=14 Hz, x_min=0.45", ha="center", va="center", fontsize=6.5, color="#333333")
     ax.set_xlim(-0.6, area_x[-1] + 0.6)
     ax.set_ylim(-0.72, 2.55)
     ax.axis("off")
@@ -470,7 +475,7 @@ def generate_mid_r3_v0_to_v3_figures(
     ax.legend(frameon=False, fontsize=7.5, loc="lower right")
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    p0 = fig_dir / "mid_r3_v0_schematic.png"
+    p0 = fig_dir / f"{fig_prefix}_v0_schematic.png"
     fig.savefig(p0, dpi=250)
     plt.close(fig)
     paths["V0"] = _rel_fig_path(p0)
@@ -488,7 +493,7 @@ def generate_mid_r3_v0_to_v3_figures(
     ax.set_title(f"Mid R3 V1. Spontaneous 1.0 s AdexEph TFNE raster (α=0.02, seed={seed0})", fontsize=10.5, fontweight="bold")
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    p1 = fig_dir / "mid_r3_v1_spont_raster.png"
+    p1 = fig_dir / f"{fig_prefix}_v1_spont_raster.png"
     fig.savefig(p1, dpi=250, bbox_inches="tight")
     plt.close(fig)
     paths["V1"] = _rel_fig_path(p1)
@@ -539,7 +544,7 @@ def generate_mid_r3_v0_to_v3_figures(
     ax.legend(frameon=False, fontsize=7.5, loc="upper right")
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    p2 = fig_dir / "mid_r3_v2_closed_loop.png"
+    p2 = fig_dir / f"{fig_prefix}_v2_closed_loop.png"
     fig.savefig(p2, dpi=250)
     plt.close(fig)
     paths["V2"] = _rel_fig_path(p2)
@@ -597,7 +602,7 @@ def generate_mid_r3_v0_to_v3_figures(
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
 
-    p3 = fig_dir / "mid_r3_v3_atlas.png"
+    p3 = fig_dir / f"{fig_prefix}_v3_atlas.png"
     fig.savefig(p3, dpi=250)
     plt.close(fig)
     paths["V3"] = _rel_fig_path(p3)
@@ -613,6 +618,9 @@ def run_mid_r3_qualification(
     out_json: Path | None = None,
     owner_authorized_mid_r3: bool = False,
     max_workers: int = 2,
+    fig_prefix: str = "mid_r3",
+    schema_version: str = "v1",
+    parent_commit: str = "82d52c02",
 ) -> dict[str, Any]:
     import jax
     import jaxfne
@@ -783,11 +791,11 @@ def run_mid_r3_qualification(
     )
 
     receipt: dict[str, Any] = {
-        "schema": "techtree_mid_r3_lthab_v1",
+        "schema": f"techtree_mid_r3_lthab_{schema_version}",
         "tier": "mid",
         "rung": "R3_longterm_habituation",
         "mechanism": "presynaptic_EE_sSTD",
-        "parent_commit": "82d52c02",
+        "parent_commit": parent_commit,
         "areas": areas,
         "n_neurons": int(net.n_neurons),
         "eph_kernel_pairs": int(len(net.eph_kernel["src"])),
@@ -887,7 +895,11 @@ def run_mid_r3_qualification(
             net, seed=valid_seeds[0], alpha=r1.alpha_eph, flash_pA=params.flash_pA, u_dep=params.u_dep,
             params=params, record_trace=True,
         )
-        fig_paths = generate_mid_r3_v0_to_v3_figures(net, spont_v1, trial_v2, hab_m, c0_m, receipt, fig_dir)
+        fig_paths = generate_mid_r3_v0_to_v3_figures(
+            net, spont_v1, trial_v2, hab_m, c0_m, receipt, fig_dir,
+            fig_prefix=fig_prefix,
+            u_dep_label=float(params.u_dep),
+        )
         receipt["visualization"] = fig_paths
         receipt["gates"]["MR3-G6_visualizations_generated"] = True
 
