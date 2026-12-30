@@ -49,8 +49,11 @@ from jomission.omission_techtree.mid_r2_flash import MID_AREA_COLORS
 
 MID_R3_DEV_SEEDS_10: list[int] = list(range(15141, 15151))
 MID_R3_V2_DEV_SEEDS_10: list[int] = list(range(15161, 15171))
+MID_R3_V3_DEV_SEEDS_10: list[int] = list(range(15171, 15181))
 MID_R3_PARAMS: LiteR3Params = LiteR3Params(evoked_window_steps=8)
 MID_R3_V2_PARAMS: LiteR3Params = LiteR3Params(evoked_window_steps=8, u_dep=2.40)
+MID_R3_V3_PARAMS: LiteR3Params = LiteR3Params()  # exact frozen u_dep=1.20, 120 ms window
+MID_R3_AREA_LAG_STEPS: dict[str, int] = {"V1": 0, "V4": 0, "TEO": 1, "FEF": 1, "PFC": 2}
 
 _MID_SSTD_STEPPER_CACHE: dict[tuple[Any, ...], tuple[Any, Any]] = {}
 
@@ -350,6 +353,8 @@ def _paired_mid_hab_metrics(
     flash_rows: list[dict[str, Any]],
     base_rows: list[dict[str, Any]],
     params: LiteR3Params,
+    *,
+    area_lag_steps: dict[str, int] | None = None,
 ) -> dict[str, Any]:
     areas = list(net.areas)
     out_areas: dict[str, Any] = {}
@@ -358,13 +363,14 @@ def _paired_mid_hab_metrics(
     f1_arrs: dict[str, np.ndarray] = {}
 
     for ai, a in enumerate(areas):
+        lag = int(area_lag_steps.get(a, 0)) if area_lag_steps is not None else 0
         pre_vals = []
         fk_vals: dict[str, list[float]] = {lbl: [] for lbl in FLASH_LABELS}
         for rf, rb in zip(flash_rows, base_rows):
             dr = rf["_active_rates_e"][:, ai] - rb["_active_rates_e"][:, ai]
             pre_vals.append(float(np.mean(dr[FLASH_START_STEPS[0] - params.pre_f1_steps : FLASH_START_STEPS[0]])))
             for lbl, fs in zip(FLASH_LABELS, FLASH_START_STEPS):
-                fk_vals[lbl].append(float(np.mean(dr[fs : fs + params.evoked_window_steps])))
+                fk_vals[lbl].append(float(np.mean(dr[fs + lag : fs + lag + params.evoked_window_steps])))
         fk_arrs = {lbl: np.asarray(fk_vals[lbl], dtype=np.float64) for lbl in FLASH_LABELS}
         f56 = 0.5 * (fk_arrs["F5"] + fk_arrs["F6"])
         h_drop = fk_arrs["F1"] - f56
@@ -425,6 +431,7 @@ def generate_mid_r3_v0_to_v3_figures(
     *,
     fig_prefix: str = "mid_r3",
     u_dep_label: float = 1.20,
+    evoked_ylabel: str = "Evoked Δr [0,160) ms (Hz, n=10)",
 ) -> dict[str, str]:
     import matplotlib
 
@@ -564,7 +571,7 @@ def generate_mid_r3_v0_to_v3_figures(
     ax.axvline(5.5, color="#666666", lw=0.8, ls=":")
     ax.set_xticks(x_f)
     ax.set_xticklabels(FLASH_LABELS, fontsize=8)
-    ax.set_ylabel("Evoked Δr [0,160) ms (Hz, n=10)", fontsize=8.5)
+    ax.set_ylabel(evoked_ylabel, fontsize=8.5)
     ax.set_title("A. Train habituation & recovery (dashed=C0)", fontsize=9.6, fontweight="bold", pad=26)
     ax.legend(frameon=False, fontsize=6.8, loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=5)
     ax.spines["top"].set_visible(False)
@@ -621,6 +628,7 @@ def run_mid_r3_qualification(
     fig_prefix: str = "mid_r3",
     schema_version: str = "v1",
     parent_commit: str = "82d52c02",
+    area_lag_steps: dict[str, int] | None = None,
 ) -> dict[str, Any]:
     import jax
     import jaxfne
@@ -679,9 +687,9 @@ def run_mid_r3_qualification(
     def _clean_m(m: dict[str, Any]) -> dict[str, Any]:
         return {k: v for k, v in m.items() if not k.startswith("_")}
 
-    hab_m = _paired_mid_hab_metrics(net, rows_hab, rows_nf_hab, params)
-    c0_m = _paired_mid_hab_metrics(net, rows_c0, rows_nf_c0, params)
-    a000_m = _paired_mid_hab_metrics(net, rows_hab0, rows_nf0, params)
+    hab_m = _paired_mid_hab_metrics(net, rows_hab, rows_nf_hab, params, area_lag_steps=area_lag_steps)
+    c0_m = _paired_mid_hab_metrics(net, rows_c0, rows_nf_c0, params, area_lag_steps=area_lag_steps)
+    a000_m = _paired_mid_hab_metrics(net, rows_hab0, rows_nf0, params, area_lag_steps=area_lag_steps)
 
     all_groups = (rows_hab, rows_nf_hab, rows_c0, rows_nf_c0, rows_hab0, rows_nf0)
     all_psth_ok = all(r["psth_complete"] for grp in all_groups for r in grp)
@@ -770,7 +778,7 @@ def run_mid_r3_qualification(
     err_hab0 = np.array([r["mean_active_error"] for r in rows_hab0], dtype=np.float64)
     eph_ablation["active_err"] = {"diff": _summary_stats(err_hab - err_hab0), "p_sf": _exact_sign_flip_p(err_hab - err_hab0)}
 
-    dt005_m = _paired_mid_hab_metrics(net, dt005_hab_list, dt005_nf_list, params)
+    dt005_m = _paired_mid_hab_metrics(net, dt005_hab_list, dt005_nf_list, params, area_lag_steps=area_lag_steps)
     dt005_hd = {a: float(dt005_m["areas"][a]["h_drop_hz"]["mean"]) for a in areas}
     dt005_rec = {a: float(dt005_m["areas"][a]["rec_hz"]["mean"]) for a in areas}
 
@@ -812,6 +820,7 @@ def run_mid_r3_qualification(
             "flash_pA": params.flash_pA,
             "flash_duration_steps": params.flash_duration_steps,
             "evoked_window_steps": params.evoked_window_steps,
+            "area_lag_steps": dict(area_lag_steps) if area_lag_steps is not None else {a: 0 for a in areas},
             "flash_start_steps": list(FLASH_START_STEPS),
             "tau_fast_s": params.tau_fast_s,
             "tau_rec_s": params.tau_rec_s,
@@ -895,10 +904,13 @@ def run_mid_r3_qualification(
             net, seed=valid_seeds[0], alpha=r1.alpha_eph, flash_pA=params.flash_pA, u_dep=params.u_dep,
             params=params, record_trace=True,
         )
+        ev_ms = int(params.evoked_window_steps * 20)
+        ev_lbl = f"Evoked Δr ({ev_ms} ms, lag-aligned, n=10)" if (area_lag_steps and any(area_lag_steps.values())) else f"Evoked Δr [0,{ev_ms}) ms (Hz, n=10)"
         fig_paths = generate_mid_r3_v0_to_v3_figures(
             net, spont_v1, trial_v2, hab_m, c0_m, receipt, fig_dir,
             fig_prefix=fig_prefix,
             u_dep_label=float(params.u_dep),
+            evoked_ylabel=ev_lbl,
         )
         receipt["visualization"] = fig_paths
         receipt["gates"]["MR3-G6_visualizations_generated"] = True
