@@ -44,8 +44,16 @@ def test_thickness_moves_the_potential_from_insulator_to_open_fluid():
     assert np.allclose(out[1e-4], out["insulator"], rtol=3e-2, atol=1e-3 * np.abs(out["insulator"]).max())
 
 
-def test_montages_without_a_reference_electrode():
-    assert all(not w[:, p28.N:].any() for w in p29.LOCAL.values()) and len(p29.NO_REFS) == len(p28.REFS)
+@pytest.mark.parametrize("mm", (*p29.THICKNESS_MM, 1.0))
+def test_the_shank_ends_at_the_top_of_the_fluid(mm):
+    refs, montages = p29.thin(mm)
+    z = np.concatenate([p20.CHANNELS, refs]) * p29.p22.DEPTH
+    weight = np.eye(p28.N, z.size)[0] - montages["shank"][0]
+    assert z.min() == pytest.approx(PIA - mm) and np.diff(np.sort(z)).max() <= 0.0875 + 1e-9
+    assert weight.sum() == pytest.approx(1) and weight @ z == pytest.approx((PIA - mm + z[:p28.N].max()) / 2)
+    assert all(not montages[k][:, p28.N:].any() for k in ("none", "bipolar", "csd"))
+    if mm == 1.0:
+        assert np.allclose(refs, p28.ABOVE) and np.allclose(montages["shank"][:, p28.N:], p28.MONTAGES["shank"][:, -len(refs):])
 
 
 def fake(ab, gamma=0.6, effect=-0.3):
@@ -54,15 +62,15 @@ def fake(ab, gamma=0.6, effect=-0.3):
     def one(arm, med):
         return {"r_ab": ab.get(med, 0.6) + 0.01 * rng.normal(), "r_gm40": gamma + (effect if arm == "equal_counts" else 0) + 0.01 * rng.normal()}
     return [{"arms": {a: {"scores": {f"{m}/network/{o}/{r}": one(a, m) for m in (*p29.FULL, *map(p29.view, p29.THICKNESS_MM)) for o in p20.OPERATORS
-                                     for r in (p29.MONTAGES if m in p29.FULL else p29.LOCAL)},
+                                     for r in p29.MONTAGES},
                           "rates_hz": {"M_E": 4.0}, "drive_hz": {"M_E": 1.0}} for a in p29.ARMS}} for _ in p29.SEEDS]
 
 
 def test_rules_can_go_either_way():
     v = p29.analyse(fake({"fluid0.1": -0.5, "fluid0.2": 0.0}))["verdict"]
-    assert v["U1"]["enough_mm"] == 0.5 and v["U1"]["by_mm"]["0.1"] == "reversed"
+    assert v["U1"]["none"]["r_ab"]["enough_mm"] == 0.5 and v["U1"]["shank"]["r_ab"]["by_mm"]["0.1"] == "reversed" and v["U1"]["none"]["r_gm40"]["enough_mm"] == 0.1
     assert set(v["U2"].values()) == {"lowered"} and v["U3"]["csf/none"] == {"r_ab": "present", "r_gm40": "present"}
     v = p29.analyse(fake({"layer": -0.5}, effect=0.0))["verdict"]
-    assert v["U1"]["enough_mm"] == 2.0 and set(v["U2"].values()) == {"not shown"}
+    assert v["U1"]["none"]["r_ab"]["enough_mm"] == 2.0 and set(v["U2"].values()) == {"not shown"}
     v = p29.analyse(fake({"fluid2": 0.0}, gamma=-0.2))["verdict"]
-    assert v["U1"]["enough_mm"] == "none" and set(v["U2"].values()) == {"no gradient to lower"} and v["U3"]["layer/shank"]["r_gm40"] == "reversed"
+    assert v["U1"]["none"]["r_ab"]["enough_mm"] == "none" and set(v["U2"].values()) == {"no gradient to lower"} and v["U3"]["layer/shank"]["r_gm40"] == "reversed"

@@ -28,8 +28,7 @@ ARMS = ("base", "equal_counts")
 FULL = ("uniform", "csf", "layer")
 THICKNESS_MM = (0.1, 0.2, 0.5, 2.0)
 MONTAGES = {k: p28.MONTAGES[k] for k in ("none", "pia", "shank", "bipolar", "csd")}
-LOCAL = {k: MONTAGES[k] for k in ("none", "bipolar", "csd")}
-NO_REFS = (0.0,) * len(p28.REFS)  # columns without weight in LOCAL
+REFERENCES = ("none", "pia", "shank")
 GRADIENTS = p27.GRADIENTS
 
 
@@ -44,6 +43,18 @@ def fluid(mm):
         p28.LAYER_MM = real
 
 
+def thin(mm):
+    """Reference depths and montages for a fluid of `mm`: the shank ends at the top of the fluid."""
+    height = mm / p22.DEPTH
+    above = p20.PIA - np.linspace(0, height, int(np.ceil(height / np.diff(p20.CHANNELS).mean() - 1e-9)) + 1)[1:]
+    z = np.concatenate([above[::-1], p20.CHANNELS])
+    gap = np.diff(z)
+    weight = (np.append(gap, 0) + np.insert(gap, 0, 0)) / 2
+    along = np.concatenate([weight[above.size:], weight[:above.size][::-1]])
+    eye = np.eye(p28.N, along.size)
+    return tuple(above), {"none": eye, "shank": eye - along / along.sum(), "bipolar": eye[1:] - eye[:-1], "csd": 2 * eye[1:-1] - eye[:-2] - eye[2:]}
+
+
 def view(mm):
     return "layer" if mm == 1.0 else f"fluid{mm:g}"
 
@@ -54,8 +65,9 @@ def observe(sp, q, seed):
         with p28.medium(name):
             scores.update({"/".join((name, *k)): p27.scores(v) for k, v in p27.field_power(geo, q, MONTAGES, p28.REFS, own_of=()).items()})
     for mm in THICKNESS_MM:
+        refs, montages = thin(mm)
         with fluid(mm):
-            scores.update({"/".join((view(mm), *k)): p27.scores(v) for k, v in p27.field_power(geo, q, LOCAL, NO_REFS, own_of=()).items()})
+            scores.update({"/".join((view(mm), *k)): p27.scores(v) for k, v in p27.field_power(geo, q, montages, refs, own_of=()).items()})
     return scores
 
 
@@ -108,13 +120,16 @@ def analyse(runs):
         up = sum(q["lo"] > 0 for q in x)
         return "present" if up == 2 else "with one electrode model" if up else "reversed" if all(q["hi"] < 0 for q in x) else "not shown"
 
-    by_mm = {mm: word("base", view(mm), "none", "r_ab") for mm in sorted((*THICKNESS_MM, 1.0))}
-    enough = "none"
-    for mm in sorted(by_mm, reverse=True):
-        if by_mm[mm] != "present":
-            break
-        enough = mm
-    tests = [(m, r) for m in FULL for r in ("none", "shank")]
+    def thickness(ref, k):
+        by_mm = {mm: word("base", view(mm), ref, k) for mm in sorted((*THICKNESS_MM, 1.0))}
+        enough = "none"
+        for mm in sorted(by_mm, reverse=True):
+            if by_mm[mm] != "present":
+                break
+            enough = mm
+        return {"enough_mm": enough, "by_mm": {f"{mm:g}": w for mm, w in by_mm.items()}}
+
+    tests = [(m, r) for m in FULL for r in REFERENCES]
     p = dict(zip(tests, map(float, p22.holm([change[f"{m}/network/{ops[0]}/{r}"]["r_gm40"]["p"] for m, r in tests])), strict=True))
 
     def lowered(m, r):
@@ -122,11 +137,12 @@ def analyse(runs):
             return "no gradient to lower"
         return "lowered" if p[m, r] < 0.05 and all(change[f"{m}/network/{o}/{r}"]["r_gm40"]["hi"] < 0 for o in ops) else "not shown"
 
-    verdict = {"U1": {"enough_mm": enough, "by_mm": {f"{mm:g}": w for mm, w in by_mm.items()}},
+    rates = {a: {g: float(np.mean([r["arms"][a]["rates_hz"][g] for r in runs])) for g in runs[0]["arms"][a]["rates_hz"]} for a in ARMS}
+    verdict = {"U1": {ref: {k: thickness(ref, k) for k in GRADIENTS} for ref in ("none", "shank")},
                "U2": {f"{m}/{r}": lowered(m, r) for m, r in tests},
-               "U3": {f"{m}/{r}": {k: word("equal_counts", m, r, k) for k in GRADIENTS} for m in FULL for r in ("none", "pia", "shank")}}
+               "U3": {f"{m}/{r}": {k: word("equal_counts", m, r, k) for k in GRADIENTS} for m in FULL for r in REFERENCES}}
     return {"verdict": verdict, "p_holm": {f"{m}/{r}": v for (m, r), v in p.items()}, "table": table, "equal_counts_minus_base": change,
-            "rates_hz": {a: {g: float(np.mean([r["arms"][a]["rates_hz"][g] for r in runs])) for g in runs[0]["arms"][a]["rates_hz"]} for a in ARMS},
+            "rates_hz": rates, "rates_over_10_percent": {g: round(rates["equal_counts"][g] / v - 1, 4) for g, v in rates["base"].items() if v and abs(rates["equal_counts"][g] - v) > 0.10 * v},
             "drive_hz": {a: {g: float(np.mean([r["arms"][a]["drive_hz"][g] for r in runs])) for g in runs[0]["arms"][a]["drive_hz"]} for a in ARMS}}
 
 
