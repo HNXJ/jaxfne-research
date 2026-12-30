@@ -272,3 +272,59 @@ The rules and the program were read by an outside reviewer before the runs; its 
 **Prediction.** Supported 0.75, undetermined 0.10, refuted 0.12, no verdict 0.03. Expected: B 2.4 to 3.0 Hz, in-group byte 2.9 to 3.1, sd below 0.2 Hz, peak GPU memory below 6 GB. "even" has an sd above 1 Hz at 1 s: 0.75, because the small model burst strongly without the spread and test 12 showed that its warning about the old inhibition held at size.
 
 **Cost.** About 3 h per network on the GPU alone, longer when it is shared.
+
+## Test 15: does a pair stored in a billion plastic synapses survive 400 single cues? (fixed 2026-12-30, before its runs)
+
+**Standing.** Test 14 was supported: with 57 inputs per cell and level and all 14 levels built, 1.01 billion plastic synapses learn one pair. Its rule loses the pair to single cues (tests 9 to 11). Test 11 kept a pair with the protecting rule, in the small model and with one input per level.
+
+**Question.** With the protecting rule, does the network of test 14 keep a pair through 400 single cues, quiet and with recall? And is it the rule that keeps it, not the lower ceiling that came with it in test 11?
+
+**Genomes.** HK57P (`genomes/HK57P.json`) is HK57 of test 14 with the protecting rule: a gated change has its full rate, 0.1, only if the trace of the source cell is at least 1.0, and the rate 0.001 otherwise; the ceiling c is 4 bytes instead of 5.5. HK57R is HK57P without the condition: one rate, the same ceiling.
+
+**Seen before** (`exploratory/`, nothing here counts).
+- Small model, 57 inputs, 240 rounds, c 4, spread of the PV current 25 %: 86 % of the link kept after 400 single cues, sd 0.91 to 1.00 Hz, so near the limit that no test was written. With a spread of 35 %, the rule with one rate kept 15 to 16 %, with sd 0.46 to 0.54 Hz.
+- Full network, HK57P, development seed 4, one network: after 240 rounds sd 0.05 Hz, B 3.32 Hz, A-B 3.300 bytes. After 100 single cues 99.6 % of the link was left, after 400 cues 98.5 %, with B 3.23 Hz, D -0.02 Hz, sd 0.06 Hz and C-D 0.009 bytes. No unpaired network, no network with one rate and nothing later than 1 s after the cues was seen at this size.
+
+**Networks** (`hold.py`), seeds not used before in this study.
+
+| Arm | Genome | Cues of a round | Rounds | Single cues | Seeds | Use |
+|---|---|---|---|---|---|---|
+| paired | HK57P | A+B, C, D | 240 | 400 | 116, 117, 118 | decides |
+| onerate | HK57R | A+B, C, D | 240 | 400 | 116 | control: are the single cues a challenge, and does the condition do the work? |
+| unpaired | HK57P | A, B, C, D | 240 | 400 | 116 | control; a burst counts against the rule |
+
+**Procedure.** 0.6 s to settle and a readout ("before"); 240 rounds, 1 s without cues and a readout ("trained"); 400 single cues to A, B, C and D in random order, 100 to each, one every 600 ms, 1 s without cues and a readout ("after_1"); 31 s more without cues and a readout ("after_32"). Plasticity is on throughout.
+A readout is that of test 14: a frozen copy, sd over 3 s, then 8 cues to A, 8 to C and 8 without current.
+
+**A paired network passes** if all of these hold:
+- quiet: sd ≤ 1 Hz in the three readouts after learning;
+- rates: in these three, E and PV between 0.5 and 30 Hz, and E within a factor of 1.5 of that before learning;
+- learned: B ≥ 2 Hz in "trained";
+- kept: the A-B byte, mean of both directions, is at least 90 % of its trained value in "after_1" and "after_32" (70 % in test 11; raised because the exploratory network kept 98.5 %);
+- the C-D byte is at most a quarter of the trained A-B byte in the three readouts;
+- held: from "after_1" to "after_32" the in-group, A-B and C-D bytes move by at most 5 % of the trained A-B byte;
+- recall: B, averaged over the two readouts after the single cues, ≥ 2 Hz and ≥ 3 times B before learning;
+- the lower bound of the gain (SPEC.md, section 6) in "after_32" is above 0;
+- |D| ≤ B/2, both averaged over the two readouts after the single cues.
+
+**Decision**, in this order. The unpaired network fails if its sd is above 1 Hz in one of the three readouts after learning.
+1. Two or more of the four networks with HK57P fail: refuted in this form, even if another run is missing.
+2. A run is missing or not valid: no verdict.
+3. The unpaired network has an A-B or A→B byte above 0.8, or a B above 1 Hz, in one of the three readouts after learning: no verdict.
+4. The network with one rate is not quiet, has a trained A-B byte below 1, or keeps more than half of its trained A-B byte in "after_1": no verdict, because the cues are then not shown to be a challenge.
+5. One network fails: undetermined. None fails: supported.
+
+**Runs.** Those of test 12: one commit of each repository, clones of their own with nothing uncommitted, one repeat with `--share 0.5` if spikes were lost or a voltage is not finite, and a run that stays invalid counts as failed if a readout after learning has an sd above 1 Hz, otherwise as missing.
+The simulator is jaxfne `15b67353`, the first commit with the protecting rule. Order: paired 116, onerate 116, unpaired 116, paired 117, paired 118. The test may end early once two of the four networks have failed.
+Runs are cut into pieces by the machine's time limits and go on from their saves. Before the runs, at 4 levels on the CPU: a run halted at every save must equal an unbroken one, and planted cases must trigger every limit and every rule of the decision. If one of these fails, no network is run.
+
+**What the outcomes mean.**
+- Supported: at this size the pair survives 400 single cues, in three networks of one genome of 546 bytes. The network with one rate has the same ceiling, wiring and cues, so the difference between the two is the work of the condition; that comparison is one network against three.
+- Refuted by "kept" alone: the rule protects less than the exploratory network suggested. Refuted by sd or rates: the small model's warning about balance was right after all.
+- It does not mean that the memory is permanent, that a second pair can be stored beside the first, or that the network stores more than one pair.
+
+**Limits.** 3 of 3 shows a pass rate above 0.37 (one-sided 95 %), and networks of this size are nearly alike. One schedule of single cues, one pair, no noise, 32 s after the cues.
+
+**Prediction.** Supported 0.80, undetermined 0.07, refuted 0.05, no verdict 0.08. Expected for the paired networks: 97 to 99.5 % kept, B 3.0 to 3.5 Hz, sd below 0.15 Hz. The network with one rate keeps 10 to 30 %. The most likely way to no verdict is that this network learns too little or bursts.
+
+**Cost.** About 6 to 8 h per network on the GPU alone, longer when it is shared; about 5 GB of its memory.

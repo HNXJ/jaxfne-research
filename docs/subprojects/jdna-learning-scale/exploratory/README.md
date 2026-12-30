@@ -1,7 +1,7 @@
 # Exploratory scans: depth and memory
 
 Unreviewed work in progress. These runs chose settings; they test nothing. They use the small stand-in network
-(5,184 cells carrying the learned input of a deeper network) and development seeds 1 to 6 only. No limit was fixed
+(5,184 cells carrying the learned input of a deeper network), the last one the full network, and development seeds 1 to 6 only. No limit was fixed
 in advance. Tests 10, 11 and 13 ([SPEC_DEPTH.md](../SPEC_DEPTH.md)) asked three of these questions again with new seeds and fixed limits; everything else here still needs such a test before it is reported as a result.
 
 `runs.json` holds every finished run, including the settings that failed. The programs are the ones that ran, with
@@ -62,4 +62,15 @@ Protecting a pair at 14 levels with 57 inputs per level (`memory4` to `memory7`;
 
   A wider spread lowers sd and B together, so it does not open a gap between the two limits.
 - Two runs with 0.55 nS and 163 pA stopped at a check in `many.py`, which accepts only 0.45 nS and 167 pA. That setting was not measured.
-- The sd of this small network may say little about the full one, whose cells share far less input (SPEC_DEPTH.md, limits of test 13). At 57 inputs that has not been measured.
+- The sd of this small network may say little about the full one, whose cells share far less input (SPEC_DEPTH.md, limits of test 13). One full network has since been measured, in the next point.
+- The full network (`full8.py`: all 14 levels, 1.01 billion plastic synapses, seed 4) with c = 4, 240 rounds, a needed trace of 1.0 and a spread of 25 %:
+
+  | | trained | after 100 single cues | after 400 |
+  |---|---|---|---|
+  | sd (Hz) | 0.05 | 0.06 | 0.06 |
+  | B (Hz) | 3.32 | 3.23 | 3.23 |
+  | D (Hz) | -0.04 | -0.02 | -0.02 |
+  | A-B byte | 3.300 | 3.286 (99.6 %) | 3.249 (98.5 %) |
+  | C-D byte | 0.001 | 0.003 | 0.009 |
+
+  It was far quieter than the small network with the same setting (sd 0.91 to 1.00 Hz) and kept more of the link (there 86 %). One network, no control. Test 15 asks this again.
