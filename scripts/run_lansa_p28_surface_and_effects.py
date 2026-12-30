@@ -1,4 +1,4 @@
-"""LANSA P28: a conductive brain surface, and the effects on gamma without a pial reference.
+"""LANSA P28: the gradients and the effects on gamma for several references and brain surfaces.
 
 Spec: docs/programme/SPEC_LANSA_P28_SURFACE_AND_EFFECTS.md.
 Usage: python scripts/run_lansa_p28_surface_and_effects.py {seed N [--smoke] | collect}
@@ -27,25 +27,62 @@ OUT_JSON = ROOT / "results" / "lansa_divergence" / "lansa_p28_surface_and_effect
 SEEDS = tuple(range(1701, 1709))
 DT = 0.2
 SIGMA_CSF = 1.79
-IMAGE = {"uniform": 0.0, "csf": (p20.SIGMA - SIGMA_CSF) / (p20.SIGMA + SIGMA_CSF)}
-EFFECTS = {"same_dendrites": "base", "one_type": "base", "mouse": "base", "layer_lost": "both_kept"}
-ARMS = ("base", "same_dendrites", "one_type", "mouse", "both_kept", "layer_lost")
+K_CSF = (p20.SIGMA - SIGMA_CSF) / (p20.SIGMA + SIGMA_CSF)
+LAYER_MM = 1.0
+REFLECTIONS = 13
+MEDIA = ("uniform", "csf", "layer", "insulator")
+EFFECTS = {"same_dendrites": "base", "one_type": "base", "kinetics_charge": "base", "mouse": "base", "layer_lost": "both_kept"}
+ARMS = ("base", "same_dendrites", "one_type", "kinetics_charge", "mouse", "both_kept", "layer_lost")
 GRADIENTS = p27.GRADIENTS
+N, REF_DEPTHS = p27.N, p27.REF_DEPTHS
+# The shank is sampled at the contacts and, in the fluid, at steps no larger than the contact spacing.
+ABOVE = p20.PIA - np.linspace(0, LAYER_MM / p22.DEPTH, int(np.ceil(LAYER_MM / p22.DEPTH / np.diff(p20.CHANNELS).mean())) + 1)[1:]
+REFS = (*REF_DEPTHS.values(), *ABOVE)
+
+
+def montages():
+    out = {k: np.pad(w, ((0, 0), (0, ABOVE.size))) for k, w in p27.MONTAGES.items()}
+    eye = np.eye(N, N + len(REFS))
+    along = np.zeros(eye.shape[1])
+    step = np.diff(p20.CHANNELS).mean()
+    along[:N] = step
+    along[-ABOVE.size:] = LAYER_MM / p22.DEPTH / ABOVE.size
+    return {**out, "shank": eye - along / along.sum(), "bipolar": eye[1:] - eye[:-1]}
+
+
+MONTAGES = montages()
+IN_TISSUE = {k: w for k, w in MONTAGES.items() if k in ("deep", "none", "mean", "csd", "bipolar")}
 
 
 @contextlib.contextmanager
 def medium(name):
-    """`p20.transfer` with the image of every source in a plane at the pia."""
-    real, k, pia = p20.transfer, IMAGE[name], p20.PIA * p22.DEPTH
+    """`p20.transfer` with the images of every source for a plane at the pia and the medium above it."""
+    real, pia = p20.transfer, p20.PIA * p22.DEPTH
+    k = {"csf": K_CSF, "layer": K_CSF, "insulator": 1.0}.get(name)
 
     def transfer(z_all, z_seg, ds, rho, operator):
-        v = real(z_all, z_seg, ds, rho, operator)
-        image = real(z_all, 2 * pia - z_seg, ds, rho, operator)
-        in_tissue = (np.asarray(z_all) >= pia - 1e-9)[None, :, None]
-        return np.where(in_tissue, v + k * image, (1 + k) * v)
+        z_all = np.asarray(z_all)
+        below = z_all >= pia - 1e-9
+        out = np.zeros((z_seg.shape[0], z_all.size, z_seg.shape[1]))
+
+        def of(mask, z):
+            return real(z_all[mask], z, ds, rho, operator)
+
+        out[:, below] = of(below, z_seg) + k * of(below, 2 * pia - z_seg)
+        if name == "layer":
+            for n in range(REFLECTIONS):
+                far = 2 * pia - z_seg - 2 * LAYER_MM * (n + 1)
+                out[:, below] += (1 - k**2) * (-k) ** n * of(below, far)
+                if not below.all():
+                    out[:, ~below] += (1 + k) * (-k) ** n * (of(~below, z_seg + 2 * LAYER_MM * n) + of(~below, far))
+        elif not below.all():
+            if name == "insulator":
+                raise ValueError("no potential inside the insulator")
+            out[:, ~below] = (1 + k) * of(~below, z_seg)
+        return out
 
     try:
-        if k:
+        if k is not None:
             p20.transfer = transfer
         yield
     finally:
@@ -53,14 +90,16 @@ def medium(name):
 
 
 def observe(sp, q, seed, one_type=False, uniform=False):
-    """Scores {medium/source/operator/reference} and the network's absolute maps without a reference and with the pial one."""
+    """Scores {medium/source/operator/reference} and the network's absolute maps for three references."""
     scores, maps = {}, {}
     geo = p22.geometry(sp, seed, uniform, one_type)
-    for name in IMAGE:
+    for name in MEDIA:
+        closed = name == "insulator"
+        refs = (0.0, 0.0, REF_DEPTHS["deep"], *(0.0 for _ in ABOVE)) if closed else REFS  # the zeros are unused
         with p22.same_soma(uniform), medium(name):
-            for k, v in p27.field_power(geo, q).items():
+            for k, v in p27.field_power(geo, q, IN_TISSUE if closed else MONTAGES, refs, own_of=("pia", "none", "shank")[closed:3 - closed]).items():
                 scores["/".join((name, *k))] = p27.scores(v)
-                if k[0] == "network" and k[2] in ("pia", "none"):
+                if k[0] == "network" and k[2] in ("pia", "none", "shank"):
                     maps["/".join((name, *k))] = v.mean(axis=0).astype(np.float32)
     return scores, maps
 
@@ -81,8 +120,6 @@ def run_seed(seed, smoke):
     res = {"seed": seed, "commit": sha, "jaxfne": jaxfne.__version__, "backend": jax.default_backend(), "arms": {}}
     kept = {}
     for arm, sp in p25.circuits(seed):
-        if arm not in ARMS:
-            continue
         hz = p25.calibrate(sp, DT, 1 if smoke else 8)
         cur, rates, _ = p21.simulate(sp, hz, seed, DT, duration_ms=2000 if smoke else 5000)
         q = p21.taper_spectra(cur)
@@ -94,6 +131,7 @@ def run_seed(seed, smoke):
         del cur, q
         _JIT_SCAN_P1_CACHE.clear()
         jax.clear_caches()
+    assert set(res["arms"]) == set(ARMS)
     res["code_sha256"] = p25.code_sha256()
     if smoke:
         return
@@ -105,25 +143,40 @@ def run_seed(seed, smoke):
 
 
 def analyse(runs):
-    """Tables and verdicts S1 to S3 from the stored seeds."""
+    """Tables and verdicts S1 to S4 from the stored seeds."""
     ops = tuple(p20.OPERATORS)
-    keys, names = tuple(runs[0]["arms"]["base"]["scores"]["uniform/network/lsa/pia"]), tuple(runs[0]["arms"]["base"]["scores"])
+    first = runs[0]["arms"]["base"]["scores"]
+    keys, names = tuple(first["uniform/network/lsa/pia"]), tuple(first)
+    views = [n.split("/")[0] + "/" + n.split("/")[3] for n in names if n.split("/")[1:3] == ["network", ops[0]]]
 
     def vals(arm, name, k):
         return np.array([r["arms"][arm]["scores"][name][k] for r in runs])
 
+    def at(view, op):
+        med, ref = view.split("/")
+        return f"{med}/network/{op}/{ref}"
+
     table = {a: {n: {k: p25.summary(vals(a, n, k)) for k in keys} for n in names} for a in ARMS}
-    effect = {e: {n: {k: p25.summary(vals(e, n, k) - vals(b, n, k)) for k in keys} for n in names if "/network/" in n} for e, b in EFFECTS.items()}
-    surface = {f"{o}/{m}": {k: p25.summary(vals("base", f"csf/network/{o}/{m}", k) - vals("base", f"uniform/network/{o}/{m}", k)) for k in keys} for o in ops for m in p27.MONTAGES}
-    p_holm = {f"{med}/{m}": dict(zip(EFFECTS, map(float, p22.holm([effect[e][f"{med}/network/{ops[0]}/{m}"]["r_gm40"]["p"] for e in EFFECTS])), strict=True)) for med in IMAGE for m in p27.MONTAGES}
+    effect = {e: {v: {o: {k: p25.summary(vals(e, at(v, o), k) - vals(b, at(v, o), k)) for k in keys} for o in ops} for v in views} for e, b in EFFECTS.items()}
+    surface = {med: {o: p25.summary(vals("base", f"{med}/network/{o}/none", "r_ab") - vals("base", f"uniform/network/{o}/none", "r_ab")) for o in ops} for med in MEDIA[1:]}
+    p_holm = {v: dict(zip(EFFECTS, map(float, p22.holm([effect[e][v][ops[0]]["r_gm40"]["p"] for e in EFFECTS])), strict=True)) for v in views}
 
-    def holds(e, med, m):
-        return "holds" if p_holm[f"{med}/{m}"][e] < 0.05 and all(effect[e][f"{med}/network/{o}/{m}"]["r_gm40"]["hi"] < 0 for o in ops) else "not shown"
+    def shown(arm, view, k):
+        x = [table[arm][at(view, o)][k] for o in ops]
+        up = sum(q["lo"] > 0 for q in x)
+        return "present" if up == 2 else "with one electrode model" if up else "reversed" if all(q["hi"] < 0 for q in x) else "not shown"
 
-    verdict = {"S1": {m: {k: "present" if all(table["base"][f"csf/network/{o}/{m}"][k]["lo"] > 0 for o in ops) else "not shown" for k in GRADIENTS} for m in ("none", "pia")},
-               "S2": "raised" if all(surface[f"{o}/none"]["r_ab"]["lo"] > 0 for o in ops) else "not shown",
-               "S3": {med: {e: holds(e, med, "none") for e in EFFECTS} for med in IMAGE}}
-    return {"verdict": verdict, "table": table, "effect": effect, "p_holm": p_holm, "csf_minus_uniform_base": surface,
+    def holds(e, v):
+        if shown("base", v, "r_gm40") != "present":
+            return "no gradient to lower"
+        return "holds" if p_holm[v][e] < 0.05 and all(effect[e][v][o]["r_gm40"]["hi"] < 0 for o in ops) else "not shown"
+
+    base = {v: {k: shown("base", v, k) for k in GRADIENTS} for v in views}
+    verdict = {"S1": {v: base[v] for v in views if v.split("/")[1] in ("none", "pia", "shank")},
+               "S2": {med: "raised" if all(q["lo"] > 0 for q in surface[med].values()) else "not shown" for med in ("csf", "layer")},
+               "S3": {v: {e: holds(e, v) for e in EFFECTS} for v in views if v.split("/")[0] != "insulator" and v.split("/")[1] in ("none", "shank")},
+               "S4": "shown" if all(base[f"uniform/{m}"]["r_gm40"] == "present" and base[f"uniform/{m}"]["r_ab"] in ("not shown", "reversed") for m in ("bipolar", "csd")) else "not shown"}
+    return {"verdict": verdict, "base_all_views": base, "table": table, "effect": effect, "p_holm": p_holm, "surface_minus_uniform_r_ab_none": surface,
             "rates_hz": {a: {g: float(np.mean([r["arms"][a]["rates_hz"][g] for r in runs])) for g in runs[0]["arms"][a]["rates_hz"]} for a in ARMS},
             "drive_hz": {a: {g: float(np.mean([r["arms"][a]["drive_hz"][g] for r in runs])) for g in runs[0]["arms"][a]["drive_hz"]} for a in ARMS}}
 
@@ -133,8 +186,8 @@ def collect():
     if {(r["jaxfne"], r["backend"]) for r in runs} != {p25.ENGINE} or len({r["code_sha256"] for r in runs}) != 1:
         raise SystemExit("the seeds were not run with the declared engine and one version of the code")
     out = analyse(runs)
-    OUT_JSON.write_text(json.dumps({"study": "LANSA-P28-SurfaceAndEffects", "spec": "docs/programme/SPEC_LANSA_P28_SURFACE_AND_EFFECTS.md", "jaxfne": runs[0]["jaxfne"],
-                                    "backend": runs[0]["backend"], "seeds": SEEDS, "step_ms": DT, "sigma_csf": SIGMA_CSF, "image": IMAGE, **out}, indent=1) + "\n", encoding="utf-8")
+    OUT_JSON.write_text(json.dumps({"study": "LANSA-P28-SurfaceAndEffects", "spec": "docs/programme/SPEC_LANSA_P28_SURFACE_AND_EFFECTS.md", "jaxfne": runs[0]["jaxfne"], "backend": runs[0]["backend"],
+                                    "seeds": SEEDS, "step_ms": DT, "sigma_csf": SIGMA_CSF, "layer_mm": LAYER_MM, **out}, indent=1) + "\n", encoding="utf-8")
     print(json.dumps(out["verdict"], indent=1))
 
 

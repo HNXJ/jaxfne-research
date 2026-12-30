@@ -72,12 +72,15 @@ def build(arm, seed):
     return p22.one_interneuron(sp) if one else sp
 
 
-def field_power(geo, q):
-    """Power {(source, operator, montage): [probe, contact, F]} of the recorded currents; as `p21.cell_sums` for any montage."""
-    z_all = np.concatenate([p20.CHANNELS, list(REF_DEPTHS.values())]) * p22.DEPTH
+def field_power(geo, q, montages=MONTAGES, refs=tuple(REF_DEPTHS.values()), own_of=None):
+    """Power {(source, operator, montage): [probe, contact, F]} of the recorded currents; as `p21.cell_sums` for any montage.
+
+    `refs`: relative depths of the reference electrodes. `own_of`: montages for which the power of single cells is summed (all if None).
+    """
+    z_all = np.concatenate([p20.CHANNELS, refs]) * p22.DEPTH
     n_f, n_w = p20.FREQS.size, q.shape[0]
     phi = {o: np.zeros((len(p21.PROBES), z_all.size, n_w, n_f), dtype=np.complex128) for o in p20.OPERATORS}
-    own = {(o, m): np.zeros((len(p21.PROBES), w.shape[0], n_f)) for o in p20.OPERATORS for m, w in MONTAGES.items()}
+    own = {(o, m): np.zeros((len(p21.PROBES), w.shape[0], n_f)) for o in p20.OPERATORS for m, w in montages.items() if own_of is None or m in own_of}
     start = 0
     for lay in p20.em.LAYERS:
         g = geo[lay]
@@ -93,33 +96,36 @@ def field_power(geo, q):
                 for o in p20.OPERATORS:
                     v = np.matmul(p20.transfer(z_all, z_seg, ds, rho, o), seg)  # [cell, 24, window x F]
                     phi[o][pi] += v.sum(axis=0).reshape(z_all.size, n_w, n_f)
-                    for m, w in MONTAGES.items():
-                        d = np.matmul(w, v)
+                    for m in (m for a, m in own if a == o):
+                        d = np.matmul(montages[m], v)
                         own[(o, m)][pi] += (d.real**2 + d.imag**2).sum(axis=0).reshape(-1, n_w, n_f).mean(axis=1)
         start += g["z"].size
     assert start == q.shape[1]
     out = {("self", *k): v for k, v in own.items()}
     for o in p20.OPERATORS:
-        for m, w in MONTAGES.items():
+        for m, w in montages.items():
             out[("network", o, m)] = (np.abs(np.einsum("ck,pkwf->pcwf", w, phi[o])) ** 2).mean(axis=2)
     return out
 
 
 def scores(power):
-    """Scores of one power array [probe, contact, F]; 19 contacts are compared with the inner 19 depths of the template."""
-    inner = slice(1, -1) if power.shape[1] == N - 2 else slice(None)
+    """Scores of one power array [probe, contact, F]; 19 and 20 outputs are compared with the template at the inner depths and at the midpoints."""
+    template, depth = p20.PROTO, p20.CHANNELS
+    if power.shape[1] == N - 2:
+        template, depth = template[1:-1], depth[1:-1]
+    elif power.shape[1] == N - 1:
+        template, depth = (template[1:] + template[:-1]) / 2, (depth[1:] + depth[:-1]) / 2
     rel = (power / power.max(axis=1, keepdims=True)).mean(axis=0)
     raw = power.mean(axis=0)
-    tpl = p20.PROTO[inner]
     z = (rel - rel.mean(axis=0)) / rel.std(axis=0)
     out = {}
     for k, band in zip(GRADIENTS, (p20.AB, p20.GM), strict=True):
-        t = tpl[:, band].mean(axis=1)
+        t = template[:, band].mean(axis=1)
         out[k] = float(np.corrcoef(z[:, band].mean(axis=1), t)[0, 1])
         out[f"{k}_raw"] = float(np.corrcoef(raw[:, band].mean(axis=1), t)[0, 1])
         out[f"{k}_log"] = float(np.corrcoef(np.log10(raw[:, band]).mean(axis=1), t)[0, 1])
-        out[f"peak{k[1:]}_raw"] = float(p20.CHANNELS[inner][raw[:, band].mean(axis=1).argmax()])
-        out[f"peak{k[1:]}"] = float(p20.CHANNELS[inner][rel[:, band].mean(axis=1).argmax()])
+        out[f"peak{k[1:]}_raw"] = float(depth[raw[:, band].mean(axis=1).argmax()])
+        out[f"peak{k[1:]}"] = float(depth[rel[:, band].mean(axis=1).argmax()])
     return out
 
 
