@@ -10,7 +10,7 @@
 | Tier | Areas | Total Neurons (`N`) | Seed Namespace (Confirmatory Locked) | Status |
 |---|---|---:|---|---|
 | **Lite** | `V1, V4, PFC` (3 areas) | `135` | `[14100..14899]` (`[14127..14134]` locked) | **COMPLETE (`R1–R8` `QUALIFIED`)** |
-| **Mid** | `V1, V4, TEO, FEF, PFC` (5 areas) | `225` | `[15100..15899]` (`[15127..15134]` locked) | `ELIGIBLE` (Lite `R1–R8` complete) |
+| **Mid** | `V1, V4, TEO, FEF, PFC` (5 areas) | `225` | `[15100..15899]` (`[15127..15134]` locked) | `ACTIVE` (`R1 QUALIFIED`, `R2` next) |
 | **Large** | `V1, V2, V4, TEO, LIP, FEF, PFC` (7 areas) | `315` | `[16100..16899]` (`[16127..16134]` locked) | `LOCKED` (awaits Mid R1–R8) |
 | **Extra** | `V1, V2, V4, MT, TEO, TE, LIP, 7A, FEF, PFC` (10 areas) | `450` | `[17100..17899]` (`[17127..17134]` locked) | `LOCKED` (awaits Large R1–R8) |
 
@@ -29,7 +29,14 @@ Each cortical area spans `S` (superficial L2/3), `M` (middle L4), and `D` (deep 
 | **R7** | `fixation dms` | Delayed match-to-sample (`DMS`) working memory & motor choice | **QUALIFIED (`v3` dwell-Schmitt, `6/6` PASS, `0/660` ab, `y_ortho_acc=1.00`, `dt=0.05` `30/30`; `v1–v2` preserved)** | [`SPEC_LITE_R7_DMS_V3.md`](SPEC_LITE_R7_DMS_V3.md) · [`SYNTHESIS_LITE_R7_DMS_V3.md`](SYNTHESIS_LITE_R7_DMS_V3.md) |
 | **R8** | `fixation gdms` | Graded/generalized `DMS` (`GDMS`) | **QUALIFIED (`EGM-GWM`, `6/6` PASS, `0/600` ab, `rho=1.000`, `y_ortho_acc=1.00`, `dt=0.05` `36/36`)** | [`DESIGN_LITE_R8_GDMS.md`](DESIGN_LITE_R8_GDMS.md) · [`SPEC_LITE_R8_GDMS.md`](SPEC_LITE_R8_GDMS.md) · [`SYNTHESIS_LITE_R8_GDMS.md`](SYNTHESIS_LITE_R8_GDMS.md) |
 
-## 3. Shared Invariants
+## 3. Sequential Rung Progression (`Mid` Tier, 5 Areas, `N = 225`)
+
+| Rung | Task | Core Requirement | Status | Spec / Receipt |
+|---:|---|---|---|---|
+| **R1** | `fixation task` | Zero-shot 5-area closed-loop 2D fixation (`LiteR1Params` frozen, `dt = 0.1 ms`), `alpha = 0` bitwise parity, `V0–V3` | **QUALIFIED (6/6 PASS, `10/10`, `err=0.4560`, critic `ACCEPT` 97/100)** | [`SPEC_MID_R1_FIXATION.md`](SPEC_MID_R1_FIXATION.md) · [`SYNTHESIS_MID_R1_FIXATION.md`](SYNTHESIS_MID_R1_FIXATION.md) |
+| **R2** | `fixation flash` | Fixation + ascending luminance flash transient `V1→V4→TEO→FEF→PFC` | `NEXT` | — |
+
+## 4. Shared Invariants
 
 - **Strict sequential gate:** No rung `k+1` begins until rung `k` has a passing pre-execution spec review, passing receipts on disjoint dev seeds, inspected `V0–V3` visualizations, and independent post-execution `VERDICT: ACCEPT`.
 - **Ephaptic terminology:** `ephaptic_field` is a lateral distance-weighted voltage coupling rule carried by the HDP registry (`Phi_i = alpha * sum_j M_ij (v_j - v_rest)` in `mV/ms`, injected as `C_pF * drive_bias` in `pA` with 1-step lag); every rung compares `alpha = 0.02 1/ms` against exact `alpha = 0.0` ablation.

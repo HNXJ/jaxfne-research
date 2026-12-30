@@ -63,9 +63,11 @@ def test_mid_r1_receipt_and_figures():
     assert d["all_finite"] is True
     assert d["gates"]["MR1-G1_alpha0_bitwise_parity"] is True
     assert d["gates"]["MR1-G2_physiological_admissibility"] is True
+    assert d["gates"]["MR1-G3_autonomous_fixation"] is True
     assert d["gates"]["MR1-G4_ephaptic_diagnostic_recorded"] is True
     assert d["gates"]["MR1-G5_dt_robustness_and_determinism"] is True
     assert d["gates"]["MR1-G6_visualizations_generated"] is True
+    assert d["passed"] is True
     assert d["repeat_run_check"]["max_rel_diff"] <= 0.01
     assert math.isfinite(d["ephaptic_ablation_g4"]["active_err_diff_mean"])
     for fn in (
