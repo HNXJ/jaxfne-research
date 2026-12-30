@@ -277,7 +277,7 @@ The rules and the program were read by an outside reviewer before the runs; its 
 
 **Standing.** Test 14 was supported: with 57 inputs per cell and level and all 14 levels built, 1.01 billion plastic synapses learn one pair. Its rule loses the pair to single cues (tests 9 to 11). Test 11 kept a pair with the protecting rule, in the small model and with one input per level.
 
-**Question.** With the protecting rule, does the network of test 14 keep a pair through 400 single cues, quiet and with recall? And is it the rule that keeps it, not the lower ceiling that came with it in test 11?
+**Question.** With the protecting rule, does the network of test 14 keep a pair through 400 single cues, quiet and with recall? And does a network with the same ceiling but one rate lose it, so that the lower ceiling alone, which came with the rule in test 11, is not what keeps it?
 
 **Genomes.** HK57P (`genomes/HK57P.json`) is HK57 of test 14 with the protecting rule: a gated change has its full rate, 0.1, only if the trace of the source cell is at least 1.0, and the rate 0.001 otherwise; the ceiling c is 4 bytes instead of 5.5. HK57R is HK57P without the condition: one rate, the same ceiling.
 
@@ -290,7 +290,7 @@ The rules and the program were read by an outside reviewer before the runs; its 
 | Arm | Genome | Cues of a round | Rounds | Single cues | Seeds | Use |
 |---|---|---|---|---|---|---|
 | paired | HK57P | A+B, C, D | 240 | 400 | 116, 117, 118 | decides |
-| onerate | HK57R | A+B, C, D | 240 | 400 | 116 | control: are the single cues a challenge, and does the condition do the work? |
+| onerate | HK57R | A+B, C, D | 240 | 400 | 116 | control: do the single cues erase a link without the condition? |
 | unpaired | HK57P | A, B, C, D | 240 | 400 | 116 | control; a burst counts against the rule |
 
 **Procedure.** 0.6 s to settle and a readout ("before"); 240 rounds, 1 s without cues and a readout ("trained"); 400 single cues to A, B, C and D in random order, 100 to each, one every 600 ms, 1 s without cues and a readout ("after_1"); 31 s more without cues and a readout ("after_32"). Plasticity is on throughout.
@@ -314,16 +314,17 @@ A readout is that of test 14: a frozen copy, sd over 3 s, then 8 cues to A, 8 to
 4. The network with one rate is not quiet, has a trained A-B byte below 1, or keeps more than half of its trained A-B byte in "after_1": no verdict, because the cues are then not shown to be a challenge.
 5. One network fails: undetermined. None fails: supported.
 
-**Runs.** Those of test 12: one commit of each repository, clones of their own with nothing uncommitted, one repeat with `--share 0.5` if spikes were lost or a voltage is not finite, and a run that stays invalid counts as failed if a readout after learning has an sd above 1 Hz, otherwise as missing.
+**Runs.** Those of test 12: one commit of each repository, clones of their own with nothing uncommitted, one repeat with `--share 0.5` if spikes were lost or a voltage is not finite, and a run that stays invalid or unfinished counts as failed for rule 1 if a saved readout after learning has an sd above 1 Hz, otherwise as missing. With fewer than two failures rule 2 holds for it.
 The simulator is jaxfne `15b67353`, the first commit with the protecting rule. Order: paired 116, onerate 116, unpaired 116, paired 117, paired 118. The test may end early once two of the four networks have failed.
-Runs are cut into pieces by the machine's time limits and go on from their saves. Before the runs, at 4 levels on the CPU: a run halted at every save must equal an unbroken one, and planted cases must trigger every limit and every rule of the decision. If one of these fails, no network is run.
+Runs are cut into pieces by the machine's time limits and go on from their saves. Before the runs, at 4 levels on the CPU: a run halted at every save must equal an unbroken one, and planted cases must trigger every limit and every rule of the decision. If one of these fails, no network is run. On the GPU the peak of memory and the standard deviations of the bytes can differ slightly after a restart (test 12); neither is judged.
+The rules and the program were read by an outside reviewer before the runs. Its points were taken in: two errors in the program (a crash of the verdict for a link of 0 bytes, and a burst that was not on record if the run died later), and narrower words about the network with one rate and about the outcomes.
 
 **What the outcomes mean.**
-- Supported: at this size the pair survives 400 single cues, in three networks of one genome of 546 bytes. The network with one rate has the same ceiling, wiring and cues, so the difference between the two is the work of the condition; that comparison is one network against three.
-- Refuted by "kept" alone: the rule protects less than the exploratory network suggested. Refuted by sd or rates: the small model's warning about balance was right after all.
+- Supported: at this size the pair survives 400 single cues, in three networks of one genome of 546 bytes. The network with one rate has the wiring, ceiling and cues of paired 116, so the lower ceiling alone does not keep a link. This is one network against one, and it is about the bytes: the condition acts during the training too, so the two networks start the single cues with links of different strength, and the network with one rate may recall weakly from the start (in the small model B was 1.1 to 1.4 Hz). Which part of the condition matters, the needed trace or the slow rate, is not tested.
+- Refuted by "kept" already in "after_1": the rule protects less than the exploratory network suggested. Only in "after_32": the link fades in rest. Refuted by sd: the small model's warning about bursts was right after all.
 - It does not mean that the memory is permanent, that a second pair can be stored beside the first, or that the network stores more than one pair.
 
-**Limits.** 3 of 3 shows a pass rate above 0.37 (one-sided 95 %), and networks of this size are nearly alike. One schedule of single cues, one pair, no noise, 32 s after the cues.
+**Limits.** 3 of 3 shows a pass rate above 0.37 (one-sided 95 %), and networks of this size are nearly alike. One schedule of single cues, one pair, no noise, 32 s after the cues. For "trained" and "after_1" the exploratory network makes a pass likely; the readout at 32 s and both controls are new.
 
 **Prediction.** Supported 0.80, undetermined 0.07, refuted 0.05, no verdict 0.08. Expected for the paired networks: 97 to 99.5 % kept, B 3.0 to 3.5 Hz, sd below 0.15 Hz. The network with one rate keeps 10 to 30 %. The most likely way to no verdict is that this network learns too little or bursts.
 

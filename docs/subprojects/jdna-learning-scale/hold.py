@@ -36,6 +36,7 @@ READOUTS = ("before", "trained", "after_1", "after_32")  # the last two: s witho
 EVERY, CHUNK = 120, 4  # windows and cues of a readout between two saves
 KEPT, UNPAIRED_SHARE, LOST = 0.9, 0.25, 0.5  # shares of the trained A-B byte: kept at least, C-D at most, left to the control at most
 LEARNED_BYTE = 1.0  # trained A-B byte the control must have, or there was nothing to lose
+SIMULATOR = "15b67353"  # jaxfne, the first commit with the protecting rule
 
 
 def windows(name: str, cues, seed: int, rounds: int, single: int, warm: int) -> list:
@@ -51,6 +52,7 @@ def windows(name: str, cues, seed: int, rounds: int, single: int, warm: int) -> 
 
 def run(arm: str, seed: int, folder: Path, levels: int = DEPTH, rounds: int = ROUNDS, single: int = SINGLE, budget: float = np.inf, halt: int | None = None) -> None:
     started, commits, (name, cues) = time.time(), depth.source(), ARMS[arm]
+    assert commits["jaxfne"].startswith(SIMULATOR), "another version of the simulator"
     bench = tr.load_bench()
     lab = bench.Lab(tr.genome(name).with_depth(levels), seed)
     fz = bench.Lab(dataclasses.replace(lab.g, a_plus=0.0, a_minus=0.0, instar_rate=0.0, instar_source=0.0, instar_slow=1.0), seed)
@@ -67,7 +69,7 @@ def run(arm: str, seed: int, folder: Path, levels: int = DEPTH, rounds: int = RO
         s = {"head": head, "stage": 0, "n": 0, "st": host(lab.sim.init()), "live": [], "read": None, "rows": {}, "peak": 0.0}
 
     def result() -> dict:
-        return {**head, **s["rows"], "lost": int(lab.lost + fz.lost), "finite": bool(lab.finite and fz.finite), "finished": s["stage"] == len(READOUTS), "peak_GB": round(s["peak"], 3)}
+        return {**head, **s["rows"], "lost": int(lab.lost + fz.lost), "finite": bool(lab.finite and fz.finite), "finished": s["stage"] == len(READOUTS), "peak_GB": round(max(s["peak"], deep.peak()), 3)}
 
     def keep() -> None:
         nonlocal saves
@@ -108,8 +110,8 @@ def run(arm: str, seed: int, folder: Path, levels: int = DEPTH, rounds: int = RO
         s.update(stage=s["stage"] + 1, n=0, live=[], read=None)
         s1.say(f"d {levels} {arm} {seed} {at}: sd {r['free']['sd_hz']:.2f} Hz, E {r['free']['rate_E']:.2f}, PV {r['free']['rate_I']:.2f}, B {q['B']:.2f}, D {q['D']:.2f}, bytes "
                + ", ".join(f"{k} {v:.3f}" for k, v in b.items() if k != "levels") + f", lost {lab.lost + fz.lost}")
+        deep.save(out, (json.dumps(result()) + "\n").encode())  # after every readout, so that a burst is on record if the run dies later
         keep()
-    deep.save(out, (json.dumps(result()) + "\n").encode())
 
 
 def valid(r: dict) -> bool:
@@ -119,7 +121,9 @@ def valid(r: dict) -> bool:
 
 
 def loud(r: dict) -> bool:
-    return any(not r[at]["free"]["sd_hz"] <= rt.QUIET_HZ for at in READOUTS[1:] if at in r)
+    """An sd above the limit in a readout after learning; in a valid run an sd that is not a number counts too."""
+    sd = [r[at]["free"]["sd_hz"] for at in READOUTS[1:] if at in r]
+    return any(x > rt.QUIET_HZ for x in sd) or valid(r) and not all(x <= rt.QUIET_HZ for x in sd)
 
 
 def answers(r: dict) -> tuple[float, float]:
@@ -176,7 +180,7 @@ def verdict(runs: list) -> dict:
         label = "no verdict: the network with one rate does not show that the cues are a challenge"
     else:
         label = ("supported", "undetermined")[failures]
-    kept = {f"{a} {s}": [r[at]["bytes"]["A_B"] / r["trained"]["bytes"]["A_B"] for at in READOUTS[2:]] for (a, s), r in by.items() if ok[a, s]}
+    kept = {f"{a} {s}": [r[at]["bytes"]["A_B"] / r["trained"]["bytes"]["A_B"] for at in READOUTS[2:]] for (a, s), r in by.items() if ok[a, s] and r["trained"]["bytes"]["A_B"] > 0}
     return {"verdict": label, "missed": misses, "kept": kept, "B_D": {f"{a} {s}": answers(r) for (a, s), r in by.items() if ok[a, s]},
             "valid": {f"{a} {s}": ok[a, s] for a, s in by}, "peak_GB": {f"{a} {s}": r["peak_GB"] for (a, s), r in by.items()}}
 
