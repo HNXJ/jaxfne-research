@@ -27,7 +27,7 @@ Each cortical area spans `S` (superficial L2/3), `M` (middle L4), and `D` (deep 
 | **R5** | `fixation oglo` | Omitted-stimulus paradigm (`OGLO`) with zero oracle flags and strict firewall | **QUALIFIED (`v9`, `n=20`, 6/6 PASS, 10/10 gate keys, `dt=0.05` `n=6`, critic `ACCEPT` 97/100; `v1–v8` negatives preserved)** | [`SPEC_LITE_R5_OGLO.md`](SPEC_LITE_R5_OGLO.md) · [`SYNTHESIS_LITE_R5_OGLO.md`](SYNTHESIS_LITE_R5_OGLO.md) |
 | **R6** | `fixation fourglo` | Four-stimulus `GLO` sequence structure | **QUALIFIED (`v4` EGM, `6/6` PASS, `300/300` `0` ab, `dt=0.05` `30/30` `0` ab; `v1–v3` preserved)** | [`SPEC_LITE_R6_FOURGLO.md`](SPEC_LITE_R6_FOURGLO.md) · [`DESIGN_LITE_R6_EGM.md`](DESIGN_LITE_R6_EGM.md) · [`SYNTHESIS_LITE_R6_FOURGLO.md`](SYNTHESIS_LITE_R6_FOURGLO.md) |
 | **R7** | `fixation dms` | Delayed match-to-sample (`DMS`) working memory & motor choice | **QUALIFIED (`v3` dwell-Schmitt, `6/6` PASS, `0/660` ab, `y_ortho_acc=1.00`, `dt=0.05` `30/30`; `v1–v2` preserved)** | [`SPEC_LITE_R7_DMS_V3.md`](SPEC_LITE_R7_DMS_V3.md) · [`SYNTHESIS_LITE_R7_DMS_V3.md`](SYNTHESIS_LITE_R7_DMS_V3.md) |
-| **R8** | `fixation gdms` | Graded/generalized `DMS` (`GDMS`) | `ELIGIBLE` (awaits R8 design/devcheck) | — |
+| **R8** | `fixation gdms` | Graded/generalized `DMS` (`GDMS`) | `DESIGN_READY` (`devcheck_8` `240/240`, `0` ab, `rho=1.000`; qual `[14521..14540]` pending) | [`DESIGN_LITE_R8_GDMS.md`](DESIGN_LITE_R8_GDMS.md) · [`SPEC_LITE_R8_GDMS.md`](SPEC_LITE_R8_GDMS.md) |
 
 ## 3. Shared Invariants
 
