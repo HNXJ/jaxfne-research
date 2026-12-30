@@ -76,3 +76,4 @@ results/omission_theory/om_spk2b/seed80[0-9][0-9].json
 !results/lansa_divergence/lansa_p25_maps_v1.npz
 !results/lansa_divergence/p27/seed*_maps.npz
 !results/lansa_divergence/p28/seed*_maps.npz
+!results/lansa_divergence/p30/seed*_maps.npz
