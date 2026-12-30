@@ -43,10 +43,11 @@ REFS = (*REF_DEPTHS.values(), *ABOVE)
 def montages():
     out = {k: np.pad(w, ((0, 0), (0, ABOVE.size))) for k, w in p27.MONTAGES.items()}
     eye = np.eye(N, N + len(REFS))
+    z = np.concatenate([ABOVE[::-1], p20.CHANNELS])  # the first contact is at the pia
+    gap = np.diff(z)
+    weight = (np.append(gap, 0) + np.insert(gap, 0, 0)) / 2  # trapezoidal rule
     along = np.zeros(eye.shape[1])
-    step = np.diff(p20.CHANNELS).mean()
-    along[:N] = step
-    along[-ABOVE.size:] = LAYER_MM / p22.DEPTH / ABOVE.size
+    along[:N], along[-ABOVE.size:] = weight[ABOVE.size:], weight[:ABOVE.size][::-1]
     return {**out, "shank": eye - along / along.sum(), "bipolar": eye[1:] - eye[:-1]}
 
 
@@ -64,6 +65,8 @@ def medium(name):
         z_all = np.asarray(z_all)
         below = z_all >= pia - 1e-9
         out = np.zeros((z_seg.shape[0], z_all.size, z_seg.shape[1]))
+        if name != "csf" and z_all.min() < pia - (LAYER_MM if name == "layer" else 0) - 1e-9:
+            raise ValueError("no potential inside the insulator")
 
         def of(mask, z):
             return real(z_all[mask], z, ds, rho, operator)
@@ -76,8 +79,6 @@ def medium(name):
                 if not below.all():
                     out[:, ~below] += (1 + k) * (-k) ** n * (of(~below, z_seg + 2 * LAYER_MM * n) + of(~below, far))
         elif not below.all():
-            if name == "insulator":
-                raise ValueError("no potential inside the insulator")
             out[:, ~below] = (1 + k) * of(~below, z_seg)
         return out
 
@@ -95,7 +96,7 @@ def observe(sp, q, seed, one_type=False, uniform=False):
     geo = p22.geometry(sp, seed, uniform, one_type)
     for name in MEDIA:
         closed = name == "insulator"
-        refs = (0.0, 0.0, REF_DEPTHS["deep"], *(0.0 for _ in ABOVE)) if closed else REFS  # the zeros are unused
+        refs = tuple(z if z >= p20.PIA else 0.0 for z in REFS) if closed else REFS  # the zeros are unused
         with p22.same_soma(uniform), medium(name):
             for k, v in p27.field_power(geo, q, IN_TISSUE if closed else MONTAGES, refs, own_of=("pia", "none", "shank")[closed:3 - closed]).items():
                 scores["/".join((name, *k))] = p27.scores(v)
@@ -171,12 +172,21 @@ def analyse(runs):
             return "no gradient to lower"
         return "holds" if p_holm[v][e] < 0.05 and all(effect[e][v][o]["r_gm40"]["hi"] < 0 for o in ops) else "not shown"
 
+    def split(med):
+        if shown("base", f"{med}/shank", "r_ab") != "present":
+            return "no gradient to lose"
+        ok = all(base[f"{med}/{m}"]["r_gm40"] == "present" and base[f"{med}/{m}"]["r_ab"] in ("not shown", "reversed")
+                 and loss[med][m][o]["hi"] < 0 for m in ("bipolar", "csd") for o in ops)
+        return "shown" if ok else "not shown"
+
     base = {v: {k: shown("base", v, k) for k in GRADIENTS} for v in views}
+    loss = {med: {m: {o: p25.summary(vals("base", f"{med}/network/{o}/{m}", "r_ab") - vals("base", f"{med}/network/{o}/shank", "r_ab")) for o in ops}
+                  for m in ("bipolar", "csd")} for med in MEDIA[:3]}
     verdict = {"S1": {v: base[v] for v in views if v.split("/")[1] in ("none", "pia", "shank")},
                "S2": {med: "raised" if all(q["lo"] > 0 for q in surface[med].values()) else "not shown" for med in ("csf", "layer")},
                "S3": {v: {e: holds(e, v) for e in EFFECTS} for v in views if v.split("/")[0] != "insulator" and v.split("/")[1] in ("none", "shank")},
-               "S4": "shown" if all(base[f"uniform/{m}"]["r_gm40"] == "present" and base[f"uniform/{m}"]["r_ab"] in ("not shown", "reversed") for m in ("bipolar", "csd")) else "not shown"}
-    return {"verdict": verdict, "base_all_views": base, "table": table, "effect": effect, "p_holm": p_holm, "surface_minus_uniform_r_ab_none": surface,
+               "S4": {med: split(med) for med in MEDIA[:3]}}
+    return {"verdict": verdict, "base_all_views": base, "table": table, "effect": effect, "p_holm": p_holm, "surface_minus_uniform_r_ab_none": surface, "local_minus_shank_r_ab": loss,
             "rates_hz": {a: {g: float(np.mean([r["arms"][a]["rates_hz"][g] for r in runs])) for g in runs[0]["arms"][a]["rates_hz"]} for a in ARMS},
             "drive_hz": {a: {g: float(np.mean([r["arms"][a]["drive_hz"][g] for r in runs])) for g in runs[0]["arms"][a]["drive_hz"]} for a in ARMS}}
 
