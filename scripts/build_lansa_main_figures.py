@@ -1,0 +1,323 @@
+#!/usr/bin/env python3
+"""Draw the main LANSA figures on the 1.75 mm column from stored results. No simulation.
+
+    python scripts/build_lansa_main_figures.py [OUT_DIR] [name ...]     # default works/lansa/paper/figures, all
+
+The uncoupled-noise and component figures come from build_lansa_v6_2_figures.py.
+"""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
+
+from build_lansa_v6_2_figures import BLUE, GREEN, GREY, OPERATOR, RAB, RED, RES, RGM, SOURCES, dots, label, load, plt, save  # noqa: E402
+
+LAYERS = {"S": "Superficial", "M": "Middle", "D": "Deep"}
+TYPES = {"E": GREY, "PV": RED, "SST": BLUE, "VIP": GREEN}
+OPS = {"lsa": RED, "point": BLUE}
+THICK = 1.75
+BORDERS = (-0.175, 0.175)
+
+
+def operators_key(fig: Any) -> None:
+    hand = [plt.Line2D([], [], marker="s", ls="", color=OPS[o], label=n) for o, n in OPERATOR.items()]
+    fig.legend(handles=hand, loc="outside lower center", ncols=2, frameon=False, fontsize=8)
+
+
+def fig1(out: Path) -> None:
+    import run_lansa_p22_corrected_circuit as p22
+    from jomission.laminar import emergence_adex as em
+
+    sp = p22.build("base", 1101)
+    geo = p22.geometry(sp, 1101)
+    fig, axs = plt.subplots(2, 2, figsize=(7.6, 6.6), layout="constrained")
+    ax, rng = axs[0, 0], np.random.default_rng(1)
+    for lay, colour in zip(LAYERS, ("#8c6bb1", "#d08c2f", "#3b7a78")):
+        g = geo[lay]
+        for i in rng.choice(g["z"].size, 45, replace=False):
+            z0 = g["z"][i] * THICK
+            ax.plot([g["x_mm"][i]] * 2, [z0, z0 - min(g["L"][i], z0 + 0.60 * THICK)], color=colour, lw=0.6, alpha=0.6)
+            ax.plot(g["x_mm"][i], z0, "o", ms=2.6, color=colour, mew=0)
+        ax.text(0.86, THICK * float(np.mean(g["z"])), LAYERS[lay], color=colour, fontsize=8, va="center")
+    ax.axhline(-0.60 * THICK, color="k", lw=1)
+    ax.text(-0.8, -0.60 * THICK - 0.03, "pia", fontsize=8, va="bottom")
+    ax.plot([0, 0], [-0.60 * THICK, 0.40 * THICK], color="k", lw=1, ls="--")
+    ax.set(xlim=(-0.85, 1.35), ylim=(0.40 * THICK, -0.66 * THICK), xlabel="Horizontal position (mm)", ylabel="Depth from the middle of L4 (mm)", xticks=[-0.8, -0.4, 0, 0.4, 0.8])
+    label(ax, "A", "Excitatory cells and cables")
+
+    ax = axs[0, 1]
+    for k, (ct, colour) in enumerate(TYPES.items()):
+        n = [cells(sp)[(lay, ct)] for lay in LAYERS]
+        bars = ax.barh(np.arange(3) + 0.2 * (k - 1.5), n, 0.18, color=colour, label=ct)
+        ax.bar_label(bars, fontsize=7, padding=2)
+    ax.set_yticks(range(3), LAYERS.values())
+    ax.invert_yaxis()
+    ax.set(xscale="log", xlim=(3, 5000), xlabel="Number of cells")
+    ax.legend(frameon=False, fontsize=7.5, loc="upper left", bbox_to_anchor=(0.0, -0.17), ncols=4, columnspacing=1.0, handlelength=1.0)
+    label(ax, "B", "Cells per layer and type")
+
+    pops = [f"{lay}_{ct}" for lay in LAYERS for ct in TYPES]
+    prob = connection_probabilities()
+    ax = axs[1, 0]
+    im = ax.imshow(prob, cmap="viridis", vmin=0, vmax=0.55)
+    for i, pre in enumerate(pops):
+        for j, post in enumerate(pops):
+            if pre[2:] == "PV" and pre[0] != post[0]:
+                ax.plot(j, i, "x", ms=4, color="w", mew=0.9)
+    names = [p.replace("_", " ") for p in pops]
+    ax.set_xticks(range(12), names, rotation=90, fontsize=7)
+    ax.set_yticks(range(12), names, fontsize=7)
+    ax.set(xlabel="To", ylabel="From")
+    ax.spines[["top", "right"]].set_visible(True)
+    fig.colorbar(im, ax=ax, shrink=0.8, label="Connection probability")
+    label(ax, "C", "Wiring before the decay with distance")
+
+    ax = axs[1, 1]
+    runs = [load(f"p22/seed{s}.json")["arms"]["base"]["rates_hz"] for s in p22.SEEDS]
+    for i, pop in enumerate(pops):
+        lay, ct = pop.split("_")
+        ax.plot([i - 0.35, i + 0.35], [em.INDEPENDENT_RATE_TARGETS_HZ[(lay, ct)]] * 2, color="k", lw=1.4)
+        ax.plot(i + np.linspace(-0.2, 0.2, len(runs)), [r[pop] for r in runs], "o", ms=2.8, color=TYPES[ct], mew=0)
+    ax.set_xticks(range(12), names, rotation=90, fontsize=7)
+    ax.set(ylabel="Mean firing rate (Hz)", ylim=(0, None))
+    label(ax, "D", "Achieved (dots) and target (bars) rates")
+    save(fig, out, "fig1_model.png")
+
+
+def cells(sp: Any) -> dict[tuple[str, str], int]:
+    return {tuple(p.split("_")): sl.stop - sl.start for p, sl in sp["pop_slices"].items()}
+
+
+def connection_probabilities() -> np.ndarray:
+    """Collapsed 12 x 12 probabilities, scaled to a mean within-layer E-to-E value of 0.10 and capped at 0.55."""
+    from jomission.laminar import emergence_adex as em
+
+    raw = em._allen_collapse_probs(include_vip=True)
+    scale = 0.10 / np.mean([raw[(lay, "E", lay, "E")] for lay in LAYERS])
+    keys = [(lay, ct) for lay in LAYERS for ct in TYPES]
+    return np.array([[min(0.55, raw.get((*a, *b), 0.0) * scale) for b in keys] for a in keys])
+
+
+def fig2(out: Path) -> None:
+    tau_d, tau_s, a_s = 15e-3, 5e-3, 0.19
+    f = np.geomspace(1, 200, 400)
+    w = 2 * np.pi * f
+    fig, axs = plt.subplots(1, 3, figsize=(7.6, 2.7), layout="constrained")
+    ax = axs[0]
+    ax.loglog(f, 1 / (1 + (w * tau_d) ** 2), color=BLUE, lw=2, label="Deep")
+    ax.loglog(f, a_s / (1 + (w * tau_s) ** 2), color=RED, lw=2, label="Superficial")
+    f0 = np.sqrt((1 - a_s) / (a_s * tau_d**2 - tau_s**2)) / (2 * np.pi)
+    ax.axvline(f0, color=GREY, lw=0.8, ls=":")
+    ax.text(f0 * 1.12, 0.75, rf"$\omega_*/2\pi$" + f"\n= {f0:.0f} Hz", fontsize=7.5, va="top")
+    ax.set(xlabel="Frequency (Hz)", ylabel="Power (relative)", xticks=[1, 10, 100])
+    ax.set_xticklabels(["1", "10", "100"])
+    ax.legend(frameon=False, fontsize=7.5, loc="lower left")
+    label(ax, "A", "One crossover")
+
+    x, y = np.meshgrid(np.linspace(0, 1, 801), np.linspace(0, 1, 801))  # tau_S/tau_D, A_S/A_D
+    ok = (x**2 < y) & (y < 1)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        fx = np.sqrt((1 - y) / (y - x**2)) / tau_d / (2 * np.pi)
+    ax = axs[1]
+    ax.contourf(x, y, np.where(ok, np.where((fx > 30) & (fx < 40), 2, 1), 0), levels=[-0.5, 0.5, 1.5, 2.5], colors=["white", "#cfe0ee", BLUE])
+    ax.plot(tau_s / tau_d, a_s, "o", color="k", ms=5)
+    ax.set(xlabel=r"$\tau_S/\tau_D$", ylabel=r"$A_S/A_D$", xlim=(0, 1), ylim=(0, 1))
+    label(ax, "B", "Where a crossover exists")
+
+    ax = axs[2]
+    ph = np.linspace(0, 180, 200)
+    c = -np.cos(np.deg2rad(ph))
+    ax.axhline(0, color="k", lw=0.7)
+    ax.plot(ph, c, color="k", lw=1.5)
+    ax.fill_between(ph, 0, c, where=c > 0, color=RED, alpha=0.3, lw=0)
+    ax.fill_between(ph, 0, c, where=c < 0, color=BLUE, alpha=0.3, lw=0)
+    ax.text(150, 0.25, "adds", fontsize=8, ha="center")
+    ax.text(30, -0.35, "removes", fontsize=8, ha="center")
+    ax.set(xlabel="Phase difference (degrees)", ylabel="Cross-power (relative)", xticks=[0, 90, 180], ylim=(-1.1, 1.1))
+    label(ax, "C", "Two opposite dipoles")
+    save(fig, out, "fig2_theory.png")
+
+
+def depth_map(ax: Any, m: np.ndarray) -> Any:
+    """Relative power against frequency and proportional depth."""
+    import run_lansa_p20_passive_geometry as p20
+
+    f = p20.FREQS[p20.F100]
+    im = ax.pcolormesh(f, p20.CHANNELS, m[:, p20.F100], cmap="viridis", vmin=0.4, vmax=1, rasterized=True, shading="nearest")
+    for b in BORDERS:
+        ax.axhline(b, color="w", lw=0.8, ls="--")
+    ax.set(xlabel="Frequency (Hz)", ylim=(0.425, -0.625), xticks=[4, 30, 60, 100], yticks=[-0.6, -0.3, 0, 0.3])
+    return im
+
+
+def relative(p: np.ndarray) -> np.ndarray:
+    return p / p.max(axis=0, keepdims=True)
+
+
+def fig4(out: Path) -> None:
+    import run_lansa_p20_passive_geometry as p20
+    import run_lansa_p21_corrected_depth as p21
+
+    maps = np.load(RES / "lansa_p25_maps_v1.npz")
+    fig, axs = plt.subplots(2, 4, figsize=(7.6, 5.0), layout="constrained")
+    top = [(relative(p20.PROTO), "Mean of 11 areas"), (relative(p21.V1_MAP), "V1 alone"), (maps["base@0.05/lsa"], "Network"), (maps["uncoupled@0.05/lsa"], "Uncoupled noise")]
+    for ax, letter, (m, title) in zip(axs[0], "ABCD", top):
+        im = depth_map(ax, m)
+        label(ax, letter, title)
+    axs[0, 0].set_ylabel("Depth (share of thickness, L4 = 0)")
+    fig.colorbar(im, ax=axs[0], shrink=0.9, label="Relative power", extend="min")
+    d = load("lansa_p22_corrected_circuit_v1.json")["table"]["base"]["pia"]
+    panels = [("r_ab", RAB, "Alpha/beta profile"), ("r_gm40", RGM, "Gamma profile"), ("ssim_100", "SSIM", "Map, 11 areas"), ("ssim_V1", "SSIM", "Map, V1 alone")]
+    for ax, letter, (score, name, title) in zip(axs[1], "EFGH", panels):
+        ax.axhline(0, color="k", lw=0.7)
+        for i, op in enumerate(OPERATOR):
+            for j, (src, _, colour) in enumerate(SOURCES):
+                dots(ax, 4 * i + j, d[f"{src}/{op}/pia"][score], colour)
+        ax.set_xticks([1, 5], ["Line\nsource", "Softened\npoint"], fontsize=7.5)
+        ax.set_ylabel(name)
+        label(ax, letter, title)
+    hand = [plt.Line2D([], [], marker="s", ls="", color=c, label=s.replace("\n", " ")) for _, s, c in SOURCES]
+    fig.legend(handles=hand, loc="outside lower center", ncols=3, frameon=False, fontsize=8)
+    save(fig, out, "fig4_network.png")
+
+
+FACTORS = [("e_inputs_shuffled", "Sources of inputs to E cells permuted"), ("pv_inputs_shuffled", "Sources of inputs to PV cells permuted"),
+           ("half_connections", "Half of the connections, twice as strong"), ("half_strength", "Connections half as strong"),
+           ("half_inhibitory", "Half as many inhibitory cells*"), ("double_inhibitory", "Twice as many inhibitory cells*"),
+           ("lateral_shuffled", "Lateral positions permuted\u2020"), ("depth_shuffled", "Depths permuted within layers\u2020"),
+           ("half_radius", "Only tissue within 0.40 mm\u2020"), ("wide_sheet", "Tissue out to 3.8 mm\u2020")]
+REWIRED = [("base", "Un-\nchanged"), ("both_kept", "Both kept\n(control)"), ("distance_lost", "Distance\nlost"), ("layer_lost", "Layer\nlost"), ("both_lost", "Both\nlost")]
+
+
+def change(ax: Any, y: float, s: Any, colour: str) -> None:
+    ax.plot(s["values"], np.full(len(s["values"]), y), "o", ms=2.4, color=colour, alpha=0.4, mew=0)
+    ax.errorbar(s["mean"], y, xerr=[[s["mean"] - s["lo"]], [s["hi"] - s["mean"]]], fmt="s", ms=3.5, color=colour, capsize=2, lw=1.1)
+
+
+def fig6(out: Path) -> None:
+    a, b = load("lansa_p23_factor_list_v1.json"), load("lansa_p24_layer_vs_distance_v1.json")
+    runs = [load(f"p23/seed{s}.json")["arms"] for s in a["seeds"]]
+    fig = plt.figure(figsize=(7.6, 6.2), layout="constrained")
+    grid = fig.add_gridspec(2, 2, height_ratios=(1.25, 1), width_ratios=(1.35, 1))
+    ax = fig.add_subplot(grid[0, :])
+    ax.axvspan(-0.10, 0.10, color="0.92", lw=0)
+    ax.axvline(0, color="k", lw=0.7)
+    for y, (key, _) in enumerate(FACTORS):
+        for dy, op in ((-0.18, "lsa"), (0.18, "point")):
+            v = [r[key]["scores"][f"network/{op}/pia"]["r_gm40"] - r["base"]["scores"][f"network/{op}/pia"]["r_gm40"] for r in runs]
+            change(ax, y + dy, {**a["change_from_base"][key][op]["r_gm40"], "values": v}, OPS[op])
+    ax.set_yticks(range(len(FACTORS)), [n for _, n in FACTORS], fontsize=8)
+    ax.invert_yaxis()
+    ax.set_xlabel(f"Change in {RGM}")
+    label(ax, "A", "Ten factors")
+
+    ax = fig.add_subplot(grid[1, 0])
+    ax.axhline(0, color="k", lw=0.7)
+    for x, (arm, _) in enumerate(REWIRED):
+        for dx, op in ((-0.24, "lsa"), (0.14, "point")):
+            dots(ax, x + dx, b["table"][arm][op]["r_gm40"], OPS[op])
+    ax.set_xticks(range(5), [n for _, n in REWIRED], fontsize=7.5)
+    ax.set_ylabel(RGM)
+    label(ax, "B", "Inputs to excitatory cells rewired")
+
+    ax = fig.add_subplot(grid[1, 1])
+    at = {"base": ("Unchanged; both kept", (-4, 9), "left"), "distance_lost": ("Distance lost", (4, -15), "right"),
+          "layer_lost": ("Layer lost", (-4, 9), "left"), "both_lost": ("Both lost", (4, 9), "right")}
+    for arm, _ in REWIRED:
+        w = b["wiring"][arm]
+        ax.plot(w["distance_mm"], 100 * w["same_layer"], "o", ms=6, color="k")
+        if arm in at:  # the control lies on the unchanged network
+            text, shift, ha = at[arm]
+            ax.annotate(text, (w["distance_mm"], 100 * w["same_layer"]), shift, textcoords="offset points", fontsize=7.5, ha=ha)
+    ax.set(xlabel="Mean distance of inputs (mm)", ylabel="Inputs from the own layer (%)", xlim=(0.15, 0.75), ylim=(30, 90))
+    label(ax, "C", "What each version kept")
+    operators_key(fig)
+    save(fig, out, "fig6_inputs.png")
+
+
+def fig7(out: Path) -> None:
+    import run_lansa_p22_corrected_circuit as p22
+
+    runs = [load(f"p22/seed{s}.json")["arms"] for s in p22.SEEDS]
+    arms = [("base", "Unchanged"), ("no_pv_sst", "No PV\u2013SST\ninhibition"), ("mouse", "Mouse\ncounts")]
+    bands = {"theta": ("Theta (4\u20138 Hz)", "#8c6bb1"), "ab": ("Alpha/beta (10\u201330 Hz)", "#d08c2f")}
+    fig, axs = plt.subplots(1, 2, figsize=(7.6, 3.1), layout="constrained")
+    get = (lambda r, b: r["pv_sst_share"]["lsa/pia"][b], lambda r, b: r["phase"][b]["spk_cos_PV_SST"])
+    for ax, letter, title, name, g in zip(axs, "AB", ("Product of PV and SST/VIP currents", "PV and SST spiking"), ("Share of superficial power", "Cosine of phase difference"), get):
+        ax.axhline(0, color="k", lw=0.7)
+        for x, (arm, _) in enumerate(arms):
+            for dx, b in ((-0.25, "theta"), (0.13, "ab")):
+                dots(ax, x + dx, p22.interval([g(r[arm], b) for r in runs]), bands[b][1])
+        ax.set_xticks(range(3), [n for _, n in arms], fontsize=8)
+        ax.set_ylabel(name)
+        label(ax, letter, title)
+    hand = [plt.Line2D([], [], marker="s", ls="", color=c, label=n) for n, c in bands.values()]
+    fig.legend(handles=hand, loc="outside lower center", ncols=2, frameon=False, fontsize=8)
+    save(fig, out, "fig7_pv_sst.png")
+
+
+def fig8(out: Path) -> None:
+    import run_lansa_p22_corrected_circuit as p22
+
+    count = {k: cells(p22.build(a, 1101)) for k, a in (("Macaque", "base"), ("Mouse", "mouse"))}
+    maps = np.load(RES / "lansa_p25_maps_v1.npz")
+    fig, axs = plt.subplots(1, 4, figsize=(7.6, 3.1), layout="constrained", width_ratios=(1, 1, 1, 1.25))
+    ax = axs[0]
+    for k, (name, hatch) in enumerate((("Macaque", ""), ("Mouse", "////"))):
+        e = np.array([count[name][(lay, "E")] for lay in LAYERS])
+        i = np.array([sum(count[name][(lay, ct)] for ct in ("PV", "SST", "VIP")) for lay in LAYERS])
+        y = np.arange(3) + 0.38 * (k - 0.5)
+        ax.barh(y, e, 0.34, color="0.72", hatch=hatch, edgecolor="w", lw=0)
+        ax.barh(y, i, 0.34, left=e, color=RED, hatch=hatch, edgecolor="w", lw=0)
+    ax.set_yticks(range(3), LAYERS.values(), fontsize=7.5)
+    ax.invert_yaxis()
+    ax.set_xlabel("Number of cells")
+    hand = [plt.Rectangle((0, 0), 1, 1, fc=c, ec="w", hatch=h, lw=0, label=n) for n, c, h in (("E", "0.72", ""), ("Inhibitory", RED, ""), ("Mouse", "0.72", "////"))]
+    ax.legend(handles=hand, frameon=False, fontsize=7, loc="upper left", bbox_to_anchor=(-0.45, -0.2), ncols=3, columnspacing=0.7, handlelength=1.0, handletextpad=0.4)
+    label(ax, "A", "Cell counts")
+    for ax, letter, arm, title in ((axs[1], "B", "base", "Macaque counts"), (axs[2], "C", "mouse", "Mouse counts")):
+        im = depth_map(ax, maps[f"{arm}@0.05/lsa"])
+        label(ax, letter, title)
+    axs[1].set_ylabel("Depth (share of thickness)")
+    fig.colorbar(im, ax=axs[1:3], location="bottom", shrink=0.7, label="Relative power", extend="min")
+
+    ax = axs[3]
+    ax.axhline(0, color="k", lw=0.7)
+    t = load("lansa_p22_corrected_circuit_v1.json")["table"]
+    for x, arm in enumerate(("base", "mouse")):
+        dots(ax, x, t[arm]["pia"]["network/lsa/pia"]["r_gm40"], RED)
+    q = load("lansa_p20_passive_geometry_v1.json")["Q6_mouse_factorial"]
+    for x, (c, i) in enumerate((("macaque", "macaque"), ("mouse", "macaque"), ("macaque", "mouse"), ("mouse", "mouse")), start=3):
+        s = q[f"counts_{c}/indegree_{i}/T1.75"]["lsa/pia"]["r_gm40"]
+        v = np.asarray(s["values"])
+        ax.plot(x + np.linspace(-0.2, 0.2, v.size), v, "o", ms=2.4, color=BLUE, alpha=0.45, mew=0)
+        ax.plot([x - 0.3, x + 0.3], [s["median"]] * 2, color="k", lw=1.5)
+    ax.set_xticks([0, 1, 3, 4, 5, 6], ["macaque", "mouse", "neither", "sources", "inputs", "both"], rotation=60, fontsize=7.5, ha="right", rotation_mode="anchor")
+    ax.set_ylabel(RGM)
+    ax.set_ylim(-0.75, 1.05)
+    ax.text(0.5, 0.95, "Network", color=RED, fontsize=7.5, ha="center")
+    ax.text(4.5, 0.95, "Noise, mouse:", color=BLUE, fontsize=7.5, ha="center")
+    label(ax, "D", "Gamma score")
+    save(fig, out, "fig8_mouse_counts.png")
+
+
+FIGURES = {"fig1": fig1, "fig2": fig2, "fig4": fig4, "fig6": fig6, "fig7": fig7, "fig8": fig8}
+
+
+def main() -> int:
+    out = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "works" / "lansa" / "paper" / "figures"
+    out.mkdir(parents=True, exist_ok=True)
+    plt.rcParams.update({"font.size": 8.5, "axes.spines.top": False, "axes.spines.right": False, "hatch.linewidth": 0.8})
+    for name in sys.argv[2:] or FIGURES:
+        FIGURES[name](out)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
