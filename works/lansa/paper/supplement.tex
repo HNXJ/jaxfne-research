@@ -19,7 +19,7 @@
 
 \emergencystretch=4em
 \newcommand{\pend}[1]{\textcolor{red}{[#1]}}
-\newcommand{\sfig}[1]{\IfFileExists{supplement_figures/#1}{\includegraphics[width=\textwidth]{supplement_figures/#1}}{\fbox{\textcolor{red}{pending: \detokenize{#1}}}}}
+\newcommand{\sfig}[1]{\IfFileExists{supplement_figures/#1}{\includegraphics[width=\textwidth,height=0.74\textheight,keepaspectratio]{supplement_figures/#1}}{\fbox{\textcolor{red}{pending: \detokenize{#1}}}}}
 \renewcommand{\thefigure}{S\arabic{figure}}
 \renewcommand{\thetable}{S\arabic{table}}
 \renewcommand{\theequation}{S\arabic{equation}}
@@ -1019,7 +1019,7 @@ To test whether the SL motif requires network interactions, we first simulated $
 
 \begin{figure}[H]
 \centering
-\sfig{figA01.png}
+\sfig{figA01_uncoupled_sources.png}
 \caption{\textbf{SL motif of uncoupled, rate-matched sources.} (\textbf{A}) 3D positions of the E, PV and SST sources. (\textbf{B}) Analytical SL map without correlations. (\textbf{C}) Monte Carlo realization ($60\text{ s}$). (\textbf{D}) Empirical template, the mean of 11 areas. (\textbf{E}) Convergence with simulated time. (\textbf{F}) Effect of pairwise correlation ($0$ to $0.05$), compared with an earlier coupled baseline.}
 \label{fig:fig1}
 \end{figure}
@@ -1033,14 +1033,14 @@ To study the motif in a recurrent circuit, we built a $5{,}000$-neuron column of
 
 \begin{figure}[H]
 \centering
-\sfig{figA02.png}
-\caption{\textbf{Architecture of the column with macaque cell counts and mouse V1 connectivity.} (\textbf{A}) Laminar counts of E, PV, SST and VIP cells. (\textbf{B}) Connection probabilities among the 12 populations, before distance decay and intralaminar PV restriction. (\textbf{C}) Pipeline from spiking to cable LFP and dynamical analysis.}
+\sfig{figA02_column_architecture.png}
+\caption{\textbf{Architecture of the column with macaque cell counts and mouse V1 connectivity.} (\textbf{A}) Laminar counts of E, PV, SST and VIP cells. (\textbf{B}) Connection probabilities among the 12 populations, before distance decay; PV cells project only within their layer. (\textbf{C}) Pipeline from spiking to cable LFP and dynamical analysis.}
 \label{fig:fig2}
 \end{figure}
 
 \begin{figure}[H]
 \centering
-\sfig{figA03.png}
+\sfig{figA03_spiking_to_lfp.png}
 \caption{\textbf{From rate-matched spiking to laminar LFP ($n=5$ seeds).} (\textbf{A}) Spike raster ($2\text{ s}$). (\textbf{B}) Achieved and target firing rates. (\textbf{C}) Population spectra, with a peak near $26\text{ Hz}$ and a smaller one near $52\text{ Hz}$. (\textbf{D}) Laminar reference weighted sum (RWS) of synaptic currents. (\textbf{E}) SL map of the RWS proxy. (\textbf{F}--\textbf{G}) SL maps of the population-factorized cable LFP with pial (\textbf{F}) and guide-tube (\textbf{G}) reference. (\textbf{H}) Empirical template, the mean of 11 areas.}
 \label{fig:fig3}
 \end{figure}
@@ -1051,8 +1051,8 @@ Adding spatial structure to the wiring in steps, from uniform connections with o
 
 \begin{figure}[H]
 \centering
-\sfig{figA04.png}
-\caption{\textbf{Probe angle and cell-type gains.} (\textbf{A}) Slope $M$ against probe angle. (\textbf{B}--\textbf{D}) Population-factorized SL maps at $0^\circ$, $45^\circ$ and $90^\circ$. Bottom rows: SL maps at the eight corners of the $\mathrm{E}\times\mathrm{PV}\times\mathrm{SST}$ gain sweep ($n=3$ seeds).}
+\sfig{figA04_probe_angle_gains.png}
+\caption{\textbf{Probe angle and cell-type gains.} (\textbf{A}) Slope $M$ against probe angle. (\textbf{B}--\textbf{D}) Population-factorized SL maps at $0^\circ$, $45^\circ$ and $90^\circ$. Bottom rows: maps of the RWS proxy at the eight corners of the $\mathrm{E}\times\mathrm{PV}\times\mathrm{SST}$ gain sweep (means of $n=3$ seeds); titles give the slope $M$ of the proxy and the scores of the cable LFP.}
 \label{fig:fig4}
 \end{figure}
 
@@ -1069,26 +1069,26 @@ To test the response to input, we injected $80\text{ pA}$ band-limited noise ($2
 
 \begin{figure}[H]
 \centering
-\sfig{figA05.png}
-\caption{\textbf{Perturbation growth across E, PV and SST gains ($n=3$ seeds).} (\textbf{A}) Divergence of the RWS between twin simulations after a brief current pulse to 50 middle-layer E cells. (\textbf{B}) Projected growth rate $\hat{\lambda}_{\mathrm{RWS}}$ against RWS depth slope $M$ (alpha/beta minus 50--150 Hz gamma). (\textbf{C}) $\mathrm{CV}_{\mathrm{ISI}}$ and Fano factor at each corner. (\textbf{D}) Superficial against deep RWS trajectories.}
+\sfig{figA05_gain_perturbation.png}
+\caption{\textbf{Perturbation growth across E, PV and SST gains.} (\textbf{A}) Divergence of the RWS between twin simulations after a brief current pulse to 50 middle-layer E cells, one twin pair per setting. (\textbf{B}) Projected growth rate $\hat{\lambda}_{\mathrm{RWS}}$ (one twin pair) against RWS depth slope $M$ (alpha/beta minus 50--150 Hz gamma; mean $\pm$ SEM, $n=3$ seeds). (\textbf{C}) $\mathrm{CV}_{\mathrm{ISI}}$ and Fano factor at each corner ($n=3$ seeds). (\textbf{D}) Superficial against deep RWS trajectories.}
 \label{fig:fig5}
 \end{figure}
 
 \begin{figure}[H]
 \centering
-\sfig{figA06.png}
-\caption{\textbf{SL motif across layer-specific Poisson drive ($n=3$ seeds).} Top two rows: SL maps at the eight corners of the superficial $\times$ middle $\times$ deep drive sweep. (\textbf{I}) Excitatory firing rates by layer. (\textbf{J}) Factorial main effects on RWS depth slope $M$ and on the SSIM of the population-factorized LFP.}
+\sfig{figA06_drive_maps.png}
+\caption{\textbf{SL motif across layer-specific Poisson drive ($n=3$ seeds).} Top two rows: maps of the RWS proxy at the eight corners of the superficial $\times$ middle $\times$ deep drive sweep. (\textbf{I}) Excitatory firing rates by layer. (\textbf{J}) Factorial main effects on RWS depth slope $M$ and on the SSIM of the population-factorized LFP.}
 \label{fig:fig6}
 \end{figure}
 
 \begin{figure}[H]
 \centering
-\sfig{figA07.png}
-\caption{\textbf{Perturbation growth across layer-specific drive ($n=3$ seeds).} (\textbf{A}) Divergence of the RWS between twin simulations. (\textbf{B}) $\hat{\lambda}_{\mathrm{RWS}}$ against RWS depth slope $M$. (\textbf{C}) $\mathrm{CV}_{\mathrm{ISI}}$ and Fano factor at each corner. (\textbf{D}) Range of $\hat{\lambda}_{\mathrm{RWS}}$ in the gain (intrinsic) and drive (extrinsic) sweeps.}
+\sfig{figA07_drive_perturbation.png}
+\caption{\textbf{Perturbation growth across layer-specific drive.} (\textbf{A}) Divergence of the RWS between twin simulations, one twin pair per setting. (\textbf{B}) $\hat{\lambda}_{\mathrm{RWS}}$ (one twin pair) against RWS depth slope $M$ (mean $\pm$ SEM, $n=3$ seeds). (\textbf{C}) $\mathrm{CV}_{\mathrm{ISI}}$ and Fano factor at each corner ($n=3$ seeds). (\textbf{D}) Range of $\hat{\lambda}_{\mathrm{RWS}}$ in the gain (intrinsic) and drive (extrinsic) sweeps.}
 \label{fig:fig7}
 \end{figure}
 
-To test robustness to excitability, we varied E, PV and SST gains and, separately, the drive to each layer ($n=3$). The $\mathrm{SSIM}_{100}$ of the population-factorized LFP (pial reference) stayed positive at all 16 corners ($0.160\text{--}0.257$ for gains, Figure~\ref{fig:fig4}; $0.085\text{--}0.284$ for drive, Figure~\ref{fig:fig6}). The growth rate of a small perturbation, $\hat{\lambda}_{\mathrm{RWS}}$, ranged from $-6.23$ to $19.34\text{ s}^{-1}$ across gains and from $-16.24$ to $33.43\text{ s}^{-1}$ across drive (Figures~\ref{fig:fig5}, \ref{fig:fig7}). A positive map similarity thus occurred over a wide range of sensitivity. This rate uses a projected signal over a finite window; it compares sensitivity and is neither a Lyapunov exponent nor proof of chaos.
+To test robustness to excitability, we varied E, PV and SST gains and, separately, the drive to each layer ($n=3$). The $\mathrm{SSIM}_{100}$ of the population-factorized LFP (pial reference) stayed positive at all 16 corners ($0.160\text{--}0.257$ for gains, Figure~\ref{fig:fig4}; $0.085\text{--}0.284$ for drive, Figure~\ref{fig:fig6}). The growth rate of a small perturbation, $\hat{\lambda}_{\mathrm{RWS}}$, measured in one twin pair per setting and so without an estimate of its spread, ranged from $-6.23$ to $19.34\text{ s}^{-1}$ across gains and from $-16.24$ to $33.43\text{ s}^{-1}$ across drive (Figures~\ref{fig:fig5}, \ref{fig:fig7}). A positive map similarity thus occurred over a wide range of sensitivity. This rate uses a projected signal over a finite window; it compares sensitivity and is neither a Lyapunov exponent nor proof of chaos.
 
 \subsubsection*{Morphology, PV targeting and synaptic kinetics contribute conditionally to the SL motif}
 To find which components support the motif, we first varied morphology, synaptic kinetics and PV targeting in a $2\times 2\times 2$ design with the point-source operator ($n=3$). Layer-specific morphology had the largest effect ($\Delta\mathrm{SSIM}_{100}=0.073$, $\Delta r_{\gamma 40}=0.154$), followed by intralaminar PV targeting ($0.043$) and charge-matched kinetics ($0.034$). Morphology also interacted positively with PV targeting ($0.042$) and with kinetics ($0.036$), so the effects of PV targeting and kinetics depend on morphology.
@@ -1097,8 +1097,8 @@ We then perturbed one component at a time with the line-source operator (Figure~
 
 \begin{figure}[H]
 \centering
-\sfig{figA08.png}
-\caption{\textbf{Effects of observation operator, connectivity and circuit components ($n=3$ seeds).} (\textbf{A}) SL maps for the localized network with line-source and point-source operators, for unrestricted wiring, and for the empirical template, the mean of 11 areas. (\textbf{B}) $\mathrm{PR}_\gamma$ and first-mode share of gamma LFP power against in-degree. (\textbf{C}) Mean rate susceptibility of each layer to noise injected into the same layer. (\textbf{D}) Paired differences in $\mathrm{SSIM}_{100}$ for observation operators (top) and circuit perturbations (bottom), with nominal $95\%$ intervals.}
+\sfig{figA08_operators_connectivity_components.png}
+\caption{\textbf{Effects of observation operator, connectivity and circuit components ($n=3$ seeds).} (\textbf{A}) SL maps for the localized network with line-source and point-source operators, for unrestricted wiring, and for the empirical template, the mean of 11 areas. (\textbf{B}) $\mathrm{PR}_\gamma$ and first-mode share of gamma LFP power against in-degree. (\textbf{C}) Rate susceptibility of a layer to noise injected into the same layer, mean over the three layers, for localized and unrestricted wiring. (\textbf{D}) Paired differences in $\mathrm{SSIM}_{100}$ for observation operators (top) and circuit perturbations (bottom), with nominal $95\%$ intervals.}
 \label{fig:fig8}
 \end{figure}
 
@@ -1170,7 +1170,7 @@ To test whether cell counts explain differences between areas, we predicted nine
 
 \begin{figure}[H]
 \centering
-\sfig{figA09.png}
+\sfig{figA09_anatomy_robustness.png}
 \caption{\textbf{Anatomical sensitivity, robustness and cross-area prediction of the uncoupled model.} (\textbf{A}) Time-constant and DC power ratios for which two nonoscillatory populations cross over at some frequency (light) and between $30$ and $40\text{ Hz}$ at $\tau_D=15\text{ ms}$ (dark; Theorems~T6--T7). (\textbf{B}) Change in $\mathrm{SSIM}_{100}$ for each anatomical change. (\textbf{C}) Profile scores of 250 parameter draws. (\textbf{D}) Predictions for nine macaque areas from laminar cell counts.}
 \label{fig:fig9}
 \end{figure}
@@ -1182,7 +1182,7 @@ We next asked which pair of synaptic currents separates the two bands. Perisomat
 
 \begin{figure}[H]
 \centering
-\sfig{figA10.png}
+\sfig{figA10_pv_sst_interaction.png}
 \caption{\textbf{PV--SST interaction in theta and alpha/beta.} (\textbf{A}) Share of superficial power from the PV--SST product for three combinations of operator and reference ($95\%$ $t$ intervals). (\textbf{B}) SST and VIP shares of apical inhibitory power onto superficial excitatory cells. (\textbf{C}) Phase cosine between PV and SST, for spiking and for reconstructed currents (mean $\pm$ SEM, five seeds).}
 \label{fig:fig10}
 \end{figure}
@@ -1191,7 +1191,7 @@ To test the source of the anti-phase state, we removed mutual inhibition between
 
 \begin{figure}[H]
 \centering
-\sfig{figA11.png}
+\sfig{figA11_inhibitory_perturbations.png}
 \caption{\textbf{Rate-matched perturbations of the superficial inhibitory circuit.} (\textbf{A}) PV--SST share of power in the baseline, with uniform kinetics at equal charge, without PV--SST mutual inhibition, and without VIP disinhibition. (\textbf{B}) Phase cosine between PV and SST spiking. (\textbf{C}) Paired differences in the theta share ($95\%$ $t$ intervals, $n=5$).}
 \label{fig:fig11}
 \end{figure}
@@ -1203,7 +1203,7 @@ The PV--SST product again changed sign between theta and alpha/beta ($0.24$ and 
 
 \begin{figure}[H]
 \centering
-\sfig{figA12.png}
+\sfig{figA12_mouse_macaque_counts.png}
 \caption{\textbf{The network with mouse and macaque cell counts.} (\textbf{A}) Share of neurons in each layer. (\textbf{B}) Scores against the macaque template with the line source (mean $\pm$ SEM, $n=5$). (\textbf{C}) PV--SST share of power for three combinations of operator and reference, in one cell geometry. (\textbf{D}) Theta share with and without PV--SST mutual inhibition, for both sets of counts.}
 \label{fig:fig12}
 \end{figure}
@@ -1212,7 +1212,7 @@ The PV--SST product again changed sign between theta and alpha/beta ($0.24$ and 
 Cells, synapses, weights, rate targets, cables and electrodes are those of the main text except for the following. Depths are the proportions of the main text read as mm, so the cortex is $1.0\text{ mm}$ thick, and the column has $208{,}108$ connections. Cell-resolved cables start at the soma and are not ended at the brain surface; the population-factorized and uncoupled models end superficial, but not deep, cables at $-0.60\text{ mm}$. Scores use one central probe. The simulations of series \texttt{P0} to \texttt{P19} ran on a GPU.
 
 \paragraph{Further scores.}
-The $l_2$ error is that between the two maps of relative power. The crossover depth $z_{\mathrm{cross}}$ is the zero crossing nearest L4 of the relative alpha/beta minus the relative gamma profile, and $M_{\mathrm{slope}} = (\bar{R}_{\gamma,S} - \bar{R}_{\alpha\beta,S}) - (\bar{R}_{\gamma,D} - \bar{R}_{\alpha\beta,D})$, with bars for means of relative power over band and layer. $M$ is the least-squares slope over depth of relative alpha/beta minus relative $50$--$150\text{ Hz}$ power. Raw-power ratios are $\mathrm{DS}_{\alpha\beta} = \bar{P}_{\alpha\beta,D}/\bar{P}_{\alpha\beta,S}$ and $\mathrm{SD}_{\gamma 40} = \bar{P}_{\gamma 40,S}/\bar{P}_{\gamma 40,D}$. The reference weighted sum \citep{Mazzoni2015} is $|I_{\mathrm{AMPA}}(t-6\text{ ms})| - 1.65\,|I_{\mathrm{GABA}}(t)|$, summed over the E cells of a layer.
+The $l_2$ error is that between the two maps of relative power. The crossover depth $z_{\mathrm{cross}}$ is the zero crossing nearest L4 of the relative alpha/beta minus the relative gamma profile, and $M_{\mathrm{slope}} = (\bar{R}_{\gamma,S} - \bar{R}_{\alpha\beta,S}) - (\bar{R}_{\gamma,D} - \bar{R}_{\alpha\beta,D})$, with bars for means of relative power over band and layer. $M$ is the least-squares slope over depth of relative alpha/beta minus relative $50$--$150\text{ Hz}$ power. Raw-power ratios are $\mathrm{DS}_{\alpha\beta} = \bar{P}_{\alpha\beta,D}/\bar{P}_{\alpha\beta,S}$ and $\mathrm{SD}_{\gamma 40} = \bar{P}_{\gamma 40,S}/\bar{P}_{\gamma 40,D}$. The reference weighted sum \citep{Mazzoni2015} is $|I_{\mathrm{AMPA}}(t-6\text{ ms})| - 1.65\,|I_{\mathrm{GABA}}(t)|$, averaged over E cells of a layer (50 sampled cells per layer in the perturbation runs).
 
 \paragraph{Covariance and modes.}
 Currents in 1-ms bins ($5{,}000\text{ ms}$, first $1{,}000\text{ ms}$ discarded) were divided into four $1{,}000\text{ ms}$ segments with three discrete prolate spheroidal (DPSS) tapers ($NW=2.0$) \citep{Thomson1982}, giving 12 realizations. Singular values $s_m$ of the current matrix $\mathbf{Q}_f \in \mathbb{C}^{4N_E \times 12}$ give $\lambda_m = s_m^2 / 12$ and the participation ratio
