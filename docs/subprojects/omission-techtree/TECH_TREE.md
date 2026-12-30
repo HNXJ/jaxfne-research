@@ -35,7 +35,7 @@ Each cortical area spans `S` (superficial L2/3), `M` (middle L4), and `D` (deep 
 |---:|---|---|---|---|
 | **R1** | `fixation task` | Zero-shot 5-area closed-loop 2D fixation (`LiteR1Params` frozen, `dt = 0.1 ms`), `alpha = 0` bitwise parity, `V0–V3` | **QUALIFIED (6/6 PASS, `10/10`, `err=0.4560`, critic `ACCEPT` 97/100)** | [`SPEC_MID_R1_FIXATION.md`](SPEC_MID_R1_FIXATION.md) · [`SYNTHESIS_MID_R1_FIXATION.md`](SYNTHESIS_MID_R1_FIXATION.md) |
 | **R2** | `fixation flash` | Fixation + ascending luminance flash transient `V1→V4→TEO→FEF→PFC` | **QUALIFIED (`v2` 60 ms, 6/6 PASS, critic `ACCEPT` 95/100; `v1` `PARTIAL_NEGATIVE` preserved)** | [`SPEC_MID_R2_FLASH_V2.md`](SPEC_MID_R2_FLASH_V2.md) · [`SYNTHESIS_MID_R2_FLASH_V2.md`](SYNTHESIS_MID_R2_FLASH_V2.md) · [`SYNTHESIS_MID_R2_FLASH.md`](SYNTHESIS_MID_R2_FLASH.md) |
-| **R3** | `fixation longterm habituation` | Continuous non-reset multi-block adaptation & habituation in 5-area `Mid` | `NEXT` | — |
+| **R3** | `fixation longterm habituation` | Continuous non-reset multi-block adaptation & habituation in 5-area `Mid` | **`PARTIAL_NEGATIVE` (`v1`, 5/6 PASS, `n=10` `G4` power; `v2` `u_dep=2.40` in progress)** | [`SPEC_MID_R3_LTHAB.md`](SPEC_MID_R3_LTHAB.md) · [`SYNTHESIS_MID_R3_LTHAB.md`](SYNTHESIS_MID_R3_LTHAB.md) |
 
 ## 4. Shared Invariants
 
