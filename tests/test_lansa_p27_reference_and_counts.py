@@ -12,9 +12,9 @@ p20 = p27.p20
 
 
 def test_montages():
-    v = np.random.default_rng(0).normal(size=p27.N + 2)
+    v = np.random.default_rng(0).normal(size=p27.N + 3)
     out = {k: w @ v for k, w in p27.MONTAGES.items()}
-    assert np.allclose(out["none"], v[:21]) and np.allclose(out["pia"], v[:21] - v[21]) and np.allclose(out["guide"], v[:21] - v[22])
+    assert np.allclose(out["none"], v[:21]) and np.allclose(out["pia"], v[:21] - v[21]) and np.allclose(out["guide"], v[:21] - v[22]) and np.allclose(out["deep"], v[:21] - v[23])
     assert np.allclose(out["mean"], v[:21] - v[:21].mean()) and np.allclose(out["csd"], -np.diff(v[:21], 2))
 
 
@@ -39,6 +39,17 @@ def test_scores_agree_with_the_earlier_series_and_ignore_the_scale_of_each_frequ
     assert p27.scores(power[:, 1:-1])["r_gm40"] > 0
 
 
+@pytest.mark.parametrize("arm", ["base", "equal_counts"])
+def test_field_agrees_with_the_earlier_code_for_any_counts(arm):
+    sp = p27.build(arm, 3)
+    n = sum(sp["counts"][f"{lay}_E"] for lay in "SMD")
+    rng = np.random.default_rng(4)
+    q = (rng.normal(size=(1, n, 4, p20.FREQS.size)) + 1j * rng.normal(size=(1, n, 4, p20.FREQS.size))).astype(np.complex64)
+    geo = p27.p22.geometry(sp, 3)
+    new, old = p27.field_power(geo, q), p27.p21.cell_sums(geo, q, depth=p27.p22.DEPTH, cap=True, length_scale=1.0)
+    assert max(np.abs(new[k] / old[k] - 1).max() for k in old) < 1e-3
+
+
 def fake(none=0.5, equal=0.5, raw=0.5, noise=0.01):
     rng = np.random.default_rng(2)
 
@@ -46,7 +57,7 @@ def fake(none=0.5, equal=0.5, raw=0.5, noise=0.01):
         def one(m):
             g = by_ref.get(m, gamma) + noise * rng.normal()
             return {"r_ab": 0.8 + 0.01 * rng.normal(), "r_gm40": g, "r_ab_raw": 0.8 + 0.01 * rng.normal(), "r_gm40_raw": raw + 0.01 * rng.normal()}
-        return {"scores": {f"{s}/{o}/{m}": one(m) for s in p27.SOURCES for o in p20.OPERATORS for m in p27.MONTAGES}, "rates_hz": {"M_E": 4.0}, "drive_hz": {"M_E": 1.0}, "counts": {}}
+        return {"scores": {f"{s}/{o}/{m}": one(m) for s in p27.SOURCES for o in p20.OPERATORS for m in p27.MONTAGES}, "rates_hz": {"M_E": 4.0}, "drive_hz": {"M_E": 1.0}, "counts": {}, "inputs_per_e_cell": {}}
     return [{"arms": {"base": arm(0.5, none=none), **{a: arm(equal) for a in p27.ARMS[1:]}}} for _ in p27.SEEDS]
 
 

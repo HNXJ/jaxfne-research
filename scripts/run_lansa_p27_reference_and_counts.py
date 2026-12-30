@@ -30,16 +30,19 @@ ARMS = (*SIMULATED, "equal_all")
 GRADIENTS = ("r_ab", "r_gm40")
 SOURCES = ("network", "self")
 N = p20.CHANNELS.size
+REF_DEPTHS = {"pia": p20.Z_REF["pia"], "guide": p20.Z_REF["guide"], "deep": 0.50}
 
 
 def montages():
-    """Weights [output, 23] on the 21 contacts and the two references above the pia."""
-    eye = np.eye(N, N + 2)
-    pia, guide = eye.copy(), eye.copy()
-    pia[:, N], guide[:, N + 1] = -1.0, -1.0
+    """Weights [output, 24] on the 21 contacts and the three reference electrodes."""
+    eye = np.eye(N, N + len(REF_DEPTHS))
+    single = {}
+    for i, name in enumerate(REF_DEPTHS):
+        single[name] = eye.copy()
+        single[name][:, N + i] = -1.0
     mean = eye.copy()
     mean[:, :N] -= 1.0 / N
-    return {"pia": pia, "guide": guide, "none": eye, "mean": mean, "csd": 2 * eye[1:-1] - eye[:-2] - eye[2:]}
+    return {**single, "none": eye, "mean": mean, "csd": 2 * eye[1:-1] - eye[:-2] - eye[2:]}
 
 
 MONTAGES = montages()
@@ -71,9 +74,9 @@ def build(arm, seed):
 
 def field_power(geo, q):
     """Power {(source, operator, montage): [probe, contact, F]} of the recorded currents; as `p21.cell_sums` for any montage."""
-    z_all = np.concatenate([p20.CHANNELS, [p20.Z_REF["pia"], p20.Z_REF["guide"]]]) * p22.DEPTH
+    z_all = np.concatenate([p20.CHANNELS, list(REF_DEPTHS.values())]) * p22.DEPTH
     n_f, n_w = p20.FREQS.size, q.shape[0]
-    phi = {o: np.zeros((len(p21.PROBES), N + 2, n_w, n_f), dtype=np.complex128) for o in p20.OPERATORS}
+    phi = {o: np.zeros((len(p21.PROBES), z_all.size, n_w, n_f), dtype=np.complex128) for o in p20.OPERATORS}
     own = {(o, m): np.zeros((len(p21.PROBES), w.shape[0], n_f)) for o in p20.OPERATORS for m, w in MONTAGES.items()}
     start = 0
     for lay in p20.em.LAYERS:
@@ -88,12 +91,13 @@ def field_power(geo, q):
             for pi, (px, py) in enumerate(p21.PROBES):
                 rho = np.hypot(g["x_mm"][idx] - px, g["y_mm"][idx] - py)
                 for o in p20.OPERATORS:
-                    v = np.matmul(p20.transfer(z_all, z_seg, ds, rho, o), seg)  # [cell, 23, window x F]
-                    phi[o][pi] += v.sum(axis=0).reshape(N + 2, n_w, n_f)
+                    v = np.matmul(p20.transfer(z_all, z_seg, ds, rho, o), seg)  # [cell, 24, window x F]
+                    phi[o][pi] += v.sum(axis=0).reshape(z_all.size, n_w, n_f)
                     for m, w in MONTAGES.items():
                         d = np.matmul(w, v)
                         own[(o, m)][pi] += (d.real**2 + d.imag**2).sum(axis=0).reshape(-1, n_w, n_f).mean(axis=1)
         start += g["z"].size
+    assert start == q.shape[1]
     out = {("self", *k): v for k, v in own.items()}
     for o in p20.OPERATORS:
         for m, w in MONTAGES.items():
@@ -113,6 +117,8 @@ def scores(power):
         t = tpl[:, band].mean(axis=1)
         out[k] = float(np.corrcoef(z[:, band].mean(axis=1), t)[0, 1])
         out[f"{k}_raw"] = float(np.corrcoef(raw[:, band].mean(axis=1), t)[0, 1])
+        out[f"{k}_log"] = float(np.corrcoef(np.log10(raw[:, band]).mean(axis=1), t)[0, 1])
+        out[f"peak{k[1:]}_raw"] = float(p20.CHANNELS[inner][raw[:, band].mean(axis=1).argmax()])
         out[f"peak{k[1:]}"] = float(p20.CHANNELS[inner][rel[:, band].mean(axis=1).argmax()])
     return out
 
@@ -120,7 +126,7 @@ def scores(power):
 def observe(sp, q, seed, one_type, uniform=False):
     with p22.same_soma(uniform):
         power = field_power(p22.geometry(sp, seed, uniform, one_type), q)
-    maps = {"/".join(k): (v / v.max(axis=1, keepdims=True)).mean(axis=0).astype(np.float32) for k, v in power.items() if k[0] == "network"}
+    maps = {"/".join(k): v.mean(axis=0).astype(np.float32) for k, v in power.items() if k[2] in ("pia", "none")}  # absolute power, mean over probes
     return {"/".join(k): scores(v) for k, v in power.items()}, maps
 
 
@@ -145,7 +151,7 @@ def run_seed(seed, smoke):
         cur, rates, _ = p21.simulate(sp, hz, seed, DT, duration_ms=2000 if smoke else 5000)
         q = p21.taper_spectra(cur)
         row, maps = observe(sp, q, seed, one)
-        res["arms"][arm] = {"counts": {f"{a}_{b}": int(n) for (a, b), n in sp["counts"].items()}, "n_edges": int(sp["edge_pre"].size), "drive_hz": hz, "rates_hz": rates, "scores": row}
+        res["arms"][arm] = {"counts": dict(sp["counts"]), "inputs_per_e_cell": {f"{a} to {b}": float(v) for (a, b), v in p20.in_degrees(sp).items()}, "n_edges": int(sp["edge_pre"].size), "drive_hz": hz, "rates_hz": rates, "scores": row}
         kept.update({f"{arm}/{k}": m for k, m in maps.items()})
         if one:
             row, maps = observe(sp, q, seed, one, uniform=True)
@@ -199,9 +205,11 @@ def analyse(runs):
                "Q3": {a: {k: present(a, "pia", k) for k in GRADIENTS} for a in ARMS[1:]},
                "Q4": {k: reading(k) for k in GRADIENTS}}
     return {"verdict": verdict, "p_holm": p_holm, "table": table, "change_from_base": change, "rates_hz": rates,
-            "rates_over_10_percent": {a: {g: round(rates[a][g] / v - 1, 4) for g, v in rates["base"].items() if abs(rates[a][g] - v) > 0.10 * v} for a in ARMS[1:]},
+            "rates_over_10_percent": {a: {g: round(rates[a][g] / v - 1, 4) for g, v in rates["base"].items() if v and abs(rates[a][g] - v) > 0.10 * v} for a in ARMS[1:]},
             "drive_hz": {a: {g: float(np.mean([r["arms"][a]["drive_hz"][g] for r in runs])) for g in runs[0]["arms"][a]["drive_hz"]} for a in ARMS},
-            "counts": {a: runs[0]["arms"][a]["counts"] for a in SIMULATED}}
+            "counts": {a: runs[0]["arms"][a]["counts"] for a in SIMULATED},
+            "inputs_per_e_cell": {a: {g: float(np.mean([r["arms"][a]["inputs_per_e_cell"][g] for r in runs])) for g in runs[0]["arms"][a]["inputs_per_e_cell"]} for a in SIMULATED},
+            "network_minus_self": {a: {f"{o}/{m}": {k: p25.summary(vals(a, o, m, k) - vals(a, o, m, k, "self")) for k in keys} for o in ops for m in MONTAGES} for a in ARMS}}
 
 
 def collect():
