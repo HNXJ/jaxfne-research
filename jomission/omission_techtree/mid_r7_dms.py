@@ -44,6 +44,9 @@ from jomission.omission_techtree.mid_r6_egm import _plot_mid_v0_schematic, _plot
 MID_R7_DEV_SEEDS_20: list[int] = list(range(15261, 15281))
 MID_R7_DT005_SEEDS_6: list[int] = list(range(15261, 15267))
 MID_R7_PARAMS: DMSParams = DMS_V3_PARAMS
+MID_R7_V2_DEV_SEEDS_20: list[int] = list(range(15301, 15321))
+MID_R7_V2_DT005_SEEDS_6: list[int] = list(range(15301, 15307))
+MID_R7_V2_PARAMS: DMSParams = DMSParams(**{**asdict(DMS_V3_PARAMS), "g_wm_pA": 25.0})
 MID_R7_BASE_PARAMS: LiteR6Params = LiteR6Params()
 
 
@@ -164,6 +167,9 @@ def run_mid_r7_qualification(
     owner_authorized_mid_r7: bool = False,
     parent_commit: str = "7b1b747d",
     fig_prefix: str = "mid_r7",
+    schema_version: str = "mid_r7_dms_v1",
+    label_prefix: str = "Mid R7 (EGM-WM Dwell-Schmitt)",
+    v0_subtitle: str = "Frozen DMS_V3_PARAMS (Lite R7 v3): V1(M) afferent · dwell-Schmitt · tau_wm=6.0 s · zero omissions (g_om=0)",
 ) -> dict[str, Any]:
     """Execute frozen Tier 2 Mid R7 DMS 20-seed qualification against exact R7-G1..R7-G6."""
     if not owner_authorized_mid_r7:
@@ -361,7 +367,7 @@ def run_mid_r7_qualification(
     import jaxfne
 
     receipt: dict[str, Any] = {
-        "schema_version": "mid_r7_dms_v1",
+        "schema_version": schema_version,
         "tier": "mid",
         "rung": "R7_fixation_dms",
         "parent_commit": parent_commit,
@@ -419,11 +425,11 @@ def run_mid_r7_qualification(
         _plot_mid_v0_schematic(
             net,
             v0,
-            "V0: Mid R7 AdexEph + EGM-WM Dwell-Schmitt DMS (N = 225, 5 areas)",
-            "Frozen DMS_V3_PARAMS (Lite R7 v3): V1(M) afferent · dwell-Schmitt · tau_wm=6.0 s · zero omissions (g_om=0)",
+            f"V0: {label_prefix} (N = {net.n_neurons}, {len(net.areas)} areas)",
+            v0_subtitle,
         )
         spont = run_spontaneous_1s(net, seed=use_seeds[0], alpha=0.02, params=base_params.r4.r3.r1)
-        _plot_mid_v1_spont(net, spont, v1, "Mid R7", use_seeds[0])
+        _plot_mid_v1_spont(net, spont, v1, label_prefix, use_seeds[0])
         demo_m = run_adexeph_dms_trial(
             net, seed=use_seeds[0], sample_tok="C", test_tok="C", delay_steps=50,
             dms_params=dms_params, base_params=base_params, record_trace=True,
@@ -432,8 +438,8 @@ def run_mid_r7_qualification(
             net, seed=use_seeds[0], sample_tok="C", test_tok="D", delay_steps=50,
             dms_params=dms_params, base_params=base_params, record_trace=True,
         )
-        _plot_mid_r7_v2(demo_m, demo_nm, v2, use_seeds[0], n_neurons=net.n_neurons, label_prefix="Mid R7 (EGM-WM Dwell-Schmitt)")
-        _plot_v3_atlas_r7(receipt, v3, label_prefix="Mid R7 (EGM-WM Dwell-Schmitt)")
+        _plot_mid_r7_v2(demo_m, demo_nm, v2, use_seeds[0], n_neurons=net.n_neurons, label_prefix=label_prefix)
+        _plot_v3_atlas_r7(receipt, v3, label_prefix=label_prefix)
         receipt["visualization"] = {k: _rel_fig_path(p) for k, p in (("V0", v0), ("V1", v1), ("V2", v2), ("V3", v3))}
 
     receipt["elapsed_s"] = float(time.perf_counter() - t0)
