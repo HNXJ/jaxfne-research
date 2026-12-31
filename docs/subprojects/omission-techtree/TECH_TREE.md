@@ -11,8 +11,8 @@
 |---|---|---:|---|---|
 | **Lite** | `V1, V4, PFC` (3 areas) | `135` | `[14100..14899]` (`[14127..14134]` locked) | **COMPLETE (`R1–R8` `QUALIFIED`)** |
 | **Mid** | `V1, V4, TEO, FEF, PFC` (5 areas) | `225` | `[15100..15899]` (`[15127..15134]` locked) | **COMPLETE (`R1–R8` `QUALIFIED`)** |
-| **Large** | `V1, V2, V4, TEO, LIP, FEF, PFC` (7 areas) | `315` | `[16100..16899]` (`[16127..16134]` locked) | `ACTIVE` (`R1–R7` **`QUALIFIED`**; `R8` `gdms` final rung next on `[16281..16300]`) |
-| **Extra** | `V1, V2, V4, MT, TEO, TE, LIP, 7A, FEF, PFC` (10 areas) | `450` | `[17100..17899]` (`[17127..17134]` locked) | `LOCKED` (awaits Large R1–R8) |
+| **Large** | `V1, V2, V4, TEO, LIP, FEF, PFC` (7 areas) | `315` | `[16100..16899]` (`[16127..16134]` locked) | **COMPLETE (`R1–R8` `QUALIFIED`)** |
+| **Extra** | `V1, V2, V4, MT, TEO, TE, LIP, 7A, FEF, PFC` (10 areas) | `450` | `[17100..17899]` (`[17127..17134]` locked) | `UNLOCKED` (ready for `R1` `fixation task` on `[17101..17110]`) |
 
 Each cortical area spans `S` (superficial L2/3), `M` (middle L4), and `D` (deep L5/6) layers with `12 E` (3 per cardinal direction `+x, -x, +y, -y`) and `3 PV` interneurons per layer (`E:PV = 4:1`, `dt = 0.1 ms`, `decay = "exp"`). Ephaptic coupling uses a sparse 3D Gaussian kernel (`sigma = 100 µm`, `cutoff = 300 µm`, `normalize = "row"`, `v_rest = -65.0 mV`) with `5000 µm` inter-area spacing along `x`, guaranteeing strictly within-column lateral voltage coupling and zero cross-area ephaptic leakage.
 
@@ -53,6 +53,7 @@ Each cortical area spans `S` (superficial L2/3), `M` (middle L4), and `D` (deep 
 | **R5** | `fixation oglo` | Omitted-stimulus paradigm (`OGLO`) with zero oracle flags and strict firewall in 7-area `Large` | **QUALIFIED (`v1`, `n=20`, `mg=0.30, om_lag=1`, `6/6` PASS / `10/10` keys, `0/270` aborts, `pt_AO=0.3137`, `pt_BO=0.3984`, `AO−NS=+1.806 Hz`, `BO−NS=+1.797 Hz`, `id_flip=+17.344 Hz`, `dt=0.05` `30/30` `0` ab)** | [`SPEC_LARGE_R5_OGLO.md`](SPEC_LARGE_R5_OGLO.md) · [`SYNTHESIS_LARGE_R5_OGLO.md`](SYNTHESIS_LARGE_R5_OGLO.md) |
 | **R6** | `fixation fourglo` | Four-stimulus `GLO` sequence structure (EGM) in 7-area `Large` | **QUALIFIED (`v5`, `n=40`, `mg=0.32, kd=70`, `6/6` PASS, `0/630` ab, `max_r50=0.8929`, `LO=+3.854`, `sSTD abl=+2.413 p=4.50e-4`, `T_sel=+0.527`, `Rep=+3.416`, `Nov=+6.931`; `v1–v4` preserved)** | [`SPEC_LARGE_R6_EGM_V5.md`](SPEC_LARGE_R6_EGM_V5.md) · [`SYNTHESIS_LARGE_R6_EGM_V5.md`](SYNTHESIS_LARGE_R6_EGM_V5.md) · [`SYNTHESIS_LARGE_R6_EGM_V4.md`](SYNTHESIS_LARGE_R6_EGM_V4.md) · [`SYNTHESIS_LARGE_R6_EGM_V3.md`](SYNTHESIS_LARGE_R6_EGM_V3.md) · [`SYNTHESIS_LARGE_R6_EGM_V2.md`](SYNTHESIS_LARGE_R6_EGM_V2.md) · [`SYNTHESIS_LARGE_R6_EGM.md`](SYNTHESIS_LARGE_R6_EGM.md) |
 | **R7** | `fixation dms` | Delayed match-to-sample (`DMS`, EGM-WM dwell-Schmitt) in 7-area `Large` | **QUALIFIED (`v1` zero-shot carryover, `mg=0.32, kd=70, g_wm=25 pA`, `6/6` PASS, `0/690` ab, `max_r50=0.7675`, `y_ortho_acc=0.975`, `wm_d100=+0.8752`, `wm_dist=+0.8189`, `dt=0.05` `30/30`)** | [`SPEC_LARGE_R7_DMS.md`](SPEC_LARGE_R7_DMS.md) · [`SYNTHESIS_LARGE_R7_DMS.md`](SYNTHESIS_LARGE_R7_DMS.md) |
+| **R8** | `fixation gdms` | Graded/generalized `DMS` (`GDMS`, EGM-GWM) in 7-area `Large` | **QUALIFIED (`v1` zero-shot carryover, `mg=0.32, kd=70, g_wm=25 pA`, `6/6` PASS, `0/636` ab, `max_r50=0.8214`, `rho_d=1.000`, `rho_dpx=1.000`, `y_ortho_acc=1.000`, `cos_y=1.0000`, `dt=0.05` `36/36`)** | [`SPEC_LARGE_R8_GDMS.md`](SPEC_LARGE_R8_GDMS.md) · [`SYNTHESIS_LARGE_R8_GDMS.md`](SYNTHESIS_LARGE_R8_GDMS.md) |
 
 ## 5. Shared Invariants
 
