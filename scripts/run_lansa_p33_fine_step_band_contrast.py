@@ -189,18 +189,19 @@ def analyse(runs):
     z1 = {f: {v: present(f"base/{f}", v) for v in VIEWS} for f in WHOLE}
     z4 = {c: {v: lowered(c, v) for v in VIEWS} for c in ("same", "full_same")}
     z5 = {c: {f: {v: without(c, f, v) for v in VIEWS} for f in IN_CUTS} for c in CUTS}
-    needs = [f"{c}/{v}" for c in CUTS for v, x in z5[c]["network"].items() if x != "not answered" and x["difference"] == "not shown" and side(f"{c}/network", v) < 0]
+    needs = [f"{c}/{f}/{v}" for c in CUTS for f in IN_CUTS for v, x in z5[c][f].items() if x != "not answered" and x["difference"] == "not shown" and side(f"{c}/{f}", v) < 0]
     verdict = {"Z1": z1, "Z2": {v: reading("step", v) for v in VIEWS}, "Z3": {f: {v: reading(f"external/{f}", v) for v in VIEWS} for f in WHOLE[1:]},
                "Z4": z4,
                "rhythm": {"base": "present" if there else "not present", **{c: "reduced" if reduced[c] else "not reduced" for c in CUTS}},
                "Z5": z5, "depends on the cut connections": needs,
-               "title stays": all(x == "present" for f in WHOLE for x in z1[f].values()) and all(x[0] == "lowered" for x in z4["same"].values()) and not needs}
+               "title stays": all(x == "present" for f in WHOLE for x in z1[f].values()) and all(x[0] == "lowered" for c in z4.values() for x in c.values()) and not needs}
     rates = {a: {g: float(np.mean([r["arms"][a]["rates_hz"][g] for r in runs])) for g in runs[0]["arms"][a]["rates_hz"]} for a in ARMS}
-    off = {f"{a} against {b}": [g for g in rates[a] if abs(rates[a][g] / rates[b][g] - 1) > 0.1] for a, b in (("base", "base_coarse"), *((c, "base") for c in CUTS))}
+    off = {f"{a} against {b}": [g for g in rates[a] if abs(rates[a][g] - rates[b][g]) > 0.1 * rates[b][g]] for a, b in (("base", "base_coarse"), *((c, "base") for c in CUTS))}
     return {"verdict": verdict, "template_slope": 3 * third, "p_holm": {"/".join(t): x for t, x in p.items()}, "table": table, "change": change,
             "power_20_28_hz": {a: p25.summary(x) for a, x in power.items()},
             "highest_10_30_hz": {a: {g: p25.summary([max(r["arms"][a]["spikes"][g][9:30]) for r in runs]) for g in runs[0]["arms"][a]["spikes"] if g.endswith("_E")} for a in ARMS},
-            "seeds_above_the_limit": {c: [r["seed"] for r, x in zip(runs, power[c], strict=True) if x >= p26.PRESENT] for c in CUTS}, "rates_off_by_more_than_10_percent": off, "rates_hz": rates,
+            "mean_spike_spectra": {a: {g: np.mean([r["arms"][a]["spikes"][g] for r in runs], axis=0).round(3).tolist() for g in runs[0]["arms"][a]["spikes"]} for a in ARMS},
+            "seeds_above_the_limit": {c: [r["seed"] for r, x in zip(runs, power[c], strict=True) if x > p26.PRESENT] for c in CUTS}, "rates_off_by_more_than_10_percent": off, "rates_hz": rates,
             "drive_hz": {a: {g: p25.summary([r["arms"][a]["drive_hz"][g] for r in runs]) for g in runs[0]["arms"][a]["drive_hz"]} for a in ARMS}}
 
 
