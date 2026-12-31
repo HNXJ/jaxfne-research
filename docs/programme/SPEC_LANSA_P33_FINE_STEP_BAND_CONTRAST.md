@@ -18,39 +18,42 @@ Simulation (5 s, first second discarded), calibration at the step of the run, de
 | field | meaning |
 |---|---|
 | network | the recorded currents of the connections between cells, as in all earlier series |
-| full | the same with the recorded current of the external input, which acts on the basal dendrites |
+| full | the same with the recorded current of the external input, all of it on the basal dendrites |
+| full_apical | the same, but in superficial and deep cells half of the external input acts on the apical part, at 0.70 to 0.90 of the cable (base only) |
 | same, full_same | both with one distribution of dendrites and one soma size in all layers (base only) |
-| external | the current of the external input alone (base only) |
+| external | the current of the external input alone, basal (base only) |
+
+The simulated cells are points, so the place of the external input changes the field only, not the spikes. Its place in the tissue is not known; `full` and `full_apical` are two cases, and neither is preferred.
 
 `noise` and `shared` of P31 are computed from rates and connections and have no time step; they are not repeated.
 
 ## Rules
 
 "Present": the 95% t intervals of `contrast` and of `slope` lie above zero with both electrode models, by view (P30). "Small": the 95% interval of `slope` lies within a third of the template's slope of zero with both models (P31). Readings of a change, with a limit of 0.10 (`contrast` in units of correlation, `slope` in
-log10 units per thickness), as V2 of P30: "changed" (95% interval on one side of zero, both models), "within the limit" (90% interval inside, both models), both, or "not settled".
+log10 units per thickness), as V2 of P30: "changed" (95% interval on the same side of zero with both models), "within the limit" (90% interval inside, both models), both, or "not settled".
 
 | id | question | rule |
 |---|---|---|
-| Z1 | Is the difference there at 0.05 ms? | base, `network` and `full`, by view: "present" or "not shown" |
+| Z1 | Is the difference there at 0.05 ms? | base, `network`, `full` and `full_apical`, by view: "present" or "not shown" |
 | Z2 | Does the step change it? | base minus base_coarse, `contrast` and `slope` of `network`, by view: reading |
-| Z3 | Does the external input change it? | base, `full` minus `network`, `contrast` and `slope`, by view: reading |
+| Z3 | Does the external input change it? | base, `full` minus `network` and `full_apical` minus `network`, `contrast` and `slope`, by view: reading |
 | Z4 | Do dendrites that differ between layers contribute in the network? | same minus network, and full_same minus full, `slope`, by view where the unchanged field is present, else "not answered": "lowered" if the 95% interval lies below zero with both models and Holm p < 0.05 (12 tests, p the larger of the two models), else "not shown"; and "small" or "not small" for what is left |
-| Z5 | Is the difference there without the 25 Hz rhythm? | the rhythm is "present" if the 20 to 28 Hz spike power of middle E cells of base is above 5 times that of independent cells in every seed; a cut "removes" it if this power is at least 80% lower in every seed and the 95% interval of its mean lies below 5. Then, by view where base is present: "present" or "not shown" for `network` and `full`, and the reading of cut minus base; else "not answered" |
+| Z5 | Is the difference there without the 25 Hz rhythm? | the rhythm is "present" if the 20 to 28 Hz spike power of middle E cells of base is above 5 times that of independent cells in every seed; a cut "reduces" it if this power is at least 80% lower in every seed and the 95% interval of its mean lies below 5. Then, by view where base is present: "present" or "not shown" for `network` and `full`, and the reading of cut minus base; else "not answered" |
 
-A test whose two models differ in sign counts in its Holm family with p = 1.
+A test whose two models differ in the sign of the mean counts in its Holm family with p = 1. The 95% intervals behind "changed" in Z2, Z3 and Z5 are not corrected for their number; the paper says so.
 
-The rule for "removes" differs from P26 and P31, where every single seed had to stay below 5. In P31 one seed of each cut reached 5.2 and 5.4 and the question stayed open. The rule here asks about the mean and is easier to meet; the paper says that it was changed after P31, and gives the values of all seeds.
+The rule for "reduces" differs from "removes" in P26 and P31, where every single seed had to stay below 5. In P31 one seed of each cut reached 5.2 and 5.4 and the question stayed open. The rule here asks about the mean and is easier to meet; the paper says that it was changed after P31, writes "reduced to below the limit on average", not "removed", gives the values of all seeds and names each seed above 5.
 
-Reported without a rule: all scores of P31, `external`, rates, external input, and for all E cells the highest spike power between 10 and 30 Hz.
+Reported without a rule: all scores of P31, `external`, the change of `full` with the step, rates, external input, the spike spectra of all 12 groups, and for all E cells the highest power between 10 and 30 Hz. Each group whose mean rate differs by more than 10% between base and base_coarse or between a cut and base is listed; if there is one, the paper says that this comparison also holds a difference in rate.
 
 What the paper will say:
 
-- Z1 "present" in a view: the difference is there at the finer step. "Not shown" for `network` in a view where P30 to P32 had it: the statement for that view is withdrawn from the main text and both results are given. The same holds for `full`: the paper then says that the difference is a property of the recurrent currents and is not shown in the whole field there.
+- Z1 "present" in a view: the difference is there at the finer step. "Not shown" for `network` in a view where P30 to P32 had it: the statement for that view is withdrawn from the main text and both results are given. "Not shown" for `full` or `full_apical` where `network` is present: the paper says that the difference is one of the recurrent currents and is not shown in that view once the external input acts there. If only one of the two is present, the paper says that it depends on where the external input acts.
 - Z2, Z3 and Z5 by their readings, with the interval. "Not settled" is written as such.
-- Z4: "contributes to" needs "lowered", for `network` and for `full` separately.
-- Z5: the statement is about this rhythm; the slower synchrony that is left is given with its size. If the cut does not remove the rhythm by the rule, the question stays open.
-- A statement without a named view needs all six views. The title stays if Z1 is "present" in all six views for `network` and in csf/none and uniform/pia for `full`; if not, it changes.
+- Z4: "contributes to" needs "lowered", for `network` and for `full` separately. "Small": little of the difference is left with one kind of dendrite; "not small": the size of the rest is given. "Not shown": for that view the paper keeps the statement about dendrites only for independent cells (P32).
+- Z5: the statement is about this rhythm; the slower synchrony that is left is given with its size. Each cut is read by itself. If the rhythm is not present in base, or the cut does not reduce it by the rule, the question stays open for that cut. "Not shown" for a cut is written as "not shown without these connections"; dependence on them is stated only if the change is "changed" and below zero.
+- A statement without a named view needs all six views. The title names no view. It stays only if, in all six views, Z1 is "present" for `network`, `full` and `full_apical` and Z4 is "lowered" for `network`, and if no cut that reduces the rhythm has, in any view, `network` "not shown" with a slope that is "changed" and below zero. If one of these fails, title and abstract change and name what failed.
 
 No seed is repeated, dropped or added after its scores are seen.
 
-Limits: 0.05 ms is four times finer, not converged by proof; delays keep their 0.2 ms grid; single precision. The external input is independent between cells by construction, so `full` is a lower bound for the difference if the real input is shared, as far as the shared part resembles the recurrent one. The other limits are those of P30 and P31.
+Limits: 0.05 ms is four times finer, not converged by proof; delays keep their 0.2 ms grid; single precision. The external input is independent between cells by construction, which need not hold for real input; a shared input could raise or lower the difference, and this is not tested. The two steps differ in more than precision: a conductance jump holds for one step, so at 0.05 ms the charge of an AMPA input is 3.6% smaller (PV 0.9 to 1.9%, SST 0.5%) and the calibration makes up for it with more external input; the ephaptic current follows one step later; and the external spikes are drawn anew, so base minus base_coarse also holds the noise of two draws. The other limits are those of P30 and P31.

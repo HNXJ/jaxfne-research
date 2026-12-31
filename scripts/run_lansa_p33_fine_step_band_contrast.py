@@ -27,7 +27,8 @@ SMOKE_SEED = 2499
 FINE, COARSE = 0.05, 0.2
 CUTS = p31.CUTS
 ARMS = {"base": FINE, **dict.fromkeys(CUTS, FINE), "base_coarse": COARSE}
-FIELDS = ("network", "full", "same", "full_same", "external")
+FIELDS = ("network", "full", "full_apical", "same", "full_same", "external")
+IN_CUTS, WHOLE = FIELDS[:2], FIELDS[:3]
 MEDIA, MONTAGES, VIEWS, KEYS = p31.MEDIA, p31.MONTAGES, p31.VIEWS, p31.KEYS
 EXTERNAL = 2  # column of the external input among the five recorded currents
 
@@ -59,12 +60,25 @@ def simulate(sp, hz, seed, dt, duration_ms):
     return cur, ext, rates, spikes
 
 
+def half_apical(sp, x):
+    """The basal external input with half of it moved to the apical part of superficial and deep cells."""
+    out, start = x.copy(), 0
+    for lay in p20.em.LAYERS:
+        stop = start + sp["counts"][f"{lay}_E"]
+        if lay != "M":
+            out[:, start:stop, :2] = x[:, start:stop, :1] / 2
+        start = stop
+    if start != x.shape[1]:
+        raise ValueError("the cells are not the E cells of the three layers")
+    return out
+
+
 def observe(sp, q, q_ext, seed, base):
     """Scores and maps {medium/field/operator/reference}."""
     found, maps = {}, {}
     for uniform in (False, True) if base else (False,):
         geo, tail = p22.geometry(sp, seed, uniform), "same" if uniform else "network"
-        fields = {tail: q, "full_same" if uniform else "full": q + q_ext, **({"external": q_ext} if base and not uniform else {})}
+        fields = {tail: q, "full_same" if uniform else "full": q + q_ext, **({"external": q_ext, "full_apical": q + half_apical(sp, q_ext)} if base and not uniform else {})}
         for name in MEDIA:
             with p22.same_soma(uniform), p28.medium(name):
                 for field, x in fields.items():
@@ -95,7 +109,7 @@ def run_seed(seed, smoke):
         cur, ext, rates, spikes = simulate(sp, hz, seed, dt, 2000 if smoke else 5000)
         found, maps = observe(sp, p21.taper_spectra(cur), p21.taper_spectra(ext), seed, arm == "base")
         res["arms"][arm] = {"step_ms": dt, "rates_hz": rates, "drive_hz": hz, "scores": found,
-                            "spikes": {p: rhythm.count_spectrum(spikes[:, sl], dt).round(4).tolist() for p, sl in sp["pop_slices"].items() if p.endswith("_E")}}
+                            "spikes": {p: rhythm.count_spectrum(spikes[:, sl], dt).round(4).tolist() for p, sl in sp["pop_slices"].items()}}
         kept.update({f"{arm}/{k}": m for k, m in maps.items()})
         print(f"seed {seed} {arm} done", flush=True)
         del cur, ext, spikes
@@ -125,10 +139,10 @@ def analyse(runs):
     def minus(a, b):
         return over(lambda v, o, k: vals(*a, v, o, k) - vals(*b, v, o, k))
 
-    table = {f"{a}/{f}": over(lambda v, o, k, a=a, f=f: vals(a, f, v, o, k)) for a in ARMS for f in (FIELDS if a == "base" else FIELDS[:2])}
-    change = {"step": minus(("base", "network"), ("base_coarse", "network")), "step_full": minus(("base", "full"), ("base_coarse", "full")), "external": minus(("base", "full"), ("base", "network")),
+    table = {f"{a}/{f}": over(lambda v, o, k, a=a, f=f: vals(a, f, v, o, k)) for a in ARMS for f in (FIELDS if a == "base" else IN_CUTS)}
+    change = {"step": minus(("base", "network"), ("base_coarse", "network")), "step_full": minus(("base", "full"), ("base_coarse", "full")), **{f"external/{f}": minus(("base", f), ("base", "network")) for f in WHOLE[1:]},
               "same": minus(("base", "same"), ("base", "network")), "full_same": minus(("base", "full_same"), ("base", "full")),
-              **{f"{c}/{f}": minus((c, f), ("base", f)) for c in CUTS for f in FIELDS[:2]}}
+              **{f"{c}/{f}": minus((c, f), ("base", f)) for c in CUTS for f in IN_CUTS}}
 
     def side(c, v):
         x = [change[c][v][o]["slope"] for o in ops]
@@ -152,7 +166,11 @@ def analyse(runs):
         return out
 
     tests = [(c, v) for c in ("same", "full_same") for v in VIEWS]
-    p = dict(zip(tests, map(float, p22.holm([max(change[c][v][o]["slope"]["p"] for o in ops) if side(c, v) else 1.0 for c, v in tests])), strict=True))
+
+    def worst_p(c, v):
+        x = [change[c][v][o]["slope"] for o in ops]
+        return max(q["p"] for q in x) if len({np.sign(q["mean"]) for q in x}) == 1 else 1.0
+    p = dict(zip(tests, map(float, p22.holm([worst_p(*t) for t in tests])), strict=True))
 
     def lowered(c, v):
         if present("base/" + {"same": "network", "full_same": "full"}[c], v) != "present":
@@ -161,23 +179,29 @@ def analyse(runs):
 
     power = {a: np.array([np.mean(np.asarray(r["arms"][a]["spikes"]["M_E"])[rhythm.BAND]) for r in runs]) for a in ARMS}
     there = bool((power["base"] > p26.PRESENT).all())
-    removed = {c: there and bool((power[c] <= 0.2 * power["base"]).all()) and p25.summary(power[c])["hi"] < p26.PRESENT for c in CUTS}
+    reduced = {c: there and bool((power[c] <= 0.2 * power["base"]).all()) and p25.summary(power[c])["hi"] < p26.PRESENT for c in CUTS}
 
     def without(c, f, v):
-        if not removed[c] or present(f"base/{f}", v) != "present":
+        if not reduced[c] or present(f"base/{f}", v) != "present":
             return "not answered"
         return {"difference": present(f"{c}/{f}", v), **reading(f"{c}/{f}", v)}
 
-    z1 = {f: {v: present(f"base/{f}", v) for v in VIEWS} for f in FIELDS[:2]}
-    verdict = {"Z1": z1, "Z2": {v: reading("step", v) for v in VIEWS}, "Z3": {v: reading("external", v) for v in VIEWS},
-               "Z4": {c: {v: lowered(c, v) for v in VIEWS} for c in ("same", "full_same")},
-               "rhythm": {"base": "present" if there else "not present", **{c: "removed" if removed[c] else "not removed" for c in CUTS}},
-               "Z5": {c: {f: {v: without(c, f, v) for v in VIEWS} for f in FIELDS[:2]} for c in CUTS},
-               "title stays": all(x == "present" for x in z1["network"].values()) and all(z1["full"][v] == "present" for v in ("csf/none", "uniform/pia"))}
+    z1 = {f: {v: present(f"base/{f}", v) for v in VIEWS} for f in WHOLE}
+    z4 = {c: {v: lowered(c, v) for v in VIEWS} for c in ("same", "full_same")}
+    z5 = {c: {f: {v: without(c, f, v) for v in VIEWS} for f in IN_CUTS} for c in CUTS}
+    needs = [f"{c}/{v}" for c in CUTS for v, x in z5[c]["network"].items() if x != "not answered" and x["difference"] == "not shown" and side(f"{c}/network", v) < 0]
+    verdict = {"Z1": z1, "Z2": {v: reading("step", v) for v in VIEWS}, "Z3": {f: {v: reading(f"external/{f}", v) for v in VIEWS} for f in WHOLE[1:]},
+               "Z4": z4,
+               "rhythm": {"base": "present" if there else "not present", **{c: "reduced" if reduced[c] else "not reduced" for c in CUTS}},
+               "Z5": z5, "depends on the cut connections": needs,
+               "title stays": all(x == "present" for f in WHOLE for x in z1[f].values()) and all(x[0] == "lowered" for x in z4["same"].values()) and not needs}
+    rates = {a: {g: float(np.mean([r["arms"][a]["rates_hz"][g] for r in runs])) for g in runs[0]["arms"][a]["rates_hz"]} for a in ARMS}
+    off = {f"{a} against {b}": [g for g in rates[a] if abs(rates[a][g] / rates[b][g] - 1) > 0.1] for a, b in (("base", "base_coarse"), *((c, "base") for c in CUTS))}
     return {"verdict": verdict, "template_slope": 3 * third, "p_holm": {"/".join(t): x for t, x in p.items()}, "table": table, "change": change,
             "power_20_28_hz": {a: p25.summary(x) for a, x in power.items()},
-            "highest_10_30_hz": {a: {g: p25.summary([max(r["arms"][a]["spikes"][g][9:30]) for r in runs]) for g in runs[0]["arms"][a]["spikes"]} for a in ARMS},
-            **{k: {a: {g: float(np.mean([r["arms"][a][k][g] for r in runs])) for g in runs[0]["arms"][a][k]} for a in ARMS} for k in ("rates_hz", "drive_hz")}}
+            "highest_10_30_hz": {a: {g: p25.summary([max(r["arms"][a]["spikes"][g][9:30]) for r in runs]) for g in runs[0]["arms"][a]["spikes"] if g.endswith("_E")} for a in ARMS},
+            "seeds_above_the_limit": {c: [r["seed"] for r, x in zip(runs, power[c], strict=True) if x >= p26.PRESENT] for c in CUTS}, "rates_off_by_more_than_10_percent": off, "rates_hz": rates,
+            "drive_hz": {a: {g: p25.summary([r["arms"][a]["drive_hz"][g] for r in runs]) for g in runs[0]["arms"][a]["drive_hz"]} for a in ARMS}}
 
 
 def collect():
