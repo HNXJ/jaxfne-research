@@ -37,11 +37,14 @@ from scipy.stats import wilcoxon
 
 jax.config.update("jax_enable_x64", True)
 
-import jaxfne
-from jomission.biophysics_identifiability import (
+REPO_ROOT = Path(__file__).resolve().parents[1]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+import jaxfne  # noqa: E402
+from jomission.biophysics_identifiability import (  # noqa: E402
     BOUNDS_ADEX_6,
     DT_MS,
-    PARAM_NAMES,
     SIGMA_T_MS,
     SIGMA_V_MV,
     T_MS,
@@ -50,10 +53,8 @@ from jomission.biophysics_identifiability import (
     git_head,
     make_trial_battery_kernels,
     run_equal_budget_lm,
-    simulate_adex_exp,
 )
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
 SPEC_PATH = REPO_ROOT / "docs" / "programme" / "SPEC_BIOPHYS_OED2_PROSPECTIVE_CONFIRM_V1.md"
 SPEC_REL = "docs/programme/SPEC_BIOPHYS_OED2_PROSPECTIVE_CONFIRM_V1.md"
 RECEIPT_PATH = REPO_ROOT / "works" / "biophys-oed" / "data" / "biophys_oed2_prospective_confirm_v1.json"
