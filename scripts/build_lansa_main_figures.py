@@ -445,7 +445,78 @@ def fig10(out: Path) -> None:
     save(fig, out, "fig10_band_difference.png")
 
 
-FIGURES = {"fig1": fig1, "fig2": fig2, "fig4": fig4, "fig5": fig5, "fig6": fig6, "fig7": fig7, "fig8": fig8, "fig9": fig9, "fig10": fig10}
+SHAPES = {"none": "s", "pia": "^", "shank": "D"}
+
+
+def six_views(ax: Any, x: float, table: Any) -> None:
+    """Slope of the line source in the six views around position x."""
+    for j, (view, s) in enumerate(table.items()):
+        m, ref = view.split("/")
+        mark(ax, x + 0.13 * (j - 2.5), s["lsa"]["slope"], MEDIA[m][1], "lsa", SHAPES[ref])
+
+
+def fig11(out: Path) -> None:
+    import run_lansa_p20_passive_geometry as p20
+    import run_lansa_p30_band_contrast as p30
+
+    a, b = load("lansa_p31_correlated_currents_v1.json"), load("lansa_p32_shared_input_and_filter_v1.json")
+    maps = [np.load(RES / "p31" / f"seed{s}_maps.npz") for s in a["seeds"]]
+    centred = lambda v: v - v.mean()
+    fig = plt.figure(figsize=(7.6, 6.0), layout="constrained")
+    grid = fig.add_gridspec(2, 2, width_ratios=(1, 1.75))
+    ax = fig.add_subplot(grid[0, 0])
+    for src, colour, name in (("network", RED, "Network"), ("shared", BLUE, "Real connections"), ("noise", GREY, "Uncoupled noise")):
+        v = np.array([centred(np.subtract(*p30.bands(np.log10(m[f"base/uniform/{src}/lsa/none"])))) for m in maps]).mean(axis=0)
+        ax.plot(v, p20.CHANNELS, color=colour, lw=1.4, label=name)
+    ax.plot(centred(p30.TEMPLATE_DIFF), p20.CHANNELS, color="k", lw=1.8, label="Recordings")
+    ax.axvline(0, color="k", lw=0.6)
+    for y in BORDERS:
+        ax.axhline(y, color="0.7", lw=0.6, ls="--")
+    ax.set(ylim=(0.425, -0.625), yticks=[-0.6, -0.3, 0, 0.3], xlabel="Alpha/beta minus gamma\n(log10 power, mean removed)", ylabel="Depth (share of thickness, L4 = 0)")
+    ax.legend(frameon=False, fontsize=7, loc="upper left", bbox_to_anchor=(-0.15, -0.3), ncols=2, handlelength=1.4, columnspacing=0.8)
+    label(ax, "A", "Difference, no reference")
+
+    def sizes(ax: Any, rows: Any, letter: str, title: str) -> None:
+        ax.axhline(0, color="k", lw=0.7)
+        ax.axhline(a["template_slope"], color="k", lw=1, ls="--")
+        for x, (_, table) in enumerate(rows):
+            six_views(ax, x, table)
+        ax.set_xticks(range(len(rows)), [n for n, _ in rows], fontsize=7.5)
+        ax.set_ylabel("Slope of the difference")
+        label(ax, letter, title)
+    x = fig.add_subplot(grid[0, 1])
+    sizes(x, [("Network", a["table"]["base/network"]), ("Independent cells,\nreal connections", a["table"]["base/shared"]), ("Uncoupled\nnoise", a["table"]["base/noise"]), ("Single cells\nof the network", a["table"]["base/self"])],
+          "B", "By source of power")
+    x.text(3.45, a["template_slope"] + 0.008, "recordings", fontsize=7.5, ha="right")
+    x = fig.add_subplot(grid[1, 0])
+    x.axhline(0, color="k", lw=0.7)
+    arms = ("FTD", "split2", "split4", "split8", "own_cell")
+    for view, colour in (("uniform/none", GREY), ("csf/none", BLUE)):
+        for j, op in enumerate(OPERATOR):
+            q = [b["table"][f"shared/{k}"][view][op]["slope"] for k in arms]
+            at = np.arange(len(arms)) + 0.12 * (j - 0.5)
+            x.plot(at, [v["mean"] for v in q], color=colour, lw=0.9, ls="-" if op == "lsa" else ":")
+            for u, v in zip(at, q):
+                mark(x, u, v, colour, op, "s")
+    x.set_xticks(range(len(arms)), ["1", "2", "4", "8", "one per\nconnection"], fontsize=7.5)
+    x.set(xlabel="Independent sources per cell", ylabel="Slope of the difference")
+    label(x, "C", "Shared spikes, no reference")
+    x = fig.add_subplot(grid[1, 1])
+    t = b["table"]
+    sizes(x, [("All", t["shared/FTD"]), ("Filter", t["shared/F"]), ("Time\ncourses", t["shared/T"]), ("Delays", t["shared/D"]), ("Same\ndendrites", t["shared/same"]), ("All ", t["network/own"]), ("No\nfilter ", t["network/frozen"]), ("Same\ndendrites ", t["network/same"])],
+          "D", "Sources of frequency dependence")
+    x.axvline(4.5, color=GREY, lw=0.7, ls=":")
+    top = x.get_ylim()[1]
+    x.set_ylim(top=top * 1.12)
+    x.text(2.0, top * 1.05, "Independent cells, real connections", fontsize=7.5, ha="center")
+    x.text(6.0, top * 1.05, "Network", fontsize=7.5, ha="center")
+    hand = [plt.Line2D([], [], marker=s, ls="", color="k", label=n) for s, n in (("s", "No reference"), ("^", "Above the pia"), ("D", "Along the shank"))]
+    hand += [plt.Line2D([], [], lw=3, color=MEDIA[m][1], label=MEDIA[m][0]) for m in p30.MEDIA]
+    fig.legend(handles=hand, loc="outside lower center", ncols=5, frameon=False, fontsize=7.5, columnspacing=1.2)
+    save(fig, out, "fig11_origin_of_difference.png")
+
+
+FIGURES = {"fig1": fig1, "fig2": fig2, "fig4": fig4, "fig5": fig5, "fig6": fig6, "fig7": fig7, "fig8": fig8, "fig9": fig9, "fig10": fig10, "fig11": fig11}
 
 
 def main() -> int:
