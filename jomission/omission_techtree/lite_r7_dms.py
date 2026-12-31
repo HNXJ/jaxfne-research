@@ -66,17 +66,23 @@ from jomission.omission_techtree.lite_r6_fourglo import (
 DMS_DEV_SEEDS_8: list[int] = list(range(14421, 14429))
 DMS_PILOT_SEEDS_4: list[int] = [14135, 14136, 14137, 14138]
 RESERVED_R7_QUAL_RANGE: tuple[int, int] = (14441, 14460)
+RESERVED_R7_V2_QUAL_RANGE: tuple[int, int] = (14461, 14480)
+RESERVED_R7_V3_QUAL_RANGE: tuple[int, int] = (14481, 14500)
 LITE_R7_QUAL_SEEDS_20: list[int] = list(range(14441, 14461))
 LITE_R7_DT005_SEEDS_6: list[int] = list(range(14441, 14447))
+LITE_R7_V2_QUAL_SEEDS_20: list[int] = list(range(14461, 14481))
+LITE_R7_V2_DT005_SEEDS_6: list[int] = list(range(14461, 14467))
+LITE_R7_V3_QUAL_SEEDS_20: list[int] = list(range(14481, 14501))
+LITE_R7_V3_DT005_SEEDS_6: list[int] = list(range(14481, 14487))
 
 
 def validate_r7_dev_seeds(seeds: list[int]) -> list[int]:
     """Fail-closed seed guard protecting locked confirmatory and reserved R7 qualification seeds."""
     checked = validate_techtree_seeds(seeds, "lite")
-    rlo, rhi = RESERVED_R7_QUAL_RANGE
-    for sv in checked:
-        if rlo <= sv <= rhi:
-            raise RuntimeError(f"Seed {sv} overlaps reserved R7 qualification range [{rlo}..{rhi}]")
+    for rlo, rhi in (RESERVED_R7_QUAL_RANGE, RESERVED_R7_V2_QUAL_RANGE, RESERVED_R7_V3_QUAL_RANGE):
+        for sv in checked:
+            if rlo <= sv <= rhi:
+                raise RuntimeError(f"Seed {sv} overlaps reserved R7 qualification range [{rlo}..{rhi}]")
     return checked
 
 
@@ -105,7 +111,16 @@ class DMSParams:
     tail_steps: int = 35         # 700 ms post-test closed-loop readout tail
     choice_window_steps: int = 20 # 400 ms post-test readout window for delta_px & PFC(S)
     evoked_window_steps: int = 8  # 160 ms post-test evoked window for comparator
+    # Additive R7 v2/v3 onset detector mode ("diff" preserves R7 v1 bit-for-bit; dwell_steps=1 preserves R7 v2)
+    onset_mode: str = "diff"
+    y_hi: float = 0.40
+    y_lo: float = 0.10
+    dwell_steps: int = 1
     g_om_pA: float = 0.0
+
+
+DMS_V2_PARAMS: DMSParams = DMSParams(onset_mode="schmitt", y_hi=0.40, y_lo=0.10)
+DMS_V3_PARAMS: DMSParams = DMSParams(onset_mode="schmitt", y_hi=0.40, y_lo=0.10, dwell_steps=2)
 
 
 @dataclass
@@ -117,6 +132,8 @@ class DMSState:
     m_wm: np.ndarray
     d_match: float
     d_nonmatch: float
+    armed: np.ndarray | None = None
+    dwell_ctr: np.ndarray | None = None
 
     @classmethod
     def zeros(cls, params: DMSParams = DMSParams()) -> "DMSState":
@@ -128,6 +145,8 @@ class DMSState:
             m_wm=np.zeros(4, dtype=np.float64),
             d_match=0.0,
             d_nonmatch=0.0,
+            armed=np.ones(4, dtype=bool),
+            dwell_ctr=np.zeros(4, dtype=np.int32),
         )
 
 
@@ -164,15 +183,40 @@ def dms_step(
     state.d_match = d_match
     state.d_nonmatch = d_nonmatch
 
-    # Unitary refractory endogenous onset detector (identical to Lite R6 v4 EGM)
+    # Unitary refractory endogenous onset detector
     dy = y_tgt - state.y_env
     u_evt = np.zeros(4, dtype=np.float64)
-    for m in range(4):
-        if state.ref_ctr[m] > 0:
-            state.ref_ctr[m] -= 1
-        elif dy[m] >= params.evt_thr:
-            u_evt[m] = 1.0
-            state.ref_ctr[m] = params.ref_steps
+    if params.onset_mode == "diff":
+        for m in range(4):
+            if state.ref_ctr[m] > 0:
+                state.ref_ctr[m] -= 1
+            elif dy[m] >= params.evt_thr:
+                u_evt[m] = 1.0
+                state.ref_ctr[m] = params.ref_steps
+    elif params.onset_mode == "schmitt":
+        if state.armed is None:
+            state.armed = np.ones(4, dtype=bool)
+        if state.dwell_ctr is None:
+            state.dwell_ctr = np.zeros(4, dtype=np.int32)
+        req_dwell = max(1, int(params.dwell_steps))
+        for m in range(4):
+            if state.ref_ctr[m] > 0:
+                state.ref_ctr[m] -= 1
+                state.dwell_ctr[m] = 0
+            elif state.armed[m]:
+                if y_tgt[m] >= params.y_hi:
+                    state.dwell_ctr[m] += 1
+                    if state.dwell_ctr[m] >= req_dwell:
+                        u_evt[m] = 1.0
+                        state.armed[m] = False
+                        state.ref_ctr[m] = params.ref_steps
+                        state.dwell_ctr[m] = 0
+                else:
+                    state.dwell_ctr[m] = 0
+            elif y_tgt[m] <= params.y_lo:
+                state.armed[m] = True
+    else:
+        raise ValueError(f"Unknown onset_mode: {params.onset_mode!r}")
     u_del = state.onset_buf.pop(0)
     state.onset_buf.append(u_evt)
     state.y_env = np.maximum(params.env_decay * state.y_env, y_tgt)
@@ -420,6 +464,9 @@ def run_adexeph_dms_trial(
         prev_obs = obs_ch.copy()
         prev_state = cur_state
 
+        if cur_state == TrialState.ITI and dms_params.onset_mode != "diff":
+            dms = DMSState.zeros(dms_params)
+
         i_ext = base_i_ext.copy()
         if cur_state != TrialState.ITI:
             u_x = r1.kp_sens_pA * ex + r1.kd_sens_pA * dex
@@ -624,7 +671,14 @@ def _r7_qual_worker(
     return seed, r01, r005
 
 
-def _plot_v2_closed_loop_r7(demo_m: dict[str, Any], demo_nm: dict[str, Any], out_path: Path, seed: int) -> None:
+def _plot_v2_closed_loop_r7(
+    demo_m: dict[str, Any],
+    demo_nm: dict[str, Any],
+    out_path: Path,
+    seed: int,
+    *,
+    label_prefix: str = "Lite R7 (EGM-WM)",
+) -> None:
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -646,7 +700,7 @@ def _plot_v2_closed_loop_r7(demo_m: dict[str, Any], demo_nm: dict[str, Any], out
     axes[0].axvline(t_samp, color=OI_GREEN, ls=":", lw=1.0, label="Sample (C)")
     axes[0].axvline(t_test, color=OI_VERMILION, ls=":", lw=1.0, label="Test (D)")
     axes[0].set_ylabel("Neuron (0-134)")
-    axes[0].set_title(f"Lite R7 (EGM-WM) V2: Closed-Loop CD_D100 vs CC_D100 (seed {int(seed)})")
+    axes[0].set_title(f"{label_prefix} V2: Closed-Loop CD_D100 vs CC_D100 (seed {int(seed)})")
     axes[0].legend(loc="upper right", fontsize=8)
 
     axes[1].plot(t_s, tr_nm["m_wm_trace"][:, 2], color=OI_BLUE, lw=1.2, label="m_wm[C] (CD)")
@@ -671,7 +725,12 @@ def _plot_v2_closed_loop_r7(demo_m: dict[str, Any], demo_nm: dict[str, Any], out
     plt.close(fig)
 
 
-def _plot_v3_atlas_r7(receipt: dict[str, Any], out_path: Path) -> None:
+def _plot_v3_atlas_r7(
+    receipt: dict[str, Any],
+    out_path: Path,
+    *,
+    label_prefix: str = "Lite R7 (EGM-WM)",
+) -> None:
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -720,7 +779,7 @@ def _plot_v3_atlas_r7(receipt: dict[str, Any], out_path: Path) -> None:
     axes[2].set_ylabel("delta_px (NM - M)")
     axes[2].set_title("Orthogonal y-Axis Choice")
 
-    fig.suptitle(f"Lite R7 (EGM-WM) DMS Qualification Atlas (passed={receipt['passed']})", fontsize=10.5, weight="bold")
+    fig.suptitle(f"{label_prefix} DMS Qualification Atlas (passed={receipt['passed']})", fontsize=10.5, weight="bold")
     fig.tight_layout()
     fig.savefig(out_path, dpi=150)
     plt.close(fig)
@@ -735,6 +794,9 @@ def run_lite_r7_qualification(
     base_params: LiteR6Params = LiteR6Params(),
     max_workers: int = 8,
     owner_authorized_r7: bool = False,
+    tag: str = "QUAL_LITE_R7_DMS",
+    fig_prefix: str = "lite_r7",
+    label_prefix: str = "Lite R7 (EGM-WM)",
 ) -> dict[str, Any]:
     """Execute single-shot frozen Lite R7 DMS 20-seed qualification against SPEC_LITE_R7_DMS.md."""
     if not owner_authorized_r7:
@@ -939,7 +1001,7 @@ def run_lite_r7_qualification(
 
     vis_paths: dict[str, str] = {}
     receipt: dict[str, Any] = {
-        "tag": "QUAL_LITE_R7_DMS",
+        "tag": tag,
         "author": "HN",
         "empirical_omission_data_accessed": False,
         "g_om_pA": float(dms_params.g_om_pA),
@@ -984,10 +1046,10 @@ def run_lite_r7_qualification(
     if fig_dir is not None:
         fig_dir = Path(fig_dir)
         fig_dir.mkdir(parents=True, exist_ok=True)
-        v0 = fig_dir / "lite_r7_v0_schematic.png"
-        v1 = fig_dir / "lite_r7_v1_spont_raster.png"
-        v2 = fig_dir / "lite_r7_v2_closed_loop.png"
-        v3 = fig_dir / "lite_r7_v3_atlas.png"
+        v0 = fig_dir / f"{fig_prefix}_v0_schematic.png"
+        v1 = fig_dir / f"{fig_prefix}_v1_spont_raster.png"
+        v2 = fig_dir / f"{fig_prefix}_v2_closed_loop.png"
+        v3 = fig_dir / f"{fig_prefix}_v3_atlas.png"
         _plot_v0_schematic(net, v0)
         spont = run_spontaneous_1s(net, seed=use_seeds[0], alpha=0.02, params=base_params.r4.r3.r1)
         _plot_v1_spont(spont, v1)
@@ -999,8 +1061,8 @@ def run_lite_r7_qualification(
             net, seed=use_seeds[0], sample_tok="C", test_tok="D", delay_steps=50,
             dms_params=dms_params, base_params=base_params, record_trace=True,
         )
-        _plot_v2_closed_loop_r7(demo_m, demo_nm, v2, use_seeds[0])
-        _plot_v3_atlas_r7(receipt, v3)
+        _plot_v2_closed_loop_r7(demo_m, demo_nm, v2, use_seeds[0], label_prefix=label_prefix)
+        _plot_v3_atlas_r7(receipt, v3, label_prefix=label_prefix)
         vis_paths["v0_schematic"] = _rel_fig_path(v0)
         vis_paths["v1_spont_raster"] = _rel_fig_path(v1)
         vis_paths["v2_closed_loop"] = _rel_fig_path(v2)
@@ -1012,3 +1074,51 @@ def run_lite_r7_qualification(
         rp.parent.mkdir(parents=True, exist_ok=True)
         rp.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
     return receipt
+
+
+def run_lite_r7_v2_qualification(
+    *,
+    seeds: list[int] | None = None,
+    fig_dir: Path | None = None,
+    receipt_path: Path | None = None,
+    max_workers: int = 8,
+    owner_authorized_r7_v2: bool = False,
+) -> dict[str, Any]:
+    """Single-shot frozen Lite R7 v2 (Schmitt trigger) qualification on [14461..14480]."""
+    if not owner_authorized_r7_v2:
+        raise RuntimeError("Lite R7 v2 qualification requires explicit owner_authorized_r7_v2=True")
+    return run_lite_r7_qualification(
+        seeds=list(LITE_R7_V2_QUAL_SEEDS_20 if seeds is None else seeds),
+        fig_dir=fig_dir,
+        receipt_path=receipt_path,
+        dms_params=DMS_V2_PARAMS,
+        max_workers=max_workers,
+        owner_authorized_r7=True,
+        tag="QUAL_LITE_R7_DMS_V2",
+        fig_prefix="lite_r7_v2",
+        label_prefix="Lite R7 v2 (EGM-WM Schmitt)",
+    )
+
+
+def run_lite_r7_v3_qualification(
+    *,
+    seeds: list[int] | None = None,
+    fig_dir: Path | None = None,
+    receipt_path: Path | None = None,
+    max_workers: int = 8,
+    owner_authorized_r7_v3: bool = False,
+) -> dict[str, Any]:
+    """Single-shot frozen Lite R7 v3 (dwell-gated Schmitt trigger) qualification on [14481..14500]."""
+    if not owner_authorized_r7_v3:
+        raise RuntimeError("Lite R7 v3 qualification requires explicit owner_authorized_r7_v3=True")
+    return run_lite_r7_qualification(
+        seeds=list(LITE_R7_V3_QUAL_SEEDS_20 if seeds is None else seeds),
+        fig_dir=fig_dir,
+        receipt_path=receipt_path,
+        dms_params=DMS_V3_PARAMS,
+        max_workers=max_workers,
+        owner_authorized_r7=True,
+        tag="QUAL_LITE_R7_DMS_V3",
+        fig_prefix="lite_r7_v3",
+        label_prefix="Lite R7 v3 (EGM-WM Dwell-Schmitt)",
+    )
