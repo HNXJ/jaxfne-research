@@ -21,7 +21,6 @@
 \renewcommand{\bottomfraction}{0.8}
 \renewcommand{\textfraction}{0.08}
 \renewcommand{\floatpagefraction}{0.8}
-\newcommand{\fig}[1]{\IfFileExists{figures/#1}{\includegraphics[width=\textwidth]{figures/#1}}{\fbox{\textcolor{red}{pending: \detokenize{#1}}}}}
 
 \title{\textbf{Shared synaptic input and layer-specific dendrites separate laminar alpha/beta from gamma power without a dedicated oscillator in a model cortical column}}
 \author{}
@@ -34,7 +33,7 @@
 \maketitle
 
 \begin{abstract}
-Cortical field potentials show a spectrolaminar motif: alpha/beta power (10--30 Hz) is strongest in deep layers and gamma power in superficial layers. It is often attributed to oscillators, but whether they are needed is unclear. We simulated a 5,000-neuron column with macaque cell counts and mouse connectivity, matched to firing rates only, and compared it with the mean of 11 macaque areas. We separated the motif into a depth profile shared by all frequencies and a difference between the bands. The shared profile depends on anatomy and recording: the deep alpha/beta gradient changed with the reference and with fluid above the brain. Mouse cell counts, or mixing the layers of excitatory cells' inputs, reversed the gamma gradient. In the unchanged network the difference was present in all six combinations of reference and brain surface tested (slope 0.17 to 0.32 $\log_{10}$ units per cortical thickness, line source, $n=8$ simulations; recordings 0.31). It was close to zero in uncoupled noise and in the summed power of single cells, but independent Poisson cells acting through the same connections produced one of similar size (0.20 to 0.26). For these independent cells little of it remained when every connection had its own source or when all layers had the same dendrites; in the network the same dendrites left part of it. Dendritic filtering, unequal synaptic time courses and unequal delays each contributed. With a pial reference, both gradients remained when the network's own 25 Hz rhythm was removed. The match was partial: V1 itself departs from the 11-area gamma profile, and superficial theta was not reproduced. Laminar gradients therefore do not by themselves identify an oscillator.
+Cortical field potentials show a spectrolaminar motif: alpha/beta power (10--30 Hz) is strongest in deep layers and gamma power in superficial layers. It is often attributed to oscillators, but whether they are needed is unclear. We simulated a 5,000-neuron column with macaque cell counts and mouse connectivity, matched to firing rates only, and separated the motif into a depth profile shared by all frequencies and a difference between the bands. The shared profile changed with the reference, the brain surface and cell numbers. The difference was present in all six combinations of reference and brain surface (slope 0.17 to 0.32 $\log_{10}$ units per cortical thickness; mean of 11 macaque areas 0.31). It was near zero in uncoupled noise, but independent Poisson cells acting through the same connections produced a similar one (0.20 to 0.26), which needed shared spikes and dendrites that differ between layers. Mouse cell counts, or mixing the layers of excitatory cells' inputs, reversed the gamma gradient. With a pial reference, both gradients remained when the network's own 25 Hz rhythm was removed. The match was partial: V1 departs from the 11-area gamma profile, and superficial theta was missing. Laminar gradients do not by themselves identify an oscillator.
 \end{abstract}
 
 \section{Introduction}
@@ -91,7 +90,7 @@ where $w_{ij}$, $d_{ij}$ and $s_{ij}(\omega)$ are the weight (with a fixed drivi
 
 \begin{figure}[htbp]
 \centering
-\fig{fig2_theory.png}
+\includegraphics[width=\textwidth]{figures/fig2_theory.png}
 \caption{\textbf{Two nonoscillatory populations can exchange dominance between low and high frequency.} (\textbf{A}) Spectra of a deep population that is slower and stronger at low frequency ($\tau_D=15\text{ ms}$, $A_D=1$) and a superficial population ($\tau_S=5\text{ ms}$, $A_S=0.19$); they cross once, at $\omega_*$ (Equation~\eqref{eq:crossover_freq}). (\textbf{B}) Ratios of time constants and low-frequency powers for which a crossover exists (light) and for which it lies between $30$ and $40\text{ Hz}$ at $\tau_D=15\text{ ms}$ (dark); the dot marks the example in A. (\textbf{C}) Sign of the cross-power of two currents with opposite depth profiles against their phase difference: anti-phase currents add power, in-phase currents remove it. All panels are evaluated formulas, not simulations.}
 \label{fig:theory}
 \end{figure}
@@ -101,7 +100,7 @@ We built a column of $5{,}000$ adaptive exponential integrate-and-fire (AdEx) ce
 
 \begin{figure}[htbp]
 \centering
-\fig{fig1_model.png}
+\includegraphics[width=\textwidth]{figures/fig1_model.png}
 \caption{\textbf{The column.} (\textbf{A}) Somata (dots) and cables (lines) of a random subset of excitatory cells in the $1.75\text{ mm}$ cortex; no cable passes the pia. The dashed line is the central probe. (\textbf{B}) Cells of each type per layer, macaque counts. (\textbf{C}) Connection probabilities among the 12 populations before the decay with distance; crosses mark PV projections across layers, which the model leaves out (values in Supplementary Table~S14). (\textbf{D}) Achieved (dots, eight simulations) and target (bars) firing rates. S, M, D: superficial, middle, deep layers.}
 \label{fig:model}
 \end{figure}
@@ -115,7 +114,7 @@ To test whether the SL motif requires interactions between cells, we computed th
 
 \begin{figure}[htbp]
 \centering
-\fig{fig13_v6_2_uncoupled_noise_geometry.png}
+\includegraphics[width=\textwidth]{figures/fig13_v6_2_uncoupled_noise_geometry.png}
 \caption{\textbf{The gradients of uncoupled noise depend on geometry, electrode model and reference.} Top, alpha/beta profile; bottom, gamma profile. Each dot is one drawn geometry; bars are medians and percentages give the share of positive values. Left of the dotted line cables may pass the pia; to its right they end at the pia. ``Scaled'' means that cables lengthen with thickness. There are 60 draws at $1.0$ and $1.75\text{ mm}$ and 20 at the other values.}
 \label{fig:noise}
 \end{figure}
@@ -127,7 +126,7 @@ In the $1.75\text{ mm}$ cortex the network had both gradients (Figure~\ref{fig:n
 
 \begin{figure}[htbp]
 \centering
-\fig{fig4_network.png}
+\includegraphics[width=\textwidth]{figures/fig4_network.png}
 \caption{\textbf{The recurrent network has both gradients at $1.75\text{ mm}$.} Top: relative power over depth and frequency, each frequency divided by its maximum over depth, for the template (\textbf{A}), V1 alone (\textbf{B}), the network with the line source (\textbf{C}) and uncoupled noise at the same rates (\textbf{D}); C and D are means of the eight simulations at a time step of $0.05\text{ ms}$, and white dashed lines mark the borders of L4. Bottom: scores of the network, of the same currents with the power of single cells only (no cross-power between cells), and of uncoupled noise. (\textbf{E}) Alpha/beta profile. (\textbf{F}) Gamma profile. (\textbf{G}) Similarity to the template. (\textbf{H}) Similarity to V1 alone. Dots are eight other simulations (step $0.2\text{ ms}$) with their own wiring, positions, noise and cables; squares and lines are means and $95\%$ $t$ intervals.}
 \label{fig:network}
 \end{figure}
@@ -145,7 +144,7 @@ In the simulations above, the reference lies just above the pia and the tissue h
 
 \begin{figure}[htbp]
 \centering
-\fig{fig9_reference_and_surface.png}
+\includegraphics[width=\textwidth]{figures/fig9_reference_and_surface.png}
 \caption{\textbf{Alpha/beta depends on the reference and on the brain surface; gamma is present in most views.} (\textbf{A}) Alpha/beta and (\textbf{C}) gamma score of the unchanged network by reference and by what lies above the pia. ``None'' is the potential against infinity; ``along the shank'' subtracts the mean potential along the probe from its lowest contact to $1\text{ mm}$ above the pia. Right of the dotted line are local derivations: differences of neighboring contacts (bipolar) and the second difference (CSD). (\textbf{B},\textbf{D}) The same scores against the thickness of the fluid, under an insulator, in eight other simulations. Marks are means with $95\%$ $t$ intervals; filled squares are the line source, open circles the softened point source.}
 \label{fig:reference}
 \end{figure}
@@ -161,7 +160,7 @@ The reference and the brain surface change alpha/beta and gamma together. To see
 
 \begin{figure}[htbp]
 \centering
-\fig{fig10_band_difference.png}
+\includegraphics[width=\textwidth]{figures/fig10_band_difference.png}
 \caption{\textbf{The network has a difference between the bands in every view.} (\textbf{A}) Depth profiles of alpha/beta and gamma power of the network and (\textbf{B}) their difference, alpha/beta minus gamma, without a reference (solid), with the pial reference (dashed) and with the reference along the shank and fluid above the pia (dotted). The profiles of single bands move with the view; the difference moves less. (\textbf{C}) The difference without a reference after three changes of the network. (\textbf{D}) Correlation of the difference with that of the recordings (match) and (\textbf{E}) its slope over depth. Means of eight simulations, line source; bars are $95\%$ $t$ intervals; dashed gray lines mark the borders of L4.}
 \label{fig:band}
 \end{figure}
@@ -172,7 +171,7 @@ The reference and the brain surface change alpha/beta and gamma together. To see
 
 \begin{figure}[htbp]
 \centering
-\fig{fig11_origin_of_difference.png}
+\includegraphics[width=\textwidth]{figures/fig11_origin_of_difference.png}
 \caption{\textbf{Independent spikes that act through the connections of the network separate the bands.} (\textbf{A}) Difference between the bands over depth, without a reference, for the network, for independent Poisson cells at the same rates that act through its connections, for uncoupled noise, in which every connection has a source of its own, and for the recordings. (\textbf{B}) Slope of the difference by source of power, in six views. (\textbf{C}) The slope of the independent cells, without a reference, when the targets of each cell are divided among several independent sources; filled, line source; open, point source. (\textbf{D}) The slope with all sources of frequency dependence, when only one is kept (filter of the dendrites, unequal synaptic time courses, unequal delays), when all layers have the same dendrites, and, for the network, without the filter (membrane currents of $35\text{ Hz}$). A and B: eight simulations; C and D: eight others. Means with $95\%$ $t$ intervals, line source unless stated; L4 borders dashed.}
 \label{fig:origin}
 \end{figure}
@@ -190,7 +189,7 @@ We tested this in eight further simulations with criteria declared before the ru
 
 \begin{figure}[htbp]
 \centering
-\fig{fig5_rhythm.png}
+\includegraphics[width=\textwidth]{figures/fig5_rhythm.png}
 \caption{\textbf{Both gradients remain when the network's own rhythm is removed.} (\textbf{A}) Power of the summed spiking of middle E cells, divided by the power expected of independent Poisson cells at the same rate (dashed line), in the unchanged network, without the connections from middle E to middle PV cells, and without those onto middle PV and middle E cells. Thin lines are eight simulations, thick lines their means; the band marks $20$--$28\text{ Hz}$. (\textbf{B}) The same for middle PV cells. (\textbf{C}) Alpha/beta and (\textbf{D}) gamma score of the three circuits with both electrode models. Dots are simulations; squares and lines are means and $95\%$ $t$ intervals.}
 \label{fig:rhythm}
 \end{figure}
@@ -208,7 +207,7 @@ Alpha/beta stayed positive in every circuit ($0.67$ or more) and changed by at m
 
 \begin{figure}[htbp]
 \centering
-\fig{fig15_v6_2_components.png}
+\includegraphics[width=\textwidth]{figures/fig15_v6_2_components.png}
 \caption{\textbf{Gamma depends on several components; alpha/beta changes little.} Each row changes one component of the $1.75\text{ mm}$ network and holds the others and the firing-rate targets. Values are paired differences from the unchanged network, whose scores are given in the panel titles (line, point). (\textbf{A}) Alpha/beta profile. (\textbf{B}) Gamma profile. Dots are eight simulations; squares and lines are means and $95\%$ $t$ intervals, not corrected for the number of rows.}
 \label{fig:components}
 \end{figure}
@@ -219,7 +218,7 @@ Alpha/beta stayed positive in every circuit ($0.67$ or more) and changed by at m
 
 \begin{figure}[htbp]
 \centering
-\fig{fig6_inputs.png}
+\includegraphics[width=\textwidth]{figures/fig6_inputs.png}
 \caption{\textbf{Gamma depends on the layers that provide input to excitatory cells.} (\textbf{A}) Change in the gamma score for ten factors ($n=8$); the band marks $\pm 0.10$. A dagger marks changes of the computed field only; an asterisk marks circuits whose firing rates were matched less well. (\textbf{B}) Gamma score of the unchanged network and of four rewired versions ($n=8$ other simulations). (\textbf{C}) Share of inputs from the own layer and mean horizontal distance of the inputs in the same five circuits. In A and B, dots are simulations, squares and lines are means and $95\%$ $t$ intervals, red is the line source and blue the point source.}
 \label{fig:inputs}
 \end{figure}
@@ -263,7 +262,7 @@ Removing mutual inhibition between superficial PV and SST cells, at matched rate
 
 \begin{figure}[htbp]
 \centering
-\fig{fig7_pv_sst.png}
+\includegraphics[width=\textwidth]{figures/fig7_pv_sst.png}
 \caption{\textbf{PV and SST currents add to superficial theta and subtract from alpha/beta.} (\textbf{A}) Share of superficial power from the product of PV and SST/VIP currents, line source. (\textbf{B}) Real part of the coherency between superficial PV and SST spiking; its sign is that of the cosine of the phase difference. Circuits: unchanged, without PV--SST mutual inhibition, and with mouse cell counts. Dots are eight simulations; squares and lines are means and $95\%$ $t$ intervals.}
 \label{fig:pvsst}
 \end{figure}
@@ -275,7 +274,7 @@ The counts set both the number of sources and the number of inputs per cell. In 
 
 \begin{figure}[htbp]
 \centering
-\fig{fig8_mouse_counts.png}
+\includegraphics[width=\textwidth]{figures/fig8_mouse_counts.png}
 \caption{\textbf{Mouse cell counts reverse gamma in the model.} (\textbf{A}) Excitatory and inhibitory cells per layer with macaque and mouse counts. (\textbf{B},\textbf{C}) Relative power of the network with macaque (\textbf{B}) and mouse (\textbf{C}) counts, line source, mean of eight simulations at a time step of $0.05\text{ ms}$; white dashed lines mark the borders of L4. (\textbf{D}) Gamma score of the network and of uncoupled noise with the counts and the input numbers of each species, line source. Dots are eight other simulations at a step of $0.2\text{ ms}$ (network) or 20 drawn geometries (noise); squares and lines are means and $95\%$ $t$ intervals (network), and bars are medians (noise).}
 \label{fig:mouse}
 \end{figure}

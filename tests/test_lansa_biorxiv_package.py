@@ -39,13 +39,14 @@ FILLED = {
 # HN, 2026-12-27: fix the preprint. v6.2 corrects v6.1 (0c97f303). A new text needs HN's word and a new pin.
 # HN, 2026-12-28: the text with the factor runs (P23) approved as the working version; not a word on submission.
 # HN, 2026-12-29: the text with layer against distance (P24) approved as the new working version; not approval for any submission or upload.
-PINNED = "f44e61f034b59527c3cd85b4d188faa07fa74c38223148aaf90641253b1e1698"
+# HN, 2026-12-31: the reordered text with P25 to P32 approved as the working version ("yes for now"); not approval for any submission or upload.
+PINNED = "29ffcbdf7fc8460a7bf9fd2708d8032c1a6a33851554c0012ffe082116a840cf"
 
 
 def test_manuscript_is_the_pinned_v6_2() -> None:
     files = sorted((p.relative_to(b.SOURCE).as_posix(), p) for p in b.SOURCE.rglob("*") if p.suffix in {".tex", ".bib", ".pdf", ".png"})
     lines = "".join(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {rel}\n" for rel, p in files)
-    assert len(files) == 34 and hashlib.sha256(lines.encode()).hexdigest() == PINNED
+    assert len(files) == 56 and hashlib.sha256(lines.encode()).hexdigest() == PINNED
 
 
 def test_form_abstract_is_the_abstract_of_the_manuscript() -> None:
@@ -94,12 +95,9 @@ def test_build_keeps_the_manuscript_text(tmp_path: Path) -> None:
 
     # The underscore of the test email is drawn as a rule, so pdftotext does not return it.
     new, old = words(tmp_path / "main.pdf"), words(b.SOURCE / "main.pdf")
-    old = list(old)
-    for c in re.sub(r"\s", "", b.NO_DOI_YET):
-        old.remove(c)
     added = "TestAuthor1,*,OtherAuthor1,21Dept.A&B2InstituteC*Correspondence:ta@example.org" +"".join(
         t.replace(" ", "") + "None(test)." for t in ("Funding", "Competing Interests", "Multi-Agent Workflow and Use of AI"))
-    added += "Archivedversion:https://doi.org/10.5281/zenodo.0"
+    added += "(archivedversion:https://doi.org/10.5281/zenodo.0)"
     assert new == "".join(sorted([*old, *added]))
 
 

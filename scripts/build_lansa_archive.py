@@ -22,7 +22,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 ROOT_SCRIPTS = re.compile(
-    r"scripts/((run|analyze)_lansa_(p\d|v5_)|build_lansa_v[56]|generate_(lansa_v5|p[4-8]_)|verify_lansa_v6"
+    r"scripts/((run|analyze)_lansa_(p\d|v5_)|explore_lansa_p\d|build_lansa_(v[56]|main_|older_)|generate_(lansa_v5|p[4-8]_)|verify_lansa_v6"
     r"|import_lansa_|allen_v1_import|extract_chen2023)\w*\.py")
 WHOLE_FOLDERS = ("results/lansa_divergence/", "formal/lansa_lean/", "works/lansa/paper/")
 SINGLE_FILES = ("LICENSE", "THIRD_PARTY.md", "pyproject.toml", "manifests/environment.json",

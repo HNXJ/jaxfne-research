@@ -1,6 +1,6 @@
-# LANSA v6.2: bioRxiv submission package
+# LANSA: bioRxiv submission package
 
-**HN has not read v6.2 yet; nothing has been submitted.** On 2026-12-27 HN asked for the preprint to be fixed (relayed by another session, with HN's words). v6.2 is that correction of v6.1, the version chosen on 2026-12-25. HN reads it and uploads. The manuscript is [`../../paper/`](../../paper/); v6.1 is in git history (`0c97f303`, same folder) and v6 at `fc99b63e`.
+**HN approved the text as the working version on 2026-12-31. That is not approval to submit; nothing has been submitted.** The manuscript is [`../../paper/`](../../paper/); earlier versions are in git history (v6.2: `e59bae6c`).
 
 A posted preprint gets a DOI and cannot be removed, only withdrawn with the original still readable ([bioRxiv FAQ](https://www.biorxiv.org/about/FAQ)).
 
@@ -31,7 +31,7 @@ HN, 2026-12-27: the statement says that the work was performed extensively throu
 
 ### Terms of the recordings (read 2026-12-25)
 
-The template `PROTO`, Figs. S1 and S2, and the template panels of Figs. 1, 3 and 8 use processed values, not raw recordings and not a digitised figure: relative LFP power at 21 depths and 150 frequencies in 11 areas.
+The template `PROTO`, Figs. S1 and S2, the template and V1 panels of Fig. 4 and the curves of the recordings in Figs. 6 and 7 use processed values, not raw recordings and not a digitised figure: relative LFP power at 21 depths and 150 frequencies in 11 areas.
 
 | Source | Stated terms |
 |---|---|
@@ -55,7 +55,7 @@ The template `PROTO`, Figs. S1 and S2, and the template panels of Figs. 1, 3 and
 python scripts/build_lansa_biorxiv_upload.py
 ```
 
-The command lists any open field and stops. When all are filled it copies v6.2 to a temporary folder, fills the author line, adds the statements before the references, puts the archive DOI in the repository reference and builds the PDF. It changes no other text. The text for the web form is in [`FORM_TEXT.md`](FORM_TEXT.md).
+The command lists any open field and stops. When all are filled it copies the manuscript to a temporary folder, fills the author line, adds the statements before the references, puts the archive DOI next to the repository in the data statement and builds the PDF. It changes no other text. The text for the web form is in [`FORM_TEXT.md`](FORM_TEXT.md).
 
 ## Archive for Zenodo
 
@@ -63,30 +63,15 @@ The command lists any open field and stops. When all are filled it copies v6.2 t
 python scripts/build_lansa_archive.py OUT_DIR --commit REV
 ```
 
-This makes one zip with the LANSA code, results, proofs and manuscript v6.2 from the named commit, with checksums and its own [README](ARCHIVE_README.md). It leaves out the tables of other groups listed there. The same commit always gives the same file. Nothing is uploaded.
+This makes one zip with the LANSA code, results, proofs and manuscript from the named commit, with checksums and its own [README](ARCHIVE_README.md). It leaves out the tables of other groups listed there. The same commit always gives the same file. Nothing is uploaded.
 
 HN's steps: make a new Zenodo upload, let Zenodo reserve a DOI, put it in `archive_doi`, build the PDF, then publish the archive. Suggested record: type Software, licence MIT, with CC BY 4.0 for the manuscript stated in the description.
 
-## What v6.2 changes
+## What changed since v6.2
 
-Reasons and evidence: [closure report](../../../../docs/laminar_motif/LANSA_SCIENTIFIC_CLOSURE_2026-12-26.md), section 5. The story, the section order and the 12 figures are those of v6.1 (HN, 2026-12-27). False statements are corrected, and a validation section with Figures 13 to 15 (`P20` to `P22`) and Tables S12 and S13 (`P23`, `P24`) is added at the end of the Results.
-
-| # | v6.1 | v6.2 |
-|---|---|---|
-| 1 | Passive noise reverses alpha/beta under the line source; recurrence is required | The sign depends on geometry (57% of 60 positive); recurrence is not required |
-| 2 | Dendrites above the brain surface, not stated | Stated; passive and network results given with dendrites ended at the pia |
-| 3 | Depth proportions read as mm | Stated; results for 1.0 to 2.0 mm |
-| 4 | SSIM without a yardstick | Areas against each other, and a map without frequency dependence |
-| 5 | Mouse counts "isolate" the density gradient | They also change the inputs per cell; both effects given |
-| 6 | PV–SST phase flip stated as shown | Phase differs between bands; the spiking test was inconclusive |
-| 7 | No time-step or system check | Both reported, with the two failed rules |
-| 8 | Components changed one at a time only in the uncut geometry, and never together | Each changed alone with the rest held constant, with its effect size (Figure 15), and in combination (`P22`, Table S9) |
-| 9 | Template called V1 in three figure panels | Captions say it is the mean of 11 areas |
-| 10 | Permuted input sources, fewer or weaker connections, number of inhibitory cells, cell positions and tissue extent not tested in the recurrent network at corrected depth | Ten further factors, each with its effect size or its limit (`P23`, Table S12); layer and horizontal distance of the inputs separated (`P24`, Table S13) |
-
-The numbers of the uncut geometry are unchanged. Figures 13 to 15 are drawn by `scripts/build_lansa_v6_2_figures.py`.
-
-The title is unchanged.
+- The order is theory, uncoupled noise, the network at 1.75 mm, reference and brain surface, difference between the bands, 25 Hz rhythm, components, PV–SST interaction, mouse counts. The 1.0 mm series is in Supplementary Part VI, with a table of what did not hold.
+- New runs: time step (`P25`), the network's own rhythm (`P26`), references (`P27`), brain surface (`P28`), fluid thickness and equal cell numbers (`P29`), difference between the bands (`P30`) and its origin (`P31`, `P32`).
+- New title and abstract. Main figures are drawn by `scripts/build_lansa_main_figures.py`, except Figures 3 and 9 (`scripts/build_lansa_v6_2_figures.py`).
 
 ## Limits that stay stated
 
@@ -96,13 +81,13 @@ The title is unchanged.
 - Uniform density, a moderate change, had no reliable effect on gamma, and with density, neuron type and morphology all uniform the network keeps both gradients (`P22`). Slow feedback, the h-current, ephaptic coupling and in-degree scaling were not repeated in the corrected geometry.
 - The highest mean SSIM of the network is 0.436, below the 0.526 of a map without frequency dependence.
 
-## Check of the PDFs (2026-12-28)
+## Check of the PDFs (2026-12-31)
 
-30 pages (main) and 33 pages (supplement), US letter. Every page was viewed as rendered; no unresolved reference and no Type 3 font. `PUBLICATION_MANIFEST.json` holds the checksums.
+31 pages (main) and 65 pages (supplement), US letter; no unresolved reference and no Type 3 font. `PUBLICATION_MANIFEST.json` holds the checksums.
 
 ## Older LANSA checklists
 
-None describes v6 or later, so none is reused as evidence here.
+None describes the present text, so none is reused as evidence here.
 
 | File | Describes |
 |---|---|

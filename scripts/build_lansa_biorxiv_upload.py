@@ -29,7 +29,7 @@ STATEMENTS = (
     ("ai_use", "Multi-Agent Workflow and Use of AI"),
 )
 OPTIONAL = {"author_contributions", "acknowledgements"}
-NO_DOI_YET = "Software repository; no archive DOI yet"
+REPOSITORY = "\\url{https://github.com/HNXJ/jaxfne-research} under the MIT licence"
 
 
 def tex(s: str) -> str:
@@ -87,10 +87,9 @@ def build(f: dict[str, Any], out_pdf: Path) -> None:
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp) / "v6"
         shutil.copytree(SOURCE, work, ignore=shutil.ignore_patterns("*.pdf"))
-        (work / "main.tex").write_text(compose((SOURCE / "main.tex").read_text(encoding="utf-8"), f), encoding="utf-8")
-        bib = (SOURCE / "refs.bib").read_text(encoding="utf-8")
-        doi = f"Archived version: \\url{{https://doi.org/{f['archive_doi'].strip()}}}"
-        (work / "refs.bib").write_text(replace_once(bib, NO_DOI_YET, doi), encoding="utf-8")
+        doi = f"{REPOSITORY} (archived version: \\url{{https://doi.org/{f['archive_doi'].strip()}}})"
+        text = replace_once((SOURCE / "main.tex").read_text(encoding="utf-8"), REPOSITORY, doi)
+        (work / "main.tex").write_text(compose(text, f), encoding="utf-8")
         r = subprocess.run(["latexmk", "-pdf", "-interaction=nonstopmode", "-halt-on-error", "main.tex"],
                            cwd=work, capture_output=True, text=True)
         log = (work / "main.log").read_text(encoding="utf-8", errors="replace") if (work / "main.log").exists() else ""
