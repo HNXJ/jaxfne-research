@@ -11,7 +11,6 @@ import pytest
 
 from jomission.biophysics_identifiability import (
     SPEC_ASPB_SHA256,
-    THETA_TRUE,
     compute_event_transition_density,
     phase_aligned_voltage,
 )
@@ -87,11 +86,24 @@ def test_block6_r_gt_m_covariance_invariant() -> None:
 
 
 def test_block8_prospective_spec_unsigned() -> None:
+    """Verify the spec's signed 2026-12-28 status matches its immutable receipt and seed locks."""
     p = REPO_ROOT / "docs" / "programme" / "SPEC_BIOPHYS_OED2_PROSPECTIVE_CONFIRM_V1.md"
     txt = p.read_text()
-    assert "UNSIGNED / UNEXECUTED" in txt
+    assert "SIGNED / AUTHORIZED" in txt
+    assert "80b3f417ef0ff64cc49489d5502ea8fb268383ec" in txt
     assert "9901..9930" in txt
     assert "permanently retired" in txt.lower()
+    receipt_path = REPO_ROOT / "works" / "biophys-oed" / "data" / "biophys_oed2_prospective_confirm_v1.json"
+    receipt = json.loads(receipt_path.read_text())
+    assert hashlib.sha256(p.read_bytes()).hexdigest() == receipt["spec_sha256"]
+    assert receipt["owner_authorized_sha"] == "80b3f417ef0ff64cc49489d5502ea8fb268383ec"
+    assert receipt["head_sha"] == "2d38b1e72ed87f61d1ebbfde9881391f379a0f8d"
+    seen_seeds = (
+        set(receipt["seeds"]["H-C1"])
+        | set(receipt["seeds"]["H-C2"])
+        | set(receipt["seeds"]["H-C3"])
+    )
+    assert seen_seeds == HELD_SEEDS_9901_9930
 
 
 def test_confirm_runner_fail_closed_and_dry_run() -> None:
@@ -103,12 +115,21 @@ def test_confirm_runner_fail_closed_and_dry_run() -> None:
     r_dry = subprocess.run([sys.executable, str(runner), "--dry-run-check"], capture_output=True, text=True, check=False)
     assert r_dry.returncode == 0, r_dry.stderr
     rep = json.loads(r_dry.stdout)
-    assert rep["spec_signed"] is False
+    assert rep["spec_signed"] is True
+    assert rep["immutable_receipt_exists"] is True
     assert rep["fail_closed_without_owner_sha"] is True
     assert rep["overlap_with_dev_9301_9899"] == []
     # Refuses to run without owner SHA
     r_no = subprocess.run([sys.executable, str(runner)], capture_output=True, text=True, check=False)
     assert r_no.returncode == 3
+    # Refuses to re-run retired seeds even with the historical signed SHA
+    r_re = subprocess.run(
+        [sys.executable, str(runner), "--owner-authorized-sha", "80b3f417ef0ff64cc49489d5502ea8fb268383ec"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert r_re.returncode == 3
 
 
 def test_lane_b_symmetry_and_cov_audit_receipt() -> None:
