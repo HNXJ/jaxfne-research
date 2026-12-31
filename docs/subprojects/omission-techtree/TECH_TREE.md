@@ -10,7 +10,7 @@
 | Tier | Areas | Total Neurons (`N`) | Seed Namespace (Confirmatory Locked) | Status |
 |---|---|---:|---|---|
 | **Lite** | `V1, V4, PFC` (3 areas) | `135` | `[14100..14899]` (`[14127..14134]` locked) | **COMPLETE (`R1–R8` `QUALIFIED`)** |
-| **Mid** | `V1, V4, TEO, FEF, PFC` (5 areas) | `225` | `[15100..15899]` (`[15127..15134]` locked) | `ACTIVE` (`R1–R6 QUALIFIED`, `R7 v1 PARTIAL_NEGATIVE`, `R7 v2` next) |
+| **Mid** | `V1, V4, TEO, FEF, PFC` (5 areas) | `225` | `[15100..15899]` (`[15127..15134]` locked) | `ACTIVE` (`R1–R7 QUALIFIED`, `R8` next) |
 | **Large** | `V1, V2, V4, TEO, LIP, FEF, PFC` (7 areas) | `315` | `[16100..16899]` (`[16127..16134]` locked) | `LOCKED` (awaits Mid R1–R8) |
 | **Extra** | `V1, V2, V4, MT, TEO, TE, LIP, 7A, FEF, PFC` (10 areas) | `450` | `[17100..17899]` (`[17127..17134]` locked) | `LOCKED` (awaits Large R1–R8) |
 
@@ -39,7 +39,7 @@ Each cortical area spans `S` (superficial L2/3), `M` (middle L4), and `D` (deep 
 | **R4** | `fixation glo` | Local–global oddball dissociation (`LO` vs `GO`) in 5-area `Mid` | **QUALIFIED (`v1` zero-shot frozen `LiteR4Params`, 6/6 PASS, 10/10 keys, `H×O=+2.448 Hz`, critic `ACCEPT` 98/100)** | [`SPEC_MID_R4_GLO.md`](SPEC_MID_R4_GLO.md) · [`SYNTHESIS_MID_R4_GLO.md`](SYNTHESIS_MID_R4_GLO.md) |
 | **R5** | `fixation oglo` | Omitted-stimulus paradigm (`OGLO`) with zero oracle flags and strict firewall | **QUALIFIED (`v2`, `n=20`, 6/6 PASS, 10/10 keys, `id_flip=+22.135 Hz`, `0/270` ab, critic `ACCEPT` 99/100; `v1` `PARTIAL_NEGATIVE` preserved)** | [`SPEC_MID_R5_OGLO_V2.md`](SPEC_MID_R5_OGLO_V2.md) · [`SYNTHESIS_MID_R5_OGLO_V2.md`](SYNTHESIS_MID_R5_OGLO_V2.md) · [`SYNTHESIS_MID_R5_OGLO.md`](SYNTHESIS_MID_R5_OGLO.md) |
 | **R6** | `fixation fourglo` | Four-stimulus `GLO` sequence structure in 5-area `Mid` | **QUALIFIED (`v1` zero-shot frozen `EGMParams`, `6/6` PASS, `0/330` ab, `SSA=+4.583`, `Rep=+1.901`, `Nov=+4.948 Hz`, critic `ACCEPT` 94/100)** | [`SPEC_MID_R6_EGM.md`](SPEC_MID_R6_EGM.md) · [`SYNTHESIS_MID_R6_EGM.md`](SYNTHESIS_MID_R6_EGM.md) |
-| **R7** | `fixation dms` | Delayed match-to-sample (`DMS`) working memory & motor choice in 5-area `Mid` | `PARTIAL_NEGATIVE` (`v1`, `5/6` PASS, `659/660`, `1` ab in `CC_D180`, `y_ortho_acc=1.000`, `dt=0.05` `30/30`; `v2` next) | [`SPEC_MID_R7_DMS.md`](SPEC_MID_R7_DMS.md) · [`SYNTHESIS_MID_R7_DMS.md`](SYNTHESIS_MID_R7_DMS.md) |
+| **R7** | `fixation dms` | Delayed match-to-sample (`DMS`) working memory & motor choice in 5-area `Mid` | **QUALIFIED (`v2` `g_wm=25 pA`, `6/6` PASS, `0/660` ab, `max_r50=0.7904`, `y_ortho_acc=0.975`, `dt=0.05` `30/30`; `v1` `PARTIAL_NEGATIVE` preserved)** | [`SPEC_MID_R7_DMS_V2.md`](SPEC_MID_R7_DMS_V2.md) · [`SYNTHESIS_MID_R7_DMS_V2.md`](SYNTHESIS_MID_R7_DMS_V2.md) · [`SYNTHESIS_MID_R7_DMS.md`](SYNTHESIS_MID_R7_DMS.md) |
 
 ## 4. Shared Invariants
 
