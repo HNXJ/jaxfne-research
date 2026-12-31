@@ -2,7 +2,8 @@
 
 Additive module preserving Lite R1-R8, Mid R1-R8, and Large R1-R2 verbatim. Reuses frozen
 ``LiteR3Params()`` (``u_dep=1.20``, ``r_set_hz=14.0``, ``120 ms`` window; ``v3`` single delta
-``r_set_hz=11.5`` via ``LARGE_R3_V3_PARAMS``) with pilot-selected lag-aligned steps
+``r_set_hz=11.5`` via ``LARGE_R3_V3_PARAMS``; ``v4`` single delayed-loop damping delta
+``r1.motor_gain=0.35`` via ``LARGE_R3_V4_PARAMS``) with pilot-selected lag-aligned steps
 ``{"V1": 0, "V2": 0, "V4": 1, "TEO": 1, "LIP": 2, "FEF": 2, "PFC": 3}`` under ``jaxfne==0.5.20``
 with persistent XLA compilation caching in main and spawn workers, exact ``LR3-G1..LR3-G6`` gates
 matching ``MR3-G1..MR3-G6`` (+ ``eph_cross_area_edges == 0``), receipt-before-plot persistence
@@ -37,6 +38,7 @@ from jomission.omission_techtree.lite_r1_fixation import (
     OI_ORANGE,
     OI_SKY,
     OI_VERMILION,
+    LiteR1Params,
     _summary_stats,
     run_spontaneous_1s,
 )
@@ -55,8 +57,10 @@ from jomission.omission_techtree.mid_r3_lthab import (
 LARGE_R3_DEV_SEEDS_10: list[int] = list(range(16141, 16151))
 LARGE_R3_V2_DEV_SEEDS_20: list[int] = list(range(16161, 16181))
 LARGE_R3_V3_DEV_SEEDS_20: list[int] = list(range(16181, 16201))
+LARGE_R3_V4_DEV_SEEDS_20: list[int] = list(range(16301, 16321))
 LARGE_R3_PARAMS: LiteR3Params = LiteR3Params()
 LARGE_R3_V3_PARAMS: LiteR3Params = LiteR3Params(r_set_hz=11.5)
+LARGE_R3_V4_PARAMS: LiteR3Params = LiteR3Params(r1=LiteR1Params(motor_gain=0.35))
 LARGE_R3_AREA_LAG_STEPS: dict[str, int] = {
     "V1": 0, "V2": 0, "V4": 1, "TEO": 1, "LIP": 2, "FEF": 2, "PFC": 3,
 }
@@ -187,9 +191,10 @@ def generate_large_r3_v0_to_v3_figures(
     p_dict = receipt.get("params", {})
     u_dep_lbl = float(p_dict.get("u_dep", 1.20))
     r_set_lbl = float(p_dict.get("r_set_hz", 14.0))
+    mg_lbl = float(p_dict.get("r1", {}).get("motor_gain", 0.45))
     ax.set_title(
-        f"A. Large R3 sSTD (u_dep={u_dep_lbl:.2f}, r_set={r_set_lbl:.1f} Hz, N={net.n_neurons})",
-        fontsize=9.4,
+        f"A. Large R3 sSTD (u_dep={u_dep_lbl:.2f}, r_set={r_set_lbl:.1f}, mg={mg_lbl:.2f}, N={net.n_neurons})",
+        fontsize=9.1,
         fontweight="bold",
     )
 
@@ -243,8 +248,8 @@ def generate_large_r3_v0_to_v3_figures(
     ax.set_yticks(yticks)
     ax.set_yticklabels(areas, fontsize=7.6, fontweight="bold")
     ax.set_title(
-        f"Large R3 V2. 16 s continuous sSTD trial (seed={seed0}, u_dep={u_dep_lbl:.2f}, r_set={r_set_lbl:.1f} Hz)",
-        fontsize=10.2,
+        f"Large R3 V2. 16 s continuous sSTD trial (seed={seed0}, u_dep={u_dep_lbl:.2f}, r_set={r_set_lbl:.1f}, mg={mg_lbl:.2f})",
+        fontsize=9.9,
         fontweight="bold",
     )
     ax.spines["top"].set_visible(False)
@@ -323,8 +328,8 @@ def generate_large_r3_v0_to_v3_figures(
     ax.spines["right"].set_visible(False)
 
     fig.suptitle(
-        f"Large R3 Habituation Atlas (passed = {receipt.get('passed', False)}, r_set={r_set_lbl:.1f} Hz, seeds = {seed0}..{receipt['seeds'][-1]}, n={n_s})",
-        fontsize=10.3,
+        f"Large R3 Habituation Atlas (passed = {receipt.get('passed', False)}, r_set={r_set_lbl:.1f} Hz, mg={mg_lbl:.2f}, seeds = {seed0}..{receipt['seeds'][-1]}, n={n_s})",
+        fontsize=10.1,
         fontweight="bold",
     )
     p3 = fig_dir / f"{fig_prefix}_v3_atlas.png"

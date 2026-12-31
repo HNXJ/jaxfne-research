@@ -24,6 +24,8 @@ from jomission.omission_techtree.large_r3_lthab import (  # noqa: E402
     LARGE_R3_V2_DEV_SEEDS_20,
     LARGE_R3_V3_DEV_SEEDS_20,
     LARGE_R3_V3_PARAMS,
+    LARGE_R3_V4_DEV_SEEDS_20,
+    LARGE_R3_V4_PARAMS,
     run_large_r3_qualification,
 )
 
@@ -34,12 +36,19 @@ FIG_DIR = ROOT / "docs" / "subprojects" / "omission-techtree" / "figures"
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run Tier 3 Large R3 habituation qualification.")
     parser.add_argument("--owner-authorized-large-r3", action="store_true")
-    parser.add_argument("--version", choices=("v1", "v2", "v3"), default="v1")
+    parser.add_argument("--version", choices=("v1", "v2", "v3", "v4"), default="v1")
     parser.add_argument("--max-workers", type=int, default=4)
     args = parser.parse_args()
 
     enable_xla_cache()
-    if args.version == "v3":
+    if args.version == "v4":
+        out_json = DATA_DIR / "techtree_large_r3_lthab_v4.json"
+        seeds = LARGE_R3_V4_DEV_SEEDS_20
+        params = LARGE_R3_V4_PARAMS
+        parent_commit = "e2981308"
+        fig_prefix = "large_r3_v4"
+        schema_version = "v4"
+    elif args.version == "v3":
         out_json = DATA_DIR / "techtree_large_r3_lthab_v3.json"
         seeds = LARGE_R3_V3_DEV_SEEDS_20
         params = LARGE_R3_V3_PARAMS
