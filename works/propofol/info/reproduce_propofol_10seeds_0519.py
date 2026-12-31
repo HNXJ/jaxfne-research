@@ -64,12 +64,23 @@ def _rel_diff(a: float, b: float) -> float:
     return abs(a - b) / max(abs(a), abs(b), 1e-12)
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Multiscale Propofol 10-seed reproducibility on JaxFNE >= 0.5.19.")
     parser.add_argument("--seeds", type=str, default="1001,1002,1003,1004,1005,1006,1007,1008,1009,1010")
     parser.add_argument("--repeat-tol", type=float, default=0.01, help="Relative tolerance for repeat-run check (default 1%%).")
     parser.add_argument("--out-json", type=pathlib.Path, default=REPO_ROOT / "works" / "propofol" / "data" / "propofol_0519_10seed_reproducibility.json")
-    args = parser.parse_args()
+    parser.add_argument(
+        "--no-xla-cache",
+        action="store_true",
+        help="Disable persistent XLA compilation cache via disable_xla_cache().",
+    )
+    parser.add_argument(
+        "--xla-cache-dir",
+        type=pathlib.Path,
+        default=None,
+        help="Optional override directory for enable_xla_cache() (defaults to JOMISSION_XLA_CACHE_DIR or ~/.cache/jaxfne-xla).",
+    )
+    args = parser.parse_args(argv)
 
     jaxfne_ver = importlib.metadata.version("jaxfne")
     if _parse_ver(jaxfne_ver) < (0, 5, 19):
@@ -77,6 +88,14 @@ def main() -> int:
 
     import jax
     jax.config.update("jax_enable_x64", True)
+
+    from jomission.harness.compile_cache import disable_xla_cache, enable_xla_cache
+
+    cache_info = (
+        disable_xla_cache(reason="cli_no_xla_cache")
+        if args.no_xla_cache
+        else enable_xla_cache(args.xla_cache_dir)
+    )
 
     from jomission.propofol_multiscale import (
         compute_var1_tau_and_bands,
@@ -128,6 +147,7 @@ def main() -> int:
             "anesth_alpha_power": float(m_an["p_alpha"]),
         }
 
+    t_batch = time.perf_counter()
     per_seed = []
     for s in seeds:
         rec = _run_pair(s)
@@ -137,18 +157,33 @@ def main() -> int:
             f"seed={s} d_slow={rec['delta_slow_power']:+.4f} d_tau_ms={rec['delta_tau_ms']:+.4f}",
             flush=True,
         )
+    batch_elapsed_s = round(time.perf_counter() - t_batch, 4)
 
     s0 = seeds[0]
+    t_repeat = time.perf_counter()
     rep = _run_pair(s0)
+    repeat_elapsed_s = round(time.perf_counter() - t_repeat, 4)
     base = per_seed[0]
     diffs = {k: _rel_diff(base[k], rep[k]) for k in ("awake_slow_power", "anesth_slow_power", "awake_tau_ms", "anesth_tau_ms")}
     max_rd = float(max(diffs.values()))
     passed = bool(pk_valid and max_rd <= args.repeat_tol)
 
+    cache_summary: dict[str, Any] = {
+        "enabled": bool(cache_info.get("enabled", False)),
+        "already_enabled": bool(cache_info.get("already_enabled", False)),
+        "status": str(cache_info.get("status", "unknown")),
+        "runtime_enabled": bool(cache_info.get("runtime_enabled", False)),
+        "has_cache_dir": bool(cache_info.get("cache_dir")),
+    }
+    if "reason" in cache_info:
+        cache_summary["reason"] = str(cache_info["reason"])
+
     payload = {
         "schema": "propofol.reproducibility_10seed.v1",
         "jaxfne_version": jaxfne_ver,
+        "jax_version": str(jax.__version__),
         "jax_backend": jax.default_backend(),
+        "xla_cache": cache_summary,
         "pk_check": {"dt_s": dt_pk, "total_infused_mg": total_in, "ce_peak_ug_ml": ce_peak, "pk_valid": pk_valid},
         "seeds": seeds,
         "per_seed": per_seed,
@@ -164,12 +199,17 @@ def main() -> int:
             "max_rel_diff": max_rd,
             "passed": bool(passed),
         },
+        "batch_elapsed_s": batch_elapsed_s,
+        "repeat_elapsed_s": repeat_elapsed_s,
         "total_wall_s": round(time.time() - t0, 3),
         "peak_rss_mib": round(float(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss) / 1024.0, 2),
     }
     args.out_json.parent.mkdir(parents=True, exist_ok=True)
     args.out_json.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
-    print(f"WROTE {args.out_json} pk_valid={pk_valid} max_rel_diff={max_rd:.6f} passed={passed} wall_s={payload['total_wall_s']}")
+    print(
+        f"WROTE {args.out_json} xla_cache={cache_summary['status']}(rt={cache_summary['runtime_enabled']}) "
+        f"pk_valid={pk_valid} max_rel_diff={max_rd:.6f} passed={passed} wall_s={payload['total_wall_s']}"
+    )
     return 0 if passed else 2
 
 
