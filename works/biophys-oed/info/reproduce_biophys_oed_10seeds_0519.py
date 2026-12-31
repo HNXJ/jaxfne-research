@@ -29,6 +29,10 @@ import jax  # noqa: E402
 import jax.numpy as jnp  # noqa: E402
 import jaxfne  # noqa: E402
 
+from jomission.harness.compile_cache import (  # noqa: E402
+    disable_xla_cache,
+    enable_xla_cache,
+)
 from jomission.integrated.inverse_meg_eeg_spiking import (  # noqa: E402
     DOMAINS,
     _add_snr_noise,
@@ -183,11 +187,28 @@ def main(argv: list[str] | None = None) -> None:
         default=DEFAULT_OUT,
         help="Output JSON receipt path.",
     )
+    parser.add_argument(
+        "--no-xla-cache",
+        action="store_true",
+        help="Disable persistent XLA compilation cache via disable_xla_cache().",
+    )
+    parser.add_argument(
+        "--xla-cache-dir",
+        type=Path,
+        default=None,
+        help="Optional override directory for enable_xla_cache() (defaults to JOMISSION_XLA_CACHE_DIR or ~/.cache/jaxfne-xla).",
+    )
     args = parser.parse_args(argv)
 
     jaxfne_ver = str(getattr(jaxfne, "__version__", "0.0.0"))
     if _parse_version(jaxfne_ver) < (0, 5, 19):
         raise RuntimeError(f"Expected jaxfne>=0.5.19; got {jaxfne_ver}")
+
+    cache_info = (
+        disable_xla_cache(reason="cli_no_xla_cache")
+        if args.no_xla_cache
+        else enable_xla_cache(args.xla_cache_dir)
+    )
 
     seeds = [int(s.strip()) for s in args.seeds.split(",") if s.strip()]
     _validate_disjoint_seeds(seeds)
@@ -306,6 +327,16 @@ def main(argv: list[str] | None = None) -> None:
         and perm_eeg == 0.0
     )
 
+    cache_summary: dict[str, Any] = {
+        "enabled": bool(cache_info.get("enabled", False)),
+        "already_enabled": bool(cache_info.get("already_enabled", False)),
+        "status": str(cache_info.get("status", "unknown")),
+        "runtime_enabled": bool(cache_info.get("runtime_enabled", False)),
+        "has_cache_dir": bool(cache_info.get("cache_dir")),
+    }
+    if "reason" in cache_info:
+        cache_summary["reason"] = str(cache_info["reason"])
+
     receipt: dict[str, Any] = {
         "schema": "biophys_oed_0519_10seed_reproducibility_v1",
         "work": "biophys-oed",
@@ -313,6 +344,7 @@ def main(argv: list[str] | None = None) -> None:
         "jax_version": str(jax.__version__),
         "platform": str(jax.default_backend()),
         "jax_platforms_env": os.environ.get("JAX_PLATFORMS", ""),
+        "xla_cache": cache_summary,
         "empirical_omission_data_accessed": False,
         "snr_db": snr_db,
         "dt_ms": dt_ms,
@@ -342,6 +374,7 @@ def main(argv: list[str] | None = None) -> None:
     sens = domains_out["sensory"]["summary"]
     print(
         f"BIOPHYS_OED_0519_10SEED_DONE passed={passed} all_finite={all_finite} "
+        f"xla_cache={cache_summary['status']}(rt={cache_summary['runtime_enabled']}) "
         f"max_rel_diff={max_rel_diff:.6f} "
         f"perm_dMEG={perm_meg:.1e} perm_dEEG={perm_eeg:.1e} "
         f"sens_lm_e_r2={sens['lm_e_r2']['mean']:.4f} sens_mne_e_r2={sens['mne_e_r2']['mean']:.4f} "
