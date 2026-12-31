@@ -16,6 +16,7 @@ Use this six-stage sequence when quantifying parameter identifiability, designin
 - Form the Gauss–Newton / Fisher Information Matrix (FIM) from noise-weighted sensitivities.
 - Report full eigenspectrum, numerical rank, condition number, singular directions, and Cramér–Rao lower bounds (CRLBs) — never a single scalar summary alone.
 - Flag silent zero-sensitivity columns immediately (e.g. disconnected populations, clamped parameters, or inactive synapses yield rank collapse).
+- For rectangular Jacobians (`m < n`), NumPy `svd` returns only `min(m, n)` singular values and can falsely report `condition_number = 1.0` unless gated on `rank == n_params` (report `null` in strict RFC 8259 JSON, never `Infinity`).
 
 ## Stage 3 — Profile Loss (Semi-Global)
 - Sweep each target parameter across its physiological box while re-optimizing nuisance parameters.
@@ -41,3 +42,4 @@ Use this six-stage sequence when quantifying parameter identifiability, designin
 - Omission firewall: keep `empirical_omission_data_accessed = false` on blind model lineages.
 - Record exact `jaxfne` version, `jax` version, backend, dtype, seed list, wall time, and repeat-determinism diff in the JSON receipt.
 - Never promote a dev-seed trend to a confirmatory claim before single-shot execution on locked seeds.
+- Keep module-level `float64` constants as plain NumPy (`np.float64`) and convert via `jnp.asarray(...)` inside call sites; import-time `jnp.asarray(..., dtype=jnp.float64)` silently truncates to `float32` if imported before `jax.config.update("jax_enable_x64", True)`.
