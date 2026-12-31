@@ -88,12 +88,11 @@ def test_build_keeps_the_manuscript_text(tmp_path: Path) -> None:
 
     def words(pdf: Path) -> str:
         t = subprocess.run(["pdftotext", str(pdf), "-"], capture_output=True, text=True, check=True).stdout
-        left = list(re.sub(r"\s", "", t))
+        left = list(re.sub(r"[\s_]", "", t))  # pdftotext returns an underscore in some layouts only
         for c in "".join(str(n + 1) for n in range(t.count("\f"))):  # the longer title block can change the number of pages
             left.remove(c)
         return "".join(sorted(left))
 
-    # The underscore of the test email is drawn as a rule, so pdftotext does not return it.
     new, old = words(tmp_path / "main.pdf"), words(b.SOURCE / "main.pdf")
     added = "TestAuthor1,*,OtherAuthor1,21Dept.A&B2InstituteC*Correspondence:ta@example.org" +"".join(
         t.replace(" ", "") + "None(test)." for t in ("Funding", "Competing Interests", "Multi-Agent Workflow and Use of AI"))
