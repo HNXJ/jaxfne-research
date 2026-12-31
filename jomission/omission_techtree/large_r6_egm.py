@@ -59,17 +59,25 @@ from jomission.omission_techtree.lite_r6_fourglo import (
 
 LARGE_R6_DEV_SEEDS_20: list[int] = list(range(16241, 16261))
 LARGE_R6_DT005_SEEDS_6: list[int] = list(range(16241, 16247))
+LARGE_R6_V2_DEV_SEEDS_20: list[int] = list(range(16371, 16391))
+LARGE_R6_V2_DT005_SEEDS_6: list[int] = list(range(16371, 16377))
 LARGE_R6_MOTOR_GAIN: float = 0.40
+LARGE_R6_V2_KD_SENS_PA: float = 95.0
 LARGE_R6_EGM_PARAMS: EGMParams = EGMParams()
 LARGE_R6_BASE_PARAMS: LiteR6Params = LiteR6Params(
     r4=LiteR4Params(r3=LiteR3Params(r1=LiteR1Params(motor_gain=LARGE_R6_MOTOR_GAIN)))
+)
+LARGE_R6_V2_BASE_PARAMS: LiteR6Params = LiteR6Params(
+    r4=LiteR4Params(
+        r3=LiteR3Params(r1=LiteR1Params(motor_gain=LARGE_R6_MOTOR_GAIN, kd_sens_pA=LARGE_R6_V2_KD_SENS_PA))
+    )
 )
 _AREA_BOUNDARIES: tuple[int, ...] = (45, 90, 135, 180, 225, 270)
 _AREA_YTICKS: list[int] = [45 * i + 22 for i in range(7)]
 
 
 def _large_r6_task(
-    task: tuple[str, int, tuple[str, ...], dict[str, Any], float],
+    task: tuple[str, int, tuple[str, ...], dict[str, Any], float, float],
 ) -> tuple[str, int, dict[str, dict[str, Any]]]:
     """Balanced spawn worker executing a chunk of FourGLO conditions at dt=0.1 or dt=0.05 ms."""
     os.environ["JAX_PLATFORMS"] = "cpu"
@@ -78,10 +86,14 @@ def _large_r6_task(
     os.environ["MKL_NUM_THREADS"] = "1"
     enable_xla_cache()
 
-    kind, seed, cnames, egm_dict, motor_gain = task
+    kind, seed, cnames, egm_dict, motor_gain, kd_sens_pA = task
     net = build_adexeph_network("large")
     egm_p = EGMParams(**egm_dict)
-    base_p = LiteR6Params(r4=LiteR4Params(r3=LiteR3Params(r1=LiteR1Params(motor_gain=float(motor_gain)))))
+    base_p = LiteR6Params(
+        r4=LiteR4Params(
+            r3=LiteR3Params(r1=LiteR1Params(motor_gain=float(motor_gain), kd_sens_pA=float(kd_sens_pA)))
+        )
+    )
     cmap = {c[0]: c for c in FOURGLO_CONDITIONS}
     dt_override = 0.05 if kind == "dt005" else None
 
@@ -296,6 +308,7 @@ def generate_large_r6_v0_to_v3_figures(
     fig_dir = Path(fig_dir)
     fig_dir.mkdir(parents=True, exist_ok=True)
     mg = float(base_params.r4.r3.r1.motor_gain)
+    kd = float(base_params.r4.r3.r1.kd_sens_pA)
     v0 = fig_dir / f"{fig_prefix}_v0_schematic.png"
     v1 = fig_dir / f"{fig_prefix}_v1_spont_raster.png"
     v2 = fig_dir / f"{fig_prefix}_v2_closed_loop.png"
@@ -304,7 +317,7 @@ def generate_large_r6_v0_to_v3_figures(
         net,
         v0,
         "V0: Large R6 AdexEph + sSTD + EGM (N = 315, 7 areas)",
-        f"Frozen EGMParams (Lite R6 v4 / Mid R6): mg={mg:.2f} · V1(M) afferent · zero omissions (g_om=0) · g_ctx=240 pA · g_fb=0",
+        f"Frozen EGMParams (Lite R6 v4 / Mid R6): mg={mg:.2f} · kd={kd:.0f} pA · V1(M) afferent · zero omissions (g_om=0) · g_ctx=240 pA · g_fb=0",
     )
     _plot_large_v1_spont(net, spont, v1, "Large R6", int(receipt["seeds"][0]), mg)
     _plot_large_r6_v2(demo, v2, seed=int(receipt["seeds"][0]), n_neurons=net.n_neurons)
@@ -323,6 +336,8 @@ def run_large_r6_qualification(
     owner_authorized_large_r6: bool = False,
     parent_commit: str = "5c2de641",
     fig_prefix: str = "large_r6",
+    schema_version: str = "large_r6_fourglo_v1",
+    parent_negative_receipt: str | None = None,
 ) -> dict[str, Any]:
     """Execute frozen Tier 3 Large R6 (FourGLO EGM) 20-seed qualification against exact LR6-G1..LR6-G6."""
     if not owner_authorized_large_r6:
@@ -343,6 +358,7 @@ def run_large_r6_qualification(
     net = build_adexeph_network("large")
     egm_dict = asdict(egm_params)
     motor_gain = float(base_params.r4.r3.r1.motor_gain)
+    kd_sens_pA = float(base_params.r4.r3.r1.kd_sens_pA)
 
     rep_a = run_adexeph_fourglo_egm_trial(
         net, seed=use_seeds[0], hab_seqs=AAAB_HAB, probe_seq="AAAB",
@@ -362,10 +378,10 @@ def run_large_r6_qualification(
     dt005_seeds = use_seeds[:6]
     cond_chunks = [tuple(FOURGLO_COND_NAMES[i : i + 3]) for i in range(0, len(FOURGLO_COND_NAMES), 3)]
     # Dispatch dt=0.05 single-condition tasks first (30 tasks), then balanced 3-condition main chunks (100 tasks).
-    tasks: list[tuple[str, int, tuple[str, ...], dict[str, Any], float]] = [
-        ("dt005", s, (cname,), egm_dict, motor_gain) for s in dt005_seeds for cname in DT005_COND_NAMES
+    tasks: list[tuple[str, int, tuple[str, ...], dict[str, Any], float, float]] = [
+        ("dt005", s, (cname,), egm_dict, motor_gain, kd_sens_pA) for s in dt005_seeds for cname in DT005_COND_NAMES
     ] + [
-        ("main", s, chunk, egm_dict, motor_gain) for s in use_seeds for chunk in cond_chunks
+        ("main", s, chunk, egm_dict, motor_gain, kd_sens_pA) for s in use_seeds for chunk in cond_chunks
     ]
 
     by_seed_01: dict[int, dict[str, dict[str, Any]]] = {s: {} for s in use_seeds}
@@ -536,16 +552,18 @@ def run_large_r6_qualification(
     }
 
     receipt: dict[str, Any] = {
-        "schema_version": "large_r6_fourglo_v1",
+        "schema_version": schema_version,
         "tier": "large",
         "rung": "R6_fixation_fourglo",
         "parent_commit": parent_commit,
+        **({"parent_negative_receipt": parent_negative_receipt} if parent_negative_receipt else {}),
         "author": "HN",
         "jaxfne_version": str(jaxfne.__version__),
         "jax_version": str(jax.__version__),
         "platform": str(jax.default_backend()),
         "xla_cache_enabled": xla_cache_enabled,
         "r1_motor_gain": motor_gain,
+        "r1_kd_sens_pA": kd_sens_pA,
         "areas": list(net.areas),
         "n_neurons": int(net.n_neurons),
         "eph_kernel_pairs": int(net.eph_kernel["src"].size),
