@@ -1,7 +1,7 @@
 # Multi-Area Laminar `AdexEph TFNE` Omission Technology Tree
 
 **Author:** HN  
-**Engine authority:** `jaxfne==0.5.19` (`make_adex_params`, `ephaptic_kernel`, `ephaptic_rule_params`, `simulate_adex_hdp_registered(..., dt_ms=0.1, decay="exp", hdp_rule="ephaptic_field", return_state=True)`)  
+**Engine authority:** `jaxfne==0.5.19` (`Lite`/`Mid`, pinned-venv continuity) · `jaxfne==0.5.20` (`Large`/`Extra`, `pyproject.toml`) (`make_adex_params`, `ephaptic_kernel`, `ephaptic_rule_params`, `simulate_adex_hdp_registered(..., dt_ms=0.1, decay="exp", hdp_rule="ephaptic_field", return_state=True)`)  
 **Principle:** Strictly sequential mastery — each rung must reach independent `VERDICT: ACCEPT` against its frozen pre-execution gates before the next rung begins.  
 **Firewalls:** `empirical_omission_data_accessed = false` · zero oracle stimulus flags · continuous `state` carry with zero membrane resets across task epochs.
 
@@ -10,8 +10,8 @@
 | Tier | Areas | Total Neurons (`N`) | Seed Namespace (Confirmatory Locked) | Status |
 |---|---|---:|---|---|
 | **Lite** | `V1, V4, PFC` (3 areas) | `135` | `[14100..14899]` (`[14127..14134]` locked) | **COMPLETE (`R1–R8` `QUALIFIED`)** |
-| **Mid** | `V1, V4, TEO, FEF, PFC` (5 areas) | `225` | `[15100..15899]` (`[15127..15134]` locked) | `ACTIVE` (`R1–R7 QUALIFIED`, `R8` next) |
-| **Large** | `V1, V2, V4, TEO, LIP, FEF, PFC` (7 areas) | `315` | `[16100..16899]` (`[16127..16134]` locked) | `LOCKED` (awaits Mid R1–R8) |
+| **Mid** | `V1, V4, TEO, FEF, PFC` (5 areas) | `225` | `[15100..15899]` (`[15127..15134]` locked) | **COMPLETE (`R1–R8` `QUALIFIED`)** |
+| **Large** | `V1, V2, V4, TEO, LIP, FEF, PFC` (7 areas) | `315` | `[16100..16899]` (`[16127..16134]` locked) | `ACTIVE` (`R1` next, `jaxfne==0.5.20`) |
 | **Extra** | `V1, V2, V4, MT, TEO, TE, LIP, 7A, FEF, PFC` (10 areas) | `450` | `[17100..17899]` (`[17127..17134]` locked) | `LOCKED` (awaits Large R1–R8) |
 
 Each cortical area spans `S` (superficial L2/3), `M` (middle L4), and `D` (deep L5/6) layers with `12 E` (3 per cardinal direction `+x, -x, +y, -y`) and `3 PV` interneurons per layer (`E:PV = 4:1`, `dt = 0.1 ms`, `decay = "exp"`). Ephaptic coupling uses a sparse 3D Gaussian kernel (`sigma = 100 µm`, `cutoff = 300 µm`, `normalize = "row"`, `v_rest = -65.0 mV`) with `5000 µm` inter-area spacing along `x`, guaranteeing strictly within-column lateral voltage coupling and zero cross-area ephaptic leakage.
@@ -40,6 +40,7 @@ Each cortical area spans `S` (superficial L2/3), `M` (middle L4), and `D` (deep 
 | **R5** | `fixation oglo` | Omitted-stimulus paradigm (`OGLO`) with zero oracle flags and strict firewall | **QUALIFIED (`v2`, `n=20`, 6/6 PASS, 10/10 keys, `id_flip=+22.135 Hz`, `0/270` ab, critic `ACCEPT` 99/100; `v1` `PARTIAL_NEGATIVE` preserved)** | [`SPEC_MID_R5_OGLO_V2.md`](SPEC_MID_R5_OGLO_V2.md) · [`SYNTHESIS_MID_R5_OGLO_V2.md`](SYNTHESIS_MID_R5_OGLO_V2.md) · [`SYNTHESIS_MID_R5_OGLO.md`](SYNTHESIS_MID_R5_OGLO.md) |
 | **R6** | `fixation fourglo` | Four-stimulus `GLO` sequence structure in 5-area `Mid` | **QUALIFIED (`v1` zero-shot frozen `EGMParams`, `6/6` PASS, `0/330` ab, `SSA=+4.583`, `Rep=+1.901`, `Nov=+4.948 Hz`, critic `ACCEPT` 94/100)** | [`SPEC_MID_R6_EGM.md`](SPEC_MID_R6_EGM.md) · [`SYNTHESIS_MID_R6_EGM.md`](SYNTHESIS_MID_R6_EGM.md) |
 | **R7** | `fixation dms` | Delayed match-to-sample (`DMS`) working memory & motor choice in 5-area `Mid` | **QUALIFIED (`v2` `g_wm=25 pA`, `6/6` PASS, `0/660` ab, `max_r50=0.7904`, `y_ortho_acc=0.975`, `dt=0.05` `30/30`; `v1` `PARTIAL_NEGATIVE` preserved)** | [`SPEC_MID_R7_DMS_V2.md`](SPEC_MID_R7_DMS_V2.md) · [`SYNTHESIS_MID_R7_DMS_V2.md`](SYNTHESIS_MID_R7_DMS_V2.md) · [`SYNTHESIS_MID_R7_DMS.md`](SYNTHESIS_MID_R7_DMS.md) |
+| **R8** | `fixation gdms` | Graded/generalized `DMS` (`GDMS`) in 5-area `Mid` | **QUALIFIED (`EGM-GWM`, `g_wm=25 pA`, `6/6` PASS, `0/600` ab, `rho=1.000`, `y_ortho_acc=0.975`, `cos_y=0.9999`, `dt=0.05` `36/36`)** | [`SPEC_MID_R8_GDMS.md`](SPEC_MID_R8_GDMS.md) · [`SYNTHESIS_MID_R8_GDMS.md`](SYNTHESIS_MID_R8_GDMS.md) |
 
 ## 4. Shared Invariants
 
