@@ -19,6 +19,10 @@ from jomission.omission_techtree.large_r6_egm import (
     LARGE_R6_V2_DEV_SEEDS_20,
     LARGE_R6_V2_DT005_SEEDS_6,
     LARGE_R6_V2_KD_SENS_PA,
+    LARGE_R6_V3_BASE_PARAMS,
+    LARGE_R6_V3_DEV_SEEDS_20,
+    LARGE_R6_V3_DT005_SEEDS_6,
+    LARGE_R6_V3_KD_SENS_PA,
     generate_large_r6_v0_to_v3_figures,
     run_large_r6_qualification,
 )
@@ -131,7 +135,47 @@ def test_large_r6_v2_seeds_and_single_delta() -> None:
             assert getattr(v2_b.r4.r3.r1, f) == getattr(v1_b.r4.r3.r1, f)
 
 
-@pytest.mark.parametrize("fig_prefix", ["large_r6", "large_r6_v2"])
+def test_large_r6_v3_seeds_and_single_delta() -> None:
+    assert len(LARGE_R6_V3_DEV_SEEDS_20) == 20
+    assert LARGE_R6_V3_DEV_SEEDS_20 == list(range(16391, 16411))
+    assert LARGE_R6_V3_DT005_SEEDS_6 == list(range(16391, 16397))
+    assert validate_techtree_seeds(LARGE_R6_V3_DEV_SEEDS_20, tier="large") == LARGE_R6_V3_DEV_SEEDS_20
+    v3 = set(LARGE_R6_V3_DEV_SEEDS_20)
+    used_or_reserved = (
+        set(range(16101, 16121))  # Large R1, R2
+        | set(range(16127, 16135))  # locked confirmatory
+        | set(range(16135, 16139))  # diagnostic
+        | set(range(16141, 16201))  # R3 v1, R4 v1, R3 v2-v3
+        | set(range(16201, 16221))  # Large R5
+        | set(range(16241, 16261))  # Large R6 v1
+        | set(range(16261, 16301))  # reserved R7-R8
+        | set(range(16301, 16391))  # R3 v4-v6, R4 v2, R6 v2
+    )
+    assert v3.isdisjoint(used_or_reserved)
+
+    assert LARGE_R6_EGM_PARAMS == EGMParams()
+    assert LARGE_R6_V3_KD_SENS_PA == 70.0
+    assert LARGE_R6_V3_BASE_PARAMS.r4.r3.r1.motor_gain == 0.40
+    assert LARGE_R6_V3_BASE_PARAMS.r4.r3.r1.kd_sens_pA == 70.0
+    v2_b = LARGE_R6_V2_BASE_PARAMS
+    v3_b = LARGE_R6_V3_BASE_PARAMS
+    for f in v2_b.__dataclass_fields__:
+        if f != "r4":
+            assert getattr(v3_b, f) == getattr(v2_b, f)
+    for f in v2_b.r4.__dataclass_fields__:
+        if f != "r3":
+            assert getattr(v3_b.r4, f) == getattr(v2_b.r4, f)
+    for f in v2_b.r4.r3.__dataclass_fields__:
+        if f != "r1":
+            assert getattr(v3_b.r4.r3, f) == getattr(v2_b.r4.r3, f)
+    for f in v2_b.r4.r3.r1.__dataclass_fields__:
+        if f == "kd_sens_pA":
+            assert getattr(v3_b.r4.r3.r1, f) != getattr(v2_b.r4.r3.r1, f)
+        else:
+            assert getattr(v3_b.r4.r3.r1, f) == getattr(v2_b.r4.r3.r1, f)
+
+
+@pytest.mark.parametrize("fig_prefix", ["large_r6", "large_r6_v2", "large_r6_v3"])
 def test_large_r6_plotter_contract(tmp_path, fig_prefix: str) -> None:
     net = build_adexeph_network("large")
     fig_dir = tmp_path / "docs" / "subprojects" / "omission-techtree" / "figures"
@@ -150,8 +194,18 @@ def test_large_r6_plotter_contract(tmp_path, fig_prefix: str) -> None:
             "eprev_trace": np.full((n_t, 4), 0.4, dtype=np.float64),
         },
     }
+    seed_map = {
+        "large_r6": LARGE_R6_DEV_SEEDS_20,
+        "large_r6_v2": LARGE_R6_V2_DEV_SEEDS_20,
+        "large_r6_v3": LARGE_R6_V3_DEV_SEEDS_20,
+    }
+    param_map = {
+        "large_r6": LARGE_R6_BASE_PARAMS,
+        "large_r6_v2": LARGE_R6_V2_BASE_PARAMS,
+        "large_r6_v3": LARGE_R6_V3_BASE_PARAMS,
+    }
     receipt = {
-        "seeds": LARGE_R6_DEV_SEEDS_20 if fig_prefix == "large_r6" else LARGE_R6_V2_DEV_SEEDS_20,
+        "seeds": seed_map[fig_prefix],
         "passed": True,
         "contrasts": {
             "expch_lo_v1_ch": {"mean": 2.0},
@@ -167,7 +221,7 @@ def test_large_r6_plotter_contract(tmp_path, fig_prefix: str) -> None:
             "NoStim": {"T_row0_mean": [0.0, 0.0, 0.0, 0.0]},
         },
     }
-    bp = LARGE_R6_BASE_PARAMS if fig_prefix == "large_r6" else LARGE_R6_V2_BASE_PARAMS
+    bp = param_map[fig_prefix]
     paths = generate_large_r6_v0_to_v3_figures(
         net, bp, fig_dir, receipt, spont, demo, fig_prefix=fig_prefix
     )

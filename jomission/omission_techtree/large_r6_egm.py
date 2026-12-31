@@ -61,8 +61,11 @@ LARGE_R6_DEV_SEEDS_20: list[int] = list(range(16241, 16261))
 LARGE_R6_DT005_SEEDS_6: list[int] = list(range(16241, 16247))
 LARGE_R6_V2_DEV_SEEDS_20: list[int] = list(range(16371, 16391))
 LARGE_R6_V2_DT005_SEEDS_6: list[int] = list(range(16371, 16377))
+LARGE_R6_V3_DEV_SEEDS_20: list[int] = list(range(16391, 16411))
+LARGE_R6_V3_DT005_SEEDS_6: list[int] = list(range(16391, 16397))
 LARGE_R6_MOTOR_GAIN: float = 0.40
 LARGE_R6_V2_KD_SENS_PA: float = 95.0
+LARGE_R6_V3_KD_SENS_PA: float = 70.0
 LARGE_R6_EGM_PARAMS: EGMParams = EGMParams()
 LARGE_R6_BASE_PARAMS: LiteR6Params = LiteR6Params(
     r4=LiteR4Params(r3=LiteR3Params(r1=LiteR1Params(motor_gain=LARGE_R6_MOTOR_GAIN)))
@@ -70,6 +73,11 @@ LARGE_R6_BASE_PARAMS: LiteR6Params = LiteR6Params(
 LARGE_R6_V2_BASE_PARAMS: LiteR6Params = LiteR6Params(
     r4=LiteR4Params(
         r3=LiteR3Params(r1=LiteR1Params(motor_gain=LARGE_R6_MOTOR_GAIN, kd_sens_pA=LARGE_R6_V2_KD_SENS_PA))
+    )
+)
+LARGE_R6_V3_BASE_PARAMS: LiteR6Params = LiteR6Params(
+    r4=LiteR4Params(
+        r3=LiteR3Params(r1=LiteR1Params(motor_gain=LARGE_R6_MOTOR_GAIN, kd_sens_pA=LARGE_R6_V3_KD_SENS_PA))
     )
 )
 _AREA_BOUNDARIES: tuple[int, ...] = (45, 90, 135, 180, 225, 270)
