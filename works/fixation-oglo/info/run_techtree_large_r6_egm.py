@@ -25,6 +25,8 @@ from jomission.omission_techtree.large_r6_egm import (  # noqa: E402
     LARGE_R6_V2_DEV_SEEDS_20,
     LARGE_R6_V3_BASE_PARAMS,
     LARGE_R6_V3_DEV_SEEDS_20,
+    LARGE_R6_V4_BASE_PARAMS,
+    LARGE_R6_V4_DEV_SEEDS_20,
     run_large_r6_qualification,
 )
 
@@ -34,7 +36,7 @@ FIG_DIR = ROOT / "docs" / "subprojects" / "omission-techtree" / "figures"
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run Tier 3 Large R6 FourGLO EGM qualification.")
-    parser.add_argument("--version", choices=("v1", "v2", "v3"), default="v1")
+    parser.add_argument("--version", choices=("v1", "v2", "v3", "v4"), default="v1")
     parser.add_argument("--owner-authorized-large-r6", action="store_true")
     parser.add_argument("--max-workers", type=int, default=8)
     parser.add_argument("--out-json", type=Path, default=None)
@@ -42,7 +44,15 @@ def main() -> None:
     args = parser.parse_args()
 
     enable_xla_cache()
-    if args.version == "v3":
+    if args.version == "v4":
+        seeds = LARGE_R6_V4_DEV_SEEDS_20
+        base_params = LARGE_R6_V4_BASE_PARAMS
+        out_json = args.out_json if args.out_json is not None else DATA_DIR / "techtree_large_r6_fourglo_v4.json"
+        fig_prefix = "large_r6_v4"
+        parent_commit = "64b64157"
+        schema_version = "large_r6_fourglo_v4"
+        parent_negative_receipt = "works/fixation-oglo/data/techtree_large_r6_fourglo_v3.json"
+    elif args.version == "v3":
         seeds = LARGE_R6_V3_DEV_SEEDS_20
         base_params = LARGE_R6_V3_BASE_PARAMS
         out_json = args.out_json if args.out_json is not None else DATA_DIR / "techtree_large_r6_fourglo_v3.json"
