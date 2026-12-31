@@ -1,0 +1,1032 @@
+{
+ "study": "LANSA-P31-SharedInput-Exploratory",
+ "seeds": [
+  2101,
+  2102,
+  2103
+ ],
+ "rates_hz": {
+  "S_E": 2.0,
+  "M_E": 4.0,
+  "D_E": 5.0,
+  "S_PV": 15.0,
+  "M_PV": 18.0,
+  "D_PV": 16.0,
+  "S_SST": 6.0,
+  "M_SST": 7.0,
+  "D_SST": 8.0,
+  "S_VIP": 8.0,
+  "M_VIP": 6.0,
+  "D_VIP": 5.0
+ },
+ "mean": {
+  "base/full/uniform/none/lsa": {
+   "contrast": 0.835,
+   "slope": 0.208,
+   "tilt": -0.281,
+   "r_ab": -0.387,
+   "r_gm40": 0.6
+  },
+  "base/full/uniform/pia/lsa": {
+   "contrast": 0.94,
+   "slope": 0.235,
+   "tilt": 0.661,
+   "r_ab": 0.687,
+   "r_gm40": 0.625
+  },
+  "base/full/uniform/shank/lsa": {
+   "contrast": 0.877,
+   "slope": 0.255,
+   "tilt": -0.088,
+   "r_ab": -0.042,
+   "r_gm40": 0.399
+  },
+  "base/no_delays/uniform/none/lsa": {
+   "contrast": 0.814,
+   "slope": 0.174,
+   "tilt": -0.259,
+   "r_ab": -0.383,
+   "r_gm40": 0.526
+  },
+  "base/no_delays/uniform/pia/lsa": {
+   "contrast": 0.916,
+   "slope": 0.16,
+   "tilt": 0.71,
+   "r_ab": 0.7,
+   "r_gm40": 0.544
+  },
+  "base/no_delays/uniform/shank/lsa": {
+   "contrast": 0.867,
+   "slope": 0.214,
+   "tilt": -0.061,
+   "r_ab": -0.031,
+   "r_gm40": 0.29
+  },
+  "base/own_cell_per_connection/uniform/none/lsa": {
+   "contrast": -0.168,
+   "slope": -0.022,
+   "tilt": -0.412,
+   "r_ab": -0.597,
+   "r_gm40": 0.761
+  },
+  "base/own_cell_per_connection/uniform/pia/lsa": {
+   "contrast": -0.177,
+   "slope": -0.026,
+   "tilt": -0.018,
+   "r_ab": -0.043,
+   "r_gm40": 0.761
+  },
+  "base/own_cell_per_connection/uniform/shank/lsa": {
+   "contrast": -0.072,
+   "slope": -0.007,
+   "tilt": -0.313,
+   "r_ab": -0.571,
+   "r_gm40": 0.687
+  },
+  "base/targets_anywhere_in_layer/uniform/none/lsa": {
+   "contrast": 0.712,
+   "slope": 0.138,
+   "tilt": -0.184,
+   "r_ab": -0.301,
+   "r_gm40": 0.575
+  },
+  "base/targets_anywhere_in_layer/uniform/pia/lsa": {
+   "contrast": 0.939,
+   "slope": 0.181,
+   "tilt": 0.915,
+   "r_ab": 0.792,
+   "r_gm40": 0.499
+  },
+  "base/targets_anywhere_in_layer/uniform/shank/lsa": {
+   "contrast": 0.836,
+   "slope": 0.196,
+   "tilt": 0.057,
+   "r_ab": 0.184,
+   "r_gm40": 0.256
+  },
+  "base/one_layer_per_source/uniform/none/lsa": {
+   "contrast": 0.619,
+   "slope": 0.158,
+   "tilt": -0.342,
+   "r_ab": -0.395,
+   "r_gm40": 0.636
+  },
+  "base/one_layer_per_source/uniform/pia/lsa": {
+   "contrast": 0.72,
+   "slope": 0.134,
+   "tilt": 0.558,
+   "r_ab": 0.395,
+   "r_gm40": 0.687
+  },
+  "base/one_layer_per_source/uniform/shank/lsa": {
+   "contrast": 0.692,
+   "slope": 0.195,
+   "tilt": -0.16,
+   "r_ab": -0.216,
+   "r_gm40": 0.472
+  },
+  "base/one_class_per_source/uniform/none/lsa": {
+   "contrast": 0.836,
+   "slope": 0.209,
+   "tilt": -0.282,
+   "r_ab": -0.387,
+   "r_gm40": 0.603
+  },
+  "base/one_class_per_source/uniform/pia/lsa": {
+   "contrast": 0.941,
+   "slope": 0.238,
+   "tilt": 0.66,
+   "r_ab": 0.688,
+   "r_gm40": 0.628
+  },
+  "base/one_class_per_source/uniform/shank/lsa": {
+   "contrast": 0.878,
+   "slope": 0.256,
+   "tilt": -0.089,
+   "r_ab": -0.041,
+   "r_gm40": 0.402
+  },
+  "base/one_time_course/uniform/none/lsa": {
+   "contrast": 0.845,
+   "slope": 0.174,
+   "tilt": -0.241,
+   "r_ab": -0.369,
+   "r_gm40": 0.455
+  },
+  "base/one_time_course/uniform/pia/lsa": {
+   "contrast": 0.943,
+   "slope": 0.235,
+   "tilt": 0.723,
+   "r_ab": 0.77,
+   "r_gm40": 0.526
+  },
+  "base/one_time_course/uniform/shank/lsa": {
+   "contrast": 0.892,
+   "slope": 0.211,
+   "tilt": -0.031,
+   "r_ab": 0.013,
+   "r_gm40": 0.173
+  },
+  "same_dendrites/full/uniform/none/lsa": {
+   "contrast": 0.236,
+   "slope": 0.011,
+   "tilt": -0.353,
+   "r_ab": -0.149,
+   "r_gm40": 0.605
+  },
+  "same_dendrites/full/uniform/pia/lsa": {
+   "contrast": 0.42,
+   "slope": 0.038,
+   "tilt": 0.898,
+   "r_ab": 0.71,
+   "r_gm40": 0.222
+  },
+  "same_dendrites/full/uniform/shank/lsa": {
+   "contrast": 0.245,
+   "slope": 0.012,
+   "tilt": -0.141,
+   "r_ab": 0.086,
+   "r_gm40": 0.485
+  },
+  "both_kept/full/uniform/none/lsa": {
+   "contrast": 0.804,
+   "slope": 0.182,
+   "tilt": -0.23,
+   "r_ab": -0.324,
+   "r_gm40": 0.526
+  },
+  "both_kept/full/uniform/pia/lsa": {
+   "contrast": 0.948,
+   "slope": 0.21,
+   "tilt": 0.734,
+   "r_ab": 0.701,
+   "r_gm40": 0.582
+  },
+  "both_kept/full/uniform/shank/lsa": {
+   "contrast": 0.873,
+   "slope": 0.231,
+   "tilt": -0.027,
+   "r_ab": 0.017,
+   "r_gm40": 0.303
+  },
+  "layer_lost/full/uniform/none/lsa": {
+   "contrast": 0.638,
+   "slope": 0.139,
+   "tilt": 0.007,
+   "r_ab": -0.097,
+   "r_gm40": -0.426
+  },
+  "layer_lost/full/uniform/pia/lsa": {
+   "contrast": 0.787,
+   "slope": 0.187,
+   "tilt": 1.029,
+   "r_ab": 0.931,
+   "r_gm40": -0.204
+  },
+  "layer_lost/full/uniform/shank/lsa": {
+   "contrast": 0.735,
+   "slope": 0.189,
+   "tilt": 0.223,
+   "r_ab": 0.229,
+   "r_gm40": -0.659
+  },
+  "equal_counts/full/uniform/none/lsa": {
+   "contrast": 0.862,
+   "slope": 0.223,
+   "tilt": 0.076,
+   "r_ab": 0.325,
+   "r_gm40": 0.363
+  },
+  "equal_counts/full/uniform/pia/lsa": {
+   "contrast": 0.969,
+   "slope": 0.323,
+   "tilt": 0.917,
+   "r_ab": 0.825,
+   "r_gm40": 0.292
+  },
+  "equal_counts/full/uniform/shank/lsa": {
+   "contrast": 0.93,
+   "slope": 0.308,
+   "tilt": 0.331,
+   "r_ab": 0.567,
+   "r_gm40": -0.216
+  },
+  "mouse/full/uniform/none/lsa": {
+   "contrast": 0.288,
+   "slope": 0.067,
+   "tilt": 0.495,
+   "r_ab": 0.613,
+   "r_gm40": -0.015
+  },
+  "mouse/full/uniform/pia/lsa": {
+   "contrast": 0.908,
+   "slope": 0.262,
+   "tilt": 1.42,
+   "r_ab": 0.789,
+   "r_gm40": -0.319
+  },
+  "mouse/full/uniform/shank/lsa": {
+   "contrast": 0.662,
+   "slope": 0.179,
+   "tilt": 0.897,
+   "r_ab": 0.701,
+   "r_gm40": -0.468
+  },
+  "base/full/uniform/none/point": {
+   "contrast": 0.841,
+   "slope": 0.186,
+   "tilt": -0.191,
+   "r_ab": -0.262,
+   "r_gm40": 0.595
+  },
+  "base/full/uniform/pia/point": {
+   "contrast": 0.964,
+   "slope": 0.226,
+   "tilt": 0.969,
+   "r_ab": 0.778,
+   "r_gm40": 0.542
+  },
+  "base/full/uniform/shank/point": {
+   "contrast": 0.903,
+   "slope": 0.241,
+   "tilt": 0.046,
+   "r_ab": 0.213,
+   "r_gm40": 0.298
+  },
+  "base/no_delays/uniform/none/point": {
+   "contrast": 0.803,
+   "slope": 0.153,
+   "tilt": -0.17,
+   "r_ab": -0.258,
+   "r_gm40": 0.516
+  },
+  "base/no_delays/uniform/pia/point": {
+   "contrast": 0.942,
+   "slope": 0.154,
+   "tilt": 1.017,
+   "r_ab": 0.789,
+   "r_gm40": 0.456
+  },
+  "base/no_delays/uniform/shank/point": {
+   "contrast": 0.884,
+   "slope": 0.201,
+   "tilt": 0.072,
+   "r_ab": 0.222,
+   "r_gm40": 0.171
+  },
+  "base/own_cell_per_connection/uniform/none/point": {
+   "contrast": 0.2,
+   "slope": 0.03,
+   "tilt": -0.236,
+   "r_ab": -0.444,
+   "r_gm40": 0.837
+  },
+  "base/own_cell_per_connection/uniform/pia/point": {
+   "contrast": 0.318,
+   "slope": 0.019,
+   "tilt": 0.428,
+   "r_ab": 0.427,
+   "r_gm40": 0.626
+  },
+  "base/own_cell_per_connection/uniform/shank/point": {
+   "contrast": 0.405,
+   "slope": 0.05,
+   "tilt": -0.077,
+   "r_ab": -0.158,
+   "r_gm40": 0.555
+  },
+  "base/targets_anywhere_in_layer/uniform/none/point": {
+   "contrast": 0.647,
+   "slope": 0.118,
+   "tilt": -0.103,
+   "r_ab": -0.172,
+   "r_gm40": 0.539
+  },
+  "base/targets_anywhere_in_layer/uniform/pia/point": {
+   "contrast": 0.892,
+   "slope": 0.153,
+   "tilt": 1.27,
+   "r_ab": 0.852,
+   "r_gm40": 0.42
+  },
+  "base/targets_anywhere_in_layer/uniform/shank/point": {
+   "contrast": 0.805,
+   "slope": 0.177,
+   "tilt": 0.194,
+   "r_ab": 0.39,
+   "r_gm40": 0.114
+  },
+  "base/one_layer_per_source/uniform/none/point": {
+   "contrast": 0.62,
+   "slope": 0.14,
+   "tilt": -0.25,
+   "r_ab": -0.289,
+   "r_gm40": 0.639
+  },
+  "base/one_layer_per_source/uniform/pia/point": {
+   "contrast": 0.741,
+   "slope": 0.126,
+   "tilt": 0.868,
+   "r_ab": 0.506,
+   "r_gm40": 0.62
+  },
+  "base/one_layer_per_source/uniform/shank/point": {
+   "contrast": 0.719,
+   "slope": 0.184,
+   "tilt": -0.023,
+   "r_ab": -0.01,
+   "r_gm40": 0.403
+  },
+  "base/one_class_per_source/uniform/none/point": {
+   "contrast": 0.84,
+   "slope": 0.188,
+   "tilt": -0.192,
+   "r_ab": -0.262,
+   "r_gm40": 0.598
+  },
+  "base/one_class_per_source/uniform/pia/point": {
+   "contrast": 0.965,
+   "slope": 0.229,
+   "tilt": 0.969,
+   "r_ab": 0.779,
+   "r_gm40": 0.546
+  },
+  "base/one_class_per_source/uniform/shank/point": {
+   "contrast": 0.903,
+   "slope": 0.243,
+   "tilt": 0.046,
+   "r_ab": 0.214,
+   "r_gm40": 0.303
+  },
+  "base/one_time_course/uniform/none/point": {
+   "contrast": 0.798,
+   "slope": 0.147,
+   "tilt": -0.148,
+   "r_ab": -0.241,
+   "r_gm40": 0.473
+  },
+  "base/one_time_course/uniform/pia/point": {
+   "contrast": 0.944,
+   "slope": 0.222,
+   "tilt": 1.041,
+   "r_ab": 0.846,
+   "r_gm40": 0.436
+  },
+  "base/one_time_course/uniform/shank/point": {
+   "contrast": 0.878,
+   "slope": 0.19,
+   "tilt": 0.106,
+   "r_ab": 0.269,
+   "r_gm40": 0.073
+  },
+  "same_dendrites/full/uniform/none/point": {
+   "contrast": 0.227,
+   "slope": 0.009,
+   "tilt": -0.269,
+   "r_ab": -0.144,
+   "r_gm40": 0.492
+  },
+  "same_dendrites/full/uniform/pia/point": {
+   "contrast": 0.494,
+   "slope": 0.045,
+   "tilt": 1.146,
+   "r_ab": 0.811,
+   "r_gm40": 0.053
+  },
+  "same_dendrites/full/uniform/shank/point": {
+   "contrast": 0.234,
+   "slope": 0.01,
+   "tilt": -0.031,
+   "r_ab": 0.191,
+   "r_gm40": 0.316
+  },
+  "both_kept/full/uniform/none/point": {
+   "contrast": 0.774,
+   "slope": 0.16,
+   "tilt": -0.148,
+   "r_ab": -0.212,
+   "r_gm40": 0.531
+  },
+  "both_kept/full/uniform/pia/point": {
+   "contrast": 0.957,
+   "slope": 0.195,
+   "tilt": 1.047,
+   "r_ab": 0.787,
+   "r_gm40": 0.51
+  },
+  "both_kept/full/uniform/shank/point": {
+   "contrast": 0.877,
+   "slope": 0.215,
+   "tilt": 0.102,
+   "r_ab": 0.246,
+   "r_gm40": 0.217
+  },
+  "layer_lost/full/uniform/none/point": {
+   "contrast": 0.551,
+   "slope": 0.093,
+   "tilt": 0.122,
+   "r_ab": 0.048,
+   "r_gm40": -0.595
+  },
+  "layer_lost/full/uniform/pia/point": {
+   "contrast": 0.802,
+   "slope": 0.155,
+   "tilt": 1.407,
+   "r_ab": 0.963,
+   "r_gm40": -0.254
+  },
+  "layer_lost/full/uniform/shank/point": {
+   "contrast": 0.741,
+   "slope": 0.15,
+   "tilt": 0.403,
+   "r_ab": 0.401,
+   "r_gm40": -0.793
+  },
+  "equal_counts/full/uniform/none/point": {
+   "contrast": 0.8,
+   "slope": 0.18,
+   "tilt": 0.1,
+   "r_ab": 0.32,
+   "r_gm40": 0.388
+  },
+  "equal_counts/full/uniform/pia/point": {
+   "contrast": 0.967,
+   "slope": 0.291,
+   "tilt": 1.174,
+   "r_ab": 0.854,
+   "r_gm40": 0.243
+  },
+  "equal_counts/full/uniform/shank/point": {
+   "contrast": 0.925,
+   "slope": 0.274,
+   "tilt": 0.423,
+   "r_ab": 0.601,
+   "r_gm40": -0.267
+  },
+  "mouse/full/uniform/none/point": {
+   "contrast": 0.165,
+   "slope": 0.036,
+   "tilt": 0.424,
+   "r_ab": 0.534,
+   "r_gm40": 0.06
+  },
+  "mouse/full/uniform/pia/point": {
+   "contrast": 0.856,
+   "slope": 0.21,
+   "tilt": 1.583,
+   "r_ab": 0.78,
+   "r_gm40": -0.343
+  },
+  "mouse/full/uniform/shank/point": {
+   "contrast": 0.577,
+   "slope": 0.142,
+   "tilt": 0.914,
+   "r_ab": 0.679,
+   "r_gm40": -0.48
+  },
+  "base/full/csf/none/lsa": {
+   "contrast": 0.886,
+   "slope": 0.26,
+   "tilt": 0.284,
+   "r_ab": 0.351,
+   "r_gm40": 0.794
+  },
+  "base/full/csf/pia/lsa": {
+   "contrast": 0.93,
+   "slope": 0.272,
+   "tilt": 0.69,
+   "r_ab": 0.457,
+   "r_gm40": 0.758
+  },
+  "base/full/csf/shank/lsa": {
+   "contrast": 0.856,
+   "slope": 0.257,
+   "tilt": 0.094,
+   "r_ab": 0.35,
+   "r_gm40": 0.684
+  },
+  "base/no_delays/csf/none/lsa": {
+   "contrast": 0.869,
+   "slope": 0.205,
+   "tilt": 0.321,
+   "r_ab": 0.364,
+   "r_gm40": 0.754
+  },
+  "base/no_delays/csf/pia/lsa": {
+   "contrast": 0.9,
+   "slope": 0.197,
+   "tilt": 0.739,
+   "r_ab": 0.472,
+   "r_gm40": 0.709
+  },
+  "base/no_delays/csf/shank/lsa": {
+   "contrast": 0.854,
+   "slope": 0.225,
+   "tilt": 0.116,
+   "r_ab": 0.361,
+   "r_gm40": 0.628
+  },
+  "base/own_cell_per_connection/csf/none/lsa": {
+   "contrast": -0.179,
+   "slope": -0.027,
+   "tilt": -0.046,
+   "r_ab": -0.184,
+   "r_gm40": 0.76
+  },
+  "base/own_cell_per_connection/csf/pia/lsa": {
+   "contrast": -0.2,
+   "slope": -0.033,
+   "tilt": 0.113,
+   "r_ab": -0.125,
+   "r_gm40": 0.757
+  },
+  "base/own_cell_per_connection/csf/shank/lsa": {
+   "contrast": -0.107,
+   "slope": -0.013,
+   "tilt": -0.107,
+   "r_ab": -0.211,
+   "r_gm40": 0.689
+  },
+  "base/targets_anywhere_in_layer/csf/none/lsa": {
+   "contrast": 0.851,
+   "slope": 0.188,
+   "tilt": 0.448,
+   "r_ab": 0.437,
+   "r_gm40": 0.731
+  },
+  "base/targets_anywhere_in_layer/csf/pia/lsa": {
+   "contrast": 0.916,
+   "slope": 0.206,
+   "tilt": 0.925,
+   "r_ab": 0.556,
+   "r_gm40": 0.688
+  },
+  "base/targets_anywhere_in_layer/csf/shank/lsa": {
+   "contrast": 0.83,
+   "slope": 0.196,
+   "tilt": 0.205,
+   "r_ab": 0.441,
+   "r_gm40": 0.558
+  },
+  "base/one_layer_per_source/csf/none/lsa": {
+   "contrast": 0.668,
+   "slope": 0.183,
+   "tilt": 0.198,
+   "r_ab": 0.114,
+   "r_gm40": 0.811
+  },
+  "base/one_layer_per_source/csf/pia/lsa": {
+   "contrast": 0.706,
+   "slope": 0.171,
+   "tilt": 0.583,
+   "r_ab": 0.186,
+   "r_gm40": 0.788
+  },
+  "base/one_layer_per_source/csf/shank/lsa": {
+   "contrast": 0.681,
+   "slope": 0.211,
+   "tilt": 0.038,
+   "r_ab": 0.135,
+   "r_gm40": 0.706
+  },
+  "base/one_class_per_source/csf/none/lsa": {
+   "contrast": 0.888,
+   "slope": 0.261,
+   "tilt": 0.284,
+   "r_ab": 0.352,
+   "r_gm40": 0.794
+  },
+  "base/one_class_per_source/csf/pia/lsa": {
+   "contrast": 0.931,
+   "slope": 0.274,
+   "tilt": 0.69,
+   "r_ab": 0.459,
+   "r_gm40": 0.759
+  },
+  "base/one_class_per_source/csf/shank/lsa": {
+   "contrast": 0.857,
+   "slope": 0.258,
+   "tilt": 0.094,
+   "r_ab": 0.352,
+   "r_gm40": 0.684
+  },
+  "base/one_time_course/csf/none/lsa": {
+   "contrast": 0.91,
+   "slope": 0.239,
+   "tilt": 0.342,
+   "r_ab": 0.444,
+   "r_gm40": 0.74
+  },
+  "base/one_time_course/csf/pia/lsa": {
+   "contrast": 0.952,
+   "slope": 0.269,
+   "tilt": 0.747,
+   "r_ab": 0.553,
+   "r_gm40": 0.696
+  },
+  "base/one_time_course/csf/shank/lsa": {
+   "contrast": 0.879,
+   "slope": 0.21,
+   "tilt": 0.147,
+   "r_ab": 0.423,
+   "r_gm40": 0.571
+  },
+  "same_dendrites/full/csf/none/lsa": {
+   "contrast": 0.325,
+   "slope": 0.026,
+   "tilt": 0.345,
+   "r_ab": 0.347,
+   "r_gm40": 0.525
+  },
+  "same_dendrites/full/csf/pia/lsa": {
+   "contrast": 0.374,
+   "slope": 0.032,
+   "tilt": 0.899,
+   "r_ab": 0.518,
+   "r_gm40": 0.414
+  },
+  "same_dendrites/full/csf/shank/lsa": {
+   "contrast": 0.227,
+   "slope": 0.01,
+   "tilt": -0.019,
+   "r_ab": 0.164,
+   "r_gm40": 0.573
+  },
+  "both_kept/full/csf/none/lsa": {
+   "contrast": 0.886,
+   "slope": 0.232,
+   "tilt": 0.361,
+   "r_ab": 0.384,
+   "r_gm40": 0.743
+  },
+  "both_kept/full/csf/pia/lsa": {
+   "contrast": 0.931,
+   "slope": 0.245,
+   "tilt": 0.77,
+   "r_ab": 0.484,
+   "r_gm40": 0.715
+  },
+  "both_kept/full/csf/shank/lsa": {
+   "contrast": 0.856,
+   "slope": 0.233,
+   "tilt": 0.167,
+   "r_ab": 0.391,
+   "r_gm40": 0.59
+  },
+  "layer_lost/full/csf/none/lsa": {
+   "contrast": 0.734,
+   "slope": 0.203,
+   "tilt": 0.649,
+   "r_ab": 0.897,
+   "r_gm40": -0.028
+  },
+  "layer_lost/full/csf/pia/lsa": {
+   "contrast": 0.794,
+   "slope": 0.214,
+   "tilt": 1.078,
+   "r_ab": 0.903,
+   "r_gm40": -0.042
+  },
+  "layer_lost/full/csf/shank/lsa": {
+   "contrast": 0.716,
+   "slope": 0.21,
+   "tilt": 0.364,
+   "r_ab": 0.723,
+   "r_gm40": -0.374
+  },
+  "equal_counts/full/csf/none/lsa": {
+   "contrast": 0.922,
+   "slope": 0.304,
+   "tilt": 0.659,
+   "r_ab": 0.664,
+   "r_gm40": 0.464
+  },
+  "equal_counts/full/csf/pia/lsa": {
+   "contrast": 0.954,
+   "slope": 0.35,
+   "tilt": 1.043,
+   "r_ab": 0.729,
+   "r_gm40": 0.433
+  },
+  "equal_counts/full/csf/shank/lsa": {
+   "contrast": 0.899,
+   "slope": 0.324,
+   "tilt": 0.55,
+   "r_ab": 0.669,
+   "r_gm40": 0.029
+  },
+  "mouse/full/csf/none/lsa": {
+   "contrast": 0.645,
+   "slope": 0.144,
+   "tilt": 1.152,
+   "r_ab": 0.747,
+   "r_gm40": -0.086
+  },
+  "mouse/full/csf/pia/lsa": {
+   "contrast": 0.827,
+   "slope": 0.239,
+   "tilt": 1.601,
+   "r_ab": 0.777,
+   "r_gm40": -0.185
+  },
+  "mouse/full/csf/shank/lsa": {
+   "contrast": 0.649,
+   "slope": 0.204,
+   "tilt": 1.155,
+   "r_ab": 0.73,
+   "r_gm40": -0.363
+  },
+  "base/full/csf/none/point": {
+   "contrast": 0.914,
+   "slope": 0.248,
+   "tilt": 0.463,
+   "r_ab": 0.441,
+   "r_gm40": 0.752
+  },
+  "base/full/csf/pia/point": {
+   "contrast": 0.954,
+   "slope": 0.268,
+   "tilt": 0.983,
+   "r_ab": 0.546,
+   "r_gm40": 0.718
+  },
+  "base/full/csf/shank/point": {
+   "contrast": 0.897,
+   "slope": 0.251,
+   "tilt": 0.218,
+   "r_ab": 0.466,
+   "r_gm40": 0.574
+  },
+  "base/no_delays/csf/none/point": {
+   "contrast": 0.887,
+   "slope": 0.191,
+   "tilt": 0.5,
+   "r_ab": 0.455,
+   "r_gm40": 0.708
+  },
+  "base/no_delays/csf/pia/point": {
+   "contrast": 0.925,
+   "slope": 0.192,
+   "tilt": 1.034,
+   "r_ab": 0.561,
+   "r_gm40": 0.664
+  },
+  "base/no_delays/csf/shank/point": {
+   "contrast": 0.882,
+   "slope": 0.218,
+   "tilt": 0.24,
+   "r_ab": 0.476,
+   "r_gm40": 0.51
+  },
+  "base/own_cell_per_connection/csf/none/point": {
+   "contrast": 0.224,
+   "slope": 0.027,
+   "tilt": 0.215,
+   "r_ab": 0.098,
+   "r_gm40": 0.779
+  },
+  "base/own_cell_per_connection/csf/pia/point": {
+   "contrast": 0.224,
+   "slope": 0.02,
+   "tilt": 0.509,
+   "r_ab": 0.179,
+   "r_gm40": 0.741
+  },
+  "base/own_cell_per_connection/csf/shank/point": {
+   "contrast": 0.325,
+   "slope": 0.042,
+   "tilt": 0.108,
+   "r_ab": 0.161,
+   "r_gm40": 0.615
+  },
+  "base/targets_anywhere_in_layer/csf/none/point": {
+   "contrast": 0.798,
+   "slope": 0.16,
+   "tilt": 0.646,
+   "r_ab": 0.515,
+   "r_gm40": 0.686
+  },
+  "base/targets_anywhere_in_layer/csf/pia/point": {
+   "contrast": 0.881,
+   "slope": 0.179,
+   "tilt": 1.272,
+   "r_ab": 0.633,
+   "r_gm40": 0.646
+  },
+  "base/targets_anywhere_in_layer/csf/shank/point": {
+   "contrast": 0.83,
+   "slope": 0.182,
+   "tilt": 0.343,
+   "r_ab": 0.528,
+   "r_gm40": 0.428
+  },
+  "base/one_layer_per_source/csf/none/point": {
+   "contrast": 0.69,
+   "slope": 0.17,
+   "tilt": 0.375,
+   "r_ab": 0.177,
+   "r_gm40": 0.782
+  },
+  "base/one_layer_per_source/csf/pia/point": {
+   "contrast": 0.728,
+   "slope": 0.163,
+   "tilt": 0.872,
+   "r_ab": 0.252,
+   "r_gm40": 0.761
+  },
+  "base/one_layer_per_source/csf/shank/point": {
+   "contrast": 0.705,
+   "slope": 0.206,
+   "tilt": 0.163,
+   "r_ab": 0.236,
+   "r_gm40": 0.618
+  },
+  "base/one_class_per_source/csf/none/point": {
+   "contrast": 0.915,
+   "slope": 0.25,
+   "tilt": 0.462,
+   "r_ab": 0.442,
+   "r_gm40": 0.754
+  },
+  "base/one_class_per_source/csf/pia/point": {
+   "contrast": 0.954,
+   "slope": 0.271,
+   "tilt": 0.983,
+   "r_ab": 0.548,
+   "r_gm40": 0.72
+  },
+  "base/one_class_per_source/csf/shank/point": {
+   "contrast": 0.898,
+   "slope": 0.251,
+   "tilt": 0.218,
+   "r_ab": 0.467,
+   "r_gm40": 0.575
+  },
+  "base/one_time_course/csf/none/point": {
+   "contrast": 0.905,
+   "slope": 0.222,
+   "tilt": 0.529,
+   "r_ab": 0.538,
+   "r_gm40": 0.684
+  },
+  "base/one_time_course/csf/pia/point": {
+   "contrast": 0.955,
+   "slope": 0.264,
+   "tilt": 1.052,
+   "r_ab": 0.643,
+   "r_gm40": 0.644
+  },
+  "base/one_time_course/csf/shank/point": {
+   "contrast": 0.89,
+   "slope": 0.195,
+   "tilt": 0.276,
+   "r_ab": 0.533,
+   "r_gm40": 0.432
+  },
+  "same_dendrites/full/csf/none/point": {
+   "contrast": 0.361,
+   "slope": 0.028,
+   "tilt": 0.488,
+   "r_ab": 0.463,
+   "r_gm40": 0.395
+  },
+  "same_dendrites/full/csf/pia/point": {
+   "contrast": 0.465,
+   "slope": 0.041,
+   "tilt": 1.145,
+   "r_ab": 0.641,
+   "r_gm40": 0.261
+  },
+  "same_dendrites/full/csf/shank/point": {
+   "contrast": 0.211,
+   "slope": 0.008,
+   "tilt": 0.082,
+   "r_ab": 0.238,
+   "r_gm40": 0.454
+  },
+  "both_kept/full/csf/none/point": {
+   "contrast": 0.894,
+   "slope": 0.213,
+   "tilt": 0.542,
+   "r_ab": 0.463,
+   "r_gm40": 0.71
+  },
+  "both_kept/full/csf/pia/point": {
+   "contrast": 0.944,
+   "slope": 0.233,
+   "tilt": 1.075,
+   "r_ab": 0.565,
+   "r_gm40": 0.684
+  },
+  "both_kept/full/csf/shank/point": {
+   "contrast": 0.883,
+   "slope": 0.221,
+   "tilt": 0.291,
+   "r_ab": 0.489,
+   "r_gm40": 0.494
+  },
+  "layer_lost/full/csf/none/point": {
+   "contrast": 0.735,
+   "slope": 0.164,
+   "tilt": 0.906,
+   "r_ab": 0.946,
+   "r_gm40": -0.159
+  },
+  "layer_lost/full/csf/pia/point": {
+   "contrast": 0.795,
+   "slope": 0.185,
+   "tilt": 1.474,
+   "r_ab": 0.947,
+   "r_gm40": -0.137
+  },
+  "layer_lost/full/csf/shank/point": {
+   "contrast": 0.717,
+   "slope": 0.18,
+   "tilt": 0.555,
+   "r_ab": 0.777,
+   "r_gm40": -0.59
+  },
+  "equal_counts/full/csf/none/point": {
+   "contrast": 0.932,
+   "slope": 0.263,
+   "tilt": 0.769,
+   "r_ab": 0.667,
+   "r_gm40": 0.456
+  },
+  "equal_counts/full/csf/pia/point": {
+   "contrast": 0.963,
+   "slope": 0.323,
+   "tilt": 1.275,
+   "r_ab": 0.748,
+   "r_gm40": 0.416
+  },
+  "equal_counts/full/csf/shank/point": {
+   "contrast": 0.921,
+   "slope": 0.297,
+   "tilt": 0.638,
+   "r_ab": 0.67,
+   "r_gm40": -0.026
+  },
+  "mouse/full/csf/none/point": {
+   "contrast": 0.546,
+   "slope": 0.094,
+   "tilt": 1.153,
+   "r_ab": 0.717,
+   "r_gm40": -0.061
+  },
+  "mouse/full/csf/pia/point": {
+   "contrast": 0.81,
+   "slope": 0.187,
+   "tilt": 1.736,
+   "r_ab": 0.76,
+   "r_gm40": -0.188
+  },
+  "mouse/full/csf/shank/point": {
+   "contrast": 0.596,
+   "slope": 0.167,
+   "tilt": 1.177,
+   "r_ab": 0.706,
+   "r_gm40": -0.372
+  }
+ }
+}
