@@ -39,6 +39,7 @@ from jomission.omission_techtree.lite_r1_fixation import (
     OI_SKY,
     OI_VERMILION,
     LiteR1Params,
+    _summary_stats,
     run_spontaneous_1s,
 )
 from jomission.omission_techtree.lite_r3_lthab import LiteR3Params
@@ -65,6 +66,10 @@ LARGE_R6_V3_DEV_SEEDS_20: list[int] = list(range(16391, 16411))
 LARGE_R6_V3_DT005_SEEDS_6: list[int] = list(range(16391, 16397))
 LARGE_R6_V4_DEV_SEEDS_20: list[int] = list(range(16411, 16431))
 LARGE_R6_V4_DT005_SEEDS_6: list[int] = list(range(16411, 16417))
+LARGE_R6_V5_DEV_SEEDS_40: list[int] = list(range(16431, 16471))
+LARGE_R6_V5_DT005_SEEDS_6: list[int] = list(range(16431, 16437))
+LARGE_R6_MC_SIGN_FLIP_B: int = 100_000
+LARGE_R6_MC_SIGN_FLIP_SEED: int = 20261231
 LARGE_R6_MOTOR_GAIN: float = 0.40
 LARGE_R6_V2_KD_SENS_PA: float = 95.0
 LARGE_R6_V3_KD_SENS_PA: float = 70.0
@@ -88,6 +93,37 @@ LARGE_R6_V4_BASE_PARAMS: LiteR6Params = LiteR6Params(
         r3=LiteR3Params(r1=LiteR1Params(motor_gain=LARGE_R6_V4_MOTOR_GAIN, kd_sens_pA=LARGE_R6_V3_KD_SENS_PA))
     )
 )
+LARGE_R6_V5_BASE_PARAMS: LiteR6Params = LARGE_R6_V4_BASE_PARAMS
+
+
+def _large_r6_pair_contrast(vals_a: list[float], vals_b: list[float]) -> dict[str, Any]:
+    """Paired contrast using exact 2^n sign-flip for n<=20 and seeded Phipson-Smyth MC for n>20."""
+    if len(vals_a) <= 20:
+        return _pair_contrast(vals_a, vals_b)
+    diffs = np.asarray(vals_a, dtype=np.float64) - np.asarray(vals_b, dtype=np.float64)
+    st = _summary_stats(diffs.tolist())
+    if not np.all(np.isfinite(diffs)):
+        p_sf = float("nan")
+    else:
+        n = int(diffs.size)
+        obs = abs(float(np.mean(diffs)))
+        if obs == 0.0:
+            p_sf = 1.0
+        else:
+            rng = np.random.default_rng(LARGE_R6_MC_SIGN_FLIP_SEED)
+            ge = 0
+            remaining = int(LARGE_R6_MC_SIGN_FLIP_B)
+            while remaining > 0:
+                chunk = min(25_000, remaining)
+                signs = rng.integers(0, 2, size=(chunk, n), dtype=np.int8) * 2.0 - 1.0
+                ge += int(np.sum(np.abs((signs @ diffs) / n) >= obs - 1e-12))
+                remaining -= chunk
+            p_sf = float((ge + 1) / (LARGE_R6_MC_SIGN_FLIP_B + 1))
+    st["p_sf_two_sided"] = p_sf
+    st["n_pos"] = int(np.sum(diffs > 0.0))
+    st["n"] = int(diffs.size)
+    st["p_sf_method"] = f"mc_sign_flip_{LARGE_R6_MC_SIGN_FLIP_B}_seed{LARGE_R6_MC_SIGN_FLIP_SEED}"
+    return st
 _AREA_BOUNDARIES: tuple[int, ...] = (45, 90, 135, 180, 225, 270)
 _AREA_YTICKS: list[int] = [45 * i + 22 for i in range(7)]
 
@@ -443,40 +479,40 @@ def run_large_r6_qualification(
     max_r50_01 = max(float(by_seed_01[s][c]["max_r_50"]) for s in use_seeds for c in FOURGLO_COND_NAMES if np.isfinite(by_seed_01[s][c]["max_r_50"]))
     max_rate_01 = max(float(by_seed_01[s][c]["max_cell_rate_hz"]) for s in use_seeds for c in FOURGLO_COND_NAMES)
 
-    expch_lo_v1_ch = _pair_contrast(col("AAAB_std", "v1_ch"), col("AAAA_rep_go", "v1_ch"))
-    expch_lo_v1_ch_nostd = _pair_contrast(col("NoSTD_AAAB_std", "v1_ch"), col("NoSTD_AAAA_rep_go", "v1_ch"))
-    expch_lo_sstd_ablation = _pair_contrast(
+    expch_lo_v1_ch = _large_r6_pair_contrast(col("AAAB_std", "v1_ch"), col("AAAA_rep_go", "v1_ch"))
+    expch_lo_v1_ch_nostd = _large_r6_pair_contrast(col("NoSTD_AAAB_std", "v1_ch"), col("NoSTD_AAAA_rep_go", "v1_ch"))
+    expch_lo_sstd_ablation = _large_r6_pair_contrast(
         [a - b for a, b in zip(col("AAAB_std", "v1_ch"), col("AAAA_rep_go", "v1_ch"))],
         [a - b for a, b in zip(col("NoSTD_AAAB_std", "v1_ch"), col("NoSTD_AAAA_rep_go", "v1_ch"))],
     )
-    pure_ssa_v1_ch = _pair_contrast(col("DCBA_ms", "v1_ch"), col("AAAA_rep_go", "v1_ch"))
-    pure_ssa_v1_ch_nostd = _pair_contrast(col("NoSTD_DCBA_ms", "v1_ch"), col("NoSTD_AAAA_rep_go", "v1_ch"))
-    pure_ssa_sstd_ablation = _pair_contrast(
+    pure_ssa_v1_ch = _large_r6_pair_contrast(col("DCBA_ms", "v1_ch"), col("AAAA_rep_go", "v1_ch"))
+    pure_ssa_v1_ch_nostd = _large_r6_pair_contrast(col("NoSTD_DCBA_ms", "v1_ch"), col("NoSTD_AAAA_rep_go", "v1_ch"))
+    pure_ssa_sstd_ablation = _large_r6_pair_contrast(
         [a - b for a, b in zip(col("DCBA_ms", "v1_ch"), col("AAAA_rep_go", "v1_ch"))],
         [a - b for a, b in zip(col("NoSTD_DCBA_ms", "v1_ch"), col("NoSTD_AAAA_rep_go", "v1_ch"))],
     )
-    expch_lo_v1_matched = _pair_contrast(col("AAAB_std", "ev", "V1"), col("DCAB_ms", "ev", "V1"))
+    expch_lo_v1_matched = _large_r6_pair_contrast(col("AAAB_std", "ev", "V1"), col("DCAB_ms", "ev", "V1"))
 
-    t_selectivity = _pair_contrast(t_ab("AAAB_std"), t_off("AAAB_std"))
-    t_vs_nostim = _pair_contrast(t_ab("AAAB_std"), t_ab("NoStim"))
+    t_selectivity = _large_r6_pair_contrast(t_ab("AAAB_std"), t_off("AAAB_std"))
+    t_vs_nostim = _large_r6_pair_contrast(t_ab("AAAB_std"), t_ab("NoStim"))
 
-    rep_go_pfc = _pair_contrast(col("AAAA_rep_go", "ev", "PFC"), col("AAAB_std", "ev", "PFC"))
-    rep_go_pfc_noctx = _pair_contrast(col("NoCtx_AAAA_rep_go", "ev", "PFC"), col("NoCtx_AAAB_std", "ev", "PFC"))
-    rep_go_ctx_ablation = _pair_contrast(
+    rep_go_pfc = _large_r6_pair_contrast(col("AAAA_rep_go", "ev", "PFC"), col("AAAB_std", "ev", "PFC"))
+    rep_go_pfc_noctx = _large_r6_pair_contrast(col("NoCtx_AAAA_rep_go", "ev", "PFC"), col("NoCtx_AAAB_std", "ev", "PFC"))
+    rep_go_ctx_ablation = _large_r6_pair_contrast(
         [a - b for a, b in zip(col("AAAA_rep_go", "ev", "PFC"), col("AAAB_std", "ev", "PFC"))],
         [a - b for a, b in zip(col("NoCtx_AAAA_rep_go", "ev", "PFC"), col("NoCtx_AAAB_std", "ev", "PFC"))],
     )
-    nov_go_pfc = _pair_contrast(col("AAAC_nov_go", "ev", "PFC"), col("AAAB_std", "ev", "PFC"))
-    nov_go_pfc_noctx = _pair_contrast(col("NoCtx_AAAC_nov_go", "ev", "PFC"), col("NoCtx_AAAB_std", "ev", "PFC"))
-    nov_go_ctx_ablation = _pair_contrast(
+    nov_go_pfc = _large_r6_pair_contrast(col("AAAC_nov_go", "ev", "PFC"), col("AAAB_std", "ev", "PFC"))
+    nov_go_pfc_noctx = _large_r6_pair_contrast(col("NoCtx_AAAC_nov_go", "ev", "PFC"), col("NoCtx_AAAB_std", "ev", "PFC"))
+    nov_go_ctx_ablation = _large_r6_pair_contrast(
         [a - b for a, b in zip(col("AAAC_nov_go", "ev", "PFC"), col("AAAB_std", "ev", "PFC"))],
         [a - b for a, b in zip(col("NoCtx_AAAC_nov_go", "ev", "PFC"), col("NoCtx_AAAB_std", "ev", "PFC"))],
     )
-    nov_go_vs_dbac = _pair_contrast(col("AAAC_nov_go", "ev", "PFC"), col("DBAC_ms", "ev", "PFC"))
-    rep_go_pfc_s = _pair_contrast(col("AAAA_rep_go", "pfc_s"), col("AAAB_std", "pfc_s"))
-    nov_go_pfc_s = _pair_contrast(col("AAAC_nov_go", "pfc_s"), col("AAAB_std", "pfc_s"))
-    ephaptic_aaab = _pair_contrast(col("AAAB_std", "ev", "PFC"), col("Alpha0_AAAB_std", "ev", "PFC"))
-    ephaptic_aaac = _pair_contrast(col("AAAC_nov_go", "ev", "PFC"), col("Alpha0_AAAC_nov_go", "ev", "PFC"))
+    nov_go_vs_dbac = _large_r6_pair_contrast(col("AAAC_nov_go", "ev", "PFC"), col("DBAC_ms", "ev", "PFC"))
+    rep_go_pfc_s = _large_r6_pair_contrast(col("AAAA_rep_go", "pfc_s"), col("AAAB_std", "pfc_s"))
+    nov_go_pfc_s = _large_r6_pair_contrast(col("AAAC_nov_go", "pfc_s"), col("AAAB_std", "pfc_s"))
+    ephaptic_aaab = _large_r6_pair_contrast(col("AAAB_std", "ev", "PFC"), col("Alpha0_AAAB_std", "ev", "PFC"))
+    ephaptic_aaac = _large_r6_pair_contrast(col("AAAC_nov_go", "ev", "PFC"), col("Alpha0_AAAC_nov_go", "ev", "PFC"))
 
     holm_m4 = holm_bonferroni(
         {

@@ -1,6 +1,8 @@
 """Unit tests for Tier 3 Large R6 (7-area V1->V2->V4->TEO->LIP->FEF->PFC, N=315) FourGLO EGM."""
 from __future__ import annotations
 
+import math
+
 import numpy as np
 import pytest
 
@@ -23,15 +25,20 @@ from jomission.omission_techtree.large_r6_egm import (
     LARGE_R6_V3_DEV_SEEDS_20,
     LARGE_R6_V3_DT005_SEEDS_6,
     LARGE_R6_V3_KD_SENS_PA,
+    LARGE_R6_MC_SIGN_FLIP_B,
     LARGE_R6_V4_BASE_PARAMS,
     LARGE_R6_V4_DEV_SEEDS_20,
     LARGE_R6_V4_DT005_SEEDS_6,
     LARGE_R6_V4_MOTOR_GAIN,
+    LARGE_R6_V5_BASE_PARAMS,
+    LARGE_R6_V5_DEV_SEEDS_40,
+    LARGE_R6_V5_DT005_SEEDS_6,
+    _large_r6_pair_contrast,
     generate_large_r6_v0_to_v3_figures,
     run_large_r6_qualification,
 )
 from jomission.omission_techtree.lite_r6_egm import EGMParams
-from jomission.omission_techtree.lite_r6_fourglo import LiteR6Params
+from jomission.omission_techtree.lite_r6_fourglo import LiteR6Params, _pair_contrast
 
 
 def test_large_r6_seeds_and_firewall() -> None:
@@ -218,7 +225,59 @@ def test_large_r6_v4_seeds_and_single_delta() -> None:
             assert getattr(v4_b.r4.r3.r1, f) == getattr(v3_b.r4.r3.r1, f)
 
 
-@pytest.mark.parametrize("fig_prefix", ["large_r6", "large_r6_v2", "large_r6_v3", "large_r6_v4"])
+def test_large_r6_v5_seeds_and_zero_param_delta() -> None:
+    assert len(LARGE_R6_V5_DEV_SEEDS_40) == 40
+    assert LARGE_R6_V5_DEV_SEEDS_40 == list(range(16431, 16471))
+    assert LARGE_R6_V5_DT005_SEEDS_6 == list(range(16431, 16437))
+    assert validate_techtree_seeds(LARGE_R6_V5_DEV_SEEDS_40, tier="large") == LARGE_R6_V5_DEV_SEEDS_40
+    v5 = set(LARGE_R6_V5_DEV_SEEDS_40)
+    used_or_reserved = (
+        set(range(16101, 16121))  # Large R1, R2
+        | set(range(16127, 16135))  # locked confirmatory
+        | set(range(16135, 16139))  # diagnostic
+        | set(range(16141, 16221))  # R3 v1, R4 v1, R3 v2-v3, Large R5
+        | set(range(16241, 16261))  # Large R6 v1
+        | set(range(16261, 16301))  # reserved R7-R8
+        | set(range(16301, 16431))  # R3 v4-v6, R4 v2, R6 v2-v4
+    )
+    assert v5.isdisjoint(used_or_reserved)
+
+    assert LARGE_R6_EGM_PARAMS == EGMParams()
+    assert LARGE_R6_V5_BASE_PARAMS == LARGE_R6_V4_BASE_PARAMS
+
+
+def test_large_r6_pair_contrast_exact_and_mc() -> None:
+    # Exact path for n <= 20: bit-identical and no p_sf_method key
+    a10 = [float(i % 4) for i in range(10)]
+    b10 = [0.5] * 10
+    r_exact = _pair_contrast(a10, b10)
+    r_wrap = _large_r6_pair_contrast(a10, b10)
+    assert r_wrap == r_exact
+    assert "p_sf_method" not in r_wrap
+
+    # Positive control (n = 40): deterministic, p < 0.001, respects Phipson-Smyth floor
+    pos40 = [2.0 + 0.1 * (i % 5) for i in range(40)]
+    z40 = [0.0] * 40
+    r_pos1 = _large_r6_pair_contrast(pos40, z40)
+    r_pos2 = _large_r6_pair_contrast(pos40, z40)
+    assert r_pos1 == r_pos2
+    assert r_pos1["n"] == 40
+    assert r_pos1["p_sf_two_sided"] < 0.001
+    assert r_pos1["p_sf_two_sided"] >= 1.0 / (LARGE_R6_MC_SIGN_FLIP_B + 1)
+    assert r_pos1["p_sf_method"] == "mc_sign_flip_100000_seed20261231"
+
+    # Null control (n = 40): exact zero mean -> p == 1.0; near-zero shift -> p > 0.20
+    null40 = [1.0 if i % 2 == 0 else -1.0 for i in range(40)]
+    assert _large_r6_pair_contrast(null40, z40)["p_sf_two_sided"] == 1.0
+    near_null40 = [1.0] * 20 + [-0.99] * 20
+    assert _large_r6_pair_contrast(near_null40, z40)["p_sf_two_sided"] > 0.20
+
+    # NaN guard (n = 40)
+    nan40 = [float("nan")] + [1.0] * 39
+    assert math.isnan(_large_r6_pair_contrast(nan40, z40)["p_sf_two_sided"])
+
+
+@pytest.mark.parametrize("fig_prefix", ["large_r6", "large_r6_v2", "large_r6_v3", "large_r6_v4", "large_r6_v5"])
 def test_large_r6_plotter_contract(tmp_path, fig_prefix: str) -> None:
     net = build_adexeph_network("large")
     fig_dir = tmp_path / "docs" / "subprojects" / "omission-techtree" / "figures"
@@ -242,12 +301,14 @@ def test_large_r6_plotter_contract(tmp_path, fig_prefix: str) -> None:
         "large_r6_v2": LARGE_R6_V2_DEV_SEEDS_20,
         "large_r6_v3": LARGE_R6_V3_DEV_SEEDS_20,
         "large_r6_v4": LARGE_R6_V4_DEV_SEEDS_20,
+        "large_r6_v5": LARGE_R6_V5_DEV_SEEDS_40,
     }
     param_map = {
         "large_r6": LARGE_R6_BASE_PARAMS,
         "large_r6_v2": LARGE_R6_V2_BASE_PARAMS,
         "large_r6_v3": LARGE_R6_V3_BASE_PARAMS,
         "large_r6_v4": LARGE_R6_V4_BASE_PARAMS,
+        "large_r6_v5": LARGE_R6_V5_BASE_PARAMS,
     }
     receipt = {
         "seeds": seed_map[fig_prefix],
