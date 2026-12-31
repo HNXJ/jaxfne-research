@@ -1,6 +1,6 @@
 # LANSA P33: the difference between the bands at 0.05 ms and with the external input in the field
 
-Status: draft, not yet declared. No scored run may start before this line says "declared" with a date. Seeds 2401 to 2408, not used before; no others are scored. The smoke run uses seed 2499.
+Status: declared 2026-12-31, before any scored run. Checked by two reviewers who did not write it. Seeds 2401 to 2408, not used before; no others are scored. The smoke run uses seed 2499.
 
 Two independent reviewers of the paper named the same gap. The difference between the alpha/beta and the gamma depth profile (P30 to P32) and the removal of the 25 Hz rhythm (P26, P31) were simulated only at a step of 0.2 ms; and the field leaves out the synaptic currents of the external input,
 which are large, independent between cells and could hide the difference. Both are tested here on new seeds.
