@@ -6,6 +6,8 @@ import importlib.util
 import os
 import re
 import stat
+import subprocess
+import sys
 from pathlib import Path
 
 import jaxfne
@@ -207,56 +209,109 @@ def test_smoke_parity_scan_unroll_and_edge_delivery() -> None:
     )
 
 
+def _restore_jax_cache_state(prev: dict[str, object]) -> None:
+    import jax
+    from jax.experimental.compilation_cache import compilation_cache as _jax_cache
+
+    jax.config.update("jax_enable_compilation_cache", bool(prev["jax_enable_compilation_cache"]))
+    jax.config.update("jax_compilation_cache_dir", prev["jax_compilation_cache_dir"] or "")
+    if prev["jax_compilation_cache_max_size"] is not None:
+        jax.config.update("jax_compilation_cache_max_size", prev["jax_compilation_cache_max_size"])
+    if prev["jax_persistent_cache_min_compile_time_secs"] is not None:
+        jax.config.update(
+            "jax_persistent_cache_min_compile_time_secs",
+            prev["jax_persistent_cache_min_compile_time_secs"],
+        )
+    _jax_cache.reset_cache()
+
+
+@pytest.mark.parametrize("flag", ["0", "false", "no", "off", " FALSE "])
+def test_import_time_auto_cache_respects_enable_xla_cache_opt_out(
+    monkeypatch: pytest.MonkeyPatch, flag: str
+) -> None:
+    """JOMISSION_ENABLE_XLA_CACHE falsy values must disable import-time auto-cache."""
+    env = os.environ.copy()
+    env.pop("JOMISSION_JAX_CACHE", None)
+    env.pop("JAX_COMPILATION_CACHE_DIR", None)
+    env["JOMISSION_ENABLE_XLA_CACHE"] = flag
+    repo_root = str(Path(__file__).resolve().parents[1])
+    code = (
+        f"import sys; sys.path.insert(0, {repo_root!r}); "
+        "import jomission, jax; "
+        "print(repr(jax.config.jax_compilation_cache_dir))"
+    )
+    proc = subprocess.run(
+        [sys.executable, "-c", code],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    out = proc.stdout.strip().splitlines()[-1]
+    assert out in ("None", "''"), (
+        f"Expected jax_compilation_cache_dir unset/None for "
+        f"JOMISSION_ENABLE_XLA_CACHE={flag!r}, got {out}"
+    )
+
+
 def test_post_activation_opt_out_disables_live_jax_runtime_state(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Setting JOMISSION_ENABLE_XLA_CACHE=0 after activation must disable live JAX config."""
     import jax
 
-    target = tmp_path / "xla_live"
-    enabled = compile_cache.enable_xla_cache(target, max_size_bytes=1024 * 1024)
-    assert enabled["enabled"] is True
-    assert enabled["runtime_enabled"] is True
-    assert enabled["runtime_cache_dir"] == str(target.absolute())
-    assert bool(jax.config.jax_enable_compilation_cache) is True
-    assert str(jax.config.jax_compilation_cache_dir) == str(target.absolute())
+    prev_state = compile_cache.get_xla_cache_runtime_state()
+    try:
+        target = tmp_path / "xla_live"
+        enabled = compile_cache.enable_xla_cache(target, max_size_bytes=1024 * 1024)
+        assert enabled["enabled"] is True
+        assert enabled["runtime_enabled"] is True
+        assert enabled["runtime_cache_dir"] == str(target.absolute())
+        assert bool(jax.config.jax_enable_compilation_cache) is True
+        assert str(jax.config.jax_compilation_cache_dir) == str(target.absolute())
 
-    # Now opt out after activation: live global JAX cache must be turned off.
-    monkeypatch.setenv(compile_cache.ENABLE_ENV, "0")
-    disabled = compile_cache.enable_xla_cache(target, max_size_bytes=1024 * 1024)
-    assert disabled["enabled"] is False
-    assert disabled["status"] == "disabled"
-    assert disabled["runtime_enabled"] is False
-    assert disabled["runtime_cache_dir"] == ""
-    assert bool(jax.config.jax_enable_compilation_cache) is False
-    assert str(jax.config.jax_compilation_cache_dir or "") == ""
+        # Now opt out after activation: live global JAX cache must be turned off.
+        monkeypatch.setenv(compile_cache.ENABLE_ENV, "0")
+        disabled = compile_cache.enable_xla_cache(target, max_size_bytes=1024 * 1024)
+        assert disabled["enabled"] is False
+        assert disabled["status"] == "disabled"
+        assert disabled["runtime_enabled"] is False
+        assert disabled["runtime_cache_dir"] == ""
+        assert bool(jax.config.jax_enable_compilation_cache) is False
+        assert str(jax.config.jax_compilation_cache_dir or "") == ""
 
-    # Removing opt-out and re-enabling must re-activate (memo was cleared).
-    monkeypatch.delenv(compile_cache.ENABLE_ENV, raising=False)
-    reenabled = compile_cache.enable_xla_cache(target, max_size_bytes=1024 * 1024)
-    assert reenabled["enabled"] is True
-    assert reenabled["already_enabled"] is False
-    assert reenabled["runtime_enabled"] is True
-    assert bool(jax.config.jax_enable_compilation_cache) is True
+        # Removing opt-out and re-enabling must re-activate (memo was cleared).
+        monkeypatch.delenv(compile_cache.ENABLE_ENV, raising=False)
+        reenabled = compile_cache.enable_xla_cache(target, max_size_bytes=1024 * 1024)
+        assert reenabled["enabled"] is True
+        assert reenabled["already_enabled"] is False
+        assert reenabled["runtime_enabled"] is True
+        assert bool(jax.config.jax_enable_compilation_cache) is True
+    finally:
+        _restore_jax_cache_state(prev_state)
 
 
 def test_disable_xla_cache_and_runtime_state_inspector(tmp_path: Path) -> None:
     """disable_xla_cache clears live JAX state and get_xla_cache_runtime_state reflects it."""
     import jax
 
-    target = tmp_path / "xla_disable"
-    compile_cache.enable_xla_cache(target, max_size_bytes=1024 * 1024)
-    active = compile_cache.get_xla_cache_runtime_state()
-    assert active["jax_enable_compilation_cache"] is True
-    assert active["jax_compilation_cache_dir"] == str(target.absolute())
+    prev_state = compile_cache.get_xla_cache_runtime_state()
+    try:
+        target = tmp_path / "xla_disable"
+        compile_cache.enable_xla_cache(target, max_size_bytes=1024 * 1024)
+        active = compile_cache.get_xla_cache_runtime_state()
+        assert active["jax_enable_compilation_cache"] is True
+        assert active["jax_compilation_cache_dir"] == str(target.absolute())
 
-    res = compile_cache.disable_xla_cache(reason="test_shutdown")
-    assert res["enabled"] is False
-    assert res["status"] == "disabled"
-    assert res["reason"] == "test_shutdown"
-    assert res["runtime_enabled"] is False
-    assert res["runtime_cache_dir"] == ""
-    after = compile_cache.get_xla_cache_runtime_state()
-    assert after["jax_enable_compilation_cache"] is False
-    assert after["jax_compilation_cache_dir"] == ""
-    assert bool(jax.config.jax_enable_compilation_cache) is False
+        res = compile_cache.disable_xla_cache(reason="test_shutdown")
+        assert res["enabled"] is False
+        assert res["status"] == "disabled"
+        assert res["reason"] == "test_shutdown"
+        assert res["runtime_enabled"] is False
+        assert res["runtime_cache_dir"] == ""
+        after = compile_cache.get_xla_cache_runtime_state()
+        assert after["jax_enable_compilation_cache"] is False
+        assert after["jax_compilation_cache_dir"] == ""
+        assert bool(jax.config.jax_enable_compilation_cache) is False
+    finally:
+        _restore_jax_cache_state(prev_state)

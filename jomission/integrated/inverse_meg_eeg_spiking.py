@@ -428,18 +428,9 @@ def compute_modal_identifiability_fim(
 
     def _fim_stats(jac_fn, sigma: float = 0.05) -> dict[str, Any]:
         j_np = np.asarray(jax.jacfwd(jac_fn)(theta_star), dtype=np.float64)
-        fim = (j_np.T @ j_np) / (sigma**2)
-        eigs = np.linalg.eigvalsh(fim)
-        rank = int(np.sum(eigs > 1e-6 * max(1.0, float(np.max(eigs)))))
-        cond = float(np.max(eigs) / max(1e-18, np.min(eigs))) if np.max(eigs) > 0 else float("inf")
-        sign, logdet = np.linalg.slogdet(fim + 1e-9 * np.eye(4))
-        crlb_sd = np.sqrt(np.maximum(0.0, np.diag(np.linalg.inv(fim + 1e-9 * np.eye(4)))))
-        return {
-            "rank": rank,
-            "condition_number": cond,
-            "log_det_fim": float(logdet) if sign > 0 else -1e9,
-            "crlb_sd": {PARAM_NAMES[i]: float(crlb_sd[i]) for i in range(4)},
-        }
+        stats = _fim_stats_from_jacobian(j_np, sigma=sigma)
+        stats.pop("worst_crlb_sd", None)
+        return stats
 
     meg_s = _fim_stats(_f_meg)
     eeg_s = _fim_stats(_f_eeg)
@@ -769,20 +760,30 @@ def run_three_domain_inverse_benchmark(
     }
 
 
-def _fim_stats_from_jacobian(j_np: np.ndarray, *, sigma: float = 0.05) -> dict[str, Any]:
-    """Compute FIM rank, condition number, log-det, and CRLB SDs from a Jacobian."""
-    fim = (j_np.T @ j_np) / (sigma**2)
-    eigs = np.linalg.eigvalsh(fim)
-    rank = int(np.sum(eigs > 1e-6 * max(1.0, float(np.max(eigs)))))
-    cond = float(np.max(eigs) / max(1e-18, np.min(eigs))) if np.max(eigs) > 0 else float("inf")
-    sign, logdet = np.linalg.slogdet(fim + 1e-9 * np.eye(4))
-    crlb_sd = np.sqrt(np.maximum(0.0, np.diag(np.linalg.inv(fim + 1e-9 * np.eye(4)))))
+def _fim_stats_from_jacobian(
+    j_np: np.ndarray, *, sigma: float = 0.05, rtol: float = 1e-6
+) -> dict[str, Any]:
+    """Compute FIM rank (scale-relative), condition number, log-det, CRLB SDs, and diagnostics."""
+    j_arr = np.asarray(j_np, dtype=np.float64)
+    fim = (j_arr.T @ j_arr) / (sigma**2)
+    eigs, eigvecs = np.linalg.eigh(fim)
+    max_eig = float(np.max(eigs)) if eigs.size else 0.0
+    rank = 0 if max_eig <= 0.0 else int(np.sum(eigs > float(rtol) * max_eig))
+    cond = float(max_eig / max(1e-18, float(np.min(eigs)))) if max_eig > 0.0 else float("inf")
+    n_params = fim.shape[0]
+    sign, logdet = np.linalg.slogdet(fim + 1e-9 * np.eye(n_params))
+    crlb_sd = np.sqrt(np.maximum(0.0, np.diag(np.linalg.inv(fim + 1e-9 * np.eye(n_params)))))
+    col_l2 = np.linalg.norm(j_arr, axis=0)
+    weakest_vec = eigvecs[:, 0]
     return {
         "rank": rank,
         "condition_number": cond,
         "log_det_fim": float(logdet) if sign > 0 else -1e9,
         "worst_crlb_sd": float(np.max(crlb_sd)),
-        "crlb_sd": {PARAM_NAMES[i]: float(crlb_sd[i]) for i in range(4)},
+        "crlb_sd": {PARAM_NAMES[i]: float(crlb_sd[i]) for i in range(n_params)},
+        "eigenvalues_asc": [float(v) for v in eigs],
+        "col_l2_norms": {PARAM_NAMES[i]: float(col_l2[i]) for i in range(n_params)},
+        "weakest_eigvec": {PARAM_NAMES[i]: float(weakest_vec[i]) for i in range(n_params)},
     }
 
 

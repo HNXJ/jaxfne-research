@@ -375,7 +375,8 @@
             ],
             "rank_rel_1e6": 0,
             "rank_repo_floored_1e6": 0,
-            "condition_number": Infinity,
+            "condition_number": null,
+            "condition_number_is_infinite": true,
             "log_det_fim": -82.89306334778564,
             "col_l2_norms": {
               "i_ext_scale": 0.0,
@@ -644,7 +645,8 @@
             ],
             "rank_rel_1e6": 0,
             "rank_repo_floored_1e6": 0,
-            "condition_number": Infinity,
+            "condition_number": null,
+            "condition_number_is_infinite": true,
             "log_det_fim": -82.89306334778564,
             "col_l2_norms": {
               "i_ext_scale": 0.0,
@@ -913,7 +915,8 @@
             ],
             "rank_rel_1e6": 0,
             "rank_repo_floored_1e6": 0,
-            "condition_number": Infinity,
+            "condition_number": null,
+            "condition_number_is_infinite": true,
             "log_det_fim": -82.89306334778564,
             "col_l2_norms": {
               "i_ext_scale": 0.0,
