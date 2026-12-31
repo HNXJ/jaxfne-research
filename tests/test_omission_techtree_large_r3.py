@@ -10,6 +10,8 @@ from jomission.omission_techtree.large_r3_lthab import (
     LARGE_R3_DEV_SEEDS_10,
     LARGE_R3_PARAMS,
     LARGE_R3_V2_DEV_SEEDS_20,
+    LARGE_R3_V3_DEV_SEEDS_20,
+    LARGE_R3_V3_PARAMS,
     generate_large_r3_v0_to_v3_figures,
     run_large_r3_qualification,
 )
@@ -45,6 +47,28 @@ def test_large_r3_v2_seeds_and_fast_p_parity() -> None:
     assert _exact_sign_flip_p_fast(vec14) == _exact_sign_flip_p(vec14)
 
 
+def test_large_r3_v3_seeds_and_single_delta() -> None:
+    assert LARGE_R3_V3_DEV_SEEDS_20 == list(range(16181, 16201))
+    v3 = set(LARGE_R3_V3_DEV_SEEDS_20)
+    used_or_reserved = (
+        set(range(16101, 16121))  # R1, R2
+        | set(range(16127, 16135))  # locked confirmatory
+        | {16135, 16136}  # diagnostic
+        | set(range(16141, 16181))  # R3 v1, reserved R4, R3 v2
+        | set(range(16201, 16301))  # reserved R5-R8
+    )
+    assert v3.isdisjoint(used_or_reserved)
+    # Single principal delta: r_set_hz 14.0 -> 11.5 Hz only
+    assert LARGE_R3_V3_PARAMS == LiteR3Params(r_set_hz=11.5)
+    assert LARGE_R3_V3_PARAMS.r_set_hz == 11.5
+    assert LARGE_R3_PARAMS.r_set_hz == 14.0
+    for field_name in LARGE_R3_PARAMS.__dataclass_fields__:
+        if field_name == "r_set_hz":
+            assert getattr(LARGE_R3_V3_PARAMS, field_name) != getattr(LARGE_R3_PARAMS, field_name)
+        else:
+            assert getattr(LARGE_R3_V3_PARAMS, field_name) == getattr(LARGE_R3_PARAMS, field_name)
+
+
 def test_large_r3_auth_guard() -> None:
     with pytest.raises(PermissionError):
         run_large_r3_qualification(owner_authorized_large_r3=False)
@@ -58,7 +82,7 @@ def test_large_r3_network_shape() -> None:
     assert list(net.areas) == ["V1", "V2", "V4", "TEO", "LIP", "FEF", "PFC"]
 
 
-@pytest.mark.parametrize("fig_prefix", ["large_r3", "large_r3_v2"])
+@pytest.mark.parametrize("fig_prefix", ["large_r3", "large_r3_v2", "large_r3_v3"])
 def test_large_r3_plotter_contract(tmp_path, fig_prefix: str) -> None:
     net = build_adexeph_network("large")
     areas = list(net.areas)
@@ -84,7 +108,16 @@ def test_large_r3_plotter_contract(tmp_path, fig_prefix: str) -> None:
             }
         }
 
-    receipt = {"seeds": [16161, 16180] if fig_prefix.endswith("v2") else [16141, 16150], "passed": True}
+    if fig_prefix.endswith("v3"):
+        receipt = {
+            "seeds": [16181, 16200],
+            "passed": True,
+            "params": {"u_dep": 1.20, "r_set_hz": 11.5},
+        }
+    elif fig_prefix.endswith("v2"):
+        receipt = {"seeds": [16161, 16180], "passed": True}
+    else:
+        receipt = {"seeds": [16141, 16150], "passed": True}
     paths = generate_large_r3_v0_to_v3_figures(
         net, spont, trial, _mk_m(3.5, 5.5), _mk_m(-1.0, 0.2), receipt,
         tmp_path / "docs/subprojects/omission-techtree/figures",

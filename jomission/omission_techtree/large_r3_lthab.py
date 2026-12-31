@@ -1,7 +1,8 @@
 """Tier 3 Large (7-area V1->V2->V4->TEO->LIP->FEF->PFC, N=315) Rung 3: Long-Term Habituation.
 
 Additive module preserving Lite R1-R8, Mid R1-R8, and Large R1-R2 verbatim. Reuses frozen
-``LiteR3Params()`` (``u_dep=1.20``, ``120 ms`` window) with pilot-selected lag-aligned steps
+``LiteR3Params()`` (``u_dep=1.20``, ``r_set_hz=14.0``, ``120 ms`` window; ``v3`` single delta
+``r_set_hz=11.5`` via ``LARGE_R3_V3_PARAMS``) with pilot-selected lag-aligned steps
 ``{"V1": 0, "V2": 0, "V4": 1, "TEO": 1, "LIP": 2, "FEF": 2, "PFC": 3}`` under ``jaxfne==0.5.20``
 with persistent XLA compilation caching in main and spawn workers, exact ``LR3-G1..LR3-G6`` gates
 matching ``MR3-G1..MR3-G6`` (+ ``eph_cross_area_edges == 0``), receipt-before-plot persistence
@@ -53,7 +54,9 @@ from jomission.omission_techtree.mid_r3_lthab import (
 
 LARGE_R3_DEV_SEEDS_10: list[int] = list(range(16141, 16151))
 LARGE_R3_V2_DEV_SEEDS_20: list[int] = list(range(16161, 16181))
+LARGE_R3_V3_DEV_SEEDS_20: list[int] = list(range(16181, 16201))
 LARGE_R3_PARAMS: LiteR3Params = LiteR3Params()
+LARGE_R3_V3_PARAMS: LiteR3Params = LiteR3Params(r_set_hz=11.5)
 LARGE_R3_AREA_LAG_STEPS: dict[str, int] = {
     "V1": 0, "V2": 0, "V4": 1, "TEO": 1, "LIP": 2, "FEF": 2, "PFC": 3,
 }
@@ -181,7 +184,14 @@ def generate_large_r3_v0_to_v3_figures(
     ax.set_xlim(-0.55, area_x[-1] + 0.55)
     ax.set_ylim(-0.55, 2.55)
     ax.axis("off")
-    ax.set_title(f"A. Large R3 sSTD habituation (u_dep=1.20, N={net.n_neurons})", fontsize=9.8, fontweight="bold")
+    p_dict = receipt.get("params", {})
+    u_dep_lbl = float(p_dict.get("u_dep", 1.20))
+    r_set_lbl = float(p_dict.get("r_set_hz", 14.0))
+    ax.set_title(
+        f"A. Large R3 sSTD (u_dep={u_dep_lbl:.2f}, r_set={r_set_lbl:.1f} Hz, N={net.n_neurons})",
+        fontsize=9.4,
+        fontweight="bold",
+    )
 
     ax = axes[1]
     pos = net.positions_um
@@ -232,7 +242,11 @@ def generate_large_r3_v0_to_v3_figures(
         ax.axhline(b - 0.5, color="#333333", lw=0.6, ls="--")
     ax.set_yticks(yticks)
     ax.set_yticklabels(areas, fontsize=7.6, fontweight="bold")
-    ax.set_title(f"Large R3 V2. 16 s continuous sSTD habituation trial (seed={seed0}, u_dep=1.20)", fontsize=10.2, fontweight="bold")
+    ax.set_title(
+        f"Large R3 V2. 16 s continuous sSTD trial (seed={seed0}, u_dep={u_dep_lbl:.2f}, r_set={r_set_lbl:.1f} Hz)",
+        fontsize=10.2,
+        fontweight="bold",
+    )
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
 
@@ -308,7 +322,11 @@ def generate_large_r3_v0_to_v3_figures(
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
 
-    fig.suptitle(f"Large R3 Habituation Atlas (passed = {receipt.get('passed', False)}, seeds = {seed0}..{receipt['seeds'][-1]}, n={n_s})", fontsize=10.5, fontweight="bold")
+    fig.suptitle(
+        f"Large R3 Habituation Atlas (passed = {receipt.get('passed', False)}, r_set={r_set_lbl:.1f} Hz, seeds = {seed0}..{receipt['seeds'][-1]}, n={n_s})",
+        fontsize=10.3,
+        fontweight="bold",
+    )
     p3 = fig_dir / f"{fig_prefix}_v3_atlas.png"
     fig.savefig(p3, dpi=250)
     plt.close(fig)
@@ -376,6 +394,7 @@ def run_large_r3_qualification(
             "n_completed": int(sum(1 for r in rows if r["completed"])),
             "success_rate": float(sum(1 for r in rows if r["completed"]) / len(rows)),
             "n_psth_complete": int(sum(1 for r in rows if r["psth_complete"])),
+            "n_aborted": int(sum(r["n_aborted"] for r in rows)),
             "active_err": _summary_stats([r["mean_active_error"] for r in rows]),
             "final_radius": _summary_stats([r["final_radius"] for r in rows]),
             "min_x_syn": float(min(r["min_x_syn"] for r in rows)),
@@ -539,6 +558,14 @@ def run_large_r3_qualification(
         "pref1_leakage_g1": {
             "all_psth_complete": bool(all_psth_ok),
             "total_aborts": total_aborts,
+            "per_arm_aborts": {
+                "hab_full": int(sum(r["n_aborted"] for r in rows_hab)),
+                "no_flash_hab": int(sum(r["n_aborted"] for r in rows_nf_hab)),
+                "c0_fast_only": int(sum(r["n_aborted"] for r in rows_c0)),
+                "no_flash_c0": int(sum(r["n_aborted"] for r in rows_nf_c0)),
+                "hab_full_alpha000": int(sum(r["n_aborted"] for r in rows_hab0)),
+                "no_flash_alpha000": int(sum(r["n_aborted"] for r in rows_nf0)),
+            },
             "hab_minus_no_max_abs_hz": float(pre_hab),
             "c0_minus_no_max_abs_hz": float(pre_c0),
             "alpha0_minus_no_max_abs_hz": float(pre_a0),
