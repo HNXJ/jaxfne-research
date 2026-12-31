@@ -45,11 +45,11 @@ def test_lansa_v6_publication_package_passes() -> None:
     assert res["status"] == "PASS", f"LANSA v6 package errors: {res['errors']}"
     assert res["zero_type3_fonts_verified"] is True
     assert res["zero_json_leaks_in_main_tex"] is True
-    assert res["figure_refs_in_main_tex"] == 15
+    assert res["figure_refs_in_main_tex"] == 12
     paper = REPO_ROOT / "works" / "lansa" / "paper"
     used = {f for tex in ("main.tex", "supplement.tex")
             for f in re.findall(r"\\includegraphics(?:\[[^\]]*\])?\{([^}]+)\}", (paper / tex).read_text(encoding="utf-8"))}
-    assert used == {p.relative_to(paper).as_posix() for p in paper.rglob("*.png")} and len(used) == 29
+    assert used == {p.relative_to(paper).as_posix() for p in paper.rglob("*.png")} and len(used) == 38
 
 
 @needs_pdffonts

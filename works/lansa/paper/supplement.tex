@@ -18,8 +18,6 @@
 }
 
 \emergencystretch=4em
-\newcommand{\pend}[1]{\textcolor{red}{[#1]}}
-\newcommand{\sfig}[1]{\IfFileExists{supplement_figures/#1}{\includegraphics[width=\textwidth,height=0.74\textheight,keepaspectratio]{supplement_figures/#1}}{\fbox{\textcolor{red}{pending: \detokenize{#1}}}}}
 \renewcommand{\thefigure}{S\arabic{figure}}
 \renewcommand{\thetable}{S\arabic{table}}
 \renewcommand{\theequation}{S\arabic{equation}}
@@ -1678,7 +1676,7 @@ To test whether the SL motif requires network interactions, we first simulated $
 
 \begin{figure}[H]
 \centering
-\sfig{figA01_uncoupled_sources.png}
+\includegraphics[width=\textwidth,height=0.74\textheight,keepaspectratio]{supplement_figures/figA01_uncoupled_sources.png}
 \caption{\textbf{SL motif of uncoupled, rate-matched sources.} (\textbf{A}) 3D positions of the E, PV and SST sources. (\textbf{B}) Analytical SL map without correlations. (\textbf{C}) Monte Carlo realization ($60\text{ s}$). (\textbf{D}) Empirical template, the mean of 11 areas. (\textbf{E}) Convergence with simulated time. (\textbf{F}) Effect of pairwise correlation ($0$ to $0.05$), compared with an earlier coupled baseline.}
 \label{fig:fig1}
 \end{figure}
@@ -1692,14 +1690,14 @@ To study the motif in a recurrent circuit, we built a $5{,}000$-neuron column of
 
 \begin{figure}[H]
 \centering
-\sfig{figA02_column_architecture.png}
+\includegraphics[width=\textwidth,height=0.74\textheight,keepaspectratio]{supplement_figures/figA02_column_architecture.png}
 \caption{\textbf{Architecture of the column with macaque cell counts and mouse V1 connectivity.} (\textbf{A}) Laminar counts of E, PV, SST and VIP cells. (\textbf{B}) Connection probabilities among the 12 populations, before distance decay; PV cells project only within their layer. (\textbf{C}) Pipeline from spiking to cable LFP and dynamical analysis.}
 \label{fig:fig2}
 \end{figure}
 
 \begin{figure}[H]
 \centering
-\sfig{figA03_spiking_to_lfp.png}
+\includegraphics[width=\textwidth,height=0.74\textheight,keepaspectratio]{supplement_figures/figA03_spiking_to_lfp.png}
 \caption{\textbf{From rate-matched spiking to laminar LFP ($n=5$ seeds).} (\textbf{A}) Spike raster ($2\text{ s}$). (\textbf{B}) Achieved and target firing rates. (\textbf{C}) Population spectra, with a peak near $26\text{ Hz}$ and a smaller one near $52\text{ Hz}$. (\textbf{D}) Laminar reference weighted sum (RWS) of synaptic currents. (\textbf{E}) SL map of the RWS proxy. (\textbf{F}--\textbf{G}) SL maps of the population-factorized cable LFP with pial (\textbf{F}) and guide-tube (\textbf{G}) reference. (\textbf{H}) Empirical template, the mean of 11 areas.}
 \label{fig:fig3}
 \end{figure}
@@ -1710,7 +1708,7 @@ Adding spatial structure to the wiring in steps, from uniform connections with o
 
 \begin{figure}[H]
 \centering
-\sfig{figA04_probe_angle_gains.png}
+\includegraphics[width=\textwidth,height=0.74\textheight,keepaspectratio]{supplement_figures/figA04_probe_angle_gains.png}
 \caption{\textbf{Probe angle and cell-type gains.} (\textbf{A}) Slope $M$ against probe angle. (\textbf{B}--\textbf{D}) Population-factorized SL maps at $0^\circ$, $45^\circ$ and $90^\circ$. Bottom rows: maps of the RWS proxy at the eight corners of the $\mathrm{E}\times\mathrm{PV}\times\mathrm{SST}$ gain sweep (means of $n=3$ seeds); titles give the slope $M$ of the proxy and the scores of the cable LFP.}
 \label{fig:fig4}
 \end{figure}
@@ -1728,21 +1726,21 @@ To test the response to input, we injected $80\text{ pA}$ band-limited noise ($2
 
 \begin{figure}[H]
 \centering
-\sfig{figA05_gain_perturbation.png}
+\includegraphics[width=\textwidth,height=0.74\textheight,keepaspectratio]{supplement_figures/figA05_gain_perturbation.png}
 \caption{\textbf{Perturbation growth across E, PV and SST gains.} (\textbf{A}) Divergence of the RWS between twin simulations after a brief current pulse to 50 middle-layer E cells, one twin pair per setting. (\textbf{B}) Projected growth rate $\hat{\lambda}_{\mathrm{RWS}}$ (one twin pair) against RWS depth slope $M$ (alpha/beta minus 50--150 Hz gamma; mean $\pm$ SEM, $n=3$ seeds). (\textbf{C}) $\mathrm{CV}_{\mathrm{ISI}}$ and Fano factor at each corner ($n=3$ seeds). (\textbf{D}) Superficial against deep RWS trajectories.}
 \label{fig:fig5}
 \end{figure}
 
 \begin{figure}[H]
 \centering
-\sfig{figA06_drive_maps.png}
+\includegraphics[width=\textwidth,height=0.74\textheight,keepaspectratio]{supplement_figures/figA06_drive_maps.png}
 \caption{\textbf{SL motif across layer-specific Poisson drive ($n=3$ seeds).} Top two rows: maps of the RWS proxy at the eight corners of the superficial $\times$ middle $\times$ deep drive sweep. (\textbf{I}) Excitatory firing rates by layer. (\textbf{J}) Factorial main effects on RWS depth slope $M$ and on the SSIM of the population-factorized LFP.}
 \label{fig:fig6}
 \end{figure}
 
 \begin{figure}[H]
 \centering
-\sfig{figA07_drive_perturbation.png}
+\includegraphics[width=\textwidth,height=0.74\textheight,keepaspectratio]{supplement_figures/figA07_drive_perturbation.png}
 \caption{\textbf{Perturbation growth across layer-specific drive.} (\textbf{A}) Divergence of the RWS between twin simulations, one twin pair per setting. (\textbf{B}) $\hat{\lambda}_{\mathrm{RWS}}$ (one twin pair) against RWS depth slope $M$ (mean $\pm$ SEM, $n=3$ seeds). (\textbf{C}) $\mathrm{CV}_{\mathrm{ISI}}$ and Fano factor at each corner ($n=3$ seeds). (\textbf{D}) Range of $\hat{\lambda}_{\mathrm{RWS}}$ in the gain (intrinsic) and drive (extrinsic) sweeps.}
 \label{fig:fig7}
 \end{figure}
@@ -1756,7 +1754,7 @@ We then perturbed one component at a time with the line-source operator (Figure~
 
 \begin{figure}[H]
 \centering
-\sfig{figA08_operators_connectivity_components.png}
+\includegraphics[width=\textwidth,height=0.74\textheight,keepaspectratio]{supplement_figures/figA08_operators_connectivity_components.png}
 \caption{\textbf{Effects of observation operator, connectivity and circuit components ($n=3$ seeds).} (\textbf{A}) SL maps for the localized network with line-source and point-source operators, for unrestricted wiring, and for the empirical template, the mean of 11 areas. (\textbf{B}) $\mathrm{PR}_\gamma$ and first-mode share of gamma LFP power against in-degree. (\textbf{C}) Rate susceptibility of a layer to noise injected into the same layer, mean over the three layers, for localized and unrestricted wiring. (\textbf{D}) Paired differences in $\mathrm{SSIM}_{100}$ for observation operators (top) and circuit perturbations (bottom), with nominal $95\%$ intervals.}
 \label{fig:fig8}
 \end{figure}
@@ -1829,7 +1827,7 @@ To test whether cell counts explain differences between areas, we predicted nine
 
 \begin{figure}[H]
 \centering
-\sfig{figA09_anatomy_robustness.png}
+\includegraphics[width=\textwidth,height=0.74\textheight,keepaspectratio]{supplement_figures/figA09_anatomy_robustness.png}
 \caption{\textbf{Anatomical sensitivity, robustness and cross-area prediction of the uncoupled model.} (\textbf{A}) Time-constant and DC power ratios for which two nonoscillatory populations cross over at some frequency (light) and between $30$ and $40\text{ Hz}$ at $\tau_D=15\text{ ms}$ (dark; Theorems~T6--T7). (\textbf{B}) Change in $\mathrm{SSIM}_{100}$ for each anatomical change. (\textbf{C}) Profile scores of 250 parameter draws. (\textbf{D}) Predictions for nine macaque areas from laminar cell counts.}
 \label{fig:fig9}
 \end{figure}
@@ -1841,7 +1839,7 @@ We next asked which pair of synaptic currents separates the two bands. Perisomat
 
 \begin{figure}[H]
 \centering
-\sfig{figA10_pv_sst_interaction.png}
+\includegraphics[width=\textwidth,height=0.74\textheight,keepaspectratio]{supplement_figures/figA10_pv_sst_interaction.png}
 \caption{\textbf{PV--SST interaction in theta and alpha/beta.} (\textbf{A}) Share of superficial power from the PV--SST product for three combinations of operator and reference ($95\%$ $t$ intervals). (\textbf{B}) SST and VIP shares of apical inhibitory power onto superficial excitatory cells. (\textbf{C}) Real coherency between PV and SST, for spiking and for reconstructed currents (mean $\pm$ SEM, five seeds).}
 \label{fig:fig10}
 \end{figure}
@@ -1850,7 +1848,7 @@ To test the source of the anti-phase state, we removed mutual inhibition between
 
 \begin{figure}[H]
 \centering
-\sfig{figA11_inhibitory_perturbations.png}
+\includegraphics[width=\textwidth,height=0.74\textheight,keepaspectratio]{supplement_figures/figA11_inhibitory_perturbations.png}
 \caption{\textbf{Rate-matched perturbations of the superficial inhibitory circuit.} (\textbf{A}) PV--SST share of power in the baseline, with uniform kinetics at equal charge, without PV--SST mutual inhibition, and without VIP disinhibition. (\textbf{B}) Real coherency between PV and SST spiking. (\textbf{C}) Paired differences in the theta share ($95\%$ $t$ intervals, $n=5$).}
 \label{fig:fig11}
 \end{figure}
@@ -1862,7 +1860,7 @@ The PV--SST product again changed sign between theta and alpha/beta ($0.24$ and 
 
 \begin{figure}[H]
 \centering
-\sfig{figA12_mouse_macaque_counts.png}
+\includegraphics[width=\textwidth,height=0.74\textheight,keepaspectratio]{supplement_figures/figA12_mouse_macaque_counts.png}
 \caption{\textbf{The network with mouse and macaque cell counts.} (\textbf{A}) Share of neurons in each layer. (\textbf{B}) Scores against the macaque template with the line source (mean $\pm$ SEM, $n=5$). (\textbf{C}) PV--SST share of power for three combinations of operator and reference, in one cell geometry. (\textbf{D}) Theta share with and without PV--SST mutual inhibition, for both sets of counts.}
 \label{fig:fig12}
 \end{figure}

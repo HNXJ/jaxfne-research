@@ -9,65 +9,29 @@
       "sha256": "00c384bd753606016049a06a1ff162bdad17a4a2f3a707698c8891726c84c16e",
       "bytes": 383139
     },
-    "works/lansa/paper/figures/fig10_v6_p17b_phase_dipole_n5.png": {
-      "sha256": "41b10c779f296d78d09f81dea4757402a3cdeee0b4612421b92f335c04180273",
-      "bytes": 195824
-    },
     "works/lansa/paper/figures/fig11_origin_of_difference.png": {
       "sha256": "95b2a18998fcda304e68394b7449d08245c49171b0d891a563578156dff69004",
       "bytes": 323765
-    },
-    "works/lansa/paper/figures/fig11_v6_p17c_causal_ablation.png": {
-      "sha256": "69c0fcc8cb9375308b8d60de13405bfd1626bef79c795672a5e0a320ee1c73f8",
-      "bytes": 204790
-    },
-    "works/lansa/paper/figures/fig12_v6_p19_mouse_vs_macaque.png": {
-      "sha256": "69918f6e75ae98083ab8513fe171b1870b60c3eca1d6078635f9ed9b8d2dc611",
-      "bytes": 232945
     },
     "works/lansa/paper/figures/fig13_v6_2_uncoupled_noise_geometry.png": {
       "sha256": "6efe5702e923cc5081387ec413acc6c35bb0944918c2ee1b3d10b7e8dbaaa775",
       "bytes": 205278
     },
-    "works/lansa/paper/figures/fig14_v6_2_network_corrected_depth.png": {
-      "sha256": "97188b6753cd9a2d20045640e625f68574d921713e9c8249f2c7e2cfbd609cca",
-      "bytes": 102415
-    },
     "works/lansa/paper/figures/fig15_v6_2_components.png": {
       "sha256": "a28cc0aa82881139f028a31168476f0dce2f9b238ecee09c0552c85904503732",
       "bytes": 116140
-    },
-    "works/lansa/paper/figures/fig1_architecture_overview.png": {
-      "sha256": "2113610ccc12edb36c539dbcb324aa52c7f24e8e730b878104a825a93cd9a0b6",
-      "bytes": 258076
     },
     "works/lansa/paper/figures/fig1_model.png": {
       "sha256": "4f43a4fc341e51775b352aef373d19697c27117613ae1f1e41d0302b87af6a11",
       "bytes": 241382
     },
-    "works/lansa/paper/figures/fig2_rate_matched_spiking_to_lfp.png": {
-      "sha256": "2db1a03b94d48177e8eaed2647b7d38ad4d854e37d406b10204c25a750e61293",
-      "bytes": 1080554
-    },
     "works/lansa/paper/figures/fig2_theory.png": {
       "sha256": "a6baec9bb8ee2d85c774c96c93448718ef9000725264b9a9c39ed3d7affa9e8c",
       "bytes": 136647
     },
-    "works/lansa/paper/figures/fig3_angular_probe_and_2x2x2_celltypes.png": {
-      "sha256": "bff9523ef11b77a3a00f3d7fa185173fab424641940ecce8d6bdb39e3f98ac17",
-      "bytes": 515992
-    },
-    "works/lansa/paper/figures/fig4_lyapunov_dynamics_celltype_2x2x2.png": {
-      "sha256": "5a3cf617c31d75689a831ae0e72ea48d0c714effeec7f3f2b7ba61c7755db7ad",
-      "bytes": 848176
-    },
     "works/lansa/paper/figures/fig4_network.png": {
       "sha256": "bed5e44dc5489eb8d867cc09c2517118805b1b3bbb3b4d880459e68f1e93bd57",
       "bytes": 240420
-    },
-    "works/lansa/paper/figures/fig5_poisson_drive_2x2x2_sweeps.png": {
-      "sha256": "ebcc79e22d1267e4325099a34a27f91e84c35449da4ee6b7cd47ce0b48da63d1",
-      "bytes": 505043
     },
     "works/lansa/paper/figures/fig5_rhythm.png": {
       "sha256": "0c7d459d6503e737b85c0cf531c055d8725b079c00f074dac40e89a3f416c27f",
@@ -77,33 +41,17 @@
       "sha256": "f43022de83aeb2198823a7b2d64aa0b3573fd52c451762f3e45120fd22c59062",
       "bytes": 232013
     },
-    "works/lansa/paper/figures/fig6_lyapunov_dynamics_drive_2x2x2.png": {
-      "sha256": "37fa33c4f5739f79d7edd56d07f4b73e908310b29035282e6e7da58d4028385d",
-      "bytes": 462008
-    },
     "works/lansa/paper/figures/fig7_pv_sst.png": {
       "sha256": "f1f9f3d6f7172e961a9b8c6f9d3d218e3ae12ed0f31469dbaa9b4dafc9797fb4",
       "bytes": 95323
-    },
-    "works/lansa/paper/figures/fig7_spatial_point_process_toy_model.png": {
-      "sha256": "8a465f5297eb739188a0c275277b5335d6328d993e0c4fabcc636b929e54e0cc",
-      "bytes": 623024
     },
     "works/lansa/paper/figures/fig8_mouse_counts.png": {
       "sha256": "da288329191dbc6bd778baf13d730d25394459fba4e4ba5a89f78c611b7cec80",
       "bytes": 147082
     },
-    "works/lansa/paper/figures/fig8_v5_p8_synthesis.png": {
-      "sha256": "08a8b09f027a5bf4ee0c0a582e6e434cbe4baba894e8bc44825ee10d46694102",
-      "bytes": 858267
-    },
     "works/lansa/paper/figures/fig9_reference_and_surface.png": {
       "sha256": "85201af1e2fe0d2768d74bedf94eb3c07d793de172ed4579210c91ff5a322fea",
       "bytes": 233005
-    },
-    "works/lansa/paper/figures/fig9_v5_campbell_anatomy_robustness.png": {
-      "sha256": "78c269a288cdba84d696a32f71ea90370e4d6ce11f4f816d21d2891bbf9ac08b",
-      "bytes": 381226
     },
     "works/lansa/paper/main.pdf": {
       "sha256": "e01ae4abe8dbd66445480cd19b7f6e268e34d5b8b4c2fb709b114d8c05f8d95b",
@@ -118,12 +66,12 @@
       "bytes": 26624
     },
     "works/lansa/paper/supplement.pdf": {
-      "sha256": "898bfc0947d114c231416711c080fa264860427f100ac86e26c21664c870d5ed",
+      "sha256": "29ca5cb7efbc0a727d3a9dd0cbaac9dd5112b13ffe6268252eb8a918a729c09d",
       "bytes": 8189142
     },
     "works/lansa/paper/supplement.tex": {
-      "sha256": "8bf84246a85e18d181fae6a7cece708ec240950a751759a70986da5445499683",
-      "bytes": 193438
+      "sha256": "b3e34cc171ebf801c5e1102c093772496457b1621826dfbcd5128d332c8a291a",
+      "bytes": 194229
     },
     "works/lansa/paper/supplement_figures/figA01_uncoupled_sources.png": {
       "sha256": "e70e4c81a211d4c7689804f59fd76e3daa71bf3386e90ec34087e0451322136d",

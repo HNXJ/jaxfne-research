@@ -40,13 +40,13 @@ FILLED = {
 # HN, 2026-12-28: the text with the factor runs (P23) approved as the working version; not a word on submission.
 # HN, 2026-12-29: the text with layer against distance (P24) approved as the new working version; not approval for any submission or upload.
 # HN, 2026-12-31: the reordered text with P25 to P32 approved as the working version ("yes for now"); not approval for any submission or upload.
-PINNED = "29ffcbdf7fc8460a7bf9fd2708d8032c1a6a33851554c0012ffe082116a840cf"
+PINNED = "80beaf68cc624001d63d6fe02bf340aa537f4f34d07cb1902fe1e57a7ea600dd"
 
 
 def test_manuscript_is_the_pinned_v6_2() -> None:
     files = sorted((p.relative_to(b.SOURCE).as_posix(), p) for p in b.SOURCE.rglob("*") if p.suffix in {".tex", ".bib", ".pdf", ".png"})
     lines = "".join(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {rel}\n" for rel, p in files)
-    assert len(files) == 56 and hashlib.sha256(lines.encode()).hexdigest() == PINNED
+    assert len(files) == 43 and hashlib.sha256(lines.encode()).hexdigest() == PINNED
 
 
 def test_form_abstract_is_the_abstract_of_the_manuscript() -> None:
