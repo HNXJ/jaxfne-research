@@ -1,11 +1,17 @@
-"""Opt-in persistent XLA compilation cache helper for jomission (jaxfne>=0.5.20).
+"""Persistent XLA compilation cache helper for jomission (jaxfne>=0.5.20).
 
-Wraps ``jaxfne.enable_compilation_cache`` with:
-- default path ``~/.cache/jaxfne-xla`` created with mode ``0700`` (POSIX),
-- directory override via ``JOMISSION_XLA_CACHE_DIR``,
-- opt-out via ``JOMISSION_ENABLE_XLA_CACHE=0`` (also ``false``/``no``/``off``),
-- idempotent re-entry for identical settings (avoids redundant JAX cache resets),
-- graceful fallback when ``filelock`` is missing, the cache directory is unsafe
+Contract:
+- Nothing is enabled on module import.
+- Once a runner explicitly invokes ``enable_xla_cache()``, JAX's persistent
+  compilation cache is activated by default unless ``JOMISSION_ENABLE_XLA_CACHE``
+  is set to a falsy value (``0``/``false``/``no``/``off``).
+- Setting ``JOMISSION_ENABLE_XLA_CACHE`` to a falsy value after activation (or
+  calling ``disable_xla_cache()`` directly) clears the idempotency memo, updates
+  global JAX config, resets JAX's compilation cache handle, and reports the
+  actual live JAX runtime state via ``runtime_enabled`` / ``runtime_cache_dir``.
+- Default path ``~/.cache/jaxfne-xla`` created with mode ``0700`` (POSIX),
+  overridable via ``JOMISSION_XLA_CACHE_DIR``.
+- Graceful fallback when ``filelock`` is missing, the cache directory is unsafe
   or unwritable, or the installed runtime lacks compilation cache support.
 """
 
@@ -59,6 +65,57 @@ def reset_cache_state() -> None:
     _ACTIVE_RESULT = None
 
 
+def get_xla_cache_runtime_state() -> dict[str, Any]:
+    """Read live JAX global compilation-cache configuration values."""
+    import jax
+
+    return {
+        "jax_enable_compilation_cache": bool(
+            getattr(jax.config, "jax_enable_compilation_cache", False)
+        ),
+        "jax_compilation_cache_dir": str(
+            getattr(jax.config, "jax_compilation_cache_dir", "") or ""
+        ),
+        "jax_compilation_cache_max_size": getattr(
+            jax.config, "jax_compilation_cache_max_size", None
+        ),
+        "jax_persistent_cache_min_compile_time_secs": getattr(
+            jax.config, "jax_persistent_cache_min_compile_time_secs", None
+        ),
+    }
+
+
+def _runtime_fields() -> dict[str, Any]:
+    state = get_xla_cache_runtime_state()
+    return {
+        "runtime_enabled": state["jax_enable_compilation_cache"],
+        "runtime_cache_dir": state["jax_compilation_cache_dir"],
+    }
+
+
+def disable_xla_cache(reason: str = "explicit_disable") -> dict[str, Any]:
+    """Disable JAX's global persistent compilation cache and clear local memo."""
+    global _ACTIVE_KEY, _ACTIVE_RESULT
+    _ACTIVE_KEY = None
+    _ACTIVE_RESULT = None
+
+    import jax
+    from jax.experimental.compilation_cache import compilation_cache as _jax_cache
+
+    jax.config.update("jax_enable_compilation_cache", False)
+    jax.config.update("jax_compilation_cache_dir", "")
+    _jax_cache.reset_cache()
+
+    return {
+        "enabled": False,
+        "already_enabled": False,
+        "status": "disabled",
+        "reason": reason,
+        "cache_dir": None,
+        **_runtime_fields(),
+    }
+
+
 def enable_xla_cache(
     cache_dir: str | os.PathLike[str] | None = None,
     *,
@@ -68,19 +125,20 @@ def enable_xla_cache(
 ) -> dict[str, Any]:
     """Enable JAX's persistent compilation cache safely and idempotently.
 
-    Returns a status dictionary containing at least ``enabled`` (bool),
-    ``status`` (str), and ``cache_dir`` (str or None).
+    Caching is never activated on import. Once invoked, this enables caching
+    unless ``JOMISSION_ENABLE_XLA_CACHE`` is set to ``0``/``false``/``no``/``off``;
+    if opted out after prior activation, the live global JAX cache is disabled.
+
+    Returns a status dictionary containing ``enabled`` (bool), ``status`` (str),
+    ``cache_dir`` (str or None), and live runtime state fields
+    ``runtime_enabled`` (bool) and ``runtime_cache_dir`` (str).
     """
     global _ACTIVE_KEY, _ACTIVE_RESULT
 
     if _is_opted_out(os.environ):
-        return {
-            "enabled": False,
-            "already_enabled": False,
-            "status": "disabled",
-            "reason": f"{ENABLE_ENV}={os.environ.get(ENABLE_ENV, '').strip()}",
-            "cache_dir": None,
-        }
+        return disable_xla_cache(
+            reason=f"{ENABLE_ENV}={os.environ.get(ENABLE_ENV, '').strip()}"
+        )
 
     # Validate numeric arguments eagerly rather than swallowing caller bugs.
     if isinstance(max_size_bytes, bool) or not isinstance(max_size_bytes, int) or max_size_bytes <= 0:
@@ -98,7 +156,7 @@ def enable_xla_cache(
     target = resolve_cache_dir(cache_dir)
     key = (str(target), int(max_size_bytes), float(min_compile_time_secs))
     if not force and _ACTIVE_KEY == key and _ACTIVE_RESULT is not None:
-        return {**_ACTIVE_RESULT, "already_enabled": True}
+        return {**_ACTIVE_RESULT, "already_enabled": True, **_runtime_fields()}
 
     if importlib.util.find_spec("filelock") is None:
         return {
@@ -107,6 +165,7 @@ def enable_xla_cache(
             "status": "skipped",
             "reason": "filelock_unavailable",
             "cache_dir": str(target),
+            **_runtime_fields(),
         }
 
     enable_fn = getattr(jaxfne, "enable_compilation_cache", None)
@@ -117,6 +176,7 @@ def enable_xla_cache(
             "status": "skipped",
             "reason": "runtime_unsupported",
             "cache_dir": str(target),
+            **_runtime_fields(),
         }
 
     try:
@@ -133,6 +193,7 @@ def enable_xla_cache(
             "reason": "filelock_unavailable",
             "cache_dir": str(target),
             "error": f"{type(exc).__name__}: {exc}",
+            **_runtime_fields(),
         }
     except (PermissionError, NotADirectoryError, OSError) as exc:
         return {
@@ -142,6 +203,7 @@ def enable_xla_cache(
             "reason": "cache_dir_unavailable",
             "cache_dir": str(target),
             "error": f"{type(exc).__name__}: {exc}",
+            **_runtime_fields(),
         }
     except (AttributeError, RuntimeError) as exc:
         return {
@@ -151,6 +213,7 @@ def enable_xla_cache(
             "reason": "runtime_unsupported",
             "cache_dir": str(target),
             "error": f"{type(exc).__name__}: {exc}",
+            **_runtime_fields(),
         }
 
     result = {
@@ -159,6 +222,7 @@ def enable_xla_cache(
         "already_enabled": False,
         "status": str(info.get("status", "enabled")),
         "cache_dir": str(info.get("cache_dir", target)),
+        **_runtime_fields(),
     }
     _ACTIVE_KEY = key
     _ACTIVE_RESULT = dict(result)
@@ -168,7 +232,9 @@ def enable_xla_cache(
 __all__ = [
     "CACHE_DIR_ENV",
     "ENABLE_ENV",
+    "disable_xla_cache",
     "enable_xla_cache",
+    "get_xla_cache_runtime_state",
     "reset_cache_state",
     "resolve_cache_dir",
 ]
