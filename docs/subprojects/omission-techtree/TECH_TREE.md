@@ -11,7 +11,7 @@
 |---|---|---:|---|---|
 | **Lite** | `V1, V4, PFC` (3 areas) | `135` | `[14100..14899]` (`[14127..14134]` locked) | **COMPLETE (`R1–R8` `QUALIFIED`)** |
 | **Mid** | `V1, V4, TEO, FEF, PFC` (5 areas) | `225` | `[15100..15899]` (`[15127..15134]` locked) | **COMPLETE (`R1–R8` `QUALIFIED`)** |
-| **Large** | `V1, V2, V4, TEO, LIP, FEF, PFC` (7 areas) | `315` | `[16100..16899]` (`[16127..16134]` locked) | `ACTIVE` (`R1–R2 QUALIFIED`, `R3 v1 PARTIAL_NEGATIVE`, `R3 v2` next, `jaxfne==0.5.20`) |
+| **Large** | `V1, V2, V4, TEO, LIP, FEF, PFC` (7 areas) | `315` | `[16100..16899]` (`[16127..16134]` locked) | `ACTIVE` (`R1–R2 QUALIFIED`, `R3 v1–v2 PARTIAL_NEGATIVE`, decision pending) |
 | **Extra** | `V1, V2, V4, MT, TEO, TE, LIP, 7A, FEF, PFC` (10 areas) | `450` | `[17100..17899]` (`[17127..17134]` locked) | `LOCKED` (awaits Large R1–R8) |
 
 Each cortical area spans `S` (superficial L2/3), `M` (middle L4), and `D` (deep L5/6) layers with `12 E` (3 per cardinal direction `+x, -x, +y, -y`) and `3 PV` interneurons per layer (`E:PV = 4:1`, `dt = 0.1 ms`, `decay = "exp"`). Ephaptic coupling uses a sparse 3D Gaussian kernel (`sigma = 100 µm`, `cutoff = 300 µm`, `normalize = "row"`, `v_rest = -65.0 mV`) with `5000 µm` inter-area spacing along `x`, guaranteeing strictly within-column lateral voltage coupling and zero cross-area ephaptic leakage.
@@ -48,7 +48,7 @@ Each cortical area spans `S` (superficial L2/3), `M` (middle L4), and `D` (deep 
 |---:|---|---|---|---|
 | **R1** | `fixation task` | Zero-shot 7-area closed-loop 2D fixation (`LiteR1Params` frozen, `dt = 0.1 ms`), `alpha = 0` bitwise parity, `V0–V3` | **QUALIFIED (`6/6` PASS, `10/10`, `err=0.4938`, `max_rate=14.79 Hz`, `dt=0.05` OK, `36.2 s`, critic `ACCEPT` 94/100)** | [`SPEC_LARGE_R1_FIXATION.md`](SPEC_LARGE_R1_FIXATION.md) · [`SYNTHESIS_LARGE_R1_FIXATION.md`](SYNTHESIS_LARGE_R1_FIXATION.md) |
 | **R2** | `fixation flash` | Fixation + ascending `60 ms` flash transient `V1→V2→V4→TEO→LIP→FEF→PFC` | **QUALIFIED (`6/6` PASS, `9/9` keys, `10/10`, `t20=[10.8..67.9] ms`, all 6 hops `p_bonf=0.0117`, `78.1 s`, critic `ACCEPT` 96/100)** | [`SPEC_LARGE_R2_FLASH.md`](SPEC_LARGE_R2_FLASH.md) · [`SYNTHESIS_LARGE_R2_FLASH.md`](SYNTHESIS_LARGE_R2_FLASH.md) |
-| **R3** | `fixation longterm habituation` | Continuous `16 s` non-reset `sSTD` habituation & recovery across 7 areas | `PARTIAL_NEGATIVE` (`v1`, `n=10`, `5/6` top-level / `7/9` keys PASS; `LR3-G4` / `LR3-G4b` power miss on `V1, V4, LIP, PFC`, `Full−C0 = +2.56..+3.68 Hz`) | [`SPEC_LARGE_R3_LTHAB.md`](SPEC_LARGE_R3_LTHAB.md) · [`SYNTHESIS_LARGE_R3_LTHAB.md`](SYNTHESIS_LARGE_R3_LTHAB.md) |
+| **R3** | `fixation longterm habituation` | Continuous `16 s` non-reset `sSTD` habituation & recovery across 7 areas | `PARTIAL_NEGATIVE` (`v2`, `n=20`, `4/6` top-level / `5/9` keys PASS: `total_aborts=2`, `FEF/PFC 17/20`, `FEF Full−C0=+1.65 Hz p=0.1168`; `v1` preserved) | [`SPEC_LARGE_R3_LTHAB_V2.md`](SPEC_LARGE_R3_LTHAB_V2.md) · [`SYNTHESIS_LARGE_R3_LTHAB_V2.md`](SYNTHESIS_LARGE_R3_LTHAB_V2.md) · [`SYNTHESIS_LARGE_R3_LTHAB.md`](SYNTHESIS_LARGE_R3_LTHAB.md) |
 
 ## 5. Shared Invariants
 
