@@ -38,7 +38,7 @@ The base circuit of LANSA P22 (1.75 mm, dendrites that end at the pia), time ste
 
 - State `stim`, the constant current of M3b (65 pA to `M_E`, 35.75 pA to `S_E`, 22.75 pA to `M_PV`) throughout. 9 s per run, the first discarded: 8 windows of 1 s with 3 tapers, K = 24.
 - Base: external input calibrated without stimulus as in P25 (8 iterations), then run with stimulus. Its rates there are the goal of the other arms of the same seed.
-- Other arms: starting from the base input, 10 iterations with the stimulus on, 3 s scored per iteration, the input of every population multiplied by ((goal + 1) / (rate + 1))^0.35; the iteration with the smallest largest relative error over E and PV cells of the three layers is used.
+- Other arms: starting from the base input, 10 iterations with the stimulus on, 3 s scored per iteration, the input of every population multiplied by ((goal + 1) / (rate + 1))^0.35 (an input of zero whose population is too slow is set to 60 Hz); the iteration with the smallest largest relative error over E and PV cells of the three layers is used.
 - The base is also run without stimulus, only to repeat the comparison of rest and stimulus of the paper's first section.
 - Matched rates: two arms are matched if the means over seeds of the rates of `S_E`, `S_PV`, `M_E`, `M_PV`, `D_E` and `D_PV` (survivors) differ by at most 5%. A rule below that uses arms that are not matched gives "not at matched rates" instead of a verdict. Rates and external input of every arm are reported.
 
@@ -48,14 +48,17 @@ Spikes in 1 ms bins, 30 to 90 Hz, superficial layer. With $E_k$ and $P_k$ the ta
 
 | name | definition |
 |---|---|
-| `coh` (scored) | magnitude-squared coherence of the summed spikes of all `S_E` cells and of 31 `S_PV` cells in every arm: the survivors at N = 1/2, the mean over 32 random draws of 31 cells at N = 1. Corrected at each frequency for its floor, (K C - 1)/(K - 1), then averaged over the band. A small bias of about -C(1 - C)/(K - 1) stays (0.007 at C = 0.2) |
-| `pair` (scored) | mean squared coherency per pair of one E and one PV cell: $\big(\lvert\sum_k c_k\rvert^2 - \sum_k \lvert c_k\rvert^2\big) / \big(K(K-1)\, S_E S_P\big)$ with $c_k = E_k P_k^*$ and $S_E$, $S_P$ the mean power spectra of single cells; numerator and denominator averaged over the band. The numerator uses only products of different windows, so it has no floor and its expected value does not depend on the number of cells |
-| `coh_all`, `coh_raw` | the measure of M3b; `coh` without the floor correction. For comparison |
+| `coh` (scored) | magnitude-squared coherence of the summed spikes of all `S_E` cells and of 31 `S_PV` cells in every arm: the survivors at N = 1/2, the mean over 32 random draws of 31 cells at N = 1. The squared cross-spectrum is estimated without a floor (below), divided at each frequency by the two power spectra and averaged over the band |
+| `pair` (scored) | squared cross-spectrum of the mean E and the mean PV cell (without a floor), divided by the product of the mean power spectra of single cells; numerator and denominator averaged over the band. It is the squared mean coherency of E-PV pairs (pairs of opposite phase cancel), and its expected value does not depend on the number of cells |
+| `coh_all`, `coh_raw` | the measure of M3b, from all PV cells; the same with 31 cells. Both with their floor. For comparison |
 | `coh_thin`, `pair_thin` | `coh` and `pair` after random thinning of the spikes of each population to its lowest rate among the arms of the seed |
 | `null` | `coh` and `pair` with the E windows paired with the PV windows of the next second |
 | `pair_EE`, `pair_PP` | mean coherency of two different cells of one population, own terms left out, on 31 cells for PV |
-| `slope_gm`, `slope_ab`, `slope` | depth slopes in log10 units per thickness of gamma power (40 to 100 Hz), of alpha/beta power (10 to 30 Hz) and of their difference (alpha/beta minus gamma), as in LANSA P30; depth runs downward, so a more negative `slope_gm` means more superficial gamma. Media uniform and csf, references none, pia and shank (six views), line and point source; for the network and for the summed power of single cells |
+| `slope_gm`, `slope_ab`, `slope` | depth slopes in log10 units per thickness of gamma power (40 to 100 Hz), of alpha/beta power (10 to 30 Hz) and of their difference (alpha/beta minus gamma), as in LANSA P30; depth runs downward, so a negative `slope_gm` means superficial gamma; "flatter" in M4-4 is meant for a base slope below zero, which is reported. Media uniform and csf, references none, pia and shank (six views), line and point source; for the network and for the summed power of single cells |
 | `gamma_pv` | log10 of the mean 30 to 90 Hz power in the superficial layer of the potential made by the PV currents alone, csf/none, line source |
+
+Without a floor: with $c_w$ the mean over the three tapers of $E P^*$ in window w = 1 to 8, the squared cross-spectrum is $\big(\lvert\sum_w c_w\rvert^2 - \sum_w \lvert c_w\rvert^2\big)/(8 \cdot 7)$. It uses products of different windows only. Tapers of one window are not
+treated as independent, because for a spectrum that is not flat they are not.
 
 ## Contrasts
 
@@ -78,7 +81,7 @@ Mean of 10 seeds with 95% and 90% t intervals (9 degrees of freedom). The unit i
 
 ## Rules
 
-Where a rule needs several results together, its p is the largest of theirs. M4-1, M4-2 and M4-5 form one Holm family of three.
+Where a rule needs several results together, its p is the largest of theirs. M4-1, M4-2 and M4-5 form one Holm family of three. A test whose signs do not fit its rule, or whose arms are not at matched rates, counts in its family with p = 1.
 
 | id | question | rule |
 |---|---|---|
@@ -93,7 +96,7 @@ A verdict of M4-1, M4-2 or M4-5 must also hold, with the same signs and 95% inte
 
 What the paper will say:
 
-- "Dissociated", in a view: M4-3 is "kept", M4-4 is not "not shown" and M4-5 is "lower". The title and main claim stay only if this holds in csf/none and in uniform/pia, and they then speak of compensated loss of superficial PV cells, not of PV deficits in general. The views in which it holds are named. Otherwise the title changes to what was found.
+- "Dissociated", in a view: M4-3 is "kept" or "kept and changed" (then the size of the change is given), M4-4 is not "not shown" and M4-5 is "lower". The title and main claim stay only if this holds in csf/none and in uniform/pia, and they then speak of compensated loss of superficial PV cells, not of PV deficits in general. The views in which it holds are named. Otherwise the title changes to what was found.
 - An interaction is written only if M4-2 says so. If `coh` and `pair` differ in sign or only one interval excludes zero, the paper says that the result depends on the measure.
 - `coh_all`, `coh_raw` and `coh` are shown side by side to say how much of the old effect came from counting fewer cells and from the floor.
 - M4-4 "not shown" in a view: the paper says that the profile does not depend detectably on PV efficacy there. M4-6: only pairs "told apart" are called separable, with the observables named.
@@ -105,7 +108,7 @@ No seed is repeated, dropped or added after its scores are seen. Smoke runs use 
 
 ## Checks before the first scored run
 
-- `coh` and `pair` on synthetic spikes: independent cells, and populations that are correlated within but not between them, give 0 within error for 31 and 63 cells; a common rate modulation gives the same `pair` for 31 and 63 cells and the same `coh` with 31 of 63 drawn cells; `coh_all` differs between 31 and 63 cells in the same data.
+- `coh` and `pair` on synthetic spikes: independent cells, and populations that are correlated within but not between them, with flat and with sloped spectra, give 0 within error for 31 and 63 cells; a common rate modulation gives the same `pair` for 31 and 63 cells and the same `coh` with 31 of 63 drawn cells; `coh_all` differs between 31 and 63 cells in the same data.
 - The contrasts I_g and I_c are zero for the forms in the table above, and each is not zero for the other's form.
 - With $N = 1$, $g = 1$ the circuit is bit for bit the base circuit of P22. Silenced cells have no connection with weight and no counted spike. The number of changed connections per arm is stored.
 - The rules give each of their outcomes on made-up tables.

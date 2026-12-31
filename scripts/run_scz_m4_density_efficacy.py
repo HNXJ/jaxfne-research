@@ -141,7 +141,7 @@ def calibrate(sp, alive, start, goal, n_iter):
         found = rates(simulate(sp, alive, hz, 9100 + it, CAL_MS + 500, True)[0][500:], sp, alive)
         if best is None or worst(found, goal) < best[0]:
             best = (worst(found, goal), dict(hz))
-        hz = {p: float(np.clip(v * ((goal[p] + 1) / (found[p] + 1)) ** CAL_POWER, 0, 6000)) for p, v in hz.items()}
+        hz = {p: 60.0 if v == 0 and found[p] < goal[p] else float(np.clip(v * ((goal[p] + 1) / (found[p] + 1)) ** CAL_POWER, 0, 6000)) for p, v in hz.items()}
     return best[1], best[0]
 
 
@@ -159,11 +159,16 @@ def coherence(e, p):
     return np.abs((e * p.conj()).sum(axis=0)) ** 2 / ((np.abs(e) ** 2).sum(axis=0) * (np.abs(p) ** 2).sum(axis=0))
 
 
+def cross_squared(e, p):
+    """Squared cross-spectrum per frequency of two signals [K, F] from products of different windows only, so without a floor."""
+    c = (e * p.conj()).reshape(TAPERS.shape[0], -1, e.shape[1]).mean(axis=0)  # tapers of one window are not independent
+    n = c.shape[0]
+    return (np.abs(c.sum(axis=0)) ** 2 - (np.abs(c) ** 2).sum(axis=0)) / (n * (n - 1))
+
+
 def pair(e, p):
-    """Squared coherency of one cell of each population without a floor; `e`, `p` [K, F, cell]."""
-    k = e.shape[0]
-    c = e.mean(axis=2) * p.mean(axis=2).conj()
-    top = (np.abs(c.sum(axis=0)) ** 2 - (np.abs(c) ** 2).sum(axis=0)) / (k * (k - 1))
+    """Squared coherency of the mean cells, relative to the power of single cells; `e`, `p` [K, F, cell]."""
+    top = cross_squared(e.mean(axis=2), p.mean(axis=2))
     return float(top.mean() / ((np.abs(e) ** 2).mean(axis=(0, 2)) * (np.abs(p) ** 2).mean(axis=(0, 2))).mean())
 
 
@@ -182,9 +187,10 @@ def draws(n, size, seed):
 
 def measures(e, p, size, seed):
     """`coh`, `coh_raw`, `coh_all` and `pair` of the spectra of the E and the PV cells."""
-    k, total = e.shape[0], e.sum(axis=2)
-    raw = np.mean([coherence(total, p[:, :, d].sum(axis=2)) for d in draws(p.shape[2], size, seed)], axis=0)
-    return {"coh": float(((k * raw - 1) / (k - 1)).mean()), "coh_raw": float(raw.mean()), "coh_all": float(coherence(total, p.sum(axis=2)).mean()), "pair": pair(e, p)}
+    total, some = e.sum(axis=2), [p[:, :, d].sum(axis=2) for d in draws(p.shape[2], size, seed)]
+    power = (np.abs(total) ** 2).mean(axis=0)
+    coh = np.mean([cross_squared(total, x) / (power * (np.abs(x) ** 2).mean(axis=0)) for x in some])
+    return {"coh": float(coh), "coh_raw": float(np.mean([coherence(total, x) for x in some])), "coh_all": float(coherence(total, p.sum(axis=2)).mean()), "pair": pair(e, p)}
 
 
 def thin(spikes, keep, rng):
@@ -196,7 +202,7 @@ def spike_scores(spikes, low, size, seed):
     e, p = (spectra(s) for s in spikes)
     out = measures(e, p, size, seed)
     step = np.arange(e.shape[0]).reshape(TAPERS.shape[0], -1)  # taper x window
-    null = measures(e, p[np.roll(step, 1, axis=1).ravel()], size, seed)
+    null = measures(e, p[np.roll(step, -1, axis=1).ravel()], size, seed)
     rng = np.random.default_rng(25_000_000 + seed)
     thinned = [spectra(thin(s, r / max(s.mean() * 1000, 1e-9), rng)) for s, r in zip(spikes, low, strict=True)]
     slim = measures(*thinned, size, seed)
@@ -241,6 +247,7 @@ def run_seed(seed, smoke):
 
     def record(name, sp, alive, hz, on, **row):
         spikes, cur = simulate(sp, alive, hz, 71000 + seed, n_ms, on, currents=True)
+        assert not spikes[:, ~alive].any()
         spikes = spikes[DISCARD:]
         field, maps, gamma_pv = field_scores(sp, cur, seed)
         cells[name] = [spikes[:, sl][:, alive[sl]] for sl in (sp["pop_slices"]["S_E"], sp["pop_slices"]["S_PV"])]
@@ -319,7 +326,7 @@ def analyse(runs):
     rate = {a: {p: float(vals(a, "rates_hz", p).mean()) for p in runs[0]["arms"][a]["rates_hz"]} for a in names}
 
     def matched(*arms):
-        return all(abs(rate[a][p] / rate[b][p] - 1) <= RATE_LIMIT for a, b in itertools.combinations(arms, 2) for p in MATCHED)
+        return all(max(rate[a][p] for a in arms) <= (1 + RATE_LIMIT) * min(rate[a][p] for a in arms) for p in MATCHED)
 
     def at(view, op, k):
         m, ref = view.split("/")
@@ -327,24 +334,23 @@ def analyse(runs):
 
     # M4-1, M4-2, M4-5: every part has to hold, so the largest p counts
     parts = {"M4-1": ("D",), "M4-2": ("I_g", "I_c"), "M4-5": ("R",)}
-    p_joint = {m: max(est[o][c]["p"] for o in ("coh", "pair") for c in cs) for m, cs in parts.items()}
+    signs = {m: [side(est["coh"][c], est["pair"][c]) for c in cs] for m, cs in parts.items()}
+    failed = {m: not matched(*USES[m]) or 0 in s or m == "M4-5" and s[0] > 0 for m, s in signs.items()}  # counts with p = 1
+    p_joint = {m: 1.0 if failed[m] else max(est[o][c]["p"] for o in ("coh", "pair") for c in cs) for m, cs in parts.items()}
     p_joint = dict(zip(parts, map(float, p22.holm(list(p_joint.values()))), strict=True))
 
     def joint(m):
-        def sides(suffix):
-            return [side(est["coh" + suffix][c], est["pair" + suffix][c]) for c in parts[m]]
-
-        s = sides("")
+        s = signs[m]
         if not matched(*USES[m]):
             return "not at matched rates"
-        if 0 in s or p_joint[m] >= 0.05 or m == "M4-5" and s[0] > 0:
+        if failed[m] or p_joint[m] >= 0.05:
             return "not shown"
-        if sides("_thin") != s:
+        if [side(est["coh_thin"][c], est["pair_thin"][c]) for c in parts[m]] != s:
             return "depends on rates"
         return {"M4-1": "higher" if s[0] > 0 else "lower", "M4-2": "interaction", "M4-5": "lower"}[m]
 
     verdict = {m: joint(m) for m in parts}
-    p_w = {v: max(est[at(v, o, "slope_gm")]["W"]["p"] for o in OPS) for v in VIEWS}
+    p_w = {v: max(est[at(v, o, "slope_gm")]["W"]["p"] for o in OPS) if side(*(est[at(v, o, "slope_gm")]["W"] for o in OPS)) else 1.0 for v in VIEWS}
     p_w = dict(zip(VIEWS, map(float, p22.holm(list(p_w.values()))), strict=True))
 
     def effect(v):
@@ -370,13 +376,13 @@ def analyse(runs):
     for a, b in pairs:
         for k, keys in {"coh": ["coh"], "slope_gm": [at(MAIN_VIEW, o, "slope_gm") for o in OPS], "gamma_pv": ["gamma_pv"]}.items():
             d = [p25.summary(data[x][a] - data[x][b]) for x in keys]
-            tests[a, b, k] = (max(x["p"] for x in d) if side(*d) or len(d) == 1 else 1.0, d)
+            tests[a, b, k] = (max(x["p"] for x in d) if side(*d) and matched(a, b) else 1.0, d)
     p_pair = dict(zip(tests, map(float, p22.holm([p for p, _ in tests.values()])), strict=True))
     verdict["M4-6"] = {f"{a} / {b}": [k for x, y, k in tests if (x, y) == (a, b) and p_pair[x, y, k] < 0.05] or "not told apart" if matched(a, b) else "not at matched rates" for a, b in pairs}
     return {"verdict": verdict, "p_holm": {**p_joint, "M4-4": p_w, "M4-6": {" / ".join(k): v for k, v in p_pair.items()}}, "table": table, "contrast": est,
             "pair_difference": {" / ".join(k): d for k, (_, d) in tests.items()}, "rates_hz": rate,
             "drive_hz": {a: {p: float(vals(a, "drive_hz", p).mean()) for p in runs[0]["arms"][a]["drive_hz"]} for a in names},
-            "changed_connections": {a: [r["arms"][a]["changed"] for r in runs] for a in ARMS}}
+            "per_seed": {k: {a: [r["arms"][a].get(k) for r in runs] for a in ARMS} for k in ("changed", "removed", "calibration_error")}}
 
 
 def collect():

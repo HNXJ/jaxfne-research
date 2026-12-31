@@ -5,6 +5,7 @@ import sys
 
 import numpy as np
 import pytest
+from scipy.signal import lfilter
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
@@ -48,18 +49,28 @@ def population(rng, n, rate, drive):
 def made(case, seed, n_pv=63):
     rng = np.random.default_rng(seed)
     a, b = rng.normal(0, 1.0, (2, 8000))
-    e = population(rng, 400, 5.0, {"none": 0 * a, "within": a, "shared": a}[case])
-    return e, population(rng, n_pv, 15.0, {"none": 0 * a, "within": b, "shared": a}[case])
+    if case == "sloped":  # strong slow rhythm of its own in each population
+        a, b = (1.5 * x / x.std() for x in (lfilter([1], [1, -1.9, 0.95], v) for v in (a, b)))
+    e = population(rng, 400, 5.0, {"none": 0 * a, "within": a, "sloped": a, "shared": a}[case])
+    return e, population(rng, n_pv, 15.0, {"none": 0 * a, "within": b, "sloped": b, "shared": a}[case])
 
 
-@pytest.mark.parametrize("case", ("none", "within"))
+@pytest.mark.parametrize("case", ("none", "within", "sloped"))
 @pytest.mark.parametrize("n", (31, 63))
 def test_without_a_relation_the_measures_are_zero(case, n):
     got = [m4.measures(*(m4.spectra(s) for s in made(case, k, n)), 31, k) for k in range(24)]
     for key in ("coh", "pair"):
         v = np.array([g[key] for g in got])
         assert abs(v.mean()) < 3.5 * v.std(ddof=1) / np.sqrt(v.size), (key, v.mean())
-    assert np.mean([g["coh_raw"] for g in got]) == pytest.approx(1 / 24, rel=0.15)  # the floor that is removed
+    assert np.mean([g["coh_raw"] for g in got]) > 0.85 / 24  # the floor that is removed
+
+
+def test_products_of_tapers_of_one_window_are_left_out():
+    rng = np.random.default_rng(0)
+    e, p = (rng.normal(size=(24, 3)) + 1j * rng.normal(size=(24, 3)) for _ in range(2))
+    c = e * p.conj()
+    want = sum(c[i] * c[j].conj() for i in range(24) for j in range(24) if i % 8 != j % 8).real / (9 * 8 * 7)
+    np.testing.assert_allclose(m4.cross_squared(e, p), want, atol=1e-12)
 
 
 def test_cell_count_changes_only_the_old_measure():
@@ -79,7 +90,9 @@ def test_null_pairs_other_seconds_and_thinning_reaches_the_rate():
     e, p = made("shared", 3)
     out = m4.spike_scores([e, p], [e.mean() * 1000, p.mean() * 500], 31, 3)
     assert abs(out["coh_null"]) < 0.25 * out["coh"] and abs(out["pair_null"]) < 0.25 * out["pair"]
-    assert out["pair_EE"] > 0 and out["pair_PP"] > 0 and out["coh_thin"] < out["coh"]
+    assert out["pair_EE"] > 0 and out["pair_PP"] > 0 and 0 < out["coh_thin"] < out["coh"] and 0 < out["pair_thin"] < out["pair"]
+    twos = m4.thin(np.full((4000, 5), 2, dtype=np.uint8), 0.5, np.random.default_rng(0))
+    assert set(np.unique(twos)) == {0, 1, 2} and twos.mean() == pytest.approx(1, rel=0.05) and np.array_equal(m4.thin(p, 1.7, np.random.default_rng(0)), p)
     assert m4.thin(p, 0.5, np.random.default_rng(0)).mean() == pytest.approx(p.mean() / 2, rel=0.05)
 
 
@@ -98,7 +111,12 @@ def test_each_interaction_contrast_is_blind_to_its_own_form_only():
     assert m4.contrasts(arms_from(lambda n, g: g))["D_fixed_g"][0] == pytest.approx(0) and m4.contrasts(arms_from(lambda n, g: n))["G_fixed_N"][0] == pytest.approx(0)
 
 
-def runs(coh=None, slope=None, thin=1.0, pv_rate=None, gamma=None):
+def test_simple_contrasts_have_the_right_sign():
+    c = m4.contrasts(arms_from(lambda n, g: 10 * n + g))
+    assert {k: float(c[k][0]) for k in ("R", "W", "U", "R_pan")} == {"R": -4.0, "W": -0.5, "U": -5.0, "R_pan": -11.0}
+
+
+def runs(coh=None, slope=None, thin=1.0, pv_rate=None, gamma=None, pair=None, point=None, view=None, pop="S_PV", thin_pair=1.0):
     """Ten made-up seeds; `coh` and `slope` give the shift of an arm from the base."""
     rng, out = np.random.default_rng(1), []
     for seed in m4.SEEDS:
@@ -106,9 +124,9 @@ def runs(coh=None, slope=None, thin=1.0, pv_rate=None, gamma=None):
         for a in (*m4.ARMS, "rest"):
             c, s = 0.2 + (coh or {}).get(a, 0) + rng.normal(0, 0.003), -0.4 + (slope or {}).get(a, 0) + rng.normal(0, 0.004)
             c_thin = 0.2 + thin * (c - 0.2)
-            spikes = {"coh": c, "pair": c / 50, "coh_thin": c_thin, "pair_thin": c_thin / 50}
-            field = {f"{m}/{src}/{o}/{r}": {"slope": 0.1, "slope_ab": -0.3, "slope_gm": s + rng.normal(0, 0.002)} for m in m4.p30.MEDIA for src in ("network", "self") for o in m4.OPS for r in m4.p30.MONTAGES}
-            hz = dict.fromkeys((*m4.MATCHED, "S_SST"), 10.0) | {"S_PV": (pv_rate or {}).get(a, 10.0)}
+            spikes = {"coh": c, "pair": (c + (pair or {}).get(a, 0)) / 50, "coh_thin": c_thin, "pair_thin": (0.2 + thin_pair * (c_thin - 0.2)) / 50}
+            field = {f"{m}/{src}/{o}/{r}": {"slope": 0.1, "slope_ab": -0.3, "slope_gm": s + rng.normal(0, 0.002) + (o == m4.OPS[1]) * (point or {}).get(a, 0) + (f"{m}/{r}" == "uniform/pia") * (view or {}).get(a, 0)} for m in m4.p30.MEDIA for src in ("network", "self") for o in m4.OPS for r in m4.p30.MONTAGES}
+            hz = dict.fromkeys((*m4.MATCHED, "S_SST"), 10.0) | {pop: (pv_rate or {}).get(a, 10.0)}
             arms[a] = {"spikes": spikes, "field": field, "gamma_pv": 1 + (gamma or {}).get(a, 0) + rng.normal(0, 0.01), "rates_hz": hz, "drive_hz": hz, "changed": 0}
         out.append({"seed": seed, "arms": arms})
     return out
@@ -136,6 +154,32 @@ def test_dissociation_needs_every_part():
     assert raised["M4-1"] == "higher" and raised["M4-5"] == "not shown"
 
 
+def test_every_measure_model_and_view_counts():
+    opposite = m4.analyse(runs(LOSS, FLAT, pair={a: 0.1 for a in LOSS}))
+    assert opposite["verdict"]["M4-5"] == opposite["verdict"]["M4-1"] == "not shown" and opposite["p_holm"]["M4-5"] == 1
+    assert m4.analyse(runs(LOSS, FLAT, thin_pair=0.0))["verdict"]["M4-5"] == "depends on rates"
+    models = m4.analyse(runs(LOSS, FLAT, point={"N1_g05": -0.3}))
+    assert set(models["verdict"]["M4-4"].values()) == {"not shown"} and set(models["p_holm"]["M4-4"].values()) == {1.0}
+    assert set(m4.analyse(runs(LOSS, FLAT, point={"N05_g2": 0.15}))["verdict"]["M4-3"].values()) == {"not settled"}
+    one = m4.analyse(runs(LOSS, FLAT, view={"N05_g2": 0.12}))["verdict"]
+    assert one["dissociated"]["csf/none"] and not one["dissociated"]["uniform/pia"] and not one["title stays"]
+    steep = m4.analyse(runs(LOSS, {"N1_g05": -0.15}))["verdict"]
+    assert set(steep["M4-3"].values()) == {"kept"} and steep["title stays"]
+    assert set(m4.analyse(runs(LOSS, {"N1_g05": -0.15, "N05_g2": -0.12}))["verdict"]["M4-3"].values()) == {"changed"}
+
+
+def test_a_test_with_the_wrong_sign_does_not_help_the_others():
+    up = m4.analyse(runs({"N05_g2": 0.05}, FLAT))["p_holm"]
+    assert up["M4-5"] == 1.0
+    assert m4.analyse(runs(LOSS, FLAT, pv_rate={"N1_g05": 11.0}))["p_holm"]["M4-1"] == 1.0
+
+
+@pytest.mark.parametrize("pop", m4.MATCHED)
+def test_every_population_has_to_be_matched(pop):
+    for x in (9.5, 10.51):
+        assert m4.analyse(runs(LOSS, FLAT, pv_rate={"N05_g2": x}, pop=pop))["verdict"]["M4-5"] == "not at matched rates"
+
+
 def test_rates_can_stop_or_qualify_a_verdict():
     off = m4.analyse(runs(LOSS, FLAT, pv_rate={"N05_g2": 10.6}))["verdict"]
     assert off["M4-1"] == off["M4-5"] == off["M4-2"] == "not at matched rates" and set(off["M4-3"].values()) == {"not at matched rates"}
@@ -157,6 +201,8 @@ def test_deficits_are_told_apart_only_by_what_differs():
     v = m4.analyse(runs({"drive_half": -0.05}, None, gamma={"N1_g05": -0.5}))["verdict"]["M4-6"]
     assert v["N1_g05 / N05_g2"] == ["gamma_pv"] and v["N05_g2 / drive_half"] == ["coh"] and v["N05_g2 / sst_half"] == "not told apart"
     assert v["N1_g05 / drive_half"] == ["coh", "gamma_pv"]
+    v = m4.analyse(runs(None, {"sst_half": 0.1}, pv_rate={"N1_g05": 11.0}))["verdict"]["M4-6"]
+    assert v["N05_g2 / sst_half"] == ["slope_gm"] and v["N1_g05 / sst_half"] == "not at matched rates"
 
 
 def test_runs_are_not_changed_by_the_analysis():
