@@ -9,15 +9,19 @@ from jomission.omission_techtree.adexeph_tfne import (
     validate_techtree_seeds,
     verify_alpha0_bitwise_parity,
 )
+from jomission.omission_techtree.large_r3_lthab import LARGE_R3_AREA_LAG_STEPS
 from jomission.omission_techtree.large_r4_glo import (
     LARGE_R4_DEV_SEEDS_10,
     LARGE_R4_PARAMS,
+    LARGE_R4_V2_DEV_SEEDS_10,
+    LARGE_R4_V2_E_LAG_STEPS,
     generate_large_r4_v0_to_v3_figures,
+    run_large_glo_trial,
     run_large_r4_qualification,
 )
 from jomission.omission_techtree.lite_r1_fixation import LiteR1Params
 from jomission.omission_techtree.lite_r3_lthab import LiteR3Params
-from jomission.omission_techtree.lite_r4_glo import GLO_COND_NAMES, LiteR4Params
+from jomission.omission_techtree.lite_r4_glo import GLO_COND_NAMES, LiteR4Params, run_adexeph_glo_trial
 from jomission.omission_techtree.mid_r3_lthab import verify_mid_sstd_wscale1_parity
 
 
@@ -54,6 +58,40 @@ def test_large_r4_seeds_and_params() -> None:
             assert getattr(LARGE_R4_PARAMS.r3.r1, r1_field) == getattr(base.r3.r1, r1_field)
 
 
+def test_large_r4_v2_seeds_and_single_delta() -> None:
+    assert LARGE_R4_V2_DEV_SEEDS_10 == list(range(16361, 16371))
+    assert validate_techtree_seeds(LARGE_R4_V2_DEV_SEEDS_10, tier="large") == LARGE_R4_V2_DEV_SEEDS_10
+    v2 = set(LARGE_R4_V2_DEV_SEEDS_10)
+    used_or_reserved = (
+        set(range(16101, 16121))  # R1, R2
+        | set(range(16127, 16135))  # locked confirmatory
+        | set(range(16135, 16139))  # diagnostic
+        | set(range(16141, 16201))  # R3 v1, R4 v1, R3 v2, R3 v3
+        | set(range(16201, 16301))  # reserved R5-R8
+        | set(range(16301, 16361))  # R3 v4, R3 v5, R3 v6
+    )
+    assert v2.isdisjoint(used_or_reserved)
+    assert LARGE_R4_V2_E_LAG_STEPS == LARGE_R3_AREA_LAG_STEPS["PFC"] == 3
+    p = LARGE_R4_PARAMS
+    assert p.probe_p4_step + LARGE_R4_V2_E_LAG_STEPS + p.evoked_window_steps <= p.n_active_steps
+
+
+def test_run_large_glo_trial_e_lag0_parity() -> None:
+    net = build_adexeph_network("lite")
+    p = LiteR4Params()
+    r_ref = run_adexeph_glo_trial(net, seed=14151, hab_pattern="AAAA", probe_pattern="AAAB", params=p)
+    r_got = run_large_glo_trial(net, seed=14151, hab_pattern="AAAA", probe_pattern="AAAB", params=p, e_lag_steps=0)
+    assert r_got["mean_active_error"] == r_ref["mean_active_error"]
+    assert r_got["ev_p4_hz"] == r_ref["ev_p4_hz"]
+    assert r_got["yhat_p4"] == r_ref["yhat_p4"]
+    assert r_got["e_p4_mean"] == r_ref["e_p4_mean"]
+    assert r_got["e_p4_mean_unshifted"] == r_got["e_p4_mean"]
+    with pytest.raises(ValueError):
+        run_large_glo_trial(net, seed=14151, params=p, e_lag_steps=-1)
+    with pytest.raises(ValueError):
+        run_large_glo_trial(net, seed=14151, params=p, e_lag_steps=20)
+
+
 def test_large_r4_auth_guard() -> None:
     with pytest.raises(PermissionError):
         run_large_r4_qualification(owner_authorized_large_r4=False)
@@ -71,7 +109,8 @@ def test_large_r4_network_parity() -> None:
     assert p1["passed"] is True
 
 
-def test_large_r4_plotter_contract(tmp_path) -> None:
+@pytest.mark.parametrize("fig_prefix", ["large_r4", "large_r4_v2"])
+def test_large_r4_plotter_contract(tmp_path, fig_prefix: str) -> None:
     net = build_adexeph_network("large")
     areas = list(net.areas)
     spont = {
@@ -109,8 +148,9 @@ def test_large_r4_plotter_contract(tmp_path) -> None:
         }
 
     receipt = {
-        "seeds": [16151, 16160],
+        "seeds": [16361, 16370] if fig_prefix.endswith("v2") else [16151, 16160],
         "passed": True,
+        "params": {"e_lag_steps": 3} if fig_prefix.endswith("v2") else {"e_lag_steps": 0},
         "arms": {
             "full": _mk_arm(1.4, 3.0),
             "no_std": _mk_arm(0.0, 2.5),
@@ -126,9 +166,9 @@ def test_large_r4_plotter_contract(tmp_path) -> None:
         spont,
         tr,
         tr,
-        fig_prefix="large_r4",
+        fig_prefix=fig_prefix,
     )
     assert set(paths.keys()) == {"V0", "V1", "V2", "V3"}
     for k, rel in paths.items():
-        assert rel.startswith("docs/subprojects/omission-techtree/figures/large_r4_")
+        assert rel.startswith(f"docs/subprojects/omission-techtree/figures/{fig_prefix}_")
         assert (tmp_path / rel).is_file(), f"missing {k}: {rel}"

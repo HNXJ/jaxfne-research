@@ -2,10 +2,13 @@
 
 Additive module preserving Lite R1-R8, Mid R1-R8, and Large R1-R3 verbatim. Reuses frozen GLO/sSTD
 parameters inside ``LiteR4Params`` on top of ``Large R3 v6``'s qualified delayed-loop damping
-(``r1.motor_gain=0.30``), tier-safe ``run_adexeph_glo_trial``, and exact ``R4-G1..R4-G6`` gates
-under ``LR4-G1..LR4-G6`` with ``jaxfne==0.5.20`` persistent XLA caching in main and spawn workers,
-balanced per-(seed, arm) spawn dispatch, explicit authorization guard, receipt-before-plot persistence,
-``passed``-before-``V3`` rendering, and 7-area V0-V3 Okabe-Ito figures.
+(``r1.motor_gain=0.30``), tier-safe ``run_adexeph_glo_trial`` (with additive ``run_large_glo_trial``
+supporting ``v2`` single readout-alignment delta ``LARGE_R4_V2_E_LAG_STEPS = 3``, i.e. ``60 ms =
+LARGE_R3_AREA_LAG_STEPS["PFC"]`` over the unchanged 8-step / ``160 ms`` window with zero model
+parameter changes), and exact ``R4-G1..R4-G6`` gates under ``LR4-G1..LR4-G6`` with ``jaxfne==0.5.20``
+persistent XLA caching in main and spawn workers, balanced per-(seed, arm) spawn dispatch, explicit
+authorization guard, receipt-before-plot persistence, ``passed``-before-``V3`` rendering, and 7-area
+V0-V3 Okabe-Ito figures.
 
 Author: HN
 """
@@ -13,6 +16,7 @@ from __future__ import annotations
 
 import concurrent.futures
 import json
+import math
 import multiprocessing
 import os
 import time
@@ -21,8 +25,10 @@ from typing import Any
 
 import numpy as np
 
+from jomission.fixation_boat.env import FixationBoatConfig, FixationBoatEnv, TrialState
 from jomission.harness.compile_cache import enable_xla_cache
 from jomission.omission_techtree.adexeph_tfne import (
+    N_CHANNELS,
     AdexEphNetwork,
     build_adexeph_network,
     validate_techtree_seeds,
@@ -36,6 +42,9 @@ from jomission.omission_techtree.lite_r1_fixation import (
     OI_SKY,
     OI_VERMILION,
     LiteR1Params,
+    _exact_sign_flip_p,
+    _mean_pairwise_corr,
+    _start_pos_from_seed,
     _summary_stats,
     run_spontaneous_1s,
 )
@@ -44,22 +53,346 @@ from jomission.omission_techtree.lite_r4_glo import (
     GLO_COND_NAMES,
     GLO_CONDITIONS,
     LiteR4Params,
+    _get_cached_stepper,
     _metric_go_mean,
     _metric_lo_mean,
     _paired_diff_vec,
     _rel_fig_path,
     _summarize_glo_arm,
-    run_adexeph_glo_trial,
+    build_glo_schedule,
 )
 from jomission.omission_techtree.mid_r3_lthab import verify_mid_sstd_wscale1_parity
 
 LARGE_R4_DEV_SEEDS_10: list[int] = list(range(16151, 16161))
+LARGE_R4_V2_DEV_SEEDS_10: list[int] = list(range(16361, 16371))
 LARGE_R4_PARAMS: LiteR4Params = LiteR4Params(r3=LiteR3Params(r1=LiteR1Params(motor_gain=0.30)))
+LARGE_R4_V2_E_LAG_STEPS: int = 3
 
 _ARM_KEYS: tuple[str, ...] = ("full", "c0_no_ctx", "no_std", "no_fb", "full_alpha000")
 
 
-def _run_large_r4_task(task: tuple[str, int, str, LiteR4Params]) -> tuple[str, int, str, dict[str, Any]]:
+def run_large_glo_trial(
+    net: AdexEphNetwork,
+    *,
+    seed: int,
+    hab_pattern: str = "AAAA",
+    probe_pattern: str = "AAAA",
+    alpha: float = 0.02,
+    stim_pA: float = 220.0,
+    u_dep: float = 1.20,
+    g_ctx_pA: float = 640.0,
+    g_fb: float = 0.25,
+    params: LiteR4Params = LiteR4Params(),
+    dt_ms_override: float | None = None,
+    record_trace: bool = False,
+    e_lag_steps: int = 0,
+) -> dict[str, Any]:
+    """Exact bitwise replica of ``run_adexeph_glo_trial`` with optional ``e_p4_mean`` lag alignment.
+
+    ``e_lag_steps = 0`` reproduces ``run_adexeph_glo_trial`` exactly. Setting ``e_lag_steps = 3``
+    shifts only the 8-step (``160 ms``) ``e_p4_mean`` readout window to ``[60, 220) ms`` while
+    also recording ``e_p4_mean_unshifted`` (``[0, 160) ms``) for transparency.
+    """
+    import jax.numpy as jnp
+
+    e_lag = int(e_lag_steps)
+    p4 = params.probe_p4_step
+    n_active = params.n_active_steps
+    ev_end = p4 + params.evoked_window_steps
+    e_start = p4 + e_lag
+    e_end = e_start + params.evoked_window_steps
+    if e_lag < 0 or e_end > n_active:
+        raise ValueError(
+            f"Invalid e_lag_steps={e_lag}: requires 0 <= lag and p4+lag+window={e_end} <= n_active={n_active}."
+        )
+
+    r1 = params.r3.r1
+    r3 = params.r3
+    dt_ctrl = r1.dt_ctrl_s
+    dt_ms = float(dt_ms_override if dt_ms_override is not None else r1.dt_ms)
+    substeps = int(round((dt_ctrl * 1000.0) / dt_ms))
+    ext_lam = (r1.bg_rate_hz * 1e-3) * dt_ms
+    alpha_filt = math.exp(-dt_ctrl / r1.tau_readout_s)
+    alpha_fast = math.exp(-dt_ctrl / r3.tau_fast_s)
+    alpha_rec = math.exp(-dt_ctrl / r3.tau_rec_s)
+    a_rctx = math.exp(-dt_ctrl / params.tau_r_ctx_s)
+    a_rep = math.exp(-dt_ctrl / params.tau_rep_s)
+    a_T = math.exp(-dt_ctrl / params.tau_T_s)
+
+    cfg = FixationBoatConfig(
+        dt_s=dt_ctrl,
+        beta=0.5,
+        bound=10.0,
+        acq_radius=1.0,
+        iti_ms=r1.iti_ms,
+        active_duration_s=params.active_duration_s,
+        case="case2",
+        start_iti=True,
+    )
+    env = FixationBoatEnv(cfg)
+    obs = env.reset(_start_pos_from_seed(int(seed), r1.start_radius))
+    prev_obs = np.zeros(4, dtype=np.float64)
+    prev_state = env.state
+
+    init_fn, step_fn = _get_cached_stepper(
+        net, n_steps=substeps, dt_ms=dt_ms, alpha=alpha, ext_lambda=ext_lam, ext_weight_nS=r1.bg_weight_nS
+    )
+    state = init_fn(int(seed))
+
+    v1_m_masks = [net.pool_mask("V1", "M", exc=True, channel=ch) for ch in range(N_CHANNELS)]
+    v1_m_a = v1_m_masks[0] | v1_m_masks[1]
+    v1_m_b = v1_m_masks[2] | v1_m_masks[3]
+    pfc_d_masks = [net.pool_mask("PFC", "D", exc=True, channel=ch) for ch in range(N_CHANNELS)]
+    pfc_m_a = net.pool_mask("PFC", "M", exc=True, channel=0) | net.pool_mask("PFC", "M", exc=True, channel=1)
+    pfc_m_b = net.pool_mask("PFC", "M", exc=True, channel=2) | net.pool_mask("PFC", "M", exc=True, channel=3)
+    pfc_s_a = net.pool_mask("PFC", "S", exc=True, channel=0) | net.pool_mask("PFC", "S", exc=True, channel=1)
+    pfc_s_b = net.pool_mask("PFC", "S", exc=True, channel=2) | net.pool_mask("PFC", "S", exc=True, channel=3)
+    v4_s_a = net.pool_mask("V4", "S", exc=True, channel=0) | net.pool_mask("V4", "S", exc=True, channel=1)
+    v4_s_b = net.pool_mask("V4", "S", exc=True, channel=2) | net.pool_mask("V4", "S", exc=True, channel=3)
+
+    exc_mask = net.is_exc
+    area_e_masks = [net.pool_mask(a, exc=True) for a in net.areas]
+    area_pv_masks = [net.pool_mask(a, exc=False) for a in net.areas]
+    n_e_per_area = [int(np.sum(m)) for m in area_e_masks]
+    n_pv_per_area = [int(np.sum(m)) for m in area_pv_masks]
+
+    edge_pre = net.edge_pre
+    ee_edge_mask = exc_mask[edge_pre] & exc_mask[net.edge_post]
+    ones_w = np.ones(int(edge_pre.size), dtype=np.float32)
+    base_i_ext = np.where(exc_mask, r1.i_bg_e_pA, r1.i_bg_pv_pA).astype(np.float32)
+
+    r_filt = np.zeros(N_CHANNELS, dtype=np.float64)
+    r_fast = np.zeros(net.n_neurons, dtype=np.float64)
+    x_syn = np.ones(net.n_neurons, dtype=np.float64)
+    r_pfc_f = np.zeros(2, dtype=np.float64)
+    y_env = np.zeros(2, dtype=np.float64)
+    c_rep = np.zeros(2, dtype=np.float64)
+    onset_buf = [np.zeros(2, dtype=np.float64) for _ in range(params.onset_lag_steps)]
+    T_mat = np.zeros((2, 2), dtype=np.float64)
+    e_prev = np.zeros(2, dtype=np.float64)
+
+    sched = build_glo_schedule(params, hab_pattern, probe_pattern) if stim_pA != 0.0 else {}
+    max_ctrl_steps = int(round(params.max_total_s / dt_ctrl))
+
+    active_rates_e = np.full((n_active, len(net.areas)), np.nan, dtype=np.float64)
+    active_rates_pv = np.full((n_active, len(net.areas)), np.nan, dtype=np.float64)
+    active_seen = np.zeros(n_active, dtype=bool)
+    yhat_trace = np.full((n_active, 2), np.nan, dtype=np.float64)
+    e_trace = np.full((n_active, 2), np.nan, dtype=np.float64)
+    phi_trace = np.full((n_active, 2), np.nan, dtype=np.float64)
+
+    total_spikes = np.zeros(net.n_neurons, dtype=np.float64)
+    v_samples: list[np.ndarray] = []
+    spike_chunks_10ms: list[np.ndarray] = []
+    traj_r: list[float] = []
+    traj_yhat: list[list[float]] = []
+    traj_t_mat: list[list[float]] = []
+    active_r: list[float] = []
+    x_min_seen = 1.0
+    x_max_seen = 1.0
+    yhat_min_seen = 0.0
+    yhat_max_seen = 0.0
+    all_finite = True
+    completed = False
+    n_steps_run = 0
+
+    for _ in range(max_ctrl_steps):
+        n_steps_run += 1
+        cur_state = env.state
+        cur_active = int(env.active_counter) if cur_state == TrialState.ACTIVE else -1
+
+        obs_ch = np.array([obs[0], obs[2], obs[1], obs[3]], dtype=np.float64)
+        ex = float(obs_ch[0] - obs_ch[1])
+        ey = float(obs_ch[2] - obs_ch[3])
+        prev_ex = float(prev_obs[0] - prev_obs[1])
+        prev_ey = float(prev_obs[2] - prev_obs[3])
+        if cur_state == TrialState.ITI or prev_state == TrialState.ITI:
+            dex = 0.0
+            dey = 0.0
+        else:
+            dex = float(np.clip((ex - prev_ex) / dt_ctrl, -r1.d_obs_clip, r1.d_obs_clip))
+            dey = float(np.clip((ey - prev_ey) / dt_ctrl, -r1.d_obs_clip, r1.d_obs_clip))
+        prev_obs = obs_ch.copy()
+        prev_state = cur_state
+
+        i_ext = base_i_ext.copy()
+        if cur_state != TrialState.ITI:
+            u_x = r1.kp_sens_pA * ex + r1.kd_sens_pA * dex
+            u_y = r1.kp_sens_pA * ey + r1.kd_sens_pA * dey
+            drives = (
+                float(np.clip(max(0.0, u_x), 0.0, r1.max_sens_pA)),
+                float(np.clip(max(0.0, -u_x), 0.0, r1.max_sens_pA)),
+                float(np.clip(max(0.0, u_y), 0.0, r1.max_sens_pA)),
+                float(np.clip(max(0.0, -u_y), 0.0, r1.max_sens_pA)),
+            )
+            for ch in range(N_CHANNELS):
+                i_ext[v1_m_masks[ch]] += drives[ch]
+
+        if cur_state == TrialState.ACTIVE and cur_active in sched and stim_pA != 0.0:
+            mask = v1_m_a if sched[cur_active] == "A" else v1_m_b
+            if u_dep != 0.0:
+                i_ext[mask] += x_syn[mask].astype(np.float32) * np.float32(stim_pA)
+            else:
+                i_ext[mask] += np.float32(stim_pA)
+
+        w_scale = np.where(ee_edge_mask, 0.5 + 0.5 * x_syn[edge_pre], 1.0).astype(np.float32) if u_dep != 0.0 else ones_w
+
+        phi = np.clip((c_rep - params.th_rep) / params.th_width, 0.0, 1.0)
+        p_sw_0 = float(T_mat[0, 1])
+        p_st_0 = float(T_mat[0, 0]) * (1.0 - p_sw_0)
+        p_sw_1 = float(T_mat[1, 0])
+        p_st_1 = float(T_mat[1, 1]) * (1.0 - p_sw_1)
+        y_hat = np.clip(
+            np.array([phi[0] * p_st_0 + phi[1] * p_sw_1, phi[1] * p_st_1 + phi[0] * p_sw_0], dtype=np.float64),
+            0.0,
+            1.0,
+        )
+        yhat_min_seen = min(yhat_min_seen, float(np.min(y_hat)))
+        yhat_max_seen = max(yhat_max_seen, float(np.max(y_hat)))
+
+        if g_ctx_pA != 0.0:
+            if e_prev[0] > 0.0:
+                i_ext[pfc_s_a] += np.float32(g_ctx_pA * e_prev[0])
+                if g_fb != 0.0:
+                    i_ext[v4_s_a] += np.float32(g_fb * g_ctx_pA * e_prev[0])
+            if e_prev[1] > 0.0:
+                i_ext[pfc_s_b] += np.float32(g_ctx_pA * e_prev[1])
+                if g_fb != 0.0:
+                    i_ext[v4_s_b] += np.float32(g_fb * g_ctx_pA * e_prev[1])
+
+        if cur_state == TrialState.ACTIVE and 0 <= cur_active < n_active:
+            yhat_trace[cur_active] = y_hat
+            e_trace[cur_active] = e_prev
+            phi_trace[cur_active] = phi
+
+        state, sp_j = step_fn(state, jnp.asarray(i_ext, dtype=jnp.float32), jnp.asarray(w_scale, dtype=jnp.float32))
+        sp = np.asarray(sp_j, dtype=np.float64)
+        v_end = np.asarray(state["V_mV"], dtype=np.float64)
+        if not (np.all(np.isfinite(sp)) and np.all(np.isfinite(v_end)) and np.all(np.isfinite(x_syn)) and np.all(np.isfinite(T_mat))):
+            all_finite = False
+        sp_counts = np.sum(sp, axis=0)
+        total_spikes += sp_counts
+        v_samples.append(v_end)
+
+        r_inst = sp_counts / dt_ctrl
+        r_fast = alpha_fast * r_fast + (1.0 - alpha_fast) * r_inst
+        if u_dep != 0.0:
+            x_syn = np.clip(
+                1.0 - (1.0 - x_syn) * alpha_rec - float(u_dep) * x_syn * dt_ctrl * np.maximum(0.0, r_fast - r3.r_set_hz),
+                r3.x_min,
+                1.0,
+            )
+            x_min_seen = min(x_min_seen, float(np.min(x_syn[exc_mask])))
+            x_max_seen = max(x_max_seen, float(np.max(x_syn[exc_mask])))
+
+        r_pfc_inst = np.array([
+            float(np.sum(sp_counts[pfc_m_a])) / (6.0 * dt_ctrl),
+            float(np.sum(sp_counts[pfc_m_b])) / (6.0 * dt_ctrl),
+        ])
+        r_pfc_f = a_rctx * r_pfc_f + (1.0 - a_rctx) * r_pfc_inst
+        y_obs = np.maximum(0.0, r_pfc_f - params.r_ctx_base_hz)
+        y_tgt = np.clip(y_obs / params.y_norm_hz, 0.0, 1.0)
+        e_prev = np.maximum(0.0, y_tgt - y_hat)
+        if g_ctx_pA != 0.0:
+            T_mat = np.clip(a_T * T_mat + params.eta_T * dt_ctrl * np.outer(phi, y_tgt), 0.0, 1.0)
+        onset = params.onset_gain * np.maximum(0.0, y_tgt - y_env)
+        onset_delayed = onset_buf.pop(0)
+        onset_buf.append(onset)
+        c_rep = a_rep * c_rep + onset_delayed
+        y_env = np.maximum(params.env_decay * y_env, y_tgt)
+
+        if cur_state == TrialState.ACTIVE and 0 <= cur_active < n_active:
+            active_seen[cur_active] = True
+            for ai in range(len(net.areas)):
+                active_rates_e[cur_active, ai] = float(np.sum(sp_counts[area_e_masks[ai]])) / (n_e_per_area[ai] * dt_ctrl)
+                active_rates_pv[cur_active, ai] = float(np.sum(sp_counts[area_pv_masks[ai]])) / (n_pv_per_area[ai] * dt_ctrl)
+
+        if record_trace:
+            sp_10 = np.sum(sp.reshape(2, substeps // 2, net.n_neurons), axis=1)
+            spike_chunks_10ms.append(sp_10)
+            traj_yhat.append([float(y_hat[0]), float(y_hat[1])])
+            traj_t_mat.append([float(T_mat[0, 0]), float(T_mat[0, 1]), float(T_mat[1, 0]), float(T_mat[1, 1])])
+
+        r_pfc = np.array([float(np.sum(sp[:, pfc_d_masks[ch]])) / (3.0 * dt_ctrl) for ch in range(N_CHANNELS)])
+        r_filt = alpha_filt * r_filt + (1.0 - alpha_filt) * r_pfc
+        act = np.zeros(2, dtype=np.float64) if cur_state == TrialState.ITI else -r1.motor_gain * np.array([r_filt[0] - r_filt[1], r_filt[2] - r_filt[3]], dtype=np.float64)
+        obs, info = env.step(act)
+        if record_trace:
+            traj_r.append(float(info["r"]))
+        if info["state"] == TrialState.ACTIVE:
+            active_r.append(float(info["r"]))
+        if info["event"] == "COMPLETED":
+            completed = True
+            break
+
+    dur_s = n_steps_run * dt_ctrl
+    cell_rates = total_spikes / max(1e-9, dur_s)
+    area_rates = {
+        area: {
+            "E": float(np.mean(cell_rates[net.pool_mask(area, exc=True)])),
+            "PV": float(np.mean(cell_rates[net.pool_mask(area, exc=False)])),
+        }
+        for area in net.areas
+    }
+    v_mat = np.stack(v_samples, axis=0)
+    mean_active_err = float(np.mean(active_r)) if active_r else float(math.hypot(float(env.p[0]), float(env.p[1])))
+    pre_start = p4 - params.pre_p4_steps
+
+    res: dict[str, Any] = {
+        "seed": int(seed),
+        "hab_pattern": hab_pattern,
+        "probe_pattern": probe_pattern,
+        "alpha": float(alpha),
+        "stim_pA": float(stim_pA),
+        "u_dep": float(u_dep),
+        "g_ctx_pA": float(g_ctx_pA),
+        "g_fb": float(g_fb),
+        "dt_ms": dt_ms,
+        "e_lag_steps": e_lag,
+        "completed": bool(completed),
+        "n_aborted": int(env.n_aborted),
+        "psth_complete": bool(np.all(active_seen)),
+        "n_ctrl_steps": int(n_steps_run),
+        "duration_s": float(dur_s),
+        "mean_active_error": mean_active_err,
+        "final_radius": float(math.hypot(float(env.p[0]), float(env.p[1]))),
+        "area_rates_hz": area_rates,
+        "max_cell_rate_hz": float(np.max(cell_rates)),
+        "mean_e_rate_hz": float(np.mean(cell_rates[exc_mask])),
+        "mean_pv_rate_hz": float(np.mean(cell_rates[~exc_mask])),
+        "v_pairwise_corr": _mean_pairwise_corr(v_mat),
+        "min_x_syn": float(x_min_seen),
+        "max_x_syn": float(x_max_seen),
+        "min_yhat": float(yhat_min_seen),
+        "max_yhat": float(yhat_max_seen),
+        "all_finite": bool(all_finite),
+        "ev_p4_hz": {a: float(np.mean(active_rates_e[p4:ev_end, ai])) for ai, a in enumerate(net.areas)},
+        "pre_p4_hz": {a: float(np.mean(active_rates_e[pre_start:p4, ai])) for ai, a in enumerate(net.areas)},
+        "yhat_p4": [float(yhat_trace[p4, 0]), float(yhat_trace[p4, 1])],
+        "phi_p4": [float(phi_trace[p4, 0]), float(phi_trace[p4, 1])],
+        "e_p4_mean": [float(np.mean(e_trace[e_start:e_end, 0])), float(np.mean(e_trace[e_start:e_end, 1]))],
+        "e_p4_mean_unshifted": [float(np.mean(e_trace[p4:ev_end, 0])), float(np.mean(e_trace[p4:ev_end, 1]))],
+        "T_final": [[float(T_mat[0, 0]), float(T_mat[0, 1])], [float(T_mat[1, 0]), float(T_mat[1, 1])]],
+    }
+    if stim_pA == 0.0:
+        e_slice = active_rates_e[params.early_base_start_step:params.early_base_end_step]
+        l_slice = active_rates_e[params.late_base_start_step:params.late_base_end_step]
+        pv_e = active_rates_pv[params.early_base_start_step:params.early_base_end_step]
+        pv_l = active_rates_pv[params.late_base_start_step:params.late_base_end_step]
+        res["stationarity_drift_e_hz"] = {a: float(np.mean(l_slice[:, ai]) - np.mean(e_slice[:, ai])) for ai, a in enumerate(net.areas)}
+        res["stationarity_drift_pv_hz"] = {a: float(np.mean(pv_l[:, ai]) - np.mean(pv_e[:, ai])) for ai, a in enumerate(net.areas)}
+    if record_trace:
+        res["active_rates_e"] = active_rates_e
+        res["trace"] = {
+            "spikes_10ms": np.concatenate(spike_chunks_10ms, axis=0),
+            "r": np.asarray(traj_r, dtype=np.float64),
+            "yhat": np.asarray(traj_yhat, dtype=np.float64),
+            "t_mat": np.asarray(traj_t_mat, dtype=np.float64),
+        }
+    return res
+
+
+def _run_large_r4_task(task: tuple[str, int, str, LiteR4Params, int]) -> tuple[str, int, str, dict[str, Any]]:
     """Balanced spawn worker running one (seed, arm) bundle, one no_stim_full, or one dt=0.05 seed."""
     os.environ["JAX_PLATFORMS"] = "cpu"
     os.environ["OPENBLAS_NUM_THREADS"] = "1"
@@ -67,10 +400,10 @@ def _run_large_r4_task(task: tuple[str, int, str, LiteR4Params]) -> tuple[str, i
     os.environ["MKL_NUM_THREADS"] = "1"
     enable_xla_cache()
 
-    kind, seed, arm_name, params = task
+    kind, seed, arm_name, params, e_lag_steps = task
     net = build_adexeph_network("large")
     if kind == "nostim":
-        res = run_adexeph_glo_trial(
+        res = run_large_glo_trial(
             net,
             seed=seed,
             hab_pattern="AAAA",
@@ -81,13 +414,14 @@ def _run_large_r4_task(task: tuple[str, int, str, LiteR4Params]) -> tuple[str, i
             g_ctx_pA=params.g_ctx_pA,
             g_fb=params.g_fb,
             params=params,
+            e_lag_steps=e_lag_steps,
         )
         return kind, int(seed), arm_name, res
 
     if kind == "dt005":
         res_dt: dict[str, Any] = {}
         for cond_name, hab, prb in GLO_CONDITIONS:
-            res_dt[cond_name] = run_adexeph_glo_trial(
+            res_dt[cond_name] = run_large_glo_trial(
                 net,
                 seed=seed,
                 hab_pattern=hab,
@@ -99,6 +433,7 @@ def _run_large_r4_task(task: tuple[str, int, str, LiteR4Params]) -> tuple[str, i
                 g_fb=params.g_fb,
                 params=params,
                 dt_ms_override=0.05,
+                e_lag_steps=e_lag_steps,
             )
         return kind, int(seed), arm_name, res_dt
 
@@ -112,7 +447,7 @@ def _run_large_r4_task(task: tuple[str, int, str, LiteR4Params]) -> tuple[str, i
     alpha, u_dep, g_ctx_pA, g_fb = spec_map[arm_name]
     out: dict[str, Any] = {}
     for cond_name, hab, prb in GLO_CONDITIONS:
-        out[cond_name] = run_adexeph_glo_trial(
+        out[cond_name] = run_large_glo_trial(
             net,
             seed=seed,
             hab_pattern=hab,
@@ -123,6 +458,7 @@ def _run_large_r4_task(task: tuple[str, int, str, LiteR4Params]) -> tuple[str, i
             g_ctx_pA=g_ctx_pA,
             g_fb=g_fb,
             params=params,
+            e_lag_steps=e_lag_steps,
         )
     return kind, int(seed), arm_name, out
 
@@ -191,10 +527,12 @@ def generate_large_r4_v0_to_v3_figures(
         color=OI_VERMILION,
         arrowprops=dict(arrowstyle="->", color=OI_VERMILION, lw=1.2, ls=":", connectionstyle="arc3,rad=0.22"),
     )
+    e_lag_v = int(receipt.get("params", {}).get("e_lag_steps", 0))
+    e_lag_cap = f", e_lag={e_lag_v * 20} ms" if e_lag_v > 0 else ""
     ax0.text(
         0.5 * (area_x[0] + area_x[-1]),
         -0.25,
-        f"sSTD E->E (u_dep={params.r3.u_dep:.2f}, x_min={params.r3.x_min:.2f}, mg={mg_val:.2f}) + PFC(M) Hebbian T[m,n] (g_ctx={params.g_ctx_pA:.0f} pA, g_fb={params.g_fb:.2f}, 0 oracle flags)",
+        f"sSTD E->E (u_dep={params.r3.u_dep:.2f}, x_min={params.r3.x_min:.2f}, mg={mg_val:.2f}{e_lag_cap}) + PFC(M) Hebbian T[m,n] (g_ctx={params.g_ctx_pA:.0f} pA, g_fb={params.g_fb:.2f}, 0 oracle flags)",
         ha="center",
         va="center",
         fontsize=6.8,
@@ -356,7 +694,7 @@ def generate_large_r4_v0_to_v3_figures(
     ax.legend(loc="upper left", fontsize=8, ncol=2, frameon=True)
 
     fig.suptitle(
-        f"V3: Large R4 7-Area GLO Atlas (passed = {receipt['passed']}, mg = {mg_val:.2f}, seeds = {receipt['seeds'][0]}..{receipt['seeds'][-1]})",
+        f"V3: Large R4 7-Area GLO Atlas (passed = {receipt['passed']}, mg = {mg_val:.2f}{e_lag_cap}, seeds = {receipt['seeds'][0]}..{receipt['seeds'][-1]})",
         fontsize=10.8,
         fontweight="bold",
     )
@@ -378,6 +716,8 @@ def run_large_r4_qualification(
     max_workers: int = 8,
     fig_prefix: str = "large_r4",
     parent_commit: str = "bcc35f93",
+    e_lag_steps: int = 0,
+    schema_version: str = "v1",
 ) -> dict[str, Any]:
     """Execute the 10-seed Tier 3 Large R4 continuous non-reset GLO qualification."""
     if not owner_authorized_large_r4:
@@ -397,14 +737,15 @@ def run_large_r4_qualification(
     parity_wscale1 = verify_mid_sstd_wscale1_parity(net, seed=use_seeds[0], dt_ms=params.r3.r1.dt_ms, n_steps=200)
 
     # Balanced per-(seed, arm) spawn dispatch (10*5 + 10 + 2 = 62 tasks)
+    e_lag = int(e_lag_steps)
     dt005_seeds = use_seeds[:2]
-    tasks: list[tuple[str, int, str, LiteR4Params]] = []
+    tasks: list[tuple[str, int, str, LiteR4Params, int]] = []
     for s in use_seeds:
         for arm_name in _ARM_KEYS:
-            tasks.append(("arm", int(s), arm_name, params))
-        tasks.append(("nostim", int(s), "no_stim_full", params))
+            tasks.append(("arm", int(s), arm_name, params, e_lag))
+        tasks.append(("nostim", int(s), "no_stim_full", params, e_lag))
     for s in dt005_seeds:
-        tasks.append(("dt005", int(s), "dt005", params))
+        tasks.append(("dt005", int(s), "dt005", params, e_lag))
 
     bundle_map: dict[int, dict[str, Any]] = {int(s): {"seed": int(s)} for s in use_seeds}
     dt005_map: dict[int, dict[str, Any]] = {}
@@ -508,7 +849,7 @@ def run_large_r4_qualification(
     }
 
     rep_ref = bundles[0]["full"]["AAAA_dev"]
-    rep_run = run_adexeph_glo_trial(
+    rep_run = run_large_glo_trial(
         net,
         seed=use_seeds[0],
         hab_pattern="AAAA",
@@ -519,6 +860,7 @@ def run_large_r4_qualification(
         g_ctx_pA=params.g_ctx_pA,
         g_fb=params.g_fb,
         params=params,
+        e_lag_steps=e_lag,
     )
     rel_diffs = {}
     for key in ("mean_active_error", "mean_e_rate_hz", "mean_pv_rate_hz", "v_pairwise_corr", "min_x_syn"):
@@ -653,12 +995,23 @@ def run_large_r4_qualification(
         and repeat_check["passed"]
     )
 
+    eb_un = np.array([b["full"]["AAAA_dev"]["e_p4_mean_unshifted"][1] - b["full"]["AAAB_std"]["e_p4_mean_unshifted"][1] for b in bundles])
+    ea_un = np.array([b["full"]["AAAB_dev"]["e_p4_mean_unshifted"][0] - b["full"]["AAAA_std"]["e_p4_mean_unshifted"][0] for b in bundles])
+    unshifted_e_p4_full = {
+        "e_B_dev_minus_std": _summary_stats(eb_un.tolist()),
+        "e_B_n_pos": int(np.sum(eb_un > 0.0)),
+        "e_B_p_sf": float(_exact_sign_flip_p(eb_un)),
+        "e_A_dev_minus_std": _summary_stats(ea_un.tolist()),
+        "e_A_n_pos": int(np.sum(ea_un > 0.0)),
+        "e_A_p_sf": float(_exact_sign_flip_p(ea_un)),
+    }
+
     receipt: dict[str, Any] = {
-        "schema": "techtree_large_r4_glo_v1",
+        "schema": f"techtree_large_r4_glo_{schema_version}",
         "tier": "large",
         "rung": "R4_fixation_glo",
         "author": "HN",
-        "mechanism": "frozen_lite_r4_sSTD_plus_hebbian_transition_memory_T_mg030",
+        "mechanism": "frozen_lite_r4_sSTD_plus_hebbian_transition_memory_T_mg030" + (f"_elag{e_lag}" if e_lag > 0 else ""),
         "parent_commit": parent_commit,
         "areas": list(net.areas),
         "n_neurons": int(net.n_neurons),
@@ -672,6 +1025,7 @@ def run_large_r4_qualification(
         "seeds": [int(s) for s in use_seeds],
         "params": {
             "r1_motor_gain": float(params.r3.r1.motor_gain),
+            "e_lag_steps": e_lag,
             "n_hab_seqs": params.n_hab_seqs,
             "seq_start_step": params.seq_start_step,
             "soa_steps": params.soa_steps,
@@ -704,6 +1058,7 @@ def run_large_r4_qualification(
         "all_psth_complete": bool(all_psth_ok),
         "max_pre_p4_leak_hz": float(max_pre_p4_leak),
         "arms": arms_summary,
+        "unshifted_e_p4_full": unshifted_e_p4_full,
         "no_stim_full": no_stim_summary,
         "full_area_rates_hz": full_area_rates,
         "factorial": factorial,
@@ -735,7 +1090,7 @@ def run_large_r4_qualification(
 
     if fig_dir is not None:
         spont = run_spontaneous_1s(net, seed=use_seeds[0], alpha=0.02, params=params.r3.r1)
-        tr_as = run_adexeph_glo_trial(
+        tr_as = run_large_glo_trial(
             net,
             seed=use_seeds[0],
             hab_pattern="AAAA",
@@ -746,8 +1101,9 @@ def run_large_r4_qualification(
             g_fb=params.g_fb,
             params=params,
             record_trace=True,
+            e_lag_steps=e_lag,
         )
-        tr_bs = run_adexeph_glo_trial(
+        tr_bs = run_large_glo_trial(
             net,
             seed=use_seeds[0],
             hab_pattern="AAAB",
@@ -758,6 +1114,7 @@ def run_large_r4_qualification(
             g_fb=params.g_fb,
             params=params,
             record_trace=True,
+            e_lag_steps=e_lag,
         )
         # Set LR4-G6 and passed BEFORE rendering V3 so suptitle matches sealed verdict
         receipt["gates"]["LR4-G6_visualizations_generated"] = True
