@@ -4,7 +4,8 @@ Additive module preserving Lite R1-R8, Mid R1-R8, and Large R1-R2 verbatim. Reus
 ``LiteR3Params()`` (``u_dep=1.20``, ``r_set_hz=14.0``, ``120 ms`` window; ``v3`` single delta
 ``r_set_hz=11.5`` via ``LARGE_R3_V3_PARAMS``; ``v4`` single delayed-loop damping delta
 ``r1.motor_gain=0.35`` via ``LARGE_R3_V4_PARAMS``; ``v5`` single stimulus-contrast delta
-``flash_pA=250.0`` via ``LARGE_R3_V5_PARAMS``) with pilot-selected lag-aligned steps
+``flash_pA=250.0`` via ``LARGE_R3_V5_PARAMS``; ``v6`` single delayed-loop damping delta
+``r1.motor_gain=0.30`` via ``LARGE_R3_V6_PARAMS``) with pilot-selected lag-aligned steps
 ``{"V1": 0, "V2": 0, "V4": 1, "TEO": 1, "LIP": 2, "FEF": 2, "PFC": 3}`` under ``jaxfne==0.5.20``
 with persistent XLA compilation caching in main and spawn workers, exact ``LR3-G1..LR3-G6`` gates
 matching ``MR3-G1..MR3-G6`` (+ ``eph_cross_area_edges == 0``), receipt-before-plot persistence
@@ -60,10 +61,12 @@ LARGE_R3_V2_DEV_SEEDS_20: list[int] = list(range(16161, 16181))
 LARGE_R3_V3_DEV_SEEDS_20: list[int] = list(range(16181, 16201))
 LARGE_R3_V4_DEV_SEEDS_20: list[int] = list(range(16301, 16321))
 LARGE_R3_V5_DEV_SEEDS_20: list[int] = list(range(16321, 16341))
+LARGE_R3_V6_DEV_SEEDS_20: list[int] = list(range(16341, 16361))
 LARGE_R3_PARAMS: LiteR3Params = LiteR3Params()
 LARGE_R3_V3_PARAMS: LiteR3Params = LiteR3Params(r_set_hz=11.5)
 LARGE_R3_V4_PARAMS: LiteR3Params = LiteR3Params(r1=LiteR1Params(motor_gain=0.35))
 LARGE_R3_V5_PARAMS: LiteR3Params = LiteR3Params(r1=LiteR1Params(motor_gain=0.35), flash_pA=250.0)
+LARGE_R3_V6_PARAMS: LiteR3Params = LiteR3Params(r1=LiteR1Params(motor_gain=0.30), flash_pA=250.0)
 LARGE_R3_AREA_LAG_STEPS: dict[str, int] = {
     "V1": 0, "V2": 0, "V4": 1, "TEO": 1, "LIP": 2, "FEF": 2, "PFC": 3,
 }
