@@ -14,12 +14,18 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import resource
 import sys
+import time
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 
+REPO_ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = Path(__file__).resolve().parent
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
 if str(SCRIPTS) not in sys.path:
     sys.path.insert(0, str(SCRIPTS))
 
@@ -164,12 +170,48 @@ def run_candidate(cid: str) -> dict:
     }
 
 
-def smoke(cid: str) -> int:
+def _configure_xla_cache(no_xla_cache: bool, xla_cache_dir: Path | None) -> dict[str, Any]:
+    """Activate or disable JAX persistent XLA cache and return a path-free summary."""
+    from jomission.harness.compile_cache import disable_xla_cache, enable_xla_cache
+
+    info = (
+        disable_xla_cache(reason="cli_no_xla_cache")
+        if no_xla_cache
+        else enable_xla_cache(xla_cache_dir)
+    )
+    summary: dict[str, Any] = {
+        "enabled": bool(info.get("enabled", False)),
+        "already_enabled": bool(info.get("already_enabled", False)),
+        "status": str(info.get("status", "unknown")),
+        "runtime_enabled": bool(info.get("runtime_enabled", False)),
+        "has_cache_dir": bool(info.get("cache_dir")),
+    }
+    if "reason" in info:
+        summary["reason"] = str(info["reason"])
+    return summary
+
+
+def smoke(
+    cid: str,
+    *,
+    no_xla_cache: bool = False,
+    xla_cache_dir: Path | None = None,
+    out_json: Path | None = None,
+) -> int:
+    t0 = time.perf_counter()
+    import jax
+    import jaxfne as jtfne
+
+    cache_summary = _configure_xla_cache(no_xla_cache, xla_cache_dir)
     model, rec = build(cid)
-    cells = np.array([r["cell_type"] for r in model.neuron_table()])
     base = drive_array(model)
+    t_batch = time.perf_counter()
+    t_first = time.perf_counter()
     s1 = simulate(model, rec, None)
+    first_sim_elapsed_s = round(time.perf_counter() - t_first, 4)
+    t_rep = time.perf_counter()
     s2 = simulate(model, rec, None)
+    repeat_elapsed_s = round(time.perf_counter() - t_rep, 4)
     det = bool(np.array_equal(s1, s2))
     zero = bool(np.array_equal(simulate(model, rec, base), s1))
     print(json.dumps({"control_1_determinism_identical": det,
@@ -178,12 +220,35 @@ def smoke(cid: str) -> int:
         print("STOP: control failed")
         return 1
     r = run_candidate(cid)
+    batch_elapsed_s = round(time.perf_counter() - t_batch, 4)
     print(json.dumps({"candidate_id": cid, "pass": r["pass"], "J_CL1C": r["J_CL1C"],
                       "violations": r["violations"], "deltas": r["deltas"]}, indent=1))
+    if out_json is not None:
+        payload = {
+            "schema": "agsdr_jcl1c_smoke_v1",
+            "candidate_id": cid,
+            "jaxfne_version": str(jtfne.__version__),
+            "jax_version": str(jax.__version__),
+            "jax_backend": str(jax.default_backend()),
+            "xla_cache": cache_summary,
+            "control_1_determinism_identical": det,
+            "control_2_zero_perturbation_identical": zero,
+            "result": r,
+            "first_sim_elapsed_s": first_sim_elapsed_s,
+            "repeat_elapsed_s": repeat_elapsed_s,
+            "batch_elapsed_s": batch_elapsed_s,
+            "total_wall_s": round(time.perf_counter() - t0, 4),
+            "peak_rss_mib": round(
+                float(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss) / 1024.0, 2
+            ),
+        }
+        out_json.parent.mkdir(parents=True, exist_ok=True)
+        out_json.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
     return 0 if r["pass"] else 1
 
 
-def run_all() -> int:
+def run_all(*, no_xla_cache: bool = False, xla_cache_dir: Path | None = None) -> int:
+    _configure_xla_cache(no_xla_cache, xla_cache_dir)
     OUT.mkdir(parents=True, exist_ok=True)
     results = []
     for i in range(24):
@@ -216,13 +281,38 @@ def run_all() -> int:
 
 
 def main(argv=None) -> int:
+    cache_parent = argparse.ArgumentParser(add_help=False)
+    cache_parent.add_argument(
+        "--no-xla-cache",
+        action="store_true",
+        help="Disable JAX persistent XLA compilation cache for this run.",
+    )
+    cache_parent.add_argument(
+        "--xla-cache-dir",
+        type=Path,
+        default=None,
+        help="Optional override directory for JAX persistent XLA compilation cache.",
+    )
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
-    s = sub.add_parser("smoke")
+    s = sub.add_parser("smoke", parents=[cache_parent])
     s.add_argument("candidate")
-    sub.add_parser("run")
+    s.add_argument(
+        "--out-json",
+        type=Path,
+        default=None,
+        help="Optional path to write structured smoke/cache benchmark JSON.",
+    )
+    sub.add_parser("run", parents=[cache_parent])
     a = ap.parse_args(argv)
-    return smoke(a.candidate) if a.cmd == "smoke" else run_all()
+    if a.cmd == "smoke":
+        return smoke(
+            a.candidate,
+            no_xla_cache=a.no_xla_cache,
+            xla_cache_dir=a.xla_cache_dir,
+            out_json=a.out_json,
+        )
+    return run_all(no_xla_cache=a.no_xla_cache, xla_cache_dir=a.xla_cache_dir)
 
 
 if __name__ == "__main__":
