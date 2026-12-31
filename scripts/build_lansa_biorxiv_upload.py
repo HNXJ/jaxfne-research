@@ -105,9 +105,9 @@ def main() -> int:
     if blanks:
         print("NOT BUILT. Blank or provisional in AUTHOR_FIELDS.json:\n  " + "\n  ".join(blanks))
         return 1
-    build(f, PACKAGE / "upload" / "LANSA_v6_2_main.pdf")
-    shutil.copyfile(SOURCE / "supplement.pdf", PACKAGE / "upload" / "LANSA_v6_2_supplement.pdf")
-    print(f"built {PACKAGE / 'upload' / 'LANSA_v6_2_main.pdf'}; read it through before uploading")
+    build(f, PACKAGE / "upload" / "LANSA_main.pdf")
+    shutil.copyfile(SOURCE / "supplement.pdf", PACKAGE / "upload" / "LANSA_supplement.pdf")
+    print(f"built {PACKAGE / 'upload' / 'LANSA_main.pdf'}; read it through before uploading")
     return 0
 
 

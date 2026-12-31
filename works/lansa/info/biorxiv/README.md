@@ -48,7 +48,7 @@ The template `PROTO`, Figs. S1 and S2, the template and V1 panels of Fig. 4 and 
 
 | bioRxiv slot | File | State |
 |---|---|---|
-| Manuscript (one PDF) | `upload/LANSA_v6_2_main.pdf` | built by the command below once the fields are filled |
+| Manuscript (one PDF) | `upload/LANSA_main.pdf` | built by the command below once the fields are filled |
 | Supplemental material | [`../../paper/supplement.pdf`](../../paper/supplement.pdf) | ready; the build copies it to `upload/` |
 
 ```bash
