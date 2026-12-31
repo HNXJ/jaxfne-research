@@ -21,6 +21,7 @@ from jomission.omission_techtree.large_r3_lthab import (  # noqa: E402
     LARGE_R3_AREA_LAG_STEPS,
     LARGE_R3_DEV_SEEDS_10,
     LARGE_R3_PARAMS,
+    LARGE_R3_V2_DEV_SEEDS_20,
     run_large_r3_qualification,
 )
 
@@ -31,24 +32,39 @@ FIG_DIR = ROOT / "docs" / "subprojects" / "omission-techtree" / "figures"
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run Tier 3 Large R3 habituation qualification.")
     parser.add_argument("--owner-authorized-large-r3", action="store_true")
+    parser.add_argument("--version", choices=("v1", "v2"), default="v1")
     parser.add_argument("--max-workers", type=int, default=4)
     args = parser.parse_args()
 
     enable_xla_cache()
-    out_json = DATA_DIR / "techtree_large_r3_lthab_v1.json"
+    if args.version == "v2":
+        out_json = DATA_DIR / "techtree_large_r3_lthab_v2.json"
+        seeds = LARGE_R3_V2_DEV_SEEDS_20
+        parent_commit = "7cc18186"
+        fig_prefix = "large_r3_v2"
+        schema_version = "v2"
+    else:
+        out_json = DATA_DIR / "techtree_large_r3_lthab_v1.json"
+        seeds = LARGE_R3_DEV_SEEDS_10
+        parent_commit = "e88f2424"
+        fig_prefix = "large_r3"
+        schema_version = "v1"
+
     res = run_large_r3_qualification(
-        seeds=LARGE_R3_DEV_SEEDS_10,
+        seeds=seeds,
         params=LARGE_R3_PARAMS,
         area_lag_steps=LARGE_R3_AREA_LAG_STEPS,
         fig_dir=FIG_DIR,
         out_json=out_json,
         owner_authorized_large_r3=args.owner_authorized_large_r3,
         max_workers=args.max_workers,
-        parent_commit="e88f2424",
+        parent_commit=parent_commit,
+        fig_prefix=fig_prefix,
+        schema_version=schema_version,
     )
     print(
-        f"LARGE_R3_DONE passed={res['passed']} "
-        f"succ={res['arms']['hab_full']['n_completed']}/10 "
+        f"LARGE_R3_{args.version.upper()}_DONE passed={res['passed']} "
+        f"succ={res['arms']['hab_full']['n_completed']}/{len(seeds)} "
         f"err={res['arms']['hab_full']['active_err']['mean']:.4f} "
         f"max_rate={res['max_cell_rate_hz_hab_full']:.2f} "
         f"cache={res['xla_cache_enabled']} "

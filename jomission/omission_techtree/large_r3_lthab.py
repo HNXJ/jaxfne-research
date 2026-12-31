@@ -36,7 +36,6 @@ from jomission.omission_techtree.lite_r1_fixation import (
     OI_ORANGE,
     OI_SKY,
     OI_VERMILION,
-    _exact_sign_flip_p,
     _summary_stats,
     run_spontaneous_1s,
 )
@@ -46,17 +45,67 @@ from jomission.omission_techtree.lite_r3_lthab import (
     LiteR3Params,
 )
 from jomission.omission_techtree.lite_r4_glo import _rel_fig_path
+from jomission.omission_techtree.lite_r5_oglo import _exact_sign_flip_p_fast
 from jomission.omission_techtree.mid_r3_lthab import (
-    _paired_mid_hab_metrics,
     run_mid_lthab_trial,
     verify_mid_sstd_wscale1_parity,
 )
 
 LARGE_R3_DEV_SEEDS_10: list[int] = list(range(16141, 16151))
+LARGE_R3_V2_DEV_SEEDS_20: list[int] = list(range(16161, 16181))
 LARGE_R3_PARAMS: LiteR3Params = LiteR3Params()
 LARGE_R3_AREA_LAG_STEPS: dict[str, int] = {
     "V1": 0, "V2": 0, "V4": 1, "TEO": 1, "LIP": 2, "FEF": 2, "PFC": 3,
 }
+
+
+def _paired_large_hab_metrics(
+    net: AdexEphNetwork,
+    flash_rows: list[dict[str, Any]],
+    base_rows: list[dict[str, Any]],
+    params: LiteR3Params,
+    *,
+    area_lag_steps: dict[str, int] | None = None,
+) -> dict[str, Any]:
+    areas = list(net.areas)
+    out_areas: dict[str, Any] = {}
+    hdrop_arrs: dict[str, np.ndarray] = {}
+    rec_arrs: dict[str, np.ndarray] = {}
+    f1_arrs: dict[str, np.ndarray] = {}
+
+    for ai, a in enumerate(areas):
+        lag = int(area_lag_steps.get(a, 0)) if area_lag_steps is not None else 0
+        pre_vals = []
+        fk_vals: dict[str, list[float]] = {lbl: [] for lbl in FLASH_LABELS}
+        for rf, rb in zip(flash_rows, base_rows):
+            dr = rf["_active_rates_e"][:, ai] - rb["_active_rates_e"][:, ai]
+            pre_vals.append(float(np.mean(dr[FLASH_START_STEPS[0] - params.pre_f1_steps : FLASH_START_STEPS[0]])))
+            for lbl, fs in zip(FLASH_LABELS, FLASH_START_STEPS):
+                fk_vals[lbl].append(float(np.mean(dr[fs + lag : fs + lag + params.evoked_window_steps])))
+        fk_arrs = {lbl: np.asarray(fk_vals[lbl], dtype=np.float64) for lbl in FLASH_LABELS}
+        f56 = 0.5 * (fk_arrs["F5"] + fk_arrs["F6"])
+        h_drop = fk_arrs["F1"] - f56
+        rec = fk_arrs["F_rec"] - f56
+        hdrop_arrs[a] = h_drop
+        rec_arrs[a] = rec
+        f1_arrs[a] = fk_arrs["F1"]
+        mean_hd = float(np.mean(h_drop))
+        mean_rec = float(np.mean(rec))
+        out_areas[a] = {
+            "pref1_max_abs_hz": float(np.max(np.abs(pre_vals))),
+            "flashes_evoked_e_hz": {lbl: _summary_stats(fk_arrs[lbl]) for lbl in FLASH_LABELS},
+            "h_drop_hz": _summary_stats(h_drop),
+            "h_drop_n_pos": int(np.sum(h_drop > 0.0)),
+            "h_drop_p_sf": _exact_sign_flip_p_fast(h_drop),
+            "f1_n_pos": int(np.sum(fk_arrs["F1"] > 0.0)),
+            "f1_p_sf": _exact_sign_flip_p_fast(fk_arrs["F1"]),
+            "rec_hz": _summary_stats(rec),
+            "rec_n_pos": int(np.sum(rec > 0.0)),
+            "rec_p_sf": _exact_sign_flip_p_fast(rec),
+            "recovery_fraction": float(mean_rec / mean_hd) if abs(mean_hd) > 1e-9 else None,
+        }
+
+    return {"areas": out_areas, "_h_drop": hdrop_arrs, "_rec": rec_arrs, "_f1": f1_arrs}
 
 
 def _large_r3_worker(args: tuple[str, int, LiteR3Params]) -> dict[str, Any]:
@@ -96,6 +145,8 @@ def generate_large_r3_v0_to_v3_figures(
     c0_metrics: dict[str, Any],
     receipt: dict[str, Any],
     fig_dir: Path,
+    *,
+    fig_prefix: str = "large_r3",
 ) -> dict[str, str]:
     import matplotlib
 
@@ -143,7 +194,7 @@ def generate_large_r3_v0_to_v3_figures(
     ax.legend(frameon=False, fontsize=7.5, loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=2)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    p0 = fig_dir / "large_r3_v0_schematic.png"
+    p0 = fig_dir / f"{fig_prefix}_v0_schematic.png"
     fig.savefig(p0, dpi=250, bbox_inches="tight")
     plt.close(fig)
     paths["V0"] = _rel_fig_path(p0)
@@ -162,7 +213,7 @@ def generate_large_r3_v0_to_v3_figures(
     ax.set_title(f"Large R3 V1. Spontaneous 1.0 s AdexEph TFNE raster (α=0.02, seed={seed0})", fontsize=10.5, fontweight="bold")
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    p1 = fig_dir / "large_r3_v1_spont_raster.png"
+    p1 = fig_dir / f"{fig_prefix}_v1_spont_raster.png"
     fig.savefig(p1, dpi=250, bbox_inches="tight")
     plt.close(fig)
     paths["V1"] = _rel_fig_path(p1)
@@ -204,12 +255,12 @@ def generate_large_r3_v0_to_v3_figures(
     ax.legend(frameon=False, fontsize=7.5, loc="upper right", ncol=2)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    p2 = fig_dir / "large_r3_v2_closed_loop.png"
+    p2 = fig_dir / f"{fig_prefix}_v2_closed_loop.png"
     fig.savefig(p2, dpi=250)
     plt.close(fig)
     paths["V2"] = _rel_fig_path(p2)
 
-    # V3: 10-seed habituation curve, H_drop vs C0, spontaneous recovery
+    # V3: Multi-seed habituation curve, H_drop vs C0, spontaneous recovery
     fig, axes = plt.subplots(1, 3, figsize=(14.4, 4.3), dpi=250)
     plt.subplots_adjust(wspace=0.29, left=0.06, right=0.98, top=0.80, bottom=0.24)
     x_fl = np.arange(len(FLASH_LABELS))
@@ -235,7 +286,9 @@ def generate_large_r3_v0_to_v3_figures(
     ax.set_xticks(xa)
     ax.set_xticklabels(areas, fontsize=7.6, fontweight="bold")
     ax.set_ylabel("H_drop = F1 − mean(F5,F6) (Hz)", fontsize=8.8)
-    ax.set_title("B. Falsifier separation (n=10)", fontsize=9.8, fontweight="bold")
+    n_s = len(receipt["seeds"])
+    df_s = max(1, n_s - 1)
+    ax.set_title(f"B. Falsifier separation (n={n_s})", fontsize=9.8, fontweight="bold")
     ax.legend(frameon=False, fontsize=6.6, loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=3)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
@@ -249,13 +302,14 @@ def generate_large_r3_v0_to_v3_figures(
     ax.set_xticks(xa)
     ax.set_xticklabels(areas, fontsize=7.6, fontweight="bold")
     ax.set_ylabel("Recovery = F_rec − mean(F5,F6) (Hz)", fontsize=8.8)
-    ax.set_title("C. Spontaneous recovery (95% t₉ CI)", fontsize=9.8, fontweight="bold")
+    ci_lbl = f"95% t{df_s} CI" if df_s <= 10 else "95% z=1.96 CI"
+    ax.set_title(f"C. Spontaneous recovery ({ci_lbl})", fontsize=9.8, fontweight="bold")
     ax.legend(frameon=False, fontsize=6.8, loc="upper center", bbox_to_anchor=(0.5, -0.17))
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
 
-    fig.suptitle(f"Large R3 Habituation Atlas (passed = {receipt.get('passed', False)}, seeds = {seed0}..{receipt['seeds'][-1]})", fontsize=10.5, fontweight="bold")
-    p3 = fig_dir / "large_r3_v3_atlas.png"
+    fig.suptitle(f"Large R3 Habituation Atlas (passed = {receipt.get('passed', False)}, seeds = {seed0}..{receipt['seeds'][-1]}, n={n_s})", fontsize=10.5, fontweight="bold")
+    p3 = fig_dir / f"{fig_prefix}_v3_atlas.png"
     fig.savefig(p3, dpi=250)
     plt.close(fig)
     paths["V3"] = _rel_fig_path(p3)
@@ -273,6 +327,8 @@ def run_large_r3_qualification(
     owner_authorized_large_r3: bool = False,
     max_workers: int = 4,
     parent_commit: str = "e88f2424",
+    fig_prefix: str = "large_r3",
+    schema_version: str = "v1",
 ) -> dict[str, Any]:
     import jax
     import jaxfne
@@ -333,9 +389,9 @@ def run_large_r3_qualification(
     def _clean_m(m: dict[str, Any]) -> dict[str, Any]:
         return {k: v for k, v in m.items() if not k.startswith("_")}
 
-    hab_m = _paired_mid_hab_metrics(net, rows_hab, rows_nf_hab, params, area_lag_steps=use_lags)
-    c0_m = _paired_mid_hab_metrics(net, rows_c0, rows_nf_c0, params, area_lag_steps=use_lags)
-    a000_m = _paired_mid_hab_metrics(net, rows_hab0, rows_nf0, params, area_lag_steps=use_lags)
+    hab_m = _paired_large_hab_metrics(net, rows_hab, rows_nf_hab, params, area_lag_steps=use_lags)
+    c0_m = _paired_large_hab_metrics(net, rows_c0, rows_nf_c0, params, area_lag_steps=use_lags)
+    a000_m = _paired_large_hab_metrics(net, rows_hab0, rows_nf0, params, area_lag_steps=use_lags)
 
     all_groups = (rows_hab, rows_nf_hab, rows_c0, rows_nf_c0, rows_hab0, rows_nf0)
     all_psth_ok = all(r["psth_complete"] for grp in all_groups for r in grp)
@@ -394,17 +450,18 @@ def run_large_r3_qualification(
     succ_hab = float(sum(1 for r in rows_hab if r["completed"]) / len(rows_hab))
     g3_ok = bool(succ_hab >= 0.90 and float(np.mean(err_hab)) < 0.50)
 
+    min_n_pos = math.ceil(0.9 * len(valid_seeds))
     g4a_ok = all(
         hab_m["areas"][a]["flashes_evoked_e_hz"]["F1"]["mean"] > 5.0
         and hab_m["areas"][a]["h_drop_hz"]["mean"] > 2.0
-        and hab_m["areas"][a]["h_drop_n_pos"] >= 9
+        and hab_m["areas"][a]["h_drop_n_pos"] >= min_n_pos
         and hab_m["areas"][a]["h_drop_p_sf"] < 0.05
         for a in areas
     )
     falsifier: dict[str, Any] = {}
     for a in areas:
         d = hab_m["_h_drop"][a] - c0_m["_h_drop"][a]
-        falsifier[a] = {"diff_hz": _summary_stats(d), "n_pos": int(np.sum(d > 0.0)), "p_sf": _exact_sign_flip_p(d)}
+        falsifier[a] = {"diff_hz": _summary_stats(d), "n_pos": int(np.sum(d > 0.0)), "p_sf": _exact_sign_flip_p_fast(d)}
     g4b_ok = all(falsifier[a]["diff_hz"]["mean"] > 1.5 and falsifier[a]["p_sf"] < 0.05 for a in areas)
     g4c_ok = all(hab_m["areas"][a]["rec_hz"]["mean"] > 1.0 and hab_m["areas"][a]["rec_p_sf"] < 0.05 for a in areas)
     g4_ok = bool(g4a_ok and g4b_ok and g4c_ok)
@@ -416,16 +473,16 @@ def run_large_r3_qualification(
         d_f1 = hab_m["_f1"][a] - a000_m["_f1"][a]
         eph_ablation["areas"][a] = {
             "h_drop_diff_hz": _summary_stats(d_hd),
-            "h_drop_p_sf": _exact_sign_flip_p(d_hd),
+            "h_drop_p_sf": _exact_sign_flip_p_fast(d_hd),
             "rec_diff_hz": _summary_stats(d_rec),
-            "rec_p_sf": _exact_sign_flip_p(d_rec),
+            "rec_p_sf": _exact_sign_flip_p_fast(d_rec),
             "f1_diff_hz": _summary_stats(d_f1),
-            "f1_p_sf": _exact_sign_flip_p(d_f1),
+            "f1_p_sf": _exact_sign_flip_p_fast(d_f1),
         }
     err_hab0 = np.array([r["mean_active_error"] for r in rows_hab0], dtype=np.float64)
-    eph_ablation["active_err"] = {"diff": _summary_stats(err_hab - err_hab0), "p_sf": _exact_sign_flip_p(err_hab - err_hab0)}
+    eph_ablation["active_err"] = {"diff": _summary_stats(err_hab - err_hab0), "p_sf": _exact_sign_flip_p_fast(err_hab - err_hab0)}
 
-    dt005_m = _paired_mid_hab_metrics(net, dt005_hab_list, dt005_nf_list, params, area_lag_steps=use_lags)
+    dt005_m = _paired_large_hab_metrics(net, dt005_hab_list, dt005_nf_list, params, area_lag_steps=use_lags)
     dt005_hd = {a: float(dt005_m["areas"][a]["h_drop_hz"]["mean"]) for a in areas}
     dt005_rec = {a: float(dt005_m["areas"][a]["rec_hz"]["mean"]) for a in areas}
 
@@ -446,7 +503,7 @@ def run_large_r3_qualification(
     )
 
     receipt: dict[str, Any] = {
-        "schema": "techtree_large_r3_lthab_v1",
+        "schema": f"techtree_large_r3_lthab_{schema_version}",
         "tier": "large",
         "rung": "R3_longterm_habituation",
         "mechanism": "presynaptic_EE_sSTD",
@@ -503,7 +560,7 @@ def run_large_r3_qualification(
         },
         "fixation_delta_hab_minus_no": {
             "diff": _summary_stats(err_hab - err_nf_hab),
-            "p_sf": _exact_sign_flip_p(err_hab - err_nf_hab),
+            "p_sf": _exact_sign_flip_p_fast(err_hab - err_nf_hab),
         },
         "area_rates_hab_full": area_rates_hab,
         "max_cell_rate_hz_hab_full": max_cell_hab,
@@ -555,7 +612,9 @@ def run_large_r3_qualification(
         # Set passed BEFORE rendering V3 so the suptitle matches the sealed verdict
         receipt["gates"]["LR3-G6_visualizations_generated"] = True
         receipt["passed"] = bool(all(receipt["gates"].values()))
-        fig_paths = generate_large_r3_v0_to_v3_figures(net, spont_v1, trial_v2, hab_m, c0_m, receipt, fig_dir)
+        fig_paths = generate_large_r3_v0_to_v3_figures(
+            net, spont_v1, trial_v2, hab_m, c0_m, receipt, fig_dir, fig_prefix=fig_prefix
+        )
         receipt["visualization"] = fig_paths
 
     receipt["passed"] = bool(all(receipt["gates"].values()))

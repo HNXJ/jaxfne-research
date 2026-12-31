@@ -9,10 +9,13 @@ from jomission.omission_techtree.large_r3_lthab import (
     LARGE_R3_AREA_LAG_STEPS,
     LARGE_R3_DEV_SEEDS_10,
     LARGE_R3_PARAMS,
+    LARGE_R3_V2_DEV_SEEDS_20,
     generate_large_r3_v0_to_v3_figures,
     run_large_r3_qualification,
 )
+from jomission.omission_techtree.lite_r1_fixation import _exact_sign_flip_p
 from jomission.omission_techtree.lite_r3_lthab import FLASH_LABELS, LiteR3Params
+from jomission.omission_techtree.lite_r5_oglo import _exact_sign_flip_p_fast
 
 
 def test_large_r3_seeds_and_params() -> None:
@@ -23,6 +26,23 @@ def test_large_r3_seeds_and_params() -> None:
     assert s.isdisjoint(set(range(16101, 16121)))
     assert s.isdisjoint(set(range(16127, 16135)))
     assert s.isdisjoint({16135, 16136})
+
+
+def test_large_r3_v2_seeds_and_fast_p_parity() -> None:
+    assert LARGE_R3_V2_DEV_SEEDS_20 == list(range(16161, 16181))
+    v2 = set(LARGE_R3_V2_DEV_SEEDS_20)
+    used = (
+        set(range(16101, 16121))
+        | set(range(16141, 16161))
+        | set(range(16127, 16135))
+        | {16135, 16136}
+    )
+    assert v2.isdisjoint(used)
+    vec = np.array([2.5, -1.2, 3.8, 0.4, 4.1, 1.9, -0.7, 3.3, 2.2, 5.0], dtype=np.float64)
+    assert _exact_sign_flip_p_fast(vec) == _exact_sign_flip_p(vec)
+    # Also exercise chunked branch (12 < n <= 20) used by v2 (n=20)
+    vec14 = np.array([2.5, -1.2, 3.8, 0.4, 4.1, 1.9, -0.7, 3.3, 2.2, 5.0, 1.1, 2.9, -0.3, 3.6], dtype=np.float64)
+    assert _exact_sign_flip_p_fast(vec14) == _exact_sign_flip_p(vec14)
 
 
 def test_large_r3_auth_guard() -> None:
@@ -38,7 +58,8 @@ def test_large_r3_network_shape() -> None:
     assert list(net.areas) == ["V1", "V2", "V4", "TEO", "LIP", "FEF", "PFC"]
 
 
-def test_large_r3_plotter_contract(tmp_path) -> None:
+@pytest.mark.parametrize("fig_prefix", ["large_r3", "large_r3_v2"])
+def test_large_r3_plotter_contract(tmp_path, fig_prefix: str) -> None:
     net = build_adexeph_network("large")
     areas = list(net.areas)
     spont = {"spikes": np.zeros((10000, net.n_neurons), dtype=np.float32)}
@@ -63,12 +84,13 @@ def test_large_r3_plotter_contract(tmp_path) -> None:
             }
         }
 
-    receipt = {"seeds": [16141, 16150], "passed": True}
+    receipt = {"seeds": [16161, 16180] if fig_prefix.endswith("v2") else [16141, 16150], "passed": True}
     paths = generate_large_r3_v0_to_v3_figures(
         net, spont, trial, _mk_m(3.5, 5.5), _mk_m(-1.0, 0.2), receipt,
         tmp_path / "docs/subprojects/omission-techtree/figures",
+        fig_prefix=fig_prefix,
     )
     assert set(paths.keys()) == {"V0", "V1", "V2", "V3"}
     for k, rel in paths.items():
-        assert rel.startswith("docs/subprojects/omission-techtree/figures/large_r3_")
+        assert rel.startswith(f"docs/subprojects/omission-techtree/figures/{fig_prefix}_")
         assert (tmp_path / rel).is_file(), f"missing {k}: {rel}"
