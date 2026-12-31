@@ -4,7 +4,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from jomission.omission_techtree.adexeph_tfne import build_adexeph_network
+from jomission.omission_techtree.adexeph_tfne import build_adexeph_network, validate_techtree_seeds
 from jomission.omission_techtree.large_r3_lthab import (
     LARGE_R3_AREA_LAG_STEPS,
     LARGE_R3_DEV_SEEDS_10,
@@ -14,6 +14,8 @@ from jomission.omission_techtree.large_r3_lthab import (
     LARGE_R3_V3_PARAMS,
     LARGE_R3_V4_DEV_SEEDS_20,
     LARGE_R3_V4_PARAMS,
+    LARGE_R3_V5_DEV_SEEDS_20,
+    LARGE_R3_V5_PARAMS,
     generate_large_r3_v0_to_v3_figures,
     run_large_r3_qualification,
 )
@@ -97,6 +99,30 @@ def test_large_r3_v4_seeds_and_single_delta() -> None:
             assert getattr(LARGE_R3_V4_PARAMS.r1, r1_field) == getattr(LARGE_R3_PARAMS.r1, r1_field)
 
 
+def test_large_r3_v5_seeds_and_single_delta() -> None:
+    assert LARGE_R3_V5_DEV_SEEDS_20 == list(range(16321, 16341))
+    assert validate_techtree_seeds(LARGE_R3_V5_DEV_SEEDS_20, tier="large") == LARGE_R3_V5_DEV_SEEDS_20
+    v5 = set(LARGE_R3_V5_DEV_SEEDS_20)
+    used_or_reserved = (
+        set(range(16101, 16121))  # R1, R2
+        | set(range(16127, 16135))  # locked confirmatory
+        | {16135, 16136}  # diagnostic
+        | set(range(16141, 16201))  # R3 v1, reserved R4, R3 v2, R3 v3
+        | set(range(16201, 16321))  # reserved R5-R8, R3 v4
+    )
+    assert v5.isdisjoint(used_or_reserved)
+    # Single principal delta relative to v4: flash_pA 180.0 -> 250.0 pA only
+    assert LARGE_R3_V5_PARAMS == LiteR3Params(r1=LiteR1Params(motor_gain=0.35), flash_pA=250.0)
+    assert LARGE_R3_V5_PARAMS.flash_pA == 250.0
+    assert LARGE_R3_V4_PARAMS.flash_pA == 180.0
+    assert LARGE_R3_V5_PARAMS.r1 == LARGE_R3_V4_PARAMS.r1
+    for field_name in LARGE_R3_V4_PARAMS.__dataclass_fields__:
+        if field_name == "flash_pA":
+            assert getattr(LARGE_R3_V5_PARAMS, field_name) != getattr(LARGE_R3_V4_PARAMS, field_name)
+        else:
+            assert getattr(LARGE_R3_V5_PARAMS, field_name) == getattr(LARGE_R3_V4_PARAMS, field_name)
+
+
 def test_large_r3_auth_guard() -> None:
     with pytest.raises(PermissionError):
         run_large_r3_qualification(owner_authorized_large_r3=False)
@@ -110,7 +136,7 @@ def test_large_r3_network_shape() -> None:
     assert list(net.areas) == ["V1", "V2", "V4", "TEO", "LIP", "FEF", "PFC"]
 
 
-@pytest.mark.parametrize("fig_prefix", ["large_r3", "large_r3_v2", "large_r3_v3", "large_r3_v4"])
+@pytest.mark.parametrize("fig_prefix", ["large_r3", "large_r3_v2", "large_r3_v3", "large_r3_v4", "large_r3_v5"])
 def test_large_r3_plotter_contract(tmp_path, fig_prefix: str) -> None:
     net = build_adexeph_network("large")
     areas = list(net.areas)
@@ -136,7 +162,13 @@ def test_large_r3_plotter_contract(tmp_path, fig_prefix: str) -> None:
             }
         }
 
-    if fig_prefix.endswith("v4"):
+    if fig_prefix.endswith("v5"):
+        receipt = {
+            "seeds": [16321, 16340],
+            "passed": True,
+            "params": {"u_dep": 1.20, "r_set_hz": 14.0, "flash_pA": 250.0, "r1": {"motor_gain": 0.35}},
+        }
+    elif fig_prefix.endswith("v4"):
         receipt = {
             "seeds": [16301, 16320],
             "passed": True,
