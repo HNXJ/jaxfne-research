@@ -834,6 +834,440 @@ $r_{\gamma 40}$, V1 & line & 0.71 [0.66, 0.75] & 0.69 [0.64, 0.74] & 0.69 [0.66,
 \end{table}
 
 \clearpage
+\paragraph{References, brain surface, cell numbers and the difference between the bands.}
+The tables that follow belong to the sections of the main text on the reference and the brain surface, on the difference between the bands and on the components. The first two come from the series that first compared references, in tissue without a boundary at the pia; the others add the brain surface.
+
+\begin{table}[H]
+\centering
+\caption{\textbf{Both gradients of the unchanged network with six references.} Mean and $95\%$ $t$ interval, eight simulations, step $0.2$ ms. The first score of each gradient is that of the main text (power z-scored over depth at each frequency); the others use raw power and its logarithm, averaged over the band.}
+\label{tab:reference}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\textwidth}{!}{\begin{tabular}{llcccccc}
+\toprule
+Reference & Source & $r_{\alpha\beta}$ & raw & log & $r_{\gamma 40}$ & raw & log \\
+\midrule
+Pial ($0.175$ mm above the pia) & line & 0.84 [0.80, 0.88] & 0.85 [0.82, 0.88] & 0.84 [0.82, 0.86] & 0.49 [0.44, 0.54] & 0.46 [0.38, 0.54] & 0.41 [0.38, 0.44] \\
+ & point & 0.90 [0.87, 0.93] & 0.91 [0.89, 0.93] & 0.84 [0.83, 0.86] & 0.40 [0.35, 0.46] & 0.36 [0.28, 0.45] & 0.34 [0.31, 0.36] \\
+Higher ($0.35$ mm above the pia) & line & 0.82 [0.77, 0.86] & 0.82 [0.79, 0.86] & 0.84 [0.81, 0.87] & 0.52 [0.46, 0.57] & 0.48 [0.39, 0.57] & 0.46 [0.42, 0.51] \\
+ & point & 0.88 [0.85, 0.92] & 0.90 [0.87, 0.92] & 0.87 [0.85, 0.90] & 0.41 [0.36, 0.47] & 0.37 [0.28, 0.47] & 0.35 [0.32, 0.38] \\
+None (infinity) & line & $-$0.02 [$-$0.10, 0.06] & 0.02 [$-$0.06, 0.09] & 0.05 [$-$0.04, 0.13] & 0.59 [0.57, 0.61] & 0.57 [0.53, 0.62] & 0.62 [0.60, 0.65] \\
+ & point & 0.09 [0.02, 0.16] & 0.12 [0.06, 0.19] & 0.16 [0.09, 0.23] & 0.55 [0.53, 0.58] & 0.56 [0.51, 0.60] & 0.58 [0.56, 0.61] \\
+Below the cortex ($0.175$ mm) & line & $-$0.74 [$-$0.77, $-$0.70] & $-$0.72 [$-$0.76, $-$0.68] & $-$0.68 [$-$0.70, $-$0.66] & 0.77 [0.74, 0.79] & 0.77 [0.75, 0.79] & 0.77 [0.77, 0.78] \\
+ & point & $-$0.78 [$-$0.82, $-$0.75] & $-$0.77 [$-$0.81, $-$0.74] & $-$0.71 [$-$0.73, $-$0.70] & 0.77 [0.75, 0.79] & 0.78 [0.77, 0.79] & 0.79 [0.78, 0.80] \\
+Mean of the contacts & line & $-$0.15 [$-$0.26, $-$0.05] & $-$0.17 [$-$0.28, $-$0.05] & $-$0.09 [$-$0.19, 0.02] & 0.00 [$-$0.06, 0.06] & $-$0.05 [$-$0.13, 0.03] & 0.04 [$-$0.03, 0.10] \\
+ & point & $-$0.10 [$-$0.20, 0.00] & $-$0.13 [$-$0.24, $-$0.02] & $-$0.06 [$-$0.15, 0.03] & $-$0.18 [$-$0.23, $-$0.13] & $-$0.22 [$-$0.30, $-$0.14] & $-$0.18 [$-$0.23, $-$0.12] \\
+Second difference (CSD) & line & $-$0.29 [$-$0.41, $-$0.17] & $-$0.20 [$-$0.33, $-$0.08] & $-$0.38 [$-$0.49, $-$0.28] & 0.52 [0.41, 0.63] & 0.49 [0.38, 0.61] & 0.60 [0.51, 0.68] \\
+ & point & $-$0.27 [$-$0.35, $-$0.19] & $-$0.16 [$-$0.24, $-$0.09] & $-$0.34 [$-$0.42, $-$0.26] & 0.53 [0.44, 0.62] & 0.49 [0.40, 0.59] & 0.64 [0.58, 0.69] \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{\textbf{The network with the same number of cells of each type in every layer.} Mean and $95\%$ $t$ interval, eight simulations (the same as in Table~\ref{tab:reference}). Changes are paired differences from the unchanged network with the pial reference. Holm-corrected $p$ of the change with equal counts (two tests, line source): $r_{\alpha\beta}$ 0.011, $r_{\gamma 40}$ $<0.001$. Peak: mean depth of the highest power (template: alpha/beta $0.30$, gamma $-0.20$). With inhibitory types alike, superficial SST cells fired $49\%$ faster than in the unchanged network and three other groups up to $13\%$ faster.}
+\label{tab:equal_counts}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\textwidth}{!}{\begin{tabular}{llcccccccc}
+\toprule
+ & & \multicolumn{2}{c}{Pial reference} & \multicolumn{2}{c}{Change} & \multicolumn{2}{c}{Peak depth} & \multicolumn{2}{c}{No reference} \\ Circuit & Source & $r_{\alpha\beta}$ & $r_{\gamma 40}$ & $r_{\alpha\beta}$ & $r_{\gamma 40}$ & $r_{\alpha\beta}$ & $r_{\gamma 40}$ & $r_{\alpha\beta}$ & $r_{\gamma 40}$ \\
+\midrule
+Macaque V1 counts & line & 0.84 [0.80, 0.88] & 0.49 [0.44, 0.54] & &  & 0.10 & $-$0.25 & $-$0.02 [$-$0.10, 0.06] & 0.59 [0.57, 0.61] \\
+ & point & 0.90 [0.87, 0.93] & 0.40 [0.35, 0.46] & &  & 0.10 & $-$0.25 & 0.09 [0.02, 0.16] & 0.55 [0.53, 0.58] \\
+Equal counts & line & 0.90 [0.87, 0.92] & 0.11 [0.02, 0.19] & 0.06 [0.02, 0.09] & $-$0.39 [$-$0.46, $-$0.31] & 0.30 & 0.16 & 0.53 [0.45, 0.60] & 0.17 [0.09, 0.26] \\
+ & point & 0.90 [0.88, 0.93] & 0.07 [$-$0.01, 0.15] & 0.01 [$-$0.02, 0.04] & $-$0.34 [$-$0.40, $-$0.27] & 0.30 & 0.16 & 0.50 [0.43, 0.56] & 0.21 [0.13, 0.28] \\
+Equal counts, inhibitory types alike & line & 0.90 [0.87, 0.94] & 0.08 [$-$0.02, 0.18] & 0.06 [0.00, 0.13] & $-$0.42 [$-$0.52, $-$0.31] & 0.26 & 0.15 & 0.47 [0.40, 0.54] & 0.38 [0.31, 0.45] \\
+ & point & 0.90 [0.86, 0.94] & $-$0.04 [$-$0.15, 0.07] & 0.00 [$-$0.06, 0.07] & $-$0.44 [$-$0.56, $-$0.33] & 0.27 & 0.15 & 0.45 [0.41, 0.50] & 0.30 [0.21, 0.38] \\
+Equal counts, types alike, uniform dendrites & line & 0.95 [0.93, 0.97] & 0.15 [0.04, 0.26] & 0.11 [0.06, 0.16] & $-$0.34 [$-$0.48, $-$0.20] & 0.27 & 0.05 & $-$0.15 [$-$0.36, 0.06] & 0.55 [0.45, 0.65] \\
+ & point & 0.96 [0.94, 0.98] & $-$0.02 [$-$0.13, 0.09] & 0.06 [0.01, 0.10] & $-$0.42 [$-$0.57, $-$0.28] & 0.30 & 0.11 & $-$0.12 [$-$0.29, 0.05] & 0.40 [0.28, 0.51] \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{\textbf{Both gradients of the unchanged network by reference and by what lies above the pia.} Mean and $95\%$ $t$ interval, eight simulations. Fluid: cerebrospinal fluid of $1.79\text{ S/m}$ without an upper end, or $1$ mm of it under an insulator. The last two columns read the intervals: present or reversed if both lie above or below zero, one source model if only one lies above.}
+\label{tab:surface}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\textwidth}{!}{\begin{tabular}{llcccccc}
+\toprule
+Above the pia & Reference & $r_{\alpha\beta}$, line & $r_{\alpha\beta}$, point & $r_{\gamma 40}$, line & $r_{\gamma 40}$, point & $r_{\alpha\beta}$ & $r_{\gamma 40}$ \\
+\midrule
+Same conductor & none & 0.00 [$-$0.10, 0.10] & 0.12 [0.02, 0.22] & 0.61 [0.57, 0.66] & 0.57 [0.53, 0.62] & one source model & present \\
+ & above the pia & 0.85 [0.82, 0.88] & 0.90 [0.88, 0.93] & 0.47 [0.43, 0.51] & 0.38 [0.33, 0.43] & present & present \\
+ & higher above the pia & 0.83 [0.80, 0.86] & 0.89 [0.87, 0.91] & 0.49 [0.45, 0.53] & 0.38 [0.33, 0.43] & present & present \\
+ & along the shank & 0.39 [0.29, 0.49] & 0.56 [0.48, 0.64] & 0.28 [0.21, 0.35] & 0.11 [0.04, 0.18] & present & present \\
+ & below the cortex & $-$0.72 [$-$0.76, $-$0.68] & $-$0.78 [$-$0.82, $-$0.74] & 0.80 [0.76, 0.83] & 0.80 [0.77, 0.84] & reversed & present \\
+ & mean of the contacts & $-$0.16 [$-$0.27, $-$0.04] & $-$0.11 [$-$0.23, 0.00] & 0.00 [$-$0.09, 0.08] & $-$0.20 [$-$0.25, $-$0.14] & not shown & not shown \\
+ & bipolar & $-$0.23 [$-$0.31, $-$0.16] & $-$0.15 [$-$0.24, $-$0.07] & 0.46 [0.38, 0.54] & 0.37 [0.30, 0.43] & reversed & present \\
+ & CSD & $-$0.28 [$-$0.38, $-$0.18] & $-$0.25 [$-$0.32, $-$0.18] & 0.56 [0.46, 0.66] & 0.53 [0.45, 0.62] & reversed & present \\
+\addlinespace
+Fluid & none & 0.65 [0.60, 0.69] & 0.72 [0.67, 0.76] & 0.70 [0.67, 0.72] & 0.63 [0.60, 0.66] & present & present \\
+ & above the pia & 0.72 [0.67, 0.76] & 0.78 [0.74, 0.83] & 0.64 [0.61, 0.67] & 0.57 [0.54, 0.61] & present & present \\
+ & higher above the pia & 0.71 [0.67, 0.76] & 0.78 [0.74, 0.82] & 0.65 [0.62, 0.67] & 0.58 [0.54, 0.61] & present & present \\
+ & along the shank & 0.66 [0.61, 0.71] & 0.73 [0.69, 0.78] & 0.54 [0.51, 0.58] & 0.40 [0.36, 0.43] & present & present \\
+ & below the cortex & $-$0.33 [$-$0.37, $-$0.30] & $-$0.40 [$-$0.44, $-$0.37] & 0.97 [0.97, 0.98] & 0.97 [0.96, 0.98] & reversed & present \\
+ & mean of the contacts & 0.41 [0.31, 0.51] & 0.44 [0.34, 0.55] & 0.37 [0.30, 0.44] & 0.11 [0.04, 0.19] & present & present \\
+ & bipolar & $-$0.09 [$-$0.15, $-$0.02] & 0.02 [$-$0.04, 0.09] & 0.51 [0.44, 0.59] & 0.42 [0.36, 0.48] & not shown & present \\
+ & CSD & $-$0.29 [$-$0.37, $-$0.20] & $-$0.20 [$-$0.26, $-$0.13] & 0.53 [0.43, 0.64] & 0.54 [0.46, 0.63] & reversed & present \\
+\addlinespace
+$1$ mm of fluid & none & 0.61 [0.57, 0.66] & 0.68 [0.64, 0.73] & 0.72 [0.69, 0.74] & 0.65 [0.63, 0.68] & present & present \\
+ & above the pia & 0.74 [0.69, 0.78] & 0.80 [0.76, 0.84] & 0.62 [0.59, 0.65] & 0.55 [0.51, 0.59] & present & present \\
+ & higher above the pia & 0.73 [0.69, 0.78] & 0.80 [0.76, 0.84] & 0.62 [0.59, 0.65] & 0.55 [0.51, 0.59] & present & present \\
+ & along the shank & 0.68 [0.62, 0.73] & 0.75 [0.70, 0.79] & 0.53 [0.49, 0.57] & 0.38 [0.34, 0.41] & present & present \\
+ & below the cortex & $-$0.36 [$-$0.40, $-$0.32] & $-$0.43 [$-$0.47, $-$0.39] & 0.97 [0.96, 0.98] & 0.97 [0.96, 0.98] & reversed & present \\
+ & mean of the contacts & 0.40 [0.29, 0.50] & 0.43 [0.32, 0.53] & 0.35 [0.28, 0.43] & 0.09 [0.01, 0.17] & present & present \\
+ & bipolar & $-$0.09 [$-$0.15, $-$0.02] & 0.02 [$-$0.05, 0.09] & 0.51 [0.44, 0.58] & 0.42 [0.36, 0.48] & not shown & present \\
+ & CSD & $-$0.29 [$-$0.37, $-$0.20] & $-$0.20 [$-$0.26, $-$0.13] & 0.53 [0.43, 0.64] & 0.54 [0.46, 0.63] & reversed & present \\
+\addlinespace
+Insulator & none & $-$0.72 [$-$0.75, $-$0.70] & $-$0.80 [$-$0.82, $-$0.78] & $-$0.01 [$-$0.05, 0.03] & $-$0.02 [$-$0.05, 0.02] & reversed & not shown \\
+ & below the cortex & $-$0.88 [$-$0.90, $-$0.86] & $-$0.93 [$-$0.94, $-$0.91] & 0.28 [0.22, 0.33] & 0.32 [0.27, 0.37] & reversed & present \\
+ & mean of the contacts & $-$0.45 [$-$0.50, $-$0.40] & $-$0.44 [$-$0.49, $-$0.38] & $-$0.24 [$-$0.26, $-$0.21] & $-$0.33 [$-$0.35, $-$0.32] & reversed & reversed \\
+ & bipolar & $-$0.48 [$-$0.55, $-$0.41] & $-$0.39 [$-$0.47, $-$0.31] & 0.33 [0.24, 0.43] & 0.27 [0.21, 0.34] & reversed & present \\
+ & CSD & $-$0.29 [$-$0.40, $-$0.18] & $-$0.33 [$-$0.40, $-$0.26] & 0.58 [0.49, 0.68] & 0.48 [0.39, 0.57] & reversed & present \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{\textbf{Five effects on gamma without a reference and with the reference along the shank.} Paired change of $r_{\gamma 40}$, mean and $95\%$ $t$ interval, the eight simulations of Table~\ref{tab:surface}. The loss of the layer is taken against the control that keeps layer and distance. Holm correction over the five effects of a view (line source). An effect holds if both intervals lie below zero and $p_{\mathrm{Holm}}<0.05$.}
+\label{tab:surface_effects}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\textwidth}{!}{\begin{tabular}{lllcccl}
+\toprule
+Above the pia & Reference & Change & Line & Point & $p_{\mathrm{Holm}}$ & Reading \\
+\midrule
+Same conductor & none & Uniform dendrites & $-$0.09 [$-$0.13, $-$0.06] & $-$0.17 [$-$0.21, $-$0.14] & $<0.001$ & holds \\
+ &  & Inhibitory types alike & $-$0.09 [$-$0.15, $-$0.03] & $-$0.17 [$-$0.24, $-$0.10] & 0.009 & holds \\
+ &  & One time course, equal charge & $-$0.29 [$-$0.34, $-$0.25] & $-$0.28 [$-$0.35, $-$0.21] & $<0.001$ & holds \\
+ &  & Mouse cell counts & $-$0.69 [$-$0.78, $-$0.61] & $-$0.58 [$-$0.65, $-$0.50] & $<0.001$ & holds \\
+ &  & Layer of inputs lost & $-$0.97 [$-$1.03, $-$0.90] & $-$1.07 [$-$1.14, $-$1.00] & $<0.001$ & holds \\
+\addlinespace
+Same conductor & along the shank & Uniform dendrites & 0.10 [0.05, 0.16] & 0.11 [0.05, 0.16] & 0.006 & opposite sign \\
+ &  & Inhibitory types alike & $-$0.02 [$-$0.12, 0.08] & $-$0.07 [$-$0.18, 0.05] & 0.696 & not shown \\
+ &  & One time course, equal charge & $-$0.35 [$-$0.44, $-$0.26] & $-$0.30 [$-$0.40, $-$0.20] & $<0.001$ & holds \\
+ &  & Mouse cell counts & $-$0.77 [$-$0.86, $-$0.69] & $-$0.61 [$-$0.69, $-$0.53] & $<0.001$ & holds \\
+ &  & Layer of inputs lost & $-$0.86 [$-$0.91, $-$0.80] & $-$0.81 [$-$0.87, $-$0.76] & $<0.001$ & holds \\
+\addlinespace
+Fluid & none & Uniform dendrites & $-$0.30 [$-$0.32, $-$0.28] & $-$0.37 [$-$0.40, $-$0.34] & $<0.001$ & holds \\
+ &  & Inhibitory types alike & $-$0.25 [$-$0.34, $-$0.17] & $-$0.33 [$-$0.44, $-$0.22] & $<0.001$ & holds \\
+ &  & One time course, equal charge & $-$0.13 [$-$0.19, $-$0.07] & $-$0.14 [$-$0.20, $-$0.07] & $<0.001$ & holds \\
+ &  & Mouse cell counts & $-$0.86 [$-$0.91, $-$0.80] & $-$0.76 [$-$0.81, $-$0.71] & $<0.001$ & holds \\
+ &  & Layer of inputs lost & $-$0.74 [$-$0.80, $-$0.68] & $-$0.77 [$-$0.83, $-$0.71] & $<0.001$ & holds \\
+\addlinespace
+Fluid & along the shank & Uniform dendrites & $-$0.06 [$-$0.09, $-$0.03] & $-$0.04 [$-$0.07, $-$0.01] & 0.003 & holds \\
+ &  & Inhibitory types alike & $-$0.15 [$-$0.22, $-$0.07] & $-$0.18 [$-$0.27, $-$0.08] & 0.003 & holds \\
+ &  & One time course, equal charge & $-$0.20 [$-$0.27, $-$0.14] & $-$0.20 [$-$0.28, $-$0.13] & $<0.001$ & holds \\
+ &  & Mouse cell counts & $-$0.95 [$-$1.01, $-$0.90] & $-$0.81 [$-$0.86, $-$0.76] & $<0.001$ & holds \\
+ &  & Layer of inputs lost & $-$0.84 [$-$0.88, $-$0.80] & $-$0.86 [$-$0.90, $-$0.82] & $<0.001$ & holds \\
+\addlinespace
+$1$ mm of fluid & none & Uniform dendrites & $-$0.28 [$-$0.30, $-$0.26] & $-$0.35 [$-$0.38, $-$0.33] & $<0.001$ & holds \\
+ &  & Inhibitory types alike & $-$0.24 [$-$0.32, $-$0.16] & $-$0.31 [$-$0.41, $-$0.21] & $<0.001$ & holds \\
+ &  & One time course, equal charge & $-$0.13 [$-$0.18, $-$0.07] & $-$0.14 [$-$0.20, $-$0.07] & $<0.001$ & holds \\
+ &  & Mouse cell counts & $-$0.83 [$-$0.89, $-$0.78] & $-$0.73 [$-$0.78, $-$0.68] & $<0.001$ & holds \\
+ &  & Layer of inputs lost & $-$0.76 [$-$0.82, $-$0.70] & $-$0.80 [$-$0.86, $-$0.74] & $<0.001$ & holds \\
+\addlinespace
+$1$ mm of fluid & along the shank & Uniform dendrites & $-$0.06 [$-$0.09, $-$0.03] & $-$0.04 [$-$0.07, $-$0.01] & 0.003 & holds \\
+ &  & Inhibitory types alike & $-$0.15 [$-$0.23, $-$0.07] & $-$0.18 [$-$0.28, $-$0.08] & 0.003 & holds \\
+ &  & One time course, equal charge & $-$0.21 [$-$0.28, $-$0.14] & $-$0.21 [$-$0.29, $-$0.13] & $<0.001$ & holds \\
+ &  & Mouse cell counts & $-$0.95 [$-$1.00, $-$0.90] & $-$0.80 [$-$0.85, $-$0.75] & $<0.001$ & holds \\
+ &  & Layer of inputs lost & $-$0.85 [$-$0.89, $-$0.81] & $-$0.85 [$-$0.89, $-$0.81] & $<0.001$ & holds \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{\textbf{Thickness of the fluid above the pia.} Unchanged network, fluid under an insulator, mean and $95\%$ $t$ interval, eight simulations (others than in Table~\ref{tab:surface}). Readings as there.}
+\label{tab:fluid}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\textwidth}{!}{\begin{tabular}{llcccccc}
+\toprule
+Reference & mm & $r_{\alpha\beta}$, line & $r_{\alpha\beta}$, point & $r_{\gamma 40}$, line & $r_{\gamma 40}$, point & $r_{\alpha\beta}$ & $r_{\gamma 40}$ \\
+\midrule
+none & 0.1 & $-$0.03 [$-$0.18, 0.12] & $-$0.11 [$-$0.24, 0.02] & 0.71 [0.67, 0.74] & 0.63 [0.59, 0.66] & not shown & present \\
+ & 0.2 & 0.44 [0.34, 0.53] & 0.50 [0.42, 0.58] & 0.75 [0.69, 0.81] & 0.70 [0.65, 0.75] & present & present \\
+ & 0.5 & 0.60 [0.52, 0.68] & 0.68 [0.61, 0.75] & 0.71 [0.65, 0.77] & 0.66 [0.61, 0.72] & present & present \\
+ & 1 & 0.64 [0.56, 0.71] & 0.71 [0.64, 0.78] & 0.70 [0.63, 0.76] & 0.64 [0.58, 0.70] & present & present \\
+ & 2 & 0.65 [0.57, 0.73] & 0.72 [0.65, 0.79] & 0.68 [0.62, 0.75] & 0.63 [0.57, 0.69] & present & present \\
+\addlinespace
+along the shank & 0.1 & 0.10 [$-$0.10, 0.29] & 0.08 [$-$0.09, 0.26] & $-$0.08 [$-$0.18, 0.03] & $-$0.32 [$-$0.41, $-$0.22] & not shown & not shown \\
+ & 0.2 & 0.39 [0.21, 0.58] & 0.42 [0.25, 0.58] & 0.15 [0.03, 0.27] & $-$0.12 [$-$0.23, $-$0.02] & present & one source model \\
+ & 0.5 & 0.64 [0.51, 0.76] & 0.71 [0.62, 0.79] & 0.38 [0.25, 0.50] & 0.18 [0.07, 0.30] & present & present \\
+ & 1 & 0.69 [0.60, 0.79] & 0.78 [0.71, 0.84] & 0.48 [0.37, 0.60] & 0.34 [0.23, 0.45] & present & present \\
+ & 2 & 0.70 [0.62, 0.79] & 0.79 [0.72, 0.85] & 0.56 [0.46, 0.66] & 0.45 [0.36, 0.55] & present & present \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{\textbf{Equal cell numbers in all layers, by reference and by what lies above the pia.} The simulations of Table~\ref{tab:fluid}. Paired change of $r_{\gamma 40}$ from the unchanged network (Holm correction over nine views, line source), and the scores of the circuit with equal numbers. Alpha/beta is present in every view. In the same conductor with the shank as reference the unchanged network had gamma with one source model only in these simulations and with both in those of Table~\ref{tab:surface}.}
+\label{tab:counts_views}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\textwidth}{!}{\begin{tabular}{llccclccccc}
+\toprule
+ & & \multicolumn{4}{c}{Change of $r_{\gamma 40}$} & \multicolumn{3}{c}{$r_{\gamma 40}$, equal numbers} & \multicolumn{2}{c}{$r_{\alpha\beta}$, equal numbers} \\ Above the pia & Reference & Line & Point & $p_{\mathrm{Holm}}$ & Reading & Line & Point & Reading & Line & Point \\
+\midrule
+Same conductor & none & $-$0.40 [$-$0.51, $-$0.28] & $-$0.33 [$-$0.43, $-$0.22] & $<0.001$ & lowered & 0.18 [0.07, 0.28] & 0.22 [0.13, 0.30] & present & 0.54 [0.46, 0.62] & 0.53 [0.46, 0.59] \\
+ & above the pia & $-$0.36 [$-$0.46, $-$0.27] & $-$0.31 [$-$0.40, $-$0.22] & $<0.001$ & lowered & 0.10 [0.01, 0.18] & 0.06 [$-$0.01, 0.14] & one source model & 0.90 [0.88, 0.92] & 0.90 [0.88, 0.93] \\
+ & along the shank & $-$0.59 [$-$0.73, $-$0.46] & $-$0.45 [$-$0.59, $-$0.32] & $<0.001$ & no gradient to lower & $-$0.38 [$-$0.45, $-$0.31] & $-$0.39 [$-$0.45, $-$0.33] & reversed & 0.66 [0.63, 0.69] & 0.67 [0.65, 0.69] \\
+\addlinespace
+Fluid & none & $-$0.42 [$-$0.51, $-$0.33] & $-$0.36 [$-$0.45, $-$0.27] & $<0.001$ & lowered & 0.26 [0.16, 0.35] & 0.26 [0.18, 0.34] & present & 0.83 [0.78, 0.87] & 0.82 [0.77, 0.87] \\
+ & above the pia & $-$0.40 [$-$0.49, $-$0.31] & $-$0.36 [$-$0.45, $-$0.27] & $<0.001$ & lowered & 0.22 [0.13, 0.31] & 0.21 [0.13, 0.29] & present & 0.86 [0.83, 0.90] & 0.86 [0.83, 0.90] \\
+ & along the shank & $-$0.67 [$-$0.79, $-$0.55] & $-$0.56 [$-$0.68, $-$0.45] & $<0.001$ & lowered & $-$0.17 [$-$0.26, $-$0.09] & $-$0.20 [$-$0.27, $-$0.13] & reversed & 0.76 [0.73, 0.78] & 0.74 [0.72, 0.77] \\
+\addlinespace
+$1$ mm of fluid & none & $-$0.41 [$-$0.49, $-$0.32] & $-$0.35 [$-$0.43, $-$0.26] & $<0.001$ & lowered & 0.29 [0.19, 0.38] & 0.30 [0.22, 0.38] & present & 0.81 [0.76, 0.86] & 0.80 [0.74, 0.86] \\
+ & above the pia & $-$0.41 [$-$0.50, $-$0.32] & $-$0.36 [$-$0.46, $-$0.27] & $<0.001$ & lowered & 0.20 [0.10, 0.29] & 0.18 [0.10, 0.26] & present & 0.87 [0.83, 0.90] & 0.87 [0.83, 0.90] \\
+ & along the shank & $-$0.67 [$-$0.79, $-$0.55] & $-$0.56 [$-$0.68, $-$0.44] & $<0.001$ & lowered & $-$0.19 [$-$0.27, $-$0.10] & $-$0.22 [$-$0.29, $-$0.15] & reversed & 0.76 [0.73, 0.78] & 0.74 [0.72, 0.77] \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{\textbf{Difference between the alpha/beta and the gamma depth profile, unchanged network.} Mean and $95\%$ $t$ interval, eight new simulations. Match: correlation over depth with the difference in the recordings. Slope: in $\log_{10}$ units per cortical thickness (recordings: $0.31$). Present: all four intervals above zero. Single cells only: the same currents without cross-power between cells.}
+\label{tab:band}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\textwidth}{!}{\begin{tabular}{lllccccl}
+\toprule
+Source of power & Above the pia & Reference & Match, line & Match, point & Slope, line & Slope, point & Reading \\
+\midrule
+Network & Same conductor & none & 0.70 [0.60, 0.81] & 0.66 [0.55, 0.78] & 0.18 [0.13, 0.23] & 0.16 [0.12, 0.20] & present \\
+ & Same conductor & above the pia & 0.87 [0.80, 0.94] & 0.88 [0.80, 0.95] & 0.34 [0.28, 0.40] & 0.34 [0.28, 0.40] & present \\
+ & Same conductor & along the shank & 0.74 [0.62, 0.86] & 0.71 [0.56, 0.85] & 0.22 [0.16, 0.29] & 0.20 [0.14, 0.27] & present \\
+ & Fluid & none & 0.79 [0.69, 0.89] & 0.79 [0.69, 0.90] & 0.28 [0.22, 0.35] & 0.28 [0.22, 0.34] & present \\
+ & Fluid & above the pia & 0.86 [0.78, 0.94] & 0.87 [0.77, 0.96] & 0.35 [0.27, 0.42] & 0.35 [0.28, 0.43] & present \\
+ & Fluid & along the shank & 0.70 [0.55, 0.85] & 0.69 [0.52, 0.87] & 0.21 [0.14, 0.28] & 0.19 [0.12, 0.27] & present \\
+\addlinespace
+Single cells only & Same conductor & none & $-$0.10 [$-$0.24, 0.04] & 0.31 [0.16, 0.46] & $-$0.01 [$-$0.02, 0.01] & 0.04 [0.02, 0.05] & not shown \\
+ & Same conductor & above the pia & $-$0.07 [$-$0.20, 0.06] & 0.43 [0.24, 0.62] & $-$0.01 [$-$0.03, 0.00] & 0.02 [0.01, 0.04] & not shown \\
+ & Same conductor & along the shank & 0.02 [$-$0.12, 0.16] & 0.53 [0.41, 0.66] & 0.01 [$-$0.01, 0.02] & 0.05 [0.04, 0.07] & not shown \\
+ & Fluid & none & $-$0.11 [$-$0.25, 0.02] & 0.35 [0.17, 0.52] & $-$0.01 [$-$0.03, 0.01] & 0.03 [0.02, 0.05] & not shown \\
+ & Fluid & above the pia & $-$0.12 [$-$0.25, 0.01] & 0.34 [0.15, 0.53] & $-$0.02 [$-$0.03, 0.00] & 0.03 [0.01, 0.04] & not shown \\
+ & Fluid & along the shank & $-$0.03 [$-$0.17, 0.11] & 0.45 [0.32, 0.59] & 0.00 [$-$0.02, 0.02] & 0.05 [0.03, 0.06] & not shown \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{\textbf{Four changes of the network, scored on the difference between the bands.} Paired change from the unchanged network, mean and $95\%$ $t$ interval, the simulations of Table~\ref{tab:band}. Shared slope: slope over depth of the mean of both bands. Readings for equal cell numbers: match; slope; shared slope (within the limit: both $90\%$ intervals within $\pm 0.10$; steeper: more power with depth, Holm over six views). For the other changes: lowered if both intervals of the match lie below zero and $p_{\mathrm{Holm}}<0.05$ (twelve tests, line source).}
+\label{tab:band_effects}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\textwidth}{!}{\begin{tabular}{lllccccccl}
+\toprule
+Change & Above the pia & Reference & Match, line & Match, point & Slope, line & Slope, point & Shared slope, line & Shared slope, point & Reading \\
+\midrule
+Equal cell numbers & Same conductor & none & 0.06 [$-$0.08, 0.20] & $-$0.01 [$-$0.16, 0.14] & $-$0.03 [$-$0.09, 0.04] & $-$0.04 [$-$0.10, 0.01] & 0.36 [0.30, 0.42] & 0.29 [0.25, 0.33] & not settled; within the limit; steeper \\
+ & Same conductor & above the pia & 0.08 [0.00, 0.16] & 0.07 [$-$0.02, 0.15] & 0.01 [$-$0.06, 0.09] & $-$0.01 [$-$0.09, 0.07] & 0.28 [0.22, 0.34] & 0.22 [0.18, 0.25] & not settled; within the limit; steeper \\
+ & Same conductor & along the shank & 0.15 [0.01, 0.28] & 0.15 [$-$0.01, 0.32] & 0.03 [$-$0.05, 0.12] & 0.02 [$-$0.06, 0.10] & 0.45 [0.38, 0.52] & 0.40 [0.35, 0.46] & not settled; not settled; steeper \\
+ & Fluid & none & 0.09 [$-$0.03, 0.20] & 0.08 [$-$0.05, 0.20] & $-$0.01 [$-$0.09, 0.07] & $-$0.04 [$-$0.12, 0.03] & 0.38 [0.32, 0.44] & 0.30 [0.26, 0.34] & not settled; not settled; steeper \\
+ & Fluid & above the pia & 0.08 [$-$0.01, 0.17] & 0.08 [$-$0.02, 0.19] & 0.01 [$-$0.08, 0.09] & $-$0.02 [$-$0.11, 0.07] & 0.37 [0.30, 0.43] & 0.30 [0.26, 0.34] & not settled; within the limit; steeper \\
+ & Fluid & along the shank & 0.15 [$-$0.02, 0.32] & 0.18 [$-$0.01, 0.38] & 0.06 [$-$0.03, 0.15] & 0.05 [$-$0.04, 0.13] & 0.49 [0.42, 0.56] & 0.45 [0.39, 0.51] & not settled; not settled; steeper \\
+\addlinespace
+Uniform dendrites & Same conductor & none & $-$0.41 [$-$0.49, $-$0.33] & $-$0.37 [$-$0.46, $-$0.28] & $-$0.15 [$-$0.18, $-$0.11] & $-$0.13 [$-$0.16, $-$0.09] & $-$0.13 [$-$0.17, $-$0.09] & $-$0.14 [$-$0.17, $-$0.11] & lowered \\
+ & Same conductor & above the pia & $-$0.16 [$-$0.22, $-$0.09] & $-$0.14 [$-$0.21, $-$0.06] & $-$0.16 [$-$0.21, $-$0.11] & $-$0.16 [$-$0.21, $-$0.10] & 0.33 [0.29, 0.37] & 0.24 [0.19, 0.28] & no rule \\
+ & Same conductor & along the shank & $-$0.41 [$-$0.48, $-$0.33] & $-$0.38 [$-$0.48, $-$0.28] & $-$0.18 [$-$0.22, $-$0.13] & $-$0.16 [$-$0.21, $-$0.11] & $-$0.10 [$-$0.14, $-$0.05] & $-$0.13 [$-$0.17, $-$0.09] & lowered \\
+ & Fluid & none & $-$0.33 [$-$0.40, $-$0.26] & $-$0.30 [$-$0.39, $-$0.21] & $-$0.19 [$-$0.24, $-$0.14] & $-$0.18 [$-$0.23, $-$0.12] & 0.03 [$-$0.01, 0.08] & $-$0.02 [$-$0.06, 0.02] & lowered \\
+ & Fluid & above the pia & $-$0.22 [$-$0.29, $-$0.15] & $-$0.18 [$-$0.27, $-$0.09] & $-$0.18 [$-$0.24, $-$0.12] & $-$0.19 [$-$0.25, $-$0.12] & 0.26 [0.21, 0.31] & 0.18 [0.13, 0.23] & no rule \\
+ & Fluid & along the shank & $-$0.43 [$-$0.52, $-$0.34] & $-$0.42 [$-$0.54, $-$0.31] & $-$0.19 [$-$0.23, $-$0.14] & $-$0.17 [$-$0.22, $-$0.12] & $-$0.18 [$-$0.22, $-$0.13] & $-$0.21 [$-$0.25, $-$0.17] & lowered \\
+\addlinespace
+Inhibitory types alike & Same conductor & none & $-$0.32 [$-$0.42, $-$0.22] & $-$0.34 [$-$0.46, $-$0.23] & $-$0.02 [$-$0.08, 0.03] & $-$0.05 [$-$0.10, 0.00] & 0.09 [0.06, 0.13] & 0.09 [0.06, 0.12] & lowered \\
+ & Same conductor & above the pia & 0.00 [$-$0.06, 0.07] & $-$0.02 [$-$0.09, 0.05] & 0.19 [0.11, 0.26] & 0.15 [0.05, 0.24] & 0.20 [0.11, 0.29] & 0.23 [0.15, 0.32] & no rule \\
+ & Same conductor & along the shank & $-$0.20 [$-$0.31, $-$0.09] & $-$0.20 [$-$0.35, $-$0.06] & 0.03 [$-$0.04, 0.09] & 0.00 [$-$0.07, 0.08] & 0.14 [0.10, 0.19] & 0.15 [0.11, 0.19] & lowered \\
+ & Fluid & none & $-$0.16 [$-$0.24, $-$0.07] & $-$0.19 [$-$0.29, $-$0.08] & 0.04 [$-$0.03, 0.10] & 0.00 [$-$0.08, 0.07] & 0.13 [0.08, 0.19] & 0.15 [0.10, 0.21] & lowered \\
+ & Fluid & above the pia & $-$0.02 [$-$0.10, 0.05] & $-$0.03 [$-$0.12, 0.06] & 0.15 [0.07, 0.23] & 0.10 [0.01, 0.20] & 0.20 [0.11, 0.29] & 0.24 [0.16, 0.32] & no rule \\
+ & Fluid & along the shank & $-$0.17 [$-$0.31, $-$0.04] & $-$0.20 [$-$0.38, $-$0.03] & 0.04 [$-$0.03, 0.11] & 0.01 [$-$0.07, 0.09] & 0.13 [0.09, 0.17] & 0.15 [0.11, 0.19] & lowered \\
+\addlinespace
+Mouse cell counts & Same conductor & none & $-$0.93 [$-$1.08, $-$0.79] & $-$0.98 [$-$1.11, $-$0.85] & $-$0.21 [$-$0.28, $-$0.15] & $-$0.22 [$-$0.28, $-$0.16] & 0.73 [0.69, 0.78] & 0.56 [0.53, 0.59] & lowered \\
+ & Same conductor & above the pia & $-$0.13 [$-$0.25, $-$0.01] & $-$0.24 [$-$0.38, $-$0.11] & $-$0.12 [$-$0.19, $-$0.04] & $-$0.19 [$-$0.26, $-$0.11] & 0.77 [0.73, 0.81] & 0.59 [0.56, 0.62] & no rule \\
+ & Same conductor & along the shank & $-$0.36 [$-$0.56, $-$0.16] & $-$0.42 [$-$0.64, $-$0.21] & $-$0.08 [$-$0.16, 0.01] & $-$0.10 [$-$0.18, $-$0.01] & 1.02 [0.97, 1.08] & 0.90 [0.86, 0.94] & lowered \\
+ & Fluid & none & $-$0.64 [$-$0.84, $-$0.45] & $-$0.83 [$-$1.01, $-$0.65] & $-$0.23 [$-$0.31, $-$0.15] & $-$0.28 [$-$0.35, $-$0.20] & 0.82 [0.78, 0.87] & 0.62 [0.59, 0.65] & lowered \\
+ & Fluid & above the pia & $-$0.30 [$-$0.45, $-$0.15] & $-$0.41 [$-$0.60, $-$0.22] & $-$0.16 [$-$0.25, $-$0.08] & $-$0.24 [$-$0.33, $-$0.16] & 0.90 [0.85, 0.95] & 0.70 [0.67, 0.74] & no rule \\
+ & Fluid & along the shank & $-$0.29 [$-$0.50, $-$0.09] & $-$0.36 [$-$0.60, $-$0.12] & $-$0.03 [$-$0.12, 0.06] & $-$0.05 [$-$0.15, 0.04] & 1.12 [1.06, 1.17] & 1.01 [0.96, 1.06] & lowered \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{\textbf{Which source of power has the difference between the bands.} Unchanged network, mean and $95\%$ $t$ interval, eight new simulations. Match and slope as in Table~\ref{tab:band}. Independent cells, real connections: Poisson cells at the rates of the network, one spike reaches all targets of its cell. Uncoupled noise: the same input with a source of its own for every connection, at the mean input numbers of the layer. Present: all four intervals above zero; small: both intervals of the slope within a third of the slope in the recordings. Last columns: slope of the network minus slope of the source, line source, Holm correction over the 18 tests of the last three sources.}
+\label{tab:origin}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\textwidth}{!}{\begin{tabular}{lllccccllc}
+\toprule
+Source of power & Above the pia & Reference & Match, line & Match, point & Slope, line & Slope, point & Reading & Network minus source & $p_{\mathrm{Holm}}$ \\
+\midrule
+Network & Same conductor & none & 0.73 [0.59, 0.86] & 0.70 [0.58, 0.81] & 0.17 [0.12, 0.23] & 0.15 [0.10, 0.19] & present & --- & --- \\
+ & Same conductor & above the pia & 0.87 [0.83, 0.91] & 0.88 [0.84, 0.92] & 0.31 [0.25, 0.37] & 0.30 [0.24, 0.36] & present & --- & --- \\
+ & Same conductor & along the shank & 0.76 [0.63, 0.89] & 0.74 [0.61, 0.86] & 0.22 [0.15, 0.29] & 0.20 [0.13, 0.26] & present & --- & --- \\
+ & Fluid & none & 0.81 [0.71, 0.90] & 0.81 [0.73, 0.89] & 0.26 [0.20, 0.32] & 0.25 [0.19, 0.31] & present & --- & --- \\
+ & Fluid & above the pia & 0.87 [0.81, 0.92] & 0.87 [0.82, 0.93] & 0.32 [0.25, 0.38] & 0.31 [0.24, 0.38] & present & --- & --- \\
+ & Fluid & along the shank & 0.74 [0.58, 0.90] & 0.74 [0.58, 0.90] & 0.21 [0.14, 0.29] & 0.20 [0.13, 0.27] & present & --- & --- \\
+\addlinespace
+Power of each layer, added & Same conductor & none & 0.54 [0.32, 0.76] & 0.56 [0.32, 0.79] & 0.13 [0.07, 0.19] & 0.11 [0.05, 0.16] & present & 0.04 [0.01, 0.07] & --- \\
+ & Same conductor & above the pia & 0.73 [0.62, 0.83] & 0.73 [0.61, 0.85] & 0.18 [0.15, 0.22] & 0.17 [0.14, 0.19] & present & 0.12 [0.07, 0.18] & --- \\
+ & Same conductor & along the shank & 0.59 [0.38, 0.80] & 0.61 [0.38, 0.84] & 0.17 [0.10, 0.24] & 0.15 [0.08, 0.22] & present & 0.05 [0.02, 0.08] & --- \\
+ & Fluid & none & 0.61 [0.42, 0.79] & 0.63 [0.43, 0.83] & 0.18 [0.12, 0.24] & 0.16 [0.10, 0.21] & present & 0.08 [0.04, 0.12] & --- \\
+ & Fluid & above the pia & 0.68 [0.54, 0.83] & 0.70 [0.54, 0.86] & 0.20 [0.15, 0.25] & 0.18 [0.14, 0.22] & present & 0.12 [0.07, 0.17] & --- \\
+ & Fluid & along the shank & 0.56 [0.36, 0.76] & 0.58 [0.35, 0.80] & 0.18 [0.10, 0.26] & 0.17 [0.09, 0.24] & present & 0.03 [0.01, 0.05] & --- \\
+\addlinespace
+Independent cells, real connections & Same conductor & none & 0.81 [0.78, 0.84] & 0.83 [0.80, 0.86] & 0.20 [0.18, 0.21] & 0.18 [0.16, 0.19] & present, not small & $-$0.02 [$-$0.08, 0.03] & 1.000 \\
+ & Same conductor & above the pia & 0.93 [0.92, 0.94] & 0.96 [0.95, 0.97] & 0.23 [0.21, 0.24] & 0.22 [0.21, 0.23] & present, not small & 0.08 [0.02, 0.14] & 0.104 \\
+ & Same conductor & along the shank & 0.86 [0.83, 0.88] & 0.89 [0.87, 0.92] & 0.24 [0.22, 0.26] & 0.23 [0.21, 0.25] & present, not small & $-$0.02 [$-$0.09, 0.04] & 1.000 \\
+ & Fluid & none & 0.87 [0.85, 0.89] & 0.90 [0.89, 0.92] & 0.24 [0.23, 0.26] & 0.23 [0.22, 0.25] & present, not small & 0.02 [$-$0.05, 0.08] & 1.000 \\
+ & Fluid & above the pia & 0.92 [0.91, 0.93] & 0.95 [0.94, 0.96] & 0.26 [0.24, 0.27] & 0.26 [0.24, 0.27] & present, not small & 0.06 [$-$0.01, 0.13] & 0.442 \\
+ & Fluid & along the shank & 0.83 [0.80, 0.86] & 0.88 [0.85, 0.90] & 0.24 [0.22, 0.26] & 0.24 [0.22, 0.26] & present, not small & $-$0.03 [$-$0.10, 0.04] & 1.000 \\
+\addlinespace
+Uncoupled noise & Same conductor & none & $-$0.21 [$-$0.26, $-$0.16] & 0.06 [$-$0.02, 0.14] & $-$0.03 [$-$0.04, $-$0.02] & 0.01 [0.01, 0.02] & not shown, small & 0.20 [0.14, 0.26] & $<0.001$ \\
+ & Same conductor & above the pia & $-$0.22 [$-$0.28, $-$0.16] & 0.13 [0.01, 0.24] & $-$0.03 [$-$0.04, $-$0.02] & 0.01 [0.00, 0.01] & not shown, small & 0.34 [0.28, 0.40] & $<0.001$ \\
+ & Same conductor & along the shank & $-$0.12 [$-$0.17, $-$0.06] & 0.27 [0.19, 0.35] & $-$0.02 [$-$0.02, $-$0.01] & 0.03 [0.02, 0.04] & not shown, small & 0.23 [0.16, 0.30] & $<0.001$ \\
+ & Fluid & none & $-$0.23 [$-$0.28, $-$0.18] & 0.05 [$-$0.04, 0.14] & $-$0.04 [$-$0.04, $-$0.03] & 0.01 [0.00, 0.02] & not shown, small & 0.30 [0.23, 0.36] & $<0.001$ \\
+ & Fluid & above the pia & $-$0.25 [$-$0.31, $-$0.19] & 0.03 [$-$0.07, 0.14] & $-$0.04 [$-$0.05, $-$0.03] & 0.00 [$-$0.01, 0.01] & not shown, small & 0.36 [0.29, 0.42] & $<0.001$ \\
+ & Fluid & along the shank & $-$0.15 [$-$0.20, $-$0.10] & 0.19 [0.10, 0.27] & $-$0.02 [$-$0.03, $-$0.01] & 0.02 [0.02, 0.03] & not shown, small & 0.23 [0.16, 0.31] & 0.001 \\
+\addlinespace
+Single cells of the network & Same conductor & none & $-$0.04 [$-$0.18, 0.10] & 0.42 [0.19, 0.64] & 0.00 [$-$0.02, 0.02] & 0.05 [0.02, 0.07] & not shown, small & 0.17 [0.13, 0.22] & $<0.001$ \\
+ & Same conductor & above the pia & $-$0.02 [$-$0.18, 0.13] & 0.46 [0.22, 0.70] & $-$0.01 [$-$0.03, 0.01] & 0.03 [0.01, 0.04] & not shown, small & 0.32 [0.26, 0.38] & $<0.001$ \\
+ & Same conductor & along the shank & 0.09 [$-$0.06, 0.25] & 0.61 [0.40, 0.82] & 0.01 [$-$0.01, 0.04] & 0.06 [0.04, 0.09] & not shown, small & 0.20 [0.15, 0.26] & $<0.001$ \\
+ & Fluid & none & $-$0.05 [$-$0.20, 0.10] & 0.43 [0.19, 0.68] & $-$0.01 [$-$0.03, 0.02] & 0.04 [0.02, 0.06] & not shown, small & 0.27 [0.21, 0.32] & $<0.001$ \\
+ & Fluid & above the pia & $-$0.07 [$-$0.22, 0.07] & 0.40 [0.16, 0.65] & $-$0.01 [$-$0.04, 0.01] & 0.03 [0.01, 0.05] & not shown, small & 0.33 [0.27, 0.39] & $<0.001$ \\
+ & Fluid & along the shank & 0.04 [$-$0.11, 0.19] & 0.55 [0.32, 0.77] & 0.01 [$-$0.02, 0.03] & 0.06 [0.03, 0.08] & not shown, small & 0.20 [0.14, 0.27] & $<0.001$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{\textbf{The difference between the bands without the connections behind the $25\text{ Hz}$ rhythm and after the inputs of E cells lost their layer.} Paired change, mean and $95\%$ $t$ interval, the simulations of Table~\ref{tab:origin}; the loss of the layer is taken against the control that keeps layer and distance. Shared slope: slope over depth of the mean of both bands. Readings: match; slope; for the last circuit also the shared slope (steeper: Holm over six views). Changed: both $95\%$ intervals on one side of zero, not corrected. The rhythm did not count as removed by the rule set before the runs, because one of eight simulations of each cut circuit stayed just above its limit ($5.2$ and $5.4$ against $5$), so the first two blocks are descriptive.}
+\label{tab:origin_effects}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\textwidth}{!}{\begin{tabular}{lllcccccclcc}
+\toprule
+Change & Above the pia & Reference & Match, line & Match, point & Slope, line & Slope, point & Shared slope, line & Shared slope, point & Reading & Slope left, line & Slope left, point \\
+\midrule
+Without M\,E to M\,PV & Same conductor & none & 0.01 [$-$0.06, 0.08] & 0.00 [$-$0.06, 0.06] & 0.06 [0.01, 0.12] & 0.06 [0.01, 0.12] & $-$0.01 [$-$0.04, 0.03] & $-$0.01 [$-$0.04, 0.02] & within the limit; changed & 0.24 [0.19, 0.28] & 0.21 [0.17, 0.25] \\
+ & Same conductor & above the pia & 0.01 [0.00, 0.02] & 0.01 [$-$0.01, 0.03] & 0.05 [$-$0.02, 0.13] & 0.05 [$-$0.03, 0.13] & 0.02 [$-$0.03, 0.08] & 0.02 [$-$0.03, 0.08] & within the limit; not settled & 0.36 [0.31, 0.41] & 0.35 [0.30, 0.40] \\
+ & Same conductor & along the shank & 0.01 [$-$0.05, 0.07] & 0.00 [$-$0.05, 0.05] & 0.06 [$-$0.01, 0.13] & 0.06 [$-$0.01, 0.13] & $-$0.01 [$-$0.05, 0.03] & $-$0.01 [$-$0.05, 0.03] & within the limit; not settled & 0.28 [0.23, 0.34] & 0.26 [0.21, 0.31] \\
+ & Fluid & none & 0.02 [$-$0.02, 0.07] & 0.01 [$-$0.03, 0.05] & 0.07 [0.00, 0.15] & 0.07 [0.00, 0.15] & 0.00 [$-$0.05, 0.05] & 0.00 [$-$0.04, 0.05] & within the limit; not settled & 0.33 [0.28, 0.39] & 0.32 [0.27, 0.37] \\
+ & Fluid & above the pia & 0.01 [$-$0.01, 0.03] & 0.01 [$-$0.01, 0.03] & 0.07 [$-$0.01, 0.16] & 0.07 [$-$0.02, 0.16] & 0.01 [$-$0.04, 0.07] & 0.02 [$-$0.04, 0.08] & within the limit; not settled & 0.39 [0.33, 0.44] & 0.39 [0.33, 0.44] \\
+ & Fluid & along the shank & 0.04 [$-$0.04, 0.12] & 0.01 [$-$0.06, 0.09] & 0.06 [$-$0.01, 0.13] & 0.06 [$-$0.01, 0.13] & $-$0.02 [$-$0.06, 0.02] & $-$0.02 [$-$0.06, 0.02] & not settled; not settled & 0.27 [0.21, 0.33] & 0.26 [0.20, 0.31] \\
+\addlinespace
+Without M\,E to M\,PV and M\,E & Same conductor & none & 0.00 [$-$0.13, 0.12] & $-$0.01 [$-$0.12, 0.10] & 0.05 [$-$0.01, 0.12] & 0.05 [0.00, 0.11] & $-$0.04 [$-$0.07, $-$0.01] & $-$0.03 [$-$0.06, $-$0.01] & not settled; not settled & 0.22 [0.19, 0.25] & 0.20 [0.17, 0.23] \\
+ & Same conductor & above the pia & 0.03 [$-$0.01, 0.08] & 0.03 [$-$0.01, 0.08] & 0.05 [$-$0.03, 0.13] & 0.05 [$-$0.03, 0.13] & $-$0.01 [$-$0.05, 0.03] & $-$0.01 [$-$0.05, 0.04] & within the limit; not settled & 0.36 [0.31, 0.41] & 0.35 [0.30, 0.40] \\
+ & Same conductor & along the shank & 0.01 [$-$0.11, 0.13] & 0.00 [$-$0.12, 0.12] & 0.05 [$-$0.02, 0.13] & 0.06 [$-$0.02, 0.13] & $-$0.05 [$-$0.08, $-$0.01] & $-$0.04 [$-$0.07, $-$0.01] & not settled; not settled & 0.27 [0.23, 0.31] & 0.25 [0.21, 0.29] \\
+ & Fluid & none & 0.02 [$-$0.07, 0.12] & 0.02 [$-$0.07, 0.10] & 0.06 [$-$0.03, 0.14] & 0.06 [$-$0.02, 0.14] & $-$0.04 [$-$0.08, 0.00] & $-$0.03 [$-$0.07, 0.01] & within the limit; not settled & 0.32 [0.28, 0.36] & 0.31 [0.27, 0.35] \\
+ & Fluid & above the pia & 0.03 [$-$0.04, 0.09] & 0.03 [$-$0.03, 0.09] & 0.06 [$-$0.03, 0.16] & 0.06 [$-$0.04, 0.16] & $-$0.03 [$-$0.07, 0.02] & $-$0.02 [$-$0.07, 0.03] & within the limit; not settled & 0.38 [0.33, 0.43] & 0.37 [0.32, 0.43] \\
+ & Fluid & along the shank & 0.02 [$-$0.13, 0.16] & 0.00 [$-$0.14, 0.15] & 0.04 [$-$0.04, 0.11] & 0.04 [$-$0.03, 0.12] & $-$0.06 [$-$0.09, $-$0.03] & $-$0.06 [$-$0.09, $-$0.02] & not settled; not settled & 0.25 [0.21, 0.29] & 0.24 [0.19, 0.28] \\
+\addlinespace
+Layer of inputs lost & Same conductor & none & $-$0.27 [$-$0.36, $-$0.19] & $-$0.33 [$-$0.44, $-$0.22] & $-$0.09 [$-$0.12, $-$0.07] & $-$0.11 [$-$0.13, $-$0.09] & 0.19 [0.17, 0.20] & 0.21 [0.19, 0.23] & changed; changed; steeper & 0.07 [0.04, 0.10] & 0.03 [0.01, 0.06] \\
+ & Same conductor & above the pia & $-$0.21 [$-$0.37, $-$0.06] & $-$0.27 [$-$0.46, $-$0.08] & $-$0.09 [$-$0.14, $-$0.03] & $-$0.12 [$-$0.17, $-$0.06] & 0.29 [0.25, 0.32] & 0.34 [0.30, 0.38] & changed; changed; steeper & 0.19 [0.14, 0.24] & 0.14 [0.09, 0.19] \\
+ & Same conductor & along the shank & $-$0.27 [$-$0.38, $-$0.17] & $-$0.33 [$-$0.46, $-$0.20] & $-$0.11 [$-$0.15, $-$0.06] & $-$0.13 [$-$0.17, $-$0.09] & 0.20 [0.17, 0.22] & 0.24 [0.21, 0.26] & changed; changed; steeper & 0.11 [0.06, 0.15] & 0.06 [0.02, 0.10] \\
+ & Fluid & none & $-$0.21 [$-$0.34, $-$0.09] & $-$0.25 [$-$0.42, $-$0.08] & $-$0.09 [$-$0.14, $-$0.05] & $-$0.12 [$-$0.16, $-$0.07] & 0.25 [0.22, 0.28] & 0.32 [0.29, 0.35] & changed; changed; steeper & 0.16 [0.11, 0.21] & 0.11 [0.06, 0.16] \\
+ & Fluid & above the pia & $-$0.18 [$-$0.34, $-$0.02] & $-$0.25 [$-$0.45, $-$0.06] & $-$0.09 [$-$0.15, $-$0.04] & $-$0.12 [$-$0.18, $-$0.06] & 0.29 [0.25, 0.33] & 0.37 [0.33, 0.41] & changed; changed; steeper & 0.20 [0.14, 0.25] & 0.15 [0.09, 0.21] \\
+ & Fluid & along the shank & $-$0.28 [$-$0.39, $-$0.18] & $-$0.35 [$-$0.48, $-$0.21] & $-$0.10 [$-$0.14, $-$0.05] & $-$0.12 [$-$0.16, $-$0.08] & 0.15 [0.13, 0.17] & 0.20 [0.18, 0.23] & changed; changed; steeper & 0.11 [0.07, 0.15] & 0.06 [0.03, 0.10] \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{\textbf{Size of the difference between the bands when sources of frequency dependence are removed.} Mean slope over eight new simulations, line and then point source, in $\log_{10}$ units per cortical thickness, by what lies above the pia and by reference. Only the computed field changes, not the simulated spikes. With independent cells and none of the three the slope is zero by construction.}
+\label{tab:filter}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\textwidth}{!}{\begin{tabular}{lcccccc}
+\toprule
+Source of power & Same conductor, none & Same conductor, above the pia & Same conductor, along the shank & Fluid, none & Fluid, above the pia & Fluid, along the shank \\
+\midrule
+Network & 0.20, 0.17 & 0.32, 0.30 & 0.25, 0.23 & 0.29, 0.27 & 0.33, 0.32 & 0.25, 0.23 \\
+\quad cable currents of $35\text{ Hz}$ at every frequency & 0.12, 0.10 & 0.25, 0.25 & 0.15, 0.13 & 0.20, 0.19 & 0.24, 0.25 & 0.14, 0.13 \\
+\quad cable currents of $0\text{ Hz}$ at every frequency & 0.11, 0.10 & 0.24, 0.24 & 0.15, 0.13 & 0.19, 0.18 & 0.23, 0.23 & 0.14, 0.13 \\
+\quad same dendrites in all layers & 0.05, 0.04 & 0.19, 0.18 & 0.07, 0.06 & 0.11, 0.10 & 0.17, 0.16 & 0.05, 0.04 \\
+Independent cells, real connections & 0.20, 0.18 & 0.23, 0.22 & 0.25, 0.23 & 0.25, 0.24 & 0.26, 0.25 & 0.25, 0.24 \\
+\quad without delays & 0.17, 0.15 & 0.16, 0.15 & 0.21, 0.20 & 0.20, 0.18 & 0.19, 0.18 & 0.22, 0.21 \\
+\quad one synaptic time course & 0.14, 0.12 & 0.17, 0.16 & 0.17, 0.16 & 0.18, 0.17 & 0.20, 0.19 & 0.17, 0.16 \\
+\quad filter of the dendrites alone & 0.09, 0.07 & 0.07, 0.06 & 0.11, 0.10 & 0.10, 0.09 & 0.10, 0.09 & 0.12, 0.11 \\
+\quad without filter ($35\text{ Hz}$) & 0.11, 0.10 & 0.16, 0.16 & 0.14, 0.13 & 0.15, 0.15 & 0.16, 0.17 & 0.13, 0.13 \\
+\quad time courses alone & 0.08, 0.08 & 0.09, 0.09 & 0.10, 0.10 & 0.10, 0.10 & 0.09, 0.10 & 0.10, 0.10 \\
+\quad delays alone & 0.05, 0.04 & 0.10, 0.10 & 0.06, 0.05 & 0.08, 0.08 & 0.10, 0.10 & 0.05, 0.05 \\
+\quad none of the three & 0.00, 0.00 & 0.00, 0.00 & 0.00, 0.00 & 0.00, 0.00 & 0.00, 0.00 & 0.00, 0.00 \\
+\quad without filter ($0\text{ Hz}$) & 0.11, 0.10 & 0.16, 0.16 & 0.14, 0.13 & 0.15, 0.14 & 0.16, 0.17 & 0.13, 0.13 \\
+\quad same dendrites in all layers & 0.01, 0.01 & 0.04, 0.04 & 0.02, 0.01 & 0.03, 0.03 & 0.03, 0.04 & 0.02, 0.01 \\
+\quad targets divided among 2 sources & 0.19, 0.17 & 0.22, 0.21 & 0.23, 0.23 & 0.23, 0.23 & 0.24, 0.25 & 0.23, 0.23 \\
+\quad among 4 sources & 0.16, 0.16 & 0.20, 0.20 & 0.21, 0.21 & 0.20, 0.21 & 0.21, 0.23 & 0.20, 0.21 \\
+\quad among 8 sources & 0.12, 0.14 & 0.17, 0.18 & 0.16, 0.18 & 0.15, 0.18 & 0.17, 0.20 & 0.15, 0.18 \\
+\quad one source per connection & $-$0.02, 0.02 & $-$0.02, 0.01 & 0.00, 0.04 & $-$0.02, 0.02 & $-$0.03, 0.01 & $-$0.01, 0.03 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{\textbf{Tests of shared spikes and of the filter of the dendrites.} Paired change of the slope, mean and $95\%$ $t$ interval, the simulations of Table~\ref{tab:filter}; Holm correction over all 30 changes (line source). Lowered: both intervals below zero and $p_{\mathrm{Holm}}<0.05$. Small: both intervals of the slope that is left within a third of the slope in the recordings. The last block gives the slope itself.}
+\label{tab:filter_tests}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\textwidth}{!}{\begin{tabular}{lllcccl}
+\toprule
+Change & Above the pia & Reference & Line & Point & $p_{\mathrm{Holm}}$ & Reading \\
+\midrule
+One source per connection & Same conductor & none & $-$0.22 [$-$0.24, $-$0.21] & $-$0.16 [$-$0.17, $-$0.15] & $<0.001$ & lowered, small \\
+ & Same conductor & above the pia & $-$0.25 [$-$0.27, $-$0.24] & $-$0.21 [$-$0.22, $-$0.19] & $<0.001$ & lowered, small \\
+ & Same conductor & along the shank & $-$0.26 [$-$0.27, $-$0.24] & $-$0.19 [$-$0.20, $-$0.19] & $<0.001$ & lowered, small \\
+ & Fluid & none & $-$0.28 [$-$0.29, $-$0.26] & $-$0.22 [$-$0.23, $-$0.21] & $<0.001$ & lowered, small \\
+ & Fluid & above the pia & $-$0.29 [$-$0.31, $-$0.28] & $-$0.24 [$-$0.26, $-$0.23] & $<0.001$ & lowered, small \\
+ & Fluid & along the shank & $-$0.26 [$-$0.28, $-$0.25] & $-$0.21 [$-$0.22, $-$0.20] & $<0.001$ & lowered, small \\
+\addlinespace
+Cable currents of $35\text{ Hz}$ & Same conductor & none & $-$0.09 [$-$0.10, $-$0.08] & $-$0.08 [$-$0.09, $-$0.07] & $<0.001$ & lowered, not small \\
+ & Same conductor & above the pia & $-$0.07 [$-$0.07, $-$0.06] & $-$0.06 [$-$0.06, $-$0.06] & $<0.001$ & lowered, not small \\
+ & Same conductor & along the shank & $-$0.11 [$-$0.12, $-$0.10] & $-$0.10 [$-$0.11, $-$0.09] & $<0.001$ & lowered, not small \\
+ & Fluid & none & $-$0.10 [$-$0.11, $-$0.10] & $-$0.09 [$-$0.10, $-$0.08] & $<0.001$ & lowered, not small \\
+ & Fluid & above the pia & $-$0.10 [$-$0.11, $-$0.09] & $-$0.09 [$-$0.10, $-$0.08] & $<0.001$ & lowered, not small \\
+ & Fluid & along the shank & $-$0.12 [$-$0.13, $-$0.11] & $-$0.11 [$-$0.12, $-$0.10] & $<0.001$ & lowered, not small \\
+\addlinespace
+The same, network & Same conductor & none & $-$0.08 [$-$0.09, $-$0.07] & $-$0.07 [$-$0.08, $-$0.06] & $<0.001$ & lowered, not small \\
+ & Same conductor & above the pia & $-$0.06 [$-$0.07, $-$0.05] & $-$0.05 [$-$0.06, $-$0.05] & $<0.001$ & lowered, not small \\
+ & Same conductor & along the shank & $-$0.10 [$-$0.11, $-$0.09] & $-$0.09 [$-$0.10, $-$0.08] & $<0.001$ & lowered, not small \\
+ & Fluid & none & $-$0.09 [$-$0.10, $-$0.08] & $-$0.08 [$-$0.09, $-$0.07] & $<0.001$ & lowered, not small \\
+ & Fluid & above the pia & $-$0.09 [$-$0.10, $-$0.08] & $-$0.08 [$-$0.09, $-$0.07] & $<0.001$ & lowered, not small \\
+ & Fluid & along the shank & $-$0.11 [$-$0.12, $-$0.10] & $-$0.10 [$-$0.11, $-$0.09] & $<0.001$ & lowered, not small \\
+\addlinespace
+Same dendrites & Same conductor & none & $-$0.19 [$-$0.21, $-$0.17] & $-$0.17 [$-$0.18, $-$0.15] & $<0.001$ & lowered, small \\
+ & Same conductor & above the pia & $-$0.19 [$-$0.20, $-$0.18] & $-$0.18 [$-$0.18, $-$0.17] & $<0.001$ & lowered, small \\
+ & Same conductor & along the shank & $-$0.24 [$-$0.25, $-$0.22] & $-$0.22 [$-$0.24, $-$0.21] & $<0.001$ & lowered, small \\
+ & Fluid & none & $-$0.22 [$-$0.24, $-$0.21] & $-$0.21 [$-$0.22, $-$0.19] & $<0.001$ & lowered, small \\
+ & Fluid & above the pia & $-$0.23 [$-$0.24, $-$0.21] & $-$0.22 [$-$0.23, $-$0.20] & $<0.001$ & lowered, small \\
+ & Fluid & along the shank & $-$0.24 [$-$0.25, $-$0.22] & $-$0.23 [$-$0.25, $-$0.21] & $<0.001$ & lowered, small \\
+\addlinespace
+The same, network & Same conductor & none & $-$0.15 [$-$0.17, $-$0.13] & $-$0.13 [$-$0.15, $-$0.11] & $<0.001$ & lowered, small \\
+ & Same conductor & above the pia & $-$0.13 [$-$0.16, $-$0.09] & $-$0.13 [$-$0.16, $-$0.09] & $<0.001$ & lowered, not small \\
+ & Same conductor & along the shank & $-$0.19 [$-$0.21, $-$0.17] & $-$0.17 [$-$0.19, $-$0.15] & $<0.001$ & lowered, small \\
+ & Fluid & none & $-$0.18 [$-$0.20, $-$0.16] & $-$0.17 [$-$0.19, $-$0.15] & $<0.001$ & lowered, not small \\
+ & Fluid & above the pia & $-$0.16 [$-$0.20, $-$0.13] & $-$0.16 [$-$0.20, $-$0.13] & $<0.001$ & lowered, not small \\
+ & Fluid & along the shank & $-$0.20 [$-$0.22, $-$0.18] & $-$0.19 [$-$0.21, $-$0.17] & $<0.001$ & lowered, small \\
+\addlinespace
+Filter alone (score) & Same conductor & none & 0.09 [0.08, 0.10] & 0.07 [0.06, 0.08] & --- & present, small \\
+ & Same conductor & above the pia & 0.07 [0.07, 0.08] & 0.06 [0.06, 0.07] & --- & present, small \\
+ & Same conductor & along the shank & 0.11 [0.10, 0.12] & 0.10 [0.09, 0.11] & --- & present, not small \\
+ & Fluid & none & 0.10 [0.10, 0.11] & 0.09 [0.08, 0.09] & --- & present, not small \\
+ & Fluid & above the pia & 0.10 [0.09, 0.11] & 0.09 [0.08, 0.10] & --- & present, not small \\
+ & Fluid & along the shank & 0.12 [0.11, 0.13] & 0.11 [0.10, 0.12] & --- & present, not small \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\clearpage
 \section*{Supplementary Note S7: Further Results, Methods and Run Names}
 \addcontentsline{toc}{section}{Supplementary Note S7: Further Results, Methods and Run Names}
 
@@ -1058,7 +1492,7 @@ The PV--SST share in theta and alpha/beta was $0.241$ and $-0.159$ (line source,
 Drive was recalibrated in eight iterations. With PV, SST and VIP cells made alike, the largest rate difference was in deep SST cells ($7.5$ against $5.5\text{ Hz}$). With mouse counts $r_{\gamma 40}$ was $-0.39$ with the line source and $-0.40$ with the point source. The median alpha/beta scores of uncoupled noise with the point source and a pial reference were $0.46$ to $0.94$ over the settings of Figure~3 of the main text. The Lean package uses Lean and Mathlib 4.28.0.
 
 \subsubsection*{Simulation series, seeds and software versions}
-The figures and run records use the codes below. Series \texttt{P0}--\texttt{P10} ran in \texttt{JaxFNE}~0.5.8 and \texttt{P11}--\texttt{P19} and the network runs \texttt{P21}--\texttt{P26} in 0.5.17.
+The figures and run records use the codes below. Series \texttt{P0}--\texttt{P10} ran in \texttt{JaxFNE}~0.5.8 and \texttt{P11}--\texttt{P19} and the network runs \texttt{P21}--\texttt{P32} in 0.5.17.
 
 \begin{center}
 \footnotesize
@@ -1080,6 +1514,12 @@ Ten further factors at $1.75\text{ mm}$ & \texttt{P23} & $n=8$, 1201--1208 \\
 Layer against distance of inputs at $1.75\text{ mm}$ & \texttt{P24} & $n=8$, 1301--1308 \\
 Time step at $1.75\text{ mm}$ & \texttt{P25} & $n=8$, 1401--1408 \\
 Without the 25~Hz rhythm at $1.75\text{ mm}$ & \texttt{P26} & $n=8$, 1501--1508 \\
+References and equal cell numbers at $1.75\text{ mm}$ & \texttt{P27} & $n=8$, 1601--1608 \\
+Brain surface and shank reference at $1.75\text{ mm}$ & \texttt{P28} & $n=8$, 1701--1708 \\
+Thickness of the fluid and equal cell numbers at $1.75\text{ mm}$ & \texttt{P29} & $n=8$, 1801--1808 \\
+Difference between the bands at $1.75\text{ mm}$ & \texttt{P30} & $n=8$, 1901--1908 \\
+Origin of this difference at $1.75\text{ mm}$ & \texttt{P31} & $n=8$, 2101--2108 \\
+Shared spikes and dendritic filter at $1.75\text{ mm}$ & \texttt{P32} & $n=8$, 2201--2208 \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -1152,7 +1592,7 @@ y_kV_k = g_a(V_{k-1}-V_k)+g_a(V_{k+1}-V_k)+I_k .
 \end{equation*}
 Both ends are sealed. The soma is part of segment 1, whose admittance is increased by $(\pi d_s^2/R_m)(1+i\omega R_mC_m)$ for soma diameter $d_s$. An input at a fraction $x$ of the cable enters at the segment nearest to $x$. The current that leaves segment $k$ into the tissue is $y_kV_k-I_k$, and these currents sum to zero over a cable. A cable that would pass the pia is shortened to end there; it keeps 32 segments, and the fractions $x$ refer to the shortened cable.
 
-\textbf{Reference.} The reference electrode has the horizontal position of the probe and lies at $-0.70$ of the thickness ($-0.80$ for the second reference). All potentials are computed in tissue of the same conductivity, also above the pia.
+\textbf{Reference.} The reference electrode has the horizontal position of the probe and lies at $-0.70$ of the thickness ($-0.80$ for the second reference). Unless a brain surface is stated (main text, Methods), potentials are computed in tissue of the same conductivity, also above the pia.
 
 \textbf{Uncoupled noise.} For an E cell of layer $l$ with cable transfer $H_{r}(z,\omega)$ from a unit current at the site of input class $r$ (excitatory near the soma, excitatory apical, PV, and SST or VIP) to the referenced potential at depth $z$, the power of Equation~(2) of the main text is
 \begin{equation*}

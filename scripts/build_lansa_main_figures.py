@@ -503,7 +503,7 @@ def fig11(out: Path) -> None:
     label(x, "C", "Shared spikes, no reference")
     x = fig.add_subplot(grid[1, 1])
     t = b["table"]
-    sizes(x, [("All", t["shared/FTD"]), ("Filter", t["shared/F"]), ("Time\ncourses", t["shared/T"]), ("Delays", t["shared/D"]), ("Same\ndendrites", t["shared/same"]), ("All ", t["network/own"]), ("No\nfilter ", t["network/frozen"]), ("Same\ndendrites ", t["network/same"])],
+    sizes(x, [("All", t["shared/FTD"]), ("Filter\nonly", t["shared/F"]), ("Times\nonly", t["shared/T"]), ("Delays\nonly", t["shared/D"]), ("Same\ndendrites", t["shared/same"]), ("All ", t["network/own"]), ("No\nfilter ", t["network/frozen"]), ("Same\ndendrites ", t["network/same"])],
           "D", "Sources of frequency dependence")
     x.axvline(4.5, color=GREY, lw=0.7, ls=":")
     top = x.get_ylim()[1]
