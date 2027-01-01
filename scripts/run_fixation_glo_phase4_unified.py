@@ -161,10 +161,8 @@ def _compute_stability_boundaries() -> dict[str, Any]:
     s = 1j * w
     tau_f = 0.020
     tau_s1 = 0.100
-    tau_s2 = 0.250
     H_f = 1.0 / (1.0 + s * tau_f)
     H_s1 = 1.0 / (1.0 + s * tau_s1)
-    H_s2 = 1.0 / (1.0 + s * tau_s2)
     T2_GAIN_DIFF = 8.0
     H_diff_t2 = T2_GAIN_DIFF * (H_f - H_s1)
     # Half-wave T1 only acts on outward half-cycle (~0.5 effective duty cycle + inward dead-zone)
@@ -897,7 +895,7 @@ def _run_part_c_unified_960r(
     rng_hier = np.random.default_rng(2025 + 60600)
     n_ea, n_eb, n_pv, n_sst = 50, 50, 30, 30
     n_e, n_v1 = 100, 160
-    n_ha, n_hr, n_h, n_err = 40, 40, 80, 20
+    n_ha, n_h, n_err = 40, 80, 20
     dt_ms = 1.0
 
     def _sp_mat(n_pre: int, n_post: int, p: float, w_mean: float) -> jax.Array:

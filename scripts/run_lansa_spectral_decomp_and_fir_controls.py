@@ -9,12 +9,10 @@ import time
 from pathlib import Path
 
 import jax
-import jax.numpy as jnp
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
-from scipy import signal
 
 ROOT = Path(__file__).resolve().parents[1]
 JAXFNE_REPO = Path("/mnt/d/repos/jaxfne")

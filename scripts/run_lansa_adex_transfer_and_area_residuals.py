@@ -381,7 +381,6 @@ def _part2_adex_mechanistic_gap(
     dur_cl = 6.0
     disc_cl = 1000
     n_steps_cl = int(round((dur_cl * 1000.0) / dt_ms))
-    disc_steps_cl = int(round(disc_cl / dt_ms))
     arm_ext = {
         "S0_baseline_L0": {"S": 1200.0, "M": 1200.0, "D": 1200.0},
         "S2_M0_pathway_transfer": {"S": 1100.0, "M": 1150.0, "D": 950.0},
@@ -399,7 +398,6 @@ def _part2_adex_mechanistic_gap(
 
         pre_arr = spec["edge_pre"]
         post_arr = spec["edge_post"]
-        rec_arr = spec["edge_receptor"]
         # Accumulate total weight sum onto post-population p from pre-population q, divided by N_p
         pop_index = {(lay, ct): i for i, (lay, ct) in enumerate(pop9)}
         w_sum_pq = np.zeros((9, 9), dtype=np.float64)

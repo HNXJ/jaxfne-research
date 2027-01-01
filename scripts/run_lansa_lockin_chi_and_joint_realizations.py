@@ -41,8 +41,6 @@ from run_lansa_mode_selective_and_ephaptic_sweep import (  # noqa: E402
     _scale_ms_weights,
 )
 from run_lansa_realizability_audit_and_spiking_transfer import (  # noqa: E402
-    B_AB,
-    B_GM40,
     CHANNEL_ORDER,
     CHANNELS,
     FREQS,

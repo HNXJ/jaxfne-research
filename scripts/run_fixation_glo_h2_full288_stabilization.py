@@ -16,7 +16,6 @@ Output:
 from __future__ import annotations
 
 import json
-import math
 import os as _os
 import sys
 import time
@@ -222,7 +221,7 @@ def main() -> None:
     # Perturbation recovery: +0.30 conductance impulse for 200 ms (100 steps @ 2 ms) at trial 20 delay slot 6
     print("[Stage C3b] Running 200 ms excitatory impulse perturbation recovery...", flush=True)
     run_pt = build_full288_runner(S, tp_2, td_2, dt_ms_val=2.0, basis_mode="additive", v4_spont_base=v4_spont_cal, lr_scale=1.0)
-    _, r_ctrl_p4, r_ctrl_d3, _, _, _ = run_pt(
+    _, r_ctrl_p4, _, _, _, _ = run_pt(
         st0_2, Wp0, seq_sto_2[:30], lut_2, dd_2, jnp.ones(30, jnp.float32),
         w_cpl, jax.random.PRNGKey(51004), slen_2[:30], jnp.float32(0.0), dummy_rep[:30],
         jnp.int32(-1), jnp.int32(0), jnp.float32(0.0),
@@ -232,7 +231,6 @@ def main() -> None:
         w_cpl, jax.random.PRNGKey(51004), slen_2[:30], jnp.float32(0.0), dummy_rep[:30],
         jnp.int32(20), jnp.int32(100), jnp.float32(0.30),
     )
-    rc_d3 = np.asarray(r_ctrl_d3, np.float64)[20]  # (S, 9)
     rp_d3 = np.asarray(r_pt_d3, np.float64)[20]
     rc_p4 = np.asarray(r_ctrl_p4, np.float64)[20]
     rp_p4 = np.asarray(r_pt_p4, np.float64)[20]

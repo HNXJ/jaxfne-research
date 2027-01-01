@@ -36,7 +36,6 @@ from analyze_lansa_p12_loop_theory import (  # noqa: E402
     FREQS_HZ,
     OMEGA_RAD_PER_MS,
     POP_IDX,
-    POPS,
     _build_local_column_w0,
     _compute_column_resolvent,
     _extract_adex_cell_constants,

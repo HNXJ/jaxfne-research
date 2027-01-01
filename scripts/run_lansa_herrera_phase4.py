@@ -130,21 +130,18 @@ def _simulate_cached_with_v0(
                 earr = ering[(t - d_ext) % L]
                 g = g.at[targets_j, 0].add(w_ext_j * earr.astype(dtype))
 
-                I_rec_sample = g_rec[sample_j, :] * (rev_j[None, :] - V[sample_j, None])
                 I_tot_all = g * (rev_j[None, :] - V[:, None])
                 if R == 4:
                     I_tot_sample = jnp.stack(
                         [I_tot_all[sample_j, 0] + I_tot_all[sample_j, 3], I_tot_all[sample_j, 1], I_tot_all[sample_j, 2]],
                         axis=1,
                     )
-                    I_rec_e_sample = I_rec_sample[:, 0] + I_rec_sample[:, 3]
                     I_tot_3rec_all = jnp.stack(
                         [I_tot_all[:, 0] + I_tot_all[:, 3], I_tot_all[:, 1], I_tot_all[:, 2]],
                         axis=1,
                     )
                 else:
                     I_tot_sample = I_tot_all[sample_j, :]
-                    I_rec_e_sample = I_rec_sample[:, 0]
                     I_tot_3rec_all = I_tot_all
 
                 I_eph = jnp.matmul(C_eph_j, q_prev)
@@ -297,7 +294,6 @@ def _quadratic_kappa_decomposition(
     P_cross = np.real(np.mean(Phi_nonD * np.conj(Phi_D), axis=0))
 
     b_ab = (FREQS >= 10.0) & (FREQS <= 30.0)
-    b_gm = (FREQS >= 40.0) & (FREQS <= 100.0)
     sup_idx = CHANNELS < -0.15
     deep_idx = CHANNELS > 0.15
 

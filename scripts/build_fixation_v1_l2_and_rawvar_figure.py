@@ -73,7 +73,7 @@ def main() -> None:
     sust_vals = [regs[k]["sustained_fixation_rate"] for k in r_keys]
     xr = np.arange(len(r_keys))
     wr = 0.36
-    ba = ax.bar(xr - wr / 2, acq_vals, wr, color="#2471a3", label="Acquisition Rate")
+    ax.bar(xr - wr / 2, acq_vals, wr, color="#2471a3", label="Acquisition Rate")
     bs = ax.bar(xr + wr / 2, sust_vals, wr, color="#1e8449", label="Sustained Fixation Rate")
     ax.axhline(0.50, color="#c0392b", linestyle="--", linewidth=1.1, label="Task F Threshold (0.50)")
     for rect in bs:

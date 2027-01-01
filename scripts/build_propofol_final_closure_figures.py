@@ -89,7 +89,7 @@ def main() -> None:
     ax = axes[1, 0]
     eeg = pd["part_a4_eeg_observation_audit"]
     fac = eeg["exact_power_ratio_factorization"]
-    ds = eeg["depth_sweep_matched_1nAm"]
+    _ = eeg["depth_sweep_matched_1nAm"]
     c_labels = [
         "Raw Proxy /\n10-cell TC",
         "Dipole Scale\nMismatch",

@@ -48,7 +48,6 @@ from jomission.fixation_boat.glo_full288 import (  # noqa: E402
     N_E,
     N_L,
     N_PV,
-    N_SST,
     N_TOT,
     N_TRACE,
     TAU_SLOW_NP,
@@ -59,7 +58,6 @@ from jomission.fixation_boat.glo_replication_eval import (  # noqa: E402
     AREAS,
     area_group_indices,
     evaluate_glo_replication_battery,
-    moving_mean_last,
 )
 from jomission.fixation_boat.glo_stats import paired_contrast, seed_inference  # noqa: E402
 from jomission.paradigm.glo_protocols import generate_glo_block_sequences  # noqa: E402

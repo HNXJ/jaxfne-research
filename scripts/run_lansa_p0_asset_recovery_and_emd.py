@@ -10,7 +10,6 @@ from __future__ import annotations
 import json
 import math
 import pathlib
-import sys
 import time
 from typing import Any
 
@@ -80,7 +79,6 @@ def hilbert_harmonic_test(
     seed: int = 20261214,
 ) -> dict[str, Any]:
     """Compute Hilbert instantaneous frequencies and pairwise harmonic phase-locking vs. phase-randomized surrogates."""
-    rng = np.random.default_rng(int(seed))
     n_imfs, n_t = imfs.shape
     analytic = hilbert(imfs, axis=1)
     amp = np.abs(analytic)

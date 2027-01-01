@@ -29,7 +29,7 @@ def _pearson(a: np.ndarray, b: np.ndarray) -> float:
 def main() -> None:
     yd = json.loads((ROOT / "docs/laminar_motif/data/lansa_lfp_Y.json").read_text(encoding="utf-8"))
     ep = json.loads((ROOT / "results/lansa_nulls/forward_lfp_route_a/evidence_packet_data.json").read_text(encoding="utf-8"))
-    n0c = json.loads((ROOT / "results/lansa_nulls/node0c_factorial/summary.json").read_text(encoding="utf-8"))
+    json.loads((ROOT / "results/lansa_nulls/node0c_factorial/summary.json").read_text(encoding="utf-8"))
 
     depths = np.asarray(yd["axes"]["bin_center_rel_L4"], dtype=float)
     freqs = np.asarray(yd["axes"]["freq_hz"], dtype=float)  # 1..150 Hz

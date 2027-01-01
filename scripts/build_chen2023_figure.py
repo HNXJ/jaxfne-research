@@ -41,7 +41,6 @@ def main() -> int:
     pv_pct = [100.0 * mmc5[a]["neuronal_composition"]["PV"] for a in areas]
     sst_pct = [100.0 * mmc5[a]["neuronal_composition"]["SST"] for a in areas]
     vip_pct = [100.0 * mmc5[a]["neuronal_composition"]["VIP_total"] for a in areas]
-    chc_pct = [100.0 * mmc5[a]["neuronal_composition"]["CHC"] for a in areas]
 
     fig, axes = plt.subplots(1, 3, figsize=(15.5, 4.6), dpi=200)
     plt.subplots_adjust(wspace=0.30, bottom=0.18, top=0.84, left=0.06, right=0.98)

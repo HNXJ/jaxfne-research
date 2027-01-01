@@ -105,8 +105,6 @@ def _verify_shared_weight_history_inferred_context() -> dict[str, Any]:
             w_seq = _build_forcing(seq)
             for k in range(n_trial):
                 t = k * DT
-                s_a = sum(_pulse(t, T_ONSETS[j]) for j in range(4) if seq[j] == "A")
-                s_b = sum(_pulse(t, T_ONSETS[j]) for j in range(4) if seq[j] == "B")
                 s_a_13 = sum(_pulse(t, T_ONSETS[j]) for j in range(3) if seq[j] == "A")
                 z_ph = z_ph + DT * np.array([
                     (-z_ph[0] / tau_mem) - omega * z_ph[1] + s_a_13,

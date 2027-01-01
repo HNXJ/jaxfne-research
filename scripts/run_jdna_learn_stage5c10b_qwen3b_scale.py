@@ -355,12 +355,14 @@ def main() -> int:
             p = build_prompt_b0(it)
             o, t = single_pass_deliberative_decode(model, tokenizer, p, bridge=br, reset_hooks=True, max_new_tokens=args.max_new_tokens_cd) if always_delib else generate_greedy_with_telemetry(model, tokenizer, p, bridge=br, reset_hooks=True, max_new_tokens=args.max_new_tokens_cd)
             toks += int(t["n_gen_tokens"])
-            oc.append(o); tc.append(t)
+            oc.append(o)
+            tc.append(t)
         for it in sd_v3:
             p = _prompt_d_v2(it)
             o, t = single_pass_deliberative_decode(model, tokenizer, p, bridge=br, reset_hooks=True, max_new_tokens=args.max_new_tokens_cd) if always_delib else generate_greedy_with_telemetry(model, tokenizer, p, bridge=br, reset_hooks=True, max_new_tokens=args.max_new_tokens_cd)
             toks += int(t["n_gen_tokens"])
-            od.append(o); td.append(t)
+            od.append(o)
+            td.append(t)
         all_t = tc + td
         return {
             "suite_c": score_suite_c(sc_v3, oc),

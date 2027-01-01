@@ -21,7 +21,7 @@ def build_supplement_tex() -> str:
 
     ev = ns["exact_vs_illconditioned"]
     pn = ns["propagated_lfp_noise"]
-    tax = ns["constraint_epistemic_taxonomy"]
+    _ = ns["constraint_epistemic_taxonomy"]
 
     # Table S1 rows: noise sweep
     s1_rows = []

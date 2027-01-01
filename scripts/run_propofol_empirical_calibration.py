@@ -33,12 +33,10 @@ import jaxfne
 from jaxfne.multiscale.pkpd import hill_occupancy
 from jomission.propofol_multiscale import (
     W_CORT_BASE,
-    compute_var1_tau_and_bands,
     default_macaque_params,
     git_head,
     init_soplata_state,
     make_closed_loop_tc_nmm_runner,
-    make_eisen_infusion_mg_s,
     make_macaque_pk_params_exact,
     make_open_loop_nmm_runner,
     phase_shuffle_surrogate,

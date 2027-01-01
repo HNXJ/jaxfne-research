@@ -46,9 +46,8 @@ def main():
     dt_ms = float(z["dt_ms"])
     n_steps = v.shape[0]
 
-    intact_data = {}
     if INTACT_JSON_PATH.exists() and INTACT_JSON_PATH.stat().st_size > 0:
-        intact_data = json.loads(INTACT_JSON_PATH.read_text(encoding="utf-8"))
+        json.loads(INTACT_JSON_PATH.read_text(encoding="utf-8"))
 
     # 1. Distance-to-threshold distributions (V_th = 30.0 mV)
     dist_stats = {}

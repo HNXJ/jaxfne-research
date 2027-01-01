@@ -67,7 +67,6 @@ def _bandpass(x: np.ndarray, fs: float, lo: float, hi: float) -> np.ndarray:
 
 def _mass_balance_err(u_mg_s: np.ndarray, st: np.ndarray, dt_s: float, pk_params) -> dict[str, float]:
     vols = np.asarray(pk_params.volumes_L, dtype=np.float64)
-    cl1 = float(-pk_params.rate_matrix_per_s[0, 0] - pk_params.rate_matrix_per_s[1, 0] * vols[1] / vols[0] - pk_params.rate_matrix_per_s[2, 0] * vols[2] / vols[0]) * vols[0]
     # True Cl1 = k10 * V1 (using exact elimination rate from column sum of mass matrix V A V^-1)
     A = np.asarray(pk_params.rate_matrix_per_s, dtype=np.float64)
     col_sum_mass = (vols @ A)  # should equal [-Cl1, 0, 0] for mass-conserving matrix!
@@ -151,7 +150,6 @@ def main() -> None:
 
     # --- 1C: Liang (2015) Permutation-Entropy 5-Control Dissection ---
     states_lam = (("awake", 1.0), ("loc", 1.49), ("recovery", 1.15))
-    n_samples = 2000  # 20 s at 100 Hz
     keys = [jax.random.PRNGKey(9110 + i) for i in range(3)]
 
     def _run_adiab_set(lam_v: float, alpha_v: float, dt_ms: float, fs_hz: float, sd_idx: int) -> np.ndarray:

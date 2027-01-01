@@ -49,7 +49,6 @@ from jomission.fixation_boat.glo_full288 import (  # noqa: E402
     N_E,
     N_L,
     N_PV,
-    N_SST,
     N_TOT,
     N_TRACE,
     TAU_SLOW_NP,
@@ -64,7 +63,7 @@ from jomission.fixation_boat.glo_replication_eval import (  # noqa: E402
     moving_mean_last,
     unit_prevalence_and_latency,
 )
-from jomission.fixation_boat.glo_stats import paired_contrast, seed_inference  # noqa: E402
+from jomission.fixation_boat.glo_stats import seed_inference  # noqa: E402
 from jomission.paradigm.glo_protocols import generate_glo_block_sequences  # noqa: E402
 from run_fixation_glo_orig_conductance_diag import build_cb_weights  # noqa: E402
 from run_fixation_glo_orig_mechanistic_full288_v1 import (  # noqa: E402

@@ -101,7 +101,7 @@ def build_fig1() -> Path:
     x = np.arange(len(q_arms))
     otf_m, otf_lo, otf_hi = zip(*[_err(d["O_temp_vs_fx_hz"]["PFC"]) for _, d in q_arms])
     fxg = [float(d["blank_delay_diagnostics"]["fx_mean_gate_neg"]["mean"]) for _, d in q_arms]
-    bars = ax.bar(x, otf_m, width=0.52, color=[C_VERM, C_SKY, C_BLUE, C_GREEN], edgecolor=C_DARK, linewidth=0.5)
+    ax.bar(x, otf_m, width=0.52, color=[C_VERM, C_SKY, C_BLUE, C_GREEN], edgecolor=C_DARK, linewidth=0.5)
     ax.errorbar(x, otf_m, yerr=[otf_lo, otf_hi], fmt="none", ecolor=C_DARK, capsize=3, lw=1.0)
     ax.axhline(0, color=C_DARK, linewidth=0.7)
     for xi, bm, lo, hi, fv in zip(x, otf_m, otf_lo, otf_hi, fxg):

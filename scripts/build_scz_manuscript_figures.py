@@ -27,7 +27,7 @@ OUT_DIR = ROOT / "works" / "lansa-scz" / "paper" / "figures"
 
 
 def _build_fig1() -> None:
-    h03 = json.loads((RES / "scz_h0_h3_healthy_gamma_v1.json").read_text())
+    json.loads((RES / "scz_h0_h3_healthy_gamma_v1.json").read_text())
     h3c = json.loads((RES / "scz_h3_pv_vs_sst_ratematched_contrasts_v1.json").read_text())
 
     fig, axes = plt.subplots(1, 3, figsize=(14.5, 4.3), dpi=200)

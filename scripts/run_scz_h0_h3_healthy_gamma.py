@@ -285,8 +285,6 @@ def _compute_epv_lag_and_coherence(sp_eval: np.ndarray, pop_slices: dict[str, sl
     sp_1ms = sp_eval[: n_ms * bin_steps].reshape(n_ms, bin_steps, sp_eval.shape[1]).sum(axis=1)
 
     out: dict[str, float] = {}
-    freqs = np.fft.rfftfreq(n_ms, d=0.001)
-    g_mask = (freqs >= 30.0) & (freqs <= 90.0)
 
     for lay in ("S", "M"):
         sl_e = pop_slices[f"{lay}_E"]
@@ -306,7 +304,6 @@ def _compute_epv_lag_and_coherence(sp_eval: np.ndarray, pop_slices: dict[str, sl
         # Multitaper gamma coherence over 1000ms windows
         tapers = dpss(1000, 2.0, Kmax=3)
         n_win = n_ms // 1000
-        s_ee = np.zeros(freqs.size // (n_ms // 1000) + 1)
         f_w = np.fft.rfftfreq(1000, d=0.001)
         gw = (f_w >= 30.0) & (f_w <= 90.0)
         se = np.zeros(f_w.size, dtype=np.float64)

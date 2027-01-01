@@ -14,7 +14,6 @@ import argparse
 import copy
 import hashlib
 import json
-import math
 import pathlib
 import sys
 import time
@@ -22,7 +21,7 @@ from typing import Any
 
 import jax
 import numpy as np
-from scipy import signal, stats
+from scipy import signal
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 for _p in (str(ROOT), str(ROOT / "scripts")):

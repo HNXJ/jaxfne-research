@@ -30,7 +30,6 @@ from jaxfne import emitters_adex as ea  # noqa: E402
 from jomission.harness import gates as _harness_gates  # noqa: F401,E402
 from jomission.laminar import emergence_adex as em  # noqa: E402
 from jomission.laminar import endogenous_covariance as ec  # noqa: E402
-from jomission.laminar import eph1  # noqa: E402
 from jomission.laminar import source_geometry_factorial as sgf  # noqa: E402
 from jomission.visual import build_lgn_filter_bank  # noqa: E402
 from run_lansa_herrera_phase2 import (  # noqa: E402
@@ -662,7 +661,7 @@ def main() -> None:
     lam_h3_vec = np.zeros(spec_h3["n_total"], dtype=np.float64)
     for pname, sl in spec_h3["pop_slices"].items():
         lam_h3_vec[sl] = float(lam_h3[pname]) * (dt_ms / 1000.0)
-    eph_0 = ec.build_eph1_operators_for_emergence_spec(spec_h3, 0.0)
+    ec.build_eph1_operators_for_emergence_spec(spec_h3, 0.0)
     eph_1 = ec.build_eph1_operators_for_emergence_spec(spec_h3, 1.0)
 
     eph_calib: dict[str, Any] = {}

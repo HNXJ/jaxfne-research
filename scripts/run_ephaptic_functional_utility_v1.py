@@ -35,7 +35,6 @@ from jomission.visual import build_lgn_filter_bank  # noqa: E402
 from run_lansa_herrera_phase2 import (  # noqa: E402
     _assign_orientation_and_tuning,
     _build_lgn_cortical_drive,
-    _mean_sem,
 )
 from run_lansa_herrera_phase6_kinetics_and_joint_lfp import (  # noqa: E402
     _calibrate_spontaneous_rates_p6,
@@ -217,7 +216,6 @@ def main() -> None:
     for al in (0.0, 0.25, 0.5, 0.75, 1.0):
         best_dp = -1e9
         best_cfg = (1.0, 1.0)
-        best_train = None
         for ge, gi in gain_grid:
             sp_g = copy.deepcopy(spec_h3)
             sp_g["edge_weight_nS"] = sp_g["edge_weight_nS"].copy()
@@ -227,7 +225,6 @@ def main() -> None:
             if tr_res["mean_E_rate_hz"] <= budget_rate_max and tr_res["d_prime"] > best_dp:
                 best_dp = tr_res["d_prime"]
                 best_cfg = (ge, gi)
-                best_train = tr_res
         # Evaluate best_cfg on held-out test trials
         sp_opt = copy.deepcopy(spec_h3)
         sp_opt["edge_weight_nS"] = sp_opt["edge_weight_nS"].copy()
