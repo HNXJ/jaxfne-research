@@ -10,7 +10,7 @@ k_v = 0.0; ZERO stimulus omissions):
   (c) dt = 0.5 ms exact-exponential check on all 8 dev seeds [2018..2025].
 
 Also generates V0-V3 visualization figures in results/viz/fixation_glo_p2b/
-and Figure 6 in paper/jomission_fixation_glo_v2_wx/figures/.
+and Figure 6 in works/fixation-glo/paper/figures/.
 """
 from __future__ import annotations
 
@@ -55,7 +55,7 @@ from run_fixation_glo_p2_multiarea_laminar import _simulate_3area_streams  # noq
 DEV_SEEDS_8 = [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025]
 OUT_JSON = ROOT / "results" / "fixation_boat" / "fixation_glo_p2b_closure_v1.json"
 VIZ_DIR = ROOT / "results" / "viz" / "fixation_glo_p2b"
-FIG6_PATH = ROOT / "paper" / "jomission_fixation_glo_v2_wx" / "figures" / "fig6_p2b_spiking_and_pLO.png"
+FIG6_PATH = ROOT / "works" / "fixation-glo" / "paper" / "figures" / "fig6_p2b_spiking_and_pLO.png"
 
 _P2B_CACHE: dict[tuple[Any, ...], Any] = {}
 

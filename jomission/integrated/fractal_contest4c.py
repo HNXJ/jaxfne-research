@@ -1,4 +1,4 @@
-"""Contest 4C: Multi-species stationary fractal JDNA brains + evoked propagation (jaxfne==0.5.19).
+"""Contest 4C: Multi-species stationary fractal JDNA brains + evoked propagation (jaxfne>=0.5.20; originated on 0.5.19).
 
 New lineage extending Contest 4B (``results/integrated_city/jdna_contest4b_fractal_brains_v2.json``):
   - Tighter stationary protocol: ``sim_ms = 1000.0``, ``warmup_ms = 300.0``, ``bin_ms = 50.0``

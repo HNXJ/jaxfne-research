@@ -23,11 +23,10 @@ import tempfile
 import numpy as np
 import jaxfne as jtfne
 from jomission.simulation.runtime import simulation_for_model
-from jaxfne import Simulation
 
 from jomission.network.builder import build_jomission_model
 from jomission.paradigm.spec import JOMISSION_PARADIGM, condition_to_stimulus_schedule, SLOT_ONSET_MS
-from jomission.recording.area_local import field_by_area_4d, verify_reconstruction
+from jomission.recording.area_local import verify_reconstruction
 from jomission.analysis.comparison_matrix import COMPARISON_MATRIX
 from jomission.analysis.t4_t5_analysis import (
     BANDS,
@@ -35,11 +34,6 @@ from jomission.analysis.t4_t5_analysis import (
     LOWER_BANDS,
     GAMMA_BANDS,
     AREAS_CANONICAL,
-    SLOT_ONSET_MS as SLOT_ONSET_T4,
-    OMISSION_POSITIONS,
-    COND_TO_POS,
-    FIELD_CLAIM_LEVEL,
-    PHYSICAL_AMPLITUDE_CALIBRATED,
     build_field_rate_arrays,
     compute_t4,
     compute_t5,

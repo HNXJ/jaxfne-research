@@ -43,7 +43,6 @@ from jomission.omission_techtree.lite_r1_fixation import (
     OI_ORANGE,
     OI_SKY,
     OI_VERMILION,
-    _exact_sign_flip_p,
     _mean_pairwise_corr,
     _start_pos_from_seed,
     _summary_stats,

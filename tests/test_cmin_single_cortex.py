@@ -8,7 +8,6 @@ propagates and stays finite). No T1-T7, no jaxfne._* imports.
 
 import numpy as np
 
-import jaxfne as jtfne
 from jaxfne.io import config_hash
 
 from jomission.qualification.cmin import (

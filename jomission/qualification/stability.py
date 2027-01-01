@@ -254,7 +254,6 @@ def build_jacobian(s, FV, params):
     # Fast-rate diagnostic: eig(F'A) must avoid 1 (earlier failure mode).
     fast = np.linalg.eigvals(Fd @ A)
 
-    n_u, n_a, n_w = 3, 5, 5
     J = np.zeros((14, 14))
     # du_X/dt = a b Vp dI - a du + (d/1000) dr ; dI rows via (A Mr + B).
     dI_dw = A @ Mr_w + B          # 3x5

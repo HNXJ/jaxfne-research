@@ -103,7 +103,7 @@ def test_wx_corresp_v1_receipt_invariants() -> None:
 def test_fixation_oglo_blind_manuscript_integrity() -> None:
     import re
 
-    ms_dir = ROOT / "paper" / "jomission_fixation_oglo"
+    ms_dir = ROOT / "works" / "fixation-oglo" / "paper"
     pdf_path = ms_dir / "main.pdf"
     assert pdf_path.exists() and pdf_path.stat().st_size > 100_000
 

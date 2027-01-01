@@ -176,7 +176,7 @@ def build_full288_runner(
     import jax
     import jax.numpy as jnp
 
-    D = basis_dim(basis_mode)
+    basis_dim(basis_mode)
     t_max = max(t_p_max, t_d)
     dt_ms = jnp.float32(dt_ms_val)
     dt_s = jnp.float32(dt_ms_val * 1e-3)

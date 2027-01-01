@@ -756,12 +756,10 @@ def generate_suite_c_v2(split: str = "VAL2", n_items: int = 96) -> list[dict[str
         s1 = a0 + b0
         steps = [f"S1 = {a0} + {b0}"]
         subgoals: dict[str, int] = {"S1": s1}
-        prev = s1
         if k >= 3:
             s2 = a0 * m1
             steps.append(f"S2 = {a0} * {m1}")
             subgoals["S2"] = s2
-            prev = s1 + s2
             if k == 3:
                 steps.append("FINAL = S1 + S2")
                 final_val = s1 + s2
@@ -769,7 +767,6 @@ def generate_suite_c_v2(split: str = "VAL2", n_items: int = 96) -> list[dict[str
                 s3 = s1 + s2 - c1
                 steps.append(f"S3 = S1 + S2 - {c1}")
                 subgoals["S3"] = s3
-                prev = s3
                 if k == 4:
                     f_arg = int(rng.integers(2, 9))
                     steps.append(f"FINAL = S3 + {f_arg}")

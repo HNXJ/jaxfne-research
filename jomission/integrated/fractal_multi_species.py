@@ -1,4 +1,4 @@
-"""Contest 4 Brick 0: Real biophysical multi-region AdEx fractal JDNA brains on jaxfne==0.5.19.
+"""Contest 4 Brick 0: Real biophysical multi-region AdEx fractal JDNA brains on jaxfne>=0.5.20 (originated on 0.5.19).
 
 Uses ``jaxfne.experimental_hpc.fractal_jdna`` directly with exact ``ADEX_CELL_TYPE_DEFAULTS``
 keys (``E``, ``PV``, ``SOM``, ``VIP``) and ``region_levels`` to build:

@@ -1,6 +1,5 @@
 """Tests for PARADIGM_EXACT — authoritative timing, conditions, omission encoding."""
 
-import jaxfne as jtfne
 from jomission.paradigm.epochs import validate_epochs, P1_TO_D4_MS, FULL_TRIAL_MS, OMISSION_LOCAL_WINDOW_MS, OMISSION_SLOT_MS
 from jomission.paradigm.conditions import validate_conditions, UNRESOLVED_FIELDS
 from jomission.paradigm.spec import paradigm_exact_gate, JOMISSION_PARADIGM, SLOT_ONSET_MS, SLOT_DURATION_MS, condition_to_stimulus_schedule

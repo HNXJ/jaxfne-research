@@ -9,6 +9,7 @@ Directly tests two hypotheses left open by City v1 and District 5:
 """
 from __future__ import annotations
 
+import functools
 import time
 from dataclasses import dataclass
 from typing import Any
@@ -20,11 +21,18 @@ import numpy as np
 from jomission.integrated.core import (
     AugmentationConfig,
     IntegratedColumnConfig,
+    _float_key_bits,
+    _freeze_static_value,
+    _mod_from_numeric_key,
+    _mod_numeric_key,
+    _thaw_static_value,
+    _unfloat_key_bits,
     compute_four_modality_observables,
     verify_radial_meg_nullity_and_eeg_sensitivity,
 )
 from jomission.integrated.pharmacology import (
     ReceptorModulation,
+    _jax_float_dtype,
     ach_modulation,
     da_modulation,
     ketamine_nmda_modulation,
@@ -220,10 +228,11 @@ def _mean_field_observables(theta: jax.Array, mod_vec: tuple[float, float, float
     i_ext, g_pv, g_sst, g_nmda = theta[0], theta[1], theta[2], theta[3]
     m_ga, m_npv, m_ne, m_ff = mod_vec
 
-    # Fixed 6-step damped relaxation (fully differentiable via jax.jacfwd)
-    r_e = jnp.float64(0.35)
-    r_pv = jnp.float64(0.35)
-    r_sst = jnp.float64(0.25)
+    # Fixed 8-step damped relaxation (fully differentiable via jax.jacfwd)
+    fd = _jax_float_dtype()
+    r_e = jnp.asarray(0.35, dtype=fd)
+    r_pv = jnp.asarray(0.35, dtype=fd)
+    r_sst = jnp.asarray(0.25, dtype=fd)
     for _ in range(8):
         e_in = 1.8 * i_ext * m_ff + 0.9 * g_nmda * m_ne * r_e - 1.15 * g_pv * m_ga * r_pv - 0.55 * g_sst * r_sst
         pv_in = 0.7 * i_ext + 1.35 * g_nmda * m_npv * r_e
@@ -237,49 +246,53 @@ def _mean_field_observables(theta: jax.Array, mod_vec: tuple[float, float, float
     meg_amp = 1.0 * r_e - 0.45 * g_sst * r_sst
     eeg_amp = 1.2 * r_e - 0.35 * g_pv * m_ga * r_pv - 0.25 * g_sst * r_sst
     lfp_amp = 1.5 * r_e + 0.40 * g_nmda * m_ne * r_e - 0.65 * g_pv * m_ga * r_pv
-    return jnp.array([meg_amp, eeg_amp, lfp_amp, r_e, r_pv, r_sst], dtype=jnp.float64)
+    return jnp.array([meg_amp, eeg_amp, lfp_amp, r_e, r_pv, r_sst], dtype=fd)
 
 
 def compute_pharmacological_fim_rank() -> dict[str, Any]:
     """Exact ``jax.jacfwd`` FIM rank comparison: single-condition vs multi-condition pharmacology."""
+    prev_x64 = jax.config.jax_enable_x64
     jax.config.update("jax_enable_x64", True)
-    theta0 = jnp.array([1.0, 1.0, 1.0, 1.0], dtype=jnp.float64)
-    names = ["i_ext_scale", "g_pv_scale", "g_sst_scale", "g_nmda_scale"]
+    try:
+        theta0 = jnp.array([1.0, 1.0, 1.0, 1.0], dtype=_jax_float_dtype())
+        names = ["i_ext_scale", "g_pv_scale", "g_sst_scale", "g_nmda_scale"]
 
-    conds = {
-        "Baseline": (1.0, 1.0, 1.0, 1.0),
-        "Propofol_High": (propofol_gabaa_modulation(5.0).g_gabaa_mult, 1.0, 1.0, 1.0),
-        "Ketamine_Subanes": (
-            1.0,
-            ketamine_nmda_modulation(0.25).g_nmda_pv_mult,
-            ketamine_nmda_modulation(0.25).g_nmda_e_mult,
-            1.0,
-        ),
-        "ACh_High": (1.0, 1.0, 1.0, ach_modulation(0.8).g_ff_l4_mult),
-    }
-
-    def _summarize(jac: np.ndarray, sigma: float = 0.01) -> dict[str, Any]:
-        fim = (jac.T @ jac) / (sigma**2)
-        sv = np.linalg.svd(fim, compute_uv=False)
-        rank = int(np.sum(sv > 1e-3 * max(1e-30, float(sv[0]))))
-        cov = np.linalg.pinv(fim + 1e-9 * np.eye(4))
-        crlb_sd = np.sqrt(np.maximum(0.0, np.diag(cov)))
-        log_det = float(np.sum(np.log(np.maximum(1e-30, sv))))
-        cond_num = float(sv[0] / max(1e-30, sv[-1]))
-        return {
-            "effective_rank": rank,
-            "max_possible_rank": 4,
-            "singular_values": [float(x) for x in sv],
-            "condition_number": cond_num,
-            "log_det_fim": log_det,
-            "crlb_sd": {names[i]: float(crlb_sd[i]) for i in range(4)},
+        conds = {
+            "Baseline": (1.0, 1.0, 1.0, 1.0),
+            "Propofol_High": (propofol_gabaa_modulation(5.0).g_gabaa_mult, 1.0, 1.0, 1.0),
+            "Ketamine_Subanes": (
+                1.0,
+                ketamine_nmda_modulation(0.25).g_nmda_pv_mult,
+                ketamine_nmda_modulation(0.25).g_nmda_e_mult,
+                1.0,
+            ),
+            "ACh_High": (1.0, 1.0, 1.0, ach_modulation(0.8).g_ff_l4_mult),
         }
 
-    j_base = np.asarray(jax.jacfwd(lambda th: _mean_field_observables(th, conds["Baseline"]))(theta0))
-    j_multi = np.concatenate(
-        [np.asarray(jax.jacfwd(lambda th, mv=mv: _mean_field_observables(th, mv))(theta0)) for mv in conds.values()],
-        axis=0,
-    )
+        def _summarize(jac: np.ndarray, sigma: float = 0.01) -> dict[str, Any]:
+            fim = (jac.T @ jac) / (sigma**2)
+            sv = np.linalg.svd(fim, compute_uv=False)
+            rank = int(np.sum(sv > 1e-3 * max(1e-30, float(sv[0]))))
+            cov = np.linalg.pinv(fim + 1e-9 * np.eye(4))
+            crlb_sd = np.sqrt(np.maximum(0.0, np.diag(cov)))
+            log_det = float(np.sum(np.log(np.maximum(1e-30, sv))))
+            cond_num = float(sv[0] / max(1e-30, sv[-1]))
+            return {
+                "effective_rank": rank,
+                "max_possible_rank": 4,
+                "singular_values": [float(x) for x in sv],
+                "condition_number": cond_num,
+                "log_det_fim": log_det,
+                "crlb_sd": {names[i]: float(crlb_sd[i]) for i in range(4)},
+            }
+
+        j_base = np.asarray(jax.jacfwd(lambda th: _mean_field_observables(th, conds["Baseline"]))(theta0))
+        j_multi = np.concatenate(
+            [np.asarray(jax.jacfwd(lambda th, mv=mv: _mean_field_observables(th, mv))(theta0)) for mv in conds.values()],
+            axis=0,
+        )
+    finally:
+        jax.config.update("jax_enable_x64", prev_x64)
     # Index 0,1 = MEG, EEG; index 0..5 = MEG, EEG, LFP, r_E, r_PV, r_SST
     j_base_meg_eeg = j_base[[0, 1], :]
     multi_meg_eeg_rows = [0, 1, 6, 7, 12, 13, 18, 19]
@@ -295,6 +308,33 @@ def compute_pharmacological_fim_rank() -> dict[str, Any]:
         "rank_lifted_by_pharmacology": bool(r2["effective_rank"] > r1["effective_rank"]),
         "rank_lifted_by_4modality": bool(r3["effective_rank"] >= r2["effective_rank"]),
     }
+
+
+@functools.lru_cache(maxsize=64)
+def _get_compiled_city_v2_batch_sim(
+    v2_cfg_key: Any,
+    mod_key: tuple[bytes, ...],
+    scale_n_bits: bytes,
+    use_x64: bool,
+    backend: str,
+):
+    """Return a cached ``jax.jit(jax.vmap(...))`` callable for ``_simulate_v2_single_seed``.
+
+    Keys on every field of ``IntegratedCityV2Config`` (including nested ``col``
+    and ``tcre`` configs), every numeric field of ``ReceptorModulation``
+    (excluding metadata ``label``), ``scale_n``, ``jax_enable_x64``, and backend
+    so repeat calls avoid recompiling while preserving exact XLA constant folding.
+    """
+    _ = (use_x64, backend)
+    v2_cfg = _thaw_static_value(v2_cfg_key)
+    mod = _mod_from_numeric_key(mod_key)
+    scale_n = _unfloat_key_bits(scale_n_bits)
+    return jax.jit(jax.vmap(lambda k: _simulate_v2_single_seed(k, v2_cfg, mod, scale_n)))
+
+
+def _tc_rate_hz_mean(tc_rate_hz_t: np.ndarray, col: IntegratedColumnConfig) -> float:
+    w0 = int(round(col.warmup_ms / col.dt_ms))
+    return float(np.mean(tc_rate_hz_t[:, w0:]))
 
 
 def run_integrated_city_v2_benchmark(seeds: list[int] | None = None) -> dict[str, Any]:
@@ -315,14 +355,22 @@ def run_integrated_city_v2_benchmark(seeds: list[int] | None = None) -> dict[str
         ketamine_nmda_modulation(0.25).compose(propofol_gabaa_modulation(1.5), label="Ket0p25+Prop1p5"),
     ]
 
+    v2_cfg_key = _freeze_static_value(v2_cfg)
+    scale_n_bits = _float_key_bits(1.0)
+    use_x64 = bool(jax.config.jax_enable_x64)
+    backend = str(jax.default_backend())
+
     keys = jnp.stack([jax.random.PRNGKey(int(s)) for s in seeds], axis=0)
     conditions: dict[str, Any] = {}
     base_e = None
     for mod in panel:
-        raw = jax.jit(jax.vmap(lambda k: _simulate_v2_single_seed(k, v2_cfg, mod, 1.0)))(keys)
+        jit_fn = _get_compiled_city_v2_batch_sim(
+            v2_cfg_key, _mod_numeric_key(mod), scale_n_bits, use_x64, backend
+        )
+        raw = jit_fn(keys)
         batch = {k: np.asarray(v, dtype=np.float64) for k, v in raw.items()}
         obs = compute_four_modality_observables(batch, v2_cfg.col, aug, scale_n=1.0)
-        obs["tc_rate_hz_mean"] = float(np.mean(batch["tc_rate_hz_t"][:, 200:]))
+        obs["tc_rate_hz_mean"] = _tc_rate_hz_mean(batch["tc_rate_hz_t"], v2_cfg.col)
         obs["modulation"] = mod.to_dict()
         if mod.label == "Baseline":
             base_e = float(obs["spk"]["rate_e_hz_mean"])

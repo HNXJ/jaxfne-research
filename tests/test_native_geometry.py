@@ -102,8 +102,8 @@ def reduce_run(s, amp, name):
     nb1 = sp.shape[0] // n1
     means = {}
     el = model.params["edge_list"]
-    pre = np.asarray(el.pre)
-    post = np.asarray(el.post)
+    np.asarray(el.pre)
+    np.asarray(el.post)
     for c in ("E", "PV", "SST", "VIP"):
         m = cls == c
         means[f"V_{c}"] = [round(float(x), 3) for x in

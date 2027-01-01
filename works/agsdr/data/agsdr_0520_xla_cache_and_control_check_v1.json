@@ -1,0 +1,339 @@
+{
+  "schema": "agsdr_0520_xla_cache_and_control_check_v1",
+  "work": "agsdr",
+  "runner": "scripts/agsdr_jcl1c_rerun.py",
+  "runner_sha256_pre_edit": "9f8a25e841e5e721c68f5deb76d7f63b4ab79f9dd87a60e225cb09194a3a579f",
+  "runner_sha256_post_edit": "aa641950f239564fe1a82f8e8748ba0f0dd4a1491809437c3bf59aef47c06337",
+  "historical_summary_note": "docs/receipts/agsdr_jcl1c_rerun/summary.json remains untouched and records the historical pre-edit rerun_script_sha256.",
+  "jaxfne_version": "0.5.20",
+  "jax_version": "0.11.2",
+  "jaxfne_0519_version": "0.5.19",
+  "jax_backend": "cpu",
+  "candidate_id": "AGS_S0_06",
+  "optax_installed_in_0520_venv": false,
+  "existing_pytest_summary": {
+    "scope": "tests/test_agsdr*.py",
+    "passed": 79,
+    "skipped": 5,
+    "skip_reason": "optax absent from jaxfne 0.5.20 venv"
+  },
+  "empirical_omission_data_accessed": false,
+  "xla_cache_benchmark": {
+    "workload": "scripts/agsdr_jcl1c_rerun.py smoke AGS_S0_06 (control_1 + control_2 + baseline + PV/SST/VIP, separate processes, JOMISSION_JAX_CACHE=0)",
+    "cold": {
+      "wall_s": 16.045,
+      "batch_elapsed_s": 10.6812,
+      "first_sim_elapsed_s": 4.4006,
+      "repeat_elapsed_s": 0.9317,
+      "runner_total_wall_s": 15.4895,
+      "peak_rss_mib": 633.07,
+      "xla_cache": {
+        "enabled": true,
+        "already_enabled": false,
+        "status": "enabled",
+        "runtime_enabled": true,
+        "has_cache_dir": true
+      },
+      "stderr_warning_count": 0,
+      "cache_after": {
+        "exists": true,
+        "bytes": 487380,
+        "files": 211,
+        "mode_octal": "0o700"
+      }
+    },
+    "warm": {
+      "wall_s": 10.2284,
+      "batch_elapsed_s": 7.9833,
+      "first_sim_elapsed_s": 1.3507,
+      "repeat_elapsed_s": 1.026,
+      "runner_total_wall_s": 9.7153,
+      "peak_rss_mib": 548.02,
+      "xla_cache": {
+        "enabled": true,
+        "already_enabled": false,
+        "status": "enabled",
+        "runtime_enabled": true,
+        "has_cache_dir": true
+      },
+      "stderr_warning_count": 0,
+      "cache_after": {
+        "exists": true,
+        "bytes": 487380,
+        "files": 211,
+        "mode_octal": "0o700"
+      }
+    },
+    "opt_out_env": {
+      "wall_s": 15.5882,
+      "batch_elapsed_s": 10.5422,
+      "first_sim_elapsed_s": 4.2336,
+      "repeat_elapsed_s": 0.9541,
+      "runner_total_wall_s": 15.0392,
+      "peak_rss_mib": 644.65,
+      "xla_cache": {
+        "enabled": false,
+        "already_enabled": false,
+        "status": "disabled",
+        "runtime_enabled": false,
+        "has_cache_dir": false,
+        "reason": "JOMISSION_ENABLE_XLA_CACHE=0"
+      },
+      "stderr_warning_count": 0,
+      "cache_after": {
+        "exists": false,
+        "bytes": 0,
+        "files": 0,
+        "mode_octal": null
+      },
+      "env_flag": "JOMISSION_ENABLE_XLA_CACHE=0"
+    },
+    "opt_out_cli": {
+      "wall_s": 15.6748,
+      "batch_elapsed_s": 10.6081,
+      "first_sim_elapsed_s": 4.2108,
+      "repeat_elapsed_s": 0.9967,
+      "runner_total_wall_s": 15.0686,
+      "peak_rss_mib": 636.79,
+      "xla_cache": {
+        "enabled": false,
+        "already_enabled": false,
+        "status": "disabled",
+        "runtime_enabled": false,
+        "has_cache_dir": false,
+        "reason": "cli_no_xla_cache"
+      },
+      "stderr_warning_count": 0,
+      "cache_after": {
+        "exists": false,
+        "bytes": 0,
+        "files": 0,
+        "mode_octal": null
+      },
+      "cli_flag": "--no-xla-cache"
+    },
+    "speedup_wall_cold_over_warm": 1.5687,
+    "speedup_batch_cold_over_warm": 1.3379,
+    "speedup_first_sim_cold_over_warm": 3.258,
+    "bit_identical_cold_warm": true,
+    "bit_identical_cold_opt_out_env": true,
+    "bit_identical_cold_opt_out_cli": true,
+    "max_abs_diff_cold_warm": {
+      "J_CL1C": 0.0,
+      "baseline_rho": 0.0,
+      "baseline_rate_E": 0.0,
+      "baseline_rate_PV": 0.0,
+      "baseline_rate_SST": 0.0,
+      "baseline_rate_VIP": 0.0,
+      "delta_delta_r_PV": 0.0,
+      "delta_delta_rho": 0.0,
+      "delta_SST_delta_r_SST": 0.0,
+      "delta_SST_delta_r_E": 0.0,
+      "delta_VIP_delta_r_VIP": 0.0,
+      "delta_VIP_delta_r_SST": 0.0,
+      "violation_PV": 0.0,
+      "violation_SST": 0.0,
+      "violation_VIP": 0.0,
+      "violation_J_CL1C": 0.0
+    },
+    "max_abs_diff_cold_opt_out_env": {
+      "J_CL1C": 0.0,
+      "baseline_rho": 0.0,
+      "baseline_rate_E": 0.0,
+      "baseline_rate_PV": 0.0,
+      "baseline_rate_SST": 0.0,
+      "baseline_rate_VIP": 0.0,
+      "delta_delta_r_PV": 0.0,
+      "delta_delta_rho": 0.0,
+      "delta_SST_delta_r_SST": 0.0,
+      "delta_SST_delta_r_E": 0.0,
+      "delta_VIP_delta_r_VIP": 0.0,
+      "delta_VIP_delta_r_SST": 0.0,
+      "violation_PV": 0.0,
+      "violation_SST": 0.0,
+      "violation_VIP": 0.0,
+      "violation_J_CL1C": 0.0
+    },
+    "max_abs_diff_cold_opt_out_cli": {
+      "J_CL1C": 0.0,
+      "baseline_rho": 0.0,
+      "baseline_rate_E": 0.0,
+      "baseline_rate_PV": 0.0,
+      "baseline_rate_SST": 0.0,
+      "baseline_rate_VIP": 0.0,
+      "delta_delta_r_PV": 0.0,
+      "delta_delta_rho": 0.0,
+      "delta_SST_delta_r_SST": 0.0,
+      "delta_SST_delta_r_E": 0.0,
+      "delta_VIP_delta_r_VIP": 0.0,
+      "delta_VIP_delta_r_SST": 0.0,
+      "violation_PV": 0.0,
+      "violation_SST": 0.0,
+      "violation_VIP": 0.0,
+      "violation_J_CL1C": 0.0
+    },
+    "timing_note": "Measured on a shared multi-session CPU host (single run per mode, separate subprocesses with JOMISSION_JAX_CACHE=0). First-simulation and batch elapsed times include XLA compile/load overhead; repeat_elapsed_s measures the second in-process identical call after compilation and should be ~parity across modes up to host scheduling jitter."
+  },
+  "jcl1c_controls_and_parity": {
+    "control_1_determinism_identical": true,
+    "control_2_zero_perturbation_identical": true,
+    "target_only_check": {
+      "PV": true,
+      "SST": true,
+      "VIP": true
+    },
+    "pass": true,
+    "result_0520_cpu": {
+      "J_CL1C": 0.4018121034809757,
+      "violations": {
+        "PV": 0.27686488187149927,
+        "SST": 0.5,
+        "VIP": 0.42857142857142794,
+        "J_CL1C": 0.4018121034809757
+      },
+      "deltas": {
+        "delta_r_PV": 31.634615384615383,
+        "delta_rho": -0.022313511812850073,
+        "SST_delta_r_SST": 13.404761904761905,
+        "SST_delta_r_E": 0.008264462809917106,
+        "VIP_delta_r_VIP": 8.375,
+        "VIP_delta_r_SST": -0.14285714285714413
+      },
+      "baseline": {
+        "rates_Hz": {
+          "E": 9.917355371900827,
+          "PV": 14.51923076923077,
+          "SST": 10.357142857142858,
+          "VIP": 54.15625
+        },
+        "rho": 0.23895614875079627
+      }
+    },
+    "result_0519_cpu": {
+      "J_CL1C": 0.4018121034809757,
+      "violations": {
+        "PV": 0.27686488187149927,
+        "SST": 0.5,
+        "VIP": 0.42857142857142794,
+        "J_CL1C": 0.4018121034809757
+      },
+      "deltas": {
+        "delta_r_PV": 31.634615384615383,
+        "delta_rho": -0.022313511812850073,
+        "SST_delta_r_SST": 13.404761904761905,
+        "SST_delta_r_E": 0.008264462809917106,
+        "VIP_delta_r_VIP": 8.375,
+        "VIP_delta_r_SST": -0.14285714285714413
+      },
+      "baseline": {
+        "rates_Hz": {
+          "E": 9.917355371900827,
+          "PV": 14.51923076923077,
+          "SST": 10.357142857142858,
+          "VIP": 54.15625
+        },
+        "rho": 0.23895614875079627
+      }
+    },
+    "result_historical_committed": {
+      "J_CL1C": 0.2679782313770574,
+      "violations": {
+        "J_CL1C": 0.2679782313770574,
+        "PV": 0.08650061306072779,
+        "SST": 0.47933884297520635,
+        "VIP": 0.23809523809523814
+      },
+      "deltas": {
+        "SST_delta_r_E": -0.020661157024793653,
+        "SST_delta_r_SST": 13.642857142857142,
+        "VIP_delta_r_SST": -0.5238095238095237,
+        "VIP_delta_r_VIP": 11.65625,
+        "delta_r_PV": 31.692307692307693,
+        "delta_rho": -0.041349938693927224
+      },
+      "baseline": {
+        "rates_Hz": {
+          "E": 9.942148760330578,
+          "PV": 14.615384615384615,
+          "SST": 11.857142857142858,
+          "VIP": 2.046875
+        },
+        "rho": 0.1978148463224483
+      }
+    },
+    "bit_identical_0519_vs_0520_cpu": true,
+    "max_abs_diff_0519_vs_0520_cpu": {
+      "J_CL1C": 0.0,
+      "baseline_rho": 0.0,
+      "baseline_rate_E": 0.0,
+      "baseline_rate_PV": 0.0,
+      "baseline_rate_SST": 0.0,
+      "baseline_rate_VIP": 0.0,
+      "delta_delta_r_PV": 0.0,
+      "delta_delta_rho": 0.0,
+      "delta_SST_delta_r_SST": 0.0,
+      "delta_SST_delta_r_E": 0.0,
+      "delta_VIP_delta_r_VIP": 0.0,
+      "delta_VIP_delta_r_SST": 0.0,
+      "violation_PV": 0.0,
+      "violation_SST": 0.0,
+      "violation_VIP": 0.0,
+      "violation_J_CL1C": 0.0
+    },
+    "max_abs_diff_historical_vs_0520_cpu": {
+      "J_CL1C": 0.13383387210391828,
+      "baseline_rho": 0.04114130242834796,
+      "baseline_rate_E": 0.024793388429751317,
+      "baseline_rate_PV": 0.09615384615384492,
+      "baseline_rate_SST": 1.5,
+      "baseline_rate_VIP": 52.109375,
+      "delta_SST_delta_r_E": 0.02892561983471076,
+      "delta_SST_delta_r_SST": 0.23809523809523725,
+      "delta_VIP_delta_r_SST": 0.3809523809523796,
+      "delta_VIP_delta_r_VIP": 3.28125,
+      "delta_delta_r_PV": 0.05769230769231015,
+      "delta_delta_rho": 0.01903642688107715,
+      "violation_J_CL1C": 0.13383387210391828,
+      "violation_PV": 0.19036426881077148,
+      "violation_SST": 0.020661157024793653,
+      "violation_VIP": 0.1904761904761898
+    },
+    "historical_drift_note": "Preserved honestly: if 0.5.20 CPU differs from historical November 2026 (2026-11-04, commit 6dfaa01e) receipt candidate_AGS_S0_06_jcl1c.json, compare against 0.5.19 CPU parity above to separate 0.5.19->0.5.20 runtime equivalence from earlier engine/platform drift."
+  },
+  "pure_numpy_reproducer": {
+    "runner": "works/agsdr/info/reproduce_agsdr_10seeds_0519.py",
+    "xla_cache_applicable": false,
+    "reason": "Imports only jomission.agsdr_theory (pure NumPy); reads jaxfne version metadata only.",
+    "cache_probe": {
+      "exists": false,
+      "bytes": 0,
+      "files": 0,
+      "mode_octal": null
+    },
+    "wall_s": 1.5758,
+    "historical_0519_peak_rss_mib": 7851.91,
+    "cpu_0520_peak_rss_mib": 286.66,
+    "bit_identical_scientific_fields_0519_vs_0520": true,
+    "max_abs_diff_0519_vs_0520": 0.0,
+    "repeat_check_max_rel_diff": 0.0,
+    "repeat_check_passed": true,
+    "controls": {
+      "alpha_1_sgd_max_abs_diff_vs_supervised": 0.0,
+      "alpha_1_adam_max_abs_diff_vs_supervised": 0.0,
+      "alpha_0_sgd_max_abs_diff_vs_unsupervised": 0.0,
+      "alpha_mse_opt_closed_form": 0.5555555555555555,
+      "alpha_mse_opt_grid_min": 0.5556,
+      "alpha_mse_opt_grid_abs_err": 4.4444444444513564e-05
+    },
+    "note": "Historical 0/5 Beat-All ANN negative result remains preserved verbatim."
+  },
+  "usage_friction_notes": [
+    "works/agsdr/info/reproduce_agsdr_10seeds_0519.py checks jaxfne>=0.5.19 metadata only; workload is pure NumPy (0 XLA cache files).",
+    "scripts/agsdr_jcl1c_rerun.py previously omitted REPO_ROOT from sys.path, causing ModuleNotFoundError in non-editable venvs without PYTHONPATH (fixed here).",
+    "jomission/__init__.py auto-imports jax and configures ~/.cache/jomission-jax unless JOMISSION_JAX_CACHE=0 or JOMISSION_ENABLE_XLA_CACHE is falsy, even for pure-NumPy submodules.",
+    "optax is absent from the jaxfne 0.5.20 venv, skipping 4 Optax/P5 test modules and 1 P5b test in tests/test_agsdr*.py."
+  ],
+  "installed_versions": {
+    "numpy": "2.6.0"
+  }
+}

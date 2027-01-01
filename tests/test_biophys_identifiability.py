@@ -6,14 +6,12 @@ import math
 from pathlib import Path
 
 import jax
+import jax.numpy as jnp
+import numpy as np
+import pytest
 
-jax.config.update("jax_enable_x64", True)
-
-import jax.numpy as jnp  # noqa: E402
-import numpy as np  # noqa: E402
-
-from jaxfne.analysis.fisher_design import fisher_report  # noqa: E402
-from jomission.biophysics_identifiability import (  # noqa: E402
+from jaxfne.analysis.fisher_design import fisher_report
+from jomission.biophysics_identifiability import (
     BOUNDS_ADEX_6,
     DT_MS,
     N_STEPS,
@@ -36,6 +34,16 @@ from jomission.biophysics_identifiability import (  # noqa: E402
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
+@pytest.fixture(scope="module", autouse=True)
+def _enable_x64():
+    prev_x64 = jax.config.jax_enable_x64
+    jax.config.update("jax_enable_x64", True)
+    try:
+        yield
+    finally:
+        jax.config.update("jax_enable_x64", prev_x64)
+
+
 def test_smooth_event_obs_ad_vs_fd_and_bifurcation_finite():
     t = np.arange(N_STEPS, dtype=np.float64) * DT_MS
     i_sup = jnp.asarray(np.where((t >= 20.0) & (t < 180.0), 300.0, 0.0), dtype=jnp.float64)
@@ -50,8 +58,10 @@ def test_smooth_event_obs_ad_vs_fd_and_bifurcation_finite():
     eps = 1e-6
     g_fd = np.zeros(6, dtype=np.float64)
     for j in range(6):
-        ep = eta0.copy(); ep[j] += eps
-        em = eta0.copy(); em[j] -= eps
+        ep = eta0.copy()
+        ep[j] += eps
+        em = eta0.copy()
+        em[j] -= eps
         g_fd[j] = (float(_loss(jnp.asarray(ep))) - float(_loss(jnp.asarray(em)))) / (2.0 * eps)
     rel = np.max(np.abs(g_ad - g_fd) / np.maximum(np.abs(g_fd), 1e-12))
     assert rel < 1e-5, f"smooth obs AD/FD rel err={rel:.3e}"

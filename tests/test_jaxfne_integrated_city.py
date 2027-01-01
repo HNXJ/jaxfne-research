@@ -14,7 +14,6 @@ from jomission.integrated.core import (
     verify_radial_meg_nullity_and_eeg_sensitivity,
 )
 from jomission.integrated.pharmacology import (
-    ReceptorModulation,
     ach_modulation,
     da_modulation,
     ketamine_nmda_modulation,

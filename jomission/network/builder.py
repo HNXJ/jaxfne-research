@@ -286,7 +286,7 @@ def _apply_per_neuron_jitter(
     if em is None:
         return model
     try:
-        n = int(np.asarray(em.a).shape[0])
+        int(np.asarray(em.a).shape[0])
     except Exception:
         return model
     # deterministic per-seed rng
@@ -769,7 +769,6 @@ def _apply_spatial_locality(
             idx = int(round(x / 2.0))
             idx = max(0, min(idx, 3))
             area_labels.append(["V1", "V4", "FEF", "PFC"][idx])
-    n = pos.shape[0]
     # Build per-post list of edge indices grouped
     # between edges: area[pre]!=area[post] -> keep all
     between_mask = _between_mask(area_labels, pre_np, post_np)
@@ -1037,7 +1036,6 @@ def _apply_laminar_delays(
         return model
     pre_np = np.asarray(el.pre, dtype=np.int64)
     post_np = np.asarray(el.post, dtype=np.int64)
-    n_edges = int(pre_np.shape[0])
     # Vectorized with the old per-edge try/except semantics: any failed
     # lookup falls back to DELAY_WITHIN_MS; negative indices wrap.
     delay_ms = _laminar_delay_ms(area_labels, layer_labels, pre_np, post_np)
@@ -1073,7 +1071,7 @@ def _apply_vip_b_correction(
     if em is None:
         return model
     try:
-        n = int(np.asarray(em.b).shape[0])
+        int(np.asarray(em.b).shape[0])
     except Exception:
         return model
     # Determine VIP indices via neuron_table or emitter labels
@@ -1150,7 +1148,7 @@ def _apply_sst_b_correction(
     if em is None:
         return model
     try:
-        n = int(np.asarray(em.b).shape[0])
+        int(np.asarray(em.b).shape[0])
     except Exception:
         return model
     # Determine SST indices via neuron_table or emitter labels
@@ -1232,7 +1230,7 @@ def _apply_typed_E_phenotypes(
     if em is None:
         return model
     try:
-        n = int(np.asarray(em.a).shape[0])
+        int(np.asarray(em.a).shape[0])
     except Exception:
         return model
     # Identify E indices via neuron_table
@@ -1264,7 +1262,6 @@ def _apply_typed_E_phenotypes(
     # Clamp to avoid overflow, assign remaining to E_FS
     if n_rs + n_ch > n_e:
         # scale down proportionally
-        total = n_rs + n_ch
         n_rs = int(
             round(
                 n_e
@@ -1597,7 +1594,6 @@ def _apply_sst_output_gain(
         w_np = np.asarray(el.weight, dtype=np.float64)
     except Exception:
         return model
-    n_edges = int(pre_np.shape[0])
     # mask pre == SST, with the old per-edge try/except semantics.
     is_sst = _sst_mask(cell_types, pre_np)
     if not np.any(is_sst):

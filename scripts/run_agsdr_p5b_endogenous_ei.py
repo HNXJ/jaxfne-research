@@ -21,6 +21,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import resource
 import sys
 import time
 from pathlib import Path
@@ -669,28 +670,109 @@ def _plot_p5b(receipt: dict[str, Any], ping_ex: dict[str, Any], ai_ex: dict[str,
     plt.close(fig)
 
 
-def main() -> None:
+def _configure_xla_cache(
+    *, no_xla_cache: bool, xla_cache_dir: Path | str | None
+) -> dict[str, Any]:
+    """Configure opt-in XLA cache and return a path-free summary dict."""
+    from jomission.harness.compile_cache import disable_xla_cache, enable_xla_cache
+
+    cache_info = (
+        disable_xla_cache(reason="cli_no_xla_cache")
+        if no_xla_cache
+        else enable_xla_cache(xla_cache_dir)
+    )
+    summary: dict[str, Any] = {
+        "enabled": bool(cache_info.get("enabled", False)),
+        "already_enabled": bool(cache_info.get("already_enabled", False)),
+        "status": str(cache_info.get("status", "unknown")),
+        "runtime_enabled": bool(cache_info.get("runtime_enabled", False)),
+        "has_cache_dir": bool(cache_info.get("cache_dir")),
+    }
+    if "reason" in cache_info:
+        summary["reason"] = str(cache_info["reason"])
+    return summary
+
+
+def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="Run AGSDR-P5b endogenous E-I oscillatory experiment.")
     parser.add_argument("--smoke", action="store_true", help="Run 1-seed PING vs AI regime smoke check only.")
-    args = parser.parse_args()
+    parser.add_argument(
+        "--no-xla-cache",
+        action="store_true",
+        help="Disable JAX persistent XLA compilation cache for this run.",
+    )
+    parser.add_argument(
+        "--xla-cache-dir",
+        type=Path,
+        default=None,
+        help="Optional override directory for JAX persistent XLA compilation cache.",
+    )
+    parser.add_argument(
+        "--out-json",
+        type=Path,
+        default=None,
+        help="Optional path to write structured smoke/cache benchmark JSON.",
+    )
+    args = parser.parse_args(argv)
 
-    t0 = time.time()
+    t0 = time.perf_counter()
+    cache_summary = _configure_xla_cache(
+        no_xla_cache=bool(args.no_xla_cache),
+        xla_cache_dir=args.xla_cache_dir,
+    )
+    optax_ver = optax.__version__ if optax is not None else None
     if args.smoke:
+        t_batch = time.perf_counter()
+        t_ping = time.perf_counter()
         ping = simulate_endogenous_ei_oscillator(seed=7001, g_ei_scale=1.0)
+        first_sim_elapsed_s = round(time.perf_counter() - t_ping, 4)
+        t_ai = time.perf_counter()
         ai = simulate_endogenous_ei_oscillator(seed=7001, g_ei_scale=0.0)
-        print(
-            json.dumps(
-                {
-                    "jaxfne_version": jaxfne.__version__,
-                    "optax_version": optax.__version__,
-                    "ping": {k: ping[k] for k in ("rate_e_hz", "rate_i_hz", "plv_r", "dom_freq_hz", "psd_peak_freq_hz", "peak_to_median_psd")},
-                    "ai": {k: ai[k] for k in ("rate_e_hz", "rate_i_hz", "plv_r", "dom_freq_hz", "psd_peak_freq_hz", "peak_to_median_psd")},
-                    "elapsed_s": round(time.time() - t0, 2),
-                },
-                indent=2,
-            )
-        )
+        second_sim_elapsed_s = round(time.perf_counter() - t_ai, 4)
+        t_rep = time.perf_counter()
+        ping_rep = simulate_endogenous_ei_oscillator(seed=7001, g_ei_scale=1.0)
+        repeat_elapsed_s = round(time.perf_counter() - t_rep, 4)
+        batch_elapsed_s = round(time.perf_counter() - t_batch, 4)
+
+        scalar_keys = ("rate_e_hz", "rate_i_hz", "plv_r", "dom_freq_hz", "psd_peak_freq_hz", "peak_to_median_psd")
+        array_keys = ("r_e_bins", "r_i_bins", "x_e", "x_i", "theta")
+        repeat_diffs: dict[str, float] = {
+            k: float(abs(ping[k] - ping_rep[k])) for k in scalar_keys
+        }
+        for k in array_keys:
+            repeat_diffs[k] = float(np.max(np.abs(np.asarray(ping[k]) - np.asarray(ping_rep[k]))))
+        repeat_identical = all(v == 0.0 for v in repeat_diffs.values())
+
+        payload = {
+            "schema": "agsdr_p5b_smoke_v1",
+            "seed": 7001,
+            "jaxfne_version": str(jaxfne.__version__),
+            "jax_version": str(jax.__version__),
+            "jax_backend": str(jax.default_backend()),
+            "optax_version": optax_ver,
+            "xla_cache": cache_summary,
+            "ping": {k: float(ping[k]) for k in scalar_keys},
+            "ai": {k: float(ai[k]) for k in scalar_keys},
+            "repeat_ping_identical": repeat_identical,
+            "repeat_ping_max_abs_diff": repeat_diffs,
+            "first_sim_elapsed_s": first_sim_elapsed_s,
+            "second_sim_elapsed_s": second_sim_elapsed_s,
+            "repeat_elapsed_s": repeat_elapsed_s,
+            "batch_elapsed_s": batch_elapsed_s,
+            "total_wall_s": round(time.perf_counter() - t0, 4),
+            "peak_rss_mib": round(
+                float(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss) / 1024.0, 2
+            ),
+        }
+        text = json.dumps(payload, indent=2, allow_nan=False) + "\n"
+        if args.out_json is not None:
+            args.out_json.parent.mkdir(parents=True, exist_ok=True)
+            args.out_json.write_text(text, encoding="utf-8")
+        print(text, end="")
         return
+
+    if optax is None:
+        raise RuntimeError("optax is required for full P5b run; pass --smoke without optax.")
 
     # Simulate endogenous JaxFNE PING and rate-matched AI networks across all 8 seeds
     ping_sims = {s: simulate_endogenous_ei_oscillator(seed=s, g_ei_scale=1.0) for s in SEEDS}
@@ -755,7 +837,8 @@ def main() -> None:
     receipt = {
         "schema_version": "agsdr.p5b_endogenous_ei.v1",
         "jaxfne_version": jaxfne.__version__,
-        "optax_version": optax.__version__,
+        "optax_version": optax_ver,
+        "xla_cache": cache_summary,
         "seeds": SEEDS,
         "network_spec": {
             "emitter": "jaxfne.emitters_adex.simulate_adex",
@@ -775,11 +858,11 @@ def main() -> None:
         "block2_optax_mlp": block2_optax,
         "block2_lif_snn": block2_snn,
         "block3_t27b_closed_loop": block3,
-        "runtime_s": round(time.time() - t0, 2),
+        "runtime_s": round(time.perf_counter() - t0, 2),
     }
 
     OUT_JSON.parent.mkdir(parents=True, exist_ok=True)
-    OUT_JSON.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
+    OUT_JSON.write_text(json.dumps(receipt, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     _plot_p5b(receipt, ping_sims[SEEDS[0]], ai_sims[SEEDS[0]])
     print(f"Wrote {OUT_JSON} and {OUT_FIG} in {receipt['runtime_s']}s")
 

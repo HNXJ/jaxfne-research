@@ -154,7 +154,9 @@ def fig_parallel_coords(bundle: Dict[str, Any] | None = None) -> Any:
         maxs = thetas_arr.max(axis=0)
         pad = 0.06
     else:
-        mins = np.array([0.7,0.8,0.7,0.7,0.7]); maxs = np.array([1.3,1.2,1.3,1.3,1.3]); pad=0.05
+        mins = np.array([0.7,0.8,0.7,0.7,0.7])
+        maxs = np.array([1.3,1.2,1.3,1.3,1.3])
+        pad=0.05
     ranges = []
     for j, lab in enumerate(THETA_LABELS):
         lo = float(min(0.70 if lab in ("g_rec","g_dend","g_disinh") else 0.80, mins[j]-pad)) if thetas_arr.size else 0.70
@@ -214,7 +216,8 @@ def fig_objective_space(bundle: Dict[str, Any] | None = None) -> Any:
         per = metrics.get("per_class") or {}
         if rho is None or frac is None:
             continue
-        xs.append(float(rho)); ys.append(float(frac))
+        xs.append(float(rho))
+        ys.append(float(frac))
         # size = Fano scaled 10 + (fano-0.7)*20, clamp 8-22 (not Efrac)
         sz = float(np.clip(8 + (float(fano) - 0.70) * 30, 8, 22))
         sizes.append(sz)
@@ -242,7 +245,9 @@ def fig_objective_space(bundle: Dict[str, Any] | None = None) -> Any:
         frac = yb.get("frac_gt05") if "frac_gt05" in yb else yb.get("p_cv_e_gt05")
         if rho is None or frac is None:
             continue
-        xs2.append(float(rho)); ys2.append(float(frac)); cids2.append(cand.get("candidate_id"))
+        xs2.append(float(rho))
+        ys2.append(float(frac))
+        cids2.append(cand.get("candidate_id"))
     fig = go.Figure()
     fig.add_trace(go.Scatter(
         x=xs, y=ys, mode="markers",
@@ -289,7 +294,6 @@ def fig_fidelity(bundle: Dict[str, Any] | None = None) -> Any:
     if go is None:
         raise ImportError("plotly not installed")
     bundle = bundle or _load_agsdr_bundle()
-    n0 = bundle.get("n0") or {}
     n1 = bundle.get("n1") or {}
     n2 = bundle.get("n2") or {}
     # counts
@@ -443,7 +447,7 @@ def save_agsdr_dashboard(
         div_jac = pio.to_html(figs["jacobian"], include_plotlyjs=False, full_html=False)
     except Exception as e:
         div_pc = div_obj = div_fid = div_jac = f"<div>Plotly error {e}</div>"
-    n0 = bundle.get("n0") or {}; n1 = bundle.get("n1") or {}; n2 = bundle.get("n2") or {}; jn2 = bundle.get("jn2") or {}
+    n2 = bundle.get("n2") or {}
     star = (n2.get("theta_star") or {}) if n2 else {}
     theta_star = star.get("theta") or FROZEN_C019_THETA
     html = f"""<!doctype html>

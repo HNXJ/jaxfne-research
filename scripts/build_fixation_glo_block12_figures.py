@@ -9,10 +9,10 @@ Reads (read-only):
   - results/fixation_boat/fixation_glo_block11_identifiability_v1.json (jaxfne 0.5.17)
 
 Writes:
-  - paper/jomission_fixation_glo_v2_wx/figures/fig_glo_1_confirm_dissociation.png
-  - paper/jomission_fixation_glo_v2_wx/figures/fig_glo_2_causal_mediation.png
-  - paper/jomission_fixation_glo_v2_wx/figures/fig_glo_3_novel_predictions.png
-  - paper/jomission_fixation_glo_v2_wx/figures/fig_glo_4_identifiability_oed.png
+  - works/fixation-glo/paper/figures/fig_glo_1_confirm_dissociation.png
+  - works/fixation-glo/paper/figures/fig_glo_2_causal_mediation.png
+  - works/fixation-glo/paper/figures/fig_glo_3_novel_predictions.png
+  - works/fixation-glo/paper/figures/fig_glo_4_identifiability_oed.png
 """
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ from scipy import stats
 
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "results" / "fixation_boat"
-FIGDIR = ROOT / "paper" / "jomission_fixation_glo_v2_wx" / "figures"
+FIGDIR = ROOT / "works" / "fixation-glo" / "paper" / "figures"
 
 # Colorblind-safe Okabe-Ito inspired palette
 C_BLUE = "#0072B2"

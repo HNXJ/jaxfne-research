@@ -1,4 +1,4 @@
-"""Two-compartment (apical + somatic) laminar E/PV/SOM/VIP microcircuit on jaxfne==0.5.19.
+"""Two-compartment (apical + somatic) laminar E/PV/SOM/VIP microcircuit on jaxfne>=0.5.20.
 
 Self-contained module (accepts plain float/dict modulation parameters; does NOT import
 ``receptors_v2.py``). Computes 4-modality observables:
@@ -14,6 +14,7 @@ Self-contained module (accepts plain float/dict modulation parameters; does NOT 
 """
 from __future__ import annotations
 
+import functools
 from dataclasses import dataclass
 from typing import Any, Mapping
 
@@ -33,7 +34,12 @@ from jaxfne.multiscale.observation import (
     conserved_dipole_sources,
     laminar_csd_from_dipole,
 )
-from jomission.integrated.core import verify_radial_meg_nullity_and_eeg_sensitivity
+from jomission.integrated.core import (
+    _freeze_static_value,
+    _thaw_static_value,
+    verify_radial_meg_nullity_and_eeg_sensitivity,
+)
+from jomission.integrated.pharmacology import _jax_float_dtype
 
 BANDS_HZ: dict[str, tuple[float, float]] = {
     "delta": (1.0, 4.0),
@@ -125,7 +131,8 @@ def _simulate_single_seed_impl(
 ) -> dict[str, jax.Array]:
     """JAX-jitted simulation of 2-compartment E (soma + apical) + PV + SOM + VIP microcircuit."""
     n_steps = int(round(cfg.duration_ms / cfg.dt_ms))
-    dt = jnp.asarray(cfg.dt_ms, dtype=jnp.float64)
+    fd = _jax_float_dtype()
+    dt = jnp.asarray(cfg.dt_ms, dtype=fd)
     dec_ampa = jnp.exp(-dt / cfg.tau_ampa_ms)
     dec_nmda = jnp.exp(-dt / cfg.tau_nmda_ms)
     dec_gabaa = jnp.exp(-dt / cfg.tau_gabaa_ms)
@@ -140,16 +147,16 @@ def _simulate_single_seed_impl(
     g_ax = cfg.g_ax
 
     init_carry = (
-        jnp.full((cfg.n_e,), cfg.v_rest_mV, dtype=jnp.float64),  # v_s
-        jnp.full((cfg.n_e,), cfg.v_rest_mV + 2.0, dtype=jnp.float64),  # v_d
-        jnp.full((cfg.n_pv,), cfg.v_rest_mV, dtype=jnp.float64),  # v_pv
-        jnp.full((cfg.n_som,), cfg.v_rest_mV, dtype=jnp.float64),  # v_som
-        jnp.full((cfg.n_vip,), cfg.v_rest_mV, dtype=jnp.float64),  # v_vip
-        jnp.zeros((), dtype=jnp.float64),  # s_ampa_ff
-        jnp.zeros((), dtype=jnp.float64),  # s_nmda_d
-        jnp.zeros((), dtype=jnp.float64),  # s_pv
-        jnp.zeros((), dtype=jnp.float64),  # s_som
-        jnp.zeros((), dtype=jnp.float64),  # s_vip
+        jnp.full((cfg.n_e,), cfg.v_rest_mV, dtype=fd),  # v_s
+        jnp.full((cfg.n_e,), cfg.v_rest_mV + 2.0, dtype=fd),  # v_d
+        jnp.full((cfg.n_pv,), cfg.v_rest_mV, dtype=fd),  # v_pv
+        jnp.full((cfg.n_som,), cfg.v_rest_mV, dtype=fd),  # v_som
+        jnp.full((cfg.n_vip,), cfg.v_rest_mV, dtype=fd),  # v_vip
+        jnp.zeros((), dtype=fd),  # s_ampa_ff
+        jnp.zeros((), dtype=fd),  # s_nmda_d
+        jnp.zeros((), dtype=fd),  # s_pv
+        jnp.zeros((), dtype=fd),  # s_som
+        jnp.zeros((), dtype=fd),  # s_vip
         seed_key,
     )
 
@@ -162,11 +169,11 @@ def _simulate_single_seed_impl(
         ff_drive = ff_drive_mult * (0.95 + 0.25 * jnp.sin(2.0 * jnp.pi * 18.0 * t_s))
         fb_drive = fb_drive_mult * (1.15 + 0.35 * jnp.sin(2.0 * jnp.pi * 8.0 * t_s))
 
-        n_s = jax.random.normal(k1, (cfg.n_e,), dtype=jnp.float64) * 3.8
-        n_d = jax.random.normal(k2, (cfg.n_e,), dtype=jnp.float64) * 3.2
-        n_pv = jax.random.normal(k3, (cfg.n_pv,), dtype=jnp.float64) * 3.5
-        n_som = jax.random.normal(k4, (cfg.n_som,), dtype=jnp.float64) * 3.0
-        n_vip = jax.random.normal(k5, (cfg.n_vip,), dtype=jnp.float64) * 2.8
+        n_s = jax.random.normal(k1, (cfg.n_e,), dtype=fd) * 3.8
+        n_d = jax.random.normal(k2, (cfg.n_e,), dtype=fd) * 3.2
+        n_pv = jax.random.normal(k3, (cfg.n_pv,), dtype=fd) * 3.5
+        n_som = jax.random.normal(k4, (cfg.n_som,), dtype=fd) * 3.0
+        n_vip = jax.random.normal(k5, (cfg.n_vip,), dtype=fd) * 2.8
 
         # Voltage-gated Mg2+ block for apical NMDA plateau current
         v_d_clip = jnp.clip(v_d, -90.0, 20.0)
@@ -197,22 +204,22 @@ def _simulate_single_seed_impl(
             + 0.09 * (i_ff_s - i_pv_inh + i_girk + n_s)
         )
         v_s_pre = v_s + dv_s
-        spk_e = (v_s_pre >= cfg.v_thresh_e_mV).astype(jnp.float64)
+        spk_e = (v_s_pre >= cfg.v_thresh_e_mV).astype(fd)
         v_s_new = jnp.where(spk_e > 0.5, cfg.v_reset_mV, jnp.clip(v_s_pre, -85.0, -40.0))
 
         # Perisomatic PV interneurons
         v_pv_pre = dec_pv * v_pv + (1.0 - dec_pv) * (cfg.v_rest_mV + 10.5 * ff_drive + 18.0 * s_ampa + n_pv)
-        spk_pv = (v_pv_pre >= -52.0).astype(jnp.float64)
+        spk_pv = (v_pv_pre >= -52.0).astype(fd)
         v_pv_new = jnp.where(spk_pv > 0.5, cfg.v_reset_mV, v_pv_pre)
 
         # Apical-targeting SOM interneurons (inhibited by VIP; balanced so SOM is active at baseline)
         v_som_pre = dec_in * v_som + (1.0 - dec_in) * (cfg.v_rest_mV + 13.5 * fb_drive + 18.0 * s_ampa - 6.0 * s_vip + n_som)
-        spk_som = (v_som_pre >= -52.0).astype(jnp.float64)
+        spk_som = (v_som_pre >= -52.0).astype(fd)
         v_som_new = jnp.where(spk_som > 0.5, cfg.v_reset_mV, v_som_pre)
 
         # Disinhibitory VIP interneurons
         v_vip_pre = dec_in * v_vip + (1.0 - dec_in) * (cfg.v_rest_mV + 7.5 + 6.0 * vip_drive_add + 7.0 * fb_drive + n_vip)
-        spk_vip = (v_vip_pre >= -52.0).astype(jnp.float64)
+        spk_vip = (v_vip_pre >= -52.0).astype(fd)
         v_vip_new = jnp.where(spk_vip > 0.5, cfg.v_reset_mV, v_vip_pre)
 
         r_e = jnp.mean(spk_e)
@@ -222,7 +229,7 @@ def _simulate_single_seed_impl(
 
         s_ampa_new = dec_ampa * s_ampa + r_e
         s_nmda_new = dec_nmda * s_nmda + r_e
-        s_pv_new = dec_pv * s_pv + r_pv
+        s_pv_new = dec_gabaa * s_pv + r_pv
         s_som_new = dec_som * s_som + r_som
         s_vip_new = dec_vip * s_vip + r_vip
 
@@ -246,7 +253,7 @@ def _simulate_single_seed_impl(
         return new_carry, obs
 
     _, (r_e_t, r_pv_t, r_som_t, r_vip_t, vd_t, vs_t, i_ax_cell_t) = jax.lax.scan(
-        _step, init_carry, jnp.arange(n_steps, dtype=jnp.float64)
+        _step, init_carry, jnp.arange(n_steps, dtype=fd)
     )
     return {
         "r_e": r_e_t,
@@ -259,9 +266,30 @@ def _simulate_single_seed_impl(
     }
 
 
-def _make_jit_sim(cfg: DendriticLaminarConfig):
+@functools.lru_cache(maxsize=64)
+def _get_compiled_sim(
+    cfg_key: Any,
+    use_x64: bool,
+    backend: str,
+):
+    """Return a cached ``jax.jit`` callable for ``_simulate_single_seed_impl``.
+
+    Keys on every ``DendriticLaminarConfig`` field, ``jax_enable_x64``, and
+    backend so repeat calls avoid recompiling while preserving exact XLA
+    constant folding and bit-identity.
+    """
+    _ = (use_x64, backend)
+    cfg = _thaw_static_value(cfg_key)
     return jax.jit(
         lambda key, *args: _simulate_single_seed_impl(key, cfg, *args)
+    )
+
+
+def _make_jit_sim(cfg: DendriticLaminarConfig):
+    return _get_compiled_sim(
+        _freeze_static_value(cfg),
+        bool(jax.config.jax_enable_x64),
+        str(jax.default_backend()),
     )
 
 

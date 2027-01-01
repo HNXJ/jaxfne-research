@@ -35,9 +35,11 @@ def run_fourglo_v3(
     main_streams, main_spans, ctrl_streams, ctrl_spans = [], [], [], []
     for sv in seeds:
         st_m, sp_m = encode_fourglo_stream(generate_fourglo_block("main", n_main_trials, seed=sv + 100), dt_ms=5.0, slot_ms=500.0)
-        main_streams.append(st_m); main_spans.append(sp_m)
+        main_streams.append(st_m)
+        main_spans.append(sp_m)
         st_c, sp_c = encode_fourglo_stream(generate_fourglo_block("many_standards", n_ctrl_trials, seed=sv + 200), dt_ms=5.0, slot_ms=500.0)
-        ctrl_streams.append(st_c); ctrl_spans.append(sp_c)
+        ctrl_streams.append(st_c)
+        ctrl_spans.append(sp_c)
     main_arr = np.stack(main_streams, axis=0)
     ctrl_arr = np.stack(ctrl_streams, axis=0)
 

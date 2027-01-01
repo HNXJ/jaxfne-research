@@ -4,7 +4,9 @@ Uses dt1.0 and reduced trials for feasibility (pilot scale), but continuous (X,H
 Produces artifacts for Δ_exposure, T1-T7 scaffolding, and seals NEGATIVE where model fails.
 """
 
-import json, pathlib, hashlib
+import json
+import pathlib
+import hashlib
 import jax.numpy as jnp
 import jaxfne as jtfne
 from jaxfne import Simulation, RuntimeConfig
@@ -51,8 +53,6 @@ def run_mini_full(dt_ms=2.0, seed=0, exposure_trials=3, testing_reps=1):
             w_extrema["min"] = min(w_extrema["min"], float(w["min"]))
             w_extrema["max"] = max(w_extrema["max"], float(w["max"]))
     # Simple Δ_exposure: compare first post AAAB vs last pre RRRR? For demo, compare omission vs intact in post
-    # Compute T1-like: fraction significant (mock: use rate diff)
-    post_sigs = [sig for name, sig in all_sigs if name in ["AAAB","AXAB","AAXB","AAAX","BBBA","BXBA","BBXA","BBBX"]]
     # For this mini, just compute mean rates
     rates = {name: float(jnp.mean(sig.spikes)*(1000/dt_ms)) for name, sig in all_sigs}
     # Δ_exposure proxy: post exposure block vs pre baseline block (first 3 vs last)

@@ -45,7 +45,6 @@ def test_simulation_for_model_supplies_edge_list():
 def test_non_delayed_model_allows_dense():
     # Tiny non-delayed model should allow dense
     from jaxfne import Configuration
-    from jaxfne.core import construct
     cfg = Configuration()
     cfg = cfg.column("V1", layers=["L2/3"], n=4)
     cfg = cfg.cell_types({"E": 1.0})

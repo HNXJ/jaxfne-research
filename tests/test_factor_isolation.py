@@ -281,7 +281,8 @@ def test_rfon_target_population_required():
 
 def test_v0p2_probe_semantics_frozen():
     """The interleaved 96-trial probes are STATE-PERTURBING by frozen spec (not passive observation)."""
-    import json, pathlib
+    import json
+    import pathlib
     spec = json.loads(pathlib.Path("manifests/factorial_v0p2_design.json").read_text())
     ps = spec["probe_semantics"]
     assert ps["classification"] == "STATE_PERTURBING_LONGITUDINAL_PROTOCOL"

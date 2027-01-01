@@ -135,7 +135,6 @@ def test_c6_anova_3way_and_admissible_control_separation():
     shape5 = (4, 3, 3, 4, 3)
     s2_ab = np.full(shape5, 0.10)
     s2_gm = np.full(shape5, 0.45)
-    s2_mid = np.full(shape5, 0.20)
     som_ti = n0c.T_LEVELS.index("somatic")
     s2_ab[som_ti, ...] = 0.85
 

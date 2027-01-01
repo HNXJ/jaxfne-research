@@ -31,6 +31,10 @@ import jaxfne  # noqa: E402
 
 from jaxfne.analysis import cross_to_self_power_ratio  # noqa: E402
 from jaxfne.multiscale.observation import conserved_dipole_sources  # noqa: E402
+from jomission.harness.compile_cache import (  # noqa: E402
+    disable_xla_cache,
+    enable_xla_cache,
+)
 from jomission.integrated.core import verify_radial_meg_nullity_and_eeg_sensitivity  # noqa: E402
 from jomission.integrated.dendritic_laminar_circuit import BANDS_HZ, DendriticLaminarConfig  # noqa: E402
 from jomission.integrated.dendritic_pharmacology_v4 import (  # noqa: E402
@@ -169,6 +173,27 @@ def _eval_condition_per_seed(
     return rows
 
 
+def _configure_xla_cache(
+    *, no_xla_cache: bool, xla_cache_dir: Path | str | None
+) -> dict[str, Any]:
+    """Configure opt-in XLA cache and return a path-free summary dict."""
+    cache_info = (
+        disable_xla_cache(reason="cli_no_xla_cache")
+        if no_xla_cache
+        else enable_xla_cache(xla_cache_dir)
+    )
+    summary: dict[str, Any] = {
+        "enabled": bool(cache_info.get("enabled", False)),
+        "already_enabled": bool(cache_info.get("already_enabled", False)),
+        "status": str(cache_info.get("status", "unknown")),
+        "runtime_enabled": bool(cache_info.get("runtime_enabled", False)),
+        "has_cache_dir": bool(cache_info.get("cache_dir")),
+    }
+    if "reason" in cache_info:
+        summary["reason"] = str(cache_info["reason"])
+    return summary
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(
         description="10-seed CPU reproducibility check for Integrated dendritic_pharmacology_v4 under jaxfne>=0.5.19."
@@ -191,11 +216,27 @@ def main(argv: list[str] | None = None) -> None:
         default=DEFAULT_OUT,
         help="Output JSON receipt path.",
     )
+    parser.add_argument(
+        "--no-xla-cache",
+        action="store_true",
+        help="Disable persistent XLA compilation cache via disable_xla_cache().",
+    )
+    parser.add_argument(
+        "--xla-cache-dir",
+        type=Path,
+        default=None,
+        help="Optional override directory for enable_xla_cache() (defaults to JOMISSION_XLA_CACHE_DIR or ~/.cache/jaxfne-xla).",
+    )
     args = parser.parse_args(argv)
 
     jaxfne_ver = str(getattr(jaxfne, "__version__", "0.0.0"))
     if _parse_version(jaxfne_ver) < (0, 5, 19):
         raise RuntimeError(f"Expected jaxfne>=0.5.19; got {jaxfne_ver}")
+
+    cache_summary = _configure_xla_cache(
+        no_xla_cache=bool(args.no_xla_cache),
+        xla_cache_dir=args.xla_cache_dir,
+    )
 
     seeds = [int(s.strip()) for s in args.seeds.split(",") if s.strip()]
     _validate_disjoint_seeds(seeds)
@@ -301,6 +342,7 @@ def main(argv: list[str] | None = None) -> None:
         "jax_version": str(jax.__version__),
         "platform": str(jax.default_backend()),
         "jax_platforms_env": os.environ.get("JAX_PLATFORMS", ""),
+        "xla_cache": cache_summary,
         "empirical_omission_data_accessed": False,
         "seeds": seeds,
         "batch_elapsed_s": batch_elapsed_s,
@@ -338,9 +380,10 @@ def main(argv: list[str] | None = None) -> None:
     }
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
+    args.out.write_text(json.dumps(receipt, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     print(
         f"INTEGRATED_0519_10SEED_DONE passed={passed} checks={sum(checks.values())}/{len(checks)} "
+        f"xla_cache={cache_summary['status']}(rt={cache_summary['runtime_enabled']}) "
         f"all_finite={all_finite} max_rel_diff={max_rel_diff:.6f} "
         f"E_base={float(np.mean(base_e)):.2f}Hz PV_base={float(np.mean(base_pv)):.2f}Hz "
         f"prop_ratio={float(np.mean(prop_ratio)):.4f} ({int(np.sum(prop_ratio < 1.0))}/{len(seeds)}<1) "

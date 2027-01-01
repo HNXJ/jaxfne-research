@@ -507,9 +507,7 @@ def run_oglo_arm_full288(
     m_rm_n = np.asarray(m_rm).transpose(2, 0, 1, 3)
     c_rm_n = np.asarray(c_rm).transpose(2, 0, 1, 3)
     m_gn_n = np.asarray(m_gn).transpose(2, 0, 1)
-    c_gn_n = np.asarray(c_gn).transpose(2, 0, 1)
     m_en_n = np.asarray(m_en).transpose(2, 0, 1)
-    c_en_n = np.asarray(c_en).transpose(2, 0, 1)
 
     m_om = main_om.transpose(1, 0)  # (S, n_main)
     c_om = ctrl_om.transpose(1, 0)  # (S, n_ctrl)

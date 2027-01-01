@@ -3,7 +3,7 @@
 import jax.numpy as jnp
 import jaxfne as jtfne
 from jomission.simulation.runtime import simulation_for_model
-from jaxfne import Simulation, RuntimeConfig
+from jaxfne import RuntimeConfig
 from jomission.network.builder import build_jomission_model
 from jomission.paradigm.spec import JOMISSION_PARADIGM, SLOT_ONSET_MS, condition_to_stimulus_schedule
 from jomission.simulation.trajectory import build_continuous_experiment, run_short_trajectory
@@ -51,7 +51,7 @@ def test_continuation_state_survives():
 
 
 def test_omission_drive_zero_timing_preserved_via_schedule():
-    model = build_jomission_model(n_per_area=100, seed=0)
+    build_jomission_model(n_per_area=100, seed=0)
     aaab = [c for c in JOMISSION_PARADIGM.conditions if c.name == "AAAB"][0]
     axab = [c for c in JOMISSION_PARADIGM.conditions if c.name == "AXAB"][0]
     sched_intact = condition_to_stimulus_schedule(aaab, n_neurons=400, drive_amplitude=6.0)

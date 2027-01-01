@@ -53,7 +53,7 @@ from run_scz_h0_h3_healthy_gamma import (  # noqa: E402
 
 OUT_JSON = ROOT / "results" / "lansa_scz" / "scz_m2b_dual_ampa_nmda_v1.json"
 OUT_FIG = ROOT / "results" / "lansa_scz" / "fig_scz_m2b_dual_ampa_nmda.png"
-PAPER_FIG = ROOT / "paper" / "jomission_scz" / "figures" / "fig4_scz_m2b_dual_ampa_nmda.png"
+PAPER_FIG = ROOT / "works" / "lansa-scz" / "paper" / "figures" / "fig4_scz_m2b_dual_ampa_nmda.png"
 
 SEEDS_M2B = [1001, 1002, 1003, 1004, 1005]
 PRIMARY_ARMS = [

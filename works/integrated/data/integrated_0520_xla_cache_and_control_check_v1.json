@@ -1,0 +1,336 @@
+{
+  "schema": "integrated_0520_xla_cache_and_control_check_v1",
+  "work": "integrated",
+  "module": "jomission.integrated.dendritic_pharmacology_v4",
+  "runner": "works/integrated/info/reproduce_integrated_10seeds_0519.py",
+  "jaxfne_version": "0.5.20",
+  "jax_version": "0.11.2",
+  "platform": "cpu",
+  "empirical_omission_data_accessed": false,
+  "seeds": [
+    1001,
+    1002,
+    1003,
+    1004,
+    1005,
+    1006,
+    1007,
+    1008,
+    1009,
+    1010
+  ],
+  "xla_cache_benchmark": {
+    "workload": "reproduce_integrated_10seeds_0519.py (4 conditions x 10 seeds + repeat seed 1001, separate processes, JOMISSION_JAX_CACHE=0)",
+    "cold": {
+      "wall_s": 49.5404,
+      "batch_elapsed_s": 42.0854,
+      "repeat_elapsed_s": 2.8431,
+      "xla_cache": {
+        "enabled": true,
+        "already_enabled": false,
+        "status": "enabled",
+        "runtime_enabled": true,
+        "has_cache_dir": true
+      },
+      "stderr_warning_count": 20,
+      "cache_after": {
+        "exists": true,
+        "bytes": 1129882,
+        "files": 491,
+        "mode_octal": "0o700"
+      }
+    },
+    "warm": {
+      "wall_s": 32.572,
+      "batch_elapsed_s": 27.732,
+      "repeat_elapsed_s": 2.8563,
+      "xla_cache": {
+        "enabled": true,
+        "already_enabled": false,
+        "status": "enabled",
+        "runtime_enabled": true,
+        "has_cache_dir": true
+      },
+      "stderr_warning_count": 20,
+      "cache_after": {
+        "exists": true,
+        "bytes": 1129882,
+        "files": 491,
+        "mode_octal": "0o700"
+      }
+    },
+    "opt_out_env": {
+      "wall_s": 45.9349,
+      "batch_elapsed_s": 38.7633,
+      "repeat_elapsed_s": 2.9381,
+      "xla_cache": {
+        "enabled": false,
+        "already_enabled": false,
+        "status": "disabled",
+        "runtime_enabled": false,
+        "has_cache_dir": false,
+        "reason": "JOMISSION_ENABLE_XLA_CACHE=0"
+      },
+      "stderr_warning_count": 20,
+      "env_flag": "JOMISSION_ENABLE_XLA_CACHE=0",
+      "cache_after_note": "Filesystem cache_after stat was not separately captured for opt-out subprocess runs; runtime_enabled=false and has_cache_dir=false are verified directly."
+    },
+    "opt_out_cli": {
+      "wall_s": 49.3584,
+      "batch_elapsed_s": 41.5101,
+      "repeat_elapsed_s": 3.4332,
+      "xla_cache": {
+        "enabled": false,
+        "already_enabled": false,
+        "status": "disabled",
+        "runtime_enabled": false,
+        "has_cache_dir": false,
+        "reason": "cli_no_xla_cache"
+      },
+      "stderr_warning_count": 20,
+      "cli_flag": "--no-xla-cache",
+      "cache_after_note": "Filesystem cache_after stat was not separately captured for opt-out subprocess runs; runtime_enabled=false and has_cache_dir=false are verified directly."
+    },
+    "speedup_wall_cold_over_warm": 1.521,
+    "speedup_batch_cold_over_warm": 1.5176,
+    "speedup_opt_out_env_over_warm_wall": 1.4103,
+    "speedup_opt_out_env_over_warm_batch": 1.3978,
+    "timing_note": "Separate CPU subprocesses under JOMISSION_JAX_CACHE=0 (cache dir cleaned up after run). Post-JIT repeat_elapsed_s: cold=2.8431s, warm=2.8563s, opt_out_env=2.9381s, opt_out_cli=3.4332s (spread ratio=1.21x). Matched cold-vs-warm gain is 1.521x wall / 1.5176x batch; interpret ratios cautiously if post-JIT repeat spread reflects transient shared-host CPU contention.",
+    "max_abs_diff_cold_vs_warm": {
+      "conditions_per_seed": 0.0,
+      "summary": 0.0,
+      "repeat_run_check_rel_diff": 0.0,
+      "max_kirchhoff_error_nA": 0.0
+    },
+    "max_abs_diff_cold_vs_opt_out_env": {
+      "conditions_per_seed": 0.0,
+      "summary": 0.0,
+      "repeat_run_check_rel_diff": 0.0,
+      "max_kirchhoff_error_nA": 0.0
+    },
+    "max_abs_diff_cold_vs_opt_out_cli": {
+      "conditions_per_seed": 0.0,
+      "summary": 0.0,
+      "repeat_run_check_rel_diff": 0.0,
+      "max_kirchhoff_error_nA": 0.0
+    },
+    "bit_identical_cold_warm": true,
+    "bit_identical_cold_opt_out_env": true,
+    "bit_identical_cold_opt_out_cli": true,
+    "max_abs_diff_0519_vs_0520": {
+      "conditions_per_seed": 0.0,
+      "summary": 0.0,
+      "repeat_run_check_rel_diff": 0.0,
+      "max_kirchhoff_error_nA": 0.0
+    },
+    "bit_identical_0519_vs_0520": true
+  },
+  "summary_0520": {
+    "Baseline_E_hz": {
+      "n": 10,
+      "mean": 16.55625,
+      "sd": 0.4671964998204122,
+      "se": 0.14774050542909498,
+      "ci95_low": 16.222037757416597,
+      "ci95_high": 16.8904622425834,
+      "min": 15.875,
+      "max": 17.1875
+    },
+    "Baseline_PV_hz": {
+      "n": 10,
+      "mean": 15.3,
+      "sd": 1.4944341180973262,
+      "se": 0.4725815626252608,
+      "ci95_low": 14.230946233127936,
+      "ci95_high": 16.369053766872064,
+      "min": 12.75,
+      "max": 17.75
+    },
+    "Baseline_mean_v_d_mV": {
+      "n": 10,
+      "mean": -51.89305375823975,
+      "sd": 0.1845931767222862,
+      "se": 0.05837348789683993,
+      "ci95_low": -52.025103761999766,
+      "ci95_high": -51.76100375447974,
+      "min": -52.173386589050295,
+      "max": -51.62815097808838
+    },
+    "Baseline_dipole_power_Am2": {
+      "n": 10,
+      "mean": 9.510074611511798e-22,
+      "sd": 6.631027246944452e-23,
+      "se": 2.096914932698027e-23,
+      "ci95_low": 9.03571949804566e-22,
+      "ci95_high": 9.984429724977937e-22,
+      "min": 8.663674744344815e-22,
+      "max": 1.0533562007824386e-21
+    },
+    "Baseline_c2s_std_active_contacts_mean": {
+      "n": 10,
+      "mean": 0.2845537066459656,
+      "sd": 0.01870607727461903,
+      "se": 0.005915381027491116,
+      "ci95_low": 0.27117218508428437,
+      "ci95_high": 0.2979352282076468,
+      "min": 0.25786900520324707,
+      "max": 0.3229520916938782
+    },
+    "5HT2A_delta_v_d_mV": {
+      "n": 10,
+      "mean": 4.984524154663086,
+      "sd": 0.16132737956921608,
+      "se": 0.05101619683852366,
+      "ci95_low": 4.869117499569016,
+      "ci95_high": 5.099930809757157,
+      "min": 4.740354324340821,
+      "max": 5.23376115036011,
+      "n_positive": 10
+    },
+    "5HT2A_dipole_ratio": {
+      "n": 10,
+      "mean": 5.515599949318118,
+      "sd": 0.38978145976532586,
+      "se": 0.12325972025637098,
+      "ci95_low": 5.236767090262718,
+      "ci95_high": 5.794432808373519,
+      "min": 5.044985584486661,
+      "max": 6.080568021560734,
+      "n_gt_1": 10
+    },
+    "5HT1A_E_hz": {
+      "n": 10,
+      "mean": 6.36875,
+      "sd": 0.4001410341644834,
+      "se": 0.1265357053255018,
+      "ci95_low": 6.082506347855433,
+      "ci95_high": 6.654993652144568,
+      "min": 5.75,
+      "max": 7.0,
+      "n_lt_baseline": 10
+    },
+    "5HT1A_dipole_ratio": {
+      "n": 10,
+      "mean": 0.9776223821971348,
+      "sd": 0.07166043469627931,
+      "se": 0.022661019175799907,
+      "ci95_low": 0.9263595953535881,
+      "ci95_high": 1.0288851690406815,
+      "min": 0.8856958839496634,
+      "max": 1.0897189611122924,
+      "n_lt_1": 4
+    },
+    "Propofol_dipole_ratio": {
+      "n": 10,
+      "mean": 0.9004273744788553,
+      "sd": 0.08848823460281495,
+      "se": 0.027982436747222027,
+      "ci95_low": 0.8371267047601803,
+      "ci95_high": 0.9637280441975304,
+      "min": 0.7902780143228707,
+      "max": 1.0757563057354935,
+      "n_lt_1": 9
+    }
+  },
+  "checks_0520": {
+    "kirchhoff_conservation_lt_1e12": true,
+    "sarvas_radial_meg_null_lt_1e15": true,
+    "c2s_full_csd_float32_all_finite": true,
+    "c2s_shape_9contacts_5bands": true,
+    "physiological_baseline_rates": true,
+    "non_collinear_m_across_contacts": true,
+    "5ht2a_boosts_apical_vd": true,
+    "5ht2a_boosts_dipole_power": true,
+    "5ht1a_suppresses_soma_no_collapse": true,
+    "propofol_suppresses_dipole_power": true
+  },
+  "repeat_run_check_0520": {
+    "seed": 1001,
+    "tolerance_frac": 0.01,
+    "max_rel_diff": 0.0,
+    "passed": true
+  },
+  "mechanistic_controls": {
+    "zero_dose_14_receptors_identity": {
+      "count": 14,
+      "all_exact_zero": true,
+      "deltas": {
+        "propofol_v2": 0.0,
+        "ketamine_v2": 0.0,
+        "ach_v2": 0.0,
+        "da_v2": 0.0,
+        "serotonin_5ht2a": 0.0,
+        "serotonin_5ht1a": 0.0,
+        "norepinephrine_ne_v3": 0.0,
+        "gabab_baclofen": 0.0,
+        "ampakine": 0.0,
+        "hcn_ih_blocker": 0.0,
+        "endocannabinoid_cb1_v3": 0.0,
+        "benzodiazepine_gabaa_v3": 0.0,
+        "mglur23_agonist_v3": 0.0,
+        "muscarinic_m1_agonist_v3": 0.0
+      }
+    },
+    "zero_dose_simulation_identity_seed_1001": {
+      "serotonin_5ht2a_0": {
+        "max_abs_diff_r_e": 0.0,
+        "max_abs_diff_r_pv": 0.0,
+        "max_abs_diff_v_d_mV": 0.0,
+        "max_abs_diff_v_s_mV": 0.0,
+        "max_abs_diff_i_ax_cell_nA": 0.0
+      },
+      "serotonin_5ht1a_0": {
+        "max_abs_diff_r_e": 0.0,
+        "max_abs_diff_r_pv": 0.0,
+        "max_abs_diff_v_d_mV": 0.0,
+        "max_abs_diff_v_s_mV": 0.0,
+        "max_abs_diff_i_ax_cell_nA": 0.0
+      },
+      "propofol_v2_0": {
+        "max_abs_diff_r_e": 0.0,
+        "max_abs_diff_r_pv": 0.0,
+        "max_abs_diff_v_d_mV": 0.0,
+        "max_abs_diff_v_s_mV": 0.0,
+        "max_abs_diff_i_ax_cell_nA": 0.0
+      }
+    },
+    "radial_meg_nullity_and_eeg_sensitivity": {
+      "max_abs_meg_radial_T_per_Am": 0.0,
+      "max_abs_meg_tangential_T_per_Am": 9.157904059975408e-06,
+      "max_abs_eeg_radial_V_per_Am": 321.34918212890625,
+      "radial_nullity_passed": true,
+      "eeg_sensitivity_passed": true,
+      "tangential_meg_sensitivity_passed": true,
+      "passed": true
+    },
+    "kirchhoff_conservation_10seed": {
+      "max_kirchhoff_error_nA": 0.0,
+      "threshold_nA": 1e-12,
+      "passed": true
+    },
+    "non_collinear_csd_10seed": {
+      "n_condition_seeds": 40,
+      "std_active_contacts_min": 0.21181342005729675,
+      "std_active_contacts_max": 0.36011049151420593,
+      "threshold": 0.001,
+      "all_c2s_finite": true,
+      "all_shapes_ok": true,
+      "passed": true
+    },
+    "honest_uncertainty_summary": {
+      "5ht1a_dipole_ratio_n_lt_1": 4,
+      "5ht1a_dipole_ratio_ci95": [
+        0.9263595953535881,
+        1.0288851690406815
+      ],
+      "propofol_dipole_ratio_n_lt_1": 9,
+      "propofol_dipole_ratio_ci95": [
+        0.8371267047601803,
+        0.9637280441975304
+      ],
+      "note": "Seed-level variability preserved honestly: 5-HT1A dipole ratio CI spans 1.0 even though somatic E rate decreases in all 10/10 seeds; Propofol dipole ratio is < 1.0 in 9/10 seeds (single-seed fluctuation preserved)."
+    }
+  },
+  "all_finite_0520": true,
+  "passed_0520": true
+}

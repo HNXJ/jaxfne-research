@@ -32,11 +32,9 @@ import inspect
 import numpy as np
 import jaxfne as jtfne
 from jomission.simulation.runtime import simulation_for_model
-from jaxfne import Simulation
 
 from jomission.network.builder import build_jomission_model
-from jomission.paradigm.spec import JOMISSION_PARADIGM, condition_to_stimulus_schedule, SLOT_ONSET_MS
-from jomission.recording.area_local import field_by_area_4d, verify_reconstruction
+from jomission.paradigm.spec import JOMISSION_PARADIGM, condition_to_stimulus_schedule
 from jomission.analysis.comparison_matrix import COMPARISON_MATRIX
 from jomission.analysis.targets import FALSIFICATION_TARGETS
 from jomission.analysis.t7_lag import (
@@ -44,13 +42,10 @@ from jomission.analysis.t7_lag import (
     DEFAULT_MAX_LAG_MS,
     DEFAULT_WINDOW_MS,
     OMISSION_LOCAL_MS,
-    OMISSION_POSITIONS,
-    COND_TO_POS,
     estimate_lag_single,
     synthesize_rate_pair,
     synthesize_rate_null,
     synthesize_rate_nolag,
-    synthesize_rate_multiarea,
     quantify_positive_control,
     quantify_nolag_control,
     quantify_null_control,

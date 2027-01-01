@@ -4,7 +4,6 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-import pytest
 
 from jomission.integrated.contest3_pharm_laminar import (
     CONTEST3_PUBLIC_SEEDS,

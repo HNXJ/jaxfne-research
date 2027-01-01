@@ -50,7 +50,6 @@ def test_drive_semantic_guard():
     """
     import jax.numpy as jnp
 
-    import jaxfne as jtfne
 
     dtype = jnp.float32
     d = P.pure_pulse_drive(500, 400, [38, 39], 8.0, 1000, 2000, dtype)

@@ -920,7 +920,6 @@ def _fig_spectra(signals: list[Any], model: Any, meta: list[dict], dt_ms: float)
 
         arr, ar, _ = field_by_area_array(sig0, model)  # [A,C,T] or [A,T,C]
         field_arr = arr
-        layout = "A_C_T"
     except Exception:
         field_arr = None
     fig = make_subplots(
@@ -1032,9 +1031,8 @@ def _fig_field(signals: list[Any], model: Any, dt_ms: float) -> Any:
         from jomission.recording.area_local import field_by_area_from_signal, verify_reconstruction  # type: ignore
 
         per_area = field_by_area_from_signal(sig0, model, include_diagnostics=True)
-        meta_f = per_area.pop("__meta__", {})
+        per_area.pop("__meta__", {})
         # Plot mean field per area (average over contacts) vs time_ms = step * dt_ms
-        t_len = None
         for area, arr in per_area.items():
             if not isinstance(arr, np.ndarray) or arr.ndim != 2:
                 continue
@@ -1054,7 +1052,6 @@ def _fig_field(signals: list[Any], model: Any, dt_ms: float) -> Any:
                     + "</extra>",
                 )
             )
-            t_len = mean_c.shape[0]
         # Reconstruction verify
         vr = verify_reconstruction(sig0, per_area=None, model=model)
         rec_note = f"reconstruction max_abs {vr.get('max_abs_error', 0):.2e} ok={vr.get('ok', False)} (area_local.py:206)"
@@ -1804,12 +1801,6 @@ def _render_html(
         import plotly.io as pio  # type: ignore
     except Exception:
         pio = None  # type: ignore
-    # Determine degraded/supplementary banner condition (E/I proxy, HDP+delay)
-    hdp_blocked = bool(
-        sim_result.get("hdp_error")
-        or overview.get("hdp_error")
-        or "Sup" in str(overview.get("ei_error", ""))
-    )
     # Also check if any figure is proxy — we always show supplement banner for E/I proxy panel
     show_supplement_banner = True  # E/I proxy always PROXY_ESTIMATE, so banner always shown per P0
     # Build provenance footers per figure (P0 provenance incomplete fix)
@@ -1847,7 +1838,6 @@ def _render_html(
     # Helper to compute n_total/n_rendered/filters per tab
     n_neurons = int(overview.get("n_neurons", 400))
     n_steps = int(overview.get("n_steps", 20000))
-    dt_ms = float(overview.get("dt_ms", 0.1))
     for tid in _TAB_IDS:
         sem = _TAB_SEMANTIC_CLASS.get(tid, "DERIVED")
         derived = _TAB_DERIVED_FROM.get(tid, "")
@@ -2025,7 +2015,7 @@ def _render_html(
                 "a.u.",
                 False,
             )
-            n_tot, n_rend, filt = n_total if "n_total" in locals() else 0, 0, ""
+            n_tot, n_rend, filt = 0, 0, ""
         # Build footer dict
         footer = _figure_provenance_footer(
             figure_id=tid,

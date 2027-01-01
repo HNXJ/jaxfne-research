@@ -10,6 +10,8 @@ Implements laminar M / S / D excitatory + PV inhibitory dynamics with:
 """
 from __future__ import annotations
 
+import functools
+
 import jax
 import jax.numpy as jnp
 import numpy as np
@@ -19,94 +21,75 @@ from jomission.fixation_hierarchy.hierarchy_7area import Hierarchy7Config
 from jomission.integrated.pharmacology import ReceptorModulation
 
 
-def simulate_7area_trial_batch(
-    seeds: list[int],
-    stim_stream: np.ndarray,
-    cfg: Hierarchy7Config,
-    *,
-    mod: ReceptorModulation | None = None,
-    use_adaptive_ioi: bool = False,
-    enable_omission_gate: bool = False,
-    fixed_ioi_s: float = 1.0,
-    use_first_beat_init: bool = False,
-    use_causal_omit_kernel: bool = False,
-    use_transition_predictor: bool | None = None,
-    use_wm_hierarchy_gate: bool | None = None,
-    use_dual_pathway_pe: bool | None = None,
-    use_dms_calibrated_gate: bool | None = None,
-    use_omit_persev_cancel: bool | None = None,
-    use_dms_dynamic_gate: bool | None = None,
-    use_stf_aware_omit_v4: bool | None = None,
-    use_subcritical_wm_v5: bool | None = None,
-    use_subcritical_gate_v6: bool | None = None,
-) -> dict[str, np.ndarray]:
-    """Run a batch of seeds in parallel via ``jax.vmap`` + ``jax.lax.scan``.
+@functools.lru_cache(maxsize=32)
+def _get_compiled_run_batch(static_key: tuple):
+    """Return a cached ``jax.jit(_run_batch)`` keyed by every trace-affecting value.
 
-    Args:
-        seeds: List of integer PRNG seeds (``S``).
-        stim_stream: Array of shape ``(S, T, N_FEAT)`` with non-negative sensory drive
-            in ``[0, 1]`` (zero during fixation/delay/omission).
-        cfg: ``Hierarchy7Config`` specifying areas, timescales, plasticity, and augmentation.
-        mod: Optional ``ReceptorModulation`` (default identity).
-        use_adaptive_ioi: Enable causal calibrated Schmitt-IOI period tracker (OGLO).
-        enable_omission_gate: Enable phase-gated negative PE when expected stimulus is absent.
-        fixed_ioi_s: Fixed expected period when ``enable_omission_gate=True`` and ``use_adaptive_ioi=False``.
-
-    Returns:
-        Dict of numpy arrays:
-          - ``r_e``: ``(S, T, K, 3)`` laminar E rates (M=0, S=1, D=2) in Hz
-          - ``r_pv``: ``(S, T, K)`` PV rates in Hz
-          - ``r_e_feat``: ``(S, T, K, N_FEAT)`` feature-selective E rates (for decoding/DMS)
-          - ``gate_t``: ``(S, T)`` causal negative-PE gate activation
-          - ``t_hat_t``: ``(S, T)`` causal IOI period estimate in seconds
+    Including all config scalars, flags, receptor modulations, ``ff_gains``,
+    ``jax_enable_x64``, and backend guarantees zero stale graph reuse while
+    preserving exact XLA constant folding and float32 bit-identity.
     """
-    mod = mod or ReceptorModulation.identity()
-    stim_arr = jnp.asarray(stim_stream, dtype=jnp.float32)  # (S, T, F)
-    n_s, n_t, n_f = stim_arr.shape
-    n_k = len(cfg.areas)
-    assert n_s == len(seeds), f"seeds len {len(seeds)} != stim batch {n_s}"
-    assert n_f == cfg.n_feat, f"stim feat {n_f} != cfg.n_feat {cfg.n_feat}"
-
-    gb = compute_gain_budget_factors(
+    (
         n_k,
-        base_ff_gain=0.62,
-        v1_ms_scale=cfg.v1_ms_scale,
-        v1_ss_scale=cfg.v1_ss_scale,
-        target_total_ff_gain=1.0,
-        r_ceiling_hz=17.5,
-    )
-    ff_gains = jnp.asarray(gb["ff_gains"], dtype=jnp.float32)  # (K-1,)
+        n_f,
+        ff_gains_key,
+        dt_ms,
+        scale_n,
+        v1_ms_scale,
+        v1_ss_scale,
+        flag_std,
+        flag_nmda,
+        flag_stf,
+        flag_ctx,
+        flag_oglo,
+        flag_adapt,
+        flag_first_beat,
+        flag_causal_omit,
+        flag_trans,
+        flag_wm_gate,
+        flag_dual_pe,
+        flag_dms_cal,
+        flag_omit_cancel,
+        flag_dms_dyn,
+        flag_omit_v4,
+        flag_wm_v5,
+        flag_gate_v6,
+        g_nmda_base,
+        g_gabaa_base,
+        g_da_nmda,
+        g_da_gabaa,
+        d2_gate_f,
+        on_th_f,
+        off_th_f,
+        refr_frac_f,
+        eta_t_f,
+        t_init_f,
+        fixed_ioi_s,
+        _x64,
+        _backend,
+    ) = static_key
 
-    dt_ms = float(cfg.dt_ms)
+    ff_gains = jnp.asarray(ff_gains_key, dtype=jnp.float32)  # (K-1,)
+
     dt_s = float(dt_ms * 1e-3)
     dec_e = jnp.float32(np.exp(-dt_ms / 18.0))
     dec_pv = jnp.float32(np.exp(-dt_ms / 10.0))
     dec_std = jnp.float32(np.exp(-dt_ms / 950.0))
-    dec_nmda = jnp.float32(np.exp(-dt_ms / 480.0))
     dec_stf = jnp.float32(np.exp(-dt_ms / 1600.0))
-    dec_env = jnp.float32(np.exp(-dt_ms / (850.0 if use_causal_omit_kernel else 350.0)))
+    dec_env = jnp.float32(np.exp(-dt_ms / (850.0 if flag_causal_omit else 350.0)))
     dec_ctx = jnp.float32(np.exp(-dt_ms / 2400.0))
 
-    noise_sd = jnp.float32(0.55 / np.sqrt(max(0.25, cfg.scale_n)))
-    use_std = jnp.float32(1.0 if cfg.use_std else 0.0)
-    use_nmda = jnp.float32(1.0 if cfg.use_nmda else 0.0)
-    use_stf = jnp.float32(1.0 if cfg.use_stf else 0.0)
-    use_ctx = jnp.float32(1.0 if cfg.use_context_pe else 0.0)
-    use_oglo = jnp.float32(1.0 if enable_omission_gate else 0.0)
-    use_adapt = jnp.float32(1.0 if use_adaptive_ioi else 0.0)
-    use_first_beat = jnp.float32(1.0 if use_first_beat_init else 0.0)
-    use_causal_omit = jnp.float32(1.0 if use_causal_omit_kernel else 0.0)
-    flag_trans = bool(cfg.use_transition_predictor if use_transition_predictor is None else use_transition_predictor)
-    flag_wm_gate = bool(cfg.use_wm_hierarchy_gate if use_wm_hierarchy_gate is None else use_wm_hierarchy_gate)
+    noise_sd = jnp.float32(0.55 / np.sqrt(max(0.25, scale_n)))
+    use_std = jnp.float32(1.0 if flag_std else 0.0)
+    use_nmda = jnp.float32(1.0 if flag_nmda else 0.0)
+    use_stf = jnp.float32(1.0 if flag_stf else 0.0)
+    use_ctx = jnp.float32(1.0 if flag_ctx else 0.0)
+    use_oglo = jnp.float32(1.0 if flag_oglo else 0.0)
+    use_adapt = jnp.float32(1.0 if flag_adapt else 0.0)
+    use_first_beat = jnp.float32(1.0 if flag_first_beat else 0.0)
+    use_causal_omit = jnp.float32(1.0 if flag_causal_omit else 0.0)
     use_trans = jnp.float32(1.0 if flag_trans else 0.0)
     use_wm_gate = jnp.float32(1.0 if flag_wm_gate else 0.0)
-    flag_dual_pe = bool(cfg.use_dual_pathway_pe if use_dual_pathway_pe is None else use_dual_pathway_pe)
-    flag_dms_cal = bool(cfg.use_dms_calibrated_gate if use_dms_calibrated_gate is None else use_dms_calibrated_gate)
-    flag_omit_cancel = bool(cfg.use_omit_persev_cancel if use_omit_persev_cancel is None else use_omit_persev_cancel)
-    flag_dms_dyn = bool(cfg.use_dms_dynamic_gate if use_dms_dynamic_gate is None else use_dms_dynamic_gate)
-    flag_omit_v4 = bool(cfg.use_stf_aware_omit_v4 if use_stf_aware_omit_v4 is None else use_stf_aware_omit_v4)
-    flag_wm_v5 = bool(cfg.use_subcritical_wm_v5 if use_subcritical_wm_v5 is None else use_subcritical_wm_v5)
-    flag_gate_v6 = bool(cfg.use_subcritical_gate_v6 if use_subcritical_gate_v6 is None else use_subcritical_gate_v6)
     use_dual_pe = jnp.float32(1.0 if flag_dual_pe else 0.0)
     use_dms_cal = jnp.float32(1.0 if flag_dms_cal else 0.0)
     use_omit_cancel = jnp.float32(1.0 if flag_omit_cancel else 0.0)
@@ -127,10 +110,6 @@ def simulate_7area_trial_batch(
     dec_bgate = jnp.float32(np.exp(-dt_ms / 420.0))
 
     # Receptor modulations (exact identity at baseline)
-    g_nmda_base = float(mod.g_nmda_e_mult)
-    g_gabaa_base = float(mod.g_gabaa_mult)
-    g_da_nmda = float(mod.g_da_d1_nmda_mult)
-    g_da_gabaa = float(mod.g_da_d1_gabaa_mult)
     g_nmda_mod = jnp.float32(g_nmda_base * g_da_nmda)
     g_gabaa_mod = jnp.float32(g_gabaa_base * g_da_gabaa)
     g_nmda_k_arr = jnp.asarray(
@@ -141,16 +120,16 @@ def simulate_7area_trial_batch(
         [g_gabaa_base * (1.0 + float(h_weights[kk]) * (g_da_gabaa - 1.0)) if (flag_wm_gate or flag_dms_cal or flag_dms_dyn or flag_wm_v5 or flag_gate_v6) else (g_gabaa_base * g_da_gabaa) for kk in range(n_k)],
         dtype=jnp.float32,
     )
-    d2_gate = jnp.float32(mod.g_da_d2_gate_mult)
-    v1_ms = jnp.float32(cfg.v1_ms_scale)
-    v1_ss = jnp.float32(cfg.v1_ss_scale)
+    d2_gate = jnp.float32(d2_gate_f)
+    v1_ms = jnp.float32(v1_ms_scale)
+    v1_ss = jnp.float32(v1_ss_scale)
 
     # Calibrated Schmitt-IOI parameters
-    on_th = jnp.float32(cfg.schmitt_on_th)
-    off_th = jnp.float32(cfg.schmitt_off_th)
-    refr_frac = jnp.float32(cfg.schmitt_refr_frac)
-    eta_t = jnp.float32(cfg.schmitt_eta_t)
-    t_init = jnp.float32(cfg.schmitt_t_init_s)
+    on_th = jnp.float32(on_th_f)
+    off_th = jnp.float32(off_th_f)
+    refr_frac = jnp.float32(refr_frac_f)
+    eta_t = jnp.float32(eta_t_f)
+    t_init = jnp.float32(t_init_f)
     fixed_t = jnp.float32(fixed_ioi_s)
 
     def _run_batch(keys: jax.Array, stims: jax.Array):
@@ -510,8 +489,118 @@ def simulate_7area_trial_batch(
 
         return jax.vmap(_single)(keys, stims)
 
+    return jax.jit(_run_batch)
+
+
+def simulate_7area_trial_batch(
+    seeds: list[int],
+    stim_stream: np.ndarray,
+    cfg: Hierarchy7Config,
+    *,
+    mod: ReceptorModulation | None = None,
+    use_adaptive_ioi: bool = False,
+    enable_omission_gate: bool = False,
+    fixed_ioi_s: float = 1.0,
+    use_first_beat_init: bool = False,
+    use_causal_omit_kernel: bool = False,
+    use_transition_predictor: bool | None = None,
+    use_wm_hierarchy_gate: bool | None = None,
+    use_dual_pathway_pe: bool | None = None,
+    use_dms_calibrated_gate: bool | None = None,
+    use_omit_persev_cancel: bool | None = None,
+    use_dms_dynamic_gate: bool | None = None,
+    use_stf_aware_omit_v4: bool | None = None,
+    use_subcritical_wm_v5: bool | None = None,
+    use_subcritical_gate_v6: bool | None = None,
+) -> dict[str, np.ndarray]:
+    """Run a batch of seeds in parallel via ``jax.vmap`` + ``jax.lax.scan``.
+
+    Args:
+        seeds: List of integer PRNG seeds (``S``).
+        stim_stream: Array of shape ``(S, T, N_FEAT)`` with non-negative sensory drive
+            in ``[0, 1]`` (zero during fixation/delay/omission).
+        cfg: ``Hierarchy7Config`` specifying areas, timescales, plasticity, and augmentation.
+        mod: Optional ``ReceptorModulation`` (default identity).
+        use_adaptive_ioi: Enable causal calibrated Schmitt-IOI period tracker (OGLO).
+        enable_omission_gate: Enable phase-gated negative PE when expected stimulus is absent.
+        fixed_ioi_s: Fixed expected period when ``enable_omission_gate=True`` and ``use_adaptive_ioi=False``.
+
+    Returns:
+        Dict of numpy arrays:
+          - ``r_e``: ``(S, T, K, 3)`` laminar E rates (M=0, S=1, D=2) in Hz
+          - ``r_pv``: ``(S, T, K)`` PV rates in Hz
+          - ``r_e_feat``: ``(S, T, K, N_FEAT)`` feature-selective E rates (for decoding/DMS)
+          - ``gate_t``: ``(S, T)`` causal negative-PE gate activation
+          - ``t_hat_t``: ``(S, T)`` causal IOI period estimate in seconds
+    """
+    mod = mod or ReceptorModulation.identity()
+    stim_arr = jnp.asarray(stim_stream, dtype=jnp.float32)  # (S, T, F)
+    n_s, n_t, n_f = stim_arr.shape
+    n_k = len(cfg.areas)
+    assert n_s == len(seeds), f"seeds len {len(seeds)} != stim batch {n_s}"
+    assert n_f == cfg.n_feat, f"stim feat {n_f} != cfg.n_feat {cfg.n_feat}"
+
+    gb = compute_gain_budget_factors(
+        n_k,
+        base_ff_gain=0.62,
+        v1_ms_scale=cfg.v1_ms_scale,
+        v1_ss_scale=cfg.v1_ss_scale,
+        target_total_ff_gain=1.0,
+        r_ceiling_hz=17.5,
+    )
+    ff_gains_key = tuple(float(x) for x in np.asarray(gb["ff_gains"], dtype=np.float64))
+    flag_trans = bool(cfg.use_transition_predictor if use_transition_predictor is None else use_transition_predictor)
+    flag_wm_gate = bool(cfg.use_wm_hierarchy_gate if use_wm_hierarchy_gate is None else use_wm_hierarchy_gate)
+    flag_dual_pe = bool(cfg.use_dual_pathway_pe if use_dual_pathway_pe is None else use_dual_pathway_pe)
+    flag_dms_cal = bool(cfg.use_dms_calibrated_gate if use_dms_calibrated_gate is None else use_dms_calibrated_gate)
+    flag_omit_cancel = bool(cfg.use_omit_persev_cancel if use_omit_persev_cancel is None else use_omit_persev_cancel)
+    flag_dms_dyn = bool(cfg.use_dms_dynamic_gate if use_dms_dynamic_gate is None else use_dms_dynamic_gate)
+    flag_omit_v4 = bool(cfg.use_stf_aware_omit_v4 if use_stf_aware_omit_v4 is None else use_stf_aware_omit_v4)
+    flag_wm_v5 = bool(cfg.use_subcritical_wm_v5 if use_subcritical_wm_v5 is None else use_subcritical_wm_v5)
+    flag_gate_v6 = bool(cfg.use_subcritical_gate_v6 if use_subcritical_gate_v6 is None else use_subcritical_gate_v6)
+
+    static_key = (
+        int(n_k),
+        int(n_f),
+        ff_gains_key,
+        float(cfg.dt_ms),
+        float(cfg.scale_n),
+        float(cfg.v1_ms_scale),
+        float(cfg.v1_ss_scale),
+        bool(cfg.use_std),
+        bool(cfg.use_nmda),
+        bool(cfg.use_stf),
+        bool(cfg.use_context_pe),
+        bool(enable_omission_gate),
+        bool(use_adaptive_ioi),
+        bool(use_first_beat_init),
+        bool(use_causal_omit_kernel),
+        flag_trans,
+        flag_wm_gate,
+        flag_dual_pe,
+        flag_dms_cal,
+        flag_omit_cancel,
+        flag_dms_dyn,
+        flag_omit_v4,
+        flag_wm_v5,
+        flag_gate_v6,
+        float(mod.g_nmda_e_mult),
+        float(mod.g_gabaa_mult),
+        float(mod.g_da_d1_nmda_mult),
+        float(mod.g_da_d1_gabaa_mult),
+        float(mod.g_da_d2_gate_mult),
+        float(cfg.schmitt_on_th),
+        float(cfg.schmitt_off_th),
+        float(cfg.schmitt_refr_frac),
+        float(cfg.schmitt_eta_t),
+        float(cfg.schmitt_t_init_s),
+        float(fixed_ioi_s),
+        bool(jax.config.jax_enable_x64),
+        str(jax.default_backend()),
+    )
+
     keys = jnp.stack([jax.random.PRNGKey(int(s)) for s in seeds], axis=0)
-    r_e, r_pv, r_f, gate_t, t_hat_t = jax.jit(_run_batch)(keys, stim_arr)
+    r_e, r_pv, r_f, gate_t, t_hat_t = _get_compiled_run_batch(static_key)(keys, stim_arr)
     return {
         "r_e": np.asarray(r_e, dtype=np.float64),
         "r_pv": np.asarray(r_pv, dtype=np.float64),

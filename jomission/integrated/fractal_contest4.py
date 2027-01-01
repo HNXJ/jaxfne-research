@@ -1,4 +1,4 @@
-"""Contest 4: Decorrelated multi-region AdEx fractal JDNA brains on jaxfne==0.5.19.
+"""Contest 4: Decorrelated multi-region AdEx fractal JDNA brains on jaxfne>=0.5.20 (originated on 0.5.19).
 
 Directly targets the ~2x linear population Fano-factor blowup observed in
 ``fractal_multispecies_brain_v1.json`` (mouse 63.7->125.1, macaque 28.1->58.4,
@@ -476,7 +476,7 @@ def verify_candidate_within_region_invariance(
     g3 = build_candidate_genome(cand, species, d=3, region_levels=2, seed=seed)
     g4 = build_candidate_genome(cand, species, d=4, region_levels=2, seed=seed)
     n3 = compile_genome(g3)
-    n4 = compile_genome(g4)
+    compile_genome(g4)
     e3 = enumerate_edges(g3)
     e4 = enumerate_edges(g4)
 

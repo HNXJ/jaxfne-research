@@ -246,7 +246,7 @@ def run_short_trajectory(
     sim1 = simulation_for_model(model, duration_ms=half_ms, dt_ms=dt_ms, seed=seed)
     sig1, state = jtfne.simulate(model, sim1, return_state=True)  # type: ignore
     sim2 = simulation_for_model(model, duration_ms=half_ms, dt_ms=dt_ms, seed=seed + 1)
-    sig2 = jtfne.simulate(model, sim2, continuation=state)  # type: ignore
+    jtfne.simulate(model, sim2, continuation=state)  # type: ignore
     # H/HDP survive: continuation state has dynamic + prng_key
     continuation_ok = hasattr(state, "dynamic") and hasattr(state, "prng_key")
 

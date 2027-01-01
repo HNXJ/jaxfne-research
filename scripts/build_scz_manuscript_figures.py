@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate clean, publication-grade local figures for paper/jomission_scz/figures/.
+"""Generate clean, publication-grade local figures for works/lansa-scz/paper/figures/.
 
 Reads strictly from archived receipts under results/lansa_scz/:
   - scz_h0_h3_healthy_gamma_v1.json
@@ -8,9 +8,9 @@ Reads strictly from archived receipts under results/lansa_scz/:
   - scz_m3b_density_factorial_v1.json
 
 Outputs (zero raw enum suptitles, zero colliding tick labels, explicit units):
-  - paper/jomission_scz/figures/fig1_healthy_gamma_and_pv_sst.png
-  - paper/jomission_scz/figures/fig2_four_way_interneuron_discrimination.png
-  - paper/jomission_scz/figures/fig3_density_efficacy_factorial.png
+  - works/lansa-scz/paper/figures/fig1_healthy_gamma_and_pv_sst.png
+  - works/lansa-scz/paper/figures/fig2_four_way_interneuron_discrimination.png
+  - works/lansa-scz/paper/figures/fig3_density_efficacy_factorial.png
 """
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ import matplotlib.pyplot as plt
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 RES = ROOT / "results" / "lansa_scz"
-OUT_DIR = ROOT / "paper" / "jomission_scz" / "figures"
+OUT_DIR = ROOT / "works" / "lansa-scz" / "paper" / "figures"
 
 
 def _build_fig1() -> None:

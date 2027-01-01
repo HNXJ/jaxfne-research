@@ -15,7 +15,6 @@ from __future__ import annotations
 import functools
 import inspect
 import subprocess
-from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -672,7 +671,6 @@ def simulate_4region_nmm_with_tc(
     losses, 7-mechanism factorials, and uncertainty-propagated dosing predictions are exact
     and reproducible on CPU.
     """
-    n_steps = int(ce_trace.size)
     ce_j = jnp.asarray(ce_trace, dtype=jnp.float64)
     w_cort = jnp.asarray(W_CORT_BASE, dtype=jnp.float64)
     h_base = jnp.asarray([-48.0, -48.0, -48.0, -48.0], dtype=jnp.float64) + jnp.asarray(
@@ -901,7 +899,6 @@ def make_open_loop_nmm_runner(
     used by ``make_closed_loop_tc_nmm_runner`` so replaying ``M5``'s recorded ``s_ampa``
     trace reproduces ``he_ms`` to machine precision.
     """
-    inner_nmm = max(1, int(round(1.0 / dt_nmm_ms)))
     delay_steps = max(1, int(delay_ms))
     w_cort = jnp.asarray(W_CORT_BASE, dtype=jnp.float64)
     h_base = jnp.asarray([-47.0, -47.6, -48.4, -49.0], dtype=jnp.float64)
@@ -1226,7 +1223,7 @@ def conductance_nmm_rhs(
 
     Returns ``(dhe, dhi, da_slow, q_e, q_i)``.
     """
-    wc = _W_CORT_J_DEFAULT if w_cort is None else w_cort
+    wc = jnp.asarray(_W_CORT_J_DEFAULT) if w_cort is None else w_cort
     e_exc = params["e_exc_mv"]
     e_cl = params["e_cl_mv"]
     h_ref = params["h_ref_mv"]
@@ -1262,7 +1259,7 @@ def conductance_nmm_rhs(
     return dhe, dhi, da_slow, q_e, q_i
 
 
-_W_CORT_J_DEFAULT = jnp.asarray(W_CORT_BASE, dtype=jnp.float64)
+_W_CORT_J_DEFAULT = np.array(W_CORT_BASE, dtype=np.float64, copy=True)
 
 
 def _unpack_fit_params_v2(params_vec: jax.Array, fixed_p: dict[str, float]) -> dict[str, Any]:
@@ -1383,7 +1380,6 @@ def make_conductance_multimodel_runner(
     f_const = 96485.3
     re_mask = jnp.asarray((1.0 - np.eye(n_re)) / max(n_re - 1, 1), dtype=jnp.float64)
     inner_tc = max(1, int(round(1.0 / dt_tc_ms)))
-    inner_nmm = max(1, int(round(1.0 / dt_nmm_ms)))
     delay_steps = max(1, int(delay_ms))
 
     w_cort = jnp.asarray(W_CORT_BASE, dtype=jnp.float64)
@@ -1681,8 +1677,8 @@ def default_heterog_nmm_params() -> dict[str, float]:
 
 
 _GH_X_15, _GH_W_15 = np.polynomial.hermite.hermgauss(15)
-_GH_Z_15 = jnp.asarray(np.sqrt(2.0) * _GH_X_15, dtype=jnp.float64)
-_GH_P_15 = jnp.asarray(_GH_W_15 / np.sqrt(np.pi), dtype=jnp.float64)
+_GH_Z_15 = np.asarray(np.sqrt(2.0) * _GH_X_15, dtype=np.float64)
+_GH_P_15 = np.asarray(_GH_W_15 / np.sqrt(np.pi), dtype=np.float64)
 
 
 def solve_heterogeneous_cortical_batch(
@@ -1723,6 +1719,8 @@ def solve_heterogeneous_cortical_batch(
     sil_th = float(fixed_p.get("silence_thresh_hz", 0.1))
     sil_sm = float(fixed_p.get("silence_smooth_hz", 0.05))
     wc = jnp.asarray(W_CORT_BASE, dtype=jnp.float64)
+    gh_z = jnp.asarray(_GH_Z_15)
+    gh_p = jnp.asarray(_GH_P_15)
 
     ec50, hill_n, lam_add, g_tonic_max, sigma_h = (
         params_vec[0], params_vec[1], params_vec[2], params_vec[3], params_vec[4]
@@ -1752,10 +1750,10 @@ def solve_heterogeneous_cortical_batch(
             inh = lam * w_ei * q_i               # (4,)
             g_tot = 1.0 + exc / (e_exc - h_ref) + inh / (h_ref - e_cl) + g_t
             num_base = h_base_4 + exc * (e_exc / (e_exc - h_ref)) + (inh / (h_ref - e_cl) + g_t) * e_cl
-            he_k = (num_base[:, None] + sigma_h * _GH_Z_15[None, :]) / g_tot[:, None]
+            he_k = (num_base[:, None] + sigma_h * gh_z[None, :]) / g_tot[:, None]
             he_k = jnp.clip(he_k, -85.0, 15.0)
             q_k = q_max_e * jax.nn.sigmoid(sig_e * (he_k - v0_e))  # (4, 15)
-            q_bar_tgt = q_k @ _GH_P_15
+            q_bar_tgt = q_k @ gh_p
             return (0.5 * q_bar + 0.5 * q_bar_tgt, hi_n)
 
         q_bar, hi_f = jax.lax.fori_loop(0, n_iter, _fp_step, (q_init, hi_init))
@@ -1765,17 +1763,17 @@ def solve_heterogeneous_cortical_batch(
         inh = lam * w_ei * q_i
         g_tot = 1.0 + exc / (e_exc - h_ref) + inh / (h_ref - e_cl) + g_t
         num_base = h_base_4 + exc * (e_exc / (e_exc - h_ref)) + (inh / (h_ref - e_cl) + g_t) * e_cl
-        he_k = jnp.clip((num_base[:, None] + sigma_h * _GH_Z_15[None, :]) / g_tot[:, None], -85.0, 15.0)
+        he_k = jnp.clip((num_base[:, None] + sigma_h * gh_z[None, :]) / g_tot[:, None], -85.0, 15.0)
         q_k = q_max_e * jax.nn.sigmoid(sig_e * (he_k - v0_e))  # (4, 15)
 
-        q_mu = q_k @ _GH_P_15
-        q_var = jnp.maximum(((q_k - q_mu[:, None]) ** 2) @ _GH_P_15, 0.0)
+        q_mu = q_k @ gh_p
+        q_var = jnp.maximum(((q_k - q_mu[:, None]) ** 2) @ gh_p, 0.0)
         q_cv = jnp.sqrt(q_var + 1e-12) / jnp.maximum(q_mu, 1e-6)
         if exact_step_silence:
             sil_k = (q_k < sil_th).astype(jnp.float64)
         else:
             sil_k = jax.nn.sigmoid((sil_th - q_k) / sil_sm)
-        sil_frac = sil_k @ _GH_P_15
+        sil_frac = sil_k @ gh_p
         return q_mu, sil_frac, q_cv
 
     return jax.vmap(_one)(ce_arr)

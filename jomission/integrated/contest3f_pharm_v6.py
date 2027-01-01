@@ -16,6 +16,7 @@ Diagnostic live readouts for 3 new drugs (``Benzodiazepine``, ``mGluR2/3``,
 """
 from __future__ import annotations
 
+import functools
 import hashlib
 import json
 from dataclasses import dataclass
@@ -28,6 +29,8 @@ import numpy as np
 from jomission.integrated.core import (
     AugmentationConfig,
     IntegratedColumnConfig,
+    _float_key_bits,
+    _unfloat_key_bits,
     compute_four_modality_observables,
     verify_radial_meg_nullity_and_eeg_sensitivity,
 )
@@ -51,9 +54,7 @@ from jomission.integrated.receptors_v3 import (
     verify_all_14_zero_dose_identity,
 )
 from jomission.integrated.thalamocortical import (
-    ThalamocorticalConfig,
     init_tcre_state,
-    step_tcre_oscillator,
 )
 
 CONTEST3F_PUBLIC_SEEDS: list[int] = [11401, 11402, 11403, 11404]
@@ -146,22 +147,22 @@ class PharmContestV6Candidate:
     genome: dict[str, Any]
 
 
-_JIT_KERNEL_CACHE: dict[tuple[int, int, int, int, int, float, float], Any] = {}
-
-
-def _get_jit_kernel(
+@functools.lru_cache(maxsize=64)
+def _get_compiled_jit_kernel(
     n_e: int,
     n_pv: int,
     n_sst: int,
     n_vip: int,
     n_steps: int,
-    dt_ms: float,
-    i_axial_scale_nA: float,
+    dt_ms_bits: bytes,
+    i_axial_scale_nA_bits: bytes,
+    use_x64: bool,
+    backend: str,
 ) -> Any:
-    cache_key = (n_e, n_pv, n_sst, n_vip, n_steps, dt_ms, i_axial_scale_nA)
-    fn = _JIT_KERNEL_CACHE.get(cache_key)
-    if fn is not None:
-        return fn
+    """Return a bounded cached ``jax.jit(jax.vmap(...))`` kernel for Contest 3F."""
+    _ = (use_x64, backend)
+    dt_ms = _unfloat_key_bits(dt_ms_bits)
+    i_axial_scale_nA = _unfloat_key_bits(i_axial_scale_nA_bits)
 
     def _single(
         key: jax.Array,
@@ -335,9 +336,29 @@ def _get_jit_kernel(
         }
 
     in_axes = (0,) + (None,) * 36
-    fn = jax.jit(jax.vmap(_single, in_axes=in_axes))
-    _JIT_KERNEL_CACHE[cache_key] = fn
-    return fn
+    return jax.jit(jax.vmap(_single, in_axes=in_axes))
+
+
+def _get_jit_kernel(
+    n_e: int,
+    n_pv: int,
+    n_sst: int,
+    n_vip: int,
+    n_steps: int,
+    dt_ms: float,
+    i_axial_scale_nA: float,
+) -> Any:
+    return _get_compiled_jit_kernel(
+        n_e,
+        n_pv,
+        n_sst,
+        n_vip,
+        n_steps,
+        _float_key_bits(dt_ms),
+        _float_key_bits(i_axial_scale_nA),
+        bool(jax.config.jax_enable_x64),
+        str(jax.default_backend()),
+    )
 
 
 def _simulate_pharm_v6_genome(

@@ -65,7 +65,7 @@ def construct_state(model, rule_name, s, init):
     pre_cls = cls[pre]
     post_cls = cls[post]
     e = model.params["emitter"]
-    a = np.asarray(e.a, dtype=np.float64)
+    np.asarray(e.a, dtype=np.float64)
     bb = np.asarray(e.b, dtype=np.float64)
     cc = np.asarray(e.c, dtype=np.float64)
     rpre = {"E": fp["r"]["E"], "PV": fp["r"]["PV"], "SST": fp["r"]["SST"],
@@ -205,7 +205,6 @@ def prep_run(model, step_fn, rule_name, s, e_amp, pv_amp=0.0):
     st_end, out = jtfne.run_continuation(step_fn, st, sched)
     jax.block_until_ready(out[0])
     sp = np.asarray(out[1], dtype=float)
-    q1 = float(sp[:20000][:, cls == "E"].mean() * 10000.0)
     q2 = float(sp[20000:40000][:, cls == "E"].mean() * 10000.0)
     q4 = float(sp[60000:][:, cls == "E"].mean() * 10000.0)
     drift = abs(q4 - q2) / max(q4, 1e-9)

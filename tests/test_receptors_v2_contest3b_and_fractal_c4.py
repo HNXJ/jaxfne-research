@@ -86,15 +86,19 @@ def test_extended_receptor_compose_associative_and_base_roundtrip() -> None:
 
 
 def test_pkpd_bolus_infusion_mass_balance_float64() -> None:
+    prev_x64 = jax.config.jax_enable_x64
     jax.config.update("jax_enable_x64", True)
-    traj = simulate_pkpd_bolus_infusion_trajectory(
-        drug_fn=propofol_v2,
-        dt_s=0.5,
-        n_steps=100,
-        bolus_mass=10.0,
-        infusion_steps=30,
-        infusion_rate=2.0,
-    )
+    try:
+        traj = simulate_pkpd_bolus_infusion_trajectory(
+            drug_fn=propofol_v2,
+            dt_s=0.5,
+            n_steps=100,
+            bolus_mass=10.0,
+            infusion_steps=30,
+            infusion_rate=2.0,
+        )
+    finally:
+        jax.config.update("jax_enable_x64", prev_x64)
     assert traj["relative_mass_balance_error"] < 1e-13
     assert traj["peak_c_effect"] > 0.0
     assert traj["n_steps"] == 100

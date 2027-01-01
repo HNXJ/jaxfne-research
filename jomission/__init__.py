@@ -11,10 +11,13 @@ __version__ = "0.1.0"
 # multi-run benchmark). Compiled code is the same; only its reuse across processes changes.
 # Rules: a setting the caller already made in the environment always wins; the cache
 # directory must be trusted, because another writer to it can run arbitrary code when JAX loads
-# entries. Disable with JOMISSION_JAX_CACHE=0. Default directory: ~/.cache/jomission-jax.
+# entries. Disable with JOMISSION_JAX_CACHE=0 or JOMISSION_ENABLE_XLA_CACHE in
+# {0, false, no, off}. Default directory: ~/.cache/jomission-jax.
 import os as _os
 
-if _os.environ.get("JOMISSION_JAX_CACHE", "1") != "0":
+if _os.environ.get("JOMISSION_JAX_CACHE", "1") != "0" and _os.environ.get(
+    "JOMISSION_ENABLE_XLA_CACHE", "1"
+).strip().lower() not in ("0", "false", "no", "off"):
     try:
         import jax as _jax
 

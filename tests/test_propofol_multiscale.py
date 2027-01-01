@@ -10,8 +10,6 @@ import jax.numpy as jnp
 import numpy as np
 import pytest
 
-jax.config.update("jax_enable_x64", True)
-
 from jomission.propofol_multiscale import (
     make_eisen_infusion_mg_s,
     make_macaque_pk_params_exact,
@@ -20,6 +18,16 @@ from jomission.propofol_multiscale import (
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 RES_DIR = REPO_ROOT / "results" / "propofol"
+
+
+@pytest.fixture(scope="module", autouse=True)
+def _enable_x64():
+    prev_x64 = jax.config.jax_enable_x64
+    jax.config.update("jax_enable_x64", True)
+    try:
+        yield
+    finally:
+        jax.config.update("jax_enable_x64", prev_x64)
 
 
 def test_pk_exact_mass_conservation_and_legacy_bug_detection() -> None:

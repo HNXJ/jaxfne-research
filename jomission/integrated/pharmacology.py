@@ -269,29 +269,33 @@ def verify_pk_mass_conservation(
 
 def make_closed_pk_mass_balance_check(*, dt_s: float = 0.25, n_steps: int = 80) -> dict[str, Any]:
     """Closed 2-compartment PK (k10 = 0) verifying exact floating-point mass conservation (< 1e-13)."""
+    prev_x64 = jax.config.jax_enable_x64
     jax.config.update("jax_enable_x64", True)
-    v1, v2 = 4.0, 12.0
-    k12, k21 = 0.030, 0.010
-    fd = _jax_float_dtype()
-    A = jnp.array(
-        [
-            [-k12, k21 * (v2 / v1)],
-            [k12 * (v1 / v2), -k21],
-        ],
-        dtype=fd,
-    )
-    params = CompartmentPKParams(
-        rate_matrix_per_s=A,
-        input_scale=1.0,
-        k_e0_per_s=0.05,
-        volumes_L=jnp.array([v1, v2], dtype=fd),
-    )
-    validate_pk_params(params)
-    state = jnp.array([2.5, 0.0, 0.0], dtype=fd)
-    init_mass = float(state[0]) * v1 + float(state[1]) * v2
-    for _ in range(int(n_steps)):
-        state, _ = step_compartment_pk(state, jnp.asarray(0.0, dtype=fd), dt_s, params)
-    final_mass = float(state[0]) * v1 + float(state[1]) * v2
+    try:
+        v1, v2 = 4.0, 12.0
+        k12, k21 = 0.030, 0.010
+        fd = _jax_float_dtype()
+        A = jnp.array(
+            [
+                [-k12, k21 * (v2 / v1)],
+                [k12 * (v1 / v2), -k21],
+            ],
+            dtype=fd,
+        )
+        params = CompartmentPKParams(
+            rate_matrix_per_s=A,
+            input_scale=1.0,
+            k_e0_per_s=0.05,
+            volumes_L=jnp.array([v1, v2], dtype=fd),
+        )
+        validate_pk_params(params)
+        state = jnp.array([2.5, 0.0, 0.0], dtype=fd)
+        init_mass = float(state[0]) * v1 + float(state[1]) * v2
+        for _ in range(int(n_steps)):
+            state, _ = step_compartment_pk(state, jnp.asarray(0.0, dtype=fd), dt_s, params)
+        final_mass = float(state[0]) * v1 + float(state[1]) * v2
+    finally:
+        jax.config.update("jax_enable_x64", prev_x64)
     rel_err = abs(final_mass - init_mass) / max(1e-12, init_mass)
     return {
         "init_mass": float(init_mass),

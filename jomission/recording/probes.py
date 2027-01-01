@@ -38,8 +38,6 @@ def partition_currents_by_motif(edge_currents, edge_list, neuron_table, *, reduc
 
 def validate_recording(model: jtfne.Model) -> dict[str, Any]:
     issues: list[str] = []
-    # Check that model was built with probes
-    meta = getattr(model, "manifest", {}) or {}
     # Check signals have field — use centralized runtime authority (delay→edge_list)
     try:
         from jomission.simulation.runtime import simulation_for_model

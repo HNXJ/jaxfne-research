@@ -5,7 +5,6 @@ from __future__ import annotations
 import subprocess
 import sys
 
-import numpy as np
 import pytest
 
 from scripts import run_agsdr_p5e_beat_all_validation as p5e

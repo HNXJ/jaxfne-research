@@ -13,7 +13,6 @@ if str(ROOT / "scripts") not in sys.path:
     sys.path.insert(0, str(ROOT / "scripts"))
 
 import lansa_node0b_source_decomp as n0b  # noqa: E402
-import lansa_node0_replay as n0r  # noqa: E402
 
 
 def test_c2_c3_kernels_syn_ret_and_common_mode_null():

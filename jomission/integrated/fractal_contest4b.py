@@ -1,4 +1,4 @@
-"""Contest 4B: Stationary decorrelated multi-region AdEx fractal JDNA brains (jaxfne==0.5.19).
+"""Contest 4B: Stationary decorrelated multi-region AdEx fractal JDNA brains (jaxfne>=0.5.20; originated on 0.5.19).
 
 New lineage resolving the AdEx ``w=0`` adaptation warmup ramp diagnosed in Contest 4 v1
 (``results/integrated_city/jdna_contest4_fractal_brains_v1.json``):

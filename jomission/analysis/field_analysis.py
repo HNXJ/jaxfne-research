@@ -50,8 +50,10 @@ def _replay_conditions(cond_names: list[str], *, seed_base: int, reps: int,
             lfp = np.asarray(sig.field.lfp_proxy)
             dt = 0.1
             # omission-local window: p2 slot vs preceding delay within the trial
-            i0 = int(OMISSION_SLOT_MS[0] / dt); i1 = int(OMISSION_SLOT_MS[1] / dt)
-            b0 = int(PRE_BASELINE_MS[0] / dt); b1 = int(PRE_BASELINE_MS[1] / dt)
+            i0 = int(OMISSION_SLOT_MS[0] / dt)
+            i1 = int(OMISSION_SLOT_MS[1] / dt)
+            b0 = int(PRE_BASELINE_MS[0] / dt)
+            b1 = int(PRE_BASELINE_MS[1] / dt)
             rec = {
                 "condition": name, "rep": rep,
                 "spike_rate_hz_mean": float(np.asarray(sig.spikes).mean() * 10000.0),
@@ -83,7 +85,8 @@ def run_t4_t7(*, seed: int = 0, reps: int = 3, out: str = "manifests/t4_t7_canon
     by Y_pre). Post-exposure field comparison requires continuation from ckpt_trial_0260;
     handled separately if needed.
     """
-    import pathlib, time
+    import pathlib
+    import time
     t0 = time.time()
     model = build_jomission_model(n_per_area=100, seed=seed)
     hp = hdp.v1_pfc_aaab_hdp_params()
@@ -126,7 +129,6 @@ def run_t4_t7(*, seed: int = 0, reps: int = 3, out: str = "manifests/t4_t7_canon
     t5 = {}
     for a in ("V1", "V4", "FEF", "PFC"):
         gamma_sfc = intact[f"sfc_{a}"]["mean"]
-        lower_sfc = float(np.mean([intact[f"sfc_{a}"]["mean"]]))  # single broadband proxy
         t5[a] = {"broadband_sfc": round(gamma_sfc, 4)}
 
     # T6: omission-unit classifier (rate-based): unit-level data not retained in replay summary;

@@ -60,7 +60,9 @@ def test_hdp_smoke_finite_bounded():
 
 
 def test_hdp_checkpoint_restart_equivalence():
-    import tempfile, pathlib, jax
+    import pathlib
+    import tempfile
+    import jax
     model = build_jomission_model(n_per_area=100, seed=123)
     hp = hdp.v1_pfc_aaab_hdp_params()
     runtime = RuntimeConfig(recurrent_backend="edge_list", enable_hdp=True, hdp_params=hp)

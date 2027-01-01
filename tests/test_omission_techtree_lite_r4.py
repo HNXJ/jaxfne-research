@@ -7,12 +7,11 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-import jax.numpy as jnp
 import numpy as np
 import pytest
 
 from jomission.omission_techtree.adexeph_tfne import build_adexeph_network, validate_techtree_seeds
-from jomission.omission_techtree.lite_r3_lthab import LiteR3Params, build_jitted_adexeph_sstd_stepper, run_adexeph_lthab_trial
+from jomission.omission_techtree.lite_r3_lthab import LiteR3Params, run_adexeph_lthab_trial
 from jomission.omission_techtree.lite_r4_glo import (
     LITE_R4_DEV_SEEDS_10,
     LITE_R4_V2_DEV_SEEDS_10,

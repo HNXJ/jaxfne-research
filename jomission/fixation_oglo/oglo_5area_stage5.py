@@ -41,7 +41,6 @@ from jomission.fixation_oglo.oglo_5area_stage3 import (
     SCHMITT_ON_TH,
     SCHMITT_REFR_S,
     SCHMITT_SUSTAIN_S,
-    SCHMITT_T_INIT_S,
 )
 from jomission.fixation_oglo.oglo_mechanisms import (
     M2_COS_TH,

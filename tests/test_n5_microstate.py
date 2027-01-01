@@ -130,7 +130,7 @@ def run_arm(s, amp, t_ms, arm, src):
     st = jtfne.ContinuationState(
         dynamic=dyn0, prng_key=jax.random.PRNGKey(SEED + 999),
         step_index=start, delay_state=None)
-    fn, extra, t_end_extra = step_fn, None, 0
+    fn, extra = step_fn, None
     if arm == "PERMUTE":
         dyn = apply_perm(dyn0, cls, pre, post)
         ver["preserved_exact"] = True
@@ -163,14 +163,14 @@ def run_arm(s, amp, t_ms, arm, src):
         ver["u_drift_max"] = du
         assert du <= 0.01 * max(float(np.abs(np.asarray(
             dyn0.u, dtype=float)).max()), 1.0), du
-        cur, remain = start + nc, sched[start + nc:]
+        remain = sched[start + nc:]
         fn = step_fn
     else:
         segsched = sched[start:]
         if extra is not None:
             nb = extra.shape[0]
             segsched = segsched.at[:nb].add(extra)
-        cur, remain, fn = start, segsched, fn
+        remain = segsched
     off = 0
     outs = []
     for _ in range(10):

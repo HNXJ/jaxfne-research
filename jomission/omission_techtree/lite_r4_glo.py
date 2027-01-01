@@ -27,7 +27,6 @@ import numpy as np
 
 from jomission.fixation_boat.env import FixationBoatConfig, FixationBoatEnv, TrialState
 from jomission.omission_techtree.adexeph_tfne import (
-    EPH_V_REST_MV,
     N_CHANNELS,
     AdexEphNetwork,
     build_adexeph_network,
@@ -39,7 +38,6 @@ from jomission.omission_techtree.lite_r1_fixation import (
     OI_ORANGE,
     OI_SKY,
     OI_VERMILION,
-    LiteR1Params,
     _exact_sign_flip_p,
     _mean_pairwise_corr,
     _start_pos_from_seed,

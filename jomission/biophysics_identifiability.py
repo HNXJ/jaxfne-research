@@ -167,7 +167,6 @@ def soft_spike_rate_kernel(
     """Multi-scale Gaussian-convolved smooth event density (differentiable across spike counts)."""
     s = jax.nn.sigmoid((v_tr - v_th) / width_mV)
     # Normalize as approximate instantaneous rate density (not exact spike count)
-    n_t = int(v_tr.shape[0])
     out_parts = []
     for tau in taus_ms:
         half_w = max(3, int(round(3.0 * tau / dt_ms)))

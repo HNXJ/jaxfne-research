@@ -422,7 +422,7 @@ def run_oglo_stage2_arm_full288(
         return np.asarray(arr).transpose(2, 0, 1, 3) if is_4d else np.asarray(arr).transpose(2, 0, 1)
 
     m_rm_n, c_rm_n = _tr(m_obs[0], True), _tr(c_obs[0], True)
-    m_gn_n, c_gn_n = _tr(m_obs[1]), _tr(c_obs[1])
+    m_gn_n = _tr(m_obs[1])
     m_en_n, c_en_n = _tr(m_obs[2]), _tr(c_obs[2])
     m_ev0_n = _tr(m_obs[3])
     m_amp0_n = _tr(m_obs[4])

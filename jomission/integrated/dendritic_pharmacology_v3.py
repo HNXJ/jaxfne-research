@@ -1,4 +1,4 @@
-"""Physiological Non-Collinear Full-CSD Dendritic Pharmacology v3 on ``jaxfne==0.5.19``.
+"""Physiological Non-Collinear Full-CSD Dendritic Pharmacology v3 on ``jaxfne>=0.5.20`` (originated on 0.5.19).
 
 Resolves both Round 2 critic deductions on ``dendritic_pharmacology_v2.py``:
   1. Physiological baseline firing rates: ``4.0 <= E_base <= 18.0 Hz`` and
@@ -17,6 +17,8 @@ Resolves both Round 2 critic deductions on ``dendritic_pharmacology_v2.py``:
 """
 from __future__ import annotations
 
+import dataclasses
+import functools
 from typing import Any
 
 import jax
@@ -34,6 +36,7 @@ from jomission.integrated.dendritic_laminar_circuit import (
     DendriticLaminarConfig,
     _build_head_forwards,
 )
+from jomission.integrated.pharmacology import _jax_float_dtype
 from jomission.integrated.receptors_v3 import (
     ExtendedReceptorModulation,
     benzodiazepine_gabaa_v3,
@@ -47,6 +50,28 @@ from jomission.integrated.receptors_v3 import (
 )
 
 DENDRITIC_PHARM_V3_SEEDS: list[int] = [10901, 10902]
+
+_MOD_NUMERIC_FIELDS: tuple[str, ...] = tuple(
+    f.name for f in dataclasses.fields(ExtendedReceptorModulation) if f.name != "label"
+)
+
+
+@functools.lru_cache(maxsize=64)
+def _get_compiled_sim_v3(
+    cfg: DendriticLaminarConfig,
+    mod_key: tuple[float, ...],
+    use_x64: bool,
+    backend: str,
+):
+    """Return a cached ``jax.jit`` callable for ``_simulate_single_seed_v3``.
+
+    Keys on every ``cfg`` field, every numeric ``ExtendedReceptorModulation`` field
+    (excluding metadata ``label``), ``jax_enable_x64``, and backend so repeat calls
+    hit zero recompiles while preserving exact XLA constant folding and bit-identity.
+    """
+    _ = (use_x64, backend)
+    mod = ExtendedReceptorModulation(**dict(zip(_MOD_NUMERIC_FIELDS, mod_key)))
+    return jax.jit(lambda key: _simulate_single_seed_v3(key, cfg, mod))
 
 # Distinct laminar contact geometries (idx_soma, idx_dend) for the 3 current-source populations
 POPULATION_GEOMETRIES: tuple[tuple[str, int, int], ...] = (
@@ -64,7 +89,8 @@ def _simulate_single_seed_v3(
 ) -> dict[str, jax.Array]:
     """Simulate 2-compartment E (apical + soma) + PV + SOM + VIP at physiological baseline rates."""
     n_steps = int(round(cfg.duration_ms / cfg.dt_ms))
-    dt = jnp.asarray(cfg.dt_ms, dtype=jnp.float64)
+    fd = _jax_float_dtype()
+    dt = jnp.asarray(cfg.dt_ms, dtype=fd)
     dec_ampa = jnp.exp(-dt / max(0.5, cfg.tau_ampa_ms * mod.tau_ampa_mult))
     dec_nmda = jnp.exp(-dt / cfg.tau_nmda_ms)
     dec_gabaa = jnp.exp(-dt / max(0.5, cfg.tau_gabaa_ms * mod.tau_gabaa_mult))
@@ -94,16 +120,16 @@ def _simulate_single_seed_v3(
     g_girk_s = 0.10 * g_girk_add
 
     init_carry = (
-        jnp.full((cfg.n_e,), cfg.v_rest_mV, dtype=jnp.float64),  # v_s
-        jnp.full((cfg.n_e,), cfg.v_rest_mV + 2.0, dtype=jnp.float64),  # v_d
-        jnp.full((cfg.n_pv,), cfg.v_rest_mV, dtype=jnp.float64),  # v_pv
-        jnp.full((cfg.n_som,), cfg.v_rest_mV, dtype=jnp.float64),  # v_som
-        jnp.full((cfg.n_vip,), cfg.v_rest_mV, dtype=jnp.float64),  # v_vip
-        jnp.zeros((), dtype=jnp.float64),  # s_ampa
-        jnp.zeros((), dtype=jnp.float64),  # s_nmda
-        jnp.zeros((), dtype=jnp.float64),  # s_pv
-        jnp.zeros((), dtype=jnp.float64),  # s_som
-        jnp.zeros((), dtype=jnp.float64),  # s_vip
+        jnp.full((cfg.n_e,), cfg.v_rest_mV, dtype=fd),  # v_s
+        jnp.full((cfg.n_e,), cfg.v_rest_mV + 2.0, dtype=fd),  # v_d
+        jnp.full((cfg.n_pv,), cfg.v_rest_mV, dtype=fd),  # v_pv
+        jnp.full((cfg.n_som,), cfg.v_rest_mV, dtype=fd),  # v_som
+        jnp.full((cfg.n_vip,), cfg.v_rest_mV, dtype=fd),  # v_vip
+        jnp.zeros((), dtype=fd),  # s_ampa
+        jnp.zeros((), dtype=fd),  # s_nmda
+        jnp.zeros((), dtype=fd),  # s_pv
+        jnp.zeros((), dtype=fd),  # s_som
+        jnp.zeros((), dtype=fd),  # s_vip
         seed_key,
     )
 
@@ -115,11 +141,11 @@ def _simulate_single_seed_v3(
         ff_drive = g_ff * (0.90 + 0.22 * jnp.sin(2.0 * jnp.pi * 18.0 * t_s))
         fb_drive = 1.00 + 0.30 * jnp.sin(2.0 * jnp.pi * 8.0 * t_s)
 
-        n_s = jax.random.normal(k1, (cfg.n_e,), dtype=jnp.float64) * (3.6 * ne_noise)
-        n_d = jax.random.normal(k2, (cfg.n_e,), dtype=jnp.float64) * 3.0
-        n_pv = jax.random.normal(k3, (cfg.n_pv,), dtype=jnp.float64) * 3.4
-        n_som = jax.random.normal(k4, (cfg.n_som,), dtype=jnp.float64) * 2.8
-        n_vip = jax.random.normal(k5, (cfg.n_vip,), dtype=jnp.float64) * 2.6
+        n_s = jax.random.normal(k1, (cfg.n_e,), dtype=fd) * (3.6 * ne_noise)
+        n_d = jax.random.normal(k2, (cfg.n_e,), dtype=fd) * 3.0
+        n_pv = jax.random.normal(k3, (cfg.n_pv,), dtype=fd) * 3.4
+        n_som = jax.random.normal(k4, (cfg.n_som,), dtype=fd) * 2.8
+        n_vip = jax.random.normal(k5, (cfg.n_vip,), dtype=fd) * 2.6
 
         v_d_clip = jnp.clip(v_d, -90.0, 20.0)
         b_mg_d = 1.0 / (1.0 + 0.28 * jnp.exp(-0.062 * v_d_clip))
@@ -149,7 +175,7 @@ def _simulate_single_seed_v3(
             + 0.09 * (i_ff_s - i_pv_inh + i_girk_s + n_s)
         )
         v_s_pre = v_s + dv_s
-        spk_e = (v_s_pre >= cfg.v_thresh_e_mV).astype(jnp.float64)
+        spk_e = (v_s_pre >= cfg.v_thresh_e_mV).astype(fd)
         v_s_new = jnp.where(spk_e > 0.5, cfg.v_reset_mV, jnp.clip(v_s_pre, -85.0, -40.0))
 
         # Perisomatic PV interneurons (calibrated for PV_base in [8, 35] Hz)
@@ -157,21 +183,21 @@ def _simulate_single_seed_v3(
         v_pv_pre = dec_pv * v_pv + (1.0 - dec_pv) * (
             cfg.v_rest_mV + 9.2 * ff_drive + 15.0 * g_ampa * s_ampa + i_pv_nmda + n_pv
         )
-        spk_pv = (v_pv_pre >= -52.0).astype(jnp.float64)
+        spk_pv = (v_pv_pre >= -52.0).astype(fd)
         v_pv_new = jnp.where(spk_pv > 0.5, cfg.v_reset_mV, v_pv_pre)
 
         # Apical-targeting SOM interneurons
         v_som_pre = dec_in * v_som + (1.0 - dec_in) * (
             cfg.v_rest_mV + 12.0 * fb_drive + 16.0 * g_ampa * s_ampa - 6.0 * s_vip + n_som
         )
-        spk_som = (v_som_pre >= -52.0).astype(jnp.float64)
+        spk_som = (v_som_pre >= -52.0).astype(fd)
         v_som_new = jnp.where(spk_som > 0.5, cfg.v_reset_mV, v_som_pre)
 
         # Disinhibitory VIP interneurons
         v_vip_pre = dec_in * v_vip + (1.0 - dec_in) * (
             cfg.v_rest_mV + 7.2 + 6.0 * vip_add + 6.5 * fb_drive + n_vip
         )
-        spk_vip = (v_vip_pre >= -52.0).astype(jnp.float64)
+        spk_vip = (v_vip_pre >= -52.0).astype(fd)
         v_vip_new = jnp.where(spk_vip > 0.5, cfg.v_reset_mV, v_vip_pre)
 
         r_e = jnp.mean(spk_e)
@@ -219,7 +245,7 @@ def _simulate_single_seed_v3(
         return new_carry, obs
 
     _, (r_e_t, r_pv_t, r_som_t, r_vip_t, vd_t, vs_t, i_ax_t, i_p0_t, i_p1_t, i_p2_t) = jax.lax.scan(
-        _step, init_carry, jnp.arange(n_steps, dtype=jnp.float64)
+        _step, init_carry, jnp.arange(n_steps, dtype=fd)
     )
     return {
         "r_e": r_e_t,
@@ -299,7 +325,10 @@ def simulate_dendritic_pharm_v3_condition(
     if not seeds:
         raise ValueError("seeds must be non-empty")
     fwd_eeg, fwd_meg = _build_head_forwards()
-    jit_sim = jax.jit(lambda key: _simulate_single_seed_v3(key, cfg, mod))
+    mod_key = tuple(float(getattr(mod, k)) for k in _MOD_NUMERIC_FIELDS)
+    jit_sim = _get_compiled_sim_v3(
+        cfg, mod_key, bool(jax.config.jax_enable_x64), str(jax.default_backend())
+    )
 
     warmup_steps = int(round(cfg.warmup_ms / cfg.dt_ms))
     dz_bin_m = (cfg.z_dend_m - cfg.z_soma_m) / float(cfg.idx_dend - cfg.idx_soma)

@@ -1,0 +1,290 @@
+{
+  "schema": "fixation_oglo_0520_xla_cache_check_v1",
+  "work": "fixation-oglo",
+  "arm": "A7_S6F_A3_SOA1200",
+  "runner": "works/fixation-oglo/info/reproduce_fixation_oglo_10seeds_0519.py",
+  "runner_sha256_pre_edit": "39297fe32ae9d35bda096b33a509e0dc84b031e442386356f1062de0632d6d96",
+  "runner_sha256_post_edit": "3225d3ae782e87f53fb4f59bc4ddcf2291671eb5a380e2e764aeb7985bf5644e",
+  "historical_receipt_note": "works/fixation-oglo/data/fixation_oglo_0519_10seed_reproducibility.json remains untouched (historical jaxfne==0.5.19 10-seed artifact).",
+  "jaxfne_version": "0.5.20",
+  "jax_version": "0.11.2",
+  "jax_backend": "cpu",
+  "seeds": [
+    1001,
+    1002
+  ],
+  "n_tr": 30,
+  "soa_ms": 1200.0,
+  "dt_ms": 5.0,
+  "empirical_omission_data_accessed": false,
+  "use_is_stim_flag": false,
+  "xla_cache_benchmark": {
+    "workload": "works/fixation-oglo/info/reproduce_fixation_oglo_10seeds_0519.py --smoke --seeds 1001,1002 (batch of 2 + repeat seed 1001 run_1/run_2, separate CPU subprocesses, JOMISSION_JAX_CACHE=0)",
+    "cold": {
+      "wall_s": 34.6259,
+      "batch_elapsed_s": 13.9916,
+      "first_sim_elapsed_s": 11.3655,
+      "repeat_elapsed_s": 7.0289,
+      "runner_total_wall_s": 32.3888,
+      "peak_rss_mib": 562.66,
+      "xla_cache": {
+        "enabled": true,
+        "already_enabled": false,
+        "status": "enabled",
+        "runtime_enabled": true,
+        "has_cache_dir": true
+      },
+      "stderr_warning_count": 0,
+      "cache_after": {
+        "exists": true,
+        "bytes": 384218,
+        "files": 19,
+        "mode_octal": "0o700"
+      }
+    },
+    "warm": {
+      "wall_s": 25.1056,
+      "batch_elapsed_s": 8.565,
+      "first_sim_elapsed_s": 7.0977,
+      "repeat_elapsed_s": 7.372,
+      "runner_total_wall_s": 23.0355,
+      "peak_rss_mib": 456.5,
+      "xla_cache": {
+        "enabled": true,
+        "already_enabled": false,
+        "status": "enabled",
+        "runtime_enabled": true,
+        "has_cache_dir": true
+      },
+      "stderr_warning_count": 0,
+      "cache_after": {
+        "exists": true,
+        "bytes": 384218,
+        "files": 19,
+        "mode_octal": "0o700"
+      }
+    },
+    "opt_out_env": {
+      "wall_s": 56.0951,
+      "batch_elapsed_s": 20.7199,
+      "first_sim_elapsed_s": 16.6201,
+      "repeat_elapsed_s": 16.6473,
+      "runner_total_wall_s": 53.9881,
+      "peak_rss_mib": 601.86,
+      "xla_cache": {
+        "enabled": false,
+        "already_enabled": false,
+        "status": "disabled",
+        "runtime_enabled": false,
+        "has_cache_dir": false,
+        "reason": "JOMISSION_ENABLE_XLA_CACHE=0"
+      },
+      "stderr_warning_count": 0,
+      "cache_after": {
+        "exists": false,
+        "bytes": 0,
+        "files": 0,
+        "mode_octal": null
+      },
+      "env_flag": "JOMISSION_ENABLE_XLA_CACHE=0"
+    },
+    "opt_out_cli": {
+      "wall_s": 56.1622,
+      "batch_elapsed_s": 20.3886,
+      "first_sim_elapsed_s": 16.8143,
+      "repeat_elapsed_s": 16.8812,
+      "runner_total_wall_s": 54.0847,
+      "peak_rss_mib": 601.05,
+      "xla_cache": {
+        "enabled": false,
+        "already_enabled": false,
+        "status": "disabled",
+        "runtime_enabled": false,
+        "has_cache_dir": false,
+        "reason": "cli_no_xla_cache"
+      },
+      "stderr_warning_count": 0,
+      "cache_after": {
+        "exists": false,
+        "bytes": 0,
+        "files": 0,
+        "mode_octal": null
+      },
+      "cli_flag": "--no-xla-cache"
+    },
+    "speedup_wall_cold_over_warm": 1.3792,
+    "speedup_batch_cold_over_warm": 1.6336,
+    "speedup_first_sim_cold_over_warm": 1.6013,
+    "bit_identical_cold_warm": true,
+    "bit_identical_cold_opt_out_env": true,
+    "bit_identical_cold_opt_out_cli": true,
+    "max_abs_diff_cold_warm": {
+      "batch_t_hat_mean_s": 0.0,
+      "batch_t_hat_rel_bias_pct": 0.0,
+      "batch_selectivity_mean": 0.0,
+      "batch_pfc_o_temp_delay_hz_mean": 0.0,
+      "batch_pfc_o_ident_hz_mean": 0.0,
+      "batch_p4_intact_pfc_e_hz_mean": 0.0,
+      "seed_1001_selectivity": 0.0,
+      "seed_1001_pfc_o_temp_delay_hz": 0.0,
+      "seed_1001_pfc_o_ident_hz": 0.0,
+      "seed_1002_selectivity": 0.0,
+      "seed_1002_pfc_o_temp_delay_hz": 0.0,
+      "seed_1002_pfc_o_ident_hz": 0.0,
+      "repeat_run_1_t_hat_mean_s": 0.0,
+      "repeat_run_1_selectivity_mean": 0.0,
+      "repeat_run_1_pfc_o_temp_delay_hz_mean": 0.0,
+      "repeat_run_1_pfc_o_ident_hz_mean": 0.0,
+      "repeat_run_1_p4_intact_pfc_e_hz_mean": 0.0,
+      "repeat_run_2_t_hat_mean_s": 0.0,
+      "repeat_run_2_selectivity_mean": 0.0,
+      "repeat_run_2_pfc_o_temp_delay_hz_mean": 0.0,
+      "repeat_run_2_pfc_o_ident_hz_mean": 0.0,
+      "repeat_run_2_p4_intact_pfc_e_hz_mean": 0.0
+    },
+    "max_abs_diff_cold_opt_out_env": {
+      "batch_t_hat_mean_s": 0.0,
+      "batch_t_hat_rel_bias_pct": 0.0,
+      "batch_selectivity_mean": 0.0,
+      "batch_pfc_o_temp_delay_hz_mean": 0.0,
+      "batch_pfc_o_ident_hz_mean": 0.0,
+      "batch_p4_intact_pfc_e_hz_mean": 0.0,
+      "seed_1001_selectivity": 0.0,
+      "seed_1001_pfc_o_temp_delay_hz": 0.0,
+      "seed_1001_pfc_o_ident_hz": 0.0,
+      "seed_1002_selectivity": 0.0,
+      "seed_1002_pfc_o_temp_delay_hz": 0.0,
+      "seed_1002_pfc_o_ident_hz": 0.0,
+      "repeat_run_1_t_hat_mean_s": 0.0,
+      "repeat_run_1_selectivity_mean": 0.0,
+      "repeat_run_1_pfc_o_temp_delay_hz_mean": 0.0,
+      "repeat_run_1_pfc_o_ident_hz_mean": 0.0,
+      "repeat_run_1_p4_intact_pfc_e_hz_mean": 0.0,
+      "repeat_run_2_t_hat_mean_s": 0.0,
+      "repeat_run_2_selectivity_mean": 0.0,
+      "repeat_run_2_pfc_o_temp_delay_hz_mean": 0.0,
+      "repeat_run_2_pfc_o_ident_hz_mean": 0.0,
+      "repeat_run_2_p4_intact_pfc_e_hz_mean": 0.0
+    },
+    "max_abs_diff_cold_opt_out_cli": {
+      "batch_t_hat_mean_s": 0.0,
+      "batch_t_hat_rel_bias_pct": 0.0,
+      "batch_selectivity_mean": 0.0,
+      "batch_pfc_o_temp_delay_hz_mean": 0.0,
+      "batch_pfc_o_ident_hz_mean": 0.0,
+      "batch_p4_intact_pfc_e_hz_mean": 0.0,
+      "seed_1001_selectivity": 0.0,
+      "seed_1001_pfc_o_temp_delay_hz": 0.0,
+      "seed_1001_pfc_o_ident_hz": 0.0,
+      "seed_1002_selectivity": 0.0,
+      "seed_1002_pfc_o_temp_delay_hz": 0.0,
+      "seed_1002_pfc_o_ident_hz": 0.0,
+      "repeat_run_1_t_hat_mean_s": 0.0,
+      "repeat_run_1_selectivity_mean": 0.0,
+      "repeat_run_1_pfc_o_temp_delay_hz_mean": 0.0,
+      "repeat_run_1_pfc_o_ident_hz_mean": 0.0,
+      "repeat_run_1_p4_intact_pfc_e_hz_mean": 0.0,
+      "repeat_run_2_t_hat_mean_s": 0.0,
+      "repeat_run_2_selectivity_mean": 0.0,
+      "repeat_run_2_pfc_o_temp_delay_hz_mean": 0.0,
+      "repeat_run_2_pfc_o_ident_hz_mean": 0.0,
+      "repeat_run_2_p4_intact_pfc_e_hz_mean": 0.0
+    },
+    "repeat_elapsed_spread_ratio": 2.4017,
+    "timing_note": "Measured on a shared multi-session CPU host (single run per mode, separate subprocesses with JOMISSION_JAX_CACHE=0; temp cache dir cleaned up after run). Post-JIT repeat_elapsed_s (run_2, batch=1): cold=7.0289s, warm=7.3720s, opt_out_env=16.6473s, opt_out_cli=16.8812s (spread ratio=2.4017x). Matched cold-vs-warm gain is 1.3792x wall / 1.6336x batch / 1.6013x first_sim; interpret ratios cautiously if post-JIT repeat spread reflects transient shared-host CPU contention."
+  },
+  "reproducibility_0520": {
+    "all_finite": true,
+    "passed": true,
+    "batch_metrics": {
+      "soa_s": 1.2,
+      "dt_ms": 5.0,
+      "scale_n": 1.0,
+      "t_hat_mean_s": 1.194999098777771,
+      "t_hat_rel_bias_pct": -0.41674176851907996,
+      "selectivity_mean": 0.5196388001039762,
+      "pfc_o_temp_delay_hz_mean": 1.7402502592128735,
+      "pfc_o_ident_hz_mean": 2.006528862896893,
+      "p4_intact_pfc_e_hz_mean": 6.752764366462888,
+      "all_finite": true
+    },
+    "per_seed": [
+      {
+        "seed": 1001,
+        "selectivity": 0.5195871817779348,
+        "pfc_o_temp_delay_hz": 1.7833388425244223,
+        "pfc_o_ident_hz": 0.26977227512333135
+      },
+      {
+        "seed": 1002,
+        "selectivity": 0.5196904184300177,
+        "pfc_o_temp_delay_hz": 1.6971616759013246,
+        "pfc_o_ident_hz": 3.743285450670454
+      }
+    ],
+    "repeat_run_check": {
+      "seed": 1001,
+      "tolerance_pct": 1.0,
+      "tolerance_frac": 0.01,
+      "elapsed_s": 18.394328699912876,
+      "first_sim_elapsed_s": 11.365468472940847,
+      "repeat_elapsed_s": 7.028860226972029,
+      "run_1": {
+        "t_hat_mean_s": 1.1949992179870605,
+        "selectivity_mean": 0.5195872556825203,
+        "pfc_o_temp_delay_hz_mean": 1.7833391125113875,
+        "pfc_o_ident_hz_mean": 0.2697723653581403,
+        "p4_intact_pfc_e_hz_mean": 6.633819455938575
+      },
+      "run_2": {
+        "t_hat_mean_s": 1.1949992179870605,
+        "selectivity_mean": 0.5195872556825203,
+        "pfc_o_temp_delay_hz_mean": 1.7833391125113875,
+        "pfc_o_ident_hz_mean": 0.2697723653581403,
+        "p4_intact_pfc_e_hz_mean": 6.633819455938575
+      },
+      "rel_diff": {
+        "t_hat_mean_s": 0.0,
+        "selectivity_mean": 0.0,
+        "pfc_o_temp_delay_hz_mean": 0.0,
+        "pfc_o_ident_hz_mean": 0.0,
+        "p4_intact_pfc_e_hz_mean": 0.0
+      },
+      "max_rel_diff": 0.0,
+      "passed": true
+    }
+  },
+  "comparison_0519_vs_0520": {
+    "historical_jaxfne_version": "0.5.19",
+    "historical_jax_version": "0.10.2",
+    "repeat_run_seed_1001_abs_diff": {
+      "run_1_t_hat_mean_s": 0.0,
+      "run_1_selectivity_mean": 0.0,
+      "run_1_pfc_o_temp_delay_hz_mean": 2.9945815605003645e-08,
+      "run_1_pfc_o_ident_hz_mean": 6.722079359811062e-08,
+      "run_1_p4_intact_pfc_e_hz_mean": 7.137840540849538e-09,
+      "run_2_t_hat_mean_s": 0.0,
+      "run_2_selectivity_mean": 0.0,
+      "run_2_pfc_o_temp_delay_hz_mean": 2.9945815605003645e-08,
+      "run_2_pfc_o_ident_hz_mean": 6.722079359811062e-08,
+      "run_2_p4_intact_pfc_e_hz_mean": 7.137840540849538e-09
+    },
+    "repeat_run_seed_1001_max_abs_diff": 6.722079359811062e-08,
+    "repeat_run_seed_1001_bit_identical": false,
+    "per_seed_batch2_vs_batch10_abs_diff": {
+      "1001": {
+        "selectivity": 0.0,
+        "pfc_o_temp_delay_hz": 5.629328114764576e-10,
+        "pfc_o_ident_hz": 5.836288143878932e-07
+      },
+      "1002": {
+        "selectivity": 0.0,
+        "pfc_o_temp_delay_hz": 1.6556889192997915e-10,
+        "pfc_o_ident_hz": 6.490283555038445e-08
+      }
+    },
+    "per_seed_batch2_vs_batch10_max_abs_diff": 5.836288143878932e-07,
+    "per_seed_note": "repeat_run_seed_1001 compares identical batch size 1 across jaxfne 0.5.19 and 0.5.20; per_seed compares 0.5.20 batch-of-2 [1001,1002] against 0.5.19 batch-of-10 [1001..1010]."
+  },
+  "temp_cache_cleaned_up": true
+}

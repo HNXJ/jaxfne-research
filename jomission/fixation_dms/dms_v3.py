@@ -35,9 +35,11 @@ def run_dms_v3(
     clean_st, clean_mt, dist_st, dist_mt = [], [], [], []
     for sv in seeds:
         sc, mc = encode_dms_stream(generate_dms_block(n_trials, seed=sv + 300, with_distractor=False), dt_ms=5.0)
-        clean_st.append(sc); clean_mt.append(mc)
+        clean_st.append(sc)
+        clean_mt.append(mc)
         sd, md = encode_dms_stream(generate_dms_block(n_trials, seed=sv + 300, with_distractor=True), dt_ms=5.0)
-        dist_st.append(sd); dist_mt.append(md)
+        dist_st.append(sd)
+        dist_mt.append(md)
     clean_arr = np.stack(clean_st, axis=0)
     dist_arr = np.stack(dist_st, axis=0)
 
@@ -83,8 +85,10 @@ def run_dms_v3(
             pfc_f = res["r_e_feat"][si, :, 6, :]
             sc = _score_dms_v2_seed(pfc_f, meta_list[si], shuffle_labels=False)
             sh = _score_dms_v2_seed(pfc_f, meta_list[si], shuffle_labels=True, rng_seed=seeds[si] + 999)
-            aucs.append(sc["roc_auc"]); accs.append(sc["delay_decode_acc"])
-            sw_accs.append(sc["switch_trial_acc"]); shuf_aucs.append(sh["roc_auc"])
+            aucs.append(sc["roc_auc"])
+            accs.append(sc["delay_decode_acc"])
+            sw_accs.append(sc["switch_trial_acc"])
+            shuf_aucs.append(sh["roc_auc"])
         arm_metrics[arm_name] = {
             "acc": np.asarray(accs, dtype=np.float64),
             "sw_acc": np.asarray(sw_accs, dtype=np.float64),

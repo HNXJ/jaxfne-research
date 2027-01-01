@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Make the LANSA-only archive (code, results, proofs, manuscript v6.2) that HN can publish on Zenodo.
+"""Make the LANSA-only archive (code, results, proofs, manuscript) that HN can publish on Zenodo.
 
 The files come from one commit, not from the working tree. The scripts are those of the programmes the
 manuscript reports, plus every repository module they import and every tracked data file or sealed plan
@@ -22,7 +22,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 ROOT_SCRIPTS = re.compile(
-    r"scripts/((run|analyze)_lansa_(p\d|v5_)|build_lansa_v[56]|generate_(lansa_v5|p[4-8]_)|verify_lansa_v6"
+    r"scripts/((run|analyze)_lansa_(p\d|v5_)|explore_lansa_p\d|build_lansa_(v[56]|main_|older_)|generate_(lansa_v5|p[4-8]_)|verify_lansa_v6"
     r"|import_lansa_|allen_v1_import|extract_chen2023)\w*\.py")
 WHOLE_FOLDERS = ("results/lansa_divergence/", "formal/lansa_lean/", "works/lansa/paper/")
 SINGLE_FILES = ("LICENSE", "THIRD_PARTY.md", "pyproject.toml", "manifests/environment.json",
@@ -107,10 +107,10 @@ def build(out_dir: Path, commit: str) -> Path:
     blobs["manifests/current_state.json"] = (json.dumps({"jaxfne_version": version}) + "\n").encode()
     blobs["SHA256SUMS"] = "".join(f"{hashlib.sha256(b).hexdigest()}  {p}\n" for p, b in sorted(blobs.items())).encode()
     out_dir.mkdir(parents=True, exist_ok=True)
-    out = out_dir / "LANSA_v6_2_code_and_results.zip"
+    out = out_dir / "LANSA_code_and_results.zip"
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
         for p in sorted(blobs):  # fixed dates, so one commit always gives one archive
-            z.writestr(zipfile.ZipInfo(f"LANSA_v6_2/{p}", (2026, 1, 1, 0, 0, 0)), blobs[p], zipfile.ZIP_DEFLATED)
+            z.writestr(zipfile.ZipInfo(f"LANSA/{p}", (2026, 1, 1, 0, 0, 0)), blobs[p], zipfile.ZIP_DEFLATED)
     print(f"{out}\n{len(blobs)} files, {out.stat().st_size / 1e6:.1f} MB, commit {sha}\nsha256 {hashlib.sha256(out.read_bytes()).hexdigest()}")
     return out
 

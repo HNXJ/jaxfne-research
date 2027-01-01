@@ -23,7 +23,6 @@ Verdict: V2_LOCAL_OPERATION_{PASS,FAIL,UNRESOLVED}; passing subset reported,
 no cell or regime selected.
 """
 
-import hashlib
 import importlib.util
 import json
 import math

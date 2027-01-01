@@ -1,0 +1,139 @@
+{
+  "schema": "jomission.xla_cache_bench.v1",
+  "timestamp_utc": "2026-12-31T20:25:59Z",
+  "platform": "linux-cpu",
+  "jaxfne_version": "0.5.20",
+  "jax_version": "0.11.2",
+  "model": "suite2_net1_config (duration_ms=500.0, seed=0)",
+  "verdict": "PASS",
+  "runs": {
+    "baseline_cold": {
+      "n": 128,
+      "dt_ms": 0.5,
+      "duration_ms": 500.0,
+      "seed": 0,
+      "jaxfne_version": "0.5.20",
+      "jax_version": "0.11.2",
+      "cache_enabled_arg": true,
+      "cache_status": "enabled",
+      "runtime_enabled": true,
+      "runtime_cache_dir_set": true,
+      "wall_s": 3.3167,
+      "simulate_s": 1.85,
+      "spikes_sum": 570,
+      "vm_shape": [
+        1000,
+        128
+      ],
+      "output_sha256": "d10c7edf64fbc744e89ca724b8c1cce119713aff6e2251e3a67852ea2d098c32",
+      "subprocess_wall_s": 4.5499,
+      "cache_files_after": 155,
+      "cache_bytes_after": 273546
+    },
+    "baseline_warm": {
+      "n": 128,
+      "dt_ms": 0.5,
+      "duration_ms": 500.0,
+      "seed": 0,
+      "jaxfne_version": "0.5.20",
+      "jax_version": "0.11.2",
+      "cache_enabled_arg": true,
+      "cache_status": "enabled",
+      "runtime_enabled": true,
+      "runtime_cache_dir_set": true,
+      "wall_s": 0.51,
+      "simulate_s": 0.2933,
+      "spikes_sum": 570,
+      "vm_shape": [
+        1000,
+        128
+      ],
+      "output_sha256": "d10c7edf64fbc744e89ca724b8c1cce119713aff6e2251e3a67852ea2d098c32",
+      "subprocess_wall_s": 1.6796,
+      "cache_files_after": 155,
+      "cache_bytes_after": 273546
+    },
+    "perturbed_shape_cold": {
+      "n": 160,
+      "dt_ms": 0.5,
+      "duration_ms": 500.0,
+      "seed": 0,
+      "jaxfne_version": "0.5.20",
+      "jax_version": "0.11.2",
+      "cache_enabled_arg": true,
+      "cache_status": "enabled",
+      "runtime_enabled": true,
+      "runtime_cache_dir_set": true,
+      "wall_s": 2.6037,
+      "simulate_s": 1.4045,
+      "spikes_sum": 723,
+      "vm_shape": [
+        1000,
+        160
+      ],
+      "output_sha256": "c4340e6c43f0abefb7c654df88d660945487c2a4da355254f952ea65a8abd00b",
+      "subprocess_wall_s": 3.817,
+      "cache_files_after": 247,
+      "cache_bytes_after": 462030
+    },
+    "perturbed_shape_warm": {
+      "n": 160,
+      "dt_ms": 0.5,
+      "duration_ms": 500.0,
+      "seed": 0,
+      "jaxfne_version": "0.5.20",
+      "jax_version": "0.11.2",
+      "cache_enabled_arg": true,
+      "cache_status": "enabled",
+      "runtime_enabled": true,
+      "runtime_cache_dir_set": true,
+      "wall_s": 0.5062,
+      "simulate_s": 0.2926,
+      "spikes_sum": 723,
+      "vm_shape": [
+        1000,
+        160
+      ],
+      "output_sha256": "c4340e6c43f0abefb7c654df88d660945487c2a4da355254f952ea65a8abd00b",
+      "subprocess_wall_s": 1.6623,
+      "cache_files_after": 247,
+      "cache_bytes_after": 462030
+    },
+    "optout_fresh_dir": {
+      "n": 128,
+      "dt_ms": 0.5,
+      "duration_ms": 500.0,
+      "seed": 0,
+      "jaxfne_version": "0.5.20",
+      "jax_version": "0.11.2",
+      "cache_enabled_arg": false,
+      "cache_status": "disabled",
+      "runtime_enabled": false,
+      "runtime_cache_dir_set": false,
+      "wall_s": 3.4382,
+      "simulate_s": 1.962,
+      "spikes_sum": 570,
+      "vm_shape": [
+        1000,
+        128
+      ],
+      "output_sha256": "d10c7edf64fbc744e89ca724b8c1cce119713aff6e2251e3a67852ea2d098c32",
+      "subprocess_wall_s": 4.7228,
+      "cache_files_after": 0,
+      "cache_bytes_after": 0
+    }
+  },
+  "summary": {
+    "baseline_bit_identical": true,
+    "baseline_simulate_speedup_x": 6.308,
+    "baseline_subprocess_wall_speedup_x": 2.709,
+    "baseline_warm_cache_delta_files": 0,
+    "baseline_warm_cache_delta_bytes": 0,
+    "perturbed_shape_cache_delta_files": 92,
+    "perturbed_shape_cache_delta_bytes": 188484,
+    "perturbed_shape_simulate_speedup_x": 4.8,
+    "perturbed_shape_bit_identical_on_warm": true,
+    "optout_zero_disk_writes": true,
+    "optout_runtime_disabled": true
+  }
+}

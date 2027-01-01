@@ -26,7 +26,7 @@ import numpy as np
 REPO_ROOT = Path(__file__).resolve().parents[1]
 IN_PATH = REPO_ROOT / "results" / "propofol" / "propofol_v8_automata_qual_v1.json"
 OUT_RESULTS = REPO_ROOT / "results" / "propofol" / "fig17_v8_endog_bandpass_xanimal_oed.png"
-OUT_PAPER = REPO_ROOT / "paper" / "jomission_propofol_multiscale" / "figures" / "fig17_v8_endog_bandpass_xanimal_oed.png"
+OUT_PAPER = REPO_ROOT / "works" / "propofol" / "paper" / "figures" / "fig17_v8_endog_bandpass_xanimal_oed.png"
 
 
 def main() -> None:

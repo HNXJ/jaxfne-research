@@ -14,7 +14,6 @@ if str(ROOT / "scripts") not in sys.path:
     sys.path.insert(0, str(ROOT / "scripts"))
 
 hc = importlib.import_module("jaxfne.fields.hagen2016_cells")
-import e2_scorer as sc  # noqa: E402
 import lansa_node0_qual as n0q  # noqa: E402
 import lansa_node0_replay as n0r  # noqa: E402
 import lansa_nulls_rws_scan as rws  # noqa: E402

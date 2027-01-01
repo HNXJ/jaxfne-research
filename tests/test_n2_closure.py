@@ -116,8 +116,6 @@ def reignited(d, t_ms, horizon=500.0):
 def test_n3_xfate_closure():
     import json
     trajs = load_all()
-    sync = [d for d in trajs if d["outcome"] == "SYNC2CYCLE"]
-    sil = [d for d in trajs if d["outcome"] == "SILENT"]
     S, meta, fut = [], [], []
     for d in trajs:
         for t in GAP_T:

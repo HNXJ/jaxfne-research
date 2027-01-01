@@ -31,7 +31,6 @@ import jax.numpy as jnp
 import numpy as np
 from scipy import stats
 
-from jomission.fixation_boat.glo_dt_invariant_qualification import phi_step_avg
 from jomission.fixation_boat.glo_hierarchy_audit import build_lgn_drive_dt, guard_seed
 from jomission.fixation_boat.glo_p2_multiscale_rf import C_TARGET_LOCAL, _arch_basis_params
 from jomission.fixation_boat.glo_uncertainty_and_rf_tradeoff import DEV_SEEDS_8
@@ -396,8 +395,6 @@ def _extract_pfc_endogenous_context(
     centers = centers_2d[0]
     sigmas = sigmas_2d[0]
     tau_slow_j = jnp.asarray(tau_slow, dtype=jnp.float32)
-    centers_j = jnp.asarray(centers, dtype=jnp.float32)
-    sigmas_j = jnp.asarray(sigmas, dtype=jnp.float32)
     dec_slow = jnp.exp(-jnp.float32(dt_s) / tau_slow_j)
     one_m_dec_slow = jnp.float32(1.0) - dec_slow
     iti_decay = jnp.exp(-jnp.float32(2.0) / (jnp.float32(tau_iti_s) if tau_iti_s is not None else tau_slow_j))

@@ -192,7 +192,6 @@ def test_s4_robustness():
         frozen_ok, resolved, s_min, s_max = 0, 0, None, None
         for pert in cube:
             ev, co = make_residual(M, pert=pert)
-            dom = lambda rE, rpv, rsst: in_domain(M, rE, rpv, rsst)
             hit = False
             for s0 in seeds:
                 if any(hits_in_domain(M, ev, co, *s0)):

@@ -29,6 +29,7 @@ from typing import Any, Callable
 import jax.numpy as jnp
 
 from jaxfne.multiscale.pkpd import allosteric_modulation, hill_occupancy
+from jomission.integrated.pharmacology import _jax_float_dtype
 from jomission.integrated.receptors_v2 import (
     ExtendedReceptorModulation,
     ach_v2,
@@ -70,7 +71,7 @@ def norepinephrine_ne_v3(
         return ExtendedReceptorModulation.identity(label=label or "ne_v3_0")
 
     bell = math.exp(-0.5 * ((lv - optimal_level) / width) ** 2)
-    lv_arr = jnp.asarray(lv, dtype=jnp.float64)
+    lv_arr = jnp.asarray(lv, dtype=_jax_float_dtype())
     occ_a1b = hill_occupancy(lv_arr, ec50_a1b, hill_n, 1.0)
     return ExtendedReceptorModulation(
         g_hcn_mult=float(1.0 - max_hcn_suppression * bell),
@@ -100,7 +101,7 @@ def endocannabinoid_cb1_v3(
     lv = float(max(0.0, level))
     if lv == 0.0:
         return ExtendedReceptorModulation.identity(label=label or "cb1_v3_0")
-    occ = hill_occupancy(jnp.asarray(lv, dtype=jnp.float64), ec50, hill_n, 1.0)
+    occ = hill_occupancy(jnp.asarray(lv, dtype=_jax_float_dtype()), ec50, hill_n, 1.0)
     return ExtendedReceptorModulation(
         g_gabaa_mult=1.0,
         g_ee_lat_mult=float(allosteric_modulation(1.0, occ, -max_ee_lat_suppression, mode="multiplicative")),
@@ -124,7 +125,7 @@ def benzodiazepine_gabaa_v3(
     c = float(max(0.0, conc_uM))
     if c == 0.0:
         return ExtendedReceptorModulation.identity(label=label or "benzo_0")
-    occ = hill_occupancy(jnp.asarray(c, dtype=jnp.float64), ec50_uM, hill_n, 1.0)
+    occ = hill_occupancy(jnp.asarray(c, dtype=_jax_float_dtype()), ec50_uM, hill_n, 1.0)
     return ExtendedReceptorModulation(
         g_gabaa_mult=float(allosteric_modulation(1.0, occ, max_g_gain, mode="multiplicative")),
         tau_gabaa_mult=float(allosteric_modulation(1.0, occ, max_tau_gain, mode="multiplicative")),
@@ -147,7 +148,7 @@ def mglur23_agonist_v3(
     c = float(max(0.0, conc_uM))
     if c == 0.0:
         return ExtendedReceptorModulation.identity(label=label or "mglur23_0")
-    occ = hill_occupancy(jnp.asarray(c, dtype=jnp.float64), ec50_uM, hill_n, 1.0)
+    occ = hill_occupancy(jnp.asarray(c, dtype=_jax_float_dtype()), ec50_uM, hill_n, 1.0)
     return ExtendedReceptorModulation(
         g_ee_lat_mult=float(allosteric_modulation(1.0, occ, -max_ee_lat_suppression, mode="multiplicative")),
         label=label or f"mglur23_{c:g}",
@@ -171,7 +172,7 @@ def muscarinic_m1_agonist_v3(
     c = float(max(0.0, conc_uM))
     if c == 0.0:
         return ExtendedReceptorModulation.identity(label=label or "m1_0")
-    occ = hill_occupancy(jnp.asarray(c, dtype=jnp.float64), ec50_uM, hill_n, 1.0)
+    occ = hill_occupancy(jnp.asarray(c, dtype=_jax_float_dtype()), ec50_uM, hill_n, 1.0)
     return ExtendedReceptorModulation(
         g_m_adapt_mult=float(allosteric_modulation(1.0, occ, -max_m_suppression, mode="multiplicative")),
         g_nmda_e_mult=float(allosteric_modulation(1.0, occ, max_nmda_e_boost, mode="multiplicative")),

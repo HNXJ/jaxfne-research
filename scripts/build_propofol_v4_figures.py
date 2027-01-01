@@ -14,7 +14,7 @@ import numpy as np
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 RES_DIR = REPO_ROOT / "results" / "propofol"
-PAPER_FIG_DIR = REPO_ROOT / "paper" / "jomission_propofol_multiscale" / "figures"
+PAPER_FIG_DIR = REPO_ROOT / "works" / "propofol" / "paper" / "figures"
 
 plt.rcParams.update({
     "font.size": 8.6,

@@ -129,16 +129,15 @@ def test_collect_finds_a_planted_loss_and_reports_a_failed_control(tmp_path, mon
     assert (tmp_path / "fig15_v6_2_components.png").stat().st_size > 10_000
 
 
-def test_interaction_with_density_quoted_in_the_paper() -> None:
+def test_effects_at_uniform_density_quoted_in_the_paper() -> None:
     root = Path(__file__).resolve().parents[1]
     table = json.loads(p22.OUT_JSON.read_text(encoding="utf-8"))["table"]
     tex = (root / "works/lansa/paper/main.tex").read_text(encoding="utf-8")
     for op in ("lsa", "point"):
         v = {a: np.array(t["pia"][f"network/{op}/pia"]["r_gm40"]["values"]) for a, t in table.items()}
-        for alone, both in (("same_dendrites", "density_flat_same_dendrites"), ("one_type", "density_flat_one_type")):
-            flat = v[both] - v["density_flat"]
-            x = flat - (v[alone] - v["base"])
-            for y in (x, flat):
-                half = stats.t.ppf(0.975, y.size - 1) * y.std(ddof=1) / y.size**0.5
-                quoted = f"${y.mean():.2f}$ $[{y.mean() - half:.2f},{y.mean() + half:.2f}]$".replace("-0.00", "0.00")
-                assert quoted in tex, quoted
+        for both in ("density_flat_same_dendrites", "density_flat_one_type"):
+            y = v[both] - v["density_flat"]
+            half = stats.t.ppf(0.975, y.size - 1) * y.std(ddof=1) / y.size**0.5
+            lo, hi = (f"{x:.2f}" if abs(x) >= 0.005 else f"{x:.3f}" for x in (y.mean() - half, y.mean() + half))
+            quoted = f"${y.mean():.2f}$ $[{lo},{hi}]$".replace("$-0.00$", "$0.00$")
+            assert quoted in tex, quoted

@@ -1,6 +1,7 @@
 """Factorial cells — 4 identities with factor isolation checks."""
 
-import hashlib, json
+import hashlib
+import json
 import jaxfne.hdp_network as hdp
 
 def cell_config(rf_on: bool, slow_rate: bool):

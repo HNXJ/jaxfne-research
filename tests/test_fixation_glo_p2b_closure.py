@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 JSON_PATH = ROOT / "results" / "fixation_boat" / "fixation_glo_p2b_closure_v1.json"
 VIZ_DIR = ROOT / "results" / "viz" / "fixation_glo_p2b"
-MS_DIR = ROOT / "paper" / "jomission_fixation_glo_v2_wx"
+MS_DIR = ROOT / "works" / "fixation-glo" / "paper"
 FIG6_PATH = MS_DIR / "figures" / "fig6_p2b_spiking_and_pLO.png"
 
 

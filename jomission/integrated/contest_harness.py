@@ -10,9 +10,9 @@ Implements ``docs/programme/SPEC_AUTONOMOUS_CONTEST_SWARMS_V1.md``:
 """
 from __future__ import annotations
 
+import functools
 import hashlib
 import json
-import time
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -22,10 +22,15 @@ import jax.numpy as jnp
 import numpy as np
 from scipy.stats import rankdata
 
+from jomission.integrated.core import (
+    _float_key_bits,
+    _freeze_static_value,
+    _thaw_static_value,
+    _unfloat_key_bits,
+)
 from jomission.paradigm.dms_protocols import (
     DmsTrialSpec,
     encode_dms_stream,
-    generate_dms_block,
 )
 
 CONTEST2_PUBLIC_SEEDS: list[int] = [9101, 9102]
@@ -109,29 +114,53 @@ class DmsContestCandidate:
     genome: dict[str, Any]
 
 
-def _simulate_dms_wm_batch(
-    seeds: list[int],
-    stim_arr: np.ndarray,
+_DMS_V1_FLOAT_DEFAULTS: tuple[tuple[str, float], ...] = (
+    ("g_nmda", 0.0),
+    ("self_nmda_boost", 1.0),
+    ("lat_inh", 0.18),
+    ("da_d1_gate", 0.0),
+    ("tau_nmda_ms", 480.0),
+    ("tau_stf_ms", 1600.0),
+    ("stf_reinstate_gain", 0.0),
+    ("wta_self_protect", 0.0),
+)
+_DMS_V1_BOOL_DEFAULTS: tuple[tuple[str, bool], ...] = (
+    ("use_stf", False),
+    ("balanced_1_over_sqrt_n", True),
+    ("bistable_attractor", False),
+    ("sensory_buffer", False),
+)
+
+
+def _extract_genome_params(
     genome: dict[str, Any],
-    *,
-    scale_n: float = 1.0,
-) -> np.ndarray:
-    """Fast vectorized 4-channel working-memory + distractor circuit matching genome parameters."""
-    stims = jnp.asarray(stim_arr, dtype=jnp.float32)  # (S, T, 4)
+    float_defaults: tuple[tuple[str, float], ...],
+    bool_defaults: tuple[tuple[str, bool], ...],
+) -> dict[str, float | bool]:
+    params: dict[str, float | bool] = {}
+    for name, default in float_defaults:
+        params[name] = float(genome.get(name, default))
+    for name, default in bool_defaults:
+        params[name] = bool(genome.get(name, default))
+    return params
+
+
+def _build_dms_wm_batch_fn(params: dict[str, float | bool], scale_n: float):
+    """Build an uncached ``jax.jit(jax.vmap(_single))`` for Contest 2 (v1)."""
     dt_ms = 5.0
-    g_nmda = jnp.float32(genome.get("g_nmda", 0.0))
-    use_stf = jnp.float32(1.0 if genome.get("use_stf", False) else 0.0)
-    self_nmda_boost = jnp.float32(genome.get("self_nmda_boost", 1.0))
-    lat_inh = jnp.float32(genome.get("lat_inh", 0.18))
-    da_d1_gate = jnp.float32(genome.get("da_d1_gate", 0.0))
-    tau_nmda_ms = float(genome.get("tau_nmda_ms", 480.0))
-    tau_stf_ms = float(genome.get("tau_stf_ms", 1600.0))
-    balanced_scale = bool(genome.get("balanced_1_over_sqrt_n", True))
+    g_nmda = jnp.float32(params["g_nmda"])
+    use_stf = jnp.float32(1.0 if params["use_stf"] else 0.0)
+    self_nmda_boost = jnp.float32(params["self_nmda_boost"])
+    lat_inh = jnp.float32(params["lat_inh"])
+    da_d1_gate = jnp.float32(params["da_d1_gate"])
+    tau_nmda_ms = float(params["tau_nmda_ms"])
+    tau_stf_ms = float(params["tau_stf_ms"])
+    balanced_scale = bool(params["balanced_1_over_sqrt_n"])
     # Contest 2b optional biophysical working-memory extensions (default False/0 -> exact v1 parity)
-    bistable_attractor = bool(genome.get("bistable_attractor", False))
-    sensory_buffer = bool(genome.get("sensory_buffer", False))
-    stf_reinstate_gain = jnp.float32(genome.get("stf_reinstate_gain", 0.0))
-    wta_self_protect = jnp.float32(genome.get("wta_self_protect", 0.0))
+    bistable_attractor = bool(params["bistable_attractor"])
+    sensory_buffer = bool(params["sensory_buffer"])
+    stf_reinstate_gain = jnp.float32(params["stf_reinstate_gain"])
+    wta_self_protect = jnp.float32(params["wta_self_protect"])
 
     dec_e = jnp.float32(np.exp(-dt_ms / 18.0))
     dec_nmda = jnp.float32(np.exp(-dt_ms / max(50.0, tau_nmda_ms)))
@@ -197,8 +226,39 @@ def _simulate_dms_wm_batch(
         _, r_seq = jax.lax.scan(_step, init, st)
         return r_seq
 
+    return jax.jit(jax.vmap(_single))
+
+
+@functools.lru_cache(maxsize=64)
+def _get_compiled_dms_wm_batch(
+    params_key: Any,
+    scale_n_bits: bytes,
+    use_x64: bool,
+    backend: str,
+):
+    """Return a cached ``jax.jit(jax.vmap(_single))`` callable for Contest 2 (v1)."""
+    _ = (use_x64, backend)
+    return _build_dms_wm_batch_fn(_thaw_static_value(params_key), _unfloat_key_bits(scale_n_bits))
+
+
+def _simulate_dms_wm_batch(
+    seeds: list[int],
+    stim_arr: np.ndarray,
+    genome: dict[str, Any],
+    *,
+    scale_n: float = 1.0,
+) -> np.ndarray:
+    """Fast vectorized 4-channel working-memory + distractor circuit matching genome parameters."""
+    stims = jnp.asarray(stim_arr, dtype=jnp.float32)  # (S, T, 4)
+    params = _extract_genome_params(genome, _DMS_V1_FLOAT_DEFAULTS, _DMS_V1_BOOL_DEFAULTS)
+    jit_fn = _get_compiled_dms_wm_batch(
+        _freeze_static_value(params),
+        _float_key_bits(scale_n),
+        bool(jax.config.jax_enable_x64),
+        str(jax.default_backend()),
+    )
     keys = jnp.stack([jax.random.PRNGKey(int(s)) for s in seeds], axis=0)
-    return np.asarray(jax.jit(jax.vmap(_single))(keys, stims), dtype=np.float64)
+    return np.asarray(jit_fn(keys, stims), dtype=np.float64)
 
 
 def _score_trials(r_pfc: np.ndarray, meta: list[dict[str, int]], *, shuffle: bool = False, rng_seed: int = 0) -> tuple[float, float]:
@@ -367,34 +427,39 @@ def validate_contest2b_genome(genome: dict[str, Any]) -> None:
                 )
 
 
-def _simulate_dms_wm_batch_v2(
-    seeds: list[int],
-    stim_arr: np.ndarray,
-    genome: dict[str, Any],
-    *,
-    scale_n: float = 1.0,
-) -> np.ndarray:
-    """Vectorized 4-channel DMS working-memory circuit with optional NMDA Hill nonlinearity
-    and continuous slow adaptation (zero trial-boundary resets or oracle signals).
+_DMS_V2_FLOAT_DEFAULTS: tuple[tuple[str, float], ...] = (
+    ("g_nmda", 0.0),
+    ("self_nmda_boost", 1.0),
+    ("lat_inh", 0.18),
+    ("da_d1_gate", 0.0),
+    ("tau_nmda_ms", 480.0),
+    ("tau_stf_ms", 1600.0),
+    ("nmda_hill_n", 1.0),
+    ("nmda_half", 0.50),
+    ("g_adapt", 0.0),
+    ("tau_adapt_ms", 1200.0),
+)
+_DMS_V2_BOOL_DEFAULTS: tuple[tuple[str, bool], ...] = (
+    ("use_stf", False),
+    ("balanced_1_over_sqrt_n", True),
+)
 
-    When ``nmda_hill_n == 1.0`` and ``g_adapt == 0.0``, dynamics reduce identically to v1
-    ``_simulate_dms_wm_batch``.
-    """
-    validate_contest2b_genome(genome)
-    stims = jnp.asarray(stim_arr, dtype=jnp.float32)  # (S, T, 4)
+
+def _build_dms_wm_batch_v2_fn(params: dict[str, float | bool], scale_n: float):
+    """Build an uncached ``jax.jit(jax.vmap(_single))`` for Contest 2b (v2)."""
     dt_ms = 5.0
-    g_nmda = jnp.float32(genome.get("g_nmda", 0.0))
-    use_stf = jnp.float32(1.0 if genome.get("use_stf", False) else 0.0)
-    self_nmda_boost = jnp.float32(genome.get("self_nmda_boost", 1.0))
-    lat_inh = jnp.float32(genome.get("lat_inh", 0.18))
-    da_d1_gate = jnp.float32(genome.get("da_d1_gate", 0.0))
-    tau_nmda_ms = float(genome.get("tau_nmda_ms", 480.0))
-    tau_stf_ms = float(genome.get("tau_stf_ms", 1600.0))
-    nmda_hill_n = float(genome.get("nmda_hill_n", 1.0))
-    nmda_half = float(genome.get("nmda_half", 0.50))
-    g_adapt = jnp.float32(genome.get("g_adapt", 0.0))
-    tau_adapt_ms = float(genome.get("tau_adapt_ms", 1200.0))
-    balanced_scale = bool(genome.get("balanced_1_over_sqrt_n", True))
+    g_nmda = jnp.float32(params["g_nmda"])
+    use_stf = jnp.float32(1.0 if params["use_stf"] else 0.0)
+    self_nmda_boost = jnp.float32(params["self_nmda_boost"])
+    lat_inh = jnp.float32(params["lat_inh"])
+    da_d1_gate = jnp.float32(params["da_d1_gate"])
+    tau_nmda_ms = float(params["tau_nmda_ms"])
+    tau_stf_ms = float(params["tau_stf_ms"])
+    nmda_hill_n = float(params["nmda_hill_n"])
+    nmda_half = float(params["nmda_half"])
+    g_adapt = jnp.float32(params["g_adapt"])
+    tau_adapt_ms = float(params["tau_adapt_ms"])
+    balanced_scale = bool(params["balanced_1_over_sqrt_n"])
 
     use_hill = nmda_hill_n > 1.0
     hill_n_j = jnp.float32(nmda_hill_n)
@@ -448,8 +513,45 @@ def _simulate_dms_wm_batch_v2(
         _, r_seq = jax.lax.scan(_step, init, st)
         return r_seq
 
+    return jax.jit(jax.vmap(_single))
+
+
+@functools.lru_cache(maxsize=64)
+def _get_compiled_dms_wm_batch_v2(
+    params_key: Any,
+    scale_n_bits: bytes,
+    use_x64: bool,
+    backend: str,
+):
+    """Return a cached ``jax.jit(jax.vmap(_single))`` callable for Contest 2b (v2)."""
+    _ = (use_x64, backend)
+    return _build_dms_wm_batch_v2_fn(_thaw_static_value(params_key), _unfloat_key_bits(scale_n_bits))
+
+
+def _simulate_dms_wm_batch_v2(
+    seeds: list[int],
+    stim_arr: np.ndarray,
+    genome: dict[str, Any],
+    *,
+    scale_n: float = 1.0,
+) -> np.ndarray:
+    """Vectorized 4-channel DMS working-memory circuit with optional NMDA Hill nonlinearity
+    and continuous slow adaptation (zero trial-boundary resets or oracle signals).
+
+    When ``nmda_hill_n == 1.0`` and ``g_adapt == 0.0``, dynamics reduce identically to v1
+    ``_simulate_dms_wm_batch``.
+    """
+    validate_contest2b_genome(genome)
+    stims = jnp.asarray(stim_arr, dtype=jnp.float32)  # (S, T, 4)
+    params = _extract_genome_params(genome, _DMS_V2_FLOAT_DEFAULTS, _DMS_V2_BOOL_DEFAULTS)
+    jit_fn = _get_compiled_dms_wm_batch_v2(
+        _freeze_static_value(params),
+        _float_key_bits(scale_n),
+        bool(jax.config.jax_enable_x64),
+        str(jax.default_backend()),
+    )
     keys = jnp.stack([jax.random.PRNGKey(int(s)) for s in seeds], axis=0)
-    return np.asarray(jax.jit(jax.vmap(_single))(keys, stims), dtype=np.float64)
+    return np.asarray(jit_fn(keys, stims), dtype=np.float64)
 
 
 def _trial_diagnostics(
@@ -643,38 +745,31 @@ def validate_contest2c_genome(genome: dict[str, Any]) -> None:
                 )
 
 
-def _simulate_dms_wm_batch_v3(
-    seeds: list[int],
-    stim_arr: np.ndarray,
-    genome: dict[str, Any],
-    *,
-    scale_n: float = 1.0,
-) -> np.ndarray:
-    """Vectorized 4-channel DMS working-memory circuit with Tsodyks-Markram
-    feedforward short-term synaptic depression (``x_ff``), optional NMDA Hill
-    nonlinearity, and continuous slow adaptation (zero trial-boundary resets
-    or oracle signals).
+_DMS_V3_FLOAT_DEFAULTS: tuple[tuple[str, float], ...] = (
+    *_DMS_V2_FLOAT_DEFAULTS,
+    ("u_ff_std", 0.0),
+    ("tau_ff_rec_ms", 900.0),
+)
+_DMS_V3_BOOL_DEFAULTS: tuple[tuple[str, bool], ...] = _DMS_V2_BOOL_DEFAULTS
 
-    When ``u_ff_std == 0.0``, ``x_ff`` remains identically ``1.0`` and dynamics
-    reduce bit-identically to v2 ``_simulate_dms_wm_batch_v2``.
-    """
-    validate_contest2c_genome(genome)
-    stims = jnp.asarray(stim_arr, dtype=jnp.float32)  # (S, T, 4)
+
+def _build_dms_wm_batch_v3_fn(params: dict[str, float | bool], scale_n: float):
+    """Build an uncached ``jax.jit(jax.vmap(_single))`` for Contest 2c (v3)."""
     dt_ms = 5.0
-    g_nmda = jnp.float32(genome.get("g_nmda", 0.0))
-    use_stf = jnp.float32(1.0 if genome.get("use_stf", False) else 0.0)
-    self_nmda_boost = jnp.float32(genome.get("self_nmda_boost", 1.0))
-    lat_inh = jnp.float32(genome.get("lat_inh", 0.18))
-    da_d1_gate = jnp.float32(genome.get("da_d1_gate", 0.0))
-    tau_nmda_ms = float(genome.get("tau_nmda_ms", 480.0))
-    tau_stf_ms = float(genome.get("tau_stf_ms", 1600.0))
-    nmda_hill_n = float(genome.get("nmda_hill_n", 1.0))
-    nmda_half = float(genome.get("nmda_half", 0.50))
-    g_adapt = jnp.float32(genome.get("g_adapt", 0.0))
-    tau_adapt_ms = float(genome.get("tau_adapt_ms", 1200.0))
-    u_ff_std = jnp.float32(genome.get("u_ff_std", 0.0))
-    tau_ff_rec_ms = float(genome.get("tau_ff_rec_ms", 900.0))
-    balanced_scale = bool(genome.get("balanced_1_over_sqrt_n", True))
+    g_nmda = jnp.float32(params["g_nmda"])
+    use_stf = jnp.float32(1.0 if params["use_stf"] else 0.0)
+    self_nmda_boost = jnp.float32(params["self_nmda_boost"])
+    lat_inh = jnp.float32(params["lat_inh"])
+    da_d1_gate = jnp.float32(params["da_d1_gate"])
+    tau_nmda_ms = float(params["tau_nmda_ms"])
+    tau_stf_ms = float(params["tau_stf_ms"])
+    nmda_hill_n = float(params["nmda_hill_n"])
+    nmda_half = float(params["nmda_half"])
+    g_adapt = jnp.float32(params["g_adapt"])
+    tau_adapt_ms = float(params["tau_adapt_ms"])
+    u_ff_std = jnp.float32(params["u_ff_std"])
+    tau_ff_rec_ms = float(params["tau_ff_rec_ms"])
+    balanced_scale = bool(params["balanced_1_over_sqrt_n"])
 
     use_hill = nmda_hill_n > 1.0
     hill_n_j = jnp.float32(nmda_hill_n)
@@ -733,8 +828,47 @@ def _simulate_dms_wm_batch_v3(
         _, r_seq = jax.lax.scan(_step, init, st)
         return r_seq
 
+    return jax.jit(jax.vmap(_single))
+
+
+@functools.lru_cache(maxsize=64)
+def _get_compiled_dms_wm_batch_v3(
+    params_key: Any,
+    scale_n_bits: bytes,
+    use_x64: bool,
+    backend: str,
+):
+    """Return a cached ``jax.jit(jax.vmap(_single))`` callable for Contest 2c (v3)."""
+    _ = (use_x64, backend)
+    return _build_dms_wm_batch_v3_fn(_thaw_static_value(params_key), _unfloat_key_bits(scale_n_bits))
+
+
+def _simulate_dms_wm_batch_v3(
+    seeds: list[int],
+    stim_arr: np.ndarray,
+    genome: dict[str, Any],
+    *,
+    scale_n: float = 1.0,
+) -> np.ndarray:
+    """Vectorized 4-channel DMS working-memory circuit with Tsodyks-Markram
+    feedforward short-term synaptic depression (``x_ff``), optional NMDA Hill
+    nonlinearity, and continuous slow adaptation (zero trial-boundary resets
+    or oracle signals).
+
+    When ``u_ff_std == 0.0``, ``x_ff`` remains identically ``1.0`` and dynamics
+    reduce bit-identically to v2 ``_simulate_dms_wm_batch_v2``.
+    """
+    validate_contest2c_genome(genome)
+    stims = jnp.asarray(stim_arr, dtype=jnp.float32)  # (S, T, 4)
+    params = _extract_genome_params(genome, _DMS_V3_FLOAT_DEFAULTS, _DMS_V3_BOOL_DEFAULTS)
+    jit_fn = _get_compiled_dms_wm_batch_v3(
+        _freeze_static_value(params),
+        _float_key_bits(scale_n),
+        bool(jax.config.jax_enable_x64),
+        str(jax.default_backend()),
+    )
     keys = jnp.stack([jax.random.PRNGKey(int(s)) for s in seeds], axis=0)
-    return np.asarray(jax.jit(jax.vmap(_single))(keys, stims), dtype=np.float64)
+    return np.asarray(jit_fn(keys, stims), dtype=np.float64)
 
 
 def evaluate_dms_contest2c_candidate(

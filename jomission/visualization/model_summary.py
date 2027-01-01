@@ -1255,7 +1255,6 @@ def model_summary(config_hash: str | None = None, seed: int = 0, dt_ms: float = 
     # Highlight required motifs per task
     highlights = {}
     for r in conn:
-        key = (r["Source"], r["Target"])
         # L4->L2/3 etc — check for V1 L2/3 E -> V4 L4 287 edges
         if r["Source"] == "V1 L2/3 E" and r["Target"] == "V4 L4 E":
             highlights["V1_L2_3_E_to_V4_L4_E"] = r
