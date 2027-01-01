@@ -348,8 +348,14 @@ def _prep_tensors(sessions: list[dict[str, Any]], stride: int = 6) -> dict[str, 
             dose_mg_kg_min=s["drug_dose_mg_kg_min"],
         )
         pk = make_macaque_pk_params_consistent_allometry(s["weight_kg"], k_e0_per_min=0.456, allometric_exp=0.25)
-        u_l.append(u); a_l.append(np.asarray(pk.rate_matrix_per_s, dtype=np.float64)); v1_l.append(float(pk.volumes_L[0])); dt_l.append(dt_s); tv_l.append(tv)
-        mu_l.append(s["area_rates_hz"][::stride]); sil_l.append(s["area_silence_frac"][::stride]); cv_l.append(s["area_cvs"][::stride])
+        u_l.append(u)
+        a_l.append(np.asarray(pk.rate_matrix_per_s, dtype=np.float64))
+        v1_l.append(float(pk.volumes_L[0]))
+        dt_l.append(dt_s)
+        tv_l.append(tv)
+        mu_l.append(s["area_rates_hz"][::stride])
+        sil_l.append(s["area_silence_frac"][::stride])
+        cv_l.append(s["area_cvs"][::stride])
     mu_arr, sil_arr, cv_arr = np.stack(mu_l), np.stack(sil_l), np.stack(cv_l)
     aw_rows = [np.nanmean(s["area_rates_hz"][(s["timevec_s"] >= -900.0) & (s["timevec_s"] <= -300.0)], axis=0) for s in sessions]
     return {
@@ -657,20 +663,23 @@ def _block_c_nonpeeked_slowwave(coh_h: list[dict[str, Any]], base_fit: dict[str,
                 ds = np.nanmean(c[s["pre_dbs_mask"]], axis=(0, 2)) - np.nanmean(c[s["awake_mask"]], axis=(0, 2))
                 d6 = np.nanmean(c[s["pre_dbs_mask"]][:, m_sw, :], axis=(0, 1)) - np.nanmean(c[s["awake_mask"]][:, m_sw, :], axis=(0, 1))
                 l6 = np.nanmean(c[s["pre_dbs_mask"]][:, m_sw, :], axis=(0, 1))
-            dspecs.append(ds); dsw6s.append(d6); lc6s.append(l6)
+            dspecs.append(ds)
+            dsw6s.append(d6)
+            lc6s.append(l6)
         return np.stack(dspecs), np.stack(dsw6s), np.stack(lc6s)
 
-    tr_ds, tr_d6, tr_l6 = _sess_dspec(tr_c)
+    tr_ds, _tr_d6, tr_l6 = _sess_dspec(tr_c)
     ho_ds, ho_d6, ho_l6 = _sess_dspec(ho_c)
     tr_mean = np.nanmean(tr_ds, axis=0)
-    tr_sw6 = np.nanmean(tr_d6, axis=0)
     ho_mean = np.nanmean(ho_ds, axis=0)
     ho_sw6 = np.nanmean(ho_d6, axis=0)
 
     # C5: fit rank-1 loading w4 strictly on TRAINING sessions (log-space OLS on positive LOC slow coh)
     rows = []
     for i, j, _ in PAIR_INDICES_6:
-        r = np.zeros(4); r[i] = r[j] = 1.0; rows.append(r)
+        r = np.zeros(4)
+        r[i] = r[j] = 1.0
+        rows.append(r)
     X_w = np.vstack(rows)
     y_w = np.log(np.maximum(np.nanmean(tr_l6, axis=0), 1e-4))
     u_w, _, _, _ = np.linalg.lstsq(X_w, y_w, rcond=None)
@@ -681,7 +690,8 @@ def _block_c_nonpeeked_slowwave(coh_h: list[dict[str, Any]], base_fit: dict[str,
     p["hill_n"] = float(base_fit["hill_n"])
     p["nmm_lambda_max_add"] = 0.0
     p["g_tonic_max"] = float(base_fit["g_tonic_max"])
-    p["w_ee"] = 0.35; p["w_cort_gain"] = 0.22
+    p["w_ee"] = 0.35
+    p["w_cort_gain"] = 0.22
     occ_loc = float(hill_occupancy(jnp.asarray(5.0), jnp.asarray(p["ec50_ug_ml"]), jnp.asarray(p["hill_n"]), 1.0))
 
     n_ms, burn_ms, L_est = 20000, 2000, 33.0
@@ -703,7 +713,8 @@ def _block_c_nonpeeked_slowwave(coh_h: list[dict[str, Any]], base_fit: dict[str,
                 # C7: smooth model coherence to data's ~2 Hz resolution before interpolating
                 sa = _smooth_to_2hz(freqs, np.interp(freqs, f_m, c_a, left=0.0, right=0.0), 2.0)
                 sl = _smooth_to_2hz(freqs, np.interp(freqs, f_m, c_l, left=0.0, right=0.0), 2.0)
-                pa_l.append(sa); pl_l.append(sl)
+                pa_l.append(sa)
+                pl_l.append(sl)
             dp = np.stack(pl_l) - np.stack(pa_l)
             dspecs.append(np.mean(dp, axis=0))
             dsw6s.append(np.mean(dp[:, m_sw], axis=1))

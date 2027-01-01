@@ -119,23 +119,28 @@ def make_s17() -> None:
     fig.subplots_adjust(hspace=0.58, wspace=0.54, top=0.86)
 
     axes[0, 0].bar([0, 1], [q["Q1_decoupling"]["max_abs_Vs_diff_mV"], q["Q1_decoupling"]["max_abs_Vd_diff_mV"]], color=[C_EXC, C_LFP])
-    axes[0, 0].set_xticks([0, 1]); axes[0, 0].set_xticklabels(["ΔV_s", "ΔV_d"])
+    axes[0, 0].set_xticks([0, 1])
+    axes[0, 0].set_xticklabels(["ΔV_s", "ΔV_d"])
     axes[0, 0].set_title("Q1: g_c=0 decouple (0.0)", fontsize=7.0)
 
     q2s = q["Q2_isopotential_reduction"]["sweep"]
     axes[0, 1].loglog([r["g_c_nS"] for r in q2s], [r["max_abs_Vs_minus_Vd_mV"] for r in q2s], "o-", color=C_LFP)
-    axes[0, 1].set_xlabel("g_c (nS)"); axes[0, 1].set_ylabel("|V_s−V_d| (mV)")
+    axes[0, 1].set_xlabel("g_c (nS)")
+    axes[0, 1].set_ylabel("|V_s−V_d| (mV)")
     axes[0, 1].set_title("Q2: O(1/g_c) reduction", fontsize=7.0)
 
     q3t = q["Q3_passive_impedance"]["freq_table_dt025"]
     axes[0, 2].loglog([r["freq_hz"] for r in q3t], [r["Z_ds_ana_abs"] for r in q3t], "-", color="#111111", label="Ana")
     axes[0, 2].loglog([r["freq_hz"] for r in q3t], [r["Z_ds_sim_abs"] for r in q3t], "o", ms=3, color=C_EXC, label="Sim")
-    axes[0, 2].set_xlabel("Freq (Hz)"); axes[0, 2].set_title("Q3: Z(ω) match", fontsize=7.0)
+    axes[0, 2].set_xlabel("Freq (Hz)")
+    axes[0, 2].set_title("Q3: Z(ω) match", fontsize=7.0)
     axes[0, 2].legend(frameon=False, fontsize=5.2)
 
     axes[0, 3].bar([0], [max(q["Q4_current_conservation"]["max_kirchhoff_err_pA"], 1e-12)], color=C_SST)
-    axes[0, 3].set_yscale("log"); axes[0, 3].set_ylim(1e-13, 1e-8)
-    axes[0, 3].set_xticks([0]); axes[0, 3].set_xticklabels(["Max |ΣI_m|"])
+    axes[0, 3].set_yscale("log")
+    axes[0, 3].set_ylim(1e-13, 1e-8)
+    axes[0, 3].set_xticks([0])
+    axes[0, 3].set_xticklabels(["Max |ΣI_m|"])
     axes[0, 3].set_title(f"Q4: Kirchhoff ({q['Q4_current_conservation']['max_kirchhoff_err_pA']:.1e})", fontsize=6.8)
 
     q5c = q["Q5_dt_convergence_and_covariance"]["convergence"]
@@ -145,24 +150,29 @@ def make_s17() -> None:
     axes[1, 0].xaxis.set_major_formatter(FixedFormatter(["0.025", "0.05", "0.1", "0.2"]))
     axes[1, 0].xaxis.set_minor_formatter(NullFormatter())
     axes[1, 0].tick_params(axis="x", labelsize=5.8)
-    axes[1, 0].set_xlabel("Δt (ms)"); axes[1, 0].set_title("Q5: Δt convergence", fontsize=7.0)
+    axes[1, 0].set_xlabel("Δt (ms)")
+    axes[1, 0].set_title("Q5: Δt convergence", fontsize=7.0)
     axes[1, 0].legend(frameon=False, fontsize=5.2)
 
     q6f = q["Q6_jaxfne_point_reduction"]["fi_table"]
     axes[1, 1].plot([r["I_pA"] for r in q6f], [r["jaxfne_1comp_hz"] for r in q6f], "-", color="#111111", label="1-comp")
     axes[1, 1].plot([r["I_pA"] for r in q6f], [r["adex2comp_iso_hz"] for r in q6f], "o", ms=3, color=C_EXC, label="Iso 2c")
     axes[1, 1].plot([r["I_pA"] for r in q6f], [r["adex2comp_gc10_hz"] for r in q6f], "^--", ms=3, color=C_LFP, label="g_c=10")
-    axes[1, 1].set_xlabel("I_ext (pA)"); axes[1, 1].set_title("Q6: f–I reduction", fontsize=7.0)
+    axes[1, 1].set_xlabel("I_ext (pA)")
+    axes[1, 1].set_title("Q6: f–I reduction", fontsize=7.0)
     axes[1, 1].legend(frameon=False, fontsize=5.0)
 
     q7 = q["Q7_targeting_positive_control"]
     axes[1, 2].bar([0, 1], [q7["gc_5_nS"]["max_abs_Vs_diff_mV"], q7["gc_10_nS"]["max_abs_Vs_diff_mV"]], color=C_SST)
-    axes[1, 2].set_xticks([0, 1]); axes[1, 2].set_xticklabels(["g_c=5", "g_c=10"])
-    axes[1, 2].set_ylabel("ΔV_s (mV)"); axes[1, 2].set_title("Q7: SST pos. ctrl", fontsize=7.0)
+    axes[1, 2].set_xticks([0, 1])
+    axes[1, 2].set_xticklabels(["g_c=5", "g_c=10"])
+    axes[1, 2].set_ylabel("ΔV_s (mV)")
+    axes[1, 2].set_title("Q7: SST pos. ctrl", fontsize=7.0)
 
     axes[1, 3].bar([0, 1], [q["Q8_targeting_negative_control"]["max_abs_Vs_diff_dend_sst_vs_no_sst_mV"],
                            abs(q["Q8_targeting_negative_control"]["mean_Vd_diff_mV"])], color=["#78909c", C_LFP])
-    axes[1, 3].set_xticks([0, 1]); axes[1, 3].set_xticklabels(["ΔV_s (0)", "|ΔV_d|"])
+    axes[1, 3].set_xticks([0, 1])
+    axes[1, 3].set_xticklabels(["ΔV_s (0)", "|ΔV_d|"])
     axes[1, 3].set_title("Q8: g_c=0 neg. ctrl", fontsize=7.0)
 
     fig.suptitle("Supplementary Fig. S17 (Single-Neuron Qualification): Eight biophysical controls (Q1–Q8)", fontsize=8.4, fontweight="bold")

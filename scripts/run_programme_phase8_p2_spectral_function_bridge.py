@@ -39,13 +39,11 @@ for _p in (str(ROOT), str(ROOT / "scripts"), str(JAXFNE_REPO)):
 import jaxfne  # noqa: E402
 from jomission.laminar import emergence_adex as em  # noqa: E402
 from jomission.laminar import endogenous_covariance as ec  # noqa: E402
-from jomission.paradigm.spec import SLOT_DURATION_MS  # noqa: E402
-from jomission.visual import build_lgn_filter_bank, generate_grating_frames, generate_lgn_rates  # noqa: E402
+from jomission.visual import build_lgn_filter_bank  # noqa: E402
 from diagnose_phase7_negative_dprime import _build_tuned_w_tc  # noqa: E402
 from run_lansa_herrera_phase2 import (  # noqa: E402
     _assign_orientation_and_tuning,
     _build_lgn_cortical_drive,
-    _herrera_sl_map_and_metrics,
     _mean_sem,
 )
 from run_lansa_herrera_phase6_kinetics_and_joint_lfp import (  # noqa: E402
@@ -491,14 +489,18 @@ def _run_endpoint_b(*, smoke: bool) -> dict[str, Any]:
                     warm = 0 if smoke else 5
                     if is_p1 and ti >= warm:
                         if seq == "AAAA":
-                            h_p1_aaaa.append(r_h); err_p1_aaaa.append(r_err)
+                            h_p1_aaaa.append(r_h)
+                            err_p1_aaaa.append(r_err)
                         else:
-                            h_p1_aaab.append(r_h); err_p1_aaab.append(r_err)
+                            h_p1_aaab.append(r_h)
+                            err_p1_aaab.append(r_err)
                     elif (not is_p1) and (ti - half_n) >= warm:
                         if seq == "AAAA":
-                            h_p3_aaaa.append(r_h); err_p3_aaaa.append(r_err)
+                            h_p3_aaaa.append(r_h)
+                            err_p3_aaaa.append(r_err)
                         else:
-                            h_p3_aaab.append(r_h); err_p3_aaab.append(r_err)
+                            h_p3_aaab.append(r_h)
+                            err_p3_aaab.append(r_err)
             h_d3_trials.append(d3_h_val)
             seq_is_b_p4.append(1.0 if seq[3] == "B" else 0.0)
             # Purely causal update AFTER trial P4

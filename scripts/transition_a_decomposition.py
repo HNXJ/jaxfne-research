@@ -4,23 +4,29 @@ Decomposes L4_E -> L2/3 vertical transmission into:
  source spikes -> vertically sampled -> delayed arrivals -> syn_state -> weight*syn -> target-summed.
 Stratified by target class (E vs PV/SST/VIP) and delay class [20,80,120].
 """
-import json, pathlib, numpy as np, jax.numpy as jnp, jax
+import json
+import pathlib
+import numpy as np
+import jax.numpy as jnp
+import jax
 from jomission.network.builder import build_jomission_model
 from jomission.network.rf import RFConfig, RFOperator
 from jomission.paradigm.spec import JOMISSION_PARADIGM
 from jaxfne.emitters import simulate_edge_recurrent_izhikevich
-from dataclasses import replace
 
 DT_MS=0.1
 DUR_MS=600.0
 N_STEPS=int(DUR_MS/DT_MS)
-P1_S=int(0/DT_MS); P1_E=int(531/DT_MS)
+P1_S=int(0/DT_MS)
+P1_E=int(531/DT_MS)
 SEEDS=[0,1,2]
 
 def cohen_d(a,b):
     # a,b are arrays (n_units,) per-unit means
-    ma=float(np.mean(a)); mb=float(np.mean(b))
-    sa=float(np.std(a)); sb=float(np.std(b))
+    ma=float(np.mean(a))
+    mb=float(np.mean(b))
+    sa=float(np.std(a))
+    sb=float(np.std(b))
     pooled=np.sqrt((sa*sa+sb*sb)/2) if (sa+sb)>0 else 1.0
     return (ma-mb)/pooled if pooled>1e-9 else 0.0
 
@@ -28,16 +34,21 @@ def run_one(seed):
     model=build_jomission_model(n_per_area=100, seed=seed, dt_ms=DT_MS)
     el=model.params["edge_list"]
     tbl=model.neuron_table()
-    areas=[r["area"] for r in tbl]; layers=[r["layer"] for r in tbl]; cts=[r["cell_type"] for r in tbl]
-    pre=np.asarray(el.pre); post=np.asarray(el.post)
-    w=np.asarray(el.weight); delay=np.asarray(el.delay_steps)
+    areas=[r["area"] for r in tbl]
+    layers=[r["layer"] for r in tbl]
+    cts=[r["cell_type"] for r in tbl]
+    pre=np.asarray(el.pre)
+    post=np.asarray(el.post)
+    w=np.asarray(el.weight)
+    delay=np.asarray(el.delay_steps)
     # RF
     from jomission.simulation.factorial_v0p2 import energy_amplitude as _ea
     rf_cfg=RFConfig(seed=0, tier="graded")
     op=RFOperator(rf_cfg, model)
     condA=[c for c in JOMISSION_PARADIGM.conditions if c.name=="AAAB"][0]
     condB=[c for c in JOMISSION_PARADIGM.conditions if c.name=="BBBA"][0]
-    ampA=float(_ea("C","AAAB")); ampB=float(_ea("C","BBBA"))
+    ampA=float(_ea("C","AAAB"))
+    ampB=float(_ea("C","BBBA"))
     schedA=op.to_stimulus_schedule(condA, n_neurons=400, dt_ms=DT_MS, base_amplitude=ampA)
     schedB=op.to_stimulus_schedule(condB, n_neurons=400, dt_ms=DT_MS, base_amplitude=ampB)
     arrA=schedA.to_array(N_STEPS, DT_MS)
@@ -47,8 +58,10 @@ def run_one(seed):
     # Run both with record_edge_current True to get edge_current_trace and presyn
     V_A, S_A, srcA, diagA = simulate_edge_recurrent_izhikevich(em, el, N_STEPS, DT_MS, key, dtype="float32", drive_schedule=jnp.asarray(arrA, dtype=jnp.float32), record_edge_current=True)
     V_B, S_B, srcB, diagB = simulate_edge_recurrent_izhikevich(em, el, N_STEPS, DT_MS, key, dtype="float32", drive_schedule=jnp.asarray(arrB, dtype=jnp.float32), record_edge_current=True)
-    S_A=np.asarray(S_A); S_B=np.asarray(S_B)
-    ecA=np.asarray(diagA["edge_current_trace"]); ecB=np.asarray(diagB["edge_current_trace"])
+    S_A=np.asarray(S_A)
+    S_B=np.asarray(S_B)
+    ecA=np.asarray(diagA["edge_current_trace"])
+    ecB=np.asarray(diagB["edge_current_trace"])
     presA=np.asarray(diagA.get("presynaptic_drive_trace", np.zeros_like(ecA)))
     presB=np.asarray(diagB.get("presynaptic_drive_trace", np.zeros_like(ecB)))
     # syn_state = ec / w (avoid div0)
@@ -58,9 +71,12 @@ def run_one(seed):
     # Masks
     l4e_idx=[i for i,(a,l,ct) in enumerate(zip(areas,layers,cts)) if a=="V1" and l=="L4" and ct=="E"]
     # vertical edges L4_E -> L2/3 per target class
-    vert={}; vert_e=[]; vert_i={}
+    vert={}
+    vert_e=[]
+    vert_i={}
     for ei in range(len(pre)):
-        pi=int(pre[ei]); qi=int(post[ei])
+        pi=int(pre[ei])
+        qi=int(post[ei])
         if areas[pi]=="V1" and layers[pi]=="L4" and cts[pi]=="E" and areas[qi]=="V1" and layers[qi]=="L2/3":
             ct=cts[qi]
             vert.setdefault(ct, []).append(ei)
@@ -82,13 +98,14 @@ def run_one(seed):
     informative = [l4e_idx[i] for i,d in enumerate(deltas_L4) if abs(d) > 10]
     informative_connected = [n for n in informative if out_deg[n] >0]
     # Coverage
-    n_l4=len(l4e_idx); n_conn=sum(1 for v in out_deg.values() if v>0)
-    n_inf=len(informative); n_inf_conn=len(informative_connected)
+    n_l4=len(l4e_idx)
+    n_conn=sum(1 for v in out_deg.values() if v>0)
+    n_inf=len(informative)
+    n_inf_conn=len(informative_connected)
     # outgoing degree distribution
     out_vals=list(out_deg.values())
     # target coverage: which L2/3 neurons receive vertical input
     l23_idx=[i for i,(a,l) in enumerate(zip(areas,layers)) if a=="V1" and l=="L2/3"]
-    l23e_idx=[i for i,(a,l,ct) in enumerate(zip(areas,layers,cts)) if a=="V1" and l=="L2/3" and ct=="E"]
     in_deg = {i:0 for i in l23_idx}
     for ei in vert_all:
         in_deg[int(post[ei])]+=1
@@ -137,16 +154,19 @@ def run_one(seed):
         e_to = {t:[] for t in idxs}
         for ei in vert.get(ct, []):
             e_to[int(post[ei])].append(ei)
-        valsA=[]; valsB=[]
+        valsA=[]
+        valsB=[]
         for t in idxs:
             es=e_to[t]
             if es:
                 valsA.append(float(ecA[P1_S:P1_E, es].sum(axis=1).mean()))
                 valsB.append(float(ecB[P1_S:P1_E, es].sum(axis=1).mean()))
             else:
-                valsA.append(0.0); valsB.append(0.0)
+                valsA.append(0.0)
+                valsB.append(0.0)
         # keep for overall L23
-        target_cur_A[ct]=np.array(valsA); target_cur_B[ct]=np.array(valsB)
+        target_cur_A[ct]=np.array(valsA)
+        target_cur_B[ct]=np.array(valsB)
     # Overall L23
     all_valsA=np.concatenate([v for v in target_cur_A.values()]) if target_cur_A else np.array([0])
     all_valsB=np.concatenate([v for v in target_cur_B.values()]) if target_cur_B else np.array([0])
@@ -224,7 +244,8 @@ if __name__=="__main__":
         cand="A_UNRESOLVED"
     print("candidate", cand)
     # Save
-    import pathlib, json
+    import pathlib
+    import json
     out=pathlib.Path("results/transition_a_decomposition.json")
     out.parent.mkdir(parents=True, exist_ok=True)
     with open(out,"w") as f:

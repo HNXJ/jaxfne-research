@@ -60,7 +60,7 @@ else:  # pragma: no cover
     oscillatory_agsdr_optax_transform = None  # type: ignore[assignment]
     state_dependent_agsdr_optax_transform = None  # type: ignore[assignment]
 
-from jomission.agsdr_theory import AdaptiveOscillatoryController, NestedOptimizer
+from jomission.agsdr_theory import NestedOptimizer
 from scripts import run_agsdr_p5_snn_benchmarks as p5
 from scripts import run_agsdr_p5c_mechanistic_identification as p5c
 
@@ -477,15 +477,27 @@ def build_hh_circuit_topology() -> dict[str, Any]:
     # E -> I (AMPA, rec=0): soma (0) -> soma (0)
     for e in range(HH_N_E):
         for i in range(HH_N_E, HH_N_CELLS):
-            pre_l.append(e); post_l.append(i); prec_l.append(0); postc_l.append(0); rec_l.append(0)
+            pre_l.append(e)
+            post_l.append(i)
+            prec_l.append(0)
+            postc_l.append(0)
+            rec_l.append(0)
     # I -> E (GABA, rec=1): soma (0) -> proximal apical (1)
     for i in range(HH_N_E, HH_N_CELLS):
         for e in range(HH_N_E):
-            pre_l.append(i); post_l.append(e); prec_l.append(0); postc_l.append(1); rec_l.append(1)
+            pre_l.append(i)
+            post_l.append(e)
+            prec_l.append(0)
+            postc_l.append(1)
+            rec_l.append(1)
     # E -> E recurrent (AMPA, rec=0): soma (0) -> distal apical (3)
     for e1 in range(HH_N_E):
         e2 = (e1 + 1) % HH_N_E
-        pre_l.append(e1); post_l.append(e2); prec_l.append(0); postc_l.append(3); rec_l.append(0)
+        pre_l.append(e1)
+        post_l.append(e2)
+        prec_l.append(0)
+        postc_l.append(3)
+        rec_l.append(0)
 
     # Extracellular electrode lead-field weights (1 / (4*pi*sigma*r)) for pyramidal compartments z=[0, 10, 20, 30] um
     # Electrode placed near distal apical tuft (z_e = 45 um, radial offset 25 um, sigma = 0.3 S/m)

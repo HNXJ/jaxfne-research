@@ -111,16 +111,48 @@ def _make_digits8x8_dataset(seed: int, n_train: int = 1000, n_test: int = 400) -
     rng = np.random.default_rng(int(seed) + 700)
     # 10 deterministic 8x8 stroke templates (0..9 stylized bitmaps)
     templates = np.zeros((10, 8, 8), dtype=np.float64)
-    templates[0, 1:7, 2] = 1.0; templates[0, 1:7, 5] = 1.0; templates[0, 1, 2:6] = 1.0; templates[0, 6, 2:6] = 1.0
-    templates[1, 1:7, 4] = 1.0; templates[1, 2, 3] = 1.0; templates[1, 6, 2:6] = 1.0
-    templates[2, 1, 2:6] = 1.0; templates[2, 1:4, 5] = 1.0; templates[2, 3, 2:6] = 1.0; templates[2, 3:7, 2] = 1.0; templates[2, 6, 2:6] = 1.0
-    templates[3, 1, 2:6] = 1.0; templates[3, 3, 2:6] = 1.0; templates[3, 6, 2:6] = 1.0; templates[3, 1:7, 5] = 1.0
-    templates[4, 1:4, 2] = 1.0; templates[4, 3, 2:6] = 1.0; templates[4, 1:7, 5] = 1.0
-    templates[5, 1, 2:6] = 1.0; templates[5, 1:4, 2] = 1.0; templates[5, 3, 2:6] = 1.0; templates[5, 3:7, 5] = 1.0; templates[5, 6, 2:6] = 1.0
-    templates[6, 1:7, 2] = 1.0; templates[6, 1, 2:6] = 1.0; templates[6, 3, 2:6] = 1.0; templates[6, 3:7, 5] = 1.0; templates[6, 6, 2:6] = 1.0
-    templates[7, 1, 2:6] = 1.0; templates[7, 1:7, 5] = 1.0; templates[7, 4, 4] = 1.0
-    templates[8, 1:7, 2] = 1.0; templates[8, 1:7, 5] = 1.0; templates[8, 1, 2:6] = 1.0; templates[8, 3, 2:6] = 1.0; templates[8, 6, 2:6] = 1.0
-    templates[9, 1:4, 2] = 1.0; templates[9, 1:7, 5] = 1.0; templates[9, 1, 2:6] = 1.0; templates[9, 3, 2:6] = 1.0; templates[9, 6, 2:6] = 1.0
+    templates[0, 1:7, 2] = 1.0
+    templates[0, 1:7, 5] = 1.0
+    templates[0, 1, 2:6] = 1.0
+    templates[0, 6, 2:6] = 1.0
+    templates[1, 1:7, 4] = 1.0
+    templates[1, 2, 3] = 1.0
+    templates[1, 6, 2:6] = 1.0
+    templates[2, 1, 2:6] = 1.0
+    templates[2, 1:4, 5] = 1.0
+    templates[2, 3, 2:6] = 1.0
+    templates[2, 3:7, 2] = 1.0
+    templates[2, 6, 2:6] = 1.0
+    templates[3, 1, 2:6] = 1.0
+    templates[3, 3, 2:6] = 1.0
+    templates[3, 6, 2:6] = 1.0
+    templates[3, 1:7, 5] = 1.0
+    templates[4, 1:4, 2] = 1.0
+    templates[4, 3, 2:6] = 1.0
+    templates[4, 1:7, 5] = 1.0
+    templates[5, 1, 2:6] = 1.0
+    templates[5, 1:4, 2] = 1.0
+    templates[5, 3, 2:6] = 1.0
+    templates[5, 3:7, 5] = 1.0
+    templates[5, 6, 2:6] = 1.0
+    templates[6, 1:7, 2] = 1.0
+    templates[6, 1, 2:6] = 1.0
+    templates[6, 3, 2:6] = 1.0
+    templates[6, 3:7, 5] = 1.0
+    templates[6, 6, 2:6] = 1.0
+    templates[7, 1, 2:6] = 1.0
+    templates[7, 1:7, 5] = 1.0
+    templates[7, 4, 4] = 1.0
+    templates[8, 1:7, 2] = 1.0
+    templates[8, 1:7, 5] = 1.0
+    templates[8, 1, 2:6] = 1.0
+    templates[8, 3, 2:6] = 1.0
+    templates[8, 6, 2:6] = 1.0
+    templates[9, 1:4, 2] = 1.0
+    templates[9, 1:7, 5] = 1.0
+    templates[9, 1, 2:6] = 1.0
+    templates[9, 3, 2:6] = 1.0
+    templates[9, 6, 2:6] = 1.0
 
     total = n_train + n_test
     y = rng.integers(0, 10, size=total)

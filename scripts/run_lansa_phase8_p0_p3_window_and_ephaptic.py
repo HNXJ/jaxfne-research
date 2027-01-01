@@ -193,9 +193,12 @@ def _eval_protocol_decoding(
         q90 = None if q_replay_bank is None else q_replay_bank[2 * i + 1]
         d0, f0, r0, er0, em0, dv0, qh0 = _run_trial(i, 0.0, 500000, q0)
         d9, f9, r9, er9, em9, dv9, qh9 = _run_trial(i, 90.0, 900000, q90)
-        dc_0_tr.append(d0); dc_90_tr.append(d9)
-        f1_0_tr.append(f0); f1_90_tr.append(f9)
-        X_tr.extend([r0, r9]); y_tr.extend([1.0, -1.0])
+        dc_0_tr.append(d0)
+        dc_90_tr.append(d9)
+        f1_0_tr.append(f0)
+        f1_90_tr.append(f9)
+        X_tr.extend([r0, r9])
+        y_tr.extend([1.0, -1.0])
         if record_q and qh0 is not None and qh9 is not None:
             q_bank_out.extend([qh0, qh9])
 
@@ -205,10 +208,15 @@ def _eval_protocol_decoding(
         q90 = None if q_replay_bank is None else q_replay_bank[2 * (n_per_class + idx_te) + 1]
         d0, f0, r0, er0, em0, dv0, qh0 = _run_trial(i, 0.0, 500000, q0)
         d9, f9, r9, er9, em9, dv9, qh9 = _run_trial(i, 90.0, 900000, q90)
-        dc_0_te.append(d0); dc_90_te.append(d9)
-        f1_0_te.append(f0); f1_90_te.append(f9)
-        X_te.extend([r0, r9]); y_te.extend([1.0, -1.0])
-        rates_all.extend([er0, er9]); e_rms_all.extend([em0, em9]); dv_rms_all.extend([dv0, dv9])
+        dc_0_te.append(d0)
+        dc_90_te.append(d9)
+        f1_0_te.append(f0)
+        f1_90_te.append(f9)
+        X_te.extend([r0, r9])
+        y_te.extend([1.0, -1.0])
+        rates_all.extend([er0, er9])
+        e_rms_all.extend([em0, em9])
+        dv_rms_all.extend([dv0, dv9])
         if record_q and qh0 is not None and qh9 is not None:
             q_bank_out.extend([qh0, qh9])
 

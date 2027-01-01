@@ -14,7 +14,7 @@ import numpy as np
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.patches import FancyBboxPatch, Circle
+from matplotlib.patches import Circle
 from scipy.signal import welch, csd
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -564,7 +564,6 @@ def make_s05_to_s10() -> None:
 # ===========================================================================
 def _compute_3seed_csd_9ch() -> tuple[np.ndarray, np.ndarray]:
     """Compute 3-seed cross-spectral density S_mean [150, 9, 9] (1..150 Hz) from t8_ref NPZs."""
-    import lansa_forward_lfp_route_a as ra
     S_list = []
     for s in (1, 2, 3):
         z = np.load(ROOT / f"results/laminar_e2/t8_ref_n4000_s{s}_T8.npz")
@@ -600,8 +599,6 @@ def make_s11_to_s16() -> None:
     import lansa_node0c_factorial as n0c_mod
     ep = load_json("results/lansa_nulls/forward_lfp_route_a/evidence_packet_data.json")
     n0c = load_json("results/lansa_nulls/node0c_factorial/summary.json")
-    adj = load_json("results/anatomy/lansa_v2_referee_adjudication.json")
-    yd = load_json("docs/laminar_motif/data/lansa_lfp_Y.json")
     depths = np.asarray(ep["depths"], dtype=float)
     freqs = np.asarray(ep["freqs_hz"], dtype=float)
     m_sl = (freqs >= 4) & (freqs <= 100)
@@ -666,7 +663,6 @@ def make_s11_to_s16() -> None:
 
     # D: Transmembrane return current conservation vs LFP
     axD = axes[1, 1]
-    z_sub = np.linspace(-0.6, 0.4, 21)
     axD.plot(P_pia[:, m_ab].mean(axis=1), depths, color=C_RED, lw=1.5, label="LFP (0 μm pia)")
     axD.plot(P_gt[:, m_ab].mean(axis=1), depths, color=C_LFP, lw=1.5, label="LFP (200 μm)")
     axD.plot(P_uni[:, m_ab].mean(axis=1), depths, color="#78909c", lw=1.5, label="LFP (unipolar ∞)")
@@ -844,7 +840,6 @@ def make_s11_to_s16() -> None:
     panel_lbl(axes[1, 0], "C")
 
     # D: Secondary cohort comparison (45 runs)
-    sec = n0c["secondary_o38s"]["r_ab_mean_15_cells"] if "r_ab_mean_15_cells" in n0c.get("secondary_o38s", {}) else None
     max_ref = n0c["central_falsifier"]["admissible_dendritic_324"]["max_r_ab_by_reference"]
     axes[1, 1].bar([0, 1, 2], [max_ref["unipolar_inf"], max_ref["ref_guide_tube_200um"], max_ref["ref_pia_0um"]],
                    color=["#78909c", C_LFP, C_RED], width=0.5)
@@ -961,46 +956,56 @@ def make_s17_to_s21() -> None:
     fig.subplots_adjust(hspace=0.58, wspace=0.54, top=0.86)
     # Q1: decoupling
     axes[0, 0].bar([0, 1], [q["Q1_decoupling"]["max_abs_Vs_diff_mV"], q["Q1_decoupling"]["max_abs_Vd_diff_mV"]], color=[C_EXC, C_LFP])
-    axes[0, 0].set_xticks([0, 1]); axes[0, 0].set_xticklabels(["ΔV_s", "ΔV_d"])
+    axes[0, 0].set_xticks([0, 1])
+    axes[0, 0].set_xticklabels(["ΔV_s", "ΔV_d"])
     axes[0, 0].set_title("Q1: g_c=0 decouple (0.0)", fontsize=7.0)
     # Q2: isopotential O(1/g_c)
     q2s = q["Q2_isopotential_reduction"]["sweep"]
     axes[0, 1].loglog([r["g_c_nS"] for r in q2s], [r["max_abs_Vs_minus_Vd_mV"] for r in q2s], "o-", color=C_LFP)
-    axes[0, 1].set_xlabel("g_c (nS)"); axes[0, 1].set_ylabel("|V_s−V_d| (mV)")
+    axes[0, 1].set_xlabel("g_c (nS)")
+    axes[0, 1].set_ylabel("|V_s−V_d| (mV)")
     axes[0, 1].set_title("Q2: O(1/g_c) reduction", fontsize=7.0)
     # Q3: passive impedance Z(omega)
     q3t = q["Q3_passive_impedance"]["freq_table_dt025"]
     axes[0, 2].loglog([r["freq_hz"] for r in q3t], [r["Z_ds_ana_abs"] for r in q3t], "-", color="#111111", label="Ana")
     axes[0, 2].loglog([r["freq_hz"] for r in q3t], [r["Z_ds_sim_abs"] for r in q3t], "o", ms=3, color=C_EXC, label="Sim")
-    axes[0, 2].set_xlabel("Freq (Hz)"); axes[0, 2].set_title("Q3: Z(ω) match", fontsize=7.0)
+    axes[0, 2].set_xlabel("Freq (Hz)")
+    axes[0, 2].set_title("Q3: Z(ω) match", fontsize=7.0)
     axes[0, 2].legend(frameon=False, fontsize=5.2)
     # Q4: current conservation
     axes[0, 3].bar([0], [max(q["Q4_current_conservation"]["max_kirchhoff_err_pA"], 1e-12)], color=C_SST)
-    axes[0, 3].set_yscale("log"); axes[0, 3].set_ylim(1e-13, 1e-8)
-    axes[0, 3].set_xticks([0]); axes[0, 3].set_xticklabels(["Max |ΣI_m|"])
+    axes[0, 3].set_yscale("log")
+    axes[0, 3].set_ylim(1e-13, 1e-8)
+    axes[0, 3].set_xticks([0])
+    axes[0, 3].set_xticklabels(["Max |ΣI_m|"])
     axes[0, 3].set_title(f"Q4: Kirchhoff ({q['Q4_current_conservation']['max_kirchhoff_err_pA']:.1e})", fontsize=6.8)
     # Q5: dt convergence
     q5c = q["Q5_dt_convergence_and_covariance"]["convergence"]
     axes[1, 0].loglog([r["dt_ms"] for r in q5c], [r["rmse_Vs_mV"] for r in q5c], "o-", color=C_EXC, label="V_s")
     axes[1, 0].loglog([r["dt_ms"] for r in q5c], [r["rmse_Vd_mV"] for r in q5c], "s-", color=C_LFP, label="V_d")
-    axes[1, 0].set_xlabel("Δt (ms)"); axes[1, 0].set_title("Q5: Δt convergence", fontsize=7.0)
+    axes[1, 0].set_xlabel("Δt (ms)")
+    axes[1, 0].set_title("Q5: Δt convergence", fontsize=7.0)
     axes[1, 0].legend(frameon=False, fontsize=5.2)
     # Q6: f-I curve vs point-neuron reduction
     q6f = q["Q6_jaxfne_point_reduction"]["fi_table"]
     axes[1, 1].plot([r["I_pA"] for r in q6f], [r["jaxfne_1comp_hz"] for r in q6f], "-", color="#111111", label="1-comp")
     axes[1, 1].plot([r["I_pA"] for r in q6f], [r["adex2comp_iso_hz"] for r in q6f], "o", ms=3, color=C_EXC, label="Iso 2c")
     axes[1, 1].plot([r["I_pA"] for r in q6f], [r["adex2comp_gc10_hz"] for r in q6f], "^--", ms=3, color=C_LFP, label="g_c=10")
-    axes[1, 1].set_xlabel("I_ext (pA)"); axes[1, 1].set_title("Q6: f–I reduction", fontsize=7.0)
+    axes[1, 1].set_xlabel("I_ext (pA)")
+    axes[1, 1].set_title("Q6: f–I reduction", fontsize=7.0)
     axes[1, 1].legend(frameon=False, fontsize=5.0)
     # Q7: targeting positive control
     q7 = q["Q7_targeting_positive_control"]
     axes[1, 2].bar([0, 1], [q7["gc_5_nS"]["max_abs_Vs_diff_mV"], q7["gc_10_nS"]["max_abs_Vs_diff_mV"]], color=C_SST)
-    axes[1, 2].set_xticks([0, 1]); axes[1, 2].set_xticklabels(["g_c=5", "g_c=10"])
-    axes[1, 2].set_ylabel("ΔV_s (mV)"); axes[1, 2].set_title("Q7: SST pos. ctrl", fontsize=7.0)
+    axes[1, 2].set_xticks([0, 1])
+    axes[1, 2].set_xticklabels(["g_c=5", "g_c=10"])
+    axes[1, 2].set_ylabel("ΔV_s (mV)")
+    axes[1, 2].set_title("Q7: SST pos. ctrl", fontsize=7.0)
     # Q8: targeting negative control
     axes[1, 3].bar([0, 1], [q["Q8_targeting_negative_control"]["max_abs_Vs_diff_dend_sst_vs_no_sst_mV"],
                            abs(q["Q8_targeting_negative_control"]["mean_Vd_diff_mV"])], color=["#78909c", C_LFP])
-    axes[1, 3].set_xticks([0, 1]); axes[1, 3].set_xticklabels(["ΔV_s (0)", "|ΔV_d|"])
+    axes[1, 3].set_xticks([0, 1])
+    axes[1, 3].set_xticklabels(["ΔV_s (0)", "|ΔV_d|"])
     axes[1, 3].set_title("Q8: g_c=0 neg. ctrl", fontsize=7.0)
     fig.suptitle("Supplementary Fig. S17 (Single-Neuron Qualification): Eight biophysical controls (Q1–Q8)", fontsize=8.4, fontweight="bold")
     savefig(fig, "figS17_single_neuron_biophysical_controls_q1_q8.png")
@@ -1018,14 +1023,16 @@ def make_s17_to_s21() -> None:
         for row in arr:
             axes[0, 0].plot(f_m, row, color=col, lw=0.5, alpha=0.25)
         axes[0, 0].plot(f_m, arr.mean(axis=0), "o-", color=col, ms=3, lw=1.5, label=lbl)
-    axes[0, 0].set_xlabel("Freq (Hz)"); axes[0, 0].set_ylabel("|G_{L4→L2/3}(f)|")
+    axes[0, 0].set_xlabel("Freq (Hz)")
+    axes[0, 0].set_ylabel("|G_{L4→L2/3}(f)|")
     axes[0, 0].set_title("Feedforward transfer (8 seeds + mean)")
     axes[0, 0].legend(frameon=False, fontsize=5.8)
     panel_lbl(axes[0, 0], "A")
 
     for arr, col, lbl in [(g_sm_d, "#607d8b", "Dendritic FF"), (g_sm_s, C_LFP, "Somatic FF")]:
         axes[0, 1].plot(f_s, arr.mean(axis=0), "s-", color=col, ms=3, lw=1.4, label=lbl)
-    axes[0, 1].set_xlabel("Freq (Hz)"); axes[0, 1].set_ylabel("|G_{L2/3→L4}(f)|")
+    axes[0, 1].set_xlabel("Freq (Hz)")
+    axes[0, 1].set_ylabel("|G_{L2/3→L4}(f)|")
     axes[0, 1].set_title("Reverse transfer |G_{L2/3→L4}(f)|")
     axes[0, 1].legend(frameon=False, fontsize=5.8)
     panel_lbl(axes[0, 1], "B")
@@ -1034,7 +1041,8 @@ def make_s17_to_s21() -> None:
     for a0, a1 in zip(p1["A0_abs_G_MS_gm"], p1["A1_abs_G_MS_gm"]):
         axes[1, 0].plot([0, 1], [a0, a1], "o-", color="#90a4ae", ms=3, lw=0.8)
     axes[1, 0].plot([0, 1], [np.mean(p1["A0_abs_G_MS_gm"]), np.mean(p1["A1_abs_G_MS_gm"])], "s-", color=C_EXC, ms=5, lw=1.8)
-    axes[1, 0].set_xticks([0, 1]); axes[1, 0].set_xticklabels(["Dend. FF", "Somatic FF"])
+    axes[1, 0].set_xticks([0, 1])
+    axes[1, 0].set_xticklabels(["Dend. FF", "Somatic FF"])
     axes[1, 0].set_ylabel("γ-band |G_{M→S}|")
     axes[1, 0].set_title("Paired 4.98× γ gain (p=0.0156)")
     panel_lbl(axes[1, 0], "C")
@@ -1043,7 +1051,8 @@ def make_s17_to_s21() -> None:
         axes[1, 1].plot([0, 1], [a0, a1], "o-", color="#90a4ae", ms=3, lw=0.8)
     axes[1, 1].plot([0, 1], [np.mean(p1["A0_DAI_G_gm"]), np.mean(p1["A1_DAI_G_gm"])], "s-", color=C_LFP, ms=5, lw=1.8)
     axes[1, 1].axhline(0, color="#263238", ls="--", lw=0.7)
-    axes[1, 1].set_xticks([0, 1]); axes[1, 1].set_xticklabels(["Dend. FF", "Somatic FF"])
+    axes[1, 1].set_xticks([0, 1])
+    axes[1, 1].set_xticklabels(["Dend. FF", "Somatic FF"])
     axes[1, 1].set_ylabel("DAI_{M→S, γ}")
     axes[1, 1].set_title("Directional asymmetry Δ = +0.992")
     panel_lbl(axes[1, 1], "D")
@@ -1066,7 +1075,8 @@ def make_s17_to_s21() -> None:
     axes[0, 0].fill_between(fs_v, g_sm_fb_dend.mean(axis=0) - g_sm_fb_dend.std(axis=0, ddof=1)/np.sqrt(8),
                             g_sm_fb_dend.mean(axis=0) + g_sm_fb_dend.std(axis=0, ddof=1)/np.sqrt(8), color="#6a1b9a", alpha=0.18)
     axes[0, 0].plot(fs_v, g_sm_fb_soma.mean(axis=0), "s--", color=C_LFP, ms=3, label="Somatic FB")
-    axes[0, 0].set_xlabel("Freq (Hz)"); axes[0, 0].set_ylabel("|G_{L2/3→L4}(f)|")
+    axes[0, 0].set_xlabel("Freq (Hz)")
+    axes[0, 0].set_ylabel("|G_{L2/3→L4}(f)|")
     axes[0, 0].set_title("Feedback transfer (n=8 seeds)")
     axes[0, 0].legend(frameon=False, fontsize=5.8)
     panel_lbl(axes[0, 0], "A")
@@ -1075,7 +1085,8 @@ def make_s17_to_s21() -> None:
     for a0, a1 in zip(p2b["A0_Bsoma_C0_DAI_SM_ab"], p2b["A0_B0_C0_DAI_SM_ab"]):
         axes[0, 1].plot([0, 1], [a0, a1], "o-", color="#90a4ae", ms=3, lw=0.8)
     axes[0, 1].plot([0, 1], [np.mean(p2b["A0_Bsoma_C0_DAI_SM_ab"]), np.mean(p2b["A0_B0_C0_DAI_SM_ab"])], "s-", color="#6a1b9a", ms=5, lw=1.8)
-    axes[0, 1].set_xticks([0, 1]); axes[0, 1].set_xticklabels(["Soma FB", "Dend. FB"])
+    axes[0, 1].set_xticks([0, 1])
+    axes[0, 1].set_xticklabels(["Soma FB", "Dend. FB"])
     axes[0, 1].set_ylabel("DAI_{S→M, αβ}")
     axes[0, 1].set_title("α/β FB attenuation (p=0.0234)")
     panel_lbl(axes[0, 1], "B")
@@ -1091,7 +1102,8 @@ def make_s17_to_s21() -> None:
     axes[1, 1].bar([0, 1], [np.mean(p2b["M_AMPA_soma_A0_Bdend"]) * 1e-3, np.mean(p2b["M_AMPA_soma_A0_Bsoma"]) * 1e-3],
                    color=[C_EXC, C_LFP], width=0.5)
     axes[1, 1].axhline(0, color="#111111", lw=0.7)
-    axes[1, 1].set_xticks([0, 1]); axes[1, 1].set_xticklabels(["Dend. FB", "Soma FB"])
+    axes[1, 1].set_xticks([0, 1])
+    axes[1, 1].set_xticklabels(["Dend. FB", "Soma FB"])
     axes[1, 1].set_ylabel("L4 AMPA current (nA/Hz)")
     axes[1, 1].set_title("L4 dendritic (+792) vs somatic (−77)")
     panel_lbl(axes[1, 1], "D")
@@ -1110,7 +1122,8 @@ def make_s17_to_s21() -> None:
     g_c0, g_c1 = np.asarray(g_c0), np.asarray(g_c1)
     axes[0, 0].plot(fm_v, g_c0.mean(axis=0), "o-", color="#607d8b", ms=3, label="Baseline SST")
     axes[0, 0].plot(fm_v, g_c1.mean(axis=0), "s--", color=C_SST, ms=3, label="+700 pA SST")
-    axes[0, 0].set_xlabel("Freq (Hz)"); axes[0, 0].set_ylabel("|G_{L4→L2/3}(f)|")
+    axes[0, 0].set_xlabel("Freq (Hz)")
+    axes[0, 0].set_ylabel("|G_{L4→L2/3}(f)|")
     axes[0, 0].set_title("SST activation does not shield γ (n=8)")
     axes[0, 0].legend(frameon=False, fontsize=5.8)
     panel_lbl(axes[0, 0], "A")
@@ -1121,7 +1134,8 @@ def make_s17_to_s21() -> None:
     axes[0, 1].bar([0, 1], [r_a0.mean(), r_a1.mean()], yerr=[r_a0.std(ddof=1)/np.sqrt(8), r_a1.std(ddof=1)/np.sqrt(8)],
                    color=["#78909c", C_SST], width=0.5, capsize=3)
     axes[0, 1].axhline(1.0, color="#111111", ls="--", lw=0.7)
-    axes[0, 1].set_xticks([0, 1]); axes[0, 1].set_xticklabels(["Dend. FF", "Soma FF"])
+    axes[0, 1].set_xticks([0, 1])
+    axes[0, 1].set_xticklabels(["Dend. FF", "Soma FF"])
     axes[0, 1].set_ylabel("γ retention ratio (C1/C0)")
     axes[0, 1].set_title("Observed null (p_Holm = 1.0)")
     panel_lbl(axes[0, 1], "B")
@@ -1133,7 +1147,8 @@ def make_s17_to_s21() -> None:
     axes[1, 0].plot(f_an, np.full_like(f_an, g0), "--", color="#78909c", label="g_eff,0 = 10 nS")
     axes[1, 0].plot(f_an, om * cd, "-", color=C_LFP, label="ωC_d (100 pF)")
     axes[1, 0].axhline(dg, color=C_SST, ls=":", label="Δg_SST = 12.82 nS")
-    axes[1, 0].set_xlabel("Freq (Hz)"); axes[1, 0].set_ylabel("Admittance (nS)")
+    axes[1, 0].set_xlabel("Freq (Hz)")
+    axes[1, 0].set_ylabel("Admittance (nS)")
     axes[1, 0].set_title("Analytical: capacitive susceptance")
     axes[1, 0].legend(frameon=False, fontsize=5.3)
     panel_lbl(axes[1, 0], "C")
@@ -1143,7 +1158,8 @@ def make_s17_to_s21() -> None:
         sh = 100.0 * (1.0 - np.sqrt(g0**2 + (om * cd_v)**2) / np.sqrt((g0 + dg)**2 + (om * cd_v)**2))
         axes[1, 1].plot(f_an, sh, color=col, ls=ls, label=f"C_d = {int(cd_v*1000)} pF")
     axes[1, 1].plot([20, 80], [38.36, 7.16], "o", color=C_SST, ms=4)
-    axes[1, 1].set_xlabel("Freq (Hz)"); axes[1, 1].set_ylabel("Shunting (%)")
+    axes[1, 1].set_xlabel("Freq (Hz)")
+    axes[1, 1].set_ylabel("Shunting (%)")
     axes[1, 1].set_title("Analytical: 38.4% (20 Hz) vs 7.2% (80 Hz)")
     axes[1, 1].legend(frameon=False, fontsize=5.5)
     panel_lbl(axes[1, 1], "D")
@@ -1177,7 +1193,8 @@ def make_s17_to_s21() -> None:
     axes[1, 0].bar(x4, s_sh, color=C_EXC, label="L2/3")
     axes[1, 0].bar(x4, m_sh, bottom=s_sh, color="#607d8b", label="L4")
     axes[1, 0].bar(x4, d_sh, bottom=np.array(s_sh) + np.array(m_sh), color=C_LFP, label="L5/6")
-    axes[1, 0].set_xticks(x4); axes[1, 0].set_xticklabels(["Dend\nFF/FB", "Dend FF\nSoma FB", "Soma FF\nDend FB", "Soma\nFF/FB"], fontsize=5.7)
+    axes[1, 0].set_xticks(x4)
+    axes[1, 0].set_xticklabels(["Dend\nFF/FB", "Dend FF\nSoma FB", "Soma FF\nDend FB", "Soma\nFF/FB"], fontsize=5.7)
     axes[1, 0].set_ylabel("200 μm LFP α/β share (%)")
     axes[1, 0].set_title("Superficial L2/3 dominates (53–86%)")
     axes[1, 0].legend(frameon=False, fontsize=5.4, ncol=3, loc="upper right")
@@ -1187,7 +1204,8 @@ def make_s17_to_s21() -> None:
     zpks = [sr["part_b_lfp_12ch_ab_decomposition"]["ref_guide_tube_200um"][a]["z_pk_mm"]["D"] for a in arms4]
     axes[1, 1].bar(x4, zpks, color=C_LFP, width=0.5)
     axes[1, 1].axhline(0.30, color=C_EMP, ls="--", lw=0.8, label="Empirical +0.30 mm")
-    axes[1, 1].set_xticks(x4); axes[1, 1].set_xticklabels(["A0B0", "A0Bs", "A1B0", "A1Bs"], fontsize=6.0)
+    axes[1, 1].set_xticks(x4)
+    axes[1, 1].set_xticklabels(["A0B0", "A0Bs", "A1B0", "A1Bs"], fontsize=6.0)
     axes[1, 1].set_ylabel("L5/6 peak depth (mm)")
     axes[1, 1].set_title("Deep unit peaks at +0.10 mm, not +0.30")
     axes[1, 1].legend(frameon=False, fontsize=5.5)
@@ -1203,7 +1221,6 @@ def make_s22_to_s26() -> None:
     t4 = load_json("results/anatomy/lansa_t4_coherence_and_asymmetry.json")
     hb = load_json("results/anatomy/lansa_hierarchy_and_t4_bounds.json")
     het = load_json("results/anatomy/lansa_heterogeneity_and_coherence.json")
-    idn = load_json("results/anatomy/lansa_identifiability_and_constraints.json")
     ni = load_json("results/anatomy/lansa_noise_and_identifiability.json")
     ten = load_json("results/anatomy/macaque_population_tensor.json")
     yd = load_json("docs/laminar_motif/data/lansa_lfp_Y.json")
@@ -1234,17 +1251,22 @@ def make_s22_to_s26() -> None:
     # B: 66-point 1D point-dipole grid (z_snk x gamma_S/D)
     z_grid = np.linspace(0.10, 0.40, 11)
     g_grid = np.linspace(0.0, 0.50, 6)
-    phi_s = phi_dist(depths, z_snk=-0.40, L_ap=0.20)**2; phi_s /= phi_s.max()
+    phi_s = phi_dist(depths, z_snk=-0.40, L_ap=0.20)**2
+    phi_s /= phi_s.max()
     r_mat = np.zeros((len(z_grid), len(g_grid)))
     for zi, zs in enumerate(z_grid):
-        phi_d = phi_dist(depths, z_snk=zs, L_ap=0.30)**2; phi_d /= phi_d.max()
+        phi_d = phi_dist(depths, z_snk=zs, L_ap=0.30)**2
+        phi_d /= phi_d.max()
         for gi, gsd in enumerate(g_grid):
             p = gsd * phi_s + phi_d
             r_mat[zi, gi] = np.corrcoef(p, proto_ab)[0, 1]
     im_g = axes[0, 1].imshow(r_mat, aspect="auto", cmap="viridis", vmin=0.2, vmax=0.75)
-    axes[0, 1].set_xticks(range(len(g_grid))); axes[0, 1].set_xticklabels([f"{g:.1f}" for g in g_grid])
-    axes[0, 1].set_yticks(range(0, len(z_grid), 2)); axes[0, 1].set_yticklabels([f"{z_grid[i]:.2f}" for i in range(0, len(z_grid), 2)])
-    axes[0, 1].set_xlabel("Power ratio γ_{S/D}"); axes[0, 1].set_ylabel("Sink depth z_snk (mm)")
+    axes[0, 1].set_xticks(range(len(g_grid)))
+    axes[0, 1].set_xticklabels([f"{g:.1f}" for g in g_grid])
+    axes[0, 1].set_yticks(range(0, len(z_grid), 2))
+    axes[0, 1].set_yticklabels([f"{z_grid[i]:.2f}" for i in range(0, len(z_grid), 2)])
+    axes[0, 1].set_xlabel("Power ratio γ_{S/D}")
+    axes[0, 1].set_ylabel("Sink depth z_snk (mm)")
     axes[0, 1].set_title("66-point dipole grid (r_αβ)")
     fig.colorbar(im_g, ax=axes[0, 1], fraction=0.046, pad=0.03)
     panel_lbl(axes[0, 1], "B")
@@ -1252,17 +1274,17 @@ def make_s22_to_s26() -> None:
     # C: Sink depth profiles vs PROTO
     axes[1, 0].plot(proto_ab, depths, color=C_EMP, lw=1.7, label="PROTO")
     for zs, col, ls in [(0.15, C_PROXY, ":"), (0.25, C_LFP, "--"), (0.30, C_SST, "-"), (0.35, C_RED, "-.")]:
-        p = phi_dist(depths, z_snk=zs, L_ap=0.30)**2; p /= p.max()
+        p = phi_dist(depths, z_snk=zs, L_ap=0.30)**2
+        p /= p.max()
         axes[1, 0].plot(p, depths, color=col, ls=ls, label=f"z_snk={zs:.2f}")
     axes[1, 0].invert_yaxis()
-    axes[1, 0].set_xlabel("Norm. α/β power"); axes[1, 0].set_ylabel("Depth rel. L4 (mm)")
+    axes[1, 0].set_xlabel("Norm. α/β power")
+    axes[1, 0].set_ylabel("Depth rel. L4 (mm)")
     axes[1, 0].set_title("Effect of deep sink position")
     axes[1, 0].legend(frameon=False, fontsize=5.5, loc="upper left")
     panel_lbl(axes[1, 0], "C")
 
     # D: Quadrupolar split-sink perturbation sweep
-    qs = ni["exact_vs_illconditioned"]
-    q_sw = load_json("results/anatomy/lansa_noise_and_identifiability.json")
     # Compute split-sink contrast sweep directly from exact formula
     dzs = np.linspace(0.0, 0.12, 13)
     lfp_diff, csd_diff = [], []
@@ -1278,7 +1300,8 @@ def make_s22_to_s26() -> None:
         csd_diff.append(100.0 * np.linalg.norm(cs_v - c0) / np.linalg.norm(c0))
     axes[1, 1].plot(dzs, lfp_diff, "o-", color=C_LFP, ms=3, label="LFP rel. diff (%)")
     axes[1, 1].plot(dzs, csd_diff, "s-", color=C_CSD, ms=3, label="1D CSD rel. diff (%)")
-    axes[1, 1].set_xlabel("Split half-width Δz (mm)"); axes[1, 1].set_ylabel("Relative change (%)")
+    axes[1, 1].set_xlabel("Split half-width Δz (mm)")
+    axes[1, 1].set_ylabel("Relative change (%)")
     axes[1, 1].set_title("Split-sink: CSD 4.1× more sensitive")
     axes[1, 1].legend(frameon=False, fontsize=5.6)
     panel_lbl(axes[1, 1], "D")
@@ -1354,7 +1377,8 @@ def make_s22_to_s26() -> None:
     chc_vals = [ten["areas"][a]["mmc5_area_neuronal_composition"]["CHC"] * 100.0 for a in hier_areas if a in ten["areas"]]
     h_lbls = [a for a in hier_areas if a in ten["areas"]]
     axes[0, 0].bar(range(len(h_lbls)), chc_vals, color="#6a1b9a", width=0.6)
-    axes[0, 0].set_xticks(range(len(h_lbls))); axes[0, 0].set_xticklabels(h_lbls, rotation=35, ha="right", fontsize=5.8)
+    axes[0, 0].set_xticks(range(len(h_lbls)))
+    axes[0, 0].set_xticklabels(h_lbls, rotation=35, ha="right", fontsize=5.8)
     axes[0, 0].set_ylabel("Chandelier (CHC) %")
     axes[0, 0].set_title("Chen 2023: ~4× CHC gradient")
     panel_lbl(axes[0, 0], "A")
@@ -1363,7 +1387,8 @@ def make_s22_to_s26() -> None:
     axes[0, 1].plot([0, 1, 2], [0.25, 1.00, 2.00], "o--", color="#616161", label="Model ramp")
     axes[0, 1].plot([0, 1, 2], [1.688, 0.558, 1.584], "s-", color=C_PV, label="V1 (n=1)")
     axes[0, 1].plot([0, 1, 2], [1.498, 0.815, 1.227], "^-", color=C_SST, label="V4 (n=1)")
-    axes[0, 1].set_xticks([0, 1, 2]); axes[0, 1].set_xticklabels(["L2/3", "L4", "L5/6"])
+    axes[0, 1].set_xticks([0, 1, 2])
+    axes[0, 1].set_xticklabels(["L2/3", "L4", "L5/6"])
     axes[0, 1].set_ylabel("SST / PV ratio")
     axes[0, 1].set_title("Provisional n=1 laminar U-shape")
     axes[0, 1].legend(frameon=False, fontsize=5.6)
@@ -1417,7 +1442,8 @@ def make_s22_to_s26() -> None:
     s_csd = np.linalg.svd((-D2 @ K_lfp) @ Q, compute_uv=False)[:19]
     axes[0, 0].semilogy(range(1, 21), s_lfp / s_lfp[0], "o-", ms=2.8, color=C_LFP, label="LFP (κ=535.8)")
     axes[0, 0].semilogy(range(1, 20), s_csd / s_csd[0], "s-", ms=2.8, color=C_CSD, label="1D CSD (κ=14.9)")
-    axes[0, 0].set_xlabel("Mode index"); axes[0, 0].set_ylabel("σ_i / σ_1")
+    axes[0, 0].set_xlabel("Mode index")
+    axes[0, 0].set_ylabel("σ_i / σ_1")
     axes[0, 0].set_title("Matched-grid conditioning (36.1×)")
     axes[0, 0].legend(frameon=False, fontsize=5.8)
     panel_lbl(axes[0, 0], "A")
@@ -1432,7 +1458,8 @@ def make_s22_to_s26() -> None:
         imode = Q_sub @ vt_sub[mi]
         axes[0, 1].plot(imode / np.max(np.abs(imode)), z_sub, color=col, lw=1.0, label=lbl)
     axes[0, 1].invert_yaxis()
-    axes[0, 1].set_xlabel("Normalized silent I_m(z)"); axes[0, 1].set_ylabel("Depth (mm)")
+    axes[0, 1].set_xlabel("Normalized silent I_m(z)")
+    axes[0, 1].set_ylabel("Depth (mm)")
     axes[0, 1].set_title("Sub-grid silent modes (dim ker=19)")
     axes[0, 1].legend(frameon=False, fontsize=5.5)
     panel_lbl(axes[0, 1], "B")
@@ -1444,7 +1471,8 @@ def make_s22_to_s26() -> None:
     axes[1, 0].plot(lcs, [r["dpi_ratio_csd_over_lfp_whitened"] for r in ns], "s-", color=C_LFP, label="Whitened DPI (≤1)")
     axes[1, 0].axhline(1.0, color="#111111", ls="--", lw=0.7)
     axes[1, 0].axvline(0.2005, color="#78909c", ls=":", lw=0.8)
-    axes[1, 0].set_xlabel("Noise corr. length ℓ_c (mm)"); axes[1, 0].set_ylabel("SNR_CSD / SNR_LFP")
+    axes[1, 0].set_xlabel("Noise corr. length ℓ_c (mm)")
+    axes[1, 0].set_ylabel("SNR_CSD / SNR_LFP")
     axes[1, 0].set_title("DPI bound & ℓ_c* = 0.2005 mm")
     axes[1, 0].legend(frameon=False, fontsize=5.6)
     panel_lbl(axes[1, 0], "C")
@@ -1453,8 +1481,10 @@ def make_s22_to_s26() -> None:
     stages = ["Full dipole\ngrid", "LFP match\n(r ≥ 0.60)", "Phys. coh.\n(|ξ| ≤ 0.40)"]
     cnts = [1512, 24, 4]
     bars = axes[1, 1].bar([0, 1, 2], cnts, color=["#90a4ae", C_LFP, C_SST], width=0.5)
-    axes[1, 1].set_yscale("log"); axes[1, 1].set_ylim(1, 4000)
-    axes[1, 1].set_xticks([0, 1, 2]); axes[1, 1].set_xticklabels(stages, fontsize=6.0)
+    axes[1, 1].set_yscale("log")
+    axes[1, 1].set_ylim(1, 4000)
+    axes[1, 1].set_xticks([0, 1, 2])
+    axes[1, 1].set_xticklabels(stages, fontsize=6.0)
     axes[1, 1].set_ylabel("Admissible configs (log)")
     axes[1, 1].set_title("Joint constraint funnel (1,512 → 4)")
     for b, v in zip(bars, cnts):

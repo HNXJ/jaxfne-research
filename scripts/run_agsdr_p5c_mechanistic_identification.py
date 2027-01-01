@@ -126,18 +126,34 @@ def build_ping_network_spec(seed: int, n_e: int = 80, n_i: int = 20, dt_ms: floa
 
     for i in range(n_e):
         for j in rng.choice(np.arange(n_e, n_tot), size=max(1, int(0.60 * n_i)), replace=False):
-            pre_list.append(i); post_list.append(int(j)); w_list.append(2.8); rec_list.append(0); del_list.append(6)
+            pre_list.append(i)
+            post_list.append(int(j))
+            w_list.append(2.8)
+            rec_list.append(0)
+            del_list.append(6)
     for i in range(n_e, n_tot):
         for j in rng.choice(np.arange(0, n_e), size=max(1, int(0.60 * n_e)), replace=False):
-            pre_list.append(i); post_list.append(int(j)); w_list.append(3.8); rec_list.append(1); del_list.append(8)
+            pre_list.append(i)
+            post_list.append(int(j))
+            w_list.append(3.8)
+            rec_list.append(1)
+            del_list.append(8)
     for i in range(n_e, n_tot):
         pool = [j for j in range(n_e, n_tot) if j != i]
         for j in rng.choice(pool, size=max(1, int(0.30 * len(pool))), replace=False):
-            pre_list.append(i); post_list.append(int(j)); w_list.append(1.2); rec_list.append(1); del_list.append(6)
+            pre_list.append(i)
+            post_list.append(int(j))
+            w_list.append(1.2)
+            rec_list.append(1)
+            del_list.append(6)
     for i in range(n_e):
         pool = [j for j in range(n_e) if j != i]
         for j in rng.choice(pool, size=max(1, int(0.10 * len(pool))), replace=False):
-            pre_list.append(i); post_list.append(int(j)); w_list.append(0.35); rec_list.append(0); del_list.append(6)
+            pre_list.append(i)
+            post_list.append(int(j))
+            w_list.append(0.35)
+            rec_list.append(0)
+            del_list.append(6)
 
     i_ext = np.zeros((n_steps, n_tot), dtype=np.float32)
     i_ext[:, :n_e] = (510.0 + rng.normal(0.0, 30.0, size=(n_steps, n_e))).astype(np.float32)
@@ -873,10 +889,12 @@ def _plot_p5c(receipt: dict[str, Any]) -> None:
     mlp_s = [receipt["tasks"]["optax_mlp"]["arms"][a]["acc_sem"] for a in arms]
     ax.bar(x - w / 2, snn_m, width=w, yerr=snn_s, capsize=2, color="#ff7f0e", alpha=0.85, label="LIF SNN (10% sparse)")
     ax.bar(x + w / 2, mlp_m, width=w, yerr=mlp_s, capsize=2, color="#2ca02c", alpha=0.85, label="Optax MLP (non-sat)")
-    ax.set_xticks(x); ax.set_xticklabels(short, fontsize=8)
+    ax.set_xticks(x)
+    ax.set_xticklabels(short, fontsize=8)
     ax.set_ylabel("Held-Out Test Accuracy")
     ax.set_title("(A) 9-Arm Competitive & Mechanistic Accuracy (n=12; * ex-post)")
-    ax.legend(frameon=False, fontsize=8.5); ax.grid(axis="y", alpha=0.25)
+    ax.legend(frameon=False, fontsize=8.5)
+    ax.grid(axis="y", alpha=0.25)
 
     # Panel B: Co-primary Family A paired 95% & 90% CIs vs +/- delta_eq
     ax = axes[0, 1]
@@ -894,10 +912,12 @@ def _plot_p5c(receipt: dict[str, Any]) -> None:
         ax.plot(r["mean_diff"], i, "ko", ms=5)
     ax.axvline(0.0, color="black", ls="--", lw=1.0)
     ax.axvspan(-0.015, 0.015, color="#ff7f0e", alpha=0.08, label="SNN $\\pm\\Delta_{eq}$ (1.5 pp)")
-    ax.set_yticks(ys); ax.set_yticklabels(labels, fontsize=8.5)
+    ax.set_yticks(ys)
+    ax.set_yticklabels(labels, fontsize=8.5)
     ax.set_xlabel("Paired Accuracy Difference (95% blue, 90% TOST red)")
     ax.set_title("(B) Family A Co-Primary Contrasts (IUT + TOST)")
-    ax.legend(frameon=False, fontsize=8); ax.grid(axis="x", alpha=0.25)
+    ax.legend(frameon=False, fontsize=8)
+    ax.grid(axis="x", alpha=0.25)
 
     # Panel C: Reciprocal Adaptation M6 - M7 under P1 & P2
     ax = axes[1, 0]
@@ -912,7 +932,8 @@ def _plot_p5c(receipt: dict[str, Any]) -> None:
         ax.plot([r["ci95_low"], r["ci95_high"]], [i, i], color="#9467bd", lw=2.4)
         ax.plot(r["mean_diff"], i, "ko", ms=5)
     ax.axvline(0.0, color="black", ls="--", lw=1.0)
-    ax.set_yticks(np.arange(len(r_labels))); ax.set_yticklabels(r_labels, fontsize=8.5)
+    ax.set_yticks(np.arange(len(r_labels)))
+    ax.set_yticklabels(r_labels, fontsize=8.5)
     ax.set_xlabel("Paired Accuracy Difference (M6 Live - M7 Replay)")
     ax.set_title("(C) Reciprocal Adaptation Under Perturbations P1/P2")
     ax.grid(axis="x", alpha=0.25)
@@ -926,10 +947,12 @@ def _plot_p5c(receipt: dict[str, Any]) -> None:
     t_adex = [receipt["tasks"]["lif_snn"]["arms"][a]["efficiency"]["t_adex_s"] for a in eff_arms]
     ax.bar(ex, t_opt, width=0.5, color="#17becf", label="Optimizer + Task Time (s)")
     ax.bar(ex, t_adex, width=0.5, bottom=t_opt, color="#d62728", alpha=0.8, label="JaxFNE 0.5.17 AdEx Overhead (s)")
-    ax.set_xticks(ex); ax.set_xticklabels(eff_lbl, fontsize=8.5)
+    ax.set_xticks(ex)
+    ax.set_xticklabels(eff_lbl, fontsize=8.5)
     ax.set_ylabel("Mean Wall Time per Run (s)")
     ax.set_title("(D) Total-Cost Efficiency (SNN Task: Optimizer + AdEx)")
-    ax.legend(frameon=False, fontsize=8.5); ax.grid(axis="y", alpha=0.25)
+    ax.legend(frameon=False, fontsize=8.5)
+    ax.grid(axis="y", alpha=0.25)
 
     fig.tight_layout()
     OUT_FIG.parent.mkdir(parents=True, exist_ok=True)

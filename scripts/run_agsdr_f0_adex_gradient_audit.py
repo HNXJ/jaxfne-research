@@ -19,7 +19,6 @@ from __future__ import annotations
 
 import json
 import math
-import sys
 import time
 from pathlib import Path
 from typing import Any
@@ -89,21 +88,41 @@ def _build_base_connectivity(seed: int) -> dict[str, Any]:
     for i in range(N_E):
         targets = rng.choice(np.arange(N_E, N_TOT), size=max(1, int(0.60 * N_I)), replace=False)
         for j in targets:
-            pre_list.append(i); post_list.append(int(j)); w_list.append(2.8); rec_list.append(0); del_list.append(6); cls_list.append(0)
+            pre_list.append(i)
+            post_list.append(int(j))
+            w_list.append(2.8)
+            rec_list.append(0)
+            del_list.append(6)
+            cls_list.append(0)
     for i in range(N_E, N_TOT):
         targets = rng.choice(np.arange(0, N_E), size=max(1, int(0.60 * N_E)), replace=False)
         for j in targets:
-            pre_list.append(i); post_list.append(int(j)); w_list.append(3.8); rec_list.append(1); del_list.append(8); cls_list.append(1)
+            pre_list.append(i)
+            post_list.append(int(j))
+            w_list.append(3.8)
+            rec_list.append(1)
+            del_list.append(8)
+            cls_list.append(1)
     for i in range(N_E, N_TOT):
         pool = [j for j in range(N_E, N_TOT) if j != i]
         targets = rng.choice(pool, size=max(1, int(0.30 * len(pool))), replace=False)
         for j in targets:
-            pre_list.append(i); post_list.append(int(j)); w_list.append(1.2); rec_list.append(1); del_list.append(6); cls_list.append(2)
+            pre_list.append(i)
+            post_list.append(int(j))
+            w_list.append(1.2)
+            rec_list.append(1)
+            del_list.append(6)
+            cls_list.append(2)
     for i in range(N_E):
         pool = [j for j in range(N_E) if j != i]
         targets = rng.choice(pool, size=max(1, int(0.10 * len(pool))), replace=False)
         for j in targets:
-            pre_list.append(i); post_list.append(int(j)); w_list.append(0.35); rec_list.append(0); del_list.append(6); cls_list.append(3)
+            pre_list.append(i)
+            post_list.append(int(j))
+            w_list.append(0.35)
+            rec_list.append(0)
+            del_list.append(6)
+            cls_list.append(3)
 
     return {
         "params": params,
