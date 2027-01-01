@@ -114,7 +114,10 @@ def test_receipt_jcl1c_controls_parity_and_honest_historical_drift() -> None:
     assert jc["control_1_determinism_identical"] is True
     assert jc["control_2_zero_perturbation_identical"] is True
     assert all(jc["target_only_check"].values()) is True
-    assert jc["pass"] is True
+    # Technical target-only precondition (scripts/agsdr_jcl1c_rerun.py:169), not a scientific verdict.
+    target_only_ok = jc["pass"]
+    assert target_only_ok is bool(all(jc["target_only_check"].values()))
+    assert target_only_ok is True
 
     # 0.5.19 -> 0.5.20 CPU parity is bit-identical
     assert jc["bit_identical_0519_vs_0520_cpu"] is True
