@@ -12,7 +12,7 @@
 | **Lite** | `V1, V4, PFC` (3 areas) | `135` | `[14100..14899]` (`[14127..14134]` locked) | **COMPLETE (`R1–R8` `QUALIFIED`)** |
 | **Mid** | `V1, V4, TEO, FEF, PFC` (5 areas) | `225` | `[15100..15899]` (`[15127..15134]` locked) | **COMPLETE (`R1–R8` `QUALIFIED`)** |
 | **Large** | `V1, V2, V4, TEO, LIP, FEF, PFC` (7 areas) | `315` | `[16100..16899]` (`[16127..16134]` locked) | **COMPLETE (`R1–R8` `QUALIFIED`)** |
-| **Extra** | `V1, V2, V4, MT, TEO, TE, LIP, 7A, FEF, PFC` (10 areas) | `450` | `[17100..17899]` (`[17127..17134]` locked) | `UNLOCKED` (ready for `R1` `fixation task` on `[17101..17110]`) |
+| **Extra** | `V1, V2, V4, MT, TEO, TE, LIP, 7A, FEF, PFC` (10 areas) | `450` | `[17100..17899]` (`[17127..17134]` locked) | `ACTIVE` (`R1 v1` `PARTIAL_NEGATIVE` preserved; `R1 v2` next on `[17301..17310]`) |
 
 Each cortical area spans `S` (superficial L2/3), `M` (middle L4), and `D` (deep L5/6) layers with `12 E` (3 per cardinal direction `+x, -x, +y, -y`) and `3 PV` interneurons per layer (`E:PV = 4:1`, `dt = 0.1 ms`, `decay = "exp"`). Ephaptic coupling uses a sparse 3D Gaussian kernel (`sigma = 100 µm`, `cutoff = 300 µm`, `normalize = "row"`, `v_rest = -65.0 mV`) with `5000 µm` inter-area spacing along `x`, guaranteeing strictly within-column lateral voltage coupling and zero cross-area ephaptic leakage.
 
@@ -55,7 +55,13 @@ Each cortical area spans `S` (superficial L2/3), `M` (middle L4), and `D` (deep 
 | **R7** | `fixation dms` | Delayed match-to-sample (`DMS`, EGM-WM dwell-Schmitt) in 7-area `Large` | **QUALIFIED (`v1` zero-shot carryover, `mg=0.32, kd=70, g_wm=25 pA`, `6/6` PASS, `0/690` ab, `max_r50=0.7675`, `y_ortho_acc=0.975`, `wm_d100=+0.8752`, `wm_dist=+0.8189`, `dt=0.05` `30/30`)** | [`SPEC_LARGE_R7_DMS.md`](SPEC_LARGE_R7_DMS.md) · [`SYNTHESIS_LARGE_R7_DMS.md`](SYNTHESIS_LARGE_R7_DMS.md) |
 | **R8** | `fixation gdms` | Graded/generalized `DMS` (`GDMS`, EGM-GWM) in 7-area `Large` | **QUALIFIED (`v1` zero-shot carryover, `mg=0.32, kd=70, g_wm=25 pA`, `6/6` PASS, `0/636` ab, `max_r50=0.8214`, `rho_d=1.000`, `rho_dpx=1.000`, `y_ortho_acc=1.000`, `cos_y=1.0000`, `dt=0.05` `36/36`)** | [`SPEC_LARGE_R8_GDMS.md`](SPEC_LARGE_R8_GDMS.md) · [`SYNTHESIS_LARGE_R8_GDMS.md`](SYNTHESIS_LARGE_R8_GDMS.md) |
 
-## 5. Shared Invariants
+## 5. Sequential Rung Progression (`Extra` Tier, 10 Areas, `N = 450`, `jaxfne==0.5.20`)
+
+| Rung | Task | Core Requirement | Status | Spec / Receipt |
+|---:|---|---|---|---|
+| **R1** | `fixation task` | Zero-shot 10-area closed-loop 2D fixation (`LiteR1Params` frozen, `dt = 0.1 ms`), `alpha = 0` bitwise parity, `V0–V3` | **`PARTIAL_NEGATIVE`** (`v1`, `5/6` PASS; `succ=10/10`, `max_rate=14.78 Hz`, `α=0.0` `err=0.4218`, **but `α=0.02` `err=0.5121 >= 0.50`**; `v2` next on `[17301..17310]`) | [`SPEC_EXTRA_R1_FIXATION.md`](SPEC_EXTRA_R1_FIXATION.md) · [`SYNTHESIS_EXTRA_R1_FIXATION.md`](SYNTHESIS_EXTRA_R1_FIXATION.md) |
+
+## 6. Shared Invariants
 
 - **Strict sequential gate:** No rung `k+1` begins until rung `k` has a passing pre-execution spec review, passing receipts on disjoint dev seeds, inspected `V0–V3` visualizations, and independent post-execution `VERDICT: ACCEPT`.
 - **Ephaptic terminology:** `ephaptic_field` is a lateral distance-weighted voltage coupling rule carried by the HDP registry (`Phi_i = alpha * sum_j M_ij (v_j - v_rest)` in `mV/ms`, injected as `C_pF * drive_bias` in `pA` with 1-step lag); every rung compares `alpha = 0.02 1/ms` against exact `alpha = 0.0` ablation.
