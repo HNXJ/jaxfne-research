@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import pathlib
 import py_compile
-import sys
 
 import jaxfne
 import pytest

@@ -1,6 +1,5 @@
 """T2 readiness gates — before authorizing ≥1000s exposure."""
 
-import jax.numpy as jnp
 from jomission.simulation.exposure import run_shortened_exposure
 from jomission.simulation.stability import check_stability, STABILITY_CRITERIA
 from jomission.simulation.ledger import PRODUCTION_SEED_LEDGER, CHECKPOINT_CADENCE, PRODUCTION_SCHEDULE

@@ -27,7 +27,6 @@ import numpy as np
 
 import jaxfne as jtfne
 from jomission.qualification import ei_geometry as G
-from jomission.qualification.ei_geometry import GEO_BANDS
 from jomission.qualification.hdp_rule_sel_eout import (
     S_BRACKET,
     W_BASE_I,

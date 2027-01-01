@@ -7,7 +7,6 @@ from pathlib import Path
 import numpy as np
 
 from jomission.fixation_boat.glo_cascade import (
-    C3_ALPHA,
     C3_BETA,
     C3_TAU1_NP,
     C3_TAU2_NP,

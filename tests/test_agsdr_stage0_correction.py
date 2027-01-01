@@ -3,7 +3,6 @@
 Non-simulating: reads sealed stage-0 receipts and the tau-check receipt; writes nothing.
 """
 import json
-import math
 import os
 import sys
 

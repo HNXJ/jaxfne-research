@@ -8,7 +8,6 @@ import pathlib
 import pytest
 
 from jomission.fixation_boat.glo_hierarchy_audit import guard_seed, simulate_3area_streams_dt
-from jomission.paradigm.glo_protocols import generate_glo_block_sequences
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 OUT_JSON = ROOT / "results" / "fixation_boat" / "fixation_glo_p2_numerical_and_mechanistic_audit_v1.json"

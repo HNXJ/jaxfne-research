@@ -1,4 +1,3 @@
-from pathlib import Path
 
 import scripts.check_lansa_checklist as cl
 

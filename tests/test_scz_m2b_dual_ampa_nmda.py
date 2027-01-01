@@ -11,7 +11,6 @@ from jomission.laminar.adex_nmda import (
     Q_EFF_TARGET_NS_MS,
     TAU_AMPA_MS,
     TAU_NMDA_MS,
-    V_REF_MV,
     calibrate_dual_ampa_nmda_weights,
     jahr_stevens_block,
     simulate_adex_with_nmda,

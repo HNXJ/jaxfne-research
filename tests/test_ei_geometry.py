@@ -24,7 +24,6 @@ from jomission.qualification import ei_geometry as G
 from jomission.qualification.ei_geometry import (
     GEO_BANDS,
     RULE_NAME,
-    edge_current_mean,
 )
 
 DT = G.DT_MS

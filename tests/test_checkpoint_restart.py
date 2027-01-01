@@ -87,7 +87,6 @@ def test_checkpoint_restart_equivalence():
 
 def test_event_cursor_preserved_across_checkpoint():
     """Event-locked stimulus series via StimulusSchedule must be cursor-correct after restart."""
-    from jomission.paradigm.spec import SLOT_ONSET_MS
     model = build_jomission_model(n_per_area=100, seed=0)
     runtime = RuntimeConfig(recurrent_backend="edge_list")
     dt = 0.1
