@@ -35,7 +35,6 @@ from jomission.fixation_oglo.oglo_5area import (
     INH_SCALES_5,
     NMDA_FEF_FACTOR_5,
     area5_group_indices,
-    lamina5_indices,
     validate_oglo5_dev_seeds,
 )
 from jomission.fixation_oglo.oglo_mechanisms import (
@@ -47,7 +46,6 @@ from jomission.fixation_oglo.oglo_mechanisms import (
     SLOT_D2,
     SLOT_D3,
     SLOT_FX,
-    SLOT_NAMES,
     SLOT_P1,
     SLOT_P2,
     SLOT_P3,

@@ -29,8 +29,6 @@ from jomission.fixation_boat.env import (
     ZeroActionController,
 )
 from jomission.omission_techtree.adexeph_tfne import (
-    CHANNEL_NAMES,
-    LAYERS,
     N_CHANNELS,
     AdexEphNetwork,
     build_adexeph_network,
@@ -438,7 +436,7 @@ def generate_v0_to_v3_figures(
 
     ax = axes[1]
     pos = net.positions_um
-    sc = ax.scatter(pos[:, 0] / 1000.0, pos[:, 2], c=np.where(net.is_exc, 0, 1), cmap="Set1", s=26, alpha=0.85)
+    ax.scatter(pos[:, 0] / 1000.0, pos[:, 2], c=np.where(net.is_exc, 0, 1), cmap="Set1", s=26, alpha=0.85)
     ax.invert_yaxis()
     ax.set_xlabel("Cortical axis x (mm, 5 mm inter-area spacing)", fontsize=9)
     ax.set_ylabel("Laminar depth z (µm)", fontsize=9)

@@ -22,8 +22,6 @@ from typing import NamedTuple
 import jax
 import jax.numpy as jnp
 
-from .codec import JDNAGenome
-
 HDP_RULE_NAME = "jdna_learn_cascade_v1"
 
 

@@ -15,7 +15,6 @@ from __future__ import annotations
 import functools
 import inspect
 import subprocess
-from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -672,7 +671,6 @@ def simulate_4region_nmm_with_tc(
     losses, 7-mechanism factorials, and uncertainty-propagated dosing predictions are exact
     and reproducible on CPU.
     """
-    n_steps = int(ce_trace.size)
     ce_j = jnp.asarray(ce_trace, dtype=jnp.float64)
     w_cort = jnp.asarray(W_CORT_BASE, dtype=jnp.float64)
     h_base = jnp.asarray([-48.0, -48.0, -48.0, -48.0], dtype=jnp.float64) + jnp.asarray(
@@ -901,7 +899,6 @@ def make_open_loop_nmm_runner(
     used by ``make_closed_loop_tc_nmm_runner`` so replaying ``M5``'s recorded ``s_ampa``
     trace reproduces ``he_ms`` to machine precision.
     """
-    inner_nmm = max(1, int(round(1.0 / dt_nmm_ms)))
     delay_steps = max(1, int(delay_ms))
     w_cort = jnp.asarray(W_CORT_BASE, dtype=jnp.float64)
     h_base = jnp.asarray([-47.0, -47.6, -48.4, -49.0], dtype=jnp.float64)
@@ -1383,7 +1380,6 @@ def make_conductance_multimodel_runner(
     f_const = 96485.3
     re_mask = jnp.asarray((1.0 - np.eye(n_re)) / max(n_re - 1, 1), dtype=jnp.float64)
     inner_tc = max(1, int(round(1.0 / dt_tc_ms)))
-    inner_nmm = max(1, int(round(1.0 / dt_nmm_ms)))
     delay_steps = max(1, int(delay_ms))
 
     w_cort = jnp.asarray(W_CORT_BASE, dtype=jnp.float64)

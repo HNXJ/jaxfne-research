@@ -350,8 +350,6 @@ def ei_init_battery(model, inits=("silent", "weak", "strong", "active"),
     active V_E=-55 + E-kick +12/300ms. Drive zero afterwards.
     Returns {init: candidate_trajectory-like dict} via chunked runner.
     """
-    import numpy as np
-
     out = {}
     for init in inits:
         if init == "silent":

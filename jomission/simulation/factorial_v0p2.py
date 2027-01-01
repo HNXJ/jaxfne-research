@@ -10,7 +10,10 @@ Frozen authorities (104d55e / factorial_v0p2_design.json):
 """
 
 from __future__ import annotations
-import argparse, hashlib, json, pathlib
+import argparse
+import hashlib
+import json
+import pathlib
 import jaxfne as jtfne
 from jaxfne import Simulation, RuntimeConfig
 import jaxfne.hdp_network as hdp
@@ -150,7 +153,6 @@ def run_cell(cell_key: str, seed: int, results_dir: str):
     # P0(pre, t_e0=0, 96) -> E1(11) -> P1(t_e1, 96) -> E2(33) -> P2(t_e2, 96)
     #   -> E3(86) -> P3(t_e3, 96) -> E4(130) -> P4(post, t_e4=260, 96)
     # exposure boundaries: t_e1 at exp trial 11, t_e2 at 44, t_e3 at 130, t_e4 at 260
-    probe_after = {11: 1, 44: 2, 130: 3, 260: 4}  # exp_trial -> probe index
     exp_trial = 0
 
     def run_probe(te_idx: int, label: str):

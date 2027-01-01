@@ -211,11 +211,16 @@ def _resolve_transfer_indices(meta: list[dict], model: Any) -> dict:
             # Build lookup for neuron area/layer/type
             for ei in range(n_edges):
                 try:
-                    pi = int(pre[ei]); po = int(post[ei])
+                    pi = int(pre[ei])
+                    po = int(post[ei])
                     if pi >= len(meta) or po >= len(meta):
                         continue
-                    pre_area = str(meta[pi].get("area")); pre_layer = str(meta[pi].get("layer")); pre_ct = str(meta[pi].get("cell_type"))
-                    post_area = str(meta[po].get("area")); post_layer = str(meta[po].get("layer")); post_ct = str(meta[po].get("cell_type"))
+                    pre_area = str(meta[pi].get("area"))
+                    pre_layer = str(meta[pi].get("layer"))
+                    pre_ct = str(meta[pi].get("cell_type"))
+                    post_area = str(meta[po].get("area"))
+                    post_layer = str(meta[po].get("layer"))
+                    post_ct = str(meta[po].get("cell_type"))
                     if pre_area == "V1" and pre_layer == "L4" and pre_ct == "E" and post_area == "V1" and "2" in post_layer and post_ct == "E":
                         edge_ids.append(int(ei))
                     elif pre_area == "V1" and pre_layer == "L4" and pre_ct == "E" and post_area == "V1" and post_layer == "L2/3" and post_ct == "E":
@@ -537,7 +542,6 @@ def _fig_not_observable_machine(blocked_info: dict, stage_def: dict) -> Any:
     # Enforce literal text
     primary = "NOT OBSERVABLE"
     secondary = "JaxFNE delayed+HDP recording limitation"
-    detail = f"{secondary}<br>{reason[:260]}<br>stage {stage_def.get('id')} requires edge_current_trace [T,n_edges] (jaxfne/emitters.py:2846) but jaxfne/_model_simulate.py:280 guard blocks HDP+delay (delay_steps {uniq} nonzero + enable_hdp) — use non-HDP delayed kernel has no record_edge_current seam (jaxfne/_pipeline.py:395 kernel==hdp only)"
     fig = _machine_banner_fig(primary, secondary)
     if fig is not None:
         # Add second annotation with machine details
@@ -639,7 +643,8 @@ def _fig_transfer_stage(
                 fig.add_trace(go.Scatter(x=t_ms[::step], y=trace_hz[::step], mode="lines", name="V1 L4 E mean rate", line=dict(color="#1f77b4", width=1)), row=1, col=1)
                 fig.add_annotation(x=0.5, y=0.5, xref="paper", yref="paper", text="Spontaneous — no A/B contrast (StimulusSchedule events=())<br>mean rate shown, A/B Δ/effect size not applicable without RF drive", showarrow=False, font=dict(size=9, color="#555"), bgcolor="rgba(255,255,255,0.85)", bordercolor="#999", align="center")
                 title = f"{defd.get('title')} — spontaneous baseline (no A/B), mean {float(np.mean(trace_hz)):.1f} Hz ({units}, {semantic}, measured)"
-                latency = float("nan"); effect = float("nan")
+                latency = float("nan")
+                effect = float("nan")
                 peak_diff = float("nan")
                 # For footer uniform shape
                 sta = {"t_ms": t_ms[::step], "sta_a": trace_hz[::step], "sta_b": trace_hz[::step], "diff": np.zeros_like(trace_hz[::step]), "d": np.zeros_like(trace_hz[::step]), "n_a": 0, "n_b": 0, "latency_ms": latency, "peak_diff": float("nan"), "peak_d": float("nan")}
@@ -768,7 +773,8 @@ def _fig_transfer_stage(
                 fig.add_trace(go.Scatter(x=t, y=sta["diff"], mode="lines", name="A−B", line=dict(color="#d62728", width=1.5)), row=2, col=1)
                 fig.add_trace(go.Scatter(x=t, y=sta["d"], mode="lines", name="d", line=dict(color="#9467bd", width=1, dash="dot")), row=2, col=1)
                 title = f"{defd.get('title')} — Δ {sta['peak_diff']:.3g} d {sta['peak_d']:.2f} latency {sta['latency_ms']:.0f} ms ({units}, {semantic}, {status})"
-                latency = sta["latency_ms"]; effect = sta["peak_d"]
+                latency = sta["latency_ms"]
+                effect = sta["peak_d"]
             else:
                 # Spontaneous — show whole trace
                 t_ms = np.arange(trace.shape[0]) * float(dt_ms)
@@ -776,7 +782,8 @@ def _fig_transfer_stage(
                 fig.add_trace(go.Scatter(x=t_ms[::step], y=trace[::step], mode="lines", name="syn_state proxy", line=dict(color="#1f77b4", width=1)), row=1, col=1)
                 fig.add_annotation(x=0.5, y=0.5, xref="paper", yref="paper", text=f"Spontaneous — no A/B contrast<br>{status} via {'recorded syn_state' if has_real else 'filtered spikes proxy tau 2 ms (emitters.py:457)'}<br>n edges {len(edge_ids)}", showarrow=False, font=dict(size=9, color="#555"), bgcolor="rgba(255,255,255,0.85)", bordercolor="#999")
                 title = f"{defd.get('title')} — spontaneous baseline ({units}, {semantic}, {status})"
-                latency = float("nan"); effect = float("nan")
+                latency = float("nan")
+                effect = float("nan")
             fig.update_xaxes(title_text="Time from stimulus (ms)", row=2, col=1)
             fig.update_yaxes(title_text="syn_state (a.u.)", row=1, col=1)
             fig.update_yaxes(title_text="Δ / d", row=2, col=1)
@@ -850,14 +857,16 @@ def _fig_transfer_stage(
                     fig.add_trace(go.Scatter(x=t, y=sta["diff"], mode="lines", name="A−B", line=dict(color="#d62728", width=1.5)), row=2, col=1)
                     fig.add_trace(go.Scatter(x=t, y=sta["d"], mode="lines", name="d", line=dict(color="#9467bd", width=1, dash="dot")), row=2, col=1)
                     title = f"{defd.get('title')} — Δ {sta['peak_diff']:.3g} a.u. d {sta['peak_d']:.2f} latency {sta['latency_ms']:.0f} ms ({units}, {semantic}, {status})"
-                    latency = sta["latency_ms"]; effect = sta["peak_d"]
+                    latency = sta["latency_ms"]
+                    effect = sta["peak_d"]
                 else:
                     t_ms = np.arange(trace.shape[0]) * float(dt_ms)
                     step = max(1, trace.shape[0] // 3000)
                     fig.add_trace(go.Scatter(x=t_ms[::step], y=trace[::step], mode="lines", name="current |w·syn|", line=dict(color="#1f77b4", width=1)), row=1, col=1)
                     fig.add_annotation(x=0.5, y=0.5, xref="paper", yref="paper", text="Spontaneous — mean |current| shown<br>measured READOUT via record_edge_current", showarrow=False, font=dict(size=9, color="#555"), bgcolor="rgba(255,255,255,0.85)", bordercolor="#999")
                     title = f"{defd.get('title')} — spontaneous baseline ({units}, {semantic}, {status})"
-                    latency = float("nan"); effect = float("nan")
+                    latency = float("nan")
+                    effect = float("nan")
                 fig.update_xaxes(title_text="Time from stimulus (ms)", row=2, col=1)
                 fig.update_yaxes(title_text="current (a.u.)", row=1, col=1)
                 fig.update_yaxes(title_text="Δ / d", row=2, col=1)
@@ -910,14 +919,16 @@ def _fig_transfer_stage(
                 fig.add_trace(go.Scatter(x=t, y=sta["diff"], mode="lines", name="A−B", line=dict(color="#d62728", width=1.5)), row=2, col=1)
                 fig.add_trace(go.Scatter(x=t, y=sta["d"], mode="lines", name="d", line=dict(color="#9467bd", width=1, dash="dot")), row=2, col=1)
                 title = f"{defd.get('title')} — Δ {sta['peak_diff']:.3g} {units} d {sta['peak_d']:.2f} latency {sta['latency_ms']:.0f} ms ({units}, {semantic}, {status}, n={len(v1_l23_e)})"
-                latency = sta["latency_ms"]; effect = sta["peak_d"]
+                latency = sta["latency_ms"]
+                effect = sta["peak_d"]
             else:
                 t_ms = np.arange(trace.shape[0]) * float(dt_ms)
                 step = max(1, trace.shape[0] // 3000)
                 fig.add_trace(go.Scatter(x=t_ms[::step], y=trace[::step], mode="lines", name=f"L2/3 E {'Vm' if is_vm else 'rate'}", line=dict(color="#1f77b4", width=1)), row=1, col=1)
                 fig.add_annotation(x=0.5, y=0.5, xref="paper", yref="paper", text=f"Spontaneous — no A/B contrast<br>mean {'Vm' if is_vm else 'rate'} shown ({'mV' if is_vm else 'Hz'})<br>n {len(v1_l23_e)}", showarrow=False, font=dict(size=9, color="#555"), bgcolor="rgba(255,255,255,0.85)", bordercolor="#999")
                 title = f"{defd.get('title')} — spontaneous baseline ({units}, {semantic}, {status}, n={len(v1_l23_e)})"
-                latency = float("nan"); effect = float("nan")
+                latency = float("nan")
+                effect = float("nan")
             fig.update_xaxes(title_text="Time from stimulus (ms)", row=2, col=1)
             fig.update_yaxes(title_text=y_title, row=1, col=1)
             fig.update_yaxes(title_text="Δ / d", row=2, col=1)

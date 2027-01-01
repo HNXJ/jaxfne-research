@@ -22,9 +22,7 @@ from jaxfne.emitters_adex import adex_step
 from jaxfne.hdp_rules_ephaptic import ephaptic_field
 from jomission.fixation_boat.env import FixationBoatConfig, FixationBoatEnv, TrialState
 from jomission.omission_techtree.adexeph_tfne import (
-    CHANNEL_NAMES,
     EPH_V_REST_MV,
-    LAYERS,
     N_CHANNELS,
     RECEPTOR_REV_MV,
     RECEPTOR_TAU_MS,

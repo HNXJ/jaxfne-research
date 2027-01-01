@@ -4,7 +4,10 @@ P1_VALID = pre_persisted ∧ E1_completed ∧ P1_completed ∧ state_continuous 
 Hash before/after boundary (they should DIFFER — proof of state evolution, not reconstruction).
 """
 
-import json, glob, pathlib, hashlib
+import json
+import glob
+import pathlib
+import hashlib
 
 
 def sha16(s: str) -> str:
