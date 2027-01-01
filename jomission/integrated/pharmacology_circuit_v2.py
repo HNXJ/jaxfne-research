@@ -25,6 +25,7 @@ from jomission.integrated.core import (
 )
 from jomission.integrated.pharmacology import (
     ReceptorModulation,
+    _jax_float_dtype,
     ach_modulation,
     da_modulation,
     ketamine_nmda_modulation,
@@ -221,9 +222,10 @@ def _mean_field_observables(theta: jax.Array, mod_vec: tuple[float, float, float
     m_ga, m_npv, m_ne, m_ff = mod_vec
 
     # Fixed 6-step damped relaxation (fully differentiable via jax.jacfwd)
-    r_e = jnp.float64(0.35)
-    r_pv = jnp.float64(0.35)
-    r_sst = jnp.float64(0.25)
+    fd = _jax_float_dtype()
+    r_e = jnp.asarray(0.35, dtype=fd)
+    r_pv = jnp.asarray(0.35, dtype=fd)
+    r_sst = jnp.asarray(0.25, dtype=fd)
     for _ in range(8):
         e_in = 1.8 * i_ext * m_ff + 0.9 * g_nmda * m_ne * r_e - 1.15 * g_pv * m_ga * r_pv - 0.55 * g_sst * r_sst
         pv_in = 0.7 * i_ext + 1.35 * g_nmda * m_npv * r_e
@@ -237,13 +239,13 @@ def _mean_field_observables(theta: jax.Array, mod_vec: tuple[float, float, float
     meg_amp = 1.0 * r_e - 0.45 * g_sst * r_sst
     eeg_amp = 1.2 * r_e - 0.35 * g_pv * m_ga * r_pv - 0.25 * g_sst * r_sst
     lfp_amp = 1.5 * r_e + 0.40 * g_nmda * m_ne * r_e - 0.65 * g_pv * m_ga * r_pv
-    return jnp.array([meg_amp, eeg_amp, lfp_amp, r_e, r_pv, r_sst], dtype=jnp.float64)
+    return jnp.array([meg_amp, eeg_amp, lfp_amp, r_e, r_pv, r_sst], dtype=fd)
 
 
 def compute_pharmacological_fim_rank() -> dict[str, Any]:
     """Exact ``jax.jacfwd`` FIM rank comparison: single-condition vs multi-condition pharmacology."""
     jax.config.update("jax_enable_x64", True)
-    theta0 = jnp.array([1.0, 1.0, 1.0, 1.0], dtype=jnp.float64)
+    theta0 = jnp.array([1.0, 1.0, 1.0, 1.0], dtype=_jax_float_dtype())
     names = ["i_ext_scale", "g_pv_scale", "g_sst_scale", "g_nmda_scale"]
 
     conds = {
