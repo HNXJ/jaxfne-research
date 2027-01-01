@@ -6,14 +6,12 @@ import math
 from pathlib import Path
 
 import jax
+import jax.numpy as jnp
+import numpy as np
+import pytest
 
-jax.config.update("jax_enable_x64", True)
-
-import jax.numpy as jnp  # noqa: E402
-import numpy as np  # noqa: E402
-
-from jaxfne.analysis.fisher_design import fisher_report  # noqa: E402
-from jomission.biophysics_identifiability import (  # noqa: E402
+from jaxfne.analysis.fisher_design import fisher_report
+from jomission.biophysics_identifiability import (
     BOUNDS_ADEX_6,
     DT_MS,
     N_STEPS,
@@ -34,6 +32,16 @@ from jomission.biophysics_identifiability import (  # noqa: E402
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
+
+
+@pytest.fixture(scope="module", autouse=True)
+def _enable_x64():
+    prev_x64 = jax.config.jax_enable_x64
+    jax.config.update("jax_enable_x64", True)
+    try:
+        yield
+    finally:
+        jax.config.update("jax_enable_x64", prev_x64)
 
 
 def test_smooth_event_obs_ad_vs_fd_and_bifurcation_finite():

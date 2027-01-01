@@ -556,24 +556,24 @@ def simulate_pkpd_bolus_infusion_trajectory(
             c2_traj.append(float(state[1]))
             c_eff_traj.append(float(c_e))
             elim_mass_traj.append(float(state[2]) * v_elim_L)
+
+        peak_idx = int(max(range(len(c_eff_traj)), key=lambda i: c_eff_traj[i]))
+        if snapshot_steps is None:
+            snaps_idx = sorted({0, max(1, int(infusion_steps) // 2), peak_idx, int(n_steps)})
+        else:
+            snaps_idx = sorted({max(0, min(int(n_steps), int(i))) for i in snapshot_steps})
+
+        snapshots = [
+            {
+                "step": int(i),
+                "time_s": float(times_s[i]),
+                "c_effect": float(c_eff_traj[i]),
+                "modulation": drug_fn(float(c_eff_traj[i])).to_dict(),
+            }
+            for i in snaps_idx
+        ]
     finally:
         jax.config.update("jax_enable_x64", prev_x64)
-
-    peak_idx = int(max(range(len(c_eff_traj)), key=lambda i: c_eff_traj[i]))
-    if snapshot_steps is None:
-        snaps_idx = sorted({0, max(1, int(infusion_steps) // 2), peak_idx, int(n_steps)})
-    else:
-        snaps_idx = sorted({max(0, min(int(n_steps), int(i))) for i in snapshot_steps})
-
-    snapshots = [
-        {
-            "step": int(i),
-            "time_s": float(times_s[i]),
-            "c_effect": float(c_eff_traj[i]),
-            "modulation": drug_fn(float(c_eff_traj[i])).to_dict(),
-        }
-        for i in snaps_idx
-    ]
     return {
         "n_steps": int(n_steps),
         "dt_s": float(dt_s),

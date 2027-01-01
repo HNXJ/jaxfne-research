@@ -176,3 +176,49 @@ def test_x64_helpers_restore_global_flag_when_called_under_x64_false() -> None:
         assert jax.config.jax_enable_x64 is False
     finally:
         jax.config.update("jax_enable_x64", prev_x64)
+
+
+def test_pkpd_bolus_infusion_snapshots_bit_identical_across_x64() -> None:
+    prev_x64 = jax.config.jax_enable_x64
+    try:
+        jax.config.update("jax_enable_x64", True)
+        traj_64 = simulate_pkpd_bolus_infusion_trajectory(n_steps=120, infusion_steps=30)
+        assert jax.config.jax_enable_x64 is True
+
+        jax.config.update("jax_enable_x64", False)
+        traj_32 = simulate_pkpd_bolus_infusion_trajectory(n_steps=120, infusion_steps=30)
+        assert jax.config.jax_enable_x64 is False
+    finally:
+        jax.config.update("jax_enable_x64", prev_x64)
+
+    assert len(traj_32["snapshots"]) == len(traj_64["snapshots"])
+    diffs: list[str] = []
+    for s32, s64 in zip(traj_32["snapshots"], traj_64["snapshots"]):
+        assert s32["step"] == s64["step"]
+        assert s32["time_s"] == s64["time_s"]
+        assert s32["c_effect"] == s64["c_effect"]
+        for key, v64 in s64["modulation"].items():
+            v32 = s32["modulation"][key]
+            if isinstance(v64, float) and v32 != v64:
+                diffs.append(
+                    f"step={s64['step']} key={key} x64_false={v32!r} x64_true={v64!r} delta={abs(v32 - v64):.3e}"
+                )
+            elif not isinstance(v64, float):
+                assert v32 == v64
+    assert diffs == [], f"snapshot modulation differs under x64=False vs x64=True: {diffs}"
+
+    # Also verify x64 is restored if drug_fn raises during snapshot construction.
+    def _boom(_c: float):
+        raise RuntimeError("snapshot boom")
+
+    try:
+        jax.config.update("jax_enable_x64", False)
+        try:
+            simulate_pkpd_bolus_infusion_trajectory(drug_fn=_boom, n_steps=5, infusion_steps=2)
+        except RuntimeError as exc:
+            assert str(exc) == "snapshot boom"
+        else:
+            raise AssertionError("expected RuntimeError from _boom")
+        assert jax.config.jax_enable_x64 is False
+    finally:
+        jax.config.update("jax_enable_x64", prev_x64)

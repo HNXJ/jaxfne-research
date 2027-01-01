@@ -130,25 +130,29 @@ def test_receipt_mechanistic_controls_and_honest_nulls() -> None:
 def test_live_zero_drug_and_zero_tc_null_identity() -> None:
     """Live jaxfne 0.5.20 check: Ce=0 is invariant to drug params and tc_gain=0 equals none."""
     jax = pytest.importorskip("jax")
-    jax.config.update("jax_enable_x64", True)
-    import numpy as np
+    prev_x64 = jax.config.jax_enable_x64
+    try:
+        jax.config.update("jax_enable_x64", True)
+        import numpy as np
 
-    from jomission.propofol_multiscale import (
-        default_macaque_params,
-        simulate_4region_nmm_with_tc,
-    )
+        from jomission.propofol_multiscale import (
+            default_macaque_params,
+            simulate_4region_nmm_with_tc,
+        )
 
-    p = default_macaque_params()
-    p_pert = dict(p, ec50_ug_ml=4.5, hill_n=3.5, nmm_lambda_max_add=1.2, spm_max_add=5.0)
-    ce0 = np.zeros(400, dtype=np.float64)
-    r_a = simulate_4region_nmm_with_tc(ce0, p, dt_ms=0.5, tc_mode="dynamic_surrogate", seed=1001)
-    r_b = simulate_4region_nmm_with_tc(ce0, p_pert, dt_ms=0.5, tc_mode="dynamic_surrogate", seed=1001)
-    assert float(np.max(np.abs(r_a["he"] - r_b["he"]))) == 0.0
-    assert float(np.max(np.abs(r_a["q_e"] - r_b["q_e"]))) == 0.0
+        p = default_macaque_params()
+        p_pert = dict(p, ec50_ug_ml=4.5, hill_n=3.5, nmm_lambda_max_add=1.2, spm_max_add=5.0)
+        ce0 = np.zeros(400, dtype=np.float64)
+        r_a = simulate_4region_nmm_with_tc(ce0, p, dt_ms=0.5, tc_mode="dynamic_surrogate", seed=1001)
+        r_b = simulate_4region_nmm_with_tc(ce0, p_pert, dt_ms=0.5, tc_mode="dynamic_surrogate", seed=1001)
+        assert float(np.max(np.abs(r_a["he"] - r_b["he"]))) == 0.0
+        assert float(np.max(np.abs(r_a["q_e"] - r_b["q_e"]))) == 0.0
 
-    p_no_tc = dict(p, tc_to_cort_gain=0.0)
-    ce2 = np.full(400, 2.0, dtype=np.float64)
-    r_dyn = simulate_4region_nmm_with_tc(ce2, p_no_tc, dt_ms=0.5, tc_mode="dynamic_surrogate", seed=1001)
-    r_none = simulate_4region_nmm_with_tc(ce2, p, dt_ms=0.5, tc_mode="none", seed=1001)
-    assert float(np.max(np.abs(r_dyn["he"] - r_none["he"]))) == 0.0
-    assert float(np.max(np.abs(r_dyn["q_e"] - r_none["q_e"]))) == 0.0
+        p_no_tc = dict(p, tc_to_cort_gain=0.0)
+        ce2 = np.full(400, 2.0, dtype=np.float64)
+        r_dyn = simulate_4region_nmm_with_tc(ce2, p_no_tc, dt_ms=0.5, tc_mode="dynamic_surrogate", seed=1001)
+        r_none = simulate_4region_nmm_with_tc(ce2, p, dt_ms=0.5, tc_mode="none", seed=1001)
+        assert float(np.max(np.abs(r_dyn["he"] - r_none["he"]))) == 0.0
+        assert float(np.max(np.abs(r_dyn["q_e"] - r_none["q_e"]))) == 0.0
+    finally:
+        jax.config.update("jax_enable_x64", prev_x64)
