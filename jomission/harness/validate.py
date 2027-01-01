@@ -7,6 +7,7 @@ references are "path" (working tree) or "ref:path" (git object).
 
 from __future__ import annotations
 
+import atexit
 import functools
 import json
 import math
@@ -85,10 +86,40 @@ def _git(*args):
     return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True)
 
 
-@functools.lru_cache(maxsize=None)
+_OBJECT_CHECKERS: list[subprocess.Popen] = []
+
+
+def _close_object_checker(proc: subprocess.Popen) -> None:
+    for stream in (proc.stdin, proc.stdout):
+        if stream is not None and not stream.closed:
+            stream.close()
+    if proc.poll() is None:
+        try:
+            proc.wait(timeout=2)
+        except subprocess.TimeoutExpired:
+            proc.terminate()
+            try:
+                proc.wait(timeout=2)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.wait()
+
+
+def _close_object_checkers() -> None:
+    while _OBJECT_CHECKERS:
+        _close_object_checker(_OBJECT_CHECKERS.pop())
+    _object_checker.cache_clear()
+
+
+@functools.lru_cache(maxsize=8)
 def _object_checker(root):
-    return subprocess.Popen(["git", "cat-file", "--batch-check=%(objecttype)"], cwd=root, encoding="utf-8",
+    proc = subprocess.Popen(["git", "cat-file", "--batch-check=%(objecttype)"], cwd=root, encoding="utf-8",
                             bufsize=1, stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+    _OBJECT_CHECKERS.append(proc)
+    return proc
+
+
+atexit.register(_close_object_checkers)
 
 
 def _object_exists(spec: str) -> bool:
@@ -455,13 +486,19 @@ def results_coverage(paths: list[str] | None = None) -> list[str]:
 def validate_sealed_registry(reg: dict) -> list[str]:
     err = []
     arts = reg["artifacts"]
-    batch = subprocess.run(
+    batch_res = subprocess.run(
         ["git", "cat-file", "--batch-check=%(objectname)"],
         cwd=ROOT,
         capture_output=True,
         text=True,
         input="".join(f"{e['sealed_in']}:{e['path']}\n" for e in arts),
-    ).stdout.splitlines()
+    )
+    if batch_res.returncode != 0:
+        stderr = (batch_res.stderr or "").strip()
+        raise RuntimeError(
+            f"git cat-file --batch-check failed (returncode={batch_res.returncode}): {stderr}"
+        )
+    batch = batch_res.stdout.splitlines()
     if len(batch) != len(arts):
         return ["sealed registry: git cat-file batch failed"]
     for e, at in zip(arts, batch):
@@ -473,13 +510,19 @@ def validate_sealed_registry(reg: dict) -> list[str]:
         for e in reg["artifacts"]
         if e not in present
     ]
-    wt = subprocess.run(
+    wt_res = subprocess.run(
         ["git", "hash-object", "--stdin-paths"],
         cwd=ROOT,
         capture_output=True,
         text=True,
         input="\n".join(e["path"] for e in present) + "\n",
-    ).stdout.split()
+    )
+    if wt_res.returncode != 0:
+        stderr = (wt_res.stderr or "").strip()
+        raise RuntimeError(
+            f"git hash-object --stdin-paths failed (returncode={wt_res.returncode}): {stderr}"
+        )
+    wt = wt_res.stdout.split()
     if len(wt) != len(present):
         return err + ["sealed registry: hash-object failed"]
     err += [

@@ -79,7 +79,14 @@ def drift(windows: list[dict]) -> dict:
 
 def gate_blob(gate_id: str = "v2_local_operation") -> str:
     path = gates.GATE_DIR / f"{gate_id}.json"
-    return subprocess.run(["git", "hash-object", str(path)], capture_output=True, text=True).stdout.strip()
+    res = subprocess.run(["git", "hash-object", str(path)], capture_output=True, text=True)
+    blob = (res.stdout or "").strip()
+    if res.returncode != 0 or not blob:
+        stderr = (res.stderr or "").strip()
+        raise RuntimeError(
+            f"git hash-object failed for {path} (returncode={res.returncode}): {stderr}"
+        )
+    return blob
 
 
 def evaluate(windows: list[dict], profile: str = "prospective_v2", gate_id: str = "v2_local_operation") -> dict:
