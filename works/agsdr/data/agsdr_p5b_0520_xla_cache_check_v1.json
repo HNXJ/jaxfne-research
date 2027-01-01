@@ -1,0 +1,198 @@
+{
+  "schema": "agsdr_p5b_0520_xla_cache_check_v1",
+  "work": "agsdr",
+  "runner": "scripts/run_agsdr_p5b_endogenous_ei.py",
+  "runner_sha256_pre_edit": "7cc40cd50578e9f74f723dd61769053746e2086e6ca29ac93025cda2904c2b80",
+  "runner_sha256_post_edit": "37d7950eef29d266d5a19a5c43ff76ee2a96562602dd4b1f6923590b8e95b70c",
+  "historical_receipt_note": "results/agsdr/agsdr_p5b_endogenous_ei_v1.json and fig_agsdr_p5b_endogenous_ei.png remain untouched (historical jaxfne==0.5.17 + optax==0.2.9 artifacts).",
+  "jaxfne_version": "0.5.20",
+  "jax_version": "0.11.2",
+  "jax_backend": "cpu",
+  "optax_installed_in_0520_venv": false,
+  "seed": 7001,
+  "empirical_omission_data_accessed": false,
+  "xla_cache_benchmark": {
+    "workload": "scripts/run_agsdr_p5b_endogenous_ei.py --smoke (PING + AI + repeat PING, seed=7001, separate CPU subprocesses, JOMISSION_JAX_CACHE=0)",
+    "cold": {
+      "wall_s": 4.2338,
+      "batch_elapsed_s": 1.6832,
+      "first_sim_elapsed_s": 0.9218,
+      "second_sim_elapsed_s": 0.5772,
+      "repeat_elapsed_s": 0.1843,
+      "runner_total_wall_s": 1.6852,
+      "peak_rss_mib": 472.61,
+      "xla_cache": {
+        "enabled": true,
+        "already_enabled": false,
+        "status": "enabled",
+        "runtime_enabled": true,
+        "has_cache_dir": true
+      },
+      "stderr_warning_count": 0,
+      "cache_after": {
+        "exists": true,
+        "bytes": 81839,
+        "files": 37,
+        "mode_octal": "0o700"
+      }
+    },
+    "warm": {
+      "wall_s": 3.1059,
+      "batch_elapsed_s": 0.5948,
+      "first_sim_elapsed_s": 0.2933,
+      "second_sim_elapsed_s": 0.1162,
+      "repeat_elapsed_s": 0.1853,
+      "runner_total_wall_s": 0.5953,
+      "peak_rss_mib": 393.46,
+      "xla_cache": {
+        "enabled": true,
+        "already_enabled": false,
+        "status": "enabled",
+        "runtime_enabled": true,
+        "has_cache_dir": true
+      },
+      "stderr_warning_count": 0,
+      "cache_after": {
+        "exists": true,
+        "bytes": 81839,
+        "files": 37,
+        "mode_octal": "0o700"
+      }
+    },
+    "opt_out_env": {
+      "wall_s": 4.655,
+      "batch_elapsed_s": 2.1251,
+      "first_sim_elapsed_s": 0.895,
+      "second_sim_elapsed_s": 0.5299,
+      "repeat_elapsed_s": 0.7001,
+      "runner_total_wall_s": 2.1256,
+      "peak_rss_mib": 481.67,
+      "xla_cache": {
+        "enabled": false,
+        "already_enabled": false,
+        "status": "disabled",
+        "runtime_enabled": false,
+        "has_cache_dir": false,
+        "reason": "JOMISSION_ENABLE_XLA_CACHE=0"
+      },
+      "stderr_warning_count": 0,
+      "cache_after": {
+        "exists": false,
+        "bytes": 0,
+        "files": 0,
+        "mode_octal": null
+      },
+      "env_flag": "JOMISSION_ENABLE_XLA_CACHE=0"
+    },
+    "opt_out_cli": {
+      "wall_s": 4.716,
+      "batch_elapsed_s": 2.0837,
+      "first_sim_elapsed_s": 0.8968,
+      "second_sim_elapsed_s": 0.5162,
+      "repeat_elapsed_s": 0.6707,
+      "runner_total_wall_s": 2.0843,
+      "peak_rss_mib": 479.64,
+      "xla_cache": {
+        "enabled": false,
+        "already_enabled": false,
+        "status": "disabled",
+        "runtime_enabled": false,
+        "has_cache_dir": false,
+        "reason": "cli_no_xla_cache"
+      },
+      "stderr_warning_count": 0,
+      "cache_after": {
+        "exists": false,
+        "bytes": 0,
+        "files": 0,
+        "mode_octal": null
+      },
+      "cli_flag": "--no-xla-cache"
+    },
+    "speedup_wall_cold_over_warm": 1.3631,
+    "speedup_batch_cold_over_warm": 2.8299,
+    "speedup_first_sim_cold_over_warm": 3.1429,
+    "bit_identical_cold_warm": true,
+    "bit_identical_cold_opt_out_env": true,
+    "bit_identical_cold_opt_out_cli": true,
+    "max_abs_diff_cold_warm": {
+      "ping_rate_e_hz": 0.0,
+      "ping_rate_i_hz": 0.0,
+      "ping_plv_r": 0.0,
+      "ping_dom_freq_hz": 0.0,
+      "ping_psd_peak_freq_hz": 0.0,
+      "ping_peak_to_median_psd": 0.0,
+      "ai_rate_e_hz": 0.0,
+      "ai_rate_i_hz": 0.0,
+      "ai_plv_r": 0.0,
+      "ai_dom_freq_hz": 0.0,
+      "ai_psd_peak_freq_hz": 0.0,
+      "ai_peak_to_median_psd": 0.0
+    },
+    "max_abs_diff_cold_opt_out_env": {
+      "ping_rate_e_hz": 0.0,
+      "ping_rate_i_hz": 0.0,
+      "ping_plv_r": 0.0,
+      "ping_dom_freq_hz": 0.0,
+      "ping_psd_peak_freq_hz": 0.0,
+      "ping_peak_to_median_psd": 0.0,
+      "ai_rate_e_hz": 0.0,
+      "ai_rate_i_hz": 0.0,
+      "ai_plv_r": 0.0,
+      "ai_dom_freq_hz": 0.0,
+      "ai_psd_peak_freq_hz": 0.0,
+      "ai_peak_to_median_psd": 0.0
+    },
+    "max_abs_diff_cold_opt_out_cli": {
+      "ping_rate_e_hz": 0.0,
+      "ping_rate_i_hz": 0.0,
+      "ping_plv_r": 0.0,
+      "ping_dom_freq_hz": 0.0,
+      "ping_psd_peak_freq_hz": 0.0,
+      "ping_peak_to_median_psd": 0.0,
+      "ai_rate_e_hz": 0.0,
+      "ai_rate_i_hz": 0.0,
+      "ai_plv_r": 0.0,
+      "ai_dom_freq_hz": 0.0,
+      "ai_psd_peak_freq_hz": 0.0,
+      "ai_peak_to_median_psd": 0.0
+    },
+    "repeat_elapsed_spread_ratio": 3.7987,
+    "timing_note": "Measured on a shared multi-session CPU host (single run per mode, separate subprocesses with JOMISSION_JAX_CACHE=0; temp cache dir cleaned up after run). Post-JIT repeat_elapsed_s: cold=0.1843s, warm=0.1853s, opt_out_env=0.7001s, opt_out_cli=0.6707s (spread ratio=3.7987x). Matched cold-vs-warm gain is 1.3631x wall / 2.8299x batch / 3.1429x first_sim; interpret ratios cautiously if post-JIT repeat spread reflects transient shared-host CPU contention."
+  },
+  "regime_controls_seed_7001": {
+    "ping": {
+      "rate_e_hz": 10.05,
+      "rate_i_hz": 20.0,
+      "plv_r": 0.48785176191515367,
+      "dom_freq_hz": 20.0,
+      "psd_peak_freq_hz": 20.3125,
+      "peak_to_median_psd": 134.1416091684198
+    },
+    "ai": {
+      "rate_e_hz": 7.275,
+      "rate_i_hz": 35.85,
+      "plv_r": 0.15026881563515307,
+      "dom_freq_hz": 36.0,
+      "psd_peak_freq_hz": 28.125,
+      "peak_to_median_psd": 2.0401212782062976
+    },
+    "ping_plv_gt_ai_plv": true,
+    "ping_psd_peak_gt_5": true,
+    "repeat_ping_identical": true,
+    "repeat_ping_max_abs_diff_cold": {
+      "rate_e_hz": 0.0,
+      "rate_i_hz": 0.0,
+      "plv_r": 0.0,
+      "dom_freq_hz": 0.0,
+      "psd_peak_freq_hz": 0.0,
+      "peak_to_median_psd": 0.0,
+      "r_e_bins": 0.0,
+      "r_i_bins": 0.0,
+      "x_e": 0.0,
+      "x_i": 0.0,
+      "theta": 0.0
+    }
+  },
+  "temp_cache_cleaned_up": true
+}
