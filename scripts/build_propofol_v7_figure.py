@@ -26,7 +26,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 IN_PATH = REPO_ROOT / "results" / "propofol" / "propofol_v7_automata_qual_v1.json"
 IN_B4B_PATH = REPO_ROOT / "results" / "propofol" / "propofol_v7_block4_exact_checks_v1.json"
 OUT_RESULTS = REPO_ROOT / "results" / "propofol" / "fig16_v7_automata_qualification.png"
-OUT_PAPER = REPO_ROOT / "paper" / "jomission_propofol_multiscale" / "figures" / "fig16_v7_automata_qualification.png"
+OUT_PAPER = REPO_ROOT / "works" / "propofol" / "paper" / "figures" / "fig16_v7_automata_qualification.png"
 
 
 def main() -> None:

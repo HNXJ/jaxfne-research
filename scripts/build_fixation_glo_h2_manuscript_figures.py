@@ -11,8 +11,8 @@ Reads strictly from verified JSON receipts:
   - results/fixation_boat/fixation_glo_h3_distractor_memory_v1.json
 
 Writes:
-  - paper/jomission_fixation_glo_v2_wx/figures/fig7_control_covariance_and_spectral_bridge.png
-  - paper/jomission_fixation_glo_v2_wx/figures/fig8_conf2026_full288_and_boundaries.png
+  - works/fixation-glo/paper/figures/fig7_control_covariance_and_spectral_bridge.png
+  - works/fixation-glo/paper/figures/fig8_conf2026_full288_and_boundaries.png
 """
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "results" / "fixation_boat"
-FIG_DIR = ROOT / "paper" / "jomission_fixation_glo_v2_wx" / "figures"
+FIG_DIR = ROOT / "works" / "fixation-glo" / "paper" / "figures"
 
 plt.rcParams.update({
     "font.family": "DejaVu Sans",

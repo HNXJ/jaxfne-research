@@ -3,10 +3,10 @@
 
 Reads ONLY sealed JSON receipts under results/fixation_oglo/ (zero hardcoded data arrays).
 Outputs:
-  paper/jomission_fixation_oglo/figures/fig_oglo_1_paradox_and_mechanisms.png
-  paper/jomission_fixation_oglo/figures/fig_oglo_2_3area_blind_confirm.png
-  paper/jomission_fixation_oglo/figures/fig_oglo_3_5area_ioi_bias_and_repair.png
-  paper/jomission_fixation_oglo/figures/fig_oglo_4_5area_stage5_contrasts_and_limits.png
+  works/fixation-oglo/paper/figures/fig_oglo_1_paradox_and_mechanisms.png
+  works/fixation-oglo/paper/figures/fig_oglo_2_3area_blind_confirm.png
+  works/fixation-oglo/paper/figures/fig_oglo_3_5area_ioi_bias_and_repair.png
+  works/fixation-oglo/paper/figures/fig_oglo_4_5area_stage5_contrasts_and_limits.png
 """
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 RES = ROOT / "results" / "fixation_oglo"
-OUT = ROOT / "paper" / "jomission_fixation_oglo" / "figures"
+OUT = ROOT / "works" / "fixation-oglo" / "paper" / "figures"
 
 # Okabe-Ito colorblind-safe palette
 C_BLUE = "#0072B2"

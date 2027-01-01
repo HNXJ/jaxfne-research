@@ -3,7 +3,7 @@
 
 Outputs:
   - paper/_archive/jomission_lansa_v4_herrera/figures/fig1..fig6_*.png (6 figures)
-  - paper/jomission_fixation_glo_v2_wx/figures/fig1..fig5_*.png (5 figures)
+  - works/fixation-glo/paper/figures/fig1..fig5_*.png (5 figures)
 """
 from __future__ import annotations
 
@@ -27,7 +27,7 @@ GLO_P2 = ROOT / "results" / "fixation_boat" / "fixation_glo_p2_multiarea_laminar
 GLO_PH7 = ROOT / "results" / "fixation_boat" / "fixation_glo_phase7_fable_p0_v1.json"
 
 OUT_LANSA = ROOT / "paper" / "_archive" / "jomission_lansa_v4_herrera" / "figures"
-OUT_GLO = ROOT / "paper" / "jomission_fixation_glo_v2_wx" / "figures"
+OUT_GLO = ROOT / "works" / "fixation-glo" / "paper" / "figures"
 
 
 def _save(fig: plt.Figure, path: pathlib.Path) -> None:
@@ -579,7 +579,7 @@ def main() -> None:
     generate_lansa_figures()
     print("Generated 6 LANSA v4 figures -> paper/_archive/jomission_lansa_v4_herrera/figures/", flush=True)
     generate_glo_figures()
-    print("Generated 5 Fixation GLO v2 figures -> paper/jomission_fixation_glo_v2_wx/figures/", flush=True)
+    print("Generated 5 Fixation GLO v2 figures -> works/fixation-glo/paper/figures/", flush=True)
 
 
 if __name__ == "__main__":
