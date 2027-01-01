@@ -18,9 +18,7 @@ Bounded responsibility (B):
 
 import json
 import pathlib
-import tempfile
 
-import numpy as np
 import pytest
 
 from jomission.analysis.comparison_matrix import COMPARISON_MATRIX
@@ -33,7 +31,6 @@ from jomission.analysis.q8_phenotype import (
     assign_polarity,
     evaluate_counterfactual,
     evaluate_q8_matrix,
-    run_q8_evaluation,
 )
 from jomission.simulation.state_replacement import capture_pre_post_states
 
@@ -58,7 +55,8 @@ def test_t1_t7_not_altered():
     assert COMPARISON_MATRIX["matrix_version"] == "jomission_comparison_matrix.v0.1.0"
     assert len(COMPARISON_MATRIX["targets"]) == 7
     import jomission.analysis.q8_phenotype as qp
-    import pathlib, inspect
+    import inspect
+    import pathlib
     src = pathlib.Path(inspect.getfile(qp)).read_text()
     assert "FALSIFICATION_TARGETS" not in src or "validate" in src
     assert "FALSIFICATION_TARGETS" not in json.dumps(Q8_FROZEN_CRITERIA)
@@ -241,7 +239,8 @@ def test_does_not_alter_state_replacement_implementation():
     import jomission.simulation.state_replacement as sr
     import pathlib
     src_before = pathlib.Path(sr.__file__).read_text()
-    import importlib, jomission.analysis.q8_phenotype
+    import importlib
+    import jomission.analysis.q8_phenotype
     importlib.reload(jomission.analysis.q8_phenotype)
     src_after = pathlib.Path(sr.__file__).read_text()
     assert src_before == src_after

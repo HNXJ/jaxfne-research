@@ -4,7 +4,6 @@ import tempfile
 import pathlib
 import json
 
-import jaxfne as jtfne
 from jomission.simulation.full_run import run_full
 from jomission.simulation.schedule import canonical_schedule
 
@@ -76,7 +75,8 @@ def test_no_scientific_config_changed_by_instrumentation():
     from jomission.network.builder import build_jomission_model
     from jaxfne.io import config_hash
     import jaxfne.hdp_network as hdp
-    import hashlib, json
+    import hashlib
+    import json
     model = build_jomission_model(n_per_area=100, seed=0)
     ch = config_hash(model.cfg)
     # Pilot dt1.0 vs canonical dt0.1 have different hashes due to dt, but both frozen; check one

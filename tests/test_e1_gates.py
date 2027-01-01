@@ -7,10 +7,7 @@
 4. Null: the permutation statistic is computed on a synthetic case where f_pk is independent of rho;
    it must not pass.
 """
-from pathlib import Path
-
 import numpy as np
-import pytest
 
 from jomission.laminar import caminos_e0 as c
 from jomission.laminar import e1_verdict as v

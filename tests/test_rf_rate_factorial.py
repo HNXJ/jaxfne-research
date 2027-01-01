@@ -5,15 +5,12 @@ import json
 import pathlib
 
 import numpy as np
-import pytest
 
-import jomission.ablations.rf_rate_factorial as fact
 from jomission.ablations.rf_rate_factorial import (
     DESIGN_VERSION,
     FROZEN_CONFIG_HASH,
     CELL_HP_HASHES,
     CELL_ORDER,
-    CELL_FACTORS,
     THRESHOLDS,
     OMISSION_SLOT_MS,
     BANDS,
@@ -220,7 +217,10 @@ def test_anova_f_matches_t():
     # Within same run, F should equal t^2 for each contrast (balanced)
     np.random.seed(4)
     n=8
-    A = np.random.normal(0,1,n); B = np.random.normal(0,1,n); C = np.random.normal(0,1,n); D = np.random.normal(0,1,n)
+    A = np.random.normal(0,1,n)
+    B = np.random.normal(0,1,n)
+    C = np.random.normal(0,1,n)
+    D = np.random.normal(0,1,n)
     inp = FactorialANOVAInput(data={"A_RFoff_RateStd":A,"B_RFoff_RateSlow":B,"C_RFon_RateStd":C,"D_RFon_RateSlow":D}, seeds=list(range(n)), phenotype="null")
     res = anova_rf_rate(inp)
     for key, ctrl in [("RF","RF_main"), ("Rate","Rate_main"), ("RFxRate","Interaction")]:

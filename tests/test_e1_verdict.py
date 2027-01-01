@@ -183,7 +183,7 @@ def test_constants_equal_e1_seal():
 
 def test_mutants_killed():
     """Verify that intentional mutations to the verdict logic are killed by the test suite."""
-    pos_runs = _synthetic_positive()
+    _synthetic_positive()
 
     # Mutant 1: Mean slope < 0 instead of every seed slope < 0
     # Create a case where mean slope is negative (-0.33) but seed 3 has positive slope (+0.34)

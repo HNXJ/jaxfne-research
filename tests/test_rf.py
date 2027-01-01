@@ -13,10 +13,8 @@ Validates:
 """
 
 import numpy as np
-import pytest
 import jaxfne as jtfne
 from jomission.simulation.runtime import simulation_for_model
-from jaxfne import Simulation
 from jaxfne.io import config_hash
 
 from jomission.network.builder import build_jomission_network, build_jomission_model
@@ -24,7 +22,6 @@ from jomission.network.rf import (
     RFConfig,
     RFOperator,
     build_jomission_network_with_rf,
-    build_jomission_model_with_rf,
     apply_rf_to_configuration,
     prove_jaxfne_target_indices_capability,
 )

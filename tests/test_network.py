@@ -1,11 +1,10 @@
 """Tests for V1/V4/FEF/PFC × layer × E/PV/SST/VIP network."""
 
 import jaxfne as jtfne
-from jomission.network.populations import validate_populations, JOMISSION_AREAS, JOMISSION_LAYERS, JOMISSION_CELL_TYPES, AREA_LAYER_CELL_TYPES
+from jomission.network.populations import validate_populations, JOMISSION_AREAS, JOMISSION_LAYERS, AREA_LAYER_CELL_TYPES
 from jomission.network.connectivity import validate_connectivity, HIERARCHY
 from jomission.network.geometry import validate_geometry
 from jomission.network.builder import build_jomission_network, build_jomission_model, validate_network
-from jomission.paradigm.spec import JOMISSION_PARADIGM
 
 
 def test_populations_explicit():

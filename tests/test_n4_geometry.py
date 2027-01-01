@@ -28,12 +28,11 @@ def load_all():
 def test_n4_return_geometry():
     import json
     trajs = load_all()
-    res_dwells, flow = {}, {}
+    res_dwells = {}
     grid_n = 16
     acc_d = np.zeros((grid_n, grid_n))
     acc_n = np.zeros((grid_n, grid_n))
     acc_r = np.zeros((grid_n, grid_n))
-    third = []
     for d in trajs:
         er = np.array(d["rates_2ms"]["E"])
         sy = np.array(d["sync_2ms"])
@@ -80,7 +79,7 @@ def test_n4_return_geometry():
     print("intermediate mean share:", round(inter_share, 4))
     print("slow regions:", slow)
     # Verdict.
-    n3 = json.load(open("results/n3_closure.json"))
+    json.load(open("results/n3_closure.json"))
     dw = [v["intermediate"] for v in res_dwells.values()]
     if not slow and max(dw) < 0.05:
         verdict = "NATIVE_GEOMETRY_NO_INTERMEDIATE"

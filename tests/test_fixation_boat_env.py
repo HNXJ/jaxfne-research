@@ -122,7 +122,7 @@ def test_case1_case3_observability_symmetry_null() -> None:
 
 
 def test_paired_bootstrap_holm_synthetic_controls() -> None:
-    rng = np.random.default_rng(7)
+    np.random.default_rng(7)
     n = 40
     s1 = np.full(n, 0.30, dtype=np.float64)
     s_pos = np.clip(s1 + np.arange(1, n + 1, dtype=np.float64) / 120.0, 0.0, 1.0)

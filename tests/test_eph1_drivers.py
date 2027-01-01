@@ -199,7 +199,6 @@ def test_ladder_tags_match_launcher():
 def ladder_env(monkeypatch):
     rng = np.random.default_rng(1)
     base = rng.poisson(5 * 10 * er.DT_MS / 1000.0, size=N_STEPS).astype(float)
-    n = int(er.L_MS / er.DT_MS)
     st = {"exc": {m: (6 if m >= 1.35 else 3) for m in an.LADDER}, "twin_ok": True, "ref_stop": False,
           "amp": {m: int(round(20 * (m - 1.0))) for m in an.LADDER}}  # extra spikes per pulse window
 

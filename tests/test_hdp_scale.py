@@ -26,7 +26,6 @@ from jomission.qualification.hdp_scale import (
     SCALE_BRACKET,
     ensure_registered_scale,
     scaled_params,
-    scaled_rule_name,
     scaled_w_base,
     scaled_w_bounds,
     scale_tag,
@@ -93,7 +92,7 @@ def run_shape_probe(s, amp):
     st_mid, _ = _run(model, step_fn, st, sched[:mid_steps])
     st_end, out = _run(model, step_fn, st_mid, sched[mid_steps:drv_steps])
     st_post, out_post = _run(model, step_fn, st_end, sched[drv_steps:])
-    V = np.asarray(out[0])
+    np.asarray(out[0])
     sp = np.asarray(out[1], dtype=float)
     w_tr = np.asarray(out[4])
     w_post_tr = np.asarray(out_post[4])
@@ -127,7 +126,7 @@ def check_shape(s):
     rule_name = ensure_registered_scale(s)
     rp = scaled_params(s)
     wb = scaled_w_base(s)
-    w_lo, w_hi = rp["w_lo"], rp["w_hi"]
+    w_hi = rp["w_hi"]
     landed = {k: run_shape_probe(s, a) for k, a in SHAPE_AMPS.items()}
     res = {}
     for k, r in landed.items():

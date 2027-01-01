@@ -1,5 +1,4 @@
 import numpy as np
-import pytest
 import jaxfne as jtfne
 from jaxfne import Simulation, RuntimeConfig
 import jaxfne.hdp_network as hdp
@@ -7,7 +6,6 @@ from jomission.network.builder import build_jomission_model
 from jomission.paradigm.spec import JOMISSION_PARADIGM, condition_to_stimulus_schedule
 from jomission.dynamics.plasticity_trajectory import (
     EdgePartition,
-    compute_subset_metrics,
     summarize_plasticity_trajectory,
 )
 

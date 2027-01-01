@@ -15,18 +15,14 @@ import hashlib
 import json
 import pathlib
 
-import jax.numpy as jnp
 import numpy as np
 import pytest
 
-import jaxfne as jtfne
-from jaxfne import Simulation, RuntimeConfig
 import jaxfne.hdp_network as hdp
 
 from jomission.simulation.state_replacement import (
     FROZEN_CONFIG_HASH,
     FROZEN_HP_FULL,
-    FROZEN_DT_MS,
     REPLACEMENT_SPECS,
     capture_pre_post_states,
     apply_replacement_by_name,
@@ -40,8 +36,6 @@ from jomission.simulation.state_replacement import (
     run_counterfactual_probe,
     run_q8_suite,
 )
-from jaxfne.io import config_hash
-from jomission.network.builder import build_jomission_model
 
 
 @pytest.fixture(scope="module")
@@ -261,7 +255,8 @@ def test_different_replicates_produce_different_hashes():
 
 def test_code_inspection_only_declared_carrier():
     # Prove via code inspection that replacement helpers only touch declared fields
-    import pathlib, inspect
+    import inspect
+    import pathlib
     import jomission.simulation.state_replacement as sr
     src = pathlib.Path(inspect.getfile(sr)).read_text()
     # Each helper must be defined and only mention its declared fields
