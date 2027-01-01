@@ -46,6 +46,8 @@ from jomission.omission_techtree.lite_r4_glo import _rel_fig_path
 from jomission.omission_techtree.mid_r1_fixation import run_mid_closed_loop_trial
 
 EXTRA_R1_DEV_SEEDS_10: list[int] = list(range(17101, 17111))
+EXTRA_R1_V2_DEV_SEEDS_10: list[int] = list(range(17301, 17311))
+EXTRA_R1_V2_PARAMS: LiteR1Params = LiteR1Params(kp_sens_pA=320.0)
 
 
 def generate_extra_r1_v0_to_v3_figures(
@@ -54,6 +56,9 @@ def generate_extra_r1_v0_to_v3_figures(
     trial_v2: dict[str, Any],
     receipt: dict[str, Any],
     fig_dir: Path,
+    *,
+    fig_prefix: str = "extra_r1",
+    label_prefix: str = "Extra R1",
 ) -> dict[str, str]:
     """Generate 10-area Extra R1 V0-V3 Okabe-Ito figures with non-overlapping above-axes legends."""
     import matplotlib
@@ -72,7 +77,7 @@ def generate_extra_r1_v0_to_v3_figures(
 
     # V0: 10-area Schematic & Ephaptic Kernel Isolation
     fig, axes = plt.subplots(1, 2, figsize=(15.8, 4.2), dpi=250)
-    plt.subplots_adjust(wspace=0.18, left=0.02, right=0.98, top=0.83, bottom=0.17)
+    plt.subplots_adjust(wspace=0.18, left=0.02, right=0.98, top=0.79, bottom=0.17)
     ax = axes[0]
     area_x = [1.18 * i for i in range(n_areas)]
     layer_y = {"S": 2.0, "M": 1.0, "D": 0.0}
@@ -94,7 +99,7 @@ def generate_extra_r1_v0_to_v3_figures(
     ax.set_xlim(-0.52, area_x[-1] + 0.52)
     ax.set_ylim(-0.55, 2.55)
     ax.axis("off")
-    ax.set_title(f"A. Extra R1 10-area laminar AdexEph (N={net.n_neurons})", fontsize=10, fontweight="bold")
+    ax.set_title(f"A. {label_prefix} 10-area laminar AdexEph (N={net.n_neurons})", fontsize=10, fontweight="bold", pad=22)
 
     ax = axes[1]
     pos = net.positions_um
@@ -109,12 +114,12 @@ def generate_extra_r1_v0_to_v3_figures(
     ax.invert_yaxis()
     ax.set_xlabel("Cortical axis x (mm, 5 mm inter-area spacing)", fontsize=9)
     ax.set_ylabel("Laminar depth z (µm)", fontsize=9)
-    ax.set_title(f"B. Ephaptic kernel (0 cross-area / {len(net.eph_kernel['src'])} pairs)", fontsize=10, fontweight="bold")
-    ax.legend(frameon=False, fontsize=7.5, loc="lower right")
+    ax.set_title(f"B. Ephaptic kernel (0 cross-area / {len(net.eph_kernel['src'])} pairs)", fontsize=10, fontweight="bold", pad=22)
+    ax.legend(loc="lower right", bbox_to_anchor=(1.0, 1.01), ncol=2, fontsize=7.8, frameon=True)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    p0 = fig_dir / "extra_r1_v0_schematic.png"
-    fig.savefig(p0, dpi=250)
+    p0 = fig_dir / f"{fig_prefix}_v0_schematic.png"
+    fig.savefig(p0, dpi=250, bbox_inches="tight")
     plt.close(fig)
     paths["V0"] = _rel_fig_path(p0)
 
@@ -132,7 +137,7 @@ def generate_extra_r1_v0_to_v3_figures(
     ax.set_xlabel("Time (ms, dt=0.1 ms)", fontsize=9)
     ax.set_ylabel("Area (neuron index)", fontsize=9)
     ax.set_title(
-        f"Extra R1 V1. Spontaneous 1.0 s AdexEph TFNE raster (α=0.02, seed={seed0}, max={spont_v1['max_cell_rate_hz']:.1f} Hz)",
+        f"{label_prefix} V1. Spontaneous 1.0 s AdexEph TFNE raster (α=0.02, seed={seed0}, max={spont_v1['max_cell_rate_hz']:.1f} Hz)",
         fontsize=10.0,
         fontweight="bold",
         pad=26,
@@ -140,7 +145,7 @@ def generate_extra_r1_v0_to_v3_figures(
     ax.legend(loc="lower right", bbox_to_anchor=(1.0, 1.01), ncol=2, fontsize=8.0, frameon=True)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    p1 = fig_dir / "extra_r1_v1_spont_raster.png"
+    p1 = fig_dir / f"{fig_prefix}_v1_spont_raster.png"
     fig.savefig(p1, dpi=250, bbox_inches="tight")
     plt.close(fig)
     paths["V1"] = _rel_fig_path(p1)
@@ -157,7 +162,7 @@ def generate_extra_r1_v0_to_v3_figures(
     ax.set_yticks(yticks)
     ax.set_yticklabels(list(net.areas), fontsize=7.6, fontweight="bold")
     ax.set_xlabel("Trial time (ms)", fontsize=9)
-    ax.set_title(f"A. Extra R1 closed-loop raster (seed={seed0})", fontsize=10, fontweight="bold")
+    ax.set_title(f"A. {label_prefix} closed-loop raster (seed={seed0})", fontsize=10, fontweight="bold")
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
 
@@ -187,7 +192,7 @@ def generate_extra_r1_v0_to_v3_figures(
     ax.legend(frameon=False, fontsize=7.5, loc="upper right")
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    p2 = fig_dir / "extra_r1_v2_closed_loop.png"
+    p2 = fig_dir / f"{fig_prefix}_v2_closed_loop.png"
     fig.savefig(p2, dpi=250)
     plt.close(fig)
     paths["V2"] = _rel_fig_path(p2)
@@ -207,10 +212,21 @@ def generate_extra_r1_v0_to_v3_figures(
     ax.set_xticks(np.arange(len(arm_keys)))
     ax.set_xticklabels(labels_arm, fontsize=7.8)
     ax.set_ylabel("Mean active error (95% t₉ CI)", fontsize=9)
-    ax.set_title("A. Extra R1 10-seed closed-loop error", fontsize=10, fontweight="bold", pad=24)
+    ax.set_title(f"A. {label_prefix} 10-seed closed-loop error", fontsize=10, fontweight="bold", pad=24)
     ax.legend(frameon=False, fontsize=7.5, loc="upper left")
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
+    # Zoomed inset for the first 3 arms against the ER1-G3 (<0.50) gate threshold.
+    ax_in = ax.inset_axes([0.09, 0.36, 0.46, 0.44])
+    ax_in.bar(np.arange(3), means[:3], yerr=[lo[:3], hi[:3]], capsize=2.2, color=cols[:3], edgecolor="white")
+    ax_in.axhline(0.50, color="#333333", lw=0.9, ls="--")
+    ax_in.set_xticks(np.arange(3))
+    ax_in.set_xticklabels(["α=0.02", "α=0.0", "Case2PD"], fontsize=6.8)
+    ax_in.set_ylim(0.0, max(0.72, max(m + h for m, h in zip(means[:3], hi[:3])) * 1.12))
+    ax_in.tick_params(axis="y", labelsize=6.8)
+    ax_in.set_title("Zoom: gate < 0.50", fontsize=7.2, pad=3)
+    ax_in.spines["top"].set_visible(False)
+    ax_in.spines["right"].set_visible(False)
 
     ax = axes[1]
     areas = list(net.areas)
@@ -222,11 +238,11 @@ def generate_extra_r1_v0_to_v3_figures(
     ax.set_xticks(x)
     ax.set_xticklabels(areas, fontsize=7.8, fontweight="bold")
     ax.set_ylabel("Mean firing rate (Hz, n=10)", fontsize=9)
-    ax.set_title("B. Extra R1 laminar rates (α=0.02)", fontsize=10, fontweight="bold", pad=24)
+    ax.set_title(f"B. {label_prefix} laminar rates (α=0.02)", fontsize=10, fontweight="bold", pad=24)
     ax.legend(loc="lower right", bbox_to_anchor=(1.0, 1.01), ncol=2, fontsize=7.6, frameon=True)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    p3 = fig_dir / "extra_r1_v3_atlas.png"
+    p3 = fig_dir / f"{fig_prefix}_v3_atlas.png"
     fig.savefig(p3, dpi=250, bbox_inches="tight")
     plt.close(fig)
     paths["V3"] = _rel_fig_path(p3)
@@ -242,6 +258,9 @@ def run_extra_r1_qualification(
     out_json: Path | None = None,
     owner_authorized_extra_r1: bool = False,
     parent_commit: str = "7558f829",
+    fig_prefix: str = "extra_r1",
+    schema: str = "techtree_extra_r1_fixation_v1",
+    label_prefix: str = "Extra R1",
 ) -> dict[str, Any]:
     """Execute frozen Tier 4 Extra R1 10-seed qualification against exact ER1-G1..ER1-G6."""
     if not owner_authorized_extra_r1:
@@ -354,7 +373,7 @@ def run_extra_r1_qualification(
     )
 
     receipt: dict[str, Any] = {
-        "schema": "techtree_extra_r1_fixation_v1",
+        "schema": schema,
         "tier": "extra",
         "rung": "R1_fixation",
         "author": "HN",
@@ -424,7 +443,9 @@ def run_extra_r1_qualification(
 
     if fig_dir is not None and trial_v2 is not None:
         fig_dir = Path(fig_dir)
-        fig_paths = generate_extra_r1_v0_to_v3_figures(net, spont_v1, trial_v2, receipt, fig_dir)
+        fig_paths = generate_extra_r1_v0_to_v3_figures(
+            net, spont_v1, trial_v2, receipt, fig_dir, fig_prefix=fig_prefix, label_prefix=label_prefix
+        )
         all_exist = (
             set(fig_paths.keys()) == {"V0", "V1", "V2", "V3"}
             and all(
