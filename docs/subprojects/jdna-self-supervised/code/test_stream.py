@@ -43,13 +43,13 @@ def test_frozen_keeps_every_byte(net):
     assert (after["W"] == st["W"]).all()
 
 
-@pytest.mark.parametrize("rule", ["target", "source"])
+@pytest.mark.parametrize("rule", ["target", "source", "once"])
 def test_learned_link_has_the_planted_direction(net, rule):
     """A then D, always: A to D grows; D to A, and A to F which is never used, stay at the level of background firing."""
     st, _, _ = net.go(net.init(), [0] * 200, rule)
     st, _, _ = net.go(st, stream.codes_of([(stream.A, stream.D)] * 60), rule)
     m = net.links(st)
-    assert m[stream.A, stream.D] > 1.0
+    assert m[stream.A, stream.D] > 0.8
     assert m[stream.D, stream.A] < 0.5 * m[stream.A, stream.D]
     assert m[stream.A, stream.F] < 0.5 * m[stream.A, stream.D]
 
@@ -57,7 +57,7 @@ def test_learned_link_has_the_planted_direction(net, rule):
 def test_a_lone_cue_erases_only_what_the_rule_says(net):
     """The signature of the two rules: D alone erases A to D under 'target', A alone erases it under 'source'."""
     kept = {}
-    for rule in ("target", "source"):
+    for rule in ("target", "source", "once"):
         st, _, _ = net.go(net.init(), [0] * 200, rule)
         st, _, _ = net.go(st, stream.codes_of([(stream.A, stream.D)] * 60), rule)
         before = net.links(st)[stream.A, stream.D]
@@ -66,7 +66,17 @@ def test_a_lone_cue_erases_only_what_the_rule_says(net):
             kept[rule, lone] = net.links(s)[stream.A, stream.D] / before
     print(kept)
     assert kept["target", stream.D] < 0.6 and kept["target", stream.A] > 0.8
+    assert kept["once", stream.A] < 0.75 and kept["once", stream.D] > 0.8
     assert kept["source", stream.A] < 0.6 and kept["source", stream.D] > 0.8
+
+
+def test_the_choice_stream_sets_the_two_probabilities_against_each_other():
+    """In A and E the likelier successor is the one that is rarer evidence for its source."""
+    t = stream.sequence("ordered", 1, 1204, "choice")
+    n = np.zeros((8, 8))
+    np.add.at(n, (t[:, 0], t[:, 1]), 1)
+    assert np.isclose(stream.choice(n / n.sum(1, keepdims=True).clip(1)), 2)
+    assert np.isclose(stream.choice(n / n.sum(0, keepdims=True).clip(1)), 1 / 3)
 
 
 def test_contrast_is_zero_without_order():

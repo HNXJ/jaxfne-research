@@ -1,9 +1,10 @@
-"""Stage 1: the stream of six transitions in a circuit grown from a genome, with three local rules.
+"""Stage 1: the stream of six transitions in a circuit grown from a genome, with four local rules.
 
 The genome (genome.json) grows 64 modules of 72 E and 9 PV cells. Eight consecutive modules form a group. Every E cell gets 4 learned
 inputs from its module and one from each of the other seven groups (k0 1/16, rho 2, first level 4: 1, 2, 4 inputs at levels 4, 5, 6).
 
-usage: stream.py run RULE ORDER SEED --out OUT.json [--trials N]     RULE: pair | target | source    ORDER: ordered | permuted
+usage: stream.py run RULE ORDER SEED --out OUT.json [--trials N]     RULE: pair | target | source | once    ORDER: ordered | permuted
+           [--stream contrast | choice] [--strong PA]    PA: cue current of D and G
        stream.py look SEED --out FOLDER                              schematic, and a raster of the first second, untrained
 """
 from __future__ import annotations
@@ -24,13 +25,16 @@ HERE = Path(__file__).resolve().parent
 NAMES = "ABCDEFGH"
 A, B, C, D, E, F, G, H = range(8)
 LINKS = [(A, D), (B, D), (C, D), (E, F), (E, G), (E, H)]
+CHOICE = [(A, D)] * 2 + [(A, F)] + [(B, D)] * 4 + [(E, G)] * 2 + [(E, H)] + [(C, G)] * 4  # A: D twice as often as F; yet F comes only from A
+STREAMS = {"contrast": LINKS, "choice": CHOICE}
 FIRST, SECOND = [A, B, C, E], [D, F, G, H]
 GROUP_MODULES = 8
-RULE = {"frozen": -1, "pair": 0, "target": 1, "source": 2}
+RULE = {"frozen": -1, "pair": 0, "target": 1, "source": 2, "once": 3}
 CEILING_NS = 2.35  # a gated rule draws a weight to this times the capped trace, as in test 8 of jdna-learning-scale
 STEP, GATE = 0.02, 0.2  # h; own trace a spike needs
 ITEM, GAP = 10, 40  # ticks of 5 ms: 50 ms per item, 200 ms between trials
 DRIVE_PA = 400.0
+PAUSE = 1000  # steps of 0.1 ms
 SECOND_TICKS = 200
 
 
@@ -89,15 +93,19 @@ class Net:
             return np.zeros(self.N, t)
 
         return dict(V=self.V0.copy(), w=zero(), ref=zero(np.int32), ge=zero(), gi=zero(), x=zero(),
+                    last=np.full(self.N, -PAUSE, np.int32),
                     ring=np.zeros(self.L * 2 * self.N, np.int32), t=np.zeros(1, np.int32), W=self.W0.copy())
 
-    def go(self, st: dict, codes, rule: str, log: int = 0):
+    def go(self, st: dict, codes, rule: str, log: int = 0, strong: float = DRIVE_PA):
         """One cue code per 5 ms. Returns the new state, the rates (Hz) of 8 E groups and their PV cells, and up to ``log`` spikes."""
         st, codes = {k: v.copy() for k, v in st.items()}, np.array(codes, np.int32)
         count, spikes, n, f = np.zeros((len(codes), 16), np.int32), np.zeros((max(log, 1), 2), np.int32), np.zeros(1, np.int64), ctypes.c_float
+        drive = np.full(8, DRIVE_PA, np.float32)
+        drive[[D, G]] = strong
         ap, am = (0.002, 0.0021) if rule == "pair" else (STEP * CEILING_NS / self.byte_nS / 255, 0.0)
-        self.lib.run(self.N, self.L, len(codes), ptr(codes), RULE[rule], f(DRIVE_PA), ptr(self.par), ptr(self.base), ptr(self.grp),
+        self.lib.run(self.N, self.L, len(codes), ptr(codes), RULE[rule], ptr(drive), ptr(self.par), ptr(self.base), ptr(self.grp),
                      ptr(self.bin), *map(ptr, self.edges), f(np.exp(-0.1 / 5.0)), f(self.trace), f(ap), f(am), f(STEP), f(GATE),
+                     PAUSE, ptr(st["last"]),
                      *(ptr(st[k]) for k in ("V", "w", "ref", "ge", "gi", "x", "ring", "t", "W")), ptr(count),
                      ptr(spikes), ctypes.c_int64(log), ptr(n))
         assert np.isfinite(st["V"]).all()
@@ -112,9 +120,10 @@ class Net:
         return out
 
 
-def sequence(order: str, seed: int, trials: int) -> np.ndarray:
+def sequence(order: str, seed: int, trials: int, stream: str = "contrast") -> np.ndarray:
     rng = np.random.default_rng(9000 + seed)
-    t = np.array(LINKS)[rng.permutation(np.repeat(np.arange(6), trials // 6))]
+    kinds = np.array(STREAMS[stream])
+    t = kinds[rng.permutation(np.repeat(np.arange(len(kinds)), trials // len(kinds)))]
     if order == "permuted":
         t[:, 1] = rng.permutation(t[:, 1])
     return t
@@ -132,13 +141,13 @@ def state_of(net: Net, st: dict) -> dict:
                 sd_5ms=float(y[:, :8].std(0).mean()))
 
 
-def simulate(net: Net, rule: str, order: str, seed: int, trials: int) -> dict:
-    seq = sequence(order, seed, trials)
+def simulate(net: Net, rule: str, order: str, seed: int, trials: int, stream: str = "contrast", strong: float = DRIVE_PA) -> dict:
+    seq = sequence(order, seed, trials, stream)
     st, _, _ = net.go(net.init(), [0] * SECOND_TICKS, rule)
-    out = dict(rule=rule, order=order, seed=seed, trials=trials, jaxfne=jaxfne.__version__, byte_nS=net.byte_nS, before=state_of(net, st), course=[])
+    out = dict(rule=rule, order=order, seed=seed, trials=len(seq), stream=stream, strong=strong, jaxfne=jaxfne.__version__, byte_nS=net.byte_nS, before=state_of(net, st), course=[])
     table = np.zeros((8, 8))
     for part in np.array_split(seq, 10):
-        st, y, _ = net.go(st, codes_of(part), rule)
+        st, y, _ = net.go(st, codes_of(part), rule, strong=strong)
         np.add.at(table, (part[:, 0], part[:, 1]), 1)
         z = y.reshape(len(part), 2 * ITEM + GAP, 16)
         item1 = np.mean([z[n, :ITEM, i].mean() for n, i in enumerate(part[:, 0])])
@@ -161,6 +170,12 @@ def contrast(links) -> float:
     """X: order in the weights (nS). Zero for both gated rules if the second item does not depend on the first."""
     m, s, t = np.array(links), [A, B, C], [F, G, H]
     return float(m[s, D].mean() - m[np.ix_(s, t)].mean() - m[E, D] + m[E, t].mean())
+
+
+def choice(links) -> float:
+    """Q: weight to the likelier successor over weight to the rarer one, in A and E of the stream ``choice``. Forward 2, backward 1/3."""
+    m = np.array(links)
+    return float((m[A, D] + m[E, G]) / (m[A, F] + m[E, H]))
 
 
 def look(net: Net, seed: int, folder: Path) -> None:
@@ -219,16 +234,18 @@ def main() -> None:
     p.add_argument("what", nargs="+")
     p.add_argument("--out", required=True)
     p.add_argument("--trials", type=int, default=1200)
+    p.add_argument("--stream", choices=STREAMS, default="contrast")
+    p.add_argument("--strong", type=float, default=DRIVE_PA)
     a = p.parse_args()
     with tempfile.TemporaryDirectory() as folder:
         net = Net(library(folder), int(a.what[-1]))
         if a.mode == "look":
             look(net, int(a.what[0]), Path(a.out))
             return
-        out = simulate(net, a.what[0], a.what[1], int(a.what[2]), a.trials)
+        out = simulate(net, a.what[0], a.what[1], int(a.what[2]), a.trials, a.stream, a.strong)
     Path(a.out).write_text(json.dumps(out))
     last = out["course"][-1]
-    print(*a.what, f"R {ratio(out['links']):.2f} X {contrast(out['links']):.2f} X at rest {contrast(out['rest_links']):.2f}", {k: {q: round(v, 2) for q, v in out[k].items()} for k in ("before", "after", "rest")},
+    print(*a.what, a.stream, a.strong, f"Q {choice(out['links']):.2f} R {ratio(out['links']):.2f} X {contrast(out['links']):.2f} X at rest {contrast(out['rest_links']):.2f}", {k: {q: round(v, 2) for q, v in out[k].items()} for k in ("before", "after", "rest")},
           {k: round(last[k], 1) for k in ("item1", "item2", "gap")})
 
 
