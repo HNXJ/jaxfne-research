@@ -25,7 +25,7 @@ FIG_DIR = ROOT / "docs" / "subprojects" / "omission-techtree" / "figures"
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run Tier 4 Extra R3 habituation qualification.")
     parser.add_argument("--owner-authorized-extra-r3", action="store_true")
-    parser.add_argument("--version", choices=("v1", "v2"), default="v1")
+    parser.add_argument("--version", choices=("v1", "v2", "v3"), default="v1")
     parser.add_argument("--max-workers", type=int, default=4)
     parser.add_argument("--out-json", type=Path, default=None)
     parser.add_argument("--fig-dir", type=Path, default=FIG_DIR)
@@ -39,10 +39,19 @@ def main() -> None:
         EXTRA_R3_PARAMS,
         EXTRA_R3_V2_DEV_SEEDS_20,
         EXTRA_R3_V2_PARAMS,
+        EXTRA_R3_V3_DEV_SEEDS_20,
+        EXTRA_R3_V3_PARAMS,
         run_extra_r3_qualification,
     )
 
-    if args.version == "v2":
+    if args.version == "v3":
+        default_out = DATA_DIR / "techtree_extra_r3_lthab_v3.json"
+        seeds = EXTRA_R3_V3_DEV_SEEDS_20
+        params = EXTRA_R3_V3_PARAMS
+        parent_commit = "c40f15c1"
+        fig_prefix = "extra_r3_v3"
+        schema_version = "v3"
+    elif args.version == "v2":
         default_out = DATA_DIR / "techtree_extra_r3_lthab_v2.json"
         seeds = EXTRA_R3_V2_DEV_SEEDS_20
         params = EXTRA_R3_V2_PARAMS
