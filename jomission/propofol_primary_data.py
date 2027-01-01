@@ -29,7 +29,7 @@ from jomission.propofol_multiscale import (
 )
 from jaxfne.multiscale.pkpd import hill_occupancy
 
-_W_CORT_J = jnp.asarray(W_CORT_BASE, dtype=jnp.float64)
+_W_CORT_J = np.array(W_CORT_BASE, dtype=np.float64, copy=True)
 
 
 @jax.jit
@@ -57,6 +57,7 @@ def _batch_fp_tau_fast(
     tau_i0: jax.Array,
 ):
     h_base = jnp.full((4,), -48.0, dtype=jnp.float64)
+    w_cort = jnp.asarray(_W_CORT_J)
 
     def _one(ce_t):
         occ = hill_occupancy(ce_t, ec50, hill_n, 1.0)
@@ -66,7 +67,7 @@ def _batch_fp_tau_fast(
             he, hi = state[:4], state[4:]
             q_e = q_max_e / (1.0 + jnp.exp(-sig_e * (he - v0_e)))
             q_i = q_max_i / (1.0 + jnp.exp(-sig_i * (hi - v0_i)))
-            cort_in = w_cg * jnp.matmul(_W_CORT_J, q_e)
+            cort_in = w_cg * jnp.matmul(w_cort, q_e)
             drive_e = w_ee * q_e + cort_in + tc_gain * tc_mean + i_dc - w_ei * lam * q_i
             drive_i = w_ie * q_e + 0.3 * cort_in - w_ii * lam * q_i
             tau_e = tau_e0 * (1.0 + tau_sg * jnp.maximum(0.0, lam - 1.0))
