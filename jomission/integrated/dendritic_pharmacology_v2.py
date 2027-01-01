@@ -1,4 +1,4 @@
-"""Full-CSD 2-compartment dendritic pharmacology v2 on ``jaxfne==0.5.19``.
+"""Full-CSD 2-compartment dendritic pharmacology v2 on ``jaxfne>=0.5.20`` (originated on 0.5.19).
 
 Directly accepts ``ExtendedReceptorModulation`` from ``receptors_v2.py`` and feeds
 the **actual 9-contact laminar CSD field** from

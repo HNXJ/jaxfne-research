@@ -1,4 +1,4 @@
-"""Contest 4G: gcd-aligned counts vs fine inter-region E->PV weight (jaxfne==0.5.19).
+"""Contest 4G: gcd-aligned counts vs fine inter-region E->PV weight (jaxfne>=0.5.20; originated on 0.5.19).
 
 Two-factor diagnostic on parent C4E ``J5_Rho1_TrimPois_Inter085_k40`` (unmodified
 ``fractal_contest4f.py`` and ``fractal_multi_species.py``):

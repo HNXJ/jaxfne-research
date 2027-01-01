@@ -1,6 +1,6 @@
 """Contest 3C: Non-Collapse Live In-Circuit Multi-Receptor & Co-Admin Pharmacology v3.
 
-Addresses the three Contest 3B critic qualifications on ``jaxfne==0.5.19``:
+Addresses the three Contest 3B critic qualifications on ``jaxfne>=0.5.20`` (originated on 0.5.19):
   1. Non-collapse 5-HT1A suppression (``E_5ht1a >= 0.5 Hz`` and ``delta_E_5ht1a <= -0.5 Hz``).
   2. Strict Ketamine inverted-U gamma (``LFP_gamma_ket_sub > LFP_gamma_base`` AND ``> LFP_gamma_ket_anes``).
   3. Live in-circuit simulation of DA inverted-U (``mean_i_nmda_e``), NE inverted-U (``E_rate`` & ``var_v_e``),

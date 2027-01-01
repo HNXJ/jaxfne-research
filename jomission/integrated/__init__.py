@@ -1,4 +1,4 @@
-"""Constructive multi-modality, multi-pharmacology cortical city atop jaxfne==0.5.19."""
+"""Constructive multi-modality, multi-pharmacology cortical city atop jaxfne>=0.5.20."""
 from .core import (
     INTEGRATED_CITY_DEV_8,
     INTEGRATED_CITY_LOCKED_8,

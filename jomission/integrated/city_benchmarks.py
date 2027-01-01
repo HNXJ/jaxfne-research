@@ -4,8 +4,6 @@ from __future__ import annotations
 import time
 from typing import Any
 
-import numpy as np
-
 from jomission.integrated.core import (
     INTEGRATED_CITY_DEV_8,
     INTEGRATED_CITY_LOCKED_8,

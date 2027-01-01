@@ -1,7 +1,7 @@
 """Contest 3B: Extended Multi-Receptor Laminar Pharmacology & Ketamine Inverted-U v2.
 
 Enforces 8 frozen noncompensatory gates across 4 modalities (SPK + LFP/CSD + EEG + MEG)
-and 11 receptor constructors atop ``jaxfne==0.5.19``:
+and 11 receptor constructors atop ``jaxfne>=0.5.20`` (originated on 0.5.19):
   1. physics_and_pk: Kirchhoff < 1e-12, Sarvas radial MEG null < 1e-15, Parseval < 1e-4,
      PK mass balance < 1e-13, all 11 receptor constructors exact zero-dose == 0.0.
   2. calm_baseline: 4.0 <= E_base <= 18.0 Hz and PV_base >= 8.0 Hz.

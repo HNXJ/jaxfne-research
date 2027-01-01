@@ -1,4 +1,4 @@
-"""Contest 4D: 7-gate multi-species stationary fractal JDNA + evoked multi-region propagation (jaxfne==0.5.19).
+"""Contest 4D: 7-gate multi-species stationary fractal JDNA + evoked multi-region propagation (jaxfne>=0.5.20; originated on 0.5.19).
 
 New lineage extending Contest 4C (``results/integrated_city/jdna_contest4c_fractal_brains_v3.json``):
   - Same stationary protocol: ``sim_ms = 1000.0``, ``warmup_ms = 300.0``, ``bin_ms = 50.0``

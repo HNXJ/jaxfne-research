@@ -1,4 +1,4 @@
-"""Physiological Non-Collinear Full-CSD Dendritic Pharmacology v4 on ``jaxfne==0.5.19``.
+"""Physiological Non-Collinear Full-CSD Dendritic Pharmacology v4 on ``jaxfne>=0.5.20`` (originated on 0.5.19).
 
 Extends ``dendritic_pharmacology_v3`` to close the final 1/10 check
 (``propofol_suppresses_dipole_power``) while keeping the exact physiological

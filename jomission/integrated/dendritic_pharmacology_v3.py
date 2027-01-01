@@ -1,4 +1,4 @@
-"""Physiological Non-Collinear Full-CSD Dendritic Pharmacology v3 on ``jaxfne==0.5.19``.
+"""Physiological Non-Collinear Full-CSD Dendritic Pharmacology v3 on ``jaxfne>=0.5.20`` (originated on 0.5.19).
 
 Resolves both Round 2 critic deductions on ``dendritic_pharmacology_v2.py``:
   1. Physiological baseline firing rates: ``4.0 <= E_base <= 18.0 Hz`` and
