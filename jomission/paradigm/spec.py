@@ -57,7 +57,7 @@ SLOT_DURATION_MS: dict[str, float] = {
 def _events_for_condition(name: str) -> tuple[ParadigmEvent, ...]:
     info = CANONICAL_CONDITIONS[name]
     seq = info["sequence"]  # p1..p4 identities
-    omission = info["omission"]
+    info["omission"]
     # slot -> stimulus identity
     slot_stim = {"p1": seq[0], "p2": seq[1], "p3": seq[2], "p4": seq[3]}
     events: list[ParadigmEvent] = []

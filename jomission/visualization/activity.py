@@ -41,7 +41,6 @@ def build_activity_figure(model=None, spikes=None, dt_ms: float = 0.1) -> tuple[
         dur_ms = float(spikes.shape[0] * dt_ms)
 
     n_steps, n_neurons = spikes.shape
-    time_ms = np.arange(n_steps) * dt_ms
 
     # Sort neurons by Area and Layer for structured raster visualization
     area_order = {"V1": 0, "V4": 1, "FEF": 2, "PFC": 3}

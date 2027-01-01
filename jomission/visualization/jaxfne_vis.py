@@ -345,7 +345,7 @@ def network_hspice(model: Any, *, x: str | None = None, y: str | None = None,
 
     _draw_port(ax, 0.006, "x", x or "input", th.channel_color("input"), th)
     _draw_port(ax, 0.928, "y", y or "output", th.channel_color("output"), th)
-    first, last = stages[0][0], stages[-1][0]
+    last = stages[-1][0]
     for a in stages[0]:
         _arrow(ax, (0.074, 0.52), (span[a][0], np.mean(list(rows[a].values()) or [0.5])),
                th.channel_color("input"), th, "", rad=0.10, lw=2.0)

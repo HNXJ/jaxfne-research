@@ -63,7 +63,7 @@ Welcome to the interactive reference gallery for **Jomission** and **JaxFNE**. T
 
 """
     for item in manifest:
-        title = item["label"].split(". ", 1)[1]
+        item["label"].split(". ", 1)[1]
         badge_color = "success" if item["evidence"] == "OBSERVED" else "info"
         index_content += f"""### {item['label']}
 <span class="badge badge-{badge_color}">{item['evidence']}</span> • [Open Full Screen Explorer (HTML)](../_static/plotly/{item['filename']})
