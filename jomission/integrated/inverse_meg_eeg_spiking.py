@@ -20,6 +20,7 @@ not empirical human/macaque recordings or clinical diagnostics.
 """
 from __future__ import annotations
 
+import functools
 import time
 from dataclasses import dataclass
 from typing import Any
@@ -28,9 +29,18 @@ import jax
 import jax.numpy as jnp
 import numpy as np
 
-from jaxfne.fields.head import eeg_sphere_leadfield, meg_sphere_leadfield, sphere_sensor_cap
+from jaxfne.fields.head import SphereForward, eeg_sphere_leadfield, meg_sphere_leadfield, sphere_sensor_cap
 from jaxfne.multiscale.observation import conserved_dipole_sources, laminar_csd_from_dipole
-from jomission.integrated.core import AugmentationConfig, build_tiled_head_forward
+from jomission.integrated.core import (
+    AugmentationConfig,
+    _float_key_bits,
+    _freeze_static_value,
+    _mod_from_numeric_key,
+    _mod_numeric_key,
+    _thaw_static_value,
+    _unfloat_key_bits,
+    build_tiled_head_forward,
+)
 from jomission.integrated.jdna_species import decompress_species_genome
 from jomission.integrated.pharmacology import (
     ReceptorModulation,
@@ -186,6 +196,90 @@ def build_domain_drive_schedule(
     }
 
 
+def _smooth_laminar_step(carry, u_t):
+    """Module-level scan body so ``jax.lax.scan`` compiles once with exact bit-identity."""
+    (
+        r_e,
+        r_pv,
+        r_sst,
+        s_a,
+        s_n,
+        s_ga,
+        s_gb,
+        i_ext_s,
+        g_pv_s,
+        g_sst_s,
+        g_nmda_s,
+        p_g_ga,
+        p_g_ne,
+        p_g_npv,
+        dec_e,
+        dec_pv,
+        dec_sst,
+        dec_ampa,
+        dec_nmda,
+        dec_ga,
+        dec_gb,
+        e_w,
+        pv_w,
+        sst_w,
+        l23_w,
+    ) = carry
+    # Recurrent excitatory, fast PV, slow SST, and slow NMDA currents
+    i_ampa = 0.55 * e_w * s_a
+    i_nmda = 1.65 * e_w * p_g_ne * g_nmda_s * s_n
+    i_pv_inh = 1.35 * pv_w * p_g_ga * g_pv_s * s_ga
+    i_sst_inh = 1.15 * sst_w * g_sst_s * s_gb
+    i_ext = 4.2 + 9.5 * i_ext_s * u_t
+
+    t_e = 28.0 * jax.nn.sigmoid((i_ext + 4.8 * (i_ampa + i_nmda) - 5.2 * (i_pv_inh + i_sst_inh) - 6.8) / 3.8)
+    t_pv = 38.0 * jax.nn.sigmoid((3.0 + 7.2 * i_ext_s * u_t + 6.5 * s_a + 1.8 * p_g_npv * g_nmda_s * s_n - 8.2) / 3.6)
+    t_sst = 26.0 * jax.nn.sigmoid((2.2 + 3.8 * i_ext_s * u_t + 4.2 * s_a + 5.6 * p_g_ne * g_nmda_s * s_n - 6.5) / 4.2)
+
+    r_e_n = t_e + (r_e - t_e) * dec_e
+    r_pv_n = t_pv + (r_pv - t_pv) * dec_pv
+    r_sst_n = t_sst + (r_sst - t_sst) * dec_sst
+
+    s_a_n = s_a * dec_ampa + (1.0 - dec_ampa) * (r_e_n / 18.0)
+    s_n_n = s_n * dec_nmda + (1.0 - dec_nmda) * (r_e_n / 14.0)
+    s_ga_n = s_ga * dec_ga + (1.0 - dec_ga) * (r_pv_n / 20.0)
+    s_gb_n = s_gb * dec_gb + (1.0 - dec_gb) * (r_sst_n / 14.0)
+
+    # Kirchhoff-balanced dendritic minus somatic axial current (nA)
+    # Positive L2/3 AMPA+NMDA sinks vs somatic PV GABA_A and distal apical SST GABA_B
+    i_ax = 0.25 * l23_w * (i_ext * 0.14 + 1.45 * i_ampa + 2.10 * i_nmda - 1.35 * i_pv_inh + 0.65 * i_sst_inh)
+    return (
+        (
+            r_e_n,
+            r_pv_n,
+            r_sst_n,
+            s_a_n,
+            s_n_n,
+            s_ga_n,
+            s_gb_n,
+            i_ext_s,
+            g_pv_s,
+            g_sst_s,
+            g_nmda_s,
+            p_g_ga,
+            p_g_ne,
+            p_g_npv,
+            dec_e,
+            dec_pv,
+            dec_sst,
+            dec_ampa,
+            dec_nmda,
+            dec_ga,
+            dec_gb,
+            e_w,
+            pv_w,
+            sst_w,
+            l23_w,
+        ),
+        (r_e_n, r_pv_n, r_sst_n, i_ax),
+    )
+
+
 def _simulate_smooth_laminar(
     theta: jax.Array,
     drive_t: jax.Array,
@@ -226,36 +320,27 @@ def _simulate_smooth_laminar(
         jnp.float32(0.05),
         jnp.float32(0.05),
         jnp.float32(0.05),
+        i_ext_s,
+        g_pv_s,
+        g_sst_s,
+        g_nmda_s,
+        p_g_ga,
+        p_g_ne,
+        p_g_npv,
+        dec_e,
+        dec_pv,
+        dec_sst,
+        dec_ampa,
+        dec_nmda,
+        dec_ga,
+        dec_gb,
+        e_w,
+        pv_w,
+        sst_w,
+        l23_w,
     )
 
-    def _step(carry, u_t):
-        r_e, r_pv, r_sst, s_a, s_n, s_ga, s_gb = carry
-        # Recurrent excitatory, fast PV, slow SST, and slow NMDA currents
-        i_ampa = 0.55 * e_w * s_a
-        i_nmda = 1.65 * e_w * p_g_ne * g_nmda_s * s_n
-        i_pv_inh = 1.35 * pv_w * p_g_ga * g_pv_s * s_ga
-        i_sst_inh = 1.15 * sst_w * g_sst_s * s_gb
-        i_ext = 4.2 + 9.5 * i_ext_s * u_t
-
-        t_e = 28.0 * jax.nn.sigmoid((i_ext + 4.8 * (i_ampa + i_nmda) - 5.2 * (i_pv_inh + i_sst_inh) - 6.8) / 3.8)
-        t_pv = 38.0 * jax.nn.sigmoid((3.0 + 7.2 * i_ext_s * u_t + 6.5 * s_a + 1.8 * p_g_npv * g_nmda_s * s_n - 8.2) / 3.6)
-        t_sst = 26.0 * jax.nn.sigmoid((2.2 + 3.8 * i_ext_s * u_t + 4.2 * s_a + 5.6 * p_g_ne * g_nmda_s * s_n - 6.5) / 4.2)
-
-        r_e_n = t_e + (r_e - t_e) * dec_e
-        r_pv_n = t_pv + (r_pv - t_pv) * dec_pv
-        r_sst_n = t_sst + (r_sst - t_sst) * dec_sst
-
-        s_a_n = s_a * dec_ampa + (1.0 - dec_ampa) * (r_e_n / 18.0)
-        s_n_n = s_n * dec_nmda + (1.0 - dec_nmda) * (r_e_n / 14.0)
-        s_ga_n = s_ga * dec_ga + (1.0 - dec_ga) * (r_pv_n / 20.0)
-        s_gb_n = s_gb * dec_gb + (1.0 - dec_gb) * (r_sst_n / 14.0)
-
-        # Kirchhoff-balanced dendritic minus somatic axial current (nA)
-        # Positive L2/3 AMPA+NMDA sinks vs somatic PV GABA_A and distal apical SST GABA_B
-        i_ax = 0.25 * l23_w * (i_ext * 0.14 + 1.45 * i_ampa + 2.10 * i_nmda - 1.35 * i_pv_inh + 0.65 * i_sst_inh)
-        return (r_e_n, r_pv_n, r_sst_n, s_a_n, s_n_n, s_ga_n, s_gb_n), (r_e_n, r_pv_n, r_sst_n, i_ax)
-
-    _, (r_e_t, r_pv_t, r_sst_t, i_ax_t) = jax.lax.scan(_step, init, drive_t)
+    _, (r_e_t, r_pv_t, r_sst_t, i_ax_t) = jax.lax.scan(_smooth_laminar_step, init, drive_t)
     return {"r_e": r_e_t, "r_pv": r_pv_t, "r_sst": r_sst_t, "i_ax_nA": i_ax_t}
 
 
@@ -461,6 +546,116 @@ def _corr_r2_rmse(pred: np.ndarray, true: np.ndarray) -> dict[str, float]:
     return {"pearson_r": r, "r2": r2, "rmse": rmse}
 
 
+def _head_ops_from_weights(w_meg: jax.Array, w_eeg: jax.Array) -> dict[str, SphereForward]:
+    return {
+        "fwd_meg": SphereForward(modality="meg", W=w_meg, model="sarvas1987_sphere", units="T/(A*m)"),
+        "fwd_eeg": SphereForward(modality="eeg", W=w_eeg, model="frank1952_sphere", units="V/(A*m)"),
+    }
+
+
+def _extract_sphere_weights(head_ops: dict[str, Any]) -> tuple[jax.Array, jax.Array] | None:
+    fwd_meg = head_ops.get("fwd_meg")
+    fwd_eeg = head_ops.get("fwd_eeg")
+    if type(fwd_meg) is SphereForward and type(fwd_eeg) is SphereForward:
+        return jnp.asarray(fwd_meg.W), jnp.asarray(fwd_eeg.W)
+    return None
+
+
+def _build_single_res_and_jac_fn(
+    bio: SpeciesBiophysics,
+    dt_ms: float,
+    prior_weight: float,
+):
+    """Build an uncached ``jax.jit`` residual+Jacobian callable for single-condition LM."""
+
+    def _eval(
+        th: jax.Array,
+        y_obs: jax.Array,
+        drive_j: jax.Array,
+        w_meg: jax.Array,
+        w_eeg: jax.Array,
+    ) -> tuple[jax.Array, jax.Array]:
+        head_ops = _head_ops_from_weights(w_meg, w_eeg)
+
+        def _residual(theta: jax.Array) -> jax.Array:
+            pred = forward_laminar_observables(theta, drive_j, head_ops, bio, dt_ms=dt_ms)["feat_joint"]
+            data_res = pred - y_obs
+            prior_res = jnp.float32(np.sqrt(prior_weight)) * (theta - _THETA_PRIOR)
+            return jnp.concatenate([data_res, prior_res], axis=0)
+
+        return _residual(th), jax.jacfwd(_residual)(th)
+
+    return jax.jit(_eval)
+
+
+@functools.lru_cache(maxsize=64)
+def _get_compiled_single_res_and_jac(
+    bio_key: Any,
+    dt_ms_bits: bytes,
+    prior_weight_bits: bytes,
+    use_x64: bool,
+    backend: str,
+):
+    """Return a cached ``jax.jit`` residual+Jacobian callable for single-condition LM."""
+    _ = (use_x64, backend)
+    return _build_single_res_and_jac_fn(
+        _thaw_static_value(bio_key),
+        _unfloat_key_bits(dt_ms_bits),
+        _unfloat_key_bits(prior_weight_bits),
+    )
+
+
+def _build_oed_res_and_jac_fn(
+    bio: SpeciesBiophysics,
+    proto: tuple[ReceptorModulation, ...],
+    dt_ms: float,
+    prior_weight: float,
+):
+    """Build an uncached ``jax.jit`` residual+Jacobian callable for stacked OED LM."""
+
+    def _eval(
+        th: jax.Array,
+        y_obs: jax.Array,
+        drive_j: jax.Array,
+        w_meg: jax.Array,
+        w_eeg: jax.Array,
+    ) -> tuple[jax.Array, jax.Array]:
+        head_ops = _head_ops_from_weights(w_meg, w_eeg)
+
+        def _residual(theta: jax.Array) -> jax.Array:
+            preds = [
+                forward_laminar_observables(theta, drive_j, head_ops, bio, dt_ms=dt_ms, pharm=p)["feat_joint"]
+                for p in proto
+            ]
+            data_res = jnp.concatenate(preds, axis=0) - y_obs
+            prior_res = jnp.float32(np.sqrt(prior_weight)) * (theta - _THETA_PRIOR)
+            return jnp.concatenate([data_res, prior_res], axis=0)
+
+        return _residual(th), jax.jacfwd(_residual)(th)
+
+    return jax.jit(_eval)
+
+
+@functools.lru_cache(maxsize=64)
+def _get_compiled_oed_res_and_jac(
+    bio_key: Any,
+    proto_key: tuple[tuple[bytes, ...], ...],
+    dt_ms_bits: bytes,
+    prior_weight_bits: bytes,
+    use_x64: bool,
+    backend: str,
+):
+    """Return a cached ``jax.jit`` residual+Jacobian callable for stacked OED LM."""
+    _ = (use_x64, backend)
+    proto = tuple(_mod_from_numeric_key(pk) for pk in proto_key)
+    return _build_oed_res_and_jac_fn(
+        _thaw_static_value(bio_key),
+        proto,
+        _unfloat_key_bits(dt_ms_bits),
+        _unfloat_key_bits(prior_weight_bits),
+    )
+
+
 def invert_meg_eeg_to_spiking(
     obs_feat_joint: np.ndarray,
     drive_t: np.ndarray,
@@ -474,14 +669,30 @@ def invert_meg_eeg_to_spiking(
     """Damped Levenberg-Marquardt (jax.jacfwd) MAP inversion from neutral prior theta=(1,1,1,1)."""
     y_obs = jnp.asarray(obs_feat_joint, dtype=jnp.float32)
     drive_j = jnp.asarray(drive_t, dtype=jnp.float32)
+    bio_key = _freeze_static_value(bio)
+    dt_ms_bits = _float_key_bits(dt_ms)
+    use_x64 = bool(jax.config.jax_enable_x64)
+    backend = str(jax.default_backend())
 
-    def _residual(th: jax.Array) -> jax.Array:
-        pred = forward_laminar_observables(th, drive_j, head_ops, bio, dt_ms=dt_ms)["feat_joint"]
-        data_res = pred - y_obs
-        prior_res = jnp.float32(np.sqrt(prior_weight)) * (th - _THETA_PRIOR)
-        return jnp.concatenate([data_res, prior_res], axis=0)
+    weights = _extract_sphere_weights(head_ops)
+    if weights is not None:
+        w_meg, w_eeg = weights
+        compiled = _get_compiled_single_res_and_jac(
+            bio_key, dt_ms_bits, _float_key_bits(prior_weight), use_x64, backend
+        )
 
-    res_and_jac = jax.jit(lambda th: (_residual(th), jax.jacfwd(_residual)(th)))
+        def res_and_jac(th: jax.Array) -> tuple[jax.Array, jax.Array]:
+            return compiled(th, y_obs, drive_j, w_meg, w_eeg)
+    else:
+
+        def _residual(th: jax.Array) -> jax.Array:
+            pred = forward_laminar_observables(th, drive_j, head_ops, bio, dt_ms=dt_ms)["feat_joint"]
+            data_res = pred - y_obs
+            prior_res = jnp.float32(np.sqrt(prior_weight)) * (th - _THETA_PRIOR)
+            return jnp.concatenate([data_res, prior_res], axis=0)
+
+        res_and_jac = jax.jit(lambda th: (_residual(th), jax.jacfwd(_residual)(th)))
+
     th = _THETA_PRIOR
     lam = 1e-2
     r_vec, j_mat = res_and_jac(th)
@@ -498,7 +709,7 @@ def invert_meg_eeg_to_spiking(
             lam = max(1e-5, lam * 0.5)
         else:
             lam = min(1e4, lam * 5.0)
-    pred_full = forward_laminar_observables(th, drive_j, head_ops, bio, dt_ms=dt_ms)
+    pred_full = _simulate_smooth_laminar(th, drive_j, bio, dt_ms=dt_ms, pharm=None)
     return {
         "theta_hat": np.asarray(th, dtype=np.float64),
         "final_loss": float(loss),
@@ -849,17 +1060,34 @@ def invert_meg_eeg_perturbation_oed(
     proto = list(protocol) if protocol is not None else build_perturbation_oed_protocol()
     y_obs = jnp.asarray(obs_feat_stacked, dtype=jnp.float32)
     drive_j = jnp.asarray(drive_t, dtype=jnp.float32)
+    bio_key = _freeze_static_value(bio)
+    dt_ms_bits = _float_key_bits(dt_ms)
+    use_x64 = bool(jax.config.jax_enable_x64)
+    backend = str(jax.default_backend())
 
-    def _residual(th: jax.Array) -> jax.Array:
-        preds = [
-            forward_laminar_observables(th, drive_j, head_ops, bio, dt_ms=dt_ms, pharm=p)["feat_joint"]
-            for p in proto
-        ]
-        data_res = jnp.concatenate(preds, axis=0) - y_obs
-        prior_res = jnp.float32(np.sqrt(prior_weight)) * (th - _THETA_PRIOR)
-        return jnp.concatenate([data_res, prior_res], axis=0)
+    weights = _extract_sphere_weights(head_ops)
+    if weights is not None:
+        w_meg, w_eeg = weights
+        proto_key = tuple(_mod_numeric_key(p) for p in proto)
+        compiled = _get_compiled_oed_res_and_jac(
+            bio_key, proto_key, dt_ms_bits, _float_key_bits(prior_weight), use_x64, backend
+        )
 
-    res_and_jac = jax.jit(lambda th: (_residual(th), jax.jacfwd(_residual)(th)))
+        def res_and_jac(th: jax.Array) -> tuple[jax.Array, jax.Array]:
+            return compiled(th, y_obs, drive_j, w_meg, w_eeg)
+    else:
+
+        def _residual(th: jax.Array) -> jax.Array:
+            preds = [
+                forward_laminar_observables(th, drive_j, head_ops, bio, dt_ms=dt_ms, pharm=p)["feat_joint"]
+                for p in proto
+            ]
+            data_res = jnp.concatenate(preds, axis=0) - y_obs
+            prior_res = jnp.float32(np.sqrt(prior_weight)) * (th - _THETA_PRIOR)
+            return jnp.concatenate([data_res, prior_res], axis=0)
+
+        res_and_jac = jax.jit(lambda th: (_residual(th), jax.jacfwd(_residual)(th)))
+
     th = _THETA_PRIOR
     lam = 1e-2
     r_vec, j_mat = res_and_jac(th)
@@ -876,7 +1104,7 @@ def invert_meg_eeg_perturbation_oed(
             lam = max(1e-5, lam * 0.5)
         else:
             lam = min(1e4, lam * 5.0)
-    pred_base = forward_laminar_observables(th, drive_j, head_ops, bio, dt_ms=dt_ms, pharm=None)
+    pred_base = _simulate_smooth_laminar(th, drive_j, bio, dt_ms=dt_ms, pharm=None)
     return {
         "theta_hat": np.asarray(th, dtype=np.float64),
         "final_loss": float(loss),
