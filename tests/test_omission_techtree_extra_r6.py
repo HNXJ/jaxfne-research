@@ -18,6 +18,8 @@ from jomission.omission_techtree.extra_r6_egm import (
     EXTRA_R6_KD_SENS_PA,
     EXTRA_R6_KP_SENS_PA,
     EXTRA_R6_MOTOR_GAIN,
+    EXTRA_R6_V2_DEV_SEEDS_60,
+    EXTRA_R6_V2_DT005_SEEDS_6,
     _extra_r6_pair_contrast,
     generate_extra_r6_v0_to_v3_figures,
     run_extra_fourglo_egm_trial,
@@ -155,3 +157,33 @@ def test_extra_r6_network_and_plotter_contract(tmp_path) -> None:
     for rel in paths.values():
         assert rel.startswith("docs/subprojects/omission-techtree/figures/")
         assert (tmp_path / rel).stat().st_size > 1000
+
+
+def test_extra_r6_v2_seeds_and_mc_sign_flip_n60() -> None:
+    assert len(EXTRA_R6_V2_DEV_SEEDS_60) == 60
+    assert EXTRA_R6_V2_DEV_SEEDS_60 == list(range(17451, 17511))
+    assert EXTRA_R6_V2_DT005_SEEDS_6 == list(range(17451, 17457))
+    assert validate_techtree_seeds(EXTRA_R6_V2_DEV_SEEDS_60, tier="extra") == EXTRA_R6_V2_DEV_SEEDS_60
+    v2 = set(EXTRA_R6_V2_DEV_SEEDS_60)
+    used_or_locked = (
+        set(range(17101, 17121))  # Extra R1 v1, R2 v1
+        | set(range(17127, 17135))  # locked confirmatory
+        | set(range(17135, 17139))  # diagnostic
+        | set(range(17141, 17171))  # R3 v1, R4 v1
+        | set(range(17171, 17211))  # legacy reserved
+        | set(range(17301, 17451))  # R1 v2, R3 v2-v3, R4 v2-v4, R5 v1-v2, R6 v1
+    )
+    assert v2.isdisjoint(used_or_locked)
+
+    rng = np.random.default_rng(7)
+    a = rng.normal(1.9, 5.0, size=60).tolist()
+    b = np.zeros(60).tolist()
+    r1 = _extra_r6_pair_contrast(a, b)
+    r2 = _extra_r6_pair_contrast(a, b)
+    assert r1 == r2
+    assert r1["n"] == 60
+    assert r1["p_sf_method"] == "mc_sign_flip_100000_seed20270101"
+    assert 0.0 < r1["p_sf_two_sided"] <= 1.0
+    z = _extra_r6_pair_contrast([0.0] * 60, [0.0] * 60)
+    assert z["p_sf_two_sided"] == 1.0
+    assert z["p_sf_method"] == "mc_sign_flip_100000_seed20270101"

@@ -75,6 +75,8 @@ from jomission.omission_techtree.lite_r6_fourglo import (
 
 EXTRA_R6_DEV_SEEDS_20: list[int] = list(range(17431, 17451))
 EXTRA_R6_DT005_SEEDS_6: list[int] = list(range(17431, 17437))
+EXTRA_R6_V2_DEV_SEEDS_60: list[int] = list(range(17451, 17511))
+EXTRA_R6_V2_DT005_SEEDS_6: list[int] = list(range(17451, 17457))
 EXTRA_R6_MC_SIGN_FLIP_B: int = 100_000
 EXTRA_R6_MC_SIGN_FLIP_SEED: int = 20270101
 EXTRA_R6_KP_SENS_PA: float = 320.0
