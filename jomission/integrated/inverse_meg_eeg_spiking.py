@@ -1250,13 +1250,21 @@ def run_three_domain_inverse_v2_benchmark(
 
             mp_e, mp_pv, mp_sst = _corr_r2_rmse(inv_p["r_e_hat"], gt_e), _corr_r2_rmse(inv_p["r_pv_hat"], gt_pv), _corr_r2_rmse(inv_p["r_sst_hat"], gt_sst)
             p_th.append(inv_p["theta_hat"])
-            p_er2.append(mp_e["r2"]); p_pvr2.append(mp_pv["r2"]); p_sstr2.append(mp_sst["r2"])
-            p_ermse.append(mp_e["rmse"]); p_pvrmse.append(mp_pv["rmse"]); p_sstrmse.append(mp_sst["rmse"])
+            p_er2.append(mp_e["r2"])
+            p_pvr2.append(mp_pv["r2"])
+            p_sstr2.append(mp_sst["r2"])
+            p_ermse.append(mp_e["rmse"])
+            p_pvrmse.append(mp_pv["rmse"])
+            p_sstrmse.append(mp_sst["rmse"])
 
             mo_e, mo_pv, mo_sst = _corr_r2_rmse(inv_o["r_e_hat"], gt_e), _corr_r2_rmse(inv_o["r_pv_hat"], gt_pv), _corr_r2_rmse(inv_o["r_sst_hat"], gt_sst)
             o_th.append(inv_o["theta_hat"])
-            o_er2.append(mo_e["r2"]); o_pvr2.append(mo_pv["r2"]); o_sstr2.append(mo_sst["r2"])
-            o_ermse.append(mo_e["rmse"]); o_pvrmse.append(mo_pv["rmse"]); o_sstrmse.append(mo_sst["rmse"])
+            o_er2.append(mo_e["r2"])
+            o_pvr2.append(mo_pv["r2"])
+            o_sstr2.append(mo_sst["r2"])
+            o_ermse.append(mo_e["rmse"])
+            o_pvrmse.append(mo_pv["rmse"])
+            o_sstrmse.append(mo_sst["rmse"])
 
             mne = _linear_mne_baseline(
                 meg_base_n, eeg_base_n, hum_head, float(np.mean(gt_e)), float(np.mean(gt_pv)), float(np.mean(gt_sst))

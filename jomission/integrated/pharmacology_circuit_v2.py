@@ -332,6 +332,11 @@ def _get_compiled_city_v2_batch_sim(
     return jax.jit(jax.vmap(lambda k: _simulate_v2_single_seed(k, v2_cfg, mod, scale_n)))
 
 
+def _tc_rate_hz_mean(tc_rate_hz_t: np.ndarray, col: IntegratedColumnConfig) -> float:
+    w0 = int(round(col.warmup_ms / col.dt_ms))
+    return float(np.mean(tc_rate_hz_t[:, w0:]))
+
+
 def run_integrated_city_v2_benchmark(seeds: list[int] | None = None) -> dict[str, Any]:
     t0 = time.perf_counter()
     seeds = list(seeds) if seeds is not None else list(INTEGRATED_CITY_V2_DEV_8)
@@ -365,7 +370,7 @@ def run_integrated_city_v2_benchmark(seeds: list[int] | None = None) -> dict[str
         raw = jit_fn(keys)
         batch = {k: np.asarray(v, dtype=np.float64) for k, v in raw.items()}
         obs = compute_four_modality_observables(batch, v2_cfg.col, aug, scale_n=1.0)
-        obs["tc_rate_hz_mean"] = float(np.mean(batch["tc_rate_hz_t"][:, 200:]))
+        obs["tc_rate_hz_mean"] = _tc_rate_hz_mean(batch["tc_rate_hz_t"], v2_cfg.col)
         obs["modulation"] = mod.to_dict()
         if mod.label == "Baseline":
             base_e = float(obs["spk"]["rate_e_hz_mean"])

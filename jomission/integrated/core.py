@@ -189,8 +189,6 @@ def _simulate_single_seed(
     n_sst = max(2, int(round(cfg.n_sst * scale_n)))
     n_vip = max(2, int(round(cfg.n_vip * scale_n)))
     n_steps = int(round(cfg.duration_ms / cfg.dt_ms))
-    dt = jnp.float32(cfg.dt_ms)
-    inv_sqrt = jnp.float32(1.0 / np.sqrt(scale_n))
 
     # Effective receptor-modulated parameters
     tau_ampa = cfg.tau_ampa_ms

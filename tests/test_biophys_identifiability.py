@@ -58,8 +58,10 @@ def test_smooth_event_obs_ad_vs_fd_and_bifurcation_finite():
     eps = 1e-6
     g_fd = np.zeros(6, dtype=np.float64)
     for j in range(6):
-        ep = eta0.copy(); ep[j] += eps
-        em = eta0.copy(); em[j] -= eps
+        ep = eta0.copy()
+        ep[j] += eps
+        em = eta0.copy()
+        em[j] -= eps
         g_fd[j] = (float(_loss(jnp.asarray(ep))) - float(_loss(jnp.asarray(em)))) / (2.0 * eps)
     rel = np.max(np.abs(g_ad - g_fd) / np.maximum(np.abs(g_fd), 1e-12))
     assert rel < 1e-5, f"smooth obs AD/FD rel err={rel:.3e}"

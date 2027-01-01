@@ -1,4 +1,4 @@
-"""Two-compartment (apical + somatic) laminar E/PV/SOM/VIP microcircuit on jaxfne==0.5.19.
+"""Two-compartment (apical + somatic) laminar E/PV/SOM/VIP microcircuit on jaxfne>=0.5.20.
 
 Self-contained module (accepts plain float/dict modulation parameters; does NOT import
 ``receptors_v2.py``). Computes 4-modality observables:

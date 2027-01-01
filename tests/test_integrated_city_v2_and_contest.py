@@ -8,6 +8,7 @@ from pathlib import Path
 
 import jax
 import jax.numpy as jnp
+import numpy as np
 import pytest
 
 from jomission.integrated.contest_harness import (
@@ -31,6 +32,8 @@ from jomission.integrated.pharmacology import (
 )
 from jomission.integrated.pharmacology_circuit_v2 import (
     INTEGRATED_CITY_V2_DEV_8,
+    IntegratedCityV2Config,
+    _tc_rate_hz_mean,
     validate_city_v2_seeds,
 )
 from jomission.integrated.thalamocortical import (
@@ -134,3 +137,17 @@ def test_pharmacology_and_core_zero_x64_truncation_warnings() -> None:
     assert math.isfinite(obs["lfp"]["rms_V"])
     assert math.isfinite(obs["eeg"]["rms_V"])
     assert math.isfinite(obs["meg"]["rms_T"])
+
+
+def test_tc_rate_hz_mean_uses_config_warmup_slice() -> None:
+    arr = np.arange(2 * 300, dtype=np.float64).reshape(2, 300)
+    default_col = IntegratedCityV2Config().col
+    assert int(round(default_col.warmup_ms / default_col.dt_ms)) == 200
+    assert _tc_rate_hz_mean(arr, default_col) == float(np.mean(arr[:, 200:]))
+
+    col_50_2 = IntegratedColumnConfig(warmup_ms=50.0, dt_ms=2.0)
+    assert _tc_rate_hz_mean(arr, col_50_2) == float(np.mean(arr[:, 25:]))
+    assert _tc_rate_hz_mean(arr, col_50_2) != float(np.mean(arr[:, 200:]))
+
+    col_30_05 = IntegratedColumnConfig(warmup_ms=30.0, dt_ms=0.5)
+    assert _tc_rate_hz_mean(arr, col_30_05) == float(np.mean(arr[:, 60:]))
