@@ -1,4 +1,4 @@
-import jax, jax.numpy as jnp, numpy as np
+import numpy as np
 import jaxfne as jtfne
 from jaxfne import Simulation, RuntimeConfig
 import jaxfne.hdp_network as hdp

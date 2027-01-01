@@ -25,7 +25,6 @@ import matplotlib.pyplot as plt
 import matplotlib.gridspec as gridspec
 import matplotlib.patches as mpatches
 import numpy as np
-from scipy import stats
 
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "results" / "fixation_boat"
@@ -403,7 +402,6 @@ def build_fig3() -> None:
     spk = b10["part10b_spiking_conditions"]
     rep = pconf["replication_conditions"]
     uns = pconf["unseen_generalization_conditions"]
-    surf = b10["part10a_analytical_surfaces"]
 
     fig = plt.figure(figsize=(11.6, 8.2))
     gs = gridspec.GridSpec(2, 2, figure=fig, hspace=0.44, wspace=0.30, left=0.07, right=0.97, top=0.90, bottom=0.08)
@@ -584,7 +582,7 @@ def build_fig4() -> None:
     logdet = [b11["designs"][k]["log_det_fim"] for k in dkeys]
     ranks = [b11["designs"][k]["rank"] for k in dkeys]
     cols_d = [C_GRAY, C_SKY, C_BLUE, C_ORANGE]
-    bars = ax.bar(xd, logdet, width=0.58, color=cols_d, alpha=0.9, zorder=3)
+    ax.bar(xd, logdet, width=0.58, color=cols_d, alpha=0.9, zorder=3)
     for i, (ld, rk) in enumerate(zip(logdet, ranks)):
         logk = np.log10(b11["designs"][dkeys[i]]["condition_number"])
         yp = ld + 2.0 if ld >= 0 else ld - 2.2

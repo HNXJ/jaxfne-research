@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import argparse
 import gc
-import importlib
 import json
 import os
 import subprocess
@@ -46,7 +45,6 @@ if str(ROOT / "scripts") not in sys.path:
 
 from jomission.laminar import caminos_e0 as c0  # noqa: E402
 from jomission.laminar import caminos_stack as cs  # noqa: E402
-import e2_motif_figure as mf  # noqa: E402
 import e2_scorer as sc  # noqa: E402
 import lansa_cl1_closed_loop_2x2 as cl1  # noqa: E402
 import lansa_forward_lfp_route_a as ra  # noqa: E402

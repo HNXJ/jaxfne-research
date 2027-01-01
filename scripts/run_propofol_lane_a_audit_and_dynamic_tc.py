@@ -55,7 +55,6 @@ from jomission.propofol_multiscale import (
     make_macaque_pk_params_exact,
     make_soplata_tc_runner,
     simulate_4region_nmm_with_tc,
-    simulate_pk_trajectory,
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -334,10 +333,6 @@ def _part_c1_propofol_oed(cal_p: dict[str, float]) -> dict[str, object]:
         ke0_s = ke0 / 60.0
 
         def _pk_step(st, u):
-            c = st[:3]
-            ce = st[3]
-            dc = jnp.matmul(A, c).at[0].add(u / V1)
-            dce = ke0_s * (c[0] - ce)
             # 6 substeps of 5 s for stability
             def _sub(y, _):
                 cy = y[:3]

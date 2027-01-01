@@ -230,7 +230,6 @@ def _run_adex_network(
     i_ext_pA: np.ndarray,
     inh_scale: float = 1.0,
 ) -> dict[str, np.ndarray]:
-    import jax
     import jax.numpy as jnp
     from jaxfne.emitters_adex import make_adex_params, simulate_adex
 
@@ -275,7 +274,6 @@ def _run_adex_network(
 
 
 def stage_simulate(staging_dir: Path) -> None:
-    import jax
     import jax.numpy as jnp
     import jaxfne
     from jaxfne.emitters_adex import make_adex_params, simulate_adex

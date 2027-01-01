@@ -46,7 +46,6 @@ from run_lansa_p6_exact_spatial_and_ablation import build_p6_spec  # noqa: E402
 from run_lansa_p7_mechanistic_dissection import compute_spectral_map_metrics  # noqa: E402
 from run_lansa_p11_superficial_theta import (  # noqa: E402
     B_AB,
-    B_GM40,
     B_TH,
     CH_D,
     CH_S,
@@ -60,7 +59,7 @@ from run_lansa_p11_superficial_theta import (  # noqa: E402
     _mean_sem,
     _paired_ci,
 )
-from run_lansa_realizability_audit_and_spiking_transfer import CHANNELS, FREQS, PROTO, _pearson  # noqa: E402
+from run_lansa_realizability_audit_and_spiking_transfer import FREQS, _pearson  # noqa: E402
 
 SEEDS = [1001, 1002, 1003]
 DURATION_MS = 5000.0
@@ -278,7 +277,6 @@ def _compute_interareal_coherence(
             s22 += (fb.real ** 2 + fb.imag ** 2)
             s12 += fa * np.conj(fb)
     coh = np.abs(s12) / np.sqrt(np.maximum(s11 * s22, 1e-30))
-    phase_deg = np.degrees(np.angle(s12))
     m_th = (freqs >= 4.0) & (freqs <= 8.0)
     m_ab = (freqs >= 10.0) & (freqs <= 30.0)
     # Empirical cross-spectral transfer ratio |S12| / S22 in theta

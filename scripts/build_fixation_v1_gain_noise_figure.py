@@ -122,8 +122,8 @@ def main() -> None:
     rows = ["Row 0 (+x)", "Row 1 (-x)", "Row 2 (+y)", "Row 3 (-y)"]
     xr = np.arange(len(rows))
     wr = 0.26
-    r1 = ax.bar(xr - wr, hr["row_norms_1x"], wr, color="#2e86c1", label="1.0x L2@ep100")
-    r15 = ax.bar(xr, hr["row_norms_1p5x_unclipped"], wr, color="#e67e22", label="1.5x (unclipped)")
+    ax.bar(xr - wr, hr["row_norms_1x"], wr, color="#2e86c1", label="1.0x L2@ep100")
+    ax.bar(xr, hr["row_norms_1p5x_unclipped"], wr, color="#e67e22", label="1.5x (unclipped)")
     r20 = ax.bar(xr + wr, hr["row_norms_2p0x_unclipped"], wr, color="#c0392b", label="2.0x (unclipped)")
     ax.axhline(hr["w_norm_target"], color="#111111", linestyle="--", linewidth=1.3, label="w_norm_target = 1.60")
     for rect in r20:

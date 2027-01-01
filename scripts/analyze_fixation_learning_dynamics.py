@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import math
 import subprocess
 import sys
 import time
@@ -26,7 +25,6 @@ from run_fixation_autonomous_damping_study import (  # noqa: E402
     _u_vec_8,
 )
 from run_fixation_stage1_dev_qualification import (  # noqa: E402
-    ACQ_RADIUS,
     BETA,
     CALIBRATED_G_D,
     DT_S,

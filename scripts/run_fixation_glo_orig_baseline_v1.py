@@ -35,10 +35,8 @@ from jomission.fixation_boat.glo_full288 import (  # noqa: E402
     ALPHA_SLOW,
     HALF_L,
     N_E,
-    N_FAST,
     N_L,
     N_PV,
-    N_SST,
     N_TOT,
     N_TRACE,
     TAU_SLOW_NP,
@@ -80,7 +78,6 @@ def _build_per_unit_wx_runner(
 
     dt_ms_val = 2.0
     t_p = 250  # 500 ms @ 2 ms
-    t_d = 250  # 500 ms @ 2 ms
     dt_ms = jnp.float32(dt_ms_val)
     dt_s = jnp.float32(dt_ms_val * 1e-3)
     tau_m = jnp.float32(20.0)

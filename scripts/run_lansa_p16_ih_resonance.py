@@ -27,7 +27,6 @@ import copy
 import gc
 import json
 import math
-import os
 import pathlib
 import resource
 import subprocess
@@ -228,7 +227,6 @@ def classify_p16_verdict(contrasts: dict[str, dict[str, Any]]) -> str:
 
 def run_single_seed(seed: int, allow_cpu: bool = False) -> None:
     import jax
-    from jomission.laminar import emergence_adex as em
     from run_lansa_p1_unified_circuit_and_ephaptic import _JIT_SCAN_P1_CACHE
     from run_lansa_p5_full_programme import calibrate_rate_matched_drive
     from run_lansa_p6_exact_spatial_and_ablation import build_p6_spec
@@ -248,7 +246,6 @@ def run_single_seed(seed: int, allow_cpu: bool = False) -> None:
     sp_base, x_pos, y_pos, z_pos = build_p6_spec(sigma_xy_mm=0.20, intralaminar_pv=True, delay_mode="3d", seed=seed)
     all_e_idx, K_std, _, _ = build_exact_lsa_4490_kernels(x_pos, y_pos, z_pos, sp_base, rho_excl_mm=0.030)
     K_fine, max_kcl = _build_lsa_kernels_for_freqs(x_pos, y_pos, z_pos, sp_base, FREQS_FINE, rho_excl_mm=0.030)
-    n_e_layers = tuple(int(sp_base["pop_slices"][f"{l}_E"].stop - sp_base["pop_slices"][f"{l}_E"].start) for l in em.LAYERS)
     f_w = np.fft.rfftfreq(1000, d=0.001)
     idx_f_proto = np.array([int(np.argmin(np.abs(f_w - fq))) for fq in FREQS], dtype=np.int64)
     idx_f_fine = np.array([int(np.argmin(np.abs(f_w - fq))) for fq in FREQS_FINE], dtype=np.int64)
@@ -346,7 +343,6 @@ def _plot_p16(payload: dict[str, Any]) -> None:
 
     # Panel B: 5-component synaptic attribution in superficial alpha/beta vs theta (R0 vs R1)
     ax = axes[1]
-    colors = ["#1f77b4", "#ff7f0e", "#d62728", "#2ca02c", "#9467bd"]
     labels = ["AMPA_loc", "AMPA_S2D", "PV", "SST_VIP", "Cross"]
     y_pos = np.arange(len(COMP_NAMES))
     th_r0 = [arm_sum["R0_Baseline"]["sup_theta_frac"][c] for c in COMP_NAMES]

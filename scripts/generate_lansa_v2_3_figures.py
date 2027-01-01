@@ -136,7 +136,7 @@ def draw_column_schematic(
 # ---------------------------------------------------------------------------
 def make_fig1() -> None:
     ep = load_json("results/lansa_nulls/forward_lfp_route_a/evidence_packet_data.json")
-    chen = load_json("results/anatomy/chen2023_summary.json")
+    load_json("results/anatomy/chen2023_summary.json")
 
     depths = np.asarray(ep["depths"], dtype=float)
     freqs = np.asarray(ep["freqs_hz"], dtype=float)
@@ -412,7 +412,7 @@ def make_fig3() -> None:
 # ---------------------------------------------------------------------------
 def make_fig4() -> None:
     s1 = load_json("results/lansa_nulls/cl1_tier3_stage1/stage1_summary.json")
-    s2b = load_json("results/lansa_nulls/cl1_tier3_stage2b/stage2b_summary.json")
+    load_json("results/lansa_nulls/cl1_tier3_stage2b/stage2b_summary.json")
     sr = load_json("results/lansa_nulls/cl1_tier3_stage2b_residuals/stage2b_residuals_summary.json")
 
     fig = plt.figure(figsize=(7.2, 6.4))

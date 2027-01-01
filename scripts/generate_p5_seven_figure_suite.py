@@ -258,8 +258,6 @@ def make_fig3(p5: dict, freqs: np.ndarray, channels: np.ndarray) -> None:
     ax_s = fig.add_subplot(gs[0, 0])
     ang_vals = [mb[f"deg_{a}"]["angle_deg"] for a in (0, 15, 30, 45, 60, 75, 90)]
     m_vals = [mb[f"deg_{a}"]["scores"]["M_slope"] for a in (0, 15, 30, 45, 60, 75, 90)]
-    rab_vals = [mb[f"deg_{a}"]["scores"]["r_ab"] for a in (0, 15, 30, 45, 60, 75, 90)]
-    rgm_vals = [mb[f"deg_{a}"]["scores"]["r_gm40"] for a in (0, 15, 30, 45, 60, 75, 90)]
     ax_s.plot(ang_vals, m_vals, "o-", color="#7030A0", lw=1.8, label="Contrast M_slope")
     ax_s.axhline(0.0, color="k", ls="--", lw=0.7)
     ax_s.set_xlabel("Probe angle θ (0°=perp., 90°=par.)")

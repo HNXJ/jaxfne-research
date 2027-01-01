@@ -100,8 +100,8 @@ def _plot_lansa_figures(data: dict) -> None:
     grec_m = [mod_a[h]["summary"]["g_rec_over_g_ext_mean"]["mean"] for h in hyps]
     ax_e = axes[1, 1]
     ax_e2 = ax_e.twinx()
-    b1 = ax_e.bar(x - 0.18, sync_m, 0.34, yerr=sync_s, capsize=3, color="#2563eb", label=r"E sync ($\times 10^{-3}$)")
-    b2 = ax_e2.bar(x + 0.18, grec_m, 0.34, color="#f59e0b", alpha=0.85, label=r"$g_{\mathrm{rec}}/g_{\mathrm{ext}}$")
+    ax_e.bar(x - 0.18, sync_m, 0.34, yerr=sync_s, capsize=3, color="#2563eb", label=r"E sync ($\times 10^{-3}$)")
+    ax_e2.bar(x + 0.18, grec_m, 0.34, color="#f59e0b", alpha=0.85, label=r"$g_{\mathrm{rec}}/g_{\mathrm{ext}}$")
     ax_e.set_xticks(x)
     ax_e.set_xticklabels(hlabels)
     ax_e.set_ylabel(r"Mean E Pairwise Sync ($\times 10^{-3}$)", color="#2563eb")
@@ -229,8 +229,8 @@ def _plot_lansa_figures(data: dict) -> None:
     ds_a = [mod_f[a]["summary"]["D_over_S_ab_herrera"]["mean"] for a in alphas]
     ax_b = axes[0, 1]
     ax_b2 = ax_b.twinx()
-    b1 = ax_b.bar(xa - 0.18, dv_m, 0.34, yerr=dv_s, capsize=3, color="#7c3aed", label=r"Deep $dV_{\mathrm{eph}}$ RMS (mV)")
-    b2 = ax_b2.bar(xa + 0.18, ds_a, 0.34, color="#dc2626", alpha=0.8, label=r"$D/S_{\alpha\beta}$")
+    ax_b.bar(xa - 0.18, dv_m, 0.34, yerr=dv_s, capsize=3, color="#7c3aed", label=r"Deep $dV_{\mathrm{eph}}$ RMS (mV)")
+    ax_b2.bar(xa + 0.18, ds_a, 0.34, color="#dc2626", alpha=0.8, label=r"$D/S_{\alpha\beta}$")
     ax_b.set_xticks(xa)
     ax_b.set_xticklabels(alabels)
     ax_b.set_ylim(0.0, 0.185)

@@ -571,7 +571,7 @@ def _run_parts_1_and_4_rnn(p4: dict[str, Any]) -> tuple[dict[str, Any], dict[str
     """Part 4a (de-confounded 8x8 plastic RNN) and Part 1 (7-arm causal pulse-4 dose-response)."""
     import jax
     import jax.numpy as jnp
-    from run_fixation_gain_compensation_and_credit_oracle import RECRUIT_OFFSETS, _build_drive_compensated
+    from run_fixation_gain_compensation_and_credit_oracle import RECRUIT_OFFSETS
     from run_fixation_stage1_dev_qualification import (
         ACQ_RADIUS,
         CALIBRATED_G_D,
@@ -579,7 +579,6 @@ def _run_parts_1_and_4_rnn(p4: dict[str, Any]) -> tuple[dict[str, Any], dict[str
         F0_DECODER,
         MOTOR_POOLS,
         JitLifRunner,
-        _encode_u,
         build_dev100,
     )
 
@@ -822,7 +821,6 @@ def _run_parts_1_and_4_rnn(p4: dict[str, Any]) -> tuple[dict[str, Any], dict[str
             aaaa_2 = [r for r in ep2_recs if r["seqs"][si] == "AAAA"]
             r_aaab = [r for r in ep3_recs if r["seqs"][si][2:] == "AB"]
             r_aaaa = [r for r in ep3_recs if r["seqs"][si][2:] == "AA"]
-            d_hz = 0.5 * ((np.mean([r["re_mean"][si] for r in aaaa_2]) - np.mean([r["re_mean"][si] for r in r_aaaa])) + (np.mean([r["re_mean"][si] for r in ep1_recs if r["seqs"][si] == "AAAA"]) - np.mean([r["re_mean"][si] for r in r_aaaa])))
             # Standard matched-history contrast matching Phase 6 (AAAA in ep2 vs AAAA in ep3, AAAB in ep1 vs AAAB in ep3)
             c_aaaa = np.mean([r["re_mean"][si] for r in aaaa_2]) - np.mean([r["re_mean"][si] for r in r_aaaa])
             c_aaab = np.mean([r["re_mean"][si] for r in aaab_1]) - np.mean([r["re_mean"][si] for r in r_aaab])

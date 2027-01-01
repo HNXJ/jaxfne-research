@@ -18,8 +18,6 @@ Predeclared primary equivalence tolerances:
 import json
 import time
 import numpy as np
-import jax
-import jax.numpy as jnp
 
 from jomission.network.builder import build_jomission_model
 import jaxfne as jtfne
@@ -114,7 +112,6 @@ def run_paired_assay():
     print("=" * 70)
 
     per_seed_results = {}
-    h_on_diagnostics_summary = {}
 
     for seed in SEEDS:
         print(f"\n--- Running Seed {seed} ---")

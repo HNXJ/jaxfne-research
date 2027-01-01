@@ -16,7 +16,6 @@ import time
 from pathlib import Path
 from typing import Any
 
-import jax
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -50,13 +49,11 @@ from run_fixation_oracle_convergence_and_bio_plasticity import (  # noqa: E402
 from run_fixation_stage1_dev_qualification import (  # noqa: E402
     ACQ_RADIUS,
     ACTIVE_STEPS,
-    BETA,
     CALIBRATED_G_D,
     DT_S,
     F0_DECODER,
     ITI_STEPS,
     MOTOR_POOLS,
-    N,
     JitLifRunner,
     _dev_starts_2025,
     _encode_u,

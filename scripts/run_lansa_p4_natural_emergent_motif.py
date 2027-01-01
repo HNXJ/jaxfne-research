@@ -20,7 +20,6 @@ import argparse
 import copy
 import hashlib
 import json
-import math
 import pathlib
 import sys
 import time
@@ -39,7 +38,6 @@ for _p in (str(ROOT), str(ROOT / "scripts"), str(JAXFNE_REPO)):
 
 from jaxfne import emitters_adex as ea  # noqa: E402
 from jomission.laminar import apical_cable_plausibility as acp  # noqa: E402
-from jomission.laminar import caminos_e0 as c0  # noqa: E402
 from jomission.laminar import caminos_stack as cs  # noqa: E402
 from jomission.laminar import emergence_adex as em  # noqa: E402
 from jomission.laminar import endogenous_covariance as ec  # noqa: E402
@@ -50,7 +48,6 @@ from run_lansa_herrera_phase2 import (  # noqa: E402
     _build_lgn_cortical_drive,
     _mean_sem,
 )
-from run_lansa_herrera_phase3 import _van_rossum_distance  # noqa: E402
 from run_lansa_p1_unified_circuit_and_ephaptic import (  # noqa: E402
     CHANNEL_ORDER_12,
     _simulate_cached_p1,
@@ -785,7 +782,6 @@ def _build_m_d_swap_spec(sp_base: dict[str, Any], swap_kind: str) -> dict[str, A
         )
         # Swap M_* and D_* receptor/weight roles by swapping neuron_layer labels M <-> D for connectivity
         # Equivalent clean way: swap M and D PV/SST fractions directly
-        rng = np.random.default_rng(1)
         m_pv, m_sst = sp_sw["counts"]["M_PV"], sp_sw["counts"]["M_SST"]
         d_pv, d_sst = sp_sw["counts"]["D_PV"], sp_sw["counts"]["D_SST"]
         # Rebuild with M_PV/M_SST <-> D_PV/D_SST ratio swapped cleanly

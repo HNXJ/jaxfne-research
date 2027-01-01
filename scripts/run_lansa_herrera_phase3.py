@@ -56,10 +56,7 @@ from run_lansa_realizability_audit_and_spiking_transfer import (  # noqa: E402
     CHANNEL_ORDER,
     CHANNELS,
     FREQS,
-    TGT_AB,
-    TGT_GM40,
     _e_layer_masks,
-    _pearson,
     _score_power_map_full,
 )
 
@@ -401,7 +398,6 @@ def _frozen_decomposition_for_seed(
     # 5c. Within-layer coherence rho sweep at M_eff = 500
     rho_sweep = {}
     P_auto = lfp_can["P_auto"]
-    P_cw = lfp_can["P_cross_within"]
     P_cb = lfp_can["P_cross_between"]
     # Scale within-layer coherent power relative to auto power: P_within(rho) = P_auto + (M_eff - 1) * rho * P_auto_scale
     for rho in (0.0, 0.02, 0.05, 0.15, 0.30):

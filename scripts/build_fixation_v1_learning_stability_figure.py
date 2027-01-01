@@ -61,8 +61,8 @@ def main() -> None:
     late_dd = [arms[ak]["estimands"]["late_diff_update_norm_80_120"] for ak, _, _, _ in order]
     ret_ev = [arms[ak]["estimands"]["total_boundary_return_events"] for ak, _, _, _ in order]
     ax_c2 = axes[1, 0].twinx()
-    b1 = axes[1, 0].bar(x - w / 2, late_dd, width=w, color="#2e7d32", label="Late ||Delta d_n||_F (ep 80-120)")
-    b2 = ax_c2.bar(x + w / 2, ret_ev, width=w, color="#8e24aa", alpha=0.85, label="Boundary-Return Events (W=0 -> >1e-3)")
+    axes[1, 0].bar(x - w / 2, late_dd, width=w, color="#2e7d32", label="Late ||Delta d_n||_F (ep 80-120)")
+    ax_c2.bar(x + w / 2, ret_ev, width=w, color="#8e24aa", alpha=0.85, label="Boundary-Return Events (W=0 -> >1e-3)")
     axes[1, 0].set_xticks(x, short_lbl)
     axes[1, 0].set_ylim(0.0, 0.56)
     ax_c2.set_ylim(0.0, 78.0)

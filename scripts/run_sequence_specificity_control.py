@@ -1,9 +1,6 @@
 import os
 import json
 import numpy as np
-import jax
-import jax.numpy as jnp
-from dataclasses import replace
 
 import jaxfne as jtfne
 from jaxfne import Simulation, RuntimeConfig
@@ -12,7 +9,7 @@ from jaxfne._signals import StimulusSchedule
 from jomission.harness.seals import check_unsealed_overwrite
 from jomission.network.builder import build_jomission_model
 from jomission.network.rf import RFConfig, RFOperator
-from jomission.dynamics.plasticity_trajectory import EdgePartition, compute_subset_metrics
+from jomission.dynamics.plasticity_trajectory import EdgePartition
 
 
 def run_sequence_specificity_control():

@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import json
-import math
 from pathlib import Path
 
 import matplotlib
@@ -68,7 +67,6 @@ def main() -> None:
     axes[0, 1].grid(alpha=0.25)
 
     # Panel C: Final (kp_iso, kd_iso) Stability Plane at k_v = 0.0
-    kp_grid = np.linspace(-0.4, 0.5, 100)
     axes[1, 0].axvline(0.0, color="#555555", lw=0.9, ls="--", label="k_p = 0")
     axes[1, 0].axhline(-0.5, color="#888888", lw=0.9, ls=":", label="beta + k_d = 0 (k_d = -0.5)")
     axes[1, 0].fill_between([0.0, 0.5], -0.5, 2.1, color="#e8f5e9", alpha=0.55, label="Linearly Stable (k_p>0, beta+k_d>0)")

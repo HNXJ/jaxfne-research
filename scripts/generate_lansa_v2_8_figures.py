@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 import pathlib
-import sys
 
 import matplotlib
 matplotlib.use("Agg")
@@ -54,7 +53,7 @@ def make_fig3_emergence(em: dict) -> None:
     ax = axes[0, 0]
     rate_errs = [arms[a]["baseline"]["mean_abs_log_rate_err"] for a in arms_order]
     colors_a = ["#7f8c8d", "#c0392b", "#2980b9", "#e67e22", "#16a085"]
-    bars = ax.bar(np.arange(len(arms_order)), rate_errs, color=colors_a, width=0.58, edgecolor="#222222", linewidth=0.7)
+    ax.bar(np.arange(len(arms_order)), rate_errs, color=colors_a, width=0.58, edgecolor="#222222", linewidth=0.7)
     for idx, val in enumerate(rate_errs):
         ax.text(idx, val + 0.010, f"{val:.3f}", ha="center", va="bottom", fontsize=7.8, fontweight="bold")
     ax.annotate(

@@ -121,7 +121,7 @@ def build_fig7() -> Path:
     rho_dev = [cov_d["regimes"][r_d200][a]["pooled"]["pool0_rho_corr_mean"]["mean"] for a, _ in p_arms]
     rho_26 = [conf["arm1_control_and_covariance"]["regimes"][r_d200][a]["cov_decomp_pooled"]["pool0_rho_corr_mean"] for a, _ in p_arms]
 
-    b1 = ax.bar(xp - w / 2, rip_dev, width=w, color="#1d4e89", alpha=0.88, label="Ripple RMS (dev n=8)")
+    ax.bar(xp - w / 2, rip_dev, width=w, color="#1d4e89", alpha=0.88, label="Ripple RMS (dev n=8)")
     ax.scatter(xp - w / 2, rip_26, marker="D", s=26, color="white", edgecolors="#0b2545", linewidths=1.2, zorder=5, label="Ripple RMS (2026)")
     ax.set_ylabel("Control ripple RMS (a.u.)", color="#1d4e89")
     ax.tick_params(axis="y", labelcolor="#1d4e89")
@@ -130,7 +130,7 @@ def build_fig7() -> Path:
     ax2 = ax.twinx()
     ax2.spines["top"].set_visible(False)
     ax2.spines["right"].set_color("#c44536")
-    b2 = ax2.bar(xp + w / 2, rho_dev, width=w, color="#e07a5f", alpha=0.85, label="Pairwise ρ (dev n=8)")
+    ax2.bar(xp + w / 2, rho_dev, width=w, color="#e07a5f", alpha=0.85, label="Pairwise ρ (dev n=8)")
     ax2.scatter(xp + w / 2, rho_26, marker="D", s=26, color="white", edgecolors="#9b2226", linewidths=1.2, zorder=5, label="Pairwise ρ (2026)")
     ax2.set_ylabel(r"Mean pairwise correlation $\bar{\rho}$", color="#c44536")
     ax2.tick_params(axis="y", labelcolor="#c44536")
@@ -192,7 +192,7 @@ def build_fig7() -> Path:
 
 def build_fig8() -> Path:
     f288 = _load("fixation_glo_h2_full288_stabilization_v1.json")
-    ctx = _load("fixation_glo_h2_contextual_computation_v1.json")
+    _load("fixation_glo_h2_contextual_computation_v1.json")
     conf = _load("fixation_glo_confirmatory_2026_v2_receipt.json")
     h3 = _load("fixation_glo_h3_distractor_memory_v1.json")
 

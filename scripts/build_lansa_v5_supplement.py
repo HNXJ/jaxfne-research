@@ -7,7 +7,6 @@ Outputs:
 from __future__ import annotations
 
 import json
-import math
 import pathlib
 import sys
 from typing import Any
@@ -299,8 +298,6 @@ def make_figS04_log_firing_rates(p5: dict[str, Any]) -> None:
             pos = rates[rates > 0.0]
             zero_frac = float(np.mean(rates == 0.0))
 
-            lo_exp = math.floor(math.log10(max(0.25, float(pos.min()) * 0.7)))
-            hi_exp = math.ceil(math.log10(max(1.5, float(pos.max()) * 1.35)))
             x_lo = max(0.25, float(pos.min()) * 0.75)
             x_hi = max(1.5, float(pos.max()) * 1.35)
             bins = np.geomspace(x_lo, x_hi, 14)
