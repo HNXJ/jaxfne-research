@@ -21,15 +21,26 @@ from jomission.omission_techtree.extra_r4_glo import (
     EXTRA_R4_V2_PARAMS,
     EXTRA_R4_V3_DEV_SEEDS_10,
     EXTRA_R4_V3_PARAMS,
+    EXTRA_R4_V4_DEV_SEEDS_20,
+    EXTRA_R4_V4_PARAMS,
     ExtraR4Params,
     _apply_ev_area_lag,
+    _paired_diff_vec_fast,
+    _summarize_extra_glo_arm,
     generate_extra_r4_v0_to_v3_figures,
     run_extra_r4_qualification,
 )
 from jomission.omission_techtree.large_r4_glo import run_large_glo_trial
 from jomission.omission_techtree.lite_r1_fixation import LiteR1Params
 from jomission.omission_techtree.lite_r3_lthab import LiteR3Params
-from jomission.omission_techtree.lite_r4_glo import GLO_COND_NAMES, LiteR4Params, run_adexeph_glo_trial
+from jomission.omission_techtree.lite_r4_glo import (
+    GLO_COND_NAMES,
+    LiteR4Params,
+    _metric_go_mean,
+    _paired_diff_vec,
+    _summarize_glo_arm,
+    run_adexeph_glo_trial,
+)
 from jomission.omission_techtree.mid_r3_lthab import verify_mid_sstd_wscale1_parity
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -128,8 +139,67 @@ def test_extra_r4_v3_seeds_lag_and_parity() -> None:
     assert res0["ev_p4_hz"] == ev0
     assert res0["ev_p4_hz_unshifted"] == ev0
     assert "active_rates_e" not in res0 and "trace" not in res0
+    res4 = _apply_ev_area_lag(
+        {"ev_p4_hz": dict(ev0), "active_rates_e": rng_rates},
+        areas, p, {**{a: 0 for a in areas}, "PFC": 4},
+    )
+    assert res4["ev_p4_hz"]["PFC"] == float(np.mean(rng_rates[p4 + 4 : p4 + 4 + win, 9]))
+    assert res4["ev_p4_hz_unshifted"]["PFC"] == ev0["PFC"]
+    with pytest.raises(ValueError):
+        _apply_ev_area_lag({"ev_p4_hz": dict(ev0), "active_rates_e": rng_rates}, areas, p, {**{a: 0 for a in areas}, "PFC": -1})
     with pytest.raises(ValueError):
         _apply_ev_area_lag({"ev_p4_hz": dict(ev0), "active_rates_e": rng_rates}, areas, p, {**{a: 0 for a in areas}, "PFC": 20})
+
+
+def test_extra_r4_v4_seeds_and_fast_summary_parity() -> None:
+    assert EXTRA_R4_V4_DEV_SEEDS_20 == list(range(17371, 17391))
+    assert validate_techtree_seeds(EXTRA_R4_V4_DEV_SEEDS_20, tier="extra") == EXTRA_R4_V4_DEV_SEEDS_20
+    v4 = set(EXTRA_R4_V4_DEV_SEEDS_20)
+    used_or_locked = (
+        set(range(17101, 17121))  # R1 v1, R2 v1
+        | set(range(17127, 17135))  # locked confirmatory
+        | set(range(17135, 17139))  # diagnostic
+        | set(range(17141, 17171))  # R3 v1, R4 v1
+        | set(range(17301, 17371))  # R1 v2, R3 v2, R3 v3, R4 v2, R4 v3
+    )
+    assert v4.isdisjoint(used_or_locked)
+    assert EXTRA_R4_V4_PARAMS == EXTRA_R4_V3_PARAMS
+
+    areas = ("V1", "V2", "V4", "MT", "TEO", "TE", "LIP", "7A", "FEF", "PFC")
+    rng = np.random.default_rng(42)
+
+    def _mk_cond(offset: float) -> dict:
+        return {
+            "completed": True,
+            "psth_complete": True,
+            "n_aborted": 0,
+            "mean_active_error": float(0.15 + rng.uniform(0.0, 0.05)),
+            "final_radius": float(0.10 + rng.uniform(0.0, 0.05)),
+            "max_cell_rate_hz": 12.0,
+            "min_x_syn": 0.5,
+            "max_x_syn": 1.0,
+            "min_yhat": 0.0,
+            "max_yhat": 0.9,
+            "all_finite": True,
+            "ev_p4_hz": {a: float(5.0 + offset + rng.normal(0.0, 1.0)) for a in areas},
+            "pre_p4_hz": {a: 4.0 for a in areas},
+            "yhat_p4": [float(0.5 + offset * 0.1 + rng.normal(0.0, 0.1)), float(0.3 - offset * 0.1 + rng.normal(0.0, 0.1))],
+            "e_p4_mean": [float(0.1 + offset * 0.05 + rng.normal(0.0, 0.05)), float(0.2 + offset * 0.05 + rng.normal(0.0, 0.05))],
+        }
+
+    bundles = [
+        {
+            "full": {c: _mk_cond(0.5 if c.endswith("dev") else 0.0) for c in GLO_COND_NAMES},
+            "c0_no_ctx": {c: _mk_cond(0.0) for c in GLO_COND_NAMES},
+        }
+        for _ in range(10)
+    ]
+    ref_s = _summarize_glo_arm(bundles, "full", areas)
+    got_s = _summarize_extra_glo_arm(bundles, "full", areas)
+    assert got_s == ref_s
+    assert _paired_diff_vec_fast(bundles, "full", "c0_no_ctx", _metric_go_mean("PFC")) == _paired_diff_vec(
+        bundles, "full", "c0_no_ctx", _metric_go_mean("PFC")
+    )
 
 
 def test_extra_r4_auth_guard() -> None:
@@ -171,7 +241,7 @@ def test_extra_r4_e_lag0_bitwise_parity_and_bounds() -> None:
         run_large_glo_trial(net, seed=14151, params=p, e_lag_steps=20)
 
 
-@pytest.mark.parametrize("fig_prefix", ["extra_r4", "extra_r4_v2", "extra_r4_v3"])
+@pytest.mark.parametrize("fig_prefix", ["extra_r4", "extra_r4_v2", "extra_r4_v3", "extra_r4_v4"])
 def test_extra_r4_plotter_contract(tmp_path: Path, fig_prefix: str) -> None:
     net = build_adexeph_network("extra")
     areas = list(net.areas)
@@ -209,14 +279,17 @@ def test_extra_r4_plotter_contract(tmp_path: Path, fig_prefix: str) -> None:
             },
         }
 
+    is_v4 = fig_prefix.endswith("v4")
     is_v3 = fig_prefix.endswith("v3")
     is_v2 = fig_prefix.endswith("v2")
     receipt = {
-        "seeds": list(EXTRA_R4_V3_DEV_SEEDS_10 if is_v3 else (EXTRA_R4_V2_DEV_SEEDS_10 if is_v2 else EXTRA_R4_DEV_SEEDS_10)),
+        "seeds": list(
+            EXTRA_R4_V4_DEV_SEEDS_20 if is_v4 else (EXTRA_R4_V3_DEV_SEEDS_10 if is_v3 else (EXTRA_R4_V2_DEV_SEEDS_10 if is_v2 else EXTRA_R4_DEV_SEEDS_10))
+        ),
         "passed": True,
         "params": {
             "e_lag_steps": EXTRA_R4_E_LAG_STEPS,
-            "ev_area_lag_steps": dict(EXTRA_R3_AREA_LAG_STEPS) if is_v3 else None,
+            "ev_area_lag_steps": dict(EXTRA_R3_AREA_LAG_STEPS) if (is_v3 or is_v4) else None,
         },
         "arms": {
             "full": _mk_arm(1.4, 3.0),
@@ -227,7 +300,7 @@ def test_extra_r4_plotter_contract(tmp_path: Path, fig_prefix: str) -> None:
     }
     paths = generate_extra_r4_v0_to_v3_figures(
         net,
-        EXTRA_R4_V3_PARAMS if is_v3 else (EXTRA_R4_V2_PARAMS if is_v2 else EXTRA_R4_PARAMS),
+        EXTRA_R4_V4_PARAMS if is_v4 else (EXTRA_R4_V3_PARAMS if is_v3 else (EXTRA_R4_V2_PARAMS if is_v2 else EXTRA_R4_PARAMS)),
         tmp_path / "docs/subprojects/omission-techtree/figures",
         receipt,
         spont,

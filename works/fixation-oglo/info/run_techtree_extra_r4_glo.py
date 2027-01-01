@@ -29,6 +29,8 @@ from jomission.omission_techtree.extra_r4_glo import (  # noqa: E402
     EXTRA_R4_V2_PARAMS,
     EXTRA_R4_V3_DEV_SEEDS_10,
     EXTRA_R4_V3_PARAMS,
+    EXTRA_R4_V4_DEV_SEEDS_20,
+    EXTRA_R4_V4_PARAMS,
     run_extra_r4_qualification,
 )
 
@@ -39,13 +41,20 @@ FIG_DIR = ROOT / "docs" / "subprojects" / "omission-techtree" / "figures"
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run Tier 4 Extra R4 fixation GLO qualification.")
     parser.add_argument("--owner-authorized-extra-r4", action="store_true")
-    parser.add_argument("--version", choices=("v1", "v2", "v3"), default="v1")
+    parser.add_argument("--version", choices=("v1", "v2", "v3", "v4"), default="v1")
     parser.add_argument("--max-workers", type=int, default=8)
     args = parser.parse_args()
 
     out_json = DATA_DIR / f"techtree_extra_r4_glo_{args.version}.json"
     ev_area_lag_steps = None
-    if args.version == "v3":
+    if args.version == "v4":
+        seeds = EXTRA_R4_V4_DEV_SEEDS_20
+        params = EXTRA_R4_V4_PARAMS
+        ev_area_lag_steps = dict(EXTRA_R3_AREA_LAG_STEPS)
+        fig_prefix = "extra_r4_v4"
+        parent_commit = "aff7d475"
+        parent_negative_receipt = "works/fixation-oglo/data/techtree_extra_r4_glo_v3.json"
+    elif args.version == "v3":
         seeds = EXTRA_R4_V3_DEV_SEEDS_10
         params = EXTRA_R4_V3_PARAMS
         ev_area_lag_steps = dict(EXTRA_R3_AREA_LAG_STEPS)

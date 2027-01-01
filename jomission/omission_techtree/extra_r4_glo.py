@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import concurrent.futures
 import json
+import math
 import multiprocessing
 import os
 import re
@@ -48,7 +49,6 @@ from jomission.omission_techtree.lite_r1_fixation import (
     OI_SKY,
     OI_VERMILION,
     LiteR1Params,
-    _exact_sign_flip_p,
     _summary_stats,
     run_spontaneous_1s,
 )
@@ -59,10 +59,9 @@ from jomission.omission_techtree.lite_r4_glo import (
     LiteR4Params,
     _metric_go_mean,
     _metric_lo_mean,
-    _paired_diff_vec,
     _rel_fig_path,
-    _summarize_glo_arm,
 )
+from jomission.omission_techtree.lite_r5_oglo import _exact_sign_flip_p_fast
 from jomission.omission_techtree.mid_r3_lthab import verify_mid_sstd_wscale1_parity
 
 
@@ -80,6 +79,7 @@ class ExtraR4Params(LiteR4Params):
 EXTRA_R4_DEV_SEEDS_10: list[int] = list(range(17161, 17171))
 EXTRA_R4_V2_DEV_SEEDS_10: list[int] = list(range(17351, 17361))
 EXTRA_R4_V3_DEV_SEEDS_10: list[int] = list(range(17361, 17371))
+EXTRA_R4_V4_DEV_SEEDS_20: list[int] = list(range(17371, 17391))
 EXTRA_R4_PARAMS: LiteR4Params = LiteR4Params(
     r3=LiteR3Params(r1=LiteR1Params(kp_sens_pA=320.0, motor_gain=0.20))
 )
@@ -88,9 +88,126 @@ EXTRA_R4_V2_PARAMS: ExtraR4Params = ExtraR4Params(
     acq_margin_s=14.0,
 )
 EXTRA_R4_V3_PARAMS: ExtraR4Params = EXTRA_R4_V2_PARAMS
+EXTRA_R4_V4_PARAMS: ExtraR4Params = EXTRA_R4_V3_PARAMS
 EXTRA_R4_E_LAG_STEPS: int = int(EXTRA_R3_AREA_LAG_STEPS["PFC"])  # 4 steps = 80 ms
 
 _ARM_KEYS: tuple[str, ...] = ("full", "c0_no_ctx", "no_std", "no_fb", "full_alpha000")
+
+
+def _paired_diff_vec_fast(bundles: list[dict[str, Any]], arm_a: str, arm_b: str, metric_fn: Any) -> dict[str, Any]:
+    """Exact parity with lite_r4_glo._paired_diff_vec using vectorized _exact_sign_flip_p_fast."""
+    diffs = np.array([float(metric_fn(b, arm_a) - metric_fn(b, arm_b)) for b in bundles])
+    return {
+        "diff": _summary_stats(diffs.tolist()),
+        "n_pos": int(np.sum(diffs > 0)),
+        "p_sf": float(_exact_sign_flip_p_fast(diffs)),
+    }
+
+
+def _summarize_extra_glo_arm(bundles: list[dict[str, Any]], arm_name: str, areas: tuple[str, ...]) -> dict[str, Any]:
+    """Exact parity with lite_r4_glo._summarize_glo_arm using vectorized _exact_sign_flip_p_fast."""
+    n = len(bundles)
+    cond_stats: dict[str, Any] = {}
+    for cname in GLO_COND_NAMES:
+        recs = [b[arm_name][cname] for b in bundles]
+        cond_stats[cname] = {
+            "n_completed": int(sum(r["completed"] for r in recs)),
+            "success_rate": float(sum(r["completed"] for r in recs) / n),
+            "n_psth_complete": int(sum(r["psth_complete"] for r in recs)),
+            "total_aborts": int(sum(r["n_aborted"] for r in recs)),
+            "active_err": _summary_stats([r["mean_active_error"] for r in recs]),
+            "final_radius": _summary_stats([r["final_radius"] for r in recs]),
+            "max_cell_rate_hz": float(max(r["max_cell_rate_hz"] for r in recs)),
+            "min_x_syn": float(min(r["min_x_syn"] for r in recs)),
+            "max_x_syn": float(max(r["max_x_syn"] for r in recs)),
+            "min_yhat": float(min(r["min_yhat"] for r in recs)),
+            "max_yhat": float(max(r["max_yhat"] for r in recs)),
+            "all_finite": bool(all(r["all_finite"] for r in recs)),
+            "ev_p4_hz": {a: _summary_stats([r["ev_p4_hz"][a] for r in recs]) for a in areas},
+            "yhat_p4": {
+                "A": _summary_stats([r["yhat_p4"][0] for r in recs]),
+                "B": _summary_stats([r["yhat_p4"][1] for r in recs]),
+            },
+            "e_p4_mean": {
+                "A": _summary_stats([r["e_p4_mean"][0] for r in recs]),
+                "B": _summary_stats([r["e_p4_mean"][1] for r in recs]),
+            },
+        }
+
+    leak_aaaa = max(
+        abs(b[arm_name]["AAAA_dev"]["pre_p4_hz"][a] - b[arm_name]["AAAA_std"]["pre_p4_hz"][a])
+        for b in bundles
+        for a in areas
+    )
+    leak_aaab = max(
+        abs(b[arm_name]["AAAB_dev"]["pre_p4_hz"][a] - b[arm_name]["AAAB_std"]["pre_p4_hz"][a])
+        for b in bundles
+        for a in areas
+    )
+
+    contrasts: dict[str, Any] = {}
+    for a in areas:
+        r_as = np.array([b[arm_name]["AAAA_std"]["ev_p4_hz"][a] for b in bundles])
+        r_ad = np.array([b[arm_name]["AAAA_dev"]["ev_p4_hz"][a] for b in bundles])
+        r_bs = np.array([b[arm_name]["AAAB_std"]["ev_p4_hz"][a] for b in bundles])
+        r_bd = np.array([b[arm_name]["AAAB_dev"]["ev_p4_hz"][a] for b in bundles])
+        go_a = r_bd - r_as
+        go_b = r_ad - r_bs
+        go_m = 0.5 * (go_a + go_b)
+        lo_gs = r_bs - r_as
+        lo_go = r_ad - r_bd
+        lo_m = 0.5 * (lo_gs + lo_go)
+        contrasts[a] = {
+            "GO_on_A": _summary_stats(go_a.tolist()),
+            "GO_on_A_n_pos": int(np.sum(go_a > 0)),
+            "GO_on_A_p_sf": float(_exact_sign_flip_p_fast(go_a)),
+            "GO_on_B": _summary_stats(go_b.tolist()),
+            "GO_on_B_n_pos": int(np.sum(go_b > 0)),
+            "GO_on_B_p_sf": float(_exact_sign_flip_p_fast(go_b)),
+            "GO_mean": _summary_stats(go_m.tolist()),
+            "GO_mean_n_pos": int(np.sum(go_m > 0)),
+            "GO_mean_p_sf": float(_exact_sign_flip_p_fast(go_m)),
+            "LO_in_GS": _summary_stats(lo_gs.tolist()),
+            "LO_in_GO": _summary_stats(lo_go.tolist()),
+            "LO_mean": _summary_stats(lo_m.tolist()),
+            "LO_mean_n_pos": int(np.sum(lo_m > 0)),
+            "LO_mean_p_sf": float(_exact_sign_flip_p_fast(lo_m)),
+        }
+
+    yh_a_sep = np.array([b[arm_name]["AAAA_std"]["yhat_p4"][0] - b[arm_name]["AAAB_std"]["yhat_p4"][0] for b in bundles])
+    yh_b_sep = np.array([b[arm_name]["AAAB_std"]["yhat_p4"][1] - b[arm_name]["AAAA_std"]["yhat_p4"][1] for b in bundles])
+    e_b_sep = np.array([b[arm_name]["AAAA_dev"]["e_p4_mean"][1] - b[arm_name]["AAAB_std"]["e_p4_mean"][1] for b in bundles])
+    e_a_sep = np.array([b[arm_name]["AAAB_dev"]["e_p4_mean"][0] - b[arm_name]["AAAA_std"]["e_p4_mean"][0] for b in bundles])
+
+    def _arr(cname: str, area: str) -> np.ndarray:
+        return np.array([b[arm_name][cname]["ev_p4_hz"][area] for b in bundles])
+
+    go_pfc = 0.5 * ((_arr("AAAB_dev", "PFC") - _arr("AAAA_std", "PFC")) + (_arr("AAAA_dev", "PFC") - _arr("AAAB_std", "PFC")))
+    go_v1 = 0.5 * ((_arr("AAAB_dev", "V1") - _arr("AAAA_std", "V1")) + (_arr("AAAA_dev", "V1") - _arr("AAAB_std", "V1")))
+    lo_pfc = 0.5 * ((_arr("AAAB_std", "PFC") - _arr("AAAA_std", "PFC")) + (_arr("AAAA_dev", "PFC") - _arr("AAAB_dev", "PFC")))
+    lo_v1 = 0.5 * ((_arr("AAAB_std", "V1") - _arr("AAAA_std", "V1")) + (_arr("AAAA_dev", "V1") - _arr("AAAB_dev", "V1")))
+    interac = (go_pfc - go_v1) - (lo_pfc - lo_v1)
+
+    return {
+        "conditions": cond_stats,
+        "pre_p4_leak_aaaa_max_hz": float(leak_aaaa),
+        "pre_p4_leak_aaab_max_hz": float(leak_aaab),
+        "contrasts": contrasts,
+        "yhat_A_aaaa_minus_aaab": _summary_stats(yh_a_sep.tolist()),
+        "yhat_A_n_pos": int(np.sum(yh_a_sep > 0)),
+        "yhat_A_p_sf": float(_exact_sign_flip_p_fast(yh_a_sep)),
+        "yhat_B_aaab_minus_aaaa": _summary_stats(yh_b_sep.tolist()),
+        "yhat_B_n_pos": int(np.sum(yh_b_sep > 0)),
+        "yhat_B_p_sf": float(_exact_sign_flip_p_fast(yh_b_sep)),
+        "e_B_dev_minus_std": _summary_stats(e_b_sep.tolist()),
+        "e_B_n_pos": int(np.sum(e_b_sep > 0)),
+        "e_B_p_sf": float(_exact_sign_flip_p_fast(e_b_sep)),
+        "e_A_dev_minus_std": _summary_stats(e_a_sep.tolist()),
+        "e_A_n_pos": int(np.sum(e_a_sep > 0)),
+        "e_A_p_sf": float(_exact_sign_flip_p_fast(e_a_sep)),
+        "hierarchy_x_oddball": _summary_stats(interac.tolist()),
+        "hierarchy_x_oddball_p_sf": float(_exact_sign_flip_p_fast(interac)),
+    }
 
 
 def _apply_ev_area_lag(
@@ -370,7 +487,7 @@ def generate_extra_r4_v0_to_v3_figures(
         f"V2: Extra R4{ver_tag} Continuous Non-Reset Closed-Loop GLO (seed = {rep_seed}, kp = {kp_val:.0f}, mg = {mg_val:.2f}, aborts = {n_ab_v2})",
         fontsize=10.2,
         fontweight="bold",
-        pad=22,
+        pad=28,
     )
     ax_r.legend(loc="lower right", bbox_to_anchor=(1.0, 1.01), fontsize=8, ncol=3, frameon=True)
 
@@ -466,7 +583,7 @@ def generate_extra_r4_v0_to_v3_figures(
     ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01), fontsize=8, ncol=2, frameon=True)
 
     fig.suptitle(
-        f"V3: Extra R4{ver_tag} 10-Area GLO Atlas (passed = {receipt['passed']}, kp = {kp_val:.0f}, mg = {mg_val:.2f}{e_lag_cap}{ev_lag_cap}, seeds = {receipt['seeds'][0]}..{receipt['seeds'][-1]})",
+        f"V3: Extra R4{ver_tag} 10-Area GLO Atlas (passed = {receipt['passed']}, kp = {kp_val:.0f}, mg = {mg_val:.2f}{e_lag_cap}{ev_lag_cap}, seeds = {receipt['seeds'][0]}..{receipt['seeds'][-1]}, n = {n_s})",
         fontsize=10.6,
         fontweight="bold",
         y=0.98,
@@ -544,7 +661,7 @@ def run_extra_r4_qualification(
     bundles = [bundle_map[int(s)] for s in use_seeds]
     dt005_raw = [dt005_map[int(s)] for s in dt005_seeds]
 
-    arms_summary = {k: _summarize_glo_arm(bundles, k, net.areas) for k in _ARM_KEYS}
+    arms_summary = {k: _summarize_extra_glo_arm(bundles, k, net.areas) for k in _ARM_KEYS}
 
     ns_recs = [b["no_stim_full"] for b in bundles]
     ns_drift_e = {a: _summary_stats([r["stationarity_drift_e_hz"][a] for r in ns_recs]) for a in net.areas}
@@ -577,20 +694,20 @@ def run_extra_r4_qualification(
     }
 
     factorial = {
-        "lo_v1_full_minus_nostd": _paired_diff_vec(bundles, "full", "no_std", _metric_lo_mean("V1")),
-        "go_pfc_full_minus_c0": _paired_diff_vec(bundles, "full", "c0_no_ctx", _metric_go_mean("PFC")),
-        "go_v4_full_minus_nofb": _paired_diff_vec(bundles, "full", "no_fb", _metric_go_mean("V4")),
-        "go_pfc_full_minus_nofb": _paired_diff_vec(bundles, "full", "no_fb", _metric_go_mean("PFC")),
+        "lo_v1_full_minus_nostd": _paired_diff_vec_fast(bundles, "full", "no_std", _metric_lo_mean("V1")),
+        "go_pfc_full_minus_c0": _paired_diff_vec_fast(bundles, "full", "c0_no_ctx", _metric_go_mean("PFC")),
+        "go_v4_full_minus_nofb": _paired_diff_vec_fast(bundles, "full", "no_fb", _metric_go_mean("V4")),
+        "go_pfc_full_minus_nofb": _paired_diff_vec_fast(bundles, "full", "no_fb", _metric_go_mean("PFC")),
     }
     ephaptic_ablation = {
         "areas": {
             a: {
-                "GO_mean_diff_hz": _paired_diff_vec(bundles, "full", "full_alpha000", _metric_go_mean(a)),
-                "LO_mean_diff_hz": _paired_diff_vec(bundles, "full", "full_alpha000", _metric_lo_mean(a)),
+                "GO_mean_diff_hz": _paired_diff_vec_fast(bundles, "full", "full_alpha000", _metric_go_mean(a)),
+                "LO_mean_diff_hz": _paired_diff_vec_fast(bundles, "full", "full_alpha000", _metric_lo_mean(a)),
             }
             for a in net.areas
         },
-        "active_err_aaaa_dev": _paired_diff_vec(
+        "active_err_aaaa_dev": _paired_diff_vec_fast(
             bundles, "full", "full_alpha000", lambda b, arm: b[arm]["AAAA_dev"]["mean_active_error"]
         ),
     }
@@ -720,23 +837,25 @@ def run_extra_r4_qualification(
     ns_yh_ok = max(no_stim_summary["yhat_p4"]["A"]["mean"], no_stim_summary["yhat_p4"]["B"]["mean"]) < 0.05
     g2 = bool(all_fin and max_cell_all < 80.0 and x_ok and yh_ok and rates_ok and ns_stat_ok and ns_yh_ok)
 
+    min_complete = int(math.ceil(0.9 * len(use_seeds)))
+    min_yhat_pos = int(math.ceil(0.8 * len(use_seeds)))
     g3 = bool(
         all(
-            arms_summary["full"]["conditions"][c]["n_completed"] >= 9
+            arms_summary["full"]["conditions"][c]["n_completed"] >= min_complete
             and arms_summary["full"]["conditions"][c]["active_err"]["mean"] < 0.50
             for c in GLO_COND_NAMES
         )
-        and no_stim_summary["n_completed"] >= 9
+        and no_stim_summary["n_completed"] >= min_complete
         and no_stim_summary["active_err"]["mean"] < 0.50
     )
 
     f_arm = arms_summary["full"]
     g4a = bool(
         f_arm["yhat_A_aaaa_minus_aaab"]["mean"] > 0.30
-        and f_arm["yhat_A_n_pos"] >= 8
+        and f_arm["yhat_A_n_pos"] >= min_yhat_pos
         and f_arm["yhat_A_p_sf"] < 0.05
         and f_arm["yhat_B_aaab_minus_aaaa"]["mean"] > 0.30
-        and f_arm["yhat_B_n_pos"] >= 8
+        and f_arm["yhat_B_n_pos"] >= min_yhat_pos
         and f_arm["yhat_B_p_sf"] < 0.05
     )
     g4b = bool(
@@ -776,10 +895,10 @@ def run_extra_r4_qualification(
     unshifted_e_p4_full = {
         "e_B_dev_minus_std": _summary_stats(eb_un.tolist()),
         "e_B_n_pos": int(np.sum(eb_un > 0.0)),
-        "e_B_p_sf": float(_exact_sign_flip_p(eb_un)),
+        "e_B_p_sf": float(_exact_sign_flip_p_fast(eb_un)),
         "e_A_dev_minus_std": _summary_stats(ea_un.tolist()),
         "e_A_n_pos": int(np.sum(ea_un > 0.0)),
-        "e_A_p_sf": float(_exact_sign_flip_p(ea_un)),
+        "e_A_p_sf": float(_exact_sign_flip_p_fast(ea_un)),
     }
 
     unshifted_pfc_go_full_and_c0: dict[str, Any] | None = None
@@ -800,16 +919,16 @@ def run_extra_r4_qualification(
         unshifted_pfc_go_full_and_c0 = {
             "full_go_mean": _summary_stats(fg_u.tolist()),
             "full_go_mean_n_pos": int(np.sum(fg_u > 0.0)),
-            "full_go_mean_p_sf": float(_exact_sign_flip_p(fg_u)),
+            "full_go_mean_p_sf": float(_exact_sign_flip_p_fast(fg_u)),
             "full_go_on_b": _summary_stats(fgb_u.tolist()),
             "full_go_on_b_n_pos": int(np.sum(fgb_u > 0.0)),
-            "full_go_on_b_p_sf": float(_exact_sign_flip_p(fgb_u)),
+            "full_go_on_b_p_sf": float(_exact_sign_flip_p_fast(fgb_u)),
             "c0_go_mean": _summary_stats(cg_u.tolist()),
             "c0_go_mean_n_pos": int(np.sum(cg_u > 0.0)),
-            "c0_go_mean_p_sf": float(_exact_sign_flip_p(cg_u)),
+            "c0_go_mean_p_sf": float(_exact_sign_flip_p_fast(cg_u)),
             "full_minus_c0": _summary_stats(fc_u.tolist()),
             "full_minus_c0_n_pos": int(np.sum(fc_u > 0.0)),
-            "full_minus_c0_p_sf": float(_exact_sign_flip_p(fc_u)),
+            "full_minus_c0_p_sf": float(_exact_sign_flip_p_fast(fc_u)),
         }
 
     receipt: dict[str, Any] = {
