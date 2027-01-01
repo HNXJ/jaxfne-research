@@ -25,6 +25,7 @@ from jaxfne.multiscale.pkpd import (
 )
 from jomission.integrated.pharmacology import (
     ReceptorModulation,
+    _jax_float_dtype,
     ach_modulation,
     da_modulation,
     ketamine_nmda_modulation,
@@ -313,7 +314,7 @@ def serotonin_5ht2a_modulation(
     lv = float(max(0.0, level))
     if lv == 0.0:
         return ExtendedReceptorModulation.identity(label=label or "5ht2a_0")
-    occ = hill_occupancy(jnp.asarray(lv, dtype=jnp.float64), ec50, hill_n, 1.0)
+    occ = hill_occupancy(jnp.asarray(lv, dtype=_jax_float_dtype()), ec50, hill_n, 1.0)
     return ExtendedReceptorModulation(
         g_apical_gain_mult=float(allosteric_modulation(1.0, occ, max_apical_gain, mode="multiplicative")),
         apical_depol_add=float(allosteric_modulation(0.0, occ, max_apical_depol, mode="additive")),
@@ -335,7 +336,7 @@ def serotonin_5ht1a_modulation(
     lv = float(max(0.0, level))
     if lv == 0.0:
         return ExtendedReceptorModulation.identity(label=label or "5ht1a_0")
-    occ = hill_occupancy(jnp.asarray(lv, dtype=jnp.float64), ec50, hill_n, 1.0)
+    occ = hill_occupancy(jnp.asarray(lv, dtype=_jax_float_dtype()), ec50, hill_n, 1.0)
     return ExtendedReceptorModulation(
         g_girk_add=float(allosteric_modulation(0.0, occ, max_girk_add, mode="additive")),
         g_ee_lat_mult=float(allosteric_modulation(1.0, occ, -max_ee_lat_suppression, mode="multiplicative")),
@@ -364,7 +365,7 @@ def norepinephrine_ne_modulation(
     lv = float(max(0.0, level))
     if lv == 0.0:
         return ExtendedReceptorModulation.identity(label=label or "ne_0")
-    lv_arr = jnp.asarray(lv, dtype=jnp.float64)
+    lv_arr = jnp.asarray(lv, dtype=_jax_float_dtype())
     occ_a2a = hill_occupancy(lv_arr, ec50_a2a, hill_n, 1.0)
     occ_a1b = hill_occupancy(lv_arr, ec50_a1b, hill_n, 1.0)
     return ExtendedReceptorModulation(
@@ -390,7 +391,7 @@ def gabab_baclofen_modulation(
     c = float(max(0.0, conc_uM))
     if c == 0.0:
         return ExtendedReceptorModulation.identity(label=label or "gabab_0")
-    occ = hill_occupancy(jnp.asarray(c, dtype=jnp.float64), ec50_uM, hill_n, 1.0)
+    occ = hill_occupancy(jnp.asarray(c, dtype=_jax_float_dtype()), ec50_uM, hill_n, 1.0)
     return ExtendedReceptorModulation(
         g_gabab_mult=float(allosteric_modulation(1.0, occ, max_g_gain, mode="multiplicative")),
         tau_gabab_mult=float(allosteric_modulation(1.0, occ, max_tau_gain, mode="multiplicative")),
@@ -411,7 +412,7 @@ def ampakine_modulation(
     c = float(max(0.0, conc_uM))
     if c == 0.0:
         return ExtendedReceptorModulation.identity(label=label or "ampakine_0")
-    occ = hill_occupancy(jnp.asarray(c, dtype=jnp.float64), ec50_uM, hill_n, 1.0)
+    occ = hill_occupancy(jnp.asarray(c, dtype=_jax_float_dtype()), ec50_uM, hill_n, 1.0)
     return ExtendedReceptorModulation(
         g_ampa_mult=float(allosteric_modulation(1.0, occ, max_g_gain, mode="multiplicative")),
         tau_ampa_mult=float(allosteric_modulation(1.0, occ, max_tau_gain, mode="multiplicative")),
@@ -431,7 +432,7 @@ def hcn_ih_blocker_modulation(
     c = float(max(0.0, conc_uM))
     if c == 0.0:
         return ExtendedReceptorModulation.identity(label=label or "hcn_0")
-    occ = hill_occupancy(jnp.asarray(c, dtype=jnp.float64), ec50_uM, hill_n, 1.0)
+    occ = hill_occupancy(jnp.asarray(c, dtype=_jax_float_dtype()), ec50_uM, hill_n, 1.0)
     return ExtendedReceptorModulation(
         g_hcn_mult=float(allosteric_modulation(1.0, occ, -max_block, mode="multiplicative")),
         label=label or f"hcn_{c:g}",
@@ -452,7 +453,7 @@ def endocannabinoid_cb1_modulation(
     lv = float(max(0.0, level))
     if lv == 0.0:
         return ExtendedReceptorModulation.identity(label=label or "cb1_0")
-    occ = hill_occupancy(jnp.asarray(lv, dtype=jnp.float64), ec50, hill_n, 1.0)
+    occ = hill_occupancy(jnp.asarray(lv, dtype=_jax_float_dtype()), ec50, hill_n, 1.0)
     return ExtendedReceptorModulation(
         g_gabaa_mult=float(allosteric_modulation(1.0, occ, -max_gabaa_suppression, mode="multiplicative")),
         g_ee_lat_mult=float(allosteric_modulation(1.0, occ, -max_ee_lat_suppression, mode="multiplicative")),
@@ -505,15 +506,16 @@ def simulate_pkpd_bolus_infusion_trajectory(
     machine precision (< 1e-13 relative error).
     """
     jax.config.update("jax_enable_x64", True)
+    fd = _jax_float_dtype()
     A = jnp.array(
         [
             [-(k10_per_s + k12_per_s), k21_per_s * (v2_L / v1_L), 0.0],
             [k12_per_s * (v1_L / v2_L), -k21_per_s, 0.0],
             [k10_per_s * (v1_L / v_elim_L), 0.0, 0.0],
         ],
-        dtype=jnp.float64,
+        dtype=fd,
     )
-    vols = jnp.array([v1_L, v2_L, v_elim_L], dtype=jnp.float64)
+    vols = jnp.array([v1_L, v2_L, v_elim_L], dtype=fd)
     params = CompartmentPKParams(
         rate_matrix_per_s=A,
         input_scale=1.0,
@@ -522,7 +524,7 @@ def simulate_pkpd_bolus_infusion_trajectory(
     )
     validate_pk_params(params)
 
-    state = jnp.array([float(bolus_mass) / float(v1_L), 0.0, 0.0, 0.0], dtype=jnp.float64)
+    state = jnp.array([float(bolus_mass) / float(v1_L), 0.0, 0.0, 0.0], dtype=fd)
     cum_input_mass = float(bolus_mass)
 
     times_s: list[float] = [0.0]
@@ -536,7 +538,7 @@ def simulate_pkpd_bolus_infusion_trajectory(
         u = float(infusion_rate) if step < int(infusion_steps) else 0.0
         state, c_e = step_compartment_pk(
             state,
-            jnp.asarray(u, dtype=jnp.float64),
+            jnp.asarray(u, dtype=fd),
             float(dt_s),
             params,
             integrator="exp",
