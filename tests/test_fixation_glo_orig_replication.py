@@ -686,7 +686,7 @@ def test_fixation_glo_freeze_provenance_manifest() -> None:
     """Verify SHA-256 checksums, byte sizes, holds, and preserved limits in freeze manifest."""
     import hashlib
 
-    mpath = ROOT / "paper" / "jomission_fixation_glo_v2_wx" / "FREEZE_PROVENANCE_MANIFEST_V1.json"
+    mpath = ROOT / "works" / "fixation-glo" / "paper" / "FREEZE_PROVENANCE_MANIFEST_V1.json"
     m = json.loads(mpath.read_text(encoding="utf-8"))
     assert m["freeze_baseline_sha"] == "02a5072489ca9be520b20111fa1a6f3951ff8b60"
     assert m["programme_status"] == "SCIENTIFIC_CONTENT_FROZEN_PUBLICATION_PREPARATION"
@@ -704,6 +704,8 @@ def test_fixation_glo_freeze_provenance_manifest() -> None:
     assert len(m["artifacts"]) == 25
     for rel, meta in m["artifacts"].items():
         p = ROOT / rel
+        if not p.exists() and rel.startswith("paper/jomission_fixation_glo_v2_wx/"):
+            p = ROOT / rel.replace("paper/jomission_fixation_glo_v2_wx/", "works/fixation-glo/paper/", 1)
         assert p.exists(), f"Missing frozen artifact: {rel}"
         raw = p.read_bytes()
         assert len(raw) == meta["bytes"], f"Byte mismatch on {rel}"

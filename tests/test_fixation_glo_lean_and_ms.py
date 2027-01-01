@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 LEAN_DIR = ROOT / "formal" / "fixation_glo_lean"
-MS_DIR = ROOT / "paper" / "jomission_fixation_glo_v2_wx"
+MS_DIR = ROOT / "works" / "fixation-glo" / "paper"
 
 
 def test_lean_verification_receipt_integrity() -> None:
