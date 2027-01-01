@@ -20,12 +20,15 @@ from jomission.harness.compile_cache import enable_xla_cache  # noqa: E402
 
 enable_xla_cache()
 
+from jomission.omission_techtree.extra_r3_lthab import EXTRA_R3_AREA_LAG_STEPS  # noqa: E402
 from jomission.omission_techtree.extra_r4_glo import (  # noqa: E402
     EXTRA_R4_DEV_SEEDS_10,
     EXTRA_R4_E_LAG_STEPS,
     EXTRA_R4_PARAMS,
     EXTRA_R4_V2_DEV_SEEDS_10,
     EXTRA_R4_V2_PARAMS,
+    EXTRA_R4_V3_DEV_SEEDS_10,
+    EXTRA_R4_V3_PARAMS,
     run_extra_r4_qualification,
 )
 
@@ -36,12 +39,20 @@ FIG_DIR = ROOT / "docs" / "subprojects" / "omission-techtree" / "figures"
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run Tier 4 Extra R4 fixation GLO qualification.")
     parser.add_argument("--owner-authorized-extra-r4", action="store_true")
-    parser.add_argument("--version", choices=("v1", "v2"), default="v1")
+    parser.add_argument("--version", choices=("v1", "v2", "v3"), default="v1")
     parser.add_argument("--max-workers", type=int, default=8)
     args = parser.parse_args()
 
     out_json = DATA_DIR / f"techtree_extra_r4_glo_{args.version}.json"
-    if args.version == "v2":
+    ev_area_lag_steps = None
+    if args.version == "v3":
+        seeds = EXTRA_R4_V3_DEV_SEEDS_10
+        params = EXTRA_R4_V3_PARAMS
+        ev_area_lag_steps = dict(EXTRA_R3_AREA_LAG_STEPS)
+        fig_prefix = "extra_r4_v3"
+        parent_commit = "bc3f54ed"
+        parent_negative_receipt = "works/fixation-oglo/data/techtree_extra_r4_glo_v2.json"
+    elif args.version == "v2":
         seeds = EXTRA_R4_V2_DEV_SEEDS_10
         params = EXTRA_R4_V2_PARAMS
         fig_prefix = "extra_r4_v2"
@@ -63,6 +74,7 @@ def main() -> None:
         fig_prefix=fig_prefix,
         parent_commit=parent_commit,
         e_lag_steps=EXTRA_R4_E_LAG_STEPS,
+        ev_area_lag_steps=ev_area_lag_steps,
         schema_version=args.version,
         parent_negative_receipt=parent_negative_receipt,
     )

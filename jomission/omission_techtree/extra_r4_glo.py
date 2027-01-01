@@ -21,6 +21,7 @@ import concurrent.futures
 import json
 import multiprocessing
 import os
+import re
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -78,6 +79,7 @@ class ExtraR4Params(LiteR4Params):
 
 EXTRA_R4_DEV_SEEDS_10: list[int] = list(range(17161, 17171))
 EXTRA_R4_V2_DEV_SEEDS_10: list[int] = list(range(17351, 17361))
+EXTRA_R4_V3_DEV_SEEDS_10: list[int] = list(range(17361, 17371))
 EXTRA_R4_PARAMS: LiteR4Params = LiteR4Params(
     r3=LiteR3Params(r1=LiteR1Params(kp_sens_pA=320.0, motor_gain=0.20))
 )
@@ -85,12 +87,44 @@ EXTRA_R4_V2_PARAMS: ExtraR4Params = ExtraR4Params(
     r3=LiteR3Params(r1=LiteR1Params(kp_sens_pA=320.0, motor_gain=0.20)),
     acq_margin_s=14.0,
 )
+EXTRA_R4_V3_PARAMS: ExtraR4Params = EXTRA_R4_V2_PARAMS
 EXTRA_R4_E_LAG_STEPS: int = int(EXTRA_R3_AREA_LAG_STEPS["PFC"])  # 4 steps = 80 ms
 
 _ARM_KEYS: tuple[str, ...] = ("full", "c0_no_ctx", "no_std", "no_fb", "full_alpha000")
 
 
-def _run_extra_r4_task(task: tuple[str, int, str, LiteR4Params, int]) -> tuple[str, int, str, dict[str, Any]]:
+def _apply_ev_area_lag(
+    res: dict[str, Any],
+    areas: list[str],
+    params: LiteR4Params,
+    ev_area_lag_steps: dict[str, int] | None,
+) -> dict[str, Any]:
+    """Shift per-area ev_p4_hz readout window by conduction lag while keeping width unchanged."""
+    if ev_area_lag_steps is None:
+        return res
+    p4 = int(params.probe_p4_step)
+    win = int(params.evoked_window_steps)
+    n_active = int(params.n_active_steps)
+    rates = np.asarray(res["active_rates_e"], dtype=np.float64)
+    unshifted = dict(res["ev_p4_hz"])
+    shifted: dict[str, float] = {}
+    for ai, a in enumerate(areas):
+        lag = int(ev_area_lag_steps[a])
+        if lag < 0 or p4 + lag + win > n_active:
+            raise ValueError(
+                f"Invalid ev_area_lag_steps[{a!r}]={lag}: requires 0 <= lag and p4+lag+win={p4 + lag + win} <= n_active={n_active}."
+            )
+        shifted[a] = float(np.mean(rates[p4 + lag : p4 + lag + win, ai]))
+    res["ev_p4_hz_unshifted"] = unshifted
+    res["ev_p4_hz"] = shifted
+    res.pop("active_rates_e", None)
+    res.pop("trace", None)
+    return res
+
+
+def _run_extra_r4_task(
+    task: tuple[str, int, str, LiteR4Params, int, dict[str, int] | None],
+) -> tuple[str, int, str, dict[str, Any]]:
     """Balanced spawn worker running one (seed, arm) bundle, one no_stim_full, or one dt=0.05 seed."""
     os.environ["JAX_PLATFORMS"] = "cpu"
     os.environ["OPENBLAS_NUM_THREADS"] = "1"
@@ -98,8 +132,10 @@ def _run_extra_r4_task(task: tuple[str, int, str, LiteR4Params, int]) -> tuple[s
     os.environ["MKL_NUM_THREADS"] = "1"
     enable_xla_cache()
 
-    kind, seed, arm_name, params, e_lag_steps = task
+    kind, seed, arm_name, params, e_lag_steps, ev_area_lag_steps = task
     net = build_adexeph_network("extra")
+    areas = list(net.areas)
+    rec_tr = ev_area_lag_steps is not None
     if kind == "nostim":
         res = run_large_glo_trial(
             net,
@@ -119,7 +155,7 @@ def _run_extra_r4_task(task: tuple[str, int, str, LiteR4Params, int]) -> tuple[s
     if kind == "dt005":
         res_dt: dict[str, Any] = {}
         for cond_name, hab, prb in GLO_CONDITIONS:
-            res_dt[cond_name] = run_large_glo_trial(
+            r_c = run_large_glo_trial(
                 net,
                 seed=seed,
                 hab_pattern=hab,
@@ -131,8 +167,10 @@ def _run_extra_r4_task(task: tuple[str, int, str, LiteR4Params, int]) -> tuple[s
                 g_fb=params.g_fb,
                 params=params,
                 dt_ms_override=0.05,
+                record_trace=rec_tr,
                 e_lag_steps=e_lag_steps,
             )
+            res_dt[cond_name] = _apply_ev_area_lag(r_c, areas, params, ev_area_lag_steps)
         return kind, int(seed), arm_name, res_dt
 
     spec_map = {
@@ -145,7 +183,7 @@ def _run_extra_r4_task(task: tuple[str, int, str, LiteR4Params, int]) -> tuple[s
     alpha, u_dep, g_ctx_pA, g_fb = spec_map[arm_name]
     out: dict[str, Any] = {}
     for cond_name, hab, prb in GLO_CONDITIONS:
-        out[cond_name] = run_large_glo_trial(
+        r_c = run_large_glo_trial(
             net,
             seed=seed,
             hab_pattern=hab,
@@ -156,8 +194,10 @@ def _run_extra_r4_task(task: tuple[str, int, str, LiteR4Params, int]) -> tuple[s
             g_ctx_pA=g_ctx_pA,
             g_fb=g_fb,
             params=params,
+            record_trace=rec_tr,
             e_lag_steps=e_lag_steps,
         )
+        out[cond_name] = _apply_ev_area_lag(r_c, areas, params, ev_area_lag_steps)
     return kind, int(seed), arm_name, out
 
 
@@ -189,12 +229,14 @@ def generate_extra_r4_v0_to_v3_figures(
     mg_val = float(params.r3.r1.motor_gain)
     e_lag_v = int(receipt.get("params", {}).get("e_lag_steps", 0))
     e_lag_cap = f", e_lag={e_lag_v * 20} ms" if e_lag_v > 0 else ""
-    ver_tag = " v2" if fig_prefix.endswith("v2") else ""
+    ev_lag_cap = ", ev_lag=R2" if receipt.get("params", {}).get("ev_area_lag_steps") else ""
+    m_ver = re.search(r"_(v\d+)$", fig_prefix)
+    ver_tag = f" {m_ver.group(1)}" if m_ver else ""
 
     # V0: 10-area architecture schematic + ephaptic kernel isolation
     fig, (ax0, ax1) = plt.subplots(1, 2, figsize=(16.8, 4.9), gridspec_kw={"width_ratios": [2.05, 1.0]})
     area_x = [0.40 + i * 1.12 for i in range(n_areas)]
-    ax0.set_xlim(-0.72, area_x[-1] + 0.62)
+    ax0.set_xlim(-0.90, area_x[-1] + 0.62)
     ax0.set_ylim(-0.65, 3.98)
     ax0.axis("off")
     ax0.set_title(
@@ -239,7 +281,7 @@ def generate_extra_r4_v0_to_v3_figures(
     ax0.annotate(
         f"A:(0,1)/B:(2,3)\n+{params.stim_pA:.0f} pA",
         xy=(area_x[0] - 0.36, layer_y["M"]),
-        xytext=(-0.70, layer_y["S"] + 0.12),
+        xytext=(-0.84, layer_y["S"] + 0.12),
         fontsize=6.2,
         color=OI_VERMILION,
         fontweight="bold",
@@ -424,7 +466,7 @@ def generate_extra_r4_v0_to_v3_figures(
     ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01), fontsize=8, ncol=2, frameon=True)
 
     fig.suptitle(
-        f"V3: Extra R4{ver_tag} 10-Area GLO Atlas (passed = {receipt['passed']}, kp = {kp_val:.0f}, mg = {mg_val:.2f}{e_lag_cap}, seeds = {receipt['seeds'][0]}..{receipt['seeds'][-1]})",
+        f"V3: Extra R4{ver_tag} 10-Area GLO Atlas (passed = {receipt['passed']}, kp = {kp_val:.0f}, mg = {mg_val:.2f}{e_lag_cap}{ev_lag_cap}, seeds = {receipt['seeds'][0]}..{receipt['seeds'][-1]})",
         fontsize=10.6,
         fontweight="bold",
         y=0.98,
@@ -448,6 +490,7 @@ def run_extra_r4_qualification(
     fig_prefix: str = "extra_r4",
     parent_commit: str = "90ff87f9",
     e_lag_steps: int = EXTRA_R4_E_LAG_STEPS,
+    ev_area_lag_steps: dict[str, int] | None = None,
     schema_version: str = "v1",
     parent_negative_receipt: str | None = None,
 ) -> dict[str, Any]:
@@ -470,14 +513,15 @@ def run_extra_r4_qualification(
 
     # Balanced per-(seed, arm) spawn dispatch (10*5 + 10 + 2 = 62 tasks)
     e_lag = int(e_lag_steps)
+    ev_lag_map = {a: int(ev_area_lag_steps[a]) for a in net.areas} if ev_area_lag_steps is not None else None
     dt005_seeds = use_seeds[:2]
-    tasks: list[tuple[str, int, str, LiteR4Params, int]] = []
+    tasks: list[tuple[str, int, str, LiteR4Params, int, dict[str, int] | None]] = []
     for s in use_seeds:
         for arm_name in _ARM_KEYS:
-            tasks.append(("arm", int(s), arm_name, params, e_lag))
-        tasks.append(("nostim", int(s), "no_stim_full", params, e_lag))
+            tasks.append(("arm", int(s), arm_name, params, e_lag, ev_lag_map))
+        tasks.append(("nostim", int(s), "no_stim_full", params, e_lag, ev_lag_map))
     for s in dt005_seeds:
-        tasks.append(("dt005", int(s), "dt005", params, e_lag))
+        tasks.append(("dt005", int(s), "dt005", params, e_lag, ev_lag_map))
 
     bundle_map: dict[int, dict[str, Any]] = {int(s): {"seed": int(s)} for s in use_seeds}
     dt005_map: dict[int, dict[str, Any]] = {}
@@ -738,6 +782,36 @@ def run_extra_r4_qualification(
         "e_A_p_sf": float(_exact_sign_flip_p(ea_un)),
     }
 
+    unshifted_pfc_go_full_and_c0: dict[str, Any] | None = None
+    if ev_lag_map is not None:
+        def _unsh_pfc_gob(b: dict[str, Any], arm: str) -> float:
+            return float(b[arm]["AAAA_dev"]["ev_p4_hz_unshifted"]["PFC"] - b[arm]["AAAB_std"]["ev_p4_hz_unshifted"]["PFC"])
+
+        def _unsh_pfc_go(b: dict[str, Any], arm: str) -> float:
+            return float(0.5 * (
+                (b[arm]["AAAA_dev"]["ev_p4_hz_unshifted"]["PFC"] - b[arm]["AAAB_std"]["ev_p4_hz_unshifted"]["PFC"])
+                + (b[arm]["AAAB_dev"]["ev_p4_hz_unshifted"]["PFC"] - b[arm]["AAAA_std"]["ev_p4_hz_unshifted"]["PFC"])
+            ))
+
+        fg_u = np.array([_unsh_pfc_go(b, "full") for b in bundles], dtype=np.float64)
+        fgb_u = np.array([_unsh_pfc_gob(b, "full") for b in bundles], dtype=np.float64)
+        cg_u = np.array([_unsh_pfc_go(b, "c0_no_ctx") for b in bundles], dtype=np.float64)
+        fc_u = fg_u - cg_u
+        unshifted_pfc_go_full_and_c0 = {
+            "full_go_mean": _summary_stats(fg_u.tolist()),
+            "full_go_mean_n_pos": int(np.sum(fg_u > 0.0)),
+            "full_go_mean_p_sf": float(_exact_sign_flip_p(fg_u)),
+            "full_go_on_b": _summary_stats(fgb_u.tolist()),
+            "full_go_on_b_n_pos": int(np.sum(fgb_u > 0.0)),
+            "full_go_on_b_p_sf": float(_exact_sign_flip_p(fgb_u)),
+            "c0_go_mean": _summary_stats(cg_u.tolist()),
+            "c0_go_mean_n_pos": int(np.sum(cg_u > 0.0)),
+            "c0_go_mean_p_sf": float(_exact_sign_flip_p(cg_u)),
+            "full_minus_c0": _summary_stats(fc_u.tolist()),
+            "full_minus_c0_n_pos": int(np.sum(fc_u > 0.0)),
+            "full_minus_c0_p_sf": float(_exact_sign_flip_p(fc_u)),
+        }
+
     receipt: dict[str, Any] = {
         "schema": f"techtree_extra_r4_glo_{schema_version}",
         "tier": "extra",
@@ -761,6 +835,7 @@ def run_extra_r4_qualification(
             "r1_kp_sens_pA": float(params.r3.r1.kp_sens_pA),
             "r1_motor_gain": float(params.r3.r1.motor_gain),
             "e_lag_steps": e_lag,
+            "ev_area_lag_steps": dict(ev_lag_map) if ev_lag_map is not None else None,
             "n_hab_seqs": params.n_hab_seqs,
             "seq_start_step": params.seq_start_step,
             "soa_steps": params.soa_steps,
@@ -795,6 +870,7 @@ def run_extra_r4_qualification(
         "max_pre_p4_leak_hz": float(max_pre_p4_leak),
         "arms": arms_summary,
         "unshifted_e_p4_full": unshifted_e_p4_full,
+        **({"unshifted_pfc_go_full_and_c0": unshifted_pfc_go_full_and_c0} if unshifted_pfc_go_full_and_c0 is not None else {}),
         "no_stim_full": no_stim_summary,
         "full_area_rates_hz": full_area_rates,
         "factorial": factorial,

@@ -19,7 +19,10 @@ from jomission.omission_techtree.extra_r4_glo import (
     EXTRA_R4_PARAMS,
     EXTRA_R4_V2_DEV_SEEDS_10,
     EXTRA_R4_V2_PARAMS,
+    EXTRA_R4_V3_DEV_SEEDS_10,
+    EXTRA_R4_V3_PARAMS,
     ExtraR4Params,
+    _apply_ev_area_lag,
     generate_extra_r4_v0_to_v3_figures,
     run_extra_r4_qualification,
 )
@@ -95,6 +98,40 @@ def test_extra_r4_v2_seeds_and_single_delta() -> None:
     assert abs(rt.max_total_s - 30.6) < 1e-9
 
 
+def test_extra_r4_v3_seeds_lag_and_parity() -> None:
+    assert EXTRA_R4_V3_DEV_SEEDS_10 == list(range(17361, 17371))
+    assert validate_techtree_seeds(EXTRA_R4_V3_DEV_SEEDS_10, tier="extra") == EXTRA_R4_V3_DEV_SEEDS_10
+    v3 = set(EXTRA_R4_V3_DEV_SEEDS_10)
+    used_or_locked = (
+        set(range(17101, 17121))  # R1 v1, R2 v1
+        | set(range(17127, 17135))  # locked confirmatory
+        | set(range(17135, 17139))  # diagnostic
+        | set(range(17141, 17171))  # R3 v1, R4 v1
+        | set(range(17301, 17361))  # R1 v2, R3 v2, R3 v3, R4 v2
+    )
+    assert v3.isdisjoint(used_or_locked)
+    assert EXTRA_R4_V3_PARAMS == EXTRA_R4_V2_PARAMS
+    p = EXTRA_R4_V3_PARAMS
+    areas = ["V1", "V2", "V4", "MT", "TEO", "TE", "LIP", "7A", "FEF", "PFC"]
+    for a in areas:
+        lag = EXTRA_R3_AREA_LAG_STEPS[a]
+        assert 0 <= lag and p.probe_p4_step + lag + p.evoked_window_steps <= p.n_active_steps
+
+    # Lag-0 exact parity and out-of-bounds ValueError check
+    rng_rates = np.arange(p.n_active_steps * len(areas), dtype=np.float64).reshape(p.n_active_steps, len(areas))
+    p4, win = p.probe_p4_step, p.evoked_window_steps
+    ev0 = {a: float(np.mean(rng_rates[p4 : p4 + win, ai])) for ai, a in enumerate(areas)}
+    res0 = _apply_ev_area_lag(
+        {"ev_p4_hz": dict(ev0), "active_rates_e": rng_rates, "trace": {"x": 1}},
+        areas, p, {a: 0 for a in areas},
+    )
+    assert res0["ev_p4_hz"] == ev0
+    assert res0["ev_p4_hz_unshifted"] == ev0
+    assert "active_rates_e" not in res0 and "trace" not in res0
+    with pytest.raises(ValueError):
+        _apply_ev_area_lag({"ev_p4_hz": dict(ev0), "active_rates_e": rng_rates}, areas, p, {**{a: 0 for a in areas}, "PFC": 20})
+
+
 def test_extra_r4_auth_guard() -> None:
     with pytest.raises(PermissionError):
         run_extra_r4_qualification(owner_authorized_extra_r4=False)
@@ -134,7 +171,7 @@ def test_extra_r4_e_lag0_bitwise_parity_and_bounds() -> None:
         run_large_glo_trial(net, seed=14151, params=p, e_lag_steps=20)
 
 
-@pytest.mark.parametrize("fig_prefix", ["extra_r4", "extra_r4_v2"])
+@pytest.mark.parametrize("fig_prefix", ["extra_r4", "extra_r4_v2", "extra_r4_v3"])
 def test_extra_r4_plotter_contract(tmp_path: Path, fig_prefix: str) -> None:
     net = build_adexeph_network("extra")
     areas = list(net.areas)
@@ -172,10 +209,15 @@ def test_extra_r4_plotter_contract(tmp_path: Path, fig_prefix: str) -> None:
             },
         }
 
+    is_v3 = fig_prefix.endswith("v3")
+    is_v2 = fig_prefix.endswith("v2")
     receipt = {
-        "seeds": list(EXTRA_R4_V2_DEV_SEEDS_10 if fig_prefix.endswith("v2") else EXTRA_R4_DEV_SEEDS_10),
+        "seeds": list(EXTRA_R4_V3_DEV_SEEDS_10 if is_v3 else (EXTRA_R4_V2_DEV_SEEDS_10 if is_v2 else EXTRA_R4_DEV_SEEDS_10)),
         "passed": True,
-        "params": {"e_lag_steps": EXTRA_R4_E_LAG_STEPS},
+        "params": {
+            "e_lag_steps": EXTRA_R4_E_LAG_STEPS,
+            "ev_area_lag_steps": dict(EXTRA_R3_AREA_LAG_STEPS) if is_v3 else None,
+        },
         "arms": {
             "full": _mk_arm(1.4, 3.0),
             "no_std": _mk_arm(0.0, 2.5),
@@ -185,7 +227,7 @@ def test_extra_r4_plotter_contract(tmp_path: Path, fig_prefix: str) -> None:
     }
     paths = generate_extra_r4_v0_to_v3_figures(
         net,
-        EXTRA_R4_V2_PARAMS if fig_prefix.endswith("v2") else EXTRA_R4_PARAMS,
+        EXTRA_R4_V3_PARAMS if is_v3 else (EXTRA_R4_V2_PARAMS if is_v2 else EXTRA_R4_PARAMS),
         tmp_path / "docs/subprojects/omission-techtree/figures",
         receipt,
         spont,
