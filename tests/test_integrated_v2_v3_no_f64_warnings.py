@@ -22,9 +22,14 @@ from jomission.integrated.dendritic_pharmacology_v3 import (
     _simulate_single_seed_v3,
     run_dendritic_pharmacology_v3_benchmark,
 )
-from jomission.integrated.pharmacology_circuit_v2 import _mean_field_observables
+from jomission.integrated.pharmacology import make_closed_pk_mass_balance_check
+from jomission.integrated.pharmacology_circuit_v2 import (
+    _mean_field_observables,
+    compute_pharmacological_fim_rank,
+)
 from jomission.integrated.receptors_v2 import (
     ExtendedReceptorModulation as ExtendedReceptorModulationV2,
+    simulate_pkpd_bolus_infusion_trajectory,
 )
 from jomission.integrated.receptors_v3 import (
     ExtendedReceptorModulation as ExtendedReceptorModulationV3,
@@ -150,3 +155,24 @@ def test_v2_v3_and_pcv2_preserve_float64_and_sealed_parity_x64_true() -> None:
     # v3 reproduces all checks/rates/c2s bit-identically; baseline beaa20b4 vs sealed v3
     # already differs by 1 ULP (~7.1e-15 mV in mean_v_s_mV) under jax 0.11.2.
     _assert_receipt_match(live_v3, sealed_v3, "v3", scalar_atol=1e-13)
+
+
+def test_x64_helpers_restore_global_flag_when_called_under_x64_false() -> None:
+    prev_x64 = jax.config.jax_enable_x64
+    try:
+        jax.config.update("jax_enable_x64", False)
+        assert jax.config.jax_enable_x64 is False
+
+        pk = make_closed_pk_mass_balance_check(n_steps=10)
+        assert pk["passed"] is True
+        assert jax.config.jax_enable_x64 is False
+
+        fim = compute_pharmacological_fim_rank()
+        assert fim["rank_lifted_by_pharmacology"] is True
+        assert jax.config.jax_enable_x64 is False
+
+        traj = simulate_pkpd_bolus_infusion_trajectory(n_steps=10, infusion_steps=4)
+        assert traj["passed"] is True
+        assert jax.config.jax_enable_x64 is False
+    finally:
+        jax.config.update("jax_enable_x64", prev_x64)

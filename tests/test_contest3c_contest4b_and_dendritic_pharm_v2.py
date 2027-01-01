@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import jax
 import pytest
 
 from jomission.integrated.contest3c_pharm_v3 import (
@@ -94,7 +95,12 @@ def test_dendritic_pharmacology_v2_receipt_and_live_run() -> None:
     assert all(saved["checks"].values())
     assert len(saved["conditions"]) == 8
 
-    live = run_dendritic_pharmacology_v2_benchmark(seeds=[10601, 10602])
+    prev_x64 = jax.config.jax_enable_x64
+    jax.config.update("jax_enable_x64", True)
+    try:
+        live = run_dendritic_pharmacology_v2_benchmark(seeds=[10601, 10602])
+    finally:
+        jax.config.update("jax_enable_x64", prev_x64)
     assert live["all_passed"] is True
     assert live["max_kirchhoff_error_nA"] < 1e-12
     assert live["radial_meg_eeg_check"]["max_abs_meg_radial_T_per_Am"] < 1e-15

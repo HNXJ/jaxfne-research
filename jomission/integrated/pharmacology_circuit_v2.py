@@ -221,7 +221,7 @@ def _mean_field_observables(theta: jax.Array, mod_vec: tuple[float, float, float
     i_ext, g_pv, g_sst, g_nmda = theta[0], theta[1], theta[2], theta[3]
     m_ga, m_npv, m_ne, m_ff = mod_vec
 
-    # Fixed 6-step damped relaxation (fully differentiable via jax.jacfwd)
+    # Fixed 8-step damped relaxation (fully differentiable via jax.jacfwd)
     fd = _jax_float_dtype()
     r_e = jnp.asarray(0.35, dtype=fd)
     r_pv = jnp.asarray(0.35, dtype=fd)
@@ -244,44 +244,48 @@ def _mean_field_observables(theta: jax.Array, mod_vec: tuple[float, float, float
 
 def compute_pharmacological_fim_rank() -> dict[str, Any]:
     """Exact ``jax.jacfwd`` FIM rank comparison: single-condition vs multi-condition pharmacology."""
+    prev_x64 = jax.config.jax_enable_x64
     jax.config.update("jax_enable_x64", True)
-    theta0 = jnp.array([1.0, 1.0, 1.0, 1.0], dtype=_jax_float_dtype())
-    names = ["i_ext_scale", "g_pv_scale", "g_sst_scale", "g_nmda_scale"]
+    try:
+        theta0 = jnp.array([1.0, 1.0, 1.0, 1.0], dtype=_jax_float_dtype())
+        names = ["i_ext_scale", "g_pv_scale", "g_sst_scale", "g_nmda_scale"]
 
-    conds = {
-        "Baseline": (1.0, 1.0, 1.0, 1.0),
-        "Propofol_High": (propofol_gabaa_modulation(5.0).g_gabaa_mult, 1.0, 1.0, 1.0),
-        "Ketamine_Subanes": (
-            1.0,
-            ketamine_nmda_modulation(0.25).g_nmda_pv_mult,
-            ketamine_nmda_modulation(0.25).g_nmda_e_mult,
-            1.0,
-        ),
-        "ACh_High": (1.0, 1.0, 1.0, ach_modulation(0.8).g_ff_l4_mult),
-    }
-
-    def _summarize(jac: np.ndarray, sigma: float = 0.01) -> dict[str, Any]:
-        fim = (jac.T @ jac) / (sigma**2)
-        sv = np.linalg.svd(fim, compute_uv=False)
-        rank = int(np.sum(sv > 1e-3 * max(1e-30, float(sv[0]))))
-        cov = np.linalg.pinv(fim + 1e-9 * np.eye(4))
-        crlb_sd = np.sqrt(np.maximum(0.0, np.diag(cov)))
-        log_det = float(np.sum(np.log(np.maximum(1e-30, sv))))
-        cond_num = float(sv[0] / max(1e-30, sv[-1]))
-        return {
-            "effective_rank": rank,
-            "max_possible_rank": 4,
-            "singular_values": [float(x) for x in sv],
-            "condition_number": cond_num,
-            "log_det_fim": log_det,
-            "crlb_sd": {names[i]: float(crlb_sd[i]) for i in range(4)},
+        conds = {
+            "Baseline": (1.0, 1.0, 1.0, 1.0),
+            "Propofol_High": (propofol_gabaa_modulation(5.0).g_gabaa_mult, 1.0, 1.0, 1.0),
+            "Ketamine_Subanes": (
+                1.0,
+                ketamine_nmda_modulation(0.25).g_nmda_pv_mult,
+                ketamine_nmda_modulation(0.25).g_nmda_e_mult,
+                1.0,
+            ),
+            "ACh_High": (1.0, 1.0, 1.0, ach_modulation(0.8).g_ff_l4_mult),
         }
 
-    j_base = np.asarray(jax.jacfwd(lambda th: _mean_field_observables(th, conds["Baseline"]))(theta0))
-    j_multi = np.concatenate(
-        [np.asarray(jax.jacfwd(lambda th, mv=mv: _mean_field_observables(th, mv))(theta0)) for mv in conds.values()],
-        axis=0,
-    )
+        def _summarize(jac: np.ndarray, sigma: float = 0.01) -> dict[str, Any]:
+            fim = (jac.T @ jac) / (sigma**2)
+            sv = np.linalg.svd(fim, compute_uv=False)
+            rank = int(np.sum(sv > 1e-3 * max(1e-30, float(sv[0]))))
+            cov = np.linalg.pinv(fim + 1e-9 * np.eye(4))
+            crlb_sd = np.sqrt(np.maximum(0.0, np.diag(cov)))
+            log_det = float(np.sum(np.log(np.maximum(1e-30, sv))))
+            cond_num = float(sv[0] / max(1e-30, sv[-1]))
+            return {
+                "effective_rank": rank,
+                "max_possible_rank": 4,
+                "singular_values": [float(x) for x in sv],
+                "condition_number": cond_num,
+                "log_det_fim": log_det,
+                "crlb_sd": {names[i]: float(crlb_sd[i]) for i in range(4)},
+            }
+
+        j_base = np.asarray(jax.jacfwd(lambda th: _mean_field_observables(th, conds["Baseline"]))(theta0))
+        j_multi = np.concatenate(
+            [np.asarray(jax.jacfwd(lambda th, mv=mv: _mean_field_observables(th, mv))(theta0)) for mv in conds.values()],
+            axis=0,
+        )
+    finally:
+        jax.config.update("jax_enable_x64", prev_x64)
     # Index 0,1 = MEG, EEG; index 0..5 = MEG, EEG, LFP, r_E, r_PV, r_SST
     j_base_meg_eeg = j_base[[0, 1], :]
     multi_meg_eeg_rows = [0, 1, 6, 7, 12, 13, 18, 19]

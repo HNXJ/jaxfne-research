@@ -505,55 +505,59 @@ def simulate_pkpd_bolus_infusion_trajectory(
     ``V1*C1 + V2*C2 + V_elim*C_elim`` equals ``bolus_mass + cum_infused_mass`` to
     machine precision (< 1e-13 relative error).
     """
+    prev_x64 = jax.config.jax_enable_x64
     jax.config.update("jax_enable_x64", True)
-    fd = _jax_float_dtype()
-    A = jnp.array(
-        [
-            [-(k10_per_s + k12_per_s), k21_per_s * (v2_L / v1_L), 0.0],
-            [k12_per_s * (v1_L / v2_L), -k21_per_s, 0.0],
-            [k10_per_s * (v1_L / v_elim_L), 0.0, 0.0],
-        ],
-        dtype=fd,
-    )
-    vols = jnp.array([v1_L, v2_L, v_elim_L], dtype=fd)
-    params = CompartmentPKParams(
-        rate_matrix_per_s=A,
-        input_scale=1.0,
-        k_e0_per_s=float(k_e0_per_s),
-        volumes_L=vols,
-    )
-    validate_pk_params(params)
-
-    state = jnp.array([float(bolus_mass) / float(v1_L), 0.0, 0.0, 0.0], dtype=fd)
-    cum_input_mass = float(bolus_mass)
-
-    times_s: list[float] = [0.0]
-    c1_traj: list[float] = [float(state[0])]
-    c2_traj: list[float] = [float(state[1])]
-    c_eff_traj: list[float] = [float(state[3])]
-    elim_mass_traj: list[float] = [float(state[2]) * float(v_elim_L)]
-    max_rel_err = 0.0
-
-    for step in range(int(n_steps)):
-        u = float(infusion_rate) if step < int(infusion_steps) else 0.0
-        state, c_e = step_compartment_pk(
-            state,
-            jnp.asarray(u, dtype=fd),
-            float(dt_s),
-            params,
-            integrator="exp",
+    try:
+        fd = _jax_float_dtype()
+        A = jnp.array(
+            [
+                [-(k10_per_s + k12_per_s), k21_per_s * (v2_L / v1_L), 0.0],
+                [k12_per_s * (v1_L / v2_L), -k21_per_s, 0.0],
+                [k10_per_s * (v1_L / v_elim_L), 0.0, 0.0],
+            ],
+            dtype=fd,
         )
-        cum_input_mass += u * float(dt_s)
-        total_mass = float(state[0]) * v1_L + float(state[1]) * v2_L + float(state[2]) * v_elim_L
-        rel_err = abs(total_mass - cum_input_mass) / max(1e-12, cum_input_mass)
-        if rel_err > max_rel_err:
-            max_rel_err = rel_err
+        vols = jnp.array([v1_L, v2_L, v_elim_L], dtype=fd)
+        params = CompartmentPKParams(
+            rate_matrix_per_s=A,
+            input_scale=1.0,
+            k_e0_per_s=float(k_e0_per_s),
+            volumes_L=vols,
+        )
+        validate_pk_params(params)
 
-        times_s.append((step + 1) * float(dt_s))
-        c1_traj.append(float(state[0]))
-        c2_traj.append(float(state[1]))
-        c_eff_traj.append(float(c_e))
-        elim_mass_traj.append(float(state[2]) * v_elim_L)
+        state = jnp.array([float(bolus_mass) / float(v1_L), 0.0, 0.0, 0.0], dtype=fd)
+        cum_input_mass = float(bolus_mass)
+
+        times_s: list[float] = [0.0]
+        c1_traj: list[float] = [float(state[0])]
+        c2_traj: list[float] = [float(state[1])]
+        c_eff_traj: list[float] = [float(state[3])]
+        elim_mass_traj: list[float] = [float(state[2]) * float(v_elim_L)]
+        max_rel_err = 0.0
+
+        for step in range(int(n_steps)):
+            u = float(infusion_rate) if step < int(infusion_steps) else 0.0
+            state, c_e = step_compartment_pk(
+                state,
+                jnp.asarray(u, dtype=fd),
+                float(dt_s),
+                params,
+                integrator="exp",
+            )
+            cum_input_mass += u * float(dt_s)
+            total_mass = float(state[0]) * v1_L + float(state[1]) * v2_L + float(state[2]) * v_elim_L
+            rel_err = abs(total_mass - cum_input_mass) / max(1e-12, cum_input_mass)
+            if rel_err > max_rel_err:
+                max_rel_err = rel_err
+
+            times_s.append((step + 1) * float(dt_s))
+            c1_traj.append(float(state[0]))
+            c2_traj.append(float(state[1]))
+            c_eff_traj.append(float(c_e))
+            elim_mass_traj.append(float(state[2]) * v_elim_L)
+    finally:
+        jax.config.update("jax_enable_x64", prev_x64)
 
     peak_idx = int(max(range(len(c_eff_traj)), key=lambda i: c_eff_traj[i]))
     if snapshot_steps is None:
