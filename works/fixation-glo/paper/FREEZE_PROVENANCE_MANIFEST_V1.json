@@ -10,11 +10,12 @@
   },
   "pdf_correspondence_verified": true,
   "pdf_verification": {
-    "page_count": 15,
-    "pdf_bytes": 2234475,
+    "page_count": 14,
+    "pdf_bytes": 2223399,
     "unresolved_refs_or_citations": 0,
     "blank_author_date": true,
     "discussion_post_edit_synced": true,
+    "editorial_revision_note": "Frontend prose/abstract tightening only; zero scientific/numerical/receipt/figure changes",
     "verified_tokens": [
       "predominantly indirect",
       "0.0625",
@@ -88,9 +89,9 @@
     }
   ],
   "artifacts": {
-    "paper/jomission_fixation_glo_v2_wx/main.tex": {"bytes": 54119, "sha256": "b2d777ba7b1ec96993b7233db03b72d2e345c2b43b3f1bf067ae57bf3104e95d", "role": "manuscript_source"},
+    "paper/jomission_fixation_glo_v2_wx/main.tex": {"bytes": 52340, "sha256": "95477a0bf0478b1a629d1fbff12c226f09c48483fe1af7c4b0279c8f859a6665", "role": "manuscript_source"},
     "paper/jomission_fixation_glo_v2_wx/refs.bib": {"bytes": 5019, "sha256": "864f2fec6ea30332a5a255ace94bab7b75f283a593c9556522463b03375e442c", "role": "bibliography"},
-    "paper/jomission_fixation_glo_v2_wx/main.pdf": {"bytes": 2234475, "sha256": "12d7b90be2c5441d739dd9fa214d52fc0c4284c88a7c48a391ad03e6a4c678eb", "role": "compiled_manuscript_pdf"},
+    "paper/jomission_fixation_glo_v2_wx/main.pdf": {"bytes": 2223399, "sha256": "a0b063b759f10e848cdd348134d4282847d57ead553d683a1d4dc077035c4d87", "role": "compiled_manuscript_pdf"},
     "paper/jomission_fixation_glo_v2_wx/figures/fig_glo_1_confirm_dissociation.png": {"bytes": 401958, "sha256": "aab354df06d4b0f97126c0ce02ed8ca55b7f93c120ddca9c280ceebc54b6fbf2", "role": "figure_1"},
     "paper/jomission_fixation_glo_v2_wx/figures/fig_glo_2_causal_mediation.png": {"bytes": 452539, "sha256": "aecd3c1e01720bf107d8a25c68895286f556c20a6616a2c66e21e8f16e80a316", "role": "figure_2"},
     "paper/jomission_fixation_glo_v2_wx/figures/fig_glo_3_novel_predictions.png": {"bytes": 513034, "sha256": "704af4b6dc73df36f6f85d8e64c68b2a8daaaf51fad529e6acbf7bec031aaa60", "role": "figure_3"},
