@@ -24,6 +24,8 @@ from jomission.omission_techtree.extra_r4_glo import (  # noqa: E402
     EXTRA_R4_DEV_SEEDS_10,
     EXTRA_R4_E_LAG_STEPS,
     EXTRA_R4_PARAMS,
+    EXTRA_R4_V2_DEV_SEEDS_10,
+    EXTRA_R4_V2_PARAMS,
     run_extra_r4_qualification,
 )
 
@@ -34,23 +36,35 @@ FIG_DIR = ROOT / "docs" / "subprojects" / "omission-techtree" / "figures"
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run Tier 4 Extra R4 fixation GLO qualification.")
     parser.add_argument("--owner-authorized-extra-r4", action="store_true")
-    parser.add_argument("--version", choices=("v1",), default="v1")
+    parser.add_argument("--version", choices=("v1", "v2"), default="v1")
     parser.add_argument("--max-workers", type=int, default=8)
     args = parser.parse_args()
 
     out_json = DATA_DIR / f"techtree_extra_r4_glo_{args.version}.json"
-    fig_prefix = "extra_r4" if args.version == "v1" else f"extra_r4_{args.version}"
+    if args.version == "v2":
+        seeds = EXTRA_R4_V2_DEV_SEEDS_10
+        params = EXTRA_R4_V2_PARAMS
+        fig_prefix = "extra_r4_v2"
+        parent_commit = "aee68dc0"
+        parent_negative_receipt = "works/fixation-oglo/data/techtree_extra_r4_glo_v1.json"
+    else:
+        seeds = EXTRA_R4_DEV_SEEDS_10
+        params = EXTRA_R4_PARAMS
+        fig_prefix = "extra_r4"
+        parent_commit = "90ff87f9"
+        parent_negative_receipt = None
     res = run_extra_r4_qualification(
-        seeds=EXTRA_R4_DEV_SEEDS_10,
-        params=EXTRA_R4_PARAMS,
+        seeds=seeds,
+        params=params,
         fig_dir=FIG_DIR,
         out_json=out_json,
         owner_authorized_extra_r4=args.owner_authorized_extra_r4,
         max_workers=args.max_workers,
         fig_prefix=fig_prefix,
-        parent_commit="90ff87f9",
+        parent_commit=parent_commit,
         e_lag_steps=EXTRA_R4_E_LAG_STEPS,
         schema_version=args.version,
+        parent_negative_receipt=parent_negative_receipt,
     )
     f_arm = res["arms"]["full"]
     lo = {a: round(f_arm["contrasts"][a]["LO_mean"]["mean"], 3) for a in res["areas"]}

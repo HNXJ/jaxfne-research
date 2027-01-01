@@ -1,6 +1,7 @@
 """Unit tests for Tier 4 Extra R4 (10-area V1->V2->V4->MT->TEO->TE->LIP->7A->FEF->PFC, N=450) fixation GLO."""
 from __future__ import annotations
 
+import pickle
 from pathlib import Path
 
 import numpy as np
@@ -16,6 +17,9 @@ from jomission.omission_techtree.extra_r4_glo import (
     EXTRA_R4_DEV_SEEDS_10,
     EXTRA_R4_E_LAG_STEPS,
     EXTRA_R4_PARAMS,
+    EXTRA_R4_V2_DEV_SEEDS_10,
+    EXTRA_R4_V2_PARAMS,
+    ExtraR4Params,
     generate_extra_r4_v0_to_v3_figures,
     run_extra_r4_qualification,
 )
@@ -66,6 +70,31 @@ def test_extra_r4_seeds_params_and_locked_rejected() -> None:
     assert EXTRA_R3_AREA_COLORS["TE"] == "#882255"
 
 
+def test_extra_r4_v2_seeds_and_single_delta() -> None:
+    assert EXTRA_R4_V2_DEV_SEEDS_10 == list(range(17351, 17361))
+    assert validate_techtree_seeds(EXTRA_R4_V2_DEV_SEEDS_10, tier="extra") == EXTRA_R4_V2_DEV_SEEDS_10
+    v2 = set(EXTRA_R4_V2_DEV_SEEDS_10)
+    used_or_locked = (
+        set(range(17101, 17121))  # R1 v1, R2 v1
+        | set(range(17127, 17135))  # locked confirmatory
+        | set(range(17135, 17139))  # diagnostic
+        | set(range(17141, 17171))  # R3 v1, R4 v1
+        | set(range(17301, 17351))  # R1 v2, R3 v2, R3 v3
+    )
+    assert v2.isdisjoint(used_or_locked)
+    assert isinstance(EXTRA_R4_V2_PARAMS, ExtraR4Params)
+    assert EXTRA_R4_V2_PARAMS.acq_margin_s == 14.0
+    assert abs(EXTRA_R4_V2_PARAMS.max_total_s - 30.6) < 1e-9
+    assert abs(EXTRA_R4_PARAMS.max_total_s - 23.6) < 1e-9
+    # Every LiteR4Params / r3 / r1 field matches EXTRA_R4_PARAMS verbatim
+    for field_name in EXTRA_R4_PARAMS.__dataclass_fields__:
+        assert getattr(EXTRA_R4_V2_PARAMS, field_name) == getattr(EXTRA_R4_PARAMS, field_name)
+    # Spawn safety roundtrip
+    rt = pickle.loads(pickle.dumps(EXTRA_R4_V2_PARAMS))
+    assert rt == EXTRA_R4_V2_PARAMS
+    assert abs(rt.max_total_s - 30.6) < 1e-9
+
+
 def test_extra_r4_auth_guard() -> None:
     with pytest.raises(PermissionError):
         run_extra_r4_qualification(owner_authorized_extra_r4=False)
@@ -105,7 +134,8 @@ def test_extra_r4_e_lag0_bitwise_parity_and_bounds() -> None:
         run_large_glo_trial(net, seed=14151, params=p, e_lag_steps=20)
 
 
-def test_extra_r4_plotter_contract(tmp_path: Path) -> None:
+@pytest.mark.parametrize("fig_prefix", ["extra_r4", "extra_r4_v2"])
+def test_extra_r4_plotter_contract(tmp_path: Path, fig_prefix: str) -> None:
     net = build_adexeph_network("extra")
     areas = list(net.areas)
     spont = {
@@ -143,7 +173,7 @@ def test_extra_r4_plotter_contract(tmp_path: Path) -> None:
         }
 
     receipt = {
-        "seeds": list(EXTRA_R4_DEV_SEEDS_10),
+        "seeds": list(EXTRA_R4_V2_DEV_SEEDS_10 if fig_prefix.endswith("v2") else EXTRA_R4_DEV_SEEDS_10),
         "passed": True,
         "params": {"e_lag_steps": EXTRA_R4_E_LAG_STEPS},
         "arms": {
@@ -155,17 +185,17 @@ def test_extra_r4_plotter_contract(tmp_path: Path) -> None:
     }
     paths = generate_extra_r4_v0_to_v3_figures(
         net,
-        EXTRA_R4_PARAMS,
+        EXTRA_R4_V2_PARAMS if fig_prefix.endswith("v2") else EXTRA_R4_PARAMS,
         tmp_path / "docs/subprojects/omission-techtree/figures",
         receipt,
         spont,
         tr,
         tr,
-        fig_prefix="extra_r4",
+        fig_prefix=fig_prefix,
     )
     assert set(paths.keys()) == {"V0", "V1", "V2", "V3"}
     for k, rel in paths.items():
-        assert rel.startswith("docs/subprojects/omission-techtree/figures/extra_r4_")
+        assert rel.startswith(f"docs/subprojects/omission-techtree/figures/{fig_prefix}_")
         p = tmp_path / rel
         assert p.is_file(), f"missing {k}: {rel}"
         assert p.stat().st_size > 1000, f"tiny {k}: {p.stat().st_size}"

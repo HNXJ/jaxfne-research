@@ -22,6 +22,7 @@ import json
 import multiprocessing
 import os
 import time
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -63,9 +64,26 @@ from jomission.omission_techtree.lite_r4_glo import (
 )
 from jomission.omission_techtree.mid_r3_lthab import verify_mid_sstd_wscale1_parity
 
+
+@dataclass(frozen=True)
+class ExtraR4Params(LiteR4Params):
+    """LiteR4Params with configurable acquisition timeout margin (zero model changes)."""
+
+    acq_margin_s: float = 14.0
+
+    @property
+    def max_total_s(self) -> float:
+        return self.active_duration_s + self.acq_margin_s
+
+
 EXTRA_R4_DEV_SEEDS_10: list[int] = list(range(17161, 17171))
+EXTRA_R4_V2_DEV_SEEDS_10: list[int] = list(range(17351, 17361))
 EXTRA_R4_PARAMS: LiteR4Params = LiteR4Params(
     r3=LiteR3Params(r1=LiteR1Params(kp_sens_pA=320.0, motor_gain=0.20))
+)
+EXTRA_R4_V2_PARAMS: ExtraR4Params = ExtraR4Params(
+    r3=LiteR3Params(r1=LiteR1Params(kp_sens_pA=320.0, motor_gain=0.20)),
+    acq_margin_s=14.0,
 )
 EXTRA_R4_E_LAG_STEPS: int = int(EXTRA_R3_AREA_LAG_STEPS["PFC"])  # 4 steps = 80 ms
 
@@ -171,15 +189,16 @@ def generate_extra_r4_v0_to_v3_figures(
     mg_val = float(params.r3.r1.motor_gain)
     e_lag_v = int(receipt.get("params", {}).get("e_lag_steps", 0))
     e_lag_cap = f", e_lag={e_lag_v * 20} ms" if e_lag_v > 0 else ""
+    ver_tag = " v2" if fig_prefix.endswith("v2") else ""
 
     # V0: 10-area architecture schematic + ephaptic kernel isolation
-    fig, (ax0, ax1) = plt.subplots(1, 2, figsize=(16.8, 4.8), gridspec_kw={"width_ratios": [2.05, 1.0]})
+    fig, (ax0, ax1) = plt.subplots(1, 2, figsize=(16.8, 4.9), gridspec_kw={"width_ratios": [2.05, 1.0]})
     area_x = [0.40 + i * 1.12 for i in range(n_areas)]
     ax0.set_xlim(-0.72, area_x[-1] + 0.62)
-    ax0.set_ylim(-0.65, 3.80)
+    ax0.set_ylim(-0.65, 3.98)
     ax0.axis("off")
     ax0.set_title(
-        f"V0: Extra R4 AdexEph + sSTD + Hebbian T[m,n] (N = {net.n_neurons}, {n_areas} areas)",
+        f"V0: Extra R4{ver_tag} AdexEph + sSTD + Hebbian T[m,n] (N = {net.n_neurons}, {n_areas} areas)",
         fontsize=10.5,
         fontweight="bold",
     )
@@ -232,7 +251,7 @@ def generate_extra_r4_v0_to_v3_figures(
     ax0.annotate(
         f"e_prev (g_fb={params.g_fb:.2f})",
         xy=(area_x[v4_idx], layer_y["S"] + 0.27),
-        xytext=(area_x[pfc_idx], layer_y["S"] + 0.44),
+        xytext=(area_x[pfc_idx], layer_y["S"] + 0.78),
         ha="center",
         va="bottom",
         fontsize=6.8,
@@ -283,7 +302,7 @@ def generate_extra_r4_v0_to_v3_figures(
     ax.set_xlabel("Time (ms, dt = 0.1 ms)")
     ax.set_ylabel("Area (neuron index)")
     ax.set_title(
-        f"V1: Extra R4 Spontaneous 1.0 s Raster (alpha = 0.02, seed = {rep_seed}, max = {spont['max_cell_rate_hz']:.1f} Hz, v_corr = {spont['V_mV_corr']:.4f})",
+        f"V1: Extra R4{ver_tag} Spontaneous 1.0 s Raster (alpha = 0.02, seed = {rep_seed}, max = {spont['max_cell_rate_hz']:.1f} Hz, v_corr = {spont['V_mV_corr']:.4f})",
         fontsize=9.6,
         fontweight="bold",
         pad=24,
@@ -306,7 +325,7 @@ def generate_extra_r4_v0_to_v3_figures(
     ax_r.axhline(1.0, color="#444444", ls="--", lw=0.9, label="Hold radius = 1.0")
     ax_r.set_ylabel("Radius |p|")
     ax_r.set_title(
-        f"V2: Extra R4 Continuous Non-Reset Closed-Loop GLO (seed = {rep_seed}, kp = {kp_val:.0f}, mg = {mg_val:.2f}, aborts = {n_ab_v2})",
+        f"V2: Extra R4{ver_tag} Continuous Non-Reset Closed-Loop GLO (seed = {rep_seed}, kp = {kp_val:.0f}, mg = {mg_val:.2f}, aborts = {n_ab_v2})",
         fontsize=10.2,
         fontweight="bold",
         pad=22,
@@ -405,7 +424,7 @@ def generate_extra_r4_v0_to_v3_figures(
     ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01), fontsize=8, ncol=2, frameon=True)
 
     fig.suptitle(
-        f"V3: Extra R4 10-Area GLO Atlas (passed = {receipt['passed']}, kp = {kp_val:.0f}, mg = {mg_val:.2f}{e_lag_cap}, seeds = {receipt['seeds'][0]}..{receipt['seeds'][-1]})",
+        f"V3: Extra R4{ver_tag} 10-Area GLO Atlas (passed = {receipt['passed']}, kp = {kp_val:.0f}, mg = {mg_val:.2f}{e_lag_cap}, seeds = {receipt['seeds'][0]}..{receipt['seeds'][-1]})",
         fontsize=10.6,
         fontweight="bold",
         y=0.98,
@@ -430,6 +449,7 @@ def run_extra_r4_qualification(
     parent_commit: str = "90ff87f9",
     e_lag_steps: int = EXTRA_R4_E_LAG_STEPS,
     schema_version: str = "v1",
+    parent_negative_receipt: str | None = None,
 ) -> dict[str, Any]:
     """Execute the 10-seed Tier 4 Extra R4 continuous non-reset GLO qualification."""
     if not owner_authorized_extra_r4:
@@ -725,6 +745,7 @@ def run_extra_r4_qualification(
         "author": "HN",
         "mechanism": f"frozen_lite_r4_sSTD_plus_hebbian_transition_memory_T_kp{int(params.r3.r1.kp_sens_pA)}_mg{int(round(params.r3.r1.motor_gain * 100)):03d}" + (f"_elag{e_lag}" if e_lag > 0 else ""),
         "parent_commit": parent_commit,
+        **({"parent_negative_receipt": parent_negative_receipt} if parent_negative_receipt else {}),
         "areas": list(net.areas),
         "n_neurons": int(net.n_neurons),
         "eph_kernel_pairs": int(net.eph_kernel["src"].size),
@@ -748,6 +769,7 @@ def run_extra_r4_qualification(
             "probe_p4_step": params.probe_p4_step,
             "evoked_window_steps": params.evoked_window_steps,
             "active_duration_s": params.active_duration_s,
+            "acq_margin_s": float(getattr(params, "acq_margin_s", 7.0)),
             "max_total_s": params.max_total_s,
             "stim_pA": params.stim_pA,
             "tau_r_ctx_s": params.tau_r_ctx_s,
