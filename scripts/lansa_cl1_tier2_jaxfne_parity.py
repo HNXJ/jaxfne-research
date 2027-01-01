@@ -2,7 +2,6 @@
 """Follow-up 2: Targeted micro-kernel parity between Tier 2 runtime (c572d5b7) and canonical JaxFNE Phase A (db690e40)."""
 from __future__ import annotations
 
-import importlib.util
 import json
 import subprocess
 import sys

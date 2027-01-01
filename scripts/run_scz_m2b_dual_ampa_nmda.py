@@ -27,7 +27,6 @@ if str(ROOT) not in sys.path:
 if str(ROOT / "scripts") not in sys.path:
     sys.path.insert(0, str(ROOT / "scripts"))
 
-import jaxfne  # noqa: E402
 from jomission.laminar import emergence_adex as em  # noqa: E402
 from jomission.laminar import endogenous_covariance as ec  # noqa: E402
 from jomission.laminar.adex_nmda import (  # noqa: E402

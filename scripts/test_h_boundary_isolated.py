@@ -284,7 +284,7 @@ def run_acceptance_suite() -> dict:
         .field(domain="laminar_column", conductivity="proxy", boundary="mean_zero_neumann")
     )
     model = jtfne.construct(cfg)
-    sig = jtfne.simulate(model, duration_ms=200.0, dt_ms=0.5, seed=0)
+    jtfne.simulate(model, duration_ms=200.0, dt_ms=0.5, seed=0)
     d_mod = model.last_hdp_diagnostics()
     dispatch_pass = bool(
         d_mod is not None

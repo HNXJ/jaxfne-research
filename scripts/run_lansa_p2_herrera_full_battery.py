@@ -32,7 +32,6 @@ for _p in (str(ROOT), str(ROOT / "scripts"), str(JAXFNE_REPO)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-import jaxfne  # noqa: E402
 from diagnose_phase7_negative_dprime import _build_tuned_w_tc  # noqa: E402
 from jomission.laminar import emergence_adex as em  # noqa: E402
 from jomission.laminar import endogenous_covariance as ec  # noqa: E402

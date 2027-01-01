@@ -70,7 +70,6 @@ from scripts.run_propofol_v7_automata_qual import (
     _paired_t_ci95,
     _pk_batch_diff,
     _pk_one,
-    _prep_tensors,
     _protocol_infusions,
     _session_boot_ci,
     _smooth_to_2hz,

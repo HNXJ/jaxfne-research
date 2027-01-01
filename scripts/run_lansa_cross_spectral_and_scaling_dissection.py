@@ -518,7 +518,6 @@ def run_all() -> dict[str, Any]:
     # Part 1: Population-Pair Signed Cross-Spectral Decomposition (L0..L5)
     part1: dict[str, Any] = {}
     w_l5_a0: dict[int, np.ndarray] = {}
-    runs_l5_a0: list[dict[str, Any]] = []
     for aname, acfg in PART1_ARMS.items():
         runs: list[dict[str, Any]] = []
         for s in seeds:
@@ -545,8 +544,6 @@ def run_all() -> dict[str, Any]:
             )
             _track_errs(ev)
             runs.append(ev)
-        if aname == "L5_global_R4":
-            runs_l5_a0 = runs
         part1[aname] = {"config": acfg, **_aggregate_runs(runs)}
 
     # Part 2: Targeted Spectrum-Blind Recurrence Combinations (C1..C6)

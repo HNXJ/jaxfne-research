@@ -42,7 +42,6 @@ from jomission.fixation_boat.glo_full288 import (  # noqa: E402
     N_E,
     N_L,
     N_PV,
-    N_SST,
     N_TOT,
     N_TRACE,
     TAU_SLOW_NP,

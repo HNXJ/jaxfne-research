@@ -78,7 +78,6 @@ def run_full_reproduction() -> dict[str, Any]:
     nc_exact = _pk_non_conservation_norm(pk_exact)
     nc_legacy = _pk_non_conservation_norm(pk_legacy)
     t_s = np.arange(0.0, 5400.0 + 30.0, 30.0)
-    u_nhp1 = make_eisen_infusion_mg_s(t_s, weight_kg=6.6, load_mg_kg_min=0.58, maint_mg_kg_min=0.32)
     t_s_1s = np.arange(0.0, 600.0 + 1.0, 1.0)
     u_1s = make_eisen_infusion_mg_s(t_s_1s, weight_kg=6.6, load_mg_kg_min=0.58, maint_mg_kg_min=0.32)
     traj_exp = simulate_pk_trajectory(u_1s, 1.0, pk_exact, integrator="exp")

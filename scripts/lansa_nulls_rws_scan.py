@@ -140,7 +140,6 @@ def main() -> int:
 
     # Build 42-point grid
     grid = []
-    seen_rho = {}
     for sgn, label in ((-1, "subtractive"), (1, "additive")):
         for vref in V_REFS:
             for alpha in ALPHAS:

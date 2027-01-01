@@ -52,7 +52,6 @@ from run_fixation_stage1_dev_qualification import (  # noqa: E402
     JitLifRunner,
     _dev_starts_2025,
     _encode_u,
-    _motor_rates,
     build_dev100,
     verify_jit_equivalence,
 )

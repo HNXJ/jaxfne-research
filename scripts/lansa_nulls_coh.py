@@ -2,7 +2,6 @@
 """Test 2 (SEAL_NULL_COH.md): T8B inter-unit coherence circular-shift null & n=3 analytic bound."""
 from __future__ import annotations
 
-import hashlib
 import json
 import sys
 from pathlib import Path

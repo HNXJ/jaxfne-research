@@ -380,7 +380,6 @@ def _dosing_3way_decomposition(
         # Source 2: Structural / model-class uncertainty (M0..M4 at MLE + nominal PK)
         pk_nom = simulate_pk_trajectory(u, dt_s, _make_scaled_pk_params(w, k_e0_per_min=x_mle[5]))
         ce_nom = pk_nom["c_eff"]
-        rt_mle = np.asarray(_eval_rates(jnp.asarray(ce_nom), jnp.asarray(x_mle[:5])), dtype=np.float64)
         occ_nom = np.asarray(
             [
                 float(

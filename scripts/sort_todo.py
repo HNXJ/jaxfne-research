@@ -36,7 +36,6 @@ def split_items(text: str):
 def main(argv) -> int:
     raw = PATH.read_bytes()
     text = raw.decode("utf-8")
-    nl = "\r\n" if "\r\n" in text else "\n"
     head, spans, tail = split_items(text)
     state = json.loads((ROOT / "manifests/current_state.json").read_text(encoding="utf-8"))
     nxt = state["next_authorized_task"]

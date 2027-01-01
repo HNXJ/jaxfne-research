@@ -48,7 +48,6 @@ import lansa_cl1_t3_stage1_qual as s1q  # noqa: E402
 import lansa_cl1_t3_stage1_run as s1r  # noqa: E402
 import lansa_cl1_tier2_run as t2r  # noqa: E402
 import lansa_node0_replay as n0r  # noqa: E402
-import lansa_nulls_rws_scan as rws  # noqa: E402
 
 jax = s1q.jax
 jtfne, ca, ea2 = s1q.jtfne, s1q.ca, s1q.ea2

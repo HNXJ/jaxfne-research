@@ -126,14 +126,12 @@ def _apply_nmda_split(spec: dict[str, Any], nmda_mode: str) -> tuple[dict[str, A
         return spec, 0.0
     nlay = spec["neuron_layer"]
     pre = spec["edge_pre"]
-    post = spec["edge_post"]
     rec = spec["edge_receptor"]
     mask = np.zeros(pre.size, dtype=bool)
     for ei in range(pre.size):
         if int(rec[ei]) != 0:
             continue
         lp = nlay[int(pre[ei])]
-        lq = nlay[int(post[ei])]
         if nmda_mode == "D_and_D_fb":
             mask[ei] = lp == "D"
         elif nmda_mode == "S_and_S_ff":

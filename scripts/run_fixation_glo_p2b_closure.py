@@ -617,7 +617,6 @@ def _generate_figures(out: dict[str, Any], v1_sample: dict[str, Any]) -> None:
     cb = out["control_b_3area_plo_scaling"]
     cc = out["control_c_dt_0p5_exact_exp"]
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.0, 4.0))
-    probs = [1.00, 0.80, 0.125]
     pkeys = ["p_lo_1.000", "p_lo_0.800", "p_lo_0.125"]
     for ar, col in zip(AREAS, ("#1F77B4", "#2CA02C", "#D62728")):
         means = [cb[pk][f"{ar}_E_LO_hz"]["mean"] for pk in pkeys]

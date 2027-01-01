@@ -40,7 +40,6 @@ from jomission.fixation_boat.glo_full288 import (  # noqa: E402
     TAU_SLOW_NP,
     THETA_H_NP,
     THETA_SIGMA,
-    assert_omission_free,
     guard_seed,
 )
 from jomission.paradigm.glo_protocols import generate_glo_block_sequences  # noqa: E402

@@ -16,7 +16,6 @@ import json
 import os
 import pathlib
 import resource
-import sys
 import time
 
 os.environ.setdefault("JAX_PLATFORMS", "cpu")

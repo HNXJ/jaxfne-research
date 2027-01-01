@@ -307,7 +307,6 @@ def main() -> int:
     def _col(rows: list[dict[str, Any]], key: str) -> np.ndarray:
         return np.asarray([r[key] for r in rows], dtype=np.float64)
 
-    y_err_d = _col(dev_rows, "err")
     y_ok_d = _col(dev_rows, "ok")
     unk_d = _col(dev_rows, "is_unk")
     ans_d = _col(dev_rows, "answerable")

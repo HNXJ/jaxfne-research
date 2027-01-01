@@ -359,7 +359,6 @@ def _generate_natural_scene_frames(
 ) -> np.ndarray:
     """Generate broadband 1/f^2 natural-scene proxy drifting across the LGN pixel grid."""
     rng = np.random.default_rng(seed)
-    n_pix_side = int(round(math.sqrt(bank.grid_x_deg.size)))
     # Build tileable 64x64 1/f^2 pink-noise texture on 30x30 deg
     N_tex = 64
     white = rng.standard_normal((N_tex, N_tex))

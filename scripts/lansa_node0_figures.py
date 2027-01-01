@@ -113,7 +113,6 @@ def make_fig2(data: dict) -> Path:
     lm_ab = [data["primary_groups"][a]["rws"]["Lminus_s015"]["r_ab"]["mean"] for a in arms]
     lm_gm = [data["primary_groups"][a]["rws"]["Lminus_s015"]["r_gm"]["mean"] for a in arms]
     ra_ab = [data["primary_groups"][a]["route_a_canon"]["r_ab"]["mean"] for a in arms]
-    ra_gm = [data["primary_groups"][a]["route_a_canon"]["r_gm"]["mean"] for a in arms]
 
     ax1.bar(x - w, lm_ab, width=w, color="#aec7e8", label="L- s015 r_ab")
     ax1.bar(x, ra_ab, width=w, color="#6baed6", label="Route A r_ab")

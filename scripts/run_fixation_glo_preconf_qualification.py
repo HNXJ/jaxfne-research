@@ -778,7 +778,6 @@ def main() -> None:
     n_l, n_pv, n_sst, n_trace = 24, 12, 12, 24
     n_e = 3 * n_l
     n_tot = n_e + n_pv + n_sst
-    half_l = n_l // 2
     drives = build_lgn_drive_dt("westerberg_xiong_500ms", 2.0)
     t_p_base, t_d = int(drives["A"].shape[0]), int(drives["D"].shape[0])
     t_p_max = t_p_base + 40  # headroom for +80 ms jitter

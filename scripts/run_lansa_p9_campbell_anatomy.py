@@ -33,7 +33,6 @@ if _env_jaxfne := _os.environ.get("JAXFNE_REPO"):
         sys.path.append(_env_jaxfne)
 
 from jomission.laminar import apical_cable_plausibility as acp  # noqa: E402
-from jomission.laminar import emergence_adex as em  # noqa: E402
 from jomission.laminar import source_geometry_factorial as sgf  # noqa: E402
 from run_lansa_p1_unified_circuit_and_ephaptic import CHANNEL_ORDER_12, _ssim_2d  # noqa: E402
 from run_lansa_p4_natural_emergent_motif import _score_map_with_gm50  # noqa: E402

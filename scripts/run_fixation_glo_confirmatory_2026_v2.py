@@ -41,7 +41,6 @@ if _env_jaxfne := _os.environ.get("JAXFNE_REPO"):
 from jomission.fixation_boat.glo_full288 import (  # noqa: E402
     assert_omission_free,
     basis_dim,
-    build_calibrated_weights,
     build_full288_runner,
     make_init_state,
 )

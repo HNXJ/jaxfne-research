@@ -13,7 +13,7 @@ import numpy as np
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.patches import FancyBboxPatch, FancyArrowPatch, Circle, Polygon, Arc
+from matplotlib.patches import FancyBboxPatch, FancyArrowPatch, Circle, Polygon
 from scipy.signal import welch
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]

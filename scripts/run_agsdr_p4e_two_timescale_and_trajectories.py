@@ -43,7 +43,6 @@ from jomission.agsdr_theory import (  # noqa: E402
     MultiscaleAdaptiveController,
     NestedOptimizer,
     compute_activity_adaptive_alpha,
-    compute_candidate_alpha,
 )
 import run_agsdr_p4d_multiscale_and_ann as p4d  # noqa: E402
 import run_agsdr_p5_snn_benchmarks as p5  # noqa: E402

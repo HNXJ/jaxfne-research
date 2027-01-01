@@ -547,7 +547,7 @@ def run_preflight_seed_9999() -> dict[str, Any]:
         grad_fns = build_hoisted_track2_grad_fns(forward, i_train_j, i_probe_j)
 
         # Warmup hoisted JIT once
-        r_warm = run_track2_arm_hoisted("M0a-WallMatched-AdamW-WD", "B1-Clean-FullObs", THROWAWAY_SEED, forward, grad_fns, i_train_j, i_test_j)
+        run_track2_arm_hoisted("M0a-WallMatched-AdamW-WD", "B1-Clean-FullObs", THROWAWAY_SEED, forward, grad_fns, i_train_j, i_test_j)
         t_bench0 = time.perf_counter()
         r_b1_m0a = run_track2_arm_hoisted("M0a-WallMatched-AdamW-WD", "B1-Clean-FullObs", THROWAWAY_SEED, forward, grad_fns, i_train_j, i_test_j)
         r_b1_n1 = run_track2_arm_hoisted("N1-Legacy-P5d", "B1-Clean-FullObs", THROWAWAY_SEED, forward, grad_fns, i_train_j, i_test_j, prior_center=-0.5)

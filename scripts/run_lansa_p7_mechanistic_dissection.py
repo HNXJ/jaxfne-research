@@ -40,7 +40,6 @@ from run_lansa_p5_full_programme import _compute_irregularity_metrics, calibrate
 from run_lansa_p6_exact_spatial_and_ablation import (  # noqa: E402
     build_exact_4490_cable_kernels,
     build_p6_spec,
-    exact_cellpair_lfp_decomposition,
 )
 from run_lansa_realizability_audit_and_spiking_transfer import CHANNELS, FREQS, PROTO  # noqa: E402
 

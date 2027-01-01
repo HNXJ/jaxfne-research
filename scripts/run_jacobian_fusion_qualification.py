@@ -73,7 +73,6 @@ def _simple_cma_es_step(
         if fs[order[0]] < best_f:
             best_f = float(fs[order[0]])
             best_x = xs[order[0]].copy()
-        sel_z = z[order[:mu]]
         sel_x = xs[order[:mu]]
         new_mean = w @ sel_x
         # Simple step-size & diagonal variance adaptation

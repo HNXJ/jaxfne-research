@@ -44,8 +44,7 @@ def score(pooled, target_ms):
 
 
 def main() -> int:
-    spec, pop, one, parent = load(SPEC), load(POP), load(ONE), load(PARENT)
-    target = parent["pooled"] if isinstance(parent.get("pooled"), dict) else {}
+    spec, pop, one, _parent = load(SPEC), load(POP), load(ONE), load(PARENT)
     target_ms = 94.0                      # the intact pooled period SCI-WS-OSC-1 measured
 
     arms = {}

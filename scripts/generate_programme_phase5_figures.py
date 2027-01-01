@@ -241,7 +241,6 @@ def _make_fixation_p5_figures(data: dict) -> None:
     ax.set_title(r"A. Assigned vs. Unassigned Plastic RNN ($n=8$)")
 
     ax = axes[1]
-    seeds = np.arange(8)
     d_m2 = m2["matched_history_cv_readout"]["per_seed_deltas"]
     d_m3 = m3["matched_history_cv_readout"]["per_seed_deltas"]
     for i in range(8):

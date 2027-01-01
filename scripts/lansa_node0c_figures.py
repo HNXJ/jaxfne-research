@@ -195,7 +195,6 @@ def make_fig3(data: dict) -> Path:
     ax2 = axes[1]
     c_ab = np.asarray(data["primary_groups"]["Stage2:Ref"]["companion_r_ab_mean_3d"])  # (4, 3, 3)
     x = np.arange(len(t_levels))
-    k_levels = data["design"]["K_LEVELS"]
     w = 0.25
     for ri, r_name in enumerate(r_levels):
         # Plot K=15 ms (middle) as bars and min..max across K as error range

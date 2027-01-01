@@ -46,7 +46,6 @@ from run_lansa_mode_selective_and_ephaptic_sweep import (  # noqa: E402
     _build_linear_ephaptic_operator,
     _eval_linear_with_ephaptic,
     _mode_loading_ratios,
-    _reoptimize_linear_with_ephaptic,
     _scale_ms_weights,
 )
 from run_lansa_realizability_audit_and_spiking_transfer import (  # noqa: E402

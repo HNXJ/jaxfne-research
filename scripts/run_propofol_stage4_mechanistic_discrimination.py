@@ -21,7 +21,6 @@ jax.config.update("jax_enable_x64", True)
 
 import jaxfne
 from jomission.propofol_multiscale import (
-    EISEN_PROTOCOLS,
     compute_var1_tau_and_bands,
     cortical_nmm_jacobian_and_tau,
     git_head,

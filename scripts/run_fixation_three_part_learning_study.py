@@ -22,7 +22,7 @@ if str(ROOT) not in sys.path:
 if str(ROOT / "scripts") not in sys.path:
     sys.path.insert(0, str(ROOT / "scripts"))
 
-from analyze_fixation_gain_noise_mechanism import _eval_spiking_and_measure_noise, _wilson_ci  # noqa: E402
+from analyze_fixation_gain_noise_mechanism import _eval_spiking_and_measure_noise  # noqa: E402
 from analyze_fixation_projection_and_reserve import _d_vec_from_w  # noqa: E402
 from run_fixation_autonomous_damping_study import (  # noqa: E402
     _AXIS_SEGREGATED_MASK_4X8,

@@ -34,7 +34,6 @@ from jomission.laminar import source_geometry_factorial as sgf  # noqa: E402
 from run_lansa_adex_transfer_and_area_residuals import _fit_gain_bounded_m0  # noqa: E402
 from run_lansa_complex_L_and_operator_swaps import (  # noqa: E402
     POP9,
-    POP9_INDEX,
     _analyze_complex_L,
     _build_M_syn_9x9,
     _eigen_stats,

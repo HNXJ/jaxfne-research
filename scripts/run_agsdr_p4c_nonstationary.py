@@ -439,7 +439,6 @@ def _run_5task_cl(method: str, seed: int) -> dict[str, Any]:
     tasks = _make_5task_sequence(seed)
     rng = np.random.default_rng(int(seed) + 313)
     steps_per_task = 120
-    total_steps = steps_per_task * len(tasks)
 
     w1 = rng.normal(0.0, np.sqrt(2.0 / D_IN), size=(D_IN, D_HID))
     b1 = np.zeros(D_HID, dtype=np.float64)

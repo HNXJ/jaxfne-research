@@ -37,7 +37,6 @@ from run_fixation_oracle_convergence_and_bio_plasticity import (  # noqa: E402
     _measure_pool_tonic_and_slope,
 )
 from run_fixation_stability_plasticity_and_variance import (  # noqa: E402
-    _arm_schedule,
     _eval_controller_env,
     _plant_step_custom,
     _train_episodes,

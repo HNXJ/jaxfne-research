@@ -152,7 +152,6 @@ def main() -> None:
         for i, ok in enumerate(obs_keys):
             j_mat[i, j] = (sp[ok] - sm[ok]) / (step * obs_sds[i])
     svals = np.linalg.svd(j_mat, compute_uv=False)
-    fisher = j_mat.T @ j_mat
     cond = float((svals[0] / max(svals[-1], 1e-12)) ** 2)
 
     # 1D profile-loss slices across each calibrated parameter

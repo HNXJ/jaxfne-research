@@ -546,7 +546,7 @@ def _run_part_b_gpu(p4: dict[str, Any], lgn_pkg: dict[str, Any]) -> dict[str, An
     theta_tc, post_scale = float(lgn_pkg["theta_tc"]), float(lgn_pkg["post_scale"])
     b_tc, a_tc = lgn_pkg["b_tc"], lgn_pkg["a_tc"]
 
-    n_ea, n_eb, n_pv, n_sst = 50, 50, 30, 30
+    n_ea, _n_eb, n_pv, n_sst = 50, 50, 30, 30
     n_e, n_v1 = 100, 160
     n_re, n_ri, n_rec = 80, 20, 100
     dt_ms = 1.0

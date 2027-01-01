@@ -252,7 +252,7 @@ def make_figS27() -> None:
 
     # A: Empirical PROTO SL map
     axA = axes[0, 0]
-    imA = axA.pcolormesh(f_sub, depths, emp_map, shading="auto", cmap="viridis", vmin=0.0, vmax=1.0)
+    axA.pcolormesh(f_sub, depths, emp_map, shading="auto", cmap="viridis", vmin=0.0, vmax=1.0)
     axA.invert_yaxis()
     v24.add_layer_guides(axA, x_text=10.0, show_labels=True)
     axA.set_title("Empirical macaque (PROTO)\nTarget SL motif", fontsize=7.4)

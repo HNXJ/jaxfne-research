@@ -350,7 +350,8 @@ def main() -> int:
         eph1_bounds["source"]["bytes"] == 8736 and eph1_bounds["source"]["digest_matches_import"] is True and "(8,736 bytes)" in backmatter_tex)
 
     # 12. Details table S1 total cells & PV counts
-    s1_rows = extract_table_rows(details_tex, "tab:details_modules") if "\\label{tab:details_modules}" in details_tex else None
+    if "\\label{tab:details_modules}" in details_tex:
+        extract_table_rows(details_tex, "tab:details_modules")
     n_s = 6870 if "6,870" in details_tex else 0
     n_m = 4356 if "4,356" in details_tex else 0
     n_d = 3025 if "3,025" in details_tex else 0

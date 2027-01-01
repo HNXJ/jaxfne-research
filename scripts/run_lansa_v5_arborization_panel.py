@@ -14,7 +14,6 @@ import json
 import pathlib
 import sys
 import time
-from typing import Any
 
 import matplotlib
 matplotlib.use("Agg")

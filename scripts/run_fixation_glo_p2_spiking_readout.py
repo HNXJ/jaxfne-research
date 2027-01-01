@@ -9,7 +9,6 @@ import sys
 import time
 from typing import Any
 
-import numpy as np
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:

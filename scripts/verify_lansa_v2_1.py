@@ -35,7 +35,6 @@ def verify() -> list[str]:
     main_tex = (v21_dir / "main.tex").read_text(encoding="utf-8")
     supp_tex = (v21_dir / "supplement.tex").read_text(encoding="utf-8")
     bib_text = (v21_dir / "refs.bib").read_text(encoding="utf-8")
-    plain_main = _tex_plain(main_tex)
     plain_supp = _tex_plain(supp_tex)
 
     if "SOM" in main_tex or "agent choice" in main_tex.lower():

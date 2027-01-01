@@ -52,7 +52,7 @@ from run_lansa_p7_mechanistic_dissection import (
     collective_mode_decomposition,
     compute_spectral_map_metrics,
 )
-from run_lansa_realizability_audit_and_spiking_transfer import CHANNELS, FREQS, PROTO
+from run_lansa_realizability_audit_and_spiking_transfer import CHANNELS, FREQS
 
 SEEDS = [1001, 1002, 1003]
 DURATION_MS = 5000.0

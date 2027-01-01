@@ -475,7 +475,6 @@ def _simulate_spiking_glo_seed(seed: int, lgn_pkg: dict[str, Any]) -> dict[str, 
     """Run stochastic spiking V1-like (N=160) + H_seq (N=80) across Block A, Block B, RRRR."""
     _guard_seed(seed)
     rng = np.random.default_rng(seed + 50500)
-    bank = lgn_pkg["bank"]
     r_a, r_b, r_d = lgn_pkg["rates"]["A"], lgn_pkg["rates"]["B"], lgn_pkg["rates"]["D"]
     w_a, w_b = lgn_pkg["w_lgn_A"], lgn_pkg["w_lgn_B"]
 

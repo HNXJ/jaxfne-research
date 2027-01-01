@@ -638,7 +638,6 @@ def _analyze_split(
     kernels: dict[str, dict[str, np.ndarray]],
 ) -> dict:
     b_ab = (FREQS >= 10.0) & (FREQS <= 30.0)
-    b_gm = (FREQS >= 50.0) & (FREQS <= 150.0)
 
     q00_sm = [runs[("Q00", s)]["r_totE_sm"] for s in seeds]
     q00_cat = np.concatenate(q00_sm)
