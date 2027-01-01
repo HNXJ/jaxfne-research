@@ -25,14 +25,12 @@ from run_fixation_stage1_dev_qualification import (  # noqa: E402
     ACTIVE_STEPS,
     BETA,
     CALIBRATED_G_D,
-    DT_MS,
     DT_S,
     F0_DECODER,
     ITI_STEPS,
     K_V_DECODER,
     MOTOR_POOLS,
     N,
-    RESTORING_K,
     JitLifRunner,
     _build_drive_from_motor,
     _decode_opponent_mean,
@@ -40,7 +38,6 @@ from run_fixation_stage1_dev_qualification import (  # noqa: E402
     _encode_u,
     _kp_eff_from_w,
     _motor_rates,
-    _run_eval_episode,
     _summarize_arm_eval,
     _train_spiking_plasticity_arm,
     _u_of,
@@ -391,7 +388,6 @@ def _train_zero_kv_arm(
 
         for _ in range(150):
             p_np = np.asarray(s_state.p, dtype=np.float64)
-            v_np = np.asarray(s_state.v, dtype=np.float64)
             u_del = u_hist[0]
             xi = rng.normal(0.0, 0.85, size=4)
             motor_amps = CALIBRATED_G_D * (W @ u_del) + xi

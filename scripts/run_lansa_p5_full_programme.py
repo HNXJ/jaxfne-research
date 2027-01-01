@@ -36,7 +36,6 @@ from run_lansa_herrera_phase2 import _mean_sem  # noqa: E402
 from run_lansa_p1_unified_circuit_and_ephaptic import (  # noqa: E402
     CHANNEL_ORDER_12,
     _simulate_cached_p1,
-    _split_5comp_to_4comp,
     _ssim_2d,
 )
 from run_lansa_p4_natural_emergent_motif import (  # noqa: E402
@@ -53,7 +52,7 @@ from run_lansa_p4_natural_emergent_motif import (  # noqa: E402
     e2_probe_power,
     e2_score,
 )
-from run_lansa_realizability_audit_and_spiking_transfer import CHANNELS, FREQS, PROTO, _pearson  # noqa: E402
+from run_lansa_realizability_audit_and_spiking_transfer import CHANNELS, FREQS, PROTO  # noqa: E402
 
 SPEC_PATH = ROOT / "docs" / "programme" / "SPEC_P5C_3D_SPATIAL_INTRALAMINAR_PV_2026-12-15.md"
 OUT_JSON = ROOT / "results" / "lansa_divergence" / "lansa_p5_seven_figure_programme_v1.json"
@@ -768,7 +767,6 @@ def run_spatial_point_process_toy(
     def _campbell_s12(rho: float, *, current_units: bool = True) -> np.ndarray:
         S_12 = np.zeros((FREQS.size, 12, 12), dtype=np.complex128)
         omega = 2.0 * math.pi * (FREQS / 1000.0)  # rad/ms
-        pmat = sp["allen_prob_matrix"]
         pnames = sp["pop_names"]
         ws = float(sp["w_rec_scale"])
         for ci, (lay, comp) in enumerate(CHANNEL_ORDER_12):
@@ -779,7 +777,6 @@ def run_spatial_point_process_toy(
                 # Exact biophysical pA^2/Hz per compartment summed over Allen presynaptic in-degrees K_in
                 dv = 58.0 if comp.startswith("AMPA") else 22.0
                 psd_single_cell = np.zeros(FREQS.size, dtype=np.float64)
-                post_idx = pnames.index(f"{lay}_E")
                 for pre_idx, pname_pre in enumerate(pnames):
                     lay_pre, ct_pre = pname_pre.split("_")
                     if comp.startswith("AMPA") and ct_pre != "E":
@@ -842,7 +839,6 @@ def run_spatial_point_process_toy(
     f_rws_ref = np.fft.rfftfreq(1000, d=0.001)
     idx_f_proto = np.array([int(np.argmin(np.abs(f_rws_ref - fq))) for fq in FREQS], dtype=np.int64)
     mc_horizons = {}
-    pmat = sp["allen_prob_matrix"]
     pnames = sp["pop_names"]
     ws = float(sp["w_rec_scale"])
     for T_s in (2, 5, 20, 60):
@@ -850,7 +846,6 @@ def run_spatial_point_process_toy(
         X = np.zeros((n_ms, 12), dtype=np.float64)
         for ci, (lay, comp) in enumerate(CHANNEL_ORDER_12):
             n_post = int(sp["counts"][f"{lay}_E"])
-            post_idx = pnames.index(f"{lay}_E")
             dv = 58.0 if comp.startswith("AMPA") else 22.0
             tau = taus_12[(lay, comp)]
             lam_tot = 0.0

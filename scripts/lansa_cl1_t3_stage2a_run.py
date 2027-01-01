@@ -24,7 +24,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
-from matplotlib.patches import FancyArrowPatch, FancyBboxPatch  # noqa: E402
+from matplotlib.patches import FancyBboxPatch  # noqa: E402
 import numpy as np  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -479,7 +479,7 @@ def _analyze_c1_prod(arm: str, seed: int, kernels_9: dict, kernels_12: dict, exp
     with np.load(OUT_PROD / f"{tag}.npz") as z:
         counts, keys = z["counts"], [str(k) for k in z["block_keys"]]
         vs, vd, g_m, gv_m, i_syn = z["v_s_mean_mV"], z["v_d_mean_mV"], z["g_mean_nS"], z["gv_mean"], z["i_syn_sum_pA"]
-        iax_raw, iax_act, iax_sol = z["i_ax_raw_sum_pA"], z["i_ax_active_sum_pA"], z["i_ax_solved_sum_pA"]
+        _iax_raw, _iax_act, iax_sol = z["i_ax_raw_sum_pA"], z["i_ax_active_sum_pA"], z["i_ax_solved_sum_pA"]
         u_m, u_s = z["u_m_pA"], z["u_s_pA"]
 
     i0 = int(round(DISCARD_S * 1000.0 / s1q.DT_MS))
@@ -545,7 +545,6 @@ def _analyze_c1_prod(arm: str, seed: int, kernels_9: dict, kernels_12: dict, exp
                     max_decomp_err = max(max_decomp_err, float(sc_f["decomp_rel_err"]))
                     res_r[rn] = {k: sc_f[k] for k in ("r_ab", "r_gm")}
             else:
-                s_mean = s_real.mean(axis=0)
                 b_ab = (s1q.FREQS >= 10.0) & (s1q.FREQS <= 30.0)
                 b_gm = (s1q.FREQS >= 50.0) & (s1q.FREQS <= 150.0)
                 tgt_ab, tgt_gm = n0r.sc.PROTO[:, b_ab].mean(axis=1), n0r.sc.PROTO[:, b_gm].mean(axis=1)

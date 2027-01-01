@@ -6,7 +6,6 @@ Uses /home/hamm/.venvs/jomission058/bin/python (CPU only, zero GPU needed).
 from __future__ import annotations
 
 import json
-import math
 import shutil
 from pathlib import Path
 from typing import Any
@@ -245,7 +244,6 @@ def build_lansa_figures(
     # Panel B: Whole-column & layer-specific inhibitory silencing
     ax = axes[1]
     wc = p2["moduleD_silencing"]["whole_column"]
-    lsil = p2["moduleD_silencing"]["layer_specific"]
     sil_items = [
         ("Intact", h3_sm["D_over_S_ab_herrera"]["mean"], h3_sm["M_over_D_gm50_80_herrera"]["mean"]),
         ("PV sil (all)", wc["silence_PV"]["D_over_S_ab_herrera"], wc["silence_PV"]["M_over_D_gm50_80_herrera"]),
@@ -481,10 +479,9 @@ def build_lansa_figures(
 
     # Panel C: Prospective functional utility frontier J*(alpha, B) vs controls
     ax = axes[2]
-    opt_f = peph = eph["independent_opt_J_star_frontier"]
+    opt_f = eph["independent_opt_J_star_frontier"]
     als_u = [0.0, 0.25, 0.5, 0.75, 1.0]
     j_star = [opt_f[f"alpha_{a}"]["d_prime"] for a in als_u]
-    eff_star = [opt_f[f"alpha_{a}"]["efficiency_dprime_per_1k_spikes"] for a in als_u]
     ax.plot(als_u, j_star, "o-", color=C_BLUE, lw=2, label="Opt. J*(α, B) [d']")
     ax.axhline(eph["acute_alpha_phys_0p5mVmm"]["d_prime"], color=C_ORANGE, ls="-.", lw=1.4, label="Acute 0.5 mV/mm (α=18.2)")
     ax.axhline(eph["matched_weak_synaptic_alternative"]["d_prime"], color=C_GREEN, ls="--", lw=1.4, label="Weak synaptic alt. (α=0)")

@@ -11,7 +11,6 @@ from __future__ import annotations
 
 import argparse
 import hashlib
-import itertools
 import json
 import math
 import pathlib
@@ -22,7 +21,6 @@ from typing import Any
 import jax
 import jax.numpy as jnp
 import numpy as np
-from scipy import stats
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 import os as _os
@@ -395,7 +393,9 @@ def _eval_3area_wx_protocol(protocol_name: str, seeds: list[int], *, n_hab: int 
             gm = float(np.mean(d_mgo[:, :, :n_l]) - np.mean(d_cgo[:, :, :n_l]))
             gs = float(np.mean(d_mgo[:, :, n_l : 2 * n_l]) - np.mean(d_cgo[:, :, n_l : 2 * n_l]))
             gd = float(np.mean(d_mgo[:, :, 2 * n_l :]) - np.mean(d_cgo[:, :, 2 * n_l :]))
-            go_m.append(gm); go_s.append(gs); go_d.append(gd)
+            go_m.append(gm)
+            go_s.append(gs)
+            go_d.append(gd)
             xg_go.append(0.5 * (gs + gd) - gm)
 
             tc_lo.append(np.mean(d_mlo, axis=0).T)
@@ -407,7 +407,8 @@ def _eval_3area_wx_protocol(protocol_name: str, seeds: list[int], *, n_hab: int 
 
             fl, ll = _lat(d_mlo, d_clo)
             fg, lg = _lat(d_mgo, d_cgo)
-            f_lo.append(fl); f_go.append(fg)
+            f_lo.append(fl)
+            f_go.append(fg)
             if ll is not None: lat_lo.append(ll)
             if lg is not None: lat_go.append(lg)
 
@@ -440,9 +441,11 @@ def _run_3area_8x8_and_ablations(protocol_name: str, seeds: list[int], *, n_ep: 
         ep2 = [("A", "A", "A", "B") if rng_sq.random() < 0.20 else ("A", "A", "A", "A") for _ in range(n_ep)]
         ep3 = [tuple("A" if rng_sq.random() < 0.50 else "B" for _ in range(4)) for _ in range(n_ep)]
         if si % 2 == 0:
-            streams.append(ep1 + ep2 + ep3); ep_lbls.append(["ep1"] * n_ep + ["ep2"] * n_ep + ["ep3"] * n_ep)
+            streams.append(ep1 + ep2 + ep3)
+            ep_lbls.append(["ep1"] * n_ep + ["ep2"] * n_ep + ["ep3"] * n_ep)
         else:
-            streams.append(ep3 + ep1 + ep2); ep_lbls.append(["ep3"] * n_ep + ["ep1"] * n_ep + ["ep2"] * n_ep)
+            streams.append(ep3 + ep1 + ep2)
+            ep_lbls.append(["ep3"] * n_ep + ["ep1"] * n_ep + ["ep2"] * n_ep)
 
     burn = 10 if n_ep < 60 else 15
 

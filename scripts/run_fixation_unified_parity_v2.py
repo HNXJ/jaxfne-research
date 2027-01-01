@@ -83,8 +83,10 @@ def main() -> None:
         odd_seq = ("A", "A", "A", "A") if si % 2 == 0 else ("B", "B", "B", "B")
         seqs = generate_glo_block_sequences("main", 36, seed=sv + 700, std_seq=std_seq, odd_seq=odd_seq, lo_prob=0.75)
         st, sp = _encode_glo_stream(seqs)
-        g_streams.append(st); g_spans.append(sp)
-        g_std.append("".join(std_seq)); g_odd.append("".join(odd_seq))
+        g_streams.append(st)
+        g_spans.append(sp)
+        g_std.append("".join(std_seq))
+        g_odd.append("".join(odd_seq))
     res_glo = simulate_7area_trial_batch(glo_seeds, np.stack(g_streams, axis=0), _make_unified_v2_cfg(2), enable_omission_gate=False)
     v1_sm, pfc_go = [], []
     for si in range(len(glo_seeds)):
@@ -93,7 +95,8 @@ def main() -> None:
         a_m = float(np.mean([np.mean(res_glo["r_e"][si, s0:s1, 0, 0]) for s0, s1, lb in g_spans[si] if lb == sl]))
         o_p = float(np.mean([np.mean(res_glo["r_e"][si, s0:s1, 6, 1]) for s0, s1, lb in g_spans[si] if lb == ol]))
         s_p = float(np.mean([np.mean(res_glo["r_e"][si, s0:s1, 6, 1]) for s0, s1, lb in g_spans[si] if lb == sl]))
-        v1_sm.append(a_s - a_m); pfc_go.append(o_p - s_p)
+        v1_sm.append(a_s - a_m)
+        pfc_go.append(o_p - s_p)
 
     # 2. FourGLO (omission-free)
     fg_seeds = list(FOURGLO_DEV_SEEDS_8)
@@ -101,9 +104,11 @@ def main() -> None:
     fm_st, fm_sp, fc_st, fc_sp = [], [], [], []
     for sv in fg_seeds:
         st_m, sp_m = encode_fourglo_stream(generate_fourglo_block("main", 60, seed=sv + 100), dt_ms=5.0, slot_ms=500.0)
-        fm_st.append(st_m); fm_sp.append(sp_m)
+        fm_st.append(st_m)
+        fm_sp.append(sp_m)
         st_c, sp_c = encode_fourglo_stream(generate_fourglo_block("many_standards", 24, seed=sv + 200), dt_ms=5.0, slot_ms=500.0)
-        fc_st.append(st_c); fc_sp.append(sp_c)
+        fc_st.append(st_c)
+        fc_sp.append(sp_c)
     cfg4 = _make_unified_v2_cfg(4)
     res_fm = simulate_7area_trial_batch(fg_seeds, np.stack(fm_st, axis=0), cfg4, enable_omission_gate=False)
     res_fc = simulate_7area_trial_batch(fg_seeds, np.stack(fc_st, axis=0), cfg4, enable_omission_gate=False)
@@ -117,9 +122,11 @@ def main() -> None:
     dc_st, dc_mt, dd_st, dd_mt = [], [], [], []
     for sv in dm_seeds:
         sc, mc = encode_dms_stream(generate_dms_block(32, seed=sv + 300, with_distractor=False), dt_ms=5.0)
-        dc_st.append(sc); dc_mt.append(mc)
+        dc_st.append(sc)
+        dc_mt.append(mc)
         sd, md = encode_dms_stream(generate_dms_block(32, seed=sv + 300, with_distractor=True), dt_ms=5.0)
-        dd_st.append(sd); dd_mt.append(md)
+        dd_st.append(sd)
+        dd_mt.append(md)
     res_dc = simulate_7area_trial_batch(dm_seeds, np.stack(dc_st, axis=0), cfg4, mod=ReceptorModulation.identity(), enable_omission_gate=False)
     res_dd = simulate_7area_trial_batch(dm_seeds, np.stack(dd_st, axis=0), cfg4, mod=da_modulation(0.5, label="DA_0p5"), enable_omission_gate=False)
     sc_c = [_score_dms_v2_seed(res_dc["r_e_feat"][si, :, 6, :], dc_mt[si]) for si in range(len(dm_seeds))]

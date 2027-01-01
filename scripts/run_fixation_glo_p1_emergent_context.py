@@ -24,7 +24,7 @@ import time
 from typing import Any
 
 import numpy as np
-from scipy import signal, stats
+from scipy import stats
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 import os as _os
@@ -42,7 +42,6 @@ from jomission.paradigm.glo_protocols import (  # noqa: E402
     cluster_permutation_test_1d,
     extract_onset_latency_ms,
     generate_glo_block_sequences,
-    get_glo_slot_durations,
 )
 from jomission.visual import build_lgn_filter_bank, generate_grating_frames, generate_lgn_rates  # noqa: E402
 
@@ -196,7 +195,6 @@ def _simulate_2area_emergent_stream(
     fb_buf = np.zeros((fb_delay_steps, n_h_e), dtype=np.float64)
 
     t_p_len = drives["A"].shape[0]
-    t_d_len = drives["D"].shape[0]
     n_trials = len(sequences)
 
     # Record P3 and P4 timecourses [n_trials, t_p_len, n_units] for V1_E, H_E, and mean PV/SST
@@ -438,17 +436,12 @@ def _run_deconfounded_8x8_reversal(protocol_name: str, seeds: list[int]) -> dict
             # P4 mean rate per neuron [240, N_HE] and late V1_E (120..500 ms -> k >= 12)
             re_p4 = np.mean(sim["p4_h_e"], axis=1)
             pop_mean = np.mean(re_p4, axis=1)
-            v1_late_mean = np.mean(sim["p4_v1_e"][:, 12:, :] - sim["p3_v1_e"][:, 12:, :], axis=(1, 2))
             tr_sd_list.append(float(np.std(pop_mean, ddof=1)))
 
             ep1_idx = [i for i, e in enumerate(ep_lbls) if e == "ep1"][15:]
             ep2_idx = [i for i, e in enumerate(ep_lbls) if e == "ep2"][15:]
-            ep3_idx = [i for i, e in enumerate(ep_lbls) if e == "ep3"]
-
             aaab_1 = [i for i in ep1_idx if sim["sequences"][i] == "AAAB"]
             aaaa_2 = [i for i in ep2_idx if sim["sequences"][i] == "AAAA"]
-            r_aaab = [i for i in ep3_idx if sim["sequences"][i][2:] == "AB"]
-            r_aaaa = [i for i in ep3_idx if sim["sequences"][i][2:] == "AA"]
 
             # Oddball vs standard in counterbalanced epochs:
             # In ep1 (80% AAAB), AAAA is global oddball; in ep2 (80% AAAA), AAAB is global oddball!

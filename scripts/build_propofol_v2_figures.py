@@ -104,7 +104,7 @@ def build_fig9() -> None:
     dsw = [ladder[m]["heldout_delta_slow_wave_mean"] for m in mids]
     dsw_sd = [ladder[m]["heldout_delta_slow_wave_sd"] for m in mids]
     colors = ["#7f7f7f", "#e6ab02", "#7570b3", "#2b8cbe", "#d95f02"]
-    bars = ax.bar(xm, dsw, 0.56, yerr=dsw_sd, capsize=3.0, color=colors)
+    ax.bar(xm, dsw, 0.56, yerr=dsw_sd, capsize=3.0, color=colors)
     emp_sw = pre_t["slow_0p5_4"]["delta_mean"]
     ax.axhline(emp_sw, color="#202124", lw=1.4, ls="--", label=f"Empirical pre-DBS (+{emp_sw:.4f})")
     ax.axhline(0.0, color="#666666", lw=0.8)
@@ -181,10 +181,10 @@ def build_fig10() -> None:
     rmses = [a["heldout_fr_rmse_hz"] for a in arms]
     r2s = [a["heldout_fr_r2"] for a in arms]
     wa = 0.34
-    b1 = ax.bar(xa - wa / 2, rmses, wa, color="#e7298a", label="Held-out RMSE (Hz)")
+    ax.bar(xa - wa / 2, rmses, wa, color="#e7298a", label="Held-out RMSE (Hz)")
     ax2 = ax.twinx()
     ax2.spines["top"].set_visible(False)
-    b2 = ax2.bar(xa + wa / 2, r2s, wa, color="#1b9e77", label="Held-out R²")
+    ax2.bar(xa + wa / 2, r2s, wa, color="#1b9e77", label="Held-out R²")
     ax.set_xticks(xa)
     ax.set_xticklabels(albls)
     ax.set_ylabel("RMSE (Hz)", color="#e7298a")
@@ -200,7 +200,7 @@ def build_fig10() -> None:
     ax = axes[1, 1]
     ledger = wf["defect_ledger"]
     mat = np.array([[1 if row["arm1"] else 0, 1 if row["arm2"] else 0, 1 if row["arm3"] else 0] for row in ledger], dtype=np.float64)
-    im = ax.imshow(mat, cmap="YlGn", vmin=0.0, vmax=1.2, aspect="auto")
+    ax.imshow(mat, cmap="YlGn", vmin=0.0, vmax=1.2, aspect="auto")
     ax.set_xticks([0, 1, 2])
     ax.set_xticklabels(("Arm 1\n(0/9)", "Arm 2\n(3/9)", "Arm 3\n(9/9)"))
     ax.set_yticks(np.arange(len(ledger)))

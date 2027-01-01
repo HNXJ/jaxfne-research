@@ -40,7 +40,6 @@ if _env_jaxfne := _os.environ.get("JAXFNE_REPO"):
 
 from jomission.harness import gates as _harness_gates  # noqa: F401,E402
 from jomission.paradigm.conditions import STIMULUS_OMITTED  # noqa: E402
-from jomission.visual import build_lgn_filter_bank, generate_grating_frames, generate_lgn_rates  # noqa: E402
 
 OUT_JSON = ROOT / "results" / "fixation_boat" / "fixation_glo_stageA_discrimination_v1.json"
 PHASE4_JSON = ROOT / "results" / "fixation_boat" / "fixation_glo_phase4_2025_v1.json"
@@ -607,10 +606,6 @@ def main() -> None:
         ep2_aaab_even = [r for r in ep2_aaab_mh if r["ti"] % 2 == 0]
         ep1_aaaa_odd = [r for r in ep1_aaaa_mh if r["ti"] % 2 == 1]
         ep2_aaab_odd = [r for r in ep2_aaab_mh if r["ti"] % 2 == 1]
-        ep3_aaaa_odd = [r for r in ep3_aaaa_mh if r["ti"] % 2 == 1]
-        ep3_aaab_odd = [r for r in ep3_aaab_mh if r["ti"] % 2 == 1]
-        ep3_aaaa_even = [r for r in ep3_aaaa_mh if r["ti"] % 2 == 0]
-        ep3_aaab_even = [r for r in ep3_aaab_mh if r["ti"] % 2 == 0]
 
         s_pop_orig, cv_orig, cv_mh_odd, even_unflipped, dprime_seeds, auc_seeds = [], [], [], [], [], []
         for si in range(S):

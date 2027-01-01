@@ -21,19 +21,14 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from run_fixation_stage1_dev_qualification import (  # noqa: E402
-    ACQ_RADIUS,
-    ACTIVE_STEPS,
     BETA,
     CALIBRATED_G_D,
     DT_S,
     F0_DECODER,
-    ITI_STEPS,
     K_V_DECODER,
     MOTOR_POOLS,
-    N,
     JitLifRunner,
     _build_drive_from_motor,
-    _decode_opponent_mean,
     _dev_starts_2025,
     _encode_u,
     _kp_eff_from_w,

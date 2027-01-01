@@ -52,7 +52,6 @@ from jomission.fixation_boat.glo_full288 import (  # noqa: E402
     N_E,
     N_L,
     N_PV,
-    N_SST,
     N_TOT,
     N_TRACE,
 )
@@ -480,14 +479,14 @@ def _fit_minimal_3eq(cells: dict[str, Any]) -> dict[str, Any]:
         z1 = np.zeros(N_TRACE, dtype=np.float64)
         z2 = np.zeros(N_TRACE, dtype=np.float64)
         W = np.zeros((2, N_TRACE), dtype=np.float64)
-        cos_l = []
-        p3_e, p4_e = [], []
         main_s = [(0, 0, 0, 1)] * 120 + [(0, 0, 0, 1) if i % 5 else (0, 0, 0, 0) for i in range(100)]
         ctrl_s = [(0, 0, 0, 0) if i % 2 == 0 else (1, 1, 1, 1) for i in range(200)]
 
         def _run(seqs):
             nonlocal z1, z2, W
-            z1[:] = 0.0; z2[:] = 0.0; W[:] = 0.0
+            z1[:] = 0.0
+            z2[:] = 0.0
+            W[:] = 0.0
             e3, e4, cs = [], [], []
             for seq in seqs:
                 hs = []

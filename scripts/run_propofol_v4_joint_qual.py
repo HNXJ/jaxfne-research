@@ -35,7 +35,7 @@ import jax
 import jax.numpy as jnp
 import numpy as np
 from scipy.optimize import minimize
-from scipy.signal import butter, coherence, filtfilt, hilbert
+from scipy.signal import coherence
 from scipy.stats import t as student_t
 
 jax.config.update("jax_enable_x64", True)
@@ -51,9 +51,7 @@ from jomission.propofol_multiscale import (
     solve_heterogeneous_cortical_batch,
 )
 from jomission.propofol_public_loaders import (
-    AREAS_4,
     PAIR_INDICES_6,
-    PAIR_NAMES_6,
     audit_roc_and_recovery_coverage,
     load_bastos_coherence_harmonized,
     load_bastos_dbs_arousal_trials,

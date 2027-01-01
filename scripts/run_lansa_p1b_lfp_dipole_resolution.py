@@ -13,7 +13,6 @@ Plus graded ephaptic sweep (acute vs independently calibrated) & de-confounded W
 from __future__ import annotations
 
 import argparse
-import copy
 import hashlib
 import json
 import math
@@ -24,7 +23,6 @@ from typing import Any
 
 import jax
 import numpy as np
-from scipy import signal
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 JAXFNE_REPO = pathlib.Path("/mnt/d/repos/jaxfne")
@@ -42,7 +40,6 @@ from diagnose_phase7_negative_dprime import _build_tuned_w_tc  # noqa: E402
 from run_lansa_herrera_phase2 import (  # noqa: E402
     _assign_orientation_and_tuning,
     _build_lgn_cortical_drive,
-    _herrera_sl_map_and_metrics,
     _mean_sem,
 )
 from run_lansa_herrera_phase3 import _van_rossum_distance  # noqa: E402
@@ -67,7 +64,7 @@ from run_lansa_p1_unified_circuit_and_ephaptic import (  # noqa: E402
     _split_5comp_to_4comp,
 )
 from run_lansa_phase8_p0_p3_window_and_ephaptic import _build_drive_with_phase, _dprime_and_acc  # noqa: E402
-from run_lansa_realizability_audit_and_spiking_transfer import CHANNELS, FREQS, PROTO, _pearson  # noqa: E402
+from run_lansa_realizability_audit_and_spiking_transfer import CHANNELS, FREQS  # noqa: E402
 
 SPEC_PATH = ROOT / "docs" / "programme" / "SPEC_P1B_MECHANISTIC_RESOLUTION_2026-12-14.md"
 PHASE6_JSON = ROOT / "results" / "lansa_divergence" / "lansa_herrera_phase6_kinetics_and_joint_v1.json"

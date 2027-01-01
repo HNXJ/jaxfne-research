@@ -26,8 +26,6 @@ Predeclared primary equivalence tolerances:
 import json
 import time
 import numpy as np
-import jax
-import jax.numpy as jnp
 
 from jomission.network.builder import build_jomission_model
 import jaxfne as jtfne
@@ -148,7 +146,6 @@ def run_isolated_boundary_assay():
         sim_off = Simulation(duration_ms=DUR_MS, dt_ms=DT_MS, seed=seed, runtime=rc_off, poisson_drive=pd)
         sig_off = jtfne.simulate(model, sim_off)
         S_off = np.asarray(sig_off.spikes)
-        V_off = np.asarray(sig_off.V_m)
 
         # 2. H_ON Simulation (with K_HDP=0)
         print("  Simulating H_ON (K_HDP=0)...")
@@ -160,7 +157,6 @@ def run_isolated_boundary_assay():
         sim_on = Simulation(duration_ms=DUR_MS, dt_ms=DT_MS, seed=seed, runtime=rc_on, poisson_drive=pd)
         sig_on = jtfne.simulate(model, sim_on)
         S_on = np.asarray(sig_on.spikes)
-        V_on = np.asarray(sig_on.V_m)
         h_diag = model.last_hdp_diagnostics()
 
         elapsed = time.time() - t0
@@ -197,15 +193,10 @@ def run_isolated_boundary_assay():
         r_trace = np.asarray(h_diag["r_bar_trace"])   # (n_steps, 400)
         I_trace = np.asarray(h_diag["I_H_trace"])     # (n_steps, 400)
 
-        # Rate difference by neuron
-        delta_r_all = m_on["rates"] - m_off["rates"]
-
         # Cell-type and Population Decomposition
         # Separate whole-run (0-2000 ms) and post-transient steady state (1000-2000 ms)
         step_1s = int(1000.0 / DT_MS)
         r_ss = r_trace[step_1s:, :]
-        H_ss = H_trace[step_1s:, :]
-        I_ss = I_trace[step_1s:, :]
 
         ct_breakdown = {}
         for ct in ["E", "PV", "SST", "VIP"]:

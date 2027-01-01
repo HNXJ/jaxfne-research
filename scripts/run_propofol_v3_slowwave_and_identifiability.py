@@ -29,7 +29,6 @@ from typing import Any
 import jax
 import jax.numpy as jnp
 import numpy as np
-from scipy.optimize import minimize
 from scipy.stats import t as student_t
 from scipy.stats import wilcoxon
 
@@ -48,10 +47,7 @@ from jomission.propofol_multiscale import (
     solve_conductance_fp_batch,
 )
 from jomission.propofol_public_loaders import (
-    AREAS_4,
-    BANDS_HZ,
     PAIR_INDICES_6,
-    PAIR_NAMES_6,
     load_bastos_coherence_spectra,
     load_bastos_sua_unit_level,
     make_stepped_infusion_from_session,
@@ -638,7 +634,6 @@ def _block5_soplata_g4_gate(occ_loc: float) -> dict[str, Any]:
 def _block6_hygiene_fixes(v2_disc: dict[str, Any], v2_bd: dict[str, Any]) -> dict[str, Any]:
     # Fix Worker 2 defect (b): recompute peak_delta_slow_wave_coh using member's OWN ec50, hill_n
     pc = v2_disc["action1_silencing_repair"]["partition_c_chrono_70_30"]
-    x_mle = np.array([pc["fitted_params"][k] for k in FIT_KEYS_V2], dtype=np.float64)
     boot_members = v2_bd["bootstrap_b50_lbfgsb"]["members"]
     occ_ref = float(v2_disc["actions2_4_m0_m4_ladder"]["occ_loc_eval_ce5"])
     dsw_m3 = float(v2_disc["actions2_4_m0_m4_ladder"]["models"]["M3"]["heldout_delta_slow_wave_mean"])

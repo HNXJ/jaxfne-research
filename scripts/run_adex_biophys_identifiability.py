@@ -23,7 +23,6 @@ import subprocess
 import sys
 import time
 from pathlib import Path
-from typing import Any
 
 import jax
 
@@ -239,16 +238,20 @@ def main() -> None:
     eps_fd = 1e-6
     g_fd = np.zeros(6, dtype=np.float64)
     for j in range(6):
-        ep = eta_true.copy(); ep[j] += eps_fd
-        em = eta_true.copy(); em[j] -= eps_fd
+        ep = eta_true.copy()
+        ep[j] += eps_fd
+        em = eta_true.copy()
+        em[j] -= eps_fd
         g_fd[j] = (float(scalar_p4_check(jnp.asarray(ep))) - float(scalar_p4_check(jnp.asarray(em)))) / (2.0 * eps_fd)
     ad_fd_rel_err = np.abs(g_ad - g_fd) / np.maximum(np.abs(g_fd), 1e-12)
     # Also verify exact spike-time Jacobian (AD vs FD)
     j_ts_ad = np.asarray(jax.jacfwd(obs_sup_t)(jnp.asarray(eta_true)))
     j_ts_fd = np.zeros_like(j_ts_ad)
     for j in range(6):
-        ep = eta_true.copy(); ep[j] += eps_fd
-        em = eta_true.copy(); em[j] -= eps_fd
+        ep = eta_true.copy()
+        ep[j] += eps_fd
+        em = eta_true.copy()
+        em[j] -= eps_fd
         j_ts_fd[:, j] = (np.asarray(obs_sup_t(jnp.asarray(ep))) - np.asarray(obs_sup_t(jnp.asarray(em)))) / (2.0 * eps_fd)
     t_spk_jac_rel_err = float(np.max(np.abs(j_ts_ad - j_ts_fd) / np.maximum(np.abs(j_ts_fd), 1e-8)))
 

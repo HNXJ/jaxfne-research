@@ -1,9 +1,6 @@
 import os
 import json
 import numpy as np
-import jax
-import jax.numpy as jnp
-from dataclasses import replace
 
 import jaxfne as jtfne
 from jaxfne import Simulation, RuntimeConfig
@@ -110,7 +107,6 @@ def run_temporal_kernel_assay():
 
         norm_ab = float(np.linalg.norm(delta_ab))
         norm_ba = float(np.linalg.norm(delta_ba))
-        norm_w0 = float(np.linalg.norm(w0))
         norm_diff = float(np.linalg.norm(diff))
 
         d_order = float(norm_diff / (norm_ab + 1e-12))

@@ -1,8 +1,7 @@
 """Canonical B1/B2/B3 at HEAD vs historical — correct Poisson and window."""
-import numpy as np, jax, jax.numpy as jnp
+import numpy as np
 from jomission.network.builder import build_jomission_model, simulation_with_background_poisson
 import jaxfne as jtfne
-from jaxfne import Simulation
 
 DT_MS=0.1
 DUR_MS=2000.0
@@ -30,7 +29,8 @@ def run_canonical(seed=0, with_poisson=True):
 
 for with_poisson in [True, False]:
     model, sig = run_canonical(seed=0, with_poisson=with_poisson)
-    V=np.asarray(sig.V_m); S=np.asarray(sig.spikes)
+    V=np.asarray(sig.V_m)
+    S=np.asarray(sig.spikes)
     rates=S.mean(axis=0)*(1000/DT_MS)
     print(f"\nwith_poisson {with_poisson} global mu {rates.mean():.2f} SD {rates.std():.2f} CV_rate {rates.std()/rates.mean():.3f} if any")
     # Per V4 L4 etc.
@@ -63,7 +63,8 @@ for with_poisson in [True, False]:
             fanos.append(float(np.var(counts)/np.mean(counts)))
     print(f" Fano median {np.median(fanos):.3f}")
     # rho
-    bin_ms=10; bin_steps=int(bin_ms/DT_MS)
+    bin_ms=10
+    bin_steps=int(bin_ms/DT_MS)
     binned=[]
     for n in range(min(20, 400)):
         s=S[:, n]
