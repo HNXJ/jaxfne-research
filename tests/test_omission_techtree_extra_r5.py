@@ -16,6 +16,9 @@ from jomission.omission_techtree.extra_r5_oglo import (
     EXTRA_R5_OM_LAG_STEPS,
     EXTRA_R5_OM_WIN_OFFSET_STEPS,
     EXTRA_R5_PARAMS,
+    EXTRA_R5_V2_DEV_SEEDS_20,
+    EXTRA_R5_V2_PARAMS,
+    EXTRA_R5_V2_W_CONC_THR,
     _verify_extra_r4_cross_path_parity,
     generate_extra_r5_v0_to_v3_figures,
     run_extra_oglo_trial,
@@ -178,3 +181,25 @@ def test_extra_r5_plotter_contract(tmp_path) -> None:
     for rel in paths.values():
         assert rel.startswith("docs/subprojects/omission-techtree/figures/")
         assert (tmp_path / rel).stat().st_size > 1000
+
+
+def test_extra_r5_v2_seeds_and_single_delta() -> None:
+    assert len(EXTRA_R5_V2_DEV_SEEDS_20) == 20
+    assert EXTRA_R5_V2_DEV_SEEDS_20 == list(range(17411, 17431))
+    assert validate_techtree_seeds(EXTRA_R5_V2_DEV_SEEDS_20, tier="extra") == EXTRA_R5_V2_DEV_SEEDS_20
+    v2 = set(EXTRA_R5_V2_DEV_SEEDS_20)
+    used_or_locked = (
+        set(range(17101, 17121))  # Extra R1 v1, R2 v1
+        | set(range(17127, 17135))  # locked confirmatory
+        | set(range(17135, 17139))  # diagnostic
+        | set(range(17141, 17171))  # R3 v1, R4 v1
+        | set(range(17171, 17211))  # reserved legacy R5-R8 block
+        | set(range(17301, 17411))  # R1 v2, R3 v2-v3, R4 v2-v4, R5 v1
+    )
+    assert v2.isdisjoint(used_or_locked)
+    assert EXTRA_R5_V2_W_CONC_THR == 0.10
+    assert EXTRA_R5_V2_PARAMS.w_conc_thr == 0.10
+    for field_name in LiteR5Params().__dataclass_fields__:
+        if field_name == "w_conc_thr":
+            continue
+        assert getattr(EXTRA_R5_V2_PARAMS, field_name) == getattr(EXTRA_R5_PARAMS, field_name)

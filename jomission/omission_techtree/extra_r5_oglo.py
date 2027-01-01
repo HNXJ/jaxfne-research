@@ -74,6 +74,16 @@ EXTRA_R5_PARAMS: LiteR5Params = LiteR5Params(
     om_lag_steps=EXTRA_R5_OM_LAG_STEPS,
     kappa_osc=EXTRA_R5_KAPPA_OSC,
 )
+# Extra R5 v2 single-delta successor (additive; v1 preserved verbatim above).
+EXTRA_R5_V2_DEV_SEEDS_20: list[int] = list(range(17411, 17431))
+EXTRA_R5_V2_W_CONC_THR: float = 0.10
+EXTRA_R5_V2_PARAMS: LiteR5Params = LiteR5Params(
+    r4=EXTRA_R4_V4_PARAMS,
+    om_win_offset_steps=EXTRA_R5_OM_WIN_OFFSET_STEPS,
+    om_lag_steps=EXTRA_R5_OM_LAG_STEPS,
+    kappa_osc=EXTRA_R5_KAPPA_OSC,
+    w_conc_thr=EXTRA_R5_V2_W_CONC_THR,
+)
 _AREA_BOUNDARIES: tuple[int, ...] = tuple(45 * i for i in range(1, 10))
 _AREA_YTICKS: list[int] = [45 * i + 22 for i in range(10)]
 
@@ -1211,6 +1221,7 @@ def run_extra_r5_qualification(
             f"extra_r4_kp320_mg020_maxt306_plus_r5_resonator_cent_sveto_"
             f"kappa{str(params.kappa_osc).replace('.', '')}_omlag{params.om_lag_steps}_"
             f"off{params.om_win_offset_steps}_r2lag_omwin"
+            + (f"_wconc{str(params.w_conc_thr).replace('.', '')}" if params.w_conc_thr != 0.05 else "")
         ),
         "parent_commit": parent_commit,
         **({"parent_negative_receipt": parent_negative_receipt} if parent_negative_receipt else {}),
