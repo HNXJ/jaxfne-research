@@ -96,6 +96,60 @@ def test_object_checker_cache_is_bounded_and_closes_cleanly():
     v._close_object_checkers()
 
 
+def test_validate_sealed_registry_all_missing_returns_errors_without_raising():
+    reg = {
+        "artifacts": [
+            {
+                "path": "does/not/exist/sealed_missing.json",
+                "blob": "0" * 40,
+                "sealed_in": "HEAD",
+            }
+        ]
+    }
+    errs = v.validate_sealed_registry(reg)
+    assert any("missing from working tree" in e for e in errs)
+
+
+def test_close_object_checkers_handles_oserror_and_clears_cache():
+    closed = []
+
+    class BrokenStream:
+        closed = False
+
+        def close(self):
+            raise OSError("broken pipe")
+
+    class GoodStream:
+        def __init__(self, tag):
+            self.tag = tag
+            self.closed = False
+
+        def close(self):
+            self.closed = True
+            closed.append(self.tag)
+
+    class FakeProc:
+        def __init__(self, stdin, stdout, tag):
+            self.stdin = stdin
+            self.stdout = stdout
+            self.tag = tag
+
+        def poll(self):
+            return 0
+
+    v._object_checker(v.ROOT)
+    v._OBJECT_CHECKERS.extend(
+        [
+            FakeProc(GoodStream("good_in"), GoodStream("good_out"), "good"),
+            FakeProc(BrokenStream(), BrokenStream(), "bad"),
+        ]
+    )
+    v._close_object_checkers()
+    assert closed == ["good_in", "good_out"]
+    assert v._OBJECT_CHECKERS == []
+    assert v._object_checker.cache_info().currsize == 0
+
+
 def test_validate_registers_atexit_cleanup(monkeypatch):
     import importlib
 

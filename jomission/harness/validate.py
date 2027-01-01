@@ -92,7 +92,10 @@ _OBJECT_CHECKERS: list[subprocess.Popen] = []
 def _close_object_checker(proc: subprocess.Popen) -> None:
     for stream in (proc.stdin, proc.stdout):
         if stream is not None and not stream.closed:
-            stream.close()
+            try:
+                stream.close()
+            except OSError:
+                pass
     if proc.poll() is None:
         try:
             proc.wait(timeout=2)
@@ -106,9 +109,19 @@ def _close_object_checker(proc: subprocess.Popen) -> None:
 
 
 def _close_object_checkers() -> None:
-    while _OBJECT_CHECKERS:
-        _close_object_checker(_OBJECT_CHECKERS.pop())
-    _object_checker.cache_clear()
+    first_err: BaseException | None = None
+    try:
+        while _OBJECT_CHECKERS:
+            proc = _OBJECT_CHECKERS.pop()
+            try:
+                _close_object_checker(proc)
+            except Exception as exc:
+                if first_err is None:
+                    first_err = exc
+    finally:
+        _object_checker.cache_clear()
+    if first_err is not None:
+        raise first_err
 
 
 @functools.lru_cache(maxsize=8)
@@ -510,19 +523,22 @@ def validate_sealed_registry(reg: dict) -> list[str]:
         for e in reg["artifacts"]
         if e not in present
     ]
-    wt_res = subprocess.run(
-        ["git", "hash-object", "--stdin-paths"],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-        input="\n".join(e["path"] for e in present) + "\n",
-    )
-    if wt_res.returncode != 0:
-        stderr = (wt_res.stderr or "").strip()
-        raise RuntimeError(
-            f"git hash-object --stdin-paths failed (returncode={wt_res.returncode}): {stderr}"
+    if present:
+        wt_res = subprocess.run(
+            ["git", "hash-object", "--stdin-paths"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            input="\n".join(e["path"] for e in present) + "\n",
         )
-    wt = wt_res.stdout.split()
+        if wt_res.returncode != 0:
+            stderr = (wt_res.stderr or "").strip()
+            raise RuntimeError(
+                f"git hash-object --stdin-paths failed (returncode={wt_res.returncode}): {stderr}"
+            )
+        wt = wt_res.stdout.split()
+    else:
+        wt = []
     if len(wt) != len(present):
         return err + ["sealed registry: hash-object failed"]
     err += [
