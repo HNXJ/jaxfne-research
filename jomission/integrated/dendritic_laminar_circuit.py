@@ -224,7 +224,7 @@ def _simulate_single_seed_impl(
 
         s_ampa_new = dec_ampa * s_ampa + r_e
         s_nmda_new = dec_nmda * s_nmda + r_e
-        s_pv_new = dec_pv * s_pv + r_pv
+        s_pv_new = dec_gabaa * s_pv + r_pv
         s_som_new = dec_som * s_som + r_som
         s_vip_new = dec_vip * s_vip + r_vip
 
