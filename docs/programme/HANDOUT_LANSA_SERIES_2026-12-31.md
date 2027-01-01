@@ -35,14 +35,17 @@ Plan: `docs/programme/SPEC_SCZ_M4_DENSITY_EFFICACY_CORRECTED.md`. The trial with
 | `N1_g2` | 2% |
 | `N05_g2` | 1.7% |
 | `pan_N05_g2` | 1.5% |
-| `drive_half`, `sst_half`, `N05_g05`, `N05_g1` | not finished when this was written |
+| `drive_half` | 1.6% |
+| `sst_half` | 1.3% |
+| `N05_g05` | 2.0% |
+| `N05_g1` | 1.8% |
 
-The full trial was stopped by a time limit for background jobs after three circuits, not by an error. So the last part of `run_seed` (spike measures of all circuits, then writing the files) has not yet run on simulated data; the calibration trial ends with the spike measures.
+All circuits are matched, with no input at zero or at its upper limit. The full trial was stopped by a time limit for background jobs after three circuits, not by an error; the other circuits were calibrated and run without the field. The spike measures ran on simulated spikes of two circuits (`N1_g1`, `N05_g1`). The last lines of `run_seed`, which write the files, have not run yet.
 
 To do, in order:
 
-1. Read the last four rates. If one is above 5%, change the calibration (iterations, exponent or length) and write the change into the plan. Nothing else may change because of the trial.
-2. Change the status line to "declared" with a date, commit, and run seeds 2301 to 2310 from a frozen clone. A circuit takes about 28 minutes on 2 CPUs, a seed a little over 4 hours. Peak memory was not measured; the trial was at 4.4 GB when last seen.
+1. The calibration needs no change. Have the plan and code read once more, since the version after the second reading was not read again.
+2. Change the status line to "declared" with a date, commit, and run seeds 2301 to 2310 from a frozen clone. A circuit takes about 28 minutes on 2 CPUs, a seed a little over 4 hours; a job queue that stops jobs after two hours needs a longer limit, or every seed is lost. Peak memory was not measured; the trial was at 4.4 GB when last seen.
 3. `collect`, independent recomputation, then the new text of `works/lansa-scz/paper/main.tex`. The title rule is in the plan.
 
 ## Before anything enters `dev`
