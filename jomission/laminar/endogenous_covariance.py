@@ -544,7 +544,6 @@ def evaluate_endogenous_lfp_forward(
     tapers = signal.windows.dpss(1000, NW=2.0, Kmax=3)
     xw = X_w[:, None, :, :, :, :] * tapers[None, :, :, None, None, None]
     I_f = np.fft.rfft(xw, axis=2)[:, :, 1:151, :, :, :].reshape(n_win * 3, 150, 3, M, 3)
-    K_tap = float(I_f.shape[0])
 
     # Map K_pop [M, C, F, 9] into [3, M, C, F, 3] aligned with (S,M,D) x (AMPA, PV, SST)
     rec_names = ("AMPA", "PV", "SST")
@@ -929,7 +928,7 @@ def train_hdp_with_ephaptic(
     d_ext = int(round(2.0 / dt_ms))
     L = int(max(int(np.max(np.asarray(lag_j))), d_ext))
 
-    tau = np.asarray(receptor_tau_ms := spec["receptor_tau_ms"], dtype=np.float64)
+    tau = np.asarray(spec["receptor_tau_ms"], dtype=np.float64)
     decay_j = jnp.asarray(np.exp(-dt_ms / tau), dtype)
     rev_j = jnp.asarray(spec["receptor_reversal_mV"], dtype)
 

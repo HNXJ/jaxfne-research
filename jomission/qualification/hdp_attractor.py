@@ -1377,7 +1377,6 @@ def consolidation_allocation_assay(
     }
     # triple corr on E neurons, post-H-decay retention; per-neuron tau from
     # retain-phase logG series (median over valid steps)
-    n_tot = n_hist + n_probe + n_hdecay + n_retain
     ret_start = n_hist + n_probe + n_hdecay
     series = np.array(hist["logG_E"][ret_start:])
     # Per-neuron tau from retain-phase logG series (median over valid steps).
@@ -2129,7 +2128,7 @@ def continuation_point(
     """
     mq = scale_tonic(model, q)
     masks, members = family_masks(mq)
-    wsums = edge_weight_sums(mq)
+    edge_weight_sums(mq)
     gm = apply_theta6(mq, np.zeros(6))
     step_fn, _ = _compile_step_fn(gm, dt_ms)
     from jomission.qualification.cmin import initial_state
@@ -2386,7 +2385,6 @@ def release_audit(
     }
     Iexc_full, Iinh_full = realized_currents_E(sp, wsums, dt_ms)
     b = int(round(float(bin_ms) / float(dt_ms)))
-    post = slice(rel, rel + n_rel)
     nb = n_rel // b
     series = []
     for k in range(nb):
@@ -2552,7 +2550,6 @@ def per_neuron_Irec(spikes, model, dt_ms=DT_MS_DEFAULT):
     w = np.asarray(el.weight, dtype=float)
     ri = np.asarray(el.receptor_index, dtype=np.int64)
     tau = np.asarray(el.tau_ms, dtype=float)
-    n = int(w.shape[0] and max(int(post.max()), int(pre.max())) + 1)
     sp = np.asarray(spikes, dtype=float)
     Irec = np.zeros_like(sp)
     for r in np.unique(ri):
@@ -2617,7 +2614,6 @@ def waveform_replay(prep, rel_ms=1000.0, dt_ms=DT_MS_DEFAULT, win_ms=200.0):
         **_guard_ctx(gm_off, family_masks(gm_off)[1], jnp.asarray(Irec[:n_rel], dtype=dtype)),
     )
     spC = np.asarray(spC, dtype=float)
-    b = max(1, n_rel // 20)
     rA = spA[:, E_idx].mean(axis=1).reshape(-1) * (1000.0 / dt_ms)
     rC = spC[:, E_idx].mean(axis=1).reshape(-1) * (1000.0 / dt_ms)
     return {

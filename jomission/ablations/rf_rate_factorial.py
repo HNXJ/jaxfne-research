@@ -430,7 +430,7 @@ def validate_design() -> Dict[str, Any]:
         if h != exp:
             issues.append(f"hash mismatch {cell}: computed {h} != frozen {exp}")
     # Check orthogonality: Rate scaling preserves w* ratio
-    base = _base_hp()
+    _base_hp()
     # K_HDP/K_w_ctrl ratio for RF on vs off differs (by design), but for Rate it is constant
     ratio_on_std = hp_for_cell("C_RFon_RateStd")["K_HDP"] / hp_for_cell("C_RFon_RateStd")["K_w_ctrl"]
     ratio_on_slow = hp_for_cell("D_RFon_RateSlow")["K_HDP"] / hp_for_cell("D_RFon_RateSlow")["K_w_ctrl"]
@@ -517,8 +517,6 @@ def anova_rf_rate(inp: FactorialANOVAInput) -> FactorialResult:
     mA, mB, mC, mD = float(A.mean()), float(B.mean()), float(C.mean()), float(D.mean())
     grand = float(np.mean([mA,mB,mC,mD]))
     # SS
-    # Within-cell variance
-    all_vals = np.concatenate([A,B,C,D])
     # SS_total
     # Use N per cell = n_seeds
     n = n_seeds
@@ -577,7 +575,6 @@ def anova_rf_rate(inp: FactorialANOVAInput) -> FactorialResult:
     # Contrasts with CI
     # SE for contrasts via pooled variance
     var_pooled = ss_resid / df_resid if df_resid>0 else float("nan")
-    se_rf = np.sqrt(var_pooled * (1/(4*n)) * 4) if np.isfinite(var_pooled) else float("nan")  # derived: var of (mean_on - mean_off) with 2 cells each
     # Actually compute directly: RF contrast variance = var_pooled * (1/(2n) + 1/(2n))? Let's compute via linear combination variance.
     # RF contrast coeffs: [-0.5,-0.5,0.5,0.5] per cell mean; var(contrast)= var_pooled/(n) * sum(c_i^2) where c_i per cell mean.
     # For RF: c = [-0.5,-0.5,0.5,0.5] sum c^2=1 => var = var_pooled/(n) *1
@@ -654,8 +651,6 @@ def anova_rf_rate(inp: FactorialANOVAInput) -> FactorialResult:
     inter_sig = sig(p_inter_c) or sig(p_inter)
     if inter_sig:
         # interpret simple effects
-        # Check simple effects significance via CI not crossing 0 (approx)
-        rate_on_sig = (lo_inter <=0 <= hi_inter) # placeholder, actually use simple?
         # Use t for simple? quick approx: if interaction sig, at least one simple diff non-zero
         interpretation = f"POSITIVE interaction (p={p_inter:.3g}); simple Rate|RFon={simple_rate_on:.3g}, Rate|RFoff={simple_rate_off:.3g}. Non-additive — Rate effect depends on RF."
     elif rf_sig and rate_sig:

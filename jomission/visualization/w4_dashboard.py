@@ -170,7 +170,8 @@ def _apply_theta_overlay_weights(model: Any, theta: List[float] | None = None) -
         factors = np.ones_like(w, dtype=float)
         for i in range(int(pre.shape[0])):
             try:
-                sc = cts[int(pre[i])]; tc = cts[int(post[i])]
+                sc = cts[int(pre[i])]
+                tc = cts[int(post[i])]
                 motif = f"{sc}->{tc}"
                 if motif in M_FASTEI:
                     factors[i] = g_fast

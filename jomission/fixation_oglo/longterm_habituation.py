@@ -283,7 +283,6 @@ def run_continuous_lthab_stream(
     hdp_active = 0.0 if arm == "C0_FastOnly" else 1.0
 
     n_k = len(cfg.areas)
-    n_f = int(cfg.n_feat)
     dt_ms = float(cfg.dt_ms)
     dt_s = float(dt_ms * 1e-3)
 

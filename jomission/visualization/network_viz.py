@@ -259,11 +259,8 @@ def _stratified_sample_indices(
             key = ("?", "?", "?", "?", "?", "?")
         motif_to_indices[key].append(int(ei))
     motifs = list(motif_to_indices.keys())
-    m = len(motifs)
     # allocate quotas: at least 1 per motif, then proportional to group size
     quotas: Dict[Tuple[str, str, str, str, str, str], int] = {}
-    # initial proportional
-    remaining = int(n_rendered)
     # first pass: ensure at least 1 per motif, capped by group size
     for k, idxs in motif_to_indices.items():
         quotas[k] = 1 if len(idxs) >= 1 else 0
@@ -272,7 +269,7 @@ def _stratified_sample_indices(
         # more motifs than budget: sample motifs uniformly deterministic, keep 1 per sampled motif
         # choose n_rendered motifs by deterministic hash order
         ch = _config_hash_for_model(model)
-        base = _deterministic_seed(ch, f"{seed_salt}:motif_select")
+        _deterministic_seed(ch, f"{seed_salt}:motif_select")
         # deterministic ordering by hash of motif key
         def _motif_hash(k: Tuple[str, ...]) -> int:
             hs = hashlib.sha256("|".join(k).encode()).hexdigest()
@@ -428,8 +425,6 @@ def get_motif_stats(model: Any | None = None, dt_ms: float = 0.1) -> Dict[Tuple[
             continue
         agg[(sa, sl, sc, ta, tl, tc)].append(int(ei))
     out: Dict[Tuple[str, str, str, str, str, str], Dict[str, Any]] = {}
-    # target population counts for indegree
-    tgt_counts: Counter = Counter((areas[int(post[i])], layers[int(post[i])], cts[int(post[i])]) for i in range(int(post.shape[0])))
     for key, idxs in agg.items():
         sa, sl, sc, ta, tl, tc = key
         ww = w[np.array(idxs)]
@@ -524,11 +519,11 @@ def hierarchy_fig(
     # Deterministic stratified sampling for rendering (V0-P1 L1)
     # Use config_hash (jaxfne/io.py:42) as seed base — same generated-owner arrays
     try:
-        sampled_idx, n_total, n_rendered, per_motif_counts = _stratified_sample_indices(
+        _, n_total, n_rendered, per_motif_counts = _stratified_sample_indices(
             model, n_rendered=int(max_edges_shown), seed_salt="hierarchy"
         )
     except Exception:
-        sampled_idx, n_total, n_rendered, per_motif_counts = np.array([], dtype=int), 10590, 1000, {}
+        _, n_total, n_rendered, per_motif_counts = np.array([], dtype=int), 10590, 1000, {}
     # If sampling returned empty (n_total <= n_rendered), show all motifs
     if n_total == 0:
         try:
@@ -593,7 +588,6 @@ def hierarchy_fig(
     max_p = float(max(ps)) if ps else 1.0
     # draw edges as lines (one trace per type for legend, but hover per motif needs separate line per motif; use single trace with segments? use separate scatter for each motif to allow hover)
     dash_map = {"FF": "solid", "FB": "dash", "vertical": "dot", "local": "dashdot"}
-    type_traces: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
     for idx_m, (key, stat) in enumerate(sorted_motifs):
         sa, sl, sc, ta, tl, tc = key
         x0 = float(_AREA_X.get(sa, 0.0)) + float(_CELL_OFFSET.get(sc, 0.0))
@@ -993,7 +987,6 @@ def spatial_fig(
         try:
             sc, tc = motif.split("->")
             sc, tc = sc.strip(), tc.strip()
-            mask_motif = np.array([str(r.get("cell_type")) in (sc, tc) for r in tbl])
             # narrow to those types
             mask &= np.array([str(r.get("cell_type")) in (sc, tc) for r in tbl])
         except Exception:
@@ -1054,7 +1047,6 @@ def spatial_fig(
                 k = ("?", "?", "?", "?", "?", "?")
             motif_to_keep[k].append(int(ei))
         # allocate quotas as in _stratified_sample_indices but scoped to keep pool
-        m_sp = len(motif_to_keep)
         n_render_target = int(max_edges_plot)
         # at least 1 per motif
         quotas_sp: Dict[Tuple[str, str, str, str, str, str], int] = {k: 1 for k in motif_to_keep}
@@ -1272,12 +1264,10 @@ def rf_fig(
         "omission": op.drive_for_stimulus("stimulus_omitted"),
     }
     energies = {k: float(np.sum(np.asarray(v).astype(float) ** 2)) if k != "omission" else 0.0 for k, v in drives.items()}
-    # weighted energy: sum drive
-    sums = {k: float(np.sum(np.asarray(v).astype(float))) for k, v in drives.items()}
     # patterns
     pat_A = op.stimulus_pattern("stimulus_A")
-    pat_B = op.stimulus_pattern("stimulus_B")
-    pat_R = op.stimulus_pattern("random_stimulus")
+    op.stimulus_pattern("stimulus_B")
+    op.stimulus_pattern("random_stimulus")
     # coverage = sum of weights over target neurons (n_target × n_pixels -> 32×32)
     w_target = op.weights_target  # (n_target, n_pixels)
     coverage = np.sum(w_target, axis=0).reshape(L, L) if w_target.size else np.zeros((L, L), dtype=float)
@@ -1360,7 +1350,6 @@ def rf_fig(
     # Row2 col3: energy bar E_A/E_B/E_R/E_omission=0
     labels_E = ["E_A", "E_B", "E_R", "E_omission"]
     vals_E = [energies.get("A", 0.0), energies.get("B", 0.0), energies.get("R", 0.0), 0.0]
-    sums_list = [sums.get("A", 0.0), sums.get("B", 0.0), sums.get("R", 0.0), 0.0]
     fig.add_trace(go.Bar(x=labels_E, y=vals_E, marker=dict(color=["#1f77b4", "#d62728", "#2ca02c", "#7f7f7f"]), hovertemplate="%{x} Σdrive² %{y:.3g}<extra></extra>", name="Σdrive²"), row=2, col=3)
     # annotate 185× problem hint: ratio max/min nonzero
     try:

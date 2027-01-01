@@ -226,7 +226,6 @@ def run_adexeph_fourglo_trial(
     n_v1_ch = [int(np.sum(m)) for m in v1_e_ch]
     edge_pre = net.edge_pre
     ee_edge_mask = exc_mask[edge_pre] & exc_mask[net.edge_post]
-    ones_w = np.ones(int(edge_pre.size), dtype=np.float32)
     base_i_ext = np.where(exc_mask, r1.i_bg_e_pA, r1.i_bg_pv_pA).astype(np.float32)
 
     r_filt = np.zeros(N_CHANNELS, dtype=np.float64)

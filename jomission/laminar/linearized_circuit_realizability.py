@@ -446,7 +446,6 @@ def fit_linearized_dale_cortical_circuit(
         pm = P_cf.mean(axis=1)
         return _pearson(prof, tgt), float(pm[idx_d] / max(pm[idx_s], 1e-30)), float(pm[idx_s] / max(pm[idx_d], 1e-30))
 
-    dim = n_edges + 12
     bounds = [(-5.0, 7.2)] * n_edges + [(-5.0, 5.0)] * 12
 
     def _obj(x: np.ndarray) -> float:

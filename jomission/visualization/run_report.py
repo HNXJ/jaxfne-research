@@ -225,7 +225,6 @@ def _fig_raster(signals: list[Any], meta: list[dict], dt_ms: float, max_neurons:
     _ensure_plotly()
     sig0 = signals[0]
     spikes = _as_numpy(sig0.spikes if hasattr(sig0, "spikes") else sig0.get("spikes", np.zeros((1, 1))))  # [T,N]
-    vm0 = sig0  # keep sig for dimensions
     T, N = spikes.shape if spikes.ndim == 2 else (spikes.shape[0], 1)
     # Subsample time for plotting performance; time_ms = step_index * dt_ms per P0 time-axis fix
     step = max(1, T // max_steps)
@@ -351,7 +350,6 @@ def _compute_ei_proxy_wr(signals: list[Any], meta: list[dict], model: Any, dt_ms
         spikes = _as_numpy(sig0.spikes if hasattr(sig0, "spikes") else sig0.get("spikes", np.zeros((1, 1))))
         if spikes.ndim != 2:
             return None
-        T = spikes.shape[0]
         # mean rate per neuron (Hz) = mean(spikes)*1000/dt_ms
         rates = np.mean(spikes, axis=0) * (1000.0 / float(dt_ms))  # [N]
         ea = {}
@@ -563,7 +561,6 @@ def _fig_spectra(signals: list[Any], model: Any, meta: list[dict], dt_ms: float)
         from jomission.recording.area_local import field_by_area_array  # type: ignore
         arr, ar, _ = field_by_area_array(sig0, model)  # [A,C,T] or [A,T,C]
         field_arr = arr
-        layout = "A_C_T"
     except Exception:
         field_arr = None
     fig = make_subplots(rows=1, cols=2, subplot_titles=("PSD by area/layer/contact — field_proxy (LFP-like proxy_readout, DERIVED_FROM(field_proxy), proxy_readout)", "TFR spectrogram (representative contact 0, DERIVED_FROM(field_proxy))"))
@@ -618,9 +615,8 @@ def _fig_field(signals: list[Any], model: Any, dt_ms: float) -> Any:
     try:
         from jomission.recording.area_local import field_by_area_from_signal, verify_reconstruction  # type: ignore
         per_area = field_by_area_from_signal(sig0, model, include_diagnostics=True)
-        meta_f = per_area.pop("__meta__", {})
+        per_area.pop("__meta__", {})
         # Plot mean field per area (average over contacts) vs time_ms = step * dt_ms
-        t_len = None
         for area, arr in per_area.items():
             if not isinstance(arr, np.ndarray) or arr.ndim != 2:
                 continue
@@ -629,7 +625,6 @@ def _fig_field(signals: list[Any], model: Any, dt_ms: float) -> Any:
             t_ms = np.arange(mean_c.shape[0]) * float(dt_ms)  # time_ms = step * dt_ms
             step = max(1, mean_c.shape[0] // 6000)
             fig.add_trace(go.Scatter(x=t_ms[::step], y=mean_c[::step], mode="lines", name=area, line=dict(width=1.2), hovertemplate="t %{x:.0f} ms field_proxy %{y:.3g} (LFP-like proxy_readout)<extra>" + area + "</extra>"))
-            t_len = mean_c.shape[0]
         # Reconstruction verify
         vr = verify_reconstruction(sig0, per_area=None, model=model)
         rec_note = f"reconstruction max_abs {vr.get('max_abs_error',0):.2e} ok={vr.get('ok',False)} (area_local.py:206)"
@@ -1008,8 +1003,6 @@ def _render_html(
         import plotly.io as pio  # type: ignore
     except Exception:
         pio = None  # type: ignore
-    # Determine degraded/supplementary banner condition (E/I proxy, HDP+delay)
-    hdp_blocked = bool(sim_result.get("hdp_error") or overview.get("hdp_error") or "Sup" in str(overview.get("ei_error","")))
     # Also check if any figure is proxy — we always show supplement banner for E/I proxy panel
     show_supplement_banner = True  # E/I proxy always PROXY_ESTIMATE, so banner always shown per P0
     # Build provenance footers per figure (P0 provenance incomplete fix)
@@ -1033,7 +1026,6 @@ def _render_html(
     # Helper to compute n_total/n_rendered/filters per tab
     n_neurons = int(overview.get("n_neurons", 400))
     n_steps = int(overview.get("n_steps", 20000))
-    dt_ms = float(overview.get("dt_ms", 0.1))
     for tid in _TAB_IDS:
         sem = _TAB_SEMANTIC_CLASS.get(tid, "DERIVED")
         derived = _TAB_DERIVED_FROM.get(tid, "")
