@@ -14,6 +14,7 @@ import argparse
 import hashlib
 import json
 import pathlib
+from typing import Any
 import jaxfne as jtfne
 from jaxfne import Simulation, RuntimeConfig
 import jaxfne.hdp_network as hdp

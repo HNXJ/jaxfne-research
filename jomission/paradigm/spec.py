@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import Any, Optional
 
-from jaxfne import Paradigm, ParadigmCondition, ParadigmEvent
+from jaxfne import Paradigm, ParadigmCondition, ParadigmEvent, StimulusSchedule
 
 from jomission.paradigm.epochs import (
     CANONICAL_EPOCHS,
@@ -107,7 +107,7 @@ def condition_to_stimulus_schedule(
     *,
     n_neurons: int,
     drive_amplitude: float = 6.0,
-) -> "StimulusSchedule":
+) -> StimulusSchedule:
     """Convert a jomission ParadigmCondition to a JaxFNE StimulusSchedule with exact timing.
 
     Only p1-p4 slots with non-omitted stimulus inject drive; fx/delay/rw are always zero.
@@ -115,8 +115,6 @@ def condition_to_stimulus_schedule(
 
     This bypasses jaxfne.stimulus_schedule helper which incorrectly treats delays as drives.
     """
-    from jaxfne import StimulusSchedule  # local import to avoid cycle
-
     ev_dicts: list[dict[str, Any]] = []
     for ev in condition.events:
         dur = float(SLOT_DURATION_MS.get(ev.label, 531.0))

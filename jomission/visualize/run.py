@@ -2025,7 +2025,7 @@ def _render_html(
                 "a.u.",
                 False,
             )
-            n_tot, n_rend, filt = n_total if "n_total" in locals() else 0, 0, ""
+            n_tot, n_rend, filt = 0, 0, ""
         # Build footer dict
         footer = _figure_provenance_footer(
             figure_id=tid,

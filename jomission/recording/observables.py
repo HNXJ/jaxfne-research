@@ -38,6 +38,8 @@ OPTIONAL_OBSERVABLES = {"I_edge_current", "I_grouped_current"}
 from dataclasses import dataclass
 from typing import Literal, Sequence, Tuple
 
+import numpy as np
+
 @dataclass(frozen=True)
 class EdgeCurrentRecording:
     """Conceptual API for edge-current recording (passive, no dynamics change).
@@ -111,7 +113,6 @@ def build_edge_group_ids(
     Implementation: single segment_sum width G << E, passive reduction.
     No second simulator; edge_current quantity is same w*syn_state.
     """
-    import numpy as np
     pre = np.asarray(edge_list.pre, dtype=int)
     post = np.asarray(edge_list.post, dtype=int)
     n_edges = int(pre.shape[0])
