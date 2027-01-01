@@ -10,6 +10,8 @@ contacts and 5 canonical bands ``delta/theta/alpha/beta/gamma``) directly into
 """
 from __future__ import annotations
 
+import dataclasses
+import functools
 from typing import Any
 
 import jax
@@ -38,6 +40,28 @@ from jomission.integrated.receptors_v2 import (
 )
 
 DENDRITIC_PHARM_V2_SEEDS: list[int] = [10601, 10602]
+
+_MOD_NUMERIC_FIELDS: tuple[str, ...] = tuple(
+    f.name for f in dataclasses.fields(ExtendedReceptorModulation) if f.name != "label"
+)
+
+
+@functools.lru_cache(maxsize=64)
+def _get_compiled_sim_v2(
+    cfg: DendriticLaminarConfig,
+    mod_key: tuple[float, ...],
+    use_x64: bool,
+    backend: str,
+):
+    """Return a cached ``jax.jit`` callable for ``_simulate_single_seed_v2``.
+
+    Keys on every ``cfg`` field, every numeric ``ExtendedReceptorModulation`` field
+    (excluding metadata ``label``), ``jax_enable_x64``, and backend so repeat calls
+    hit zero recompiles while preserving exact XLA constant folding and bit-identity.
+    """
+    _ = (use_x64, backend)
+    mod = ExtendedReceptorModulation(**dict(zip(_MOD_NUMERIC_FIELDS, mod_key)))
+    return jax.jit(lambda key: _simulate_single_seed_v2(key, cfg, mod))
 
 
 def _simulate_single_seed_v2(
@@ -290,7 +314,10 @@ def simulate_dendritic_pharm_v2_condition(
     if not seeds:
         raise ValueError("seeds must be non-empty")
     fwd_eeg, fwd_meg = _build_head_forwards()
-    jit_sim = jax.jit(lambda key: _simulate_single_seed_v2(key, cfg, mod))
+    mod_key = tuple(float(getattr(mod, k)) for k in _MOD_NUMERIC_FIELDS)
+    jit_sim = _get_compiled_sim_v2(
+        cfg, mod_key, bool(jax.config.jax_enable_x64), str(jax.default_backend())
+    )
 
     warmup_steps = int(round(cfg.warmup_ms / cfg.dt_ms))
     dz_bin_m = (cfg.z_dend_m - cfg.z_soma_m) / float(cfg.idx_dend - cfg.idx_soma)
