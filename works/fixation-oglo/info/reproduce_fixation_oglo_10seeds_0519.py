@@ -14,6 +14,7 @@ import argparse
 import json
 import math
 import os
+import resource
 import sys
 import time
 from pathlib import Path
@@ -84,9 +85,9 @@ def _forbidden_seeds() -> set[int]:
     return forbidden
 
 
-def _validate_disjoint_seeds(seeds: list[int]) -> None:
-    if len(seeds) < 10:
-        raise ValueError(f"Expected at least 10 seeds; got {len(seeds)}")
+def _validate_disjoint_seeds(seeds: list[int], *, min_seeds: int = 10) -> None:
+    if len(seeds) < min_seeds:
+        raise ValueError(f"Expected at least {min_seeds} seeds; got {len(seeds)}")
     if len(set(seeds)) != len(seeds):
         raise ValueError(f"Duplicate seeds detected: {seeds}")
     overlap = sorted(set(seeds) & _forbidden_seeds())
@@ -95,6 +96,29 @@ def _validate_disjoint_seeds(seeds: list[int]) -> None:
             f"Forbidden reserved/dev/conf/spec seeds detected: {overlap}. "
             "Use strictly disjoint reproducibility seeds (e.g. 1001..1010)."
         )
+
+
+def _configure_xla_cache(
+    *, no_xla_cache: bool, xla_cache_dir: Path | str | None
+) -> dict[str, Any]:
+    """Configure opt-in XLA cache and return a path-free summary dict."""
+    from jomission.harness.compile_cache import disable_xla_cache, enable_xla_cache
+
+    cache_info = (
+        disable_xla_cache(reason="cli_no_xla_cache")
+        if no_xla_cache
+        else enable_xla_cache(xla_cache_dir)
+    )
+    summary: dict[str, Any] = {
+        "enabled": bool(cache_info.get("enabled", False)),
+        "already_enabled": bool(cache_info.get("already_enabled", False)),
+        "status": str(cache_info.get("status", "unknown")),
+        "runtime_enabled": bool(cache_info.get("runtime_enabled", False)),
+        "has_cache_dir": bool(cache_info.get("cache_dir")),
+    }
+    if "reason" in cache_info:
+        summary["reason"] = str(cache_info["reason"])
+    return summary
 
 
 def _summary_stats(values: np.ndarray) -> dict[str, Any]:
@@ -167,14 +191,38 @@ def main(argv: list[str] | None = None) -> None:
         default=DEFAULT_OUT,
         help="Output JSON receipt path.",
     )
+    parser.add_argument(
+        "--smoke",
+        action="store_true",
+        help="Allow fewer than 10 disjoint non-forbidden seeds for smoke/cache checks.",
+    )
+    parser.add_argument(
+        "--no-xla-cache",
+        action="store_true",
+        help="Disable JAX persistent XLA compilation cache for this run.",
+    )
+    parser.add_argument(
+        "--xla-cache-dir",
+        type=Path,
+        default=None,
+        help="Optional override directory for JAX persistent XLA compilation cache.",
+    )
     args = parser.parse_args(argv)
 
+    t_wall = time.perf_counter()
     jaxfne_ver = str(getattr(jaxfne, "__version__", "0.0.0"))
     if _parse_version(jaxfne_ver) < (0, 5, 19):
         raise RuntimeError(f"Expected jaxfne>=0.5.19; got {jaxfne_ver}")
 
     seeds = [int(s.strip()) for s in args.seeds.split(",") if s.strip()]
-    _validate_disjoint_seeds(seeds)
+    _validate_disjoint_seeds(seeds, min_seeds=1 if args.smoke else 10)
+    if args.smoke and args.out.resolve() == DEFAULT_OUT.resolve():
+        raise ValueError("Pass an explicit --out path when using --smoke.")
+
+    cache_summary = _configure_xla_cache(
+        no_xla_cache=bool(args.no_xla_cache),
+        xla_cache_dir=args.xla_cache_dir,
+    )
 
     tol_frac = float(args.tol_pct) / 100.0
     cfg = _s6f_a3_config()
@@ -202,8 +250,11 @@ def main(argv: list[str] | None = None) -> None:
     repeat_seed = int(seeds[0])
     t1 = time.perf_counter()
     run_1 = _eval_stage6c_arm([repeat_seed], soa_ms, cfg, n_tr=int(args.n_tr))
+    first_sim_elapsed_s = float(time.perf_counter() - t1)
+    t2 = time.perf_counter()
     run_2 = _eval_stage6c_arm([repeat_seed], soa_ms, cfg, n_tr=int(args.n_tr))
-    repeat_elapsed_s = float(time.perf_counter() - t1)
+    repeat_single_elapsed_s = float(time.perf_counter() - t2)
+    repeat_elapsed_s = first_sim_elapsed_s + repeat_single_elapsed_s
 
     metrics = (
         "t_hat_mean_s",
@@ -231,10 +282,15 @@ def main(argv: list[str] | None = None) -> None:
         "jax_version": str(jax.__version__),
         "platform": str(jax.default_backend()),
         "jax_platforms_env": os.environ.get("JAX_PLATFORMS", ""),
+        "xla_cache": cache_summary,
         "empirical_omission_data_accessed": False,
         "use_is_stim_flag": False,
         "seeds": seeds,
         "batch_elapsed_s": batch_elapsed_s,
+        "total_wall_s": float(time.perf_counter() - t_wall),
+        "peak_rss_mib": round(
+            float(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss) / 1024.0, 2
+        ),
         "batch_metrics": _strip_private(batch),
         "summary": {
             "selectivity": _summary_stats(sel_vec),
@@ -247,6 +303,8 @@ def main(argv: list[str] | None = None) -> None:
             "tolerance_pct": float(args.tol_pct),
             "tolerance_frac": tol_frac,
             "elapsed_s": repeat_elapsed_s,
+            "first_sim_elapsed_s": first_sim_elapsed_s,
+            "repeat_elapsed_s": repeat_single_elapsed_s,
             "run_1": {k: float(run_1[k]) for k in metrics},
             "run_2": {k: float(run_2[k]) for k in metrics},
             "rel_diff": rel_diffs,
@@ -258,7 +316,7 @@ def main(argv: list[str] | None = None) -> None:
     }
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
+    args.out.write_text(json.dumps(receipt, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     print(
         f"OGLO_0519_10SEED_DONE passed={passed} all_finite={receipt['all_finite']} "
         f"max_rel_diff={max_rel_diff:.6f} "
