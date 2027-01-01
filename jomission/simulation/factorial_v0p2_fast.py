@@ -52,11 +52,12 @@ import hashlib
 import json
 import pathlib
 import time
+from dataclasses import replace
 
 import jax
 import jax.numpy as jnp
 import jaxfne as jtfne
-from jaxfne import RuntimeConfig
+from jaxfne import Simulation, RuntimeConfig
 import jaxfne.hdp_network as hdp
 from jaxfne.io import config_hash
 
@@ -212,8 +213,7 @@ def run_cell_fast(
     ch = config_hash(model.cfg)
     hp = hp_for(cell_key)
     hp_hash = hashlib.sha256(json.dumps(hp, sort_keys=True).encode()).hexdigest()[:16]
-    # Construct RuntimeConfig to preserve any parameter validation.
-    RuntimeConfig(recurrent_backend="edge_list", enable_hdp=True, hdp_params=hp)
+    runtime = RuntimeConfig(recurrent_backend="edge_list", enable_hdp=True, hdp_params=hp)
     rf_op = RFOperator(RFConfig(), model) if c["rf_on"] else None
 
     n_steps = int(round(trial_ms / dt_ms))
@@ -226,6 +226,7 @@ def run_cell_fast(
     positions = jnp.asarray(model.params["positions"])
     n_contacts = int(model.static.get("n_contacts", 16))
     # dtype for projection: use model's emitter dtype name via runtime
+    rc_tmp = runtime
     # actual dtype string for to_array
     dtype_str = "float32"
 
@@ -270,7 +271,7 @@ def run_cell_fast(
             state, outputs = run_continuation(step_fn, state, drive)
             # block for accurate timing and to materialize
             jax.block_until_ready(outputs[0])
-            sources = outputs[2]
+            voltages, spikes, sources = outputs[0], outputs[1], outputs[2]
             # field projection if needed (probes always have field)
             # Use slice of size n_steps (single trial, already isolated)
             field = None
@@ -337,7 +338,8 @@ def run_cell_fast(
                 # Also could materialize via slicing to ensure identical to canonical's per-trial device_get
                 jax.block_until_ready(_v)
                 # record as if each trial were separate
-                # global exposure trial index is chunk_start + i offset from block start
+                global_idx = offset_in_block + i  # index within this block's original exposure ordering
+                # but global exposure trial index is chunk_start + i offset from block start
                 # Need absolute exp_trial index for heartbeat? Original records exp_trial before increment.
                 # Our block_conds built sequentially from boundary; absolute trial index = (boundary - len(block_conds) + chunk_start + i)
                 abs_trial = (boundary - len(block_conds)) + chunk_start + i
@@ -351,6 +353,7 @@ def run_cell_fast(
     # --- protocol ---
     # We need mutable holder for exp_trial to allow nonlocal across closures
     exp_trial_holder = [0]
+    probe_after = {11: 1, 44: 2, 130: 3, 260: 4}
 
     # P0 pre
     run_probe(0, "pre")

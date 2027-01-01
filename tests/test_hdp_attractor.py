@@ -92,6 +92,7 @@ def test_offline_currents_match_kernel():
     ws = ha.edge_weight_sums(model)
     el = model.params["edge_list"]
     w = np.asarray(el.weight)
+    pre = np.asarray(el.pre)
     post = np.asarray(el.post)
     tbl = model.neuron_table()
     isE = np.array([r["cell_type"] == "E" for r in tbl])

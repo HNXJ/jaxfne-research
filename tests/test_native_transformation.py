@@ -24,8 +24,10 @@ from jomission.qualification.cmin import initial_state
 from jomission.qualification.hdp_rule_sat_ee import (
     PASS_BANDS,
     PROBE_BANDS,
+    PROBE_DRIVES,
     RULE_NAME,
     RULE_PARAMS,
+    W_BOUNDS,
     ensure_registered,
 )
 

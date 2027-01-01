@@ -33,6 +33,7 @@ def test_ei_recruitment():
     assert authority["acceptance"]["pass"]
     members = {g: np.arange(index[g][0], index[g][1]) for g in fork.groups_of(index)}
     cls_arr = np.array([str(r.get("cell_type")) for r in model.neuron_table()])
+    n = len(cls_arr)
     em = model.params["emitter"]
     tonic = np.asarray(em.drive, dtype=float)
     el = model.params["edge_list"]

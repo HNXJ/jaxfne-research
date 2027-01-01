@@ -70,6 +70,7 @@ def pathway_currents(model, spikes):
     w = np.asarray(el.weight, dtype=float)
     tbl = model.neuron_table()
     cls = np.array([str(r["cell_type"]) for r in tbl])
+    tau = np.where(np.asarray(el.receptor_index) == 0, 2.0, 5.0)
     out = {}
     # Per-(pre-class) syn traces: tau by edge is uniform per pre class here
     # (E-pre exc tau 2, I-pre inh tau 5); filter per neuron with its tau.

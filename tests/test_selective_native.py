@@ -22,6 +22,7 @@ from jomission.qualification.cmin import initial_state
 from jomission.qualification.hdp_rule_sat_ee import PASS_BANDS
 from jomission.qualification.hdp_rule_sel_eout import (
     S_BRACKET,
+    W_BASE_I,
     ensure_registered_scale,
     scaled_params,
     scaled_rule_name,
