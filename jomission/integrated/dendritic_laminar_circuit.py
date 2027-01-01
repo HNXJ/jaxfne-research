@@ -14,6 +14,7 @@ Self-contained module (accepts plain float/dict modulation parameters; does NOT 
 """
 from __future__ import annotations
 
+import functools
 from dataclasses import dataclass
 from typing import Any, Mapping
 
@@ -33,7 +34,11 @@ from jaxfne.multiscale.observation import (
     conserved_dipole_sources,
     laminar_csd_from_dipole,
 )
-from jomission.integrated.core import verify_radial_meg_nullity_and_eeg_sensitivity
+from jomission.integrated.core import (
+    _freeze_static_value,
+    _thaw_static_value,
+    verify_radial_meg_nullity_and_eeg_sensitivity,
+)
 from jomission.integrated.pharmacology import _jax_float_dtype
 
 BANDS_HZ: dict[str, tuple[float, float]] = {
@@ -261,9 +266,30 @@ def _simulate_single_seed_impl(
     }
 
 
-def _make_jit_sim(cfg: DendriticLaminarConfig):
+@functools.lru_cache(maxsize=64)
+def _get_compiled_sim(
+    cfg_key: Any,
+    use_x64: bool,
+    backend: str,
+):
+    """Return a cached ``jax.jit`` callable for ``_simulate_single_seed_impl``.
+
+    Keys on every ``DendriticLaminarConfig`` field, ``jax_enable_x64``, and
+    backend so repeat calls avoid recompiling while preserving exact XLA
+    constant folding and bit-identity.
+    """
+    _ = (use_x64, backend)
+    cfg = _thaw_static_value(cfg_key)
     return jax.jit(
         lambda key, *args: _simulate_single_seed_impl(key, cfg, *args)
+    )
+
+
+def _make_jit_sim(cfg: DendriticLaminarConfig):
+    return _get_compiled_sim(
+        _freeze_static_value(cfg),
+        bool(jax.config.jax_enable_x64),
+        str(jax.default_backend()),
     )
 
 

@@ -6,8 +6,12 @@ balanced 1/sqrt(N) cardinality augmentation invariance.
 """
 from __future__ import annotations
 
+import dataclasses
+import functools
+import math
+import struct
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Mapping
 
 import jax
 import jax.numpy as jnp
@@ -306,6 +310,114 @@ def _simulate_single_seed(
     }
 
 
+_MOD_NUMERIC_FIELDS: tuple[str, ...] = tuple(
+    f.name for f in dataclasses.fields(ReceptorModulation) if f.name != "label"
+)
+
+
+def _float_key_bits(val: float) -> bytes:
+    """Exact IEEE-754 key bytes (distinguishes -0.0 from 0.0, canonicalizes NaN)."""
+    f = float(val)
+    if math.isnan(f):
+        return b"nan"
+    return struct.pack("!d", f)
+
+
+def _unfloat_key_bits(bits: bytes) -> float:
+    if bits == b"nan":
+        return float("nan")
+    return struct.unpack("!d", bits)[0]
+
+
+def _mod_numeric_key(mod: ReceptorModulation) -> tuple[bytes, ...]:
+    """Immutable hashable key for all numeric fields of ``ReceptorModulation`` (excludes label)."""
+    return tuple(_float_key_bits(getattr(mod, k)) for k in _MOD_NUMERIC_FIELDS)
+
+
+def _mod_from_numeric_key(mod_key: tuple[bytes, ...]) -> ReceptorModulation:
+    return ReceptorModulation(
+        **{
+            name: _unfloat_key_bits(bits)
+            for name, bits in zip(_MOD_NUMERIC_FIELDS, mod_key, strict=True)
+        }
+    )
+
+
+def _freeze_static_value(value: Any) -> Any:
+    """Convert configs (including nested dataclasses/dicts/lists) to immutable hashable keys."""
+    if isinstance(value, bool):
+        return ("bool", value)
+    if isinstance(value, int):
+        return ("int", value)
+    if isinstance(value, float):
+        return ("float", _float_key_bits(value))
+    if isinstance(value, str):
+        return ("str", value)
+    if value is None:
+        return ("none", None)
+    if dataclasses.is_dataclass(value) and not isinstance(value, type):
+        return (
+            "dc",
+            type(value),
+            tuple(
+                (f.name, _freeze_static_value(getattr(value, f.name)))
+                for f in dataclasses.fields(value)
+            ),
+        )
+    if isinstance(value, Mapping):
+        return (
+            "map",
+            tuple(
+                sorted(
+                    ((type(k).__qualname__, str(k), _freeze_static_value(k), _freeze_static_value(v)) for k, v in value.items()),
+                    key=lambda item: (item[0], item[1]),
+                )
+            ),
+        )
+    if isinstance(value, (tuple, list)):
+        return ("seq", type(value), tuple(_freeze_static_value(v) for v in value))
+    return ("other", value)
+
+
+def _thaw_static_value(key: Any) -> Any:
+    """Reconstruct a config object solely from its ``_freeze_static_value`` key."""
+    tag = key[0]
+    if tag in ("bool", "int", "str", "none", "other"):
+        return key[1]
+    if tag == "float":
+        return _unfloat_key_bits(key[1])
+    if tag == "dc":
+        cls, items = key[1], key[2]
+        return cls(**{name: _thaw_static_value(val) for name, val in items})
+    if tag == "map":
+        return {_thaw_static_value(k): _thaw_static_value(v) for _, _, k, v in key[1]}
+    if tag == "seq":
+        seq_type, items = key[1], key[2]
+        return seq_type(_thaw_static_value(v) for v in items)
+    raise ValueError(f"Unknown static key tag: {tag!r}")
+
+
+@functools.lru_cache(maxsize=64)
+def _get_compiled_column_batch_sim(
+    cfg_key: Any,
+    mod_key: tuple[bytes, ...],
+    scale_n_bits: bytes,
+    use_x64: bool,
+    backend: str,
+):
+    """Return a cached ``jax.jit(jax.vmap(...))`` callable for ``_simulate_single_seed``.
+
+    Keys on every ``cfg`` field, every numeric ``ReceptorModulation`` field
+    (excluding metadata ``label``), ``scale_n``, ``jax_enable_x64``, and backend
+    so repeat calls avoid recompiling while preserving exact XLA constant folding.
+    """
+    _ = (use_x64, backend)
+    cfg = _thaw_static_value(cfg_key)
+    mod = _mod_from_numeric_key(mod_key)
+    scale_n = _unfloat_key_bits(scale_n_bits)
+    return jax.jit(jax.vmap(lambda k: _simulate_single_seed(k, cfg, mod, scale_n)))
+
+
 def simulate_integrated_column_batch(
     seeds: list[int],
     cfg: IntegratedColumnConfig | None = None,
@@ -318,7 +430,14 @@ def simulate_integrated_column_batch(
     cfg = cfg or IntegratedColumnConfig()
     mod = mod or ReceptorModulation.identity()
     keys = jnp.stack([jax.random.PRNGKey(int(s)) for s in seeds], axis=0)
-    raw = jax.jit(jax.vmap(lambda k: _simulate_single_seed(k, cfg, mod, scale_n)))(keys)
+    jit_fn = _get_compiled_column_batch_sim(
+        _freeze_static_value(cfg),
+        _mod_numeric_key(mod),
+        _float_key_bits(scale_n),
+        bool(jax.config.jax_enable_x64),
+        str(jax.default_backend()),
+    )
+    raw = jit_fn(keys)
     return {k: np.asarray(v, dtype=np.float64) for k, v in raw.items()}
 
 
