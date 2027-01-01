@@ -11,6 +11,7 @@ Enforces simultaneous noncompensatory physics & 4-modality pharmacology gates:
 """
 from __future__ import annotations
 
+import functools
 import hashlib
 import json
 from dataclasses import dataclass
@@ -23,6 +24,12 @@ import numpy as np
 from jomission.integrated.core import (
     AugmentationConfig,
     IntegratedColumnConfig,
+    _float_key_bits,
+    _freeze_static_value,
+    _mod_from_numeric_key,
+    _mod_numeric_key,
+    _thaw_static_value,
+    _unfloat_key_bits,
     compute_four_modality_observables,
     verify_radial_meg_nullity_and_eeg_sensitivity,
 )
@@ -101,12 +108,30 @@ class PharmContestCandidate:
     genome: dict[str, Any]
 
 
-def _simulate_pharm_genome(
-    seeds: list[int],
+_GENOME_DEFAULTS: tuple[tuple[str, float], ...] = (
+    ("g_tc_ctx", 0.35),
+    ("w_pve", 0.42),
+    ("k_nmda_epv", 2.40),
+    ("k_nmda_ee", 0.75),
+    ("tonic_e", 13.8),
+    ("tonic_pv", 7.2),
+    ("k_epv", 0.26),
+)
+
+
+def _genome_param_key(genome: dict[str, Any]) -> tuple[bytes, ...]:
+    return tuple(
+        _float_key_bits(float(genome.get(name, default)))
+        for name, default in _GENOME_DEFAULTS
+    )
+
+
+def _simulate_pharm_genome_single(
+    key: jax.Array,
     genome: dict[str, Any],
     mod: ReceptorModulation,
     col_cfg: IntegratedColumnConfig,
-) -> dict[str, np.ndarray]:
+) -> dict[str, jax.Array]:
     n_e, n_pv, n_sst, n_vip = col_cfg.n_e, col_cfg.n_pv, col_cfg.n_sst, col_cfg.n_vip
     n_steps = int(round(col_cfg.duration_ms / col_cfg.dt_ms))
     tcre_cfg = ThalamocorticalConfig(g_tc_ctx=float(genome.get("g_tc_ctx", 0.35)), g_ctx_tc=0.15)
@@ -137,92 +162,124 @@ def _simulate_pharm_genome(
     vip_add = jnp.float32(mod.vip_drive_add)
     d2_gate = jnp.float32(mod.g_da_d2_gate_mult)
 
-    def _single(key: jax.Array):
-        init = (
-            jnp.full((n_e,), -64.0, dtype=jnp.float32),
-            jnp.full((n_pv,), -64.0, dtype=jnp.float32),
-            jnp.full((n_sst,), -64.0, dtype=jnp.float32),
-            jnp.full((n_vip,), -64.0, dtype=jnp.float32),
-            jnp.zeros((n_e,), dtype=jnp.float32),
-            jnp.float32(0.18),
-            jnp.float32(0.45),
-            jnp.float32(0.22),
-            jnp.float32(0.10),
-            jnp.float32(0.05),
-            init_tcre_state(),
-            key,
+    init = (
+        jnp.full((n_e,), -64.0, dtype=jnp.float32),
+        jnp.full((n_pv,), -64.0, dtype=jnp.float32),
+        jnp.full((n_sst,), -64.0, dtype=jnp.float32),
+        jnp.full((n_vip,), -64.0, dtype=jnp.float32),
+        jnp.zeros((n_e,), dtype=jnp.float32),
+        jnp.float32(0.18),
+        jnp.float32(0.45),
+        jnp.float32(0.22),
+        jnp.float32(0.10),
+        jnp.float32(0.05),
+        init_tcre_state(),
+        key,
+    )
+
+    def _step(carry, _):
+        v_e, v_pv, v_sst, v_vip, w_m, s_a, s_n, s_ga, s_gb, s_vip, tcre_st, k = carry
+        k, k1, k2, k3, k4 = jax.random.split(k, 5)
+        n_e_z = jax.random.normal(k1, (n_e,), dtype=jnp.float32) * 4.5
+        n_pv_z = jax.random.normal(k2, (n_pv,), dtype=jnp.float32) * 3.5
+        n_sst_z = jax.random.normal(k3, (n_sst,), dtype=jnp.float32) * 3.0
+        n_vip_z = jax.random.normal(k4, (n_vip,), dtype=jnp.float32) * 2.8
+
+        tcre_n, tcre_obs = step_tcre_oscillator(tcre_st, jnp.clip(s_a, 0.0, 1.5), col_cfg.dt_ms, tcre_cfg, mod)
+        i_tc = tcre_obs["i_tc_to_ctx"]
+
+        mg_e = 1.0 / (1.0 + 0.25 * jnp.exp(-0.062 * v_e))
+        mg_pv = 1.0 / (1.0 + 0.25 * jnp.exp(-0.062 * v_pv))
+
+        i_ampa_e = (0.16 * g_ee_lat * s_a) * (0.0 - v_e)
+        i_nmda_e = (0.16 * g_ee_lat * k_nmda_ee * g_nmda_e * s_n * mg_e) * (0.0 - v_e)
+        i_gabaa_e = (w_pve * g_gabaa * s_ga) * (-75.0 - v_e)
+        i_gabab_e = (0.12 * s_gb) * (-90.0 - v_e)
+        i_ff_e = tonic_e * g_ff_l4 * d2_gate + i_tc
+
+        i_ax = jnp.mean(i_ampa_e + i_nmda_e - 0.85 * (i_gabaa_e + i_gabab_e)) * col_cfg.i_axial_scale_nA * 0.02
+
+        v_e_inf = -65.0 + i_ff_e + 0.55 * (i_ampa_e + i_nmda_e + i_gabaa_e + i_gabab_e) - 0.65 * w_m + n_e_z
+        i_pv_exc = k_epv * (s_a + k_nmda_epv * g_nmda_pv * s_n * mg_pv) * (0.0 - v_pv)
+        v_pv_inf = -65.0 + tonic_pv + 0.55 * i_pv_exc + n_pv_z
+        v_sst_inf = -65.0 + 11.2 + 0.25 * ((0.14 * s_a) * (0.0 - v_sst) + (0.10 * s_vip) * (-75.0 - v_sst)) + n_sst_z
+        v_vip_inf = -65.0 + 10.5 + 8.0 * vip_add + n_vip_z
+
+        v_e_n = v_e_inf + (v_e - v_e_inf) * dec_v_e
+        v_pv_n = v_pv_inf + (v_pv - v_pv_inf) * dec_v_pv
+        v_sst_n = v_sst_inf + (v_sst - v_sst_inf) * dec_v_sst
+        v_vip_n = v_vip_inf + (v_vip - v_vip_inf) * dec_v_vip
+
+        sp_e = (v_e_n >= -52.0).astype(jnp.float32)
+        sp_pv = (v_pv_n >= -52.0).astype(jnp.float32)
+        sp_sst = (v_sst_n >= -52.0).astype(jnp.float32)
+        sp_vip = (v_vip_n >= -52.0).astype(jnp.float32)
+
+        v_e_n = jnp.where(sp_e > 0.5, -70.0, v_e_n)
+        v_pv_n = jnp.where(sp_pv > 0.5, -70.0, v_pv_n)
+        v_sst_n = jnp.where(sp_sst > 0.5, -70.0, v_sst_n)
+        v_vip_n = jnp.where(sp_vip > 0.5, -70.0, v_vip_n)
+
+        w_m_n = w_m * dec_m + g_m_adapt * sp_e
+        re_m, rpv_m, rsst_m, rvip_m = jnp.mean(sp_e), jnp.mean(sp_pv), jnp.mean(sp_sst), jnp.mean(sp_vip)
+
+        s_a_n = jnp.clip(s_a * dec_ampa + re_m * 4.5, 0.0, 2.5)
+        s_n_n = jnp.clip(s_n * dec_nmda + re_m * 1.4, 0.0, 2.5)
+        s_ga_n = jnp.clip(s_ga * dec_gabaa + rpv_m * 3.8, 0.0, 2.5)
+        s_gb_n = jnp.clip(s_gb * dec_gabab + rsst_m * 1.8, 0.0, 2.0)
+        s_vip_n = jnp.clip(s_vip * dec_gabaa + rvip_m * 2.2, 0.0, 2.0)
+        return (v_e_n, v_pv_n, v_sst_n, v_vip_n, w_m_n, s_a_n, s_n_n, s_ga_n, s_gb_n, s_vip_n, tcre_n, k), (
+            re_m,
+            rpv_m,
+            rsst_m,
+            rvip_m,
+            i_ax,
         )
 
-        def _step(carry, _):
-            v_e, v_pv, v_sst, v_vip, w_m, s_a, s_n, s_ga, s_gb, s_vip, tcre_st, k = carry
-            k, k1, k2, k3, k4 = jax.random.split(k, 5)
-            n_e_z = jax.random.normal(k1, (n_e,), dtype=jnp.float32) * 4.5
-            n_pv_z = jax.random.normal(k2, (n_pv,), dtype=jnp.float32) * 3.5
-            n_sst_z = jax.random.normal(k3, (n_sst,), dtype=jnp.float32) * 3.0
-            n_vip_z = jax.random.normal(k4, (n_vip,), dtype=jnp.float32) * 2.8
+    _, (sp_e_t, sp_pv_t, sp_sst_t, sp_vip_t, i_ax_t) = jax.lax.scan(_step, init, None, length=n_steps)
+    return {
+        "sp_e_t": sp_e_t,
+        "sp_pv_t": sp_pv_t,
+        "sp_sst_t": sp_sst_t,
+        "sp_vip_t": sp_vip_t,
+        "i_axial_nA_t": i_ax_t,
+    }
 
-            tcre_n, tcre_obs = step_tcre_oscillator(tcre_st, jnp.clip(s_a, 0.0, 1.5), col_cfg.dt_ms, tcre_cfg, mod)
-            i_tc = tcre_obs["i_tc_to_ctx"]
 
-            mg_e = 1.0 / (1.0 + 0.25 * jnp.exp(-0.062 * v_e))
-            mg_pv = 1.0 / (1.0 + 0.25 * jnp.exp(-0.062 * v_pv))
+@functools.lru_cache(maxsize=64)
+def _get_compiled_pharm_genome_sim(
+    genome_key: tuple[bytes, ...],
+    mod_key: tuple[bytes, ...],
+    col_cfg_key: Any,
+    use_x64: bool,
+    backend: str,
+):
+    """Return a cached ``jax.jit(jax.vmap(...))`` callable for ``_simulate_pharm_genome_single``."""
+    _ = (use_x64, backend)
+    genome = {
+        name: _unfloat_key_bits(bits)
+        for (name, _), bits in zip(_GENOME_DEFAULTS, genome_key, strict=True)
+    }
+    mod = _mod_from_numeric_key(mod_key)
+    col_cfg = _thaw_static_value(col_cfg_key)
+    return jax.jit(jax.vmap(lambda k: _simulate_pharm_genome_single(k, genome, mod, col_cfg)))
 
-            i_ampa_e = (0.16 * g_ee_lat * s_a) * (0.0 - v_e)
-            i_nmda_e = (0.16 * g_ee_lat * k_nmda_ee * g_nmda_e * s_n * mg_e) * (0.0 - v_e)
-            i_gabaa_e = (w_pve * g_gabaa * s_ga) * (-75.0 - v_e)
-            i_gabab_e = (0.12 * s_gb) * (-90.0 - v_e)
-            i_ff_e = tonic_e * g_ff_l4 * d2_gate + i_tc
 
-            i_ax = jnp.mean(i_ampa_e + i_nmda_e - 0.85 * (i_gabaa_e + i_gabab_e)) * col_cfg.i_axial_scale_nA * 0.02
-
-            v_e_inf = -65.0 + i_ff_e + 0.55 * (i_ampa_e + i_nmda_e + i_gabaa_e + i_gabab_e) - 0.65 * w_m + n_e_z
-            i_pv_exc = k_epv * (s_a + k_nmda_epv * g_nmda_pv * s_n * mg_pv) * (0.0 - v_pv)
-            v_pv_inf = -65.0 + tonic_pv + 0.55 * i_pv_exc + n_pv_z
-            v_sst_inf = -65.0 + 11.2 + 0.25 * ((0.14 * s_a) * (0.0 - v_sst) + (0.10 * s_vip) * (-75.0 - v_sst)) + n_sst_z
-            v_vip_inf = -65.0 + 10.5 + 8.0 * vip_add + n_vip_z
-
-            v_e_n = v_e_inf + (v_e - v_e_inf) * dec_v_e
-            v_pv_n = v_pv_inf + (v_pv - v_pv_inf) * dec_v_pv
-            v_sst_n = v_sst_inf + (v_sst - v_sst_inf) * dec_v_sst
-            v_vip_n = v_vip_inf + (v_vip - v_vip_inf) * dec_v_vip
-
-            sp_e = (v_e_n >= -52.0).astype(jnp.float32)
-            sp_pv = (v_pv_n >= -52.0).astype(jnp.float32)
-            sp_sst = (v_sst_n >= -52.0).astype(jnp.float32)
-            sp_vip = (v_vip_n >= -52.0).astype(jnp.float32)
-
-            v_e_n = jnp.where(sp_e > 0.5, -70.0, v_e_n)
-            v_pv_n = jnp.where(sp_pv > 0.5, -70.0, v_pv_n)
-            v_sst_n = jnp.where(sp_sst > 0.5, -70.0, v_sst_n)
-            v_vip_n = jnp.where(sp_vip > 0.5, -70.0, v_vip_n)
-
-            w_m_n = w_m * dec_m + g_m_adapt * sp_e
-            re_m, rpv_m, rsst_m, rvip_m = jnp.mean(sp_e), jnp.mean(sp_pv), jnp.mean(sp_sst), jnp.mean(sp_vip)
-
-            s_a_n = jnp.clip(s_a * dec_ampa + re_m * 4.5, 0.0, 2.5)
-            s_n_n = jnp.clip(s_n * dec_nmda + re_m * 1.4, 0.0, 2.5)
-            s_ga_n = jnp.clip(s_ga * dec_gabaa + rpv_m * 3.8, 0.0, 2.5)
-            s_gb_n = jnp.clip(s_gb * dec_gabab + rsst_m * 1.8, 0.0, 2.0)
-            s_vip_n = jnp.clip(s_vip * dec_gabaa + rvip_m * 2.2, 0.0, 2.0)
-            return (v_e_n, v_pv_n, v_sst_n, v_vip_n, w_m_n, s_a_n, s_n_n, s_ga_n, s_gb_n, s_vip_n, tcre_n, k), (
-                re_m,
-                rpv_m,
-                rsst_m,
-                rvip_m,
-                i_ax,
-            )
-
-        _, (sp_e_t, sp_pv_t, sp_sst_t, sp_vip_t, i_ax_t) = jax.lax.scan(_step, init, None, length=n_steps)
-        return {
-            "sp_e_t": sp_e_t,
-            "sp_pv_t": sp_pv_t,
-            "sp_sst_t": sp_sst_t,
-            "sp_vip_t": sp_vip_t,
-            "i_axial_nA_t": i_ax_t,
-        }
-
+def _simulate_pharm_genome(
+    seeds: list[int],
+    genome: dict[str, Any],
+    mod: ReceptorModulation,
+    col_cfg: IntegratedColumnConfig,
+) -> dict[str, np.ndarray]:
     keys = jnp.stack([jax.random.PRNGKey(int(s)) for s in seeds], axis=0)
-    raw = jax.jit(jax.vmap(_single))(keys)
+    jit_fn = _get_compiled_pharm_genome_sim(
+        _genome_param_key(genome),
+        _mod_numeric_key(mod),
+        _freeze_static_value(col_cfg),
+        bool(jax.config.jax_enable_x64),
+        str(jax.default_backend()),
+    )
+    raw = jit_fn(keys)
     return {k: np.asarray(v, dtype=np.float64) for k, v in raw.items()}
 
 
