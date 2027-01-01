@@ -2,7 +2,9 @@
 
 Can a spiking circuit grown from a JDNA genome learn to predict its next input from an unlabelled stream, with a local plasticity rule and no outside teaching signal?
 
-**Status (2026-12-25): open. The rules have been compared on forced spikes; no network has been run.** Not independently reviewed.
+**Status (2027-01-01): open. The rules have been compared on forced spikes; runs in a recurrent circuit are exploratory so far.**
+
+**Correction after an independent review (2027-01-01).** The source-gated rule stores the forward probability only if all targets fire equally. In general it stores that probability times the target's spikes per cue, because nothing in the rule divides by them. With D's rate halved or doubled alone, R was 1.03 and 5.89 in the review (seeds 21 to 23) and 1.06 and 5.99 here (seeds 31 to 33), instead of 3. The target-gated rule keeps its value (0.31 to 0.35). The table and the text below hold for equal rates only.
 
 ## So far
 

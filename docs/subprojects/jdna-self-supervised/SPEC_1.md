@@ -1,5 +1,7 @@
 # Stage 1: the stream in a grown recurrent circuit
 
+> **Withdrawn on 2027-01-01 before any run, after an outside review.** The source-gated rule stores P(target next, given source) times the target's spikes per cue, so its result depends on firing rates that this plan holds equal; and this stream cannot show which successor of one item is the likelier. A new plan replaces this file. Nothing below was tested on seeds 111 to 122.
+
 Written before any run on seeds 111 to 122. Development runs on seeds 1 and 101 to 103 chose the setting and shaped the limits; they are listed below.
 
 ## Question and claim
