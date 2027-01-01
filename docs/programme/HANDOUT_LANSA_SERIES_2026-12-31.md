@@ -8,7 +8,7 @@ State of two simulation series and what comes next. No scores of either series h
 |---|---|---|
 | LANSA paper, working version | `dev`, merged at `335b565a` | approved by HN as a working version; not approved for submission, upload or release |
 | P33 plan, code, tests | `_temp_scz_m4` at `3e03412c` | declared 2026-12-31; 15 tests passed; read by two outside reviewers |
-| P33 finished seeds | this branch, `results/lansa_divergence/p33/` | unreviewed raw results, pushed as they finish |
+| P33, all eight seeds | this branch, `results/lansa_divergence/p33/` | raw results, complete; not collected, no score looked at |
 | M4 plan, code, tests | `_temp_scz_m4` | draft 2, **not declared**; 25 tests passed; read by two outside reviewers, and the version after the second reading was not read again |
 
 Nothing of P33 or M4 is on `dev`.
@@ -19,7 +19,7 @@ Plan: `docs/programme/SPEC_LANSA_P33_FINE_STEP_BAND_CONTRAST.md`. Seeds 2401 to 
 
 To do, in order:
 
-1. Let all eight seeds finish. None may be repeated, dropped or added after its scores are seen. A seed that stopped without a result file may be started again: `python scripts/run_lansa_p33_fine_step_band_contrast.py seed N`, at `3e03412c`.
+1. All eight seeds have finished, at one commit and with one version of the code. None may be repeated, dropped or added.
 2. `python scripts/run_lansa_p33_fine_step_band_contrast.py collect`. It refuses seeds from different versions of the code.
 3. Register the new result files in `manifests/lineage_registry.json`.
 4. Recompute the main numbers with code that does not import the script.
