@@ -25,6 +25,7 @@ FIG_DIR = ROOT / "docs" / "subprojects" / "omission-techtree" / "figures"
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run Tier 4 Extra R3 habituation qualification.")
     parser.add_argument("--owner-authorized-extra-r3", action="store_true")
+    parser.add_argument("--version", choices=("v1", "v2"), default="v1")
     parser.add_argument("--max-workers", type=int, default=4)
     parser.add_argument("--out-json", type=Path, default=None)
     parser.add_argument("--fig-dir", type=Path, default=FIG_DIR)
@@ -36,25 +37,42 @@ def main() -> None:
         EXTRA_R3_AREA_LAG_STEPS,
         EXTRA_R3_DEV_SEEDS_20,
         EXTRA_R3_PARAMS,
+        EXTRA_R3_V2_DEV_SEEDS_20,
+        EXTRA_R3_V2_PARAMS,
         run_extra_r3_qualification,
     )
 
-    out_json = args.out_json if args.out_json is not None else DATA_DIR / "techtree_extra_r3_lthab_v1.json"
+    if args.version == "v2":
+        default_out = DATA_DIR / "techtree_extra_r3_lthab_v2.json"
+        seeds = EXTRA_R3_V2_DEV_SEEDS_20
+        params = EXTRA_R3_V2_PARAMS
+        parent_commit = "6b7c44ec"
+        fig_prefix = "extra_r3_v2"
+        schema_version = "v2"
+    else:
+        default_out = DATA_DIR / "techtree_extra_r3_lthab_v1.json"
+        seeds = EXTRA_R3_DEV_SEEDS_20
+        params = EXTRA_R3_PARAMS
+        parent_commit = "3950cd95"
+        fig_prefix = "extra_r3"
+        schema_version = "v1"
+
+    out_json = args.out_json if args.out_json is not None else default_out
     res = run_extra_r3_qualification(
-        seeds=EXTRA_R3_DEV_SEEDS_20,
-        params=EXTRA_R3_PARAMS,
+        seeds=seeds,
+        params=params,
         area_lag_steps=EXTRA_R3_AREA_LAG_STEPS,
         fig_dir=args.fig_dir,
         out_json=out_json,
         owner_authorized_extra_r3=args.owner_authorized_extra_r3,
         max_workers=args.max_workers,
-        parent_commit="3950cd95",
-        fig_prefix="extra_r3",
-        schema_version="v1",
+        parent_commit=parent_commit,
+        fig_prefix=fig_prefix,
+        schema_version=schema_version,
     )
     print(
-        f"EXTRA_R3_V1_DONE passed={res['passed']} "
-        f"succ={res['arms']['hab_full']['n_completed']}/{len(EXTRA_R3_DEV_SEEDS_20)} "
+        f"EXTRA_R3_{args.version.upper()}_DONE passed={res['passed']} "
+        f"succ={res['arms']['hab_full']['n_completed']}/{len(seeds)} "
         f"err={res['arms']['hab_full']['active_err']['mean']:.4f} "
         f"max_rate={res['max_cell_rate_hz_hab_full']:.2f} "
         f"aborts={res['pref1_leakage_g1']['total_aborts']} "

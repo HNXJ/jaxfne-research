@@ -13,6 +13,8 @@ from jomission.omission_techtree.extra_r3_lthab import (
     EXTRA_R3_AREA_LAG_STEPS,
     EXTRA_R3_DEV_SEEDS_20,
     EXTRA_R3_PARAMS,
+    EXTRA_R3_V2_DEV_SEEDS_20,
+    EXTRA_R3_V2_PARAMS,
     generate_extra_r3_v0_to_v3_figures,
     run_extra_r3_qualification,
 )
@@ -56,6 +58,34 @@ def test_extra_r3_params_lags_and_colors() -> None:
     assert len(set(EXTRA_R3_AREA_COLORS.values())) == 10
 
 
+def test_extra_r3_v2_seeds_and_single_delta() -> None:
+    assert EXTRA_R3_V2_DEV_SEEDS_20 == list(range(17311, 17331))
+    assert validate_techtree_seeds(EXTRA_R3_V2_DEV_SEEDS_20, tier="extra") == EXTRA_R3_V2_DEV_SEEDS_20
+    v2 = set(EXTRA_R3_V2_DEV_SEEDS_20)
+    used_or_locked = (
+        set(range(17101, 17121))  # R1 v1, R2 v1
+        | set(range(17127, 17135))  # locked confirmatory
+        | set(range(17135, 17139))  # diagnostic
+        | set(range(17141, 17161))  # R3 v1
+        | set(range(17301, 17311))  # R1 v2 overflow
+    )
+    assert v2.isdisjoint(used_or_locked)
+    # Single principal delta vs v1: r1.motor_gain 0.30 -> 0.25 only
+    assert EXTRA_R3_V2_PARAMS == LiteR3Params(
+        r1=LiteR1Params(kp_sens_pA=320.0, motor_gain=0.25),
+        flash_pA=250.0,
+    )
+    for field_name in EXTRA_R3_PARAMS.__dataclass_fields__:
+        if field_name == "r1":
+            continue
+        assert getattr(EXTRA_R3_V2_PARAMS, field_name) == getattr(EXTRA_R3_PARAMS, field_name)
+    for r1_field in EXTRA_R3_PARAMS.r1.__dataclass_fields__:
+        if r1_field == "motor_gain":
+            assert getattr(EXTRA_R3_V2_PARAMS.r1, r1_field) != getattr(EXTRA_R3_PARAMS.r1, r1_field)
+        else:
+            assert getattr(EXTRA_R3_V2_PARAMS.r1, r1_field) == getattr(EXTRA_R3_PARAMS.r1, r1_field)
+
+
 def test_extra_r3_auth_guard() -> None:
     with pytest.raises(PermissionError):
         run_extra_r3_qualification(owner_authorized_extra_r3=False)
@@ -75,7 +105,8 @@ def test_extra_r3_runner_enables_cache_before_import() -> None:
     assert src.index("enable_xla_cache()") < src.index("from jomission.omission_techtree.extra_r3_lthab import")
 
 
-def test_extra_r3_plotter_contract(tmp_path: Path) -> None:
+@pytest.mark.parametrize("fig_prefix", ["extra_r3", "extra_r3_v2"])
+def test_extra_r3_plotter_contract(tmp_path: Path, fig_prefix: str) -> None:
     net = build_adexeph_network("extra")
     areas = list(net.areas)
     spont = {"spikes": np.zeros((10000, net.n_neurons), dtype=np.float32)}
@@ -100,18 +131,25 @@ def test_extra_r3_plotter_contract(tmp_path: Path) -> None:
             }
         }
 
-    receipt = {
-        "seeds": list(EXTRA_R3_DEV_SEEDS_20),
-        "passed": True,
-        "params": {"u_dep": 1.20, "r_set_hz": 14.0, "flash_pA": 250.0, "r1": {"kp_sens_pA": 320.0, "motor_gain": 0.30}},
-    }
+    if fig_prefix.endswith("v2"):
+        receipt = {
+            "seeds": list(EXTRA_R3_V2_DEV_SEEDS_20),
+            "passed": True,
+            "params": {"u_dep": 1.20, "r_set_hz": 14.0, "flash_pA": 250.0, "r1": {"kp_sens_pA": 320.0, "motor_gain": 0.25}},
+        }
+    else:
+        receipt = {
+            "seeds": list(EXTRA_R3_DEV_SEEDS_20),
+            "passed": True,
+            "params": {"u_dep": 1.20, "r_set_hz": 14.0, "flash_pA": 250.0, "r1": {"kp_sens_pA": 320.0, "motor_gain": 0.30}},
+        }
     fig_dir = tmp_path / "docs/subprojects/omission-techtree/figures"
     paths = generate_extra_r3_v0_to_v3_figures(
-        net, spont, trial, _mk_m(5.0, 5.2), _mk_m(-0.2, 0.1), receipt, fig_dir, fig_prefix="extra_r3"
+        net, spont, trial, _mk_m(5.0, 5.2), _mk_m(-0.2, 0.1), receipt, fig_dir, fig_prefix=fig_prefix
     )
     assert set(paths.keys()) == {"V0", "V1", "V2", "V3"}
     for k, rel in paths.items():
-        assert rel.startswith("docs/subprojects/omission-techtree/figures/extra_r3_")
+        assert rel.startswith(f"docs/subprojects/omission-techtree/figures/{fig_prefix}_")
         p = tmp_path / rel
         assert p.is_file(), f"missing {k}: {rel}"
         assert p.stat().st_size > 1000, f"tiny {k}: {p.stat().st_size}"

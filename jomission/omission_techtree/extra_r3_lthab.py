@@ -58,8 +58,13 @@ from jomission.omission_techtree.mid_r3_lthab import (
 )
 
 EXTRA_R3_DEV_SEEDS_20: list[int] = list(range(17141, 17161))
+EXTRA_R3_V2_DEV_SEEDS_20: list[int] = list(range(17311, 17331))
 EXTRA_R3_PARAMS: LiteR3Params = LiteR3Params(
     r1=LiteR1Params(kp_sens_pA=320.0, motor_gain=0.30),
+    flash_pA=250.0,
+)
+EXTRA_R3_V2_PARAMS: LiteR3Params = LiteR3Params(
+    r1=LiteR1Params(kp_sens_pA=320.0, motor_gain=0.25),
     flash_pA=250.0,
 )
 EXTRA_R3_AREA_LAG_STEPS: dict[str, int] = {
